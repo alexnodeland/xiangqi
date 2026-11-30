@@ -84,7 +84,8 @@ ZH = {"zh-hant": "zh-Hant", "zh-hans": "zh-Hans"}
 CJK = re.compile(r"[\u3400-\u9fff\uf900-\ufaff\u2e80-\u2fdf]")
 
 
-SITE = "https://xiangqi.alexnodeland.com/"  # the Pages custom domain (repo settings; DNS: CNAME xiangqi -> alexnodeland.github.io)
+# the Pages custom domain (repo settings; DNS: CNAME xiangqi -> alexnodeland.github.io)
+SITE = "https://xiangqi.alexnodeland.com/"
 
 
 def test_site_lives_at_its_own_domain():
