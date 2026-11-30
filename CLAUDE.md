@@ -47,6 +47,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
   `tests/test_studio.py` holds the themes to the catalogue (and to 3:1 contrast for every inlay) and the mesh names
   to the models. A catalogue colour is its code, never its hex: several share one (Jade White and Ivory White are
   both #FFFFFF).
+- **The bar** links Print, Guide and Studio (象棋 is home; the footer keeps the home page's sections). The language
+  switch is a `<details class="langs">` dropdown; `src/i18n.py` points its links at the same page in each language
+  and stamps its button with the page's language. Keep the bar the same on every page (a test holds it).
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.

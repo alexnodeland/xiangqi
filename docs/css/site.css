@@ -50,11 +50,19 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 .site-nav nav a{color:var(--line2);text-decoration:none;font-size:15px;padding:8px 10px;border-radius:8px;white-space:nowrap}
 @media(hover:hover){.site-nav nav a:hover{color:#fff;background:rgba(242,233,216,.08)}}
 .site-nav nav a:active{color:#fff;background:rgba(242,233,216,.08)}
-.langs{display:flex;gap:2px;flex:none;border:1px solid rgba(242,233,216,.28);border-radius:999px;padding:2px}
-.langs a{color:var(--line2);text-decoration:none;font:400 14px/1 var(--kai);padding:6px 10px;border-radius:999px;min-width:34px;text-align:center}
-@media(hover:hover){.langs a:hover{color:#fff;background:rgba(242,233,216,.1)}}
-.langs a:active{color:#fff;background:rgba(242,233,216,.1)}
-.langs a[aria-current]{background:var(--line);color:var(--board);font-weight:700}
+/* the language switch: one button showing this page's language, opening to all three (a <details>, so it works with
+   a tap, a click or the keyboard without any script; terms.js closes it on Escape or a tap elsewhere) */
+.langs{position:relative;flex:none}
+.langs summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--line);font:700 14px/1 var(--kai);
+  border:1px solid rgba(242,233,216,.32);border-radius:999px;padding:8px 12px;min-height:36px;user-select:none}
+.langs summary::-webkit-details-marker{display:none}
+.langs summary::after{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;
+  transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.langs[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.langmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:130;display:grid;min-width:9.5em;padding:6px;border-radius:12px;
+  background:var(--board3);border:1px solid rgba(242,233,216,.18);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.langmenu a{color:var(--line);text-decoration:none;font:400 15px/1.2 var(--kai);padding:11px 12px;border-radius:8px;min-height:44px;display:flex;align-items:center}
+.langmenu a[aria-current]{background:var(--line);color:var(--board);font-weight:700}
 .navbar nav{margin-left:auto}
 .site-nav nav a[aria-current=page]{color:#fff;box-shadow:inset 0 -2px 0 var(--bronze-lt);border-radius:0}
 
@@ -279,7 +287,7 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
   .steps .btn{grid-column:1/-1;justify-self:stretch;justify-content:center}}
 @media(max-width:400px){.tools{gap:10px}.now{gap:10px}.now .what{font-size:15px}.tools button{padding:9px 13px}}
 @media(max-width:359px){.tools button{padding:9px 12px}.tools button .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
-@media(max-width:640px){.site-nav nav{gap:0;margin-right:-6px}.site-nav nav a{font-size:14px;padding:8px 7px}.site-nav nav a.gh,.site-nav nav a.wide{display:none}.langs a{padding:6px 8px;min-width:30px}
+@media(max-width:640px){.site-nav nav{gap:0;margin-right:-6px}.site-nav nav a{font-size:14px;padding:8px 7px}.site-nav nav a.gh{display:none}
   /* the talk table becomes a list on a phone: the English, then the two ways to say it side by side */
   table.talk thead{display:none}table.talk,table.talk tbody{display:block}
   table.talk tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--rule)}
@@ -292,16 +300,15 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
    double-tap zoom on controls; and fingertip-sized targets where the drawn control is smaller than a finger */
 a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 @media(pointer:coarse){
-  .site-nav nav a,.langs a{position:relative}
-  .site-nav nav a::after,.langs a::after{content:"";position:absolute;inset:-8px -1px}
+  .site-nav nav a,.langs summary{position:relative}
+  .site-nav nav a::after,.langs summary::before{content:"";position:absolute;inset:-8px -1px}
   input[type=range]{height:44px}
   input[type=range]::-webkit-slider-thumb{width:30px;height:30px;margin-top:-12px}
   input[type=range]::-moz-range-thumb{width:30px;height:30px}
 }
 
-/* the bar's links keep their width: on a narrow phone the row scrolls sideways rather than squeezing words together.
-   On a phone the bar drops Play (the rules are in the guide, and the landing page's own section is a scroll away) and
-   tightens below 400 px, so Print, Guide and Studio fit beside the language switch down to 360 px */
+/* the bar's links keep their width: on a narrow phone the row would scroll sideways rather than squeeze words together */
 .site-nav nav a{flex:none}
-@media(max-width:640px){.site-nav nav a[href$="#play"]{display:none}}
-@media(max-width:400px){.site-nav nav a{padding:8px 5px;font-size:13.5px}.langs a{padding:6px 6px;min-width:26px}}
+@media(max-width:340px){.site-nav nav a{padding:8px 5px}}  /* so Print, Guide and Studio fit at 320 px */
+@media(hover:hover){.langs summary:hover,.langmenu a:not([aria-current]):hover{background:rgba(242,233,216,.1)}}
+.langs summary:active,.langmenu a:not([aria-current]):active{background:rgba(242,233,216,.1)}

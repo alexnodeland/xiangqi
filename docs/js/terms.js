@@ -6,6 +6,11 @@
 // The language links remember a choice, so the English pages don't send a Chinese browser back to Chinese, and keep
 // the reader's place: the pages in the three languages are built from the same markup, block for block, so the block
 // at the top of the screen (and how far into it) is found again on the other page, whatever the length of its text.
+// the language dropdown closes on Escape or a tap anywhere else
+document.querySelectorAll("details.langs").forEach(d => {
+  document.addEventListener("pointerdown", e => { if (d.open && !d.contains(e.target)) d.open = false; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && d.open) { d.open = false; d.querySelector("summary").focus(); } });
+});
 (() => {
   const BLOCKS = "h1,h2,h3,h4,p,li,dt,dd,figure,figcaption,section,article,div,img,table,tr";
   const blocks = () => [...document.body.querySelectorAll(BLOCKS)].filter(el => !el.closest(".termcard, .site-nav"));

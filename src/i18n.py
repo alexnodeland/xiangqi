@@ -240,6 +240,11 @@ def build(check=False):
                     a["aria-current"] = "true"
                 elif a.has_attr("aria-current"):
                     del a["aria-current"]
+            summary = soup.select_one(".langs summary")  # the dropdown's button shows this page's language
+            if summary is not None:
+                cur = soup.select_one('.langs a[aria-current="true"]')
+                summary.find(class_="cur").string = cur["data-short"]
+                summary["aria-label"] = "語言" if tag == "zh-Hant" else "语言"
             js = {k: keep(v if tag == "zh-Hant" else to_simplified(v)) for k, v in src.get("js", {}).items()}
             script = soup.new_tag("script")
             script.string = "window.XQ_LANG=%s;window.XQ_T=%s;" % (json.dumps(tag), json.dumps(js, ensure_ascii=False))
