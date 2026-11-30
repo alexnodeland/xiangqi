@@ -13,7 +13,7 @@
           "meaning_zh": "放棄車來保住帥：犧牲次要的，保住最重要的。本是象棋術語。"}},
       "black": {"simp": "将", "trad": "將", "pinyin": "jiàng", "jyutping": "zoeng3", "top": "Qin seal 將", "top_zh": "秦篆«將»",
         "story": "A hand (寸) offering meat (肉), with 爿 for the sound and perhaps an offering table. 'To lead' and 'general' came later. The oldest known examples are on Warring States bamboo slips.",
-        "story_zh": "一隻手（寸）奉上肉，以爿表音，或許還畫了一張祭台。「率領」和「將領」是後起的意思。已知最早的例子見於戰國竹簡。",
+        "story_zh": "一隻手（寸）奉上肉，以爿表音，爿或許也代表一張祭台。「率領」和「將領」是後起的意思。已知最早的例子見於戰國竹簡。",
         "saying": {"text": "將門虎子", "trad": "將門虎子", "pinyin": "jiàng mén hǔ zǐ", "jyutping": "zoeng3 mun4 fu2 zi2",
           "meaning": "A tiger cub from a general's house: a capable child of a distinguished family.",
           "meaning_zh": "將門出虎子：名門出身而有才幹的子弟。"}}
@@ -30,7 +30,7 @@
           "meaning_zh": "學業有成，便出仕為官（語出《論語》，亦作「學而優則仕」）。"}},
       "black": {"simp": "士", "trad": "士", "pinyin": "shì", "jyutping": "si6", "top": "bronze 士", "top_zh": "金文«士»",
         "story": "Most scholars see an axe blade, the weapon that marked a warrior; 'scholar' came much later. 說文's 'one + ten' reading is a later reinterpretation.",
-        "story_zh": "多數學者認為是斧刃，即標誌武士的兵器；「讀書人」是很後來的意思。《說文》「一加十」之說是後世的附會。",
+        "story_zh": "多數學者認為是斧刃，即標誌武士的兵器；「讀書人」是很晚才有的意思。《說文》「一加十」之說是後來的重新詮釋。",
         "saying": {"text": "身先士卒", "trad": "身先士卒", "pinyin": "shēn xiān shì zú", "jyutping": "san1 sin1 si6 zeot1",
           "meaning": "Lead ahead of the soldiers: lead by example.",
           "meaning_zh": "作戰時走在士兵前面：以身作則。"}}
@@ -41,7 +41,7 @@
       "rule_zh": "斜走恰好兩點，中間那一點有子便不能這樣走（塞象眼）。不能過河。",
       "red": {"simp": "相", "trad": "相", "pinyin": "xiàng", "jyutping": "soeng3", "top": "oracle-bone 相, composed from 木 and 目", "top_zh": "甲骨文«相»，由«木»和«目»組合而成",
         "story": "An eye (目) beside a tree (木): to look closely. 'Minister' and 'mutual' are later senses; on the red side it stands in for 象, which sounds the same in Mandarin. The top is composed from traced oracle-bone 木 and 目, arranged after one inscription (CUHK E357), though that arrangement is not yet confirmed.",
-        "story_zh": "目在木旁：仔細察看。「宰相」和「互相」是後起的意思；紅方用它代替普通話同音的象。頂面由描摹的甲骨文木和目組合而成，排法依照一則甲骨文（中大字庫 E357），但這個排法尚待確認。",
+        "story_zh": "目在木旁：仔細察看。「宰相」和「互相」是後起的意思；紅方用它代替普通話同音的象。頂面由描摹的甲骨文木和目組合而成，排法依照一則甲骨文（漢語多功能字庫 E357），但這個排法尚待確認。",
         "saying": {"text": "出将入相", "trad": "出將入相", "pinyin": "chū jiàng rù xiàng", "jyutping": "ceot1 zoeng3 jap6 soeng3",
           "meaning": "General abroad, minister at home: able in both war and government.",
           "meaning_zh": "出征為將，入朝為相：文武兼備。"}},
@@ -75,7 +75,7 @@
       "rule_zh": "先直走一點，再向外斜走一點。第一點有子便不能這樣走（蹩馬腿）。",
       "red": {"simp": "马", "trad": "傌", "pinyin": "mǎ", "jyutping": "maa5", "top": "bronze 馬", "top_zh": "金文«馬»",
         "story": "傌 is an old character meaning 'to scold', borrowed for the red horse because it contains 馬. 傌 has no ancient forms, so its top shows 馬.",
-        "story_zh": "傌是古字，意思是「罵」，因為字中有«馬»而借作紅方的馬。«傌»沒有古字形，所以頂面用«馬»。",
+        "story_zh": "傌原本是個解作「罵」的字，因為字中有«馬»而借作紅方的馬。傌沒有古字形，所以頂面用«馬»。",
         "saying": {"text": "马到成功", "trad": "馬到成功", "pinyin": "mǎ dào chéng gōng", "jyutping": "maa5 dou3 sing4 gung1",
           "meaning": "Success the moment the horse arrives: instant success.",
           "meaning_zh": "戰馬一到便告成功：一出手就成功。"}},
@@ -98,7 +98,7 @@
           "meaning_zh": "按照舊方子炮製：照現成的方法去做。這裏的炮讀 páo，即古義「烘烤」。"}},
       "black": {"simp": "炮", "trad": "砲", "pinyin": "pào", "jyutping": "paau3", "top": "oracle-bone 石", "top_zh": "甲骨文«石»",
         "story": "Stone (石) and 包: a stone-throwing catapult, which is what the piece was. 砲 has no ancient forms, so its top shows 石, whose oldest form is a hanging stone chime.",
-        "story_zh": "石加包：投石機，這正是這枚棋子的原型。«砲»字沒有古字形，所以頂面用«石»；最古老的石字是一塊懸掛的石磬。",
+        "story_zh": "石加包：投石機，這正是這枚棋子的原型。«砲»字沒有古字形，所以頂面用«石»；石字最古老的字形像一塊懸掛的石磬。",
         "saying": {"text": "一炮而紅", "trad": "一炮而紅", "pinyin": "yī pào ér hóng", "jyutping": "jat1 paau3 ji4 hung4",
           "meaning": "One shot and famous: overnight success.",
           "meaning_zh": "一炮就紅：一夜成名。"}}
@@ -186,6 +186,6 @@
     {"id": "jyutping", "en": "Jyutping", "trad": "粵拼", "simp": "粤拼", "pinyin": ["yuè", "pīn"], "jyutping": ["jyut6", "ping3"], "def": "The Linguistic Society of Hong Kong's way of writing Cantonese in the Latin alphabet (1993), with the tone as a number from 1 to 6.", "def_zh": "香港語言學學會（1993 年）制定的粵語拉丁字母拼寫方案，聲調以 1 至 6 的數字表示。"},
     {"id": "mandarin", "en": "Mandarin", "trad": "普通話", "simp": "普通话", "pinyin": ["pǔ", "tōng", "huà"], "jyutping": ["pou2", "tung1", "waa2"], "def": "Standard Chinese, the common language of mainland China, Taiwan and Singapore. Its readings sit above the characters on this site.", "def_zh": "標準漢語，中國內地、台灣和新加坡的通用語言。本網站把它的讀音標在漢字上方。"},
     {"id": "cantonese", "en": "Cantonese", "trad": "粵語", "simp": "粤语", "pinyin": ["yuè", "yǔ"], "jyutping": ["jyut6", "jyu5"], "def": "The language of Guangdong, Hong Kong and Macau, with six tones. Its readings sit below the characters on this site.", "def_zh": "廣東、香港和澳門的語言，有六個聲調。本網站把它的讀音標在漢字下方。"},
-    {"id": "idiom", "en": "set phrase", "trad": "成語", "simp": "成语", "pinyin": ["chéng", "yǔ"], "jyutping": ["sing4", "jyu5"], "def": "A fixed phrase, usually four characters, often drawn from a classical story. The sayings under the pieces are idioms and proverbs like these.", "def_zh": "固定詞組，通常四個字，多出自古代故事。棋子底面的古語就是這類成語和俗語。"}
+    {"id": "idiom", "en": "set phrase", "trad": "成語", "simp": "成语", "pinyin": ["chéng", "yǔ"], "jyutping": ["sing4", "jyu5"], "def": "A fixed phrase, usually four characters, often drawn from a classical story. The sayings under the pieces are idioms and proverbs like these.", "def_zh": "固定詞組，通常四個字，多出自古代故事。棋子底面的四字句，就是這類成語和俗語。"}
   ]
 }

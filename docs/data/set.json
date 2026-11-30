@@ -106,8 +106,8 @@
     "top_zh": "秦篆將",
     "top_zh_hans": "秦篆將",
     "story": "A hand (寸) offering meat (肉), with 爿 for the sound and perhaps an offering table. 'To lead' and 'general' came later. The oldest known examples are on Warring States bamboo slips.",
-    "story_zh": "一隻手（寸）奉上肉，以爿表音，或許還畫了一張祭台。「率領」和「將領」是後起的意思。已知最早的例子見於戰國竹簡。",
-    "story_zh_hans": "一只手（寸）奉上肉，以爿表音，或许还画了一张祭台。“率领”和“将领”是后起的意思。已知最早的例子见于战国竹简。",
+    "story_zh": "一隻手（寸）奉上肉，以爿表音，爿或許也代表一張祭台。「率領」和「將領」是後起的意思。已知最早的例子見於戰國竹簡。",
+    "story_zh_hans": "一只手（寸）奉上肉，以爿表音，爿或许也代表一张祭台。“率领”和“将领”是后起的意思。已知最早的例子见于战国竹简。",
     "saying": {
      "text": "將門虎子",
      "trad": "將門虎子",
@@ -288,8 +288,8 @@
     "top_zh": "金文士",
     "top_zh_hans": "金文士",
     "story": "Most scholars see an axe blade, the weapon that marked a warrior; 'scholar' came much later. 說文's 'one + ten' reading is a later reinterpretation.",
-    "story_zh": "多數學者認為是斧刃，即標誌武士的兵器；「讀書人」是很後來的意思。《說文》「一加十」之說是後世的附會。",
-    "story_zh_hans": "多数学者认为是斧刃，即标志武士的兵器；“读书人”是很后来的意思。《说文》“一加十”之说是后世的附会。",
+    "story_zh": "多數學者認為是斧刃，即標誌武士的兵器；「讀書人」是很晚才有的意思。《說文》「一加十」之說是後來的重新詮釋。",
+    "story_zh_hans": "多数学者认为是斧刃，即标志武士的兵器；“读书人”是很晚才有的意思。《说文》“一加十”之说是后来的重新诠释。",
     "saying": {
      "text": "身先士卒",
      "trad": "身先士卒",
@@ -383,8 +383,8 @@
     "top_zh": "甲骨文相，由木和目組合而成",
     "top_zh_hans": "甲骨文相，由木和目组合而成",
     "story": "An eye (目) beside a tree (木): to look closely. 'Minister' and 'mutual' are later senses; on the red side it stands in for 象, which sounds the same in Mandarin. The top is composed from traced oracle-bone 木 and 目, arranged after one inscription (CUHK E357), though that arrangement is not yet confirmed.",
-    "story_zh": "目在木旁：仔細察看。「宰相」和「互相」是後起的意思；紅方用它代替普通話同音的象。頂面由描摹的甲骨文木和目組合而成，排法依照一則甲骨文（中大字庫 E357），但這個排法尚待確認。",
-    "story_zh_hans": "目在木旁：仔细察看。“宰相”和“互相”是后起的意思；红方用它代替普通话同音的象。顶面由描摹的甲骨文木和目组合而成，排法依照一则甲骨文（中大字库 E357），但这个排法尚待确认。",
+    "story_zh": "目在木旁：仔細察看。「宰相」和「互相」是後起的意思；紅方用它代替普通話同音的象。頂面由描摹的甲骨文木和目組合而成，排法依照一則甲骨文（漢語多功能字庫 E357），但這個排法尚待確認。",
+    "story_zh_hans": "目在木旁：仔细察看。“宰相”和“互相”是后起的意思；红方用它代替普通话同音的象。顶面由描摹的甲骨文木和目组合而成，排法依照一则甲骨文（汉语多功能字库 E357），但这个排法尚待确认。",
     "saying": {
      "text": "出将入相",
      "trad": "出將入相",
@@ -791,8 +791,8 @@
     "top_zh": "金文馬",
     "top_zh_hans": "金文馬",
     "story": "傌 is an old character meaning 'to scold', borrowed for the red horse because it contains 馬. 傌 has no ancient forms, so its top shows 馬.",
-    "story_zh": "傌是古字，意思是「罵」，因為字中有馬而借作紅方的馬。傌沒有古字形，所以頂面用馬。",
-    "story_zh_hans": "傌是古字，意思是“骂”，因为字中有馬而借作红方的马。傌没有古字形，所以顶面用馬。",
+    "story_zh": "傌原本是個解作「罵」的字，因為字中有馬而借作紅方的馬。傌沒有古字形，所以頂面用馬。",
+    "story_zh_hans": "傌原本是个解作“骂”的字，因为字中有馬而借作红方的马。傌没有古字形，所以顶面用馬。",
     "saying": {
      "text": "马到成功",
      "trad": "馬到成功",
@@ -1109,8 +1109,8 @@
     "top_zh": "甲骨文石",
     "top_zh_hans": "甲骨文石",
     "story": "Stone (石) and 包: a stone-throwing catapult, which is what the piece was. 砲 has no ancient forms, so its top shows 石, whose oldest form is a hanging stone chime.",
-    "story_zh": "石加包：投石機，這正是這枚棋子的原型。砲字沒有古字形，所以頂面用石；最古老的石字是一塊懸掛的石磬。",
-    "story_zh_hans": "石加包：投石机，这正是这枚棋子的原型。砲字没有古字形，所以顶面用石；最古老的石字是一块悬挂的石磬。",
+    "story_zh": "石加包：投石機，這正是這枚棋子的原型。砲字沒有古字形，所以頂面用石；石字最古老的字形像一塊懸掛的石磬。",
+    "story_zh_hans": "石加包：投石机，这正是这枚棋子的原型。砲字没有古字形，所以顶面用石；石字最古老的字形像一块悬挂的石磬。",
     "saying": {
      "text": "一炮而紅",
      "trad": "一炮而紅",
@@ -2063,8 +2063,8 @@
     "jyu5"
    ],
    "def": "A fixed phrase, usually four characters, often drawn from a classical story. The sayings under the pieces are idioms and proverbs like these.",
-   "def_zh": "固定詞組，通常四個字，多出自古代故事。棋子底面的古語就是這類成語和俗語。",
-   "def_zh_hans": "固定词组，通常四个字，多出自古代故事。棋子底面的古语就是这类成语和俗语。"
+   "def_zh": "固定詞組，通常四個字，多出自古代故事。棋子底面的四字句，就是這類成語和俗語。",
+   "def_zh_hans": "固定词组，通常四个字，多出自古代故事。棋子底面的四字句，就是这类成语和俗语。"
   }
  ]
 }

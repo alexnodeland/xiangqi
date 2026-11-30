@@ -169,7 +169,7 @@ const lineage = d => { const forms = (d.refs && d.refs.lineage) || [], EN = L ==
   const chars = [...new Set(forms.map(s => s.what))], list = a => a.join(EN ? ", " : "、");
   const scripts = [...new Set(forms.map(s => t(s.script)))];
   if (chars.length === 1) return chars[0] === d.trad ? list(scripts)
-    : EN ? `${t("Lineage of")} ${chars[0]}: ${list(scripts)}` : `${chars[0]}的字源：${list(scripts)}`;
+    : EN ? `${t("Lineage of")} ${chars[0]}: ${list(scripts)}` : `${chars[0]}的字形演變：${list(scripts)}`;
   const by = new Map(); for (const s of forms) by.set(s.script, (by.get(s.script) || []).concat(s.what));
   return list([...by].map(([sc, cs]) => EN ? `${t(sc)} ${[...new Set(cs)].join(" + ")}` : `${[...new Set(cs)].join(" + ")}（${t(sc)}）`)); };
 const side = (p, k) => { const d = p[k], f = k + "-" + KIND[p.id], s = d.saying, fn = notes(p, k); return `<div class="side ${k}">

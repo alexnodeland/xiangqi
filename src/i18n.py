@@ -121,7 +121,10 @@ def mainland(text):
 
 def to_simplified(text):
     """OpenCC t2s and mainland usage, except inside «…», which is kept as written; the guillemets are dropped."""
-    text = re.sub("([%s])" % ALWAYS_KEEP, r"«\1»", text)
+    # wrap the always-kept characters, but only outside a «…» already written by hand (wrapping 傌 inside «傌» again
+    # left a literal «傌» on the Simplified pages)
+    text = "".join(p if p.startswith("«") else re.sub("([%s])" % ALWAYS_KEEP, r"«\1»", p)
+                   for p in re.split(r"(«[^»]*»)", text))
     parts = re.split(r"(«[^»]*»)", text)
     return "".join(p[1:-1] if p.startswith("«") else mainland(CC.convert(p)) for p in parts)
 

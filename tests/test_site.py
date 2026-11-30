@@ -202,3 +202,11 @@ def test_every_page_has_the_same_bar():
         nav = _re.search(r'<nav aria-label="Site">(.*?)</nav>', path.read_text(encoding="utf-8"), _re.S).group(1)
         bars[path.name] = _re.findall(r">([^<]+)</a>", nav)
     assert len({tuple(b) for b in bars.values()}) == 1, bars
+
+
+def test_no_protection_marks_reach_a_reader():
+    """«…» only tells the build what to keep as written; no page, and none of the site data the pages render at runtime
+    (stories, rules, definitions, in both scripts), may show one."""
+    for path in pages() + [DOCS / "data" / "set.json", DOCS / "data" / "studio.json"]:
+        text = path.read_text(encoding="utf-8")
+        assert "«" not in text and "»" not in text, "%s shows a protection mark" % path.relative_to(DOCS)
