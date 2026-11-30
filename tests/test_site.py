@@ -210,3 +210,49 @@ def test_no_protection_marks_reach_a_reader():
     for path in pages() + [DOCS / "data" / "set.json", DOCS / "data" / "studio.json"]:
         text = path.read_text(encoding="utf-8")
         assert "«" not in text and "»" not in text, "%s shows a protection mark" % path.relative_to(DOCS)
+
+
+FONT_LINK = re.compile(r'<link href="(https://fonts\.googleapis\.com/css2\?[^"]*)" rel="stylesheet"/?>')
+# data fields a language's pages never show (src/i18n.py NOT_SHOWN)
+NOT_SHOWN = {"": re.compile(r"(_zh|_zh_hans|^zh_hans|^zh_hant)$"), "zh-hant": re.compile(r"(_zh_hans|^zh_hans)$"),
+             "zh-hans": re.compile(r"(?!)")}
+
+
+def test_fonts_are_subsets_of_what_the_pages_show():
+    """The fonts are Google Fonts subsets of exactly what each language can show (src/i18n.py, the css2 API's text=):
+    a character left out would draw in a fallback font. Every character of the page, of the scripts and stylesheets,
+    and of the data the page renders is in its subset, and every link stays short enough for the API to honour."""
+    import html as htmllib
+    import json
+    import unicodedata
+    from urllib.parse import parse_qs, urlsplit
+
+    def walk(o, skip):
+        if isinstance(o, dict):
+            return "".join(walk(v, skip) for k, v in o.items() if not skip.search(k))
+        if isinstance(o, list):
+            return "".join(walk(x, skip) for x in o)
+        return o if isinstance(o, str) else ""
+    files = [*sorted(DOCS.glob("js/*.js")), *sorted(DOCS.glob("css/*.css"))]
+    shared = "".join(p.read_text(encoding="utf-8") for p in files)
+    data = [json.loads((DOCS / "data" / f).read_text(encoding="utf-8"))
+            for f in ("set.json", "studio.json", "bambu-pla.json")]
+    for path in pages() + [DOCS / "404.html"]:
+        if path.name == "guide.html":  # keeps the whole fonts until its restructure lands (src/i18n.py FONTS_WHOLE)
+            continue
+        text = path.read_text(encoding="utf-8")
+        urls = [htmllib.unescape(u) for u in FONT_LINK.findall(text)]
+        assert urls and "fonts.googleapis.com/css2?family=" not in FONT_LINK.sub("", text), path.name
+        assert all(len(u) < 7000 and "text=" in u for u in urls), path.name
+        subset = set("".join(parse_qs(urlsplit(u).query)["text"][0] for u in urls))
+        lang = path.parent.name if path.parent.name.startswith("zh-") else ""
+        shown = FONT_LINK.sub("", text) + shared + "".join(walk(d, NOT_SHOWN[lang]) for d in data)
+        missing = sorted({c for c in shown if unicodedata.category(c) != "Cc"} - subset)  # spaces too: 楚河　漢界
+        assert not missing, "%s: not in its font subset: %s" % (path.relative_to(DOCS), "".join(missing))
+
+
+def test_rules_card_prints_on_a6_and_is_linked():
+    """The rules card prints as two A6 pages, cut down to fit the lid, and the print page leads to it."""
+    css = (DOCS / "css" / "card.css").read_text(encoding="utf-8")
+    assert "@page{size:105mm 148mm;margin:0}" in css and "width:98mm;height:140mm" in css
+    assert 'href="rules-card.html"' in (DOCS / "print.html").read_text(encoding="utf-8")

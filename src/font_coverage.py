@@ -5,7 +5,9 @@
 The site sets Chinese in LXGW WenKai: the Traditional-standard cut (LXGW WenKai TC, Google Fonts) on the English and
 Traditional pages, and the mainland-standard cut (LXGW WenKai, the lxgw-wenkai-webfont package on jsDelivr) first on
 the Simplified pages, so 即 and 真 don't draw as 卽 and 眞 there. Both are served in slices by unicode-range; a
-character outside every slice falls back to a system font, so tests/test_site.py fails on any.
+character outside every slice falls back to a system font, so tests/test_site.py fails on any. (The pages ask Google
+Fonts for a subset of just the characters they show, src/i18n.py's font links; a subset holds only what the font
+covers, so this record still says what can be drawn.)
 """
 
 import os

@@ -35,6 +35,12 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - Wrap anything that must keep its traditional form in «…».
   - 俥 and 傌 are always kept (t2s would make them 伡 and 㐷).
   - Write the particle 着, not 著: t2s can't tell it from 著 in 著名.
+- **The fonts are subsets.** `just i18n` points each page's Google Fonts links at LXGW WenKai TC and Noto Sans cut to
+  the characters its language can show (the pages, `docs/js`, `docs/css` and the data they render; the css2 API's
+  `text=`, split across links to keep each URL under the API's limit). Served whole, the CJK font came in ~75 kB
+  slices, and a page with a few dozen characters pulled 2–3.7 MB of them. A test fails on any character missing from
+  its page's subset; text a script builds from somewhere else needs adding to `font_chars()`. The guide keeps the whole
+  fonts until its restructure lands (`FONTS_WHOLE` in `src/i18n.py`); empty that set and run `just i18n` to move it over.
 - **The Simplified pages load the mainland-standard cut of LXGW WenKai**, so 即 and 真 don't draw as 卽 and 眞.
   Every Chinese character must be in the font its page uses: the font test reads `ref/fonts/*.ranges`, which
   `src/font_coverage.py` refreshes.
@@ -47,6 +53,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
   `tests/test_studio.py` holds the themes to the catalogue (and to 3:1 contrast for every inlay) and the mesh names
   to the models. A catalogue colour is its code, never its hex: several share one (Jade White and Ivory White are
   both #FFFFFF).
+- **The rules card** (`docs/rules-card.html`, `docs/css/card.css`) prints as two A6 pages from the screen layout, each
+  with a 98 × 140 mm card to cut out: the lid's tray is 104.2 mm deep, so a whole A6 card can't lie flat on the pieces.
+  Its piece lines and table talk come from `data/set.json`; its rules are the guide's "rules in a minute" sentences,
+  some cut short at a sentence break, with their translations cut the same way. After any change, make its PDFs with
+  `page.pdf()` in all three languages: each side must fit its card.
+- **The landing page's loops** load as they near the screen (`data-poster`, played by an IntersectionObserver), so a
+  phone doesn't download 3.4 MB of video on arrival.
 - **The bar** links Print, Guide and Studio (象棋 is home; the footer keeps the home page's sections). The language
   switch is a `<details class="langs">` dropdown; `src/i18n.py` points its links at the same page in each language
   and stamps its button with the page's language. Keep the bar the same on every page (a test holds it).

@@ -25,6 +25,8 @@ import json
 import os
 import re
 import sys
+import unicodedata
+import urllib.parse
 import warnings
 
 from bs4 import BeautifulSoup, MarkupResemblesLocatorWarning
@@ -159,7 +161,7 @@ def simplify(soup):
 def rewrite_urls(soup):
     """The Chinese pages sit one directory down: shared files are ../, the other page in the same language is not."""
     for el in soup.find_all(True):
-        for a in ("src", "href", "poster"):
+        for a in ("src", "href", "poster", "data-poster"):
             v = el.get(a)
             if not isinstance(v, str) or re.match(r"^(https?:|mailto:|#|/|data:)", v):
                 continue
@@ -170,8 +172,8 @@ def rewrite_urls(soup):
     el["data-root"] = "../"
 
 
-ASSETS = ["css/site.css", "css/guide.css", "css/studio.css", "js/viewer.js", "js/terms.js", "js/studio.js",
-          "js/studio-download.js", "js/try-moves.js"]
+ASSETS = ["css/site.css", "css/guide.css", "css/studio.css", "css/card.css", "js/viewer.js", "js/terms.js",
+          "js/studio.js", "js/studio-download.js", "js/try-moves.js"]
 
 
 def stamp(html, page=None):
@@ -196,6 +198,88 @@ def stamp(html, page=None):
         html = re.sub(r'(<link rel="alternate" hreflang="[^"]+" href="[^"]*">\n?)+', "", html)
         html = html.replace("</title>\n", "</title>\n" + alt + "\n", 1)
     return html
+
+
+# The fonts, as Google Fonts subsets of exactly the characters each language's pages can show (the css2 API's text=
+# parameter). Served whole, LXGW WenKai TC comes in ~230 slices of about 75 kB, and a page that shows a few dozen
+# Chinese characters pulled a slice for nearly each one: 2-3.7 MB of fonts per page on a phone. A subset is one file
+# per weight and style, and every page of a language shares the same links, so a reader pays for them once.
+FONT_LINK = re.compile(r'<link href="https://fonts\.googleapis\.com/css2\?[^"]*" rel="stylesheet"/?>\n?')
+FONT_API = "https://fonts.googleapis.com/css2?"
+KAI = "family=LXGW+WenKai+TC:wght@400;700"
+SANS = "family=Noto+Sans:ital,wght@0,400;0,700;1,400"
+URL_MAX = 6000  # the API ignores text= on a URL past about 8 kB and serves every slice; Chinese splits over links
+CJK_FROM = 0x2E80  # Latin, punctuation and symbols below; CJK (and full-width forms) above
+# data fields a language's pages never show (zh() picks *_zh on Traditional pages, *_zh_hans on Simplified, the English
+# otherwise; the colour catalogue names a colour in each language)
+NOT_SHOWN = {"en": re.compile(r"(_zh|_zh_hans|^zh_hans|^zh_hant)$"), "zh-Hant": re.compile(r"(_zh_hans|^zh_hans)$"),
+             "zh-Hans": re.compile(r"(?!)")}
+
+
+def strings(o, skip):
+    """Every string in a JSON value, leaving out the fields whose key matches skip."""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if not skip.search(k):
+                yield from strings(v, skip)
+    elif isinstance(o, list):
+        for x in o:
+            yield from strings(x, skip)
+    elif isinstance(o, str):
+        yield o
+
+
+def font_chars(pages, data, tag):
+    """What a language's pages can show: their own text (with the scripts' strings and the translations they carry),
+    the shared scripts and stylesheets, the data they render, and all of printable ASCII."""
+    text = "".join(FONT_LINK.sub("", p) for p in pages)
+    for folder in ("js", "css"):
+        for f in sorted(os.listdir(os.path.join(DOCS, folder))):
+            text += open(os.path.join(DOCS, folder, f), encoding="utf-8").read()
+    for d in data:
+        text += "".join(strings(json.loads(d), NOT_SHOWN[tag]))
+    chars = set(text) | {chr(i) for i in range(32, 127)}
+    # everything but control characters: not isprintable(), which also drops the ideographic space in 楚河　漢界
+    return sorted(c for c in chars if unicodedata.category(c) != "Cc")
+
+
+def font_links(chars, soup_style=False):
+    """The stylesheet links for a set of characters: Latin and symbols in both families, then the Chinese characters
+    in LXGW WenKai TC, split so no URL is too long for the API."""
+    q = lambda s: urllib.parse.quote(s, safe="")
+    latin = "".join(c for c in chars if ord(c) < CJK_FROM)
+    urls, chunk = [FONT_API + KAI + "&" + SANS + "&display=swap&text=" + q(latin)], ""
+    url = lambda c: FONT_API + KAI + "&display=swap&text=" + q(c)
+    for c in (c for c in chars if ord(c) >= CJK_FROM):
+        if chunk and len(url(chunk + c)) > URL_MAX:
+            urls.append(url(chunk))
+            chunk = ""
+        chunk += c
+    if chunk:
+        urls.append(url(chunk))
+    if soup_style:  # as BeautifulSoup writes the generated pages
+        return "".join('<link href="%s" rel="stylesheet"/>\n' % u.replace("&", "&amp;") for u in urls)
+    return "".join('<link href="%s" rel="stylesheet">\n' % u for u in urls)
+
+
+# pages that keep the whole fonts for now: the guide is being restructured on main, and takes the subsets after
+FONTS_WHOLE = {"guide.html"}
+
+
+def set_fonts(outputs):
+    """Point every page's font links at the subsets of what its language can show."""
+    data = [outputs[os.path.join(DOCS, "data", f)] for f in ("set.json", "studio.json", "bambu-pla.json")]
+    pages = [p for p in PAGES if p not in FONTS_WHOLE]
+    groups = {"en": [os.path.join(DOCS, p) for p in pages + ["404.html"]]}
+    for d, tag in LANGS.items():
+        groups[tag] = [os.path.join(DOCS, d, p) for p in pages]
+    for tag, paths in groups.items():
+        links = font_links(font_chars([outputs[p] for p in paths], data, tag), soup_style=tag != "en")
+        for p in paths:
+            html = outputs[p]
+            first = FONT_LINK.search(html)
+            html = FONT_LINK.sub("", html)
+            outputs[p] = html[:first.start()] + links + html[first.start():]
 
 
 def build(check=False):
@@ -252,6 +336,7 @@ def build(check=False):
             outputs[os.path.join(DOCS, d, page)] = str(soup)
     outputs[os.path.join(DOCS, "data", "set.json")] = site_data()
     outputs.update(studio_data())
+    set_fonts(outputs)
     lock, stale = data_lock()
     outputs[DATA_LOCK] = json.dumps(lock, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
     missing = list(dict.fromkeys(missing)) + ["data: %s (the English changed, its Chinese didn't)" % s for s in stale]

@@ -1,0 +1,73 @@
+/* The rules card: two sides printed on A6 pages (105 × 148 mm) and cut to 98 × 140 mm, because the lid's tray is
+   104 mm deep (src/board.py: BY - FAR_WALL - SEAM - RIVER_WALL), too shallow for a whole A6 card to lie flat on the
+   pieces. Everything inside a card is sized in em of its font size, so the screen preview is the cut card scaled
+   (2.664cqw of a side's width is 7.4 pt of 98 mm); on a phone the card keeps a readable size and grows taller
+   instead. Paper colours in both themes: it is a picture of the print. */
+.cardhead h1{font-size:clamp(30px,3.4vw,40px);line-height:1.15;margin:0 0 .1em}
+.cardtools{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:4px}
+.cardtools p{margin:0;max-width:56ch;color:var(--mute);font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,44px);margin-top:30px;max-width:980px}
+.cardwrap{container-type:inline-size}
+.cardlabel{margin:0 0 8px;font:700 15px/1.2 var(--kai);color:var(--mute)}
+
+.card{--c-ink:#1d1710;--c-brown:#56351a;--c-bronze:#7a5a20;--c-mute:#5e544a;--c-rule:#e2d8c9;
+  color-scheme:light;background:#fff;color:var(--c-ink);font-family:var(--sans);font-size:2.664cqw;line-height:1.36;
+  aspect-ratio:98/140;padding:1.75em 1.75em 1.5em;display:flex;flex-direction:column;border-radius:.6em;
+  border:1px solid var(--rule);box-shadow:0 1px 2px rgba(40,20,0,.08),0 10px 28px rgba(40,20,0,.12)}
+.card p{margin:0;max-width:none}
+.card .term{text-decoration-thickness:.08em;text-underline-offset:.22em}
+.chead{display:flex;align-items:baseline;gap:.55em;padding-bottom:.4em;margin-bottom:.65em;border-bottom:.1em solid var(--c-brown)}
+.chead .hz{font:700 2.3em/1 var(--kai);color:var(--c-brown);white-space:nowrap;flex:none}
+.card h2{font:700 1.7em/1.1 var(--kai);color:var(--c-ink);margin:0}
+.card h3{font:700 1.22em/1.2 var(--kai);color:var(--c-brown);margin:.6em 0 .35em}
+.cgoal{margin-bottom:.55em!important}
+
+/* the rules with an icon: a run-in title in kaishu, then the sentence */
+.crules{list-style:none;margin:0;padding:0;display:grid;gap:.32em}
+.crules li{display:grid;grid-template-columns:2.15em minmax(0,1fr);gap:.6em;align-items:start}
+.crules .ic{width:1.9em;height:1.9em;border-radius:50%;border:.1em solid var(--c-brown);color:var(--c-brown);display:grid;place-items:center;
+  font:700 1.13em/1 var(--kai)}
+.crules b{font:700 1.1em/1.3 var(--kai);color:var(--c-brown);margin-right:.35em}
+.crules p{display:inline}
+.cmoves + .crules{margin-top:.6em;padding-top:.55em;border-top:.06em solid var(--c-rule)}
+
+/* how each piece moves: its red top, its name and both characters, and the guide's own line from data/set.json */
+.cmoves{list-style:none;margin:0;padding:0;display:grid;gap:.22em}
+.cmoves li{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:.6em;align-items:center}
+.cmoves img{width:2.6em;height:2.6em;border-radius:50%;border:.07em solid #b5a68c}
+.cmoves b{font:700 1.1em/1.2 var(--kai);color:var(--c-brown)}
+.cmoves .alt{font-family:var(--kai);color:var(--c-mute);margin-right:.3em}
+
+/* the back: the three faces of a piece, the table talk, the address */
+.canat{display:grid;gap:.55em}
+.canat .row{display:grid;grid-template-columns:4.3em minmax(0,1fr);gap:.75em;align-items:center}
+.canat img{width:4.3em;height:4.3em;border-radius:.55em;object-fit:cover}
+.canat b{display:block;font:700 1.1em/1.25 var(--kai);color:var(--c-brown);margin-bottom:.1em}
+.card .ctalk{width:100%;border-collapse:collapse;font-size:1em;table-layout:fixed}
+.ctalk th{font:700 .95em/1.2 var(--kai);color:var(--c-mute);text-align:left;padding:0 .4em .3em 0;border-bottom:.08em solid #cdbfa9}
+.ctalk th:first-child,.ctalk td:first-child{width:29%}.ctalk th:nth-child(2){width:32%}
+.ctalk td{padding:.28em .4em .28em 0;border-bottom:.06em solid var(--c-rule);vertical-align:top;line-height:1.25;white-space:normal}
+.ctalk .zh{font:700 1.18em/1.25 var(--kai);margin-right:.25em}
+.ctalk i{font-style:normal;color:var(--c-mute);white-space:nowrap}
+.ctalk .rd{color:var(--c-mute);font-size:.96em}
+.caddr{margin-top:auto!important;padding-top:.7em;color:var(--c-mute)}
+.caddr b{color:var(--c-brown);font-weight:700}
+
+@media(max-width:700px){.cards{grid-template-columns:minmax(0,1fr)}
+  .card{font-size:max(12.5px,2.664cqw);aspect-ratio:auto;padding:1.6em 1.4em}
+  .ctalk i{white-space:normal}.ctalk .zh{display:block}}
+
+/* print: only the two sides, one A6 page each, ink on white, each card centred on its page inside a thin outline,
+   the cut line (3.5 mm in from the long edges and 4 mm from the short ones, inside most printers' margins) */
+@page{size:105mm 148mm;margin:0}
+@media print{
+  :root{color-scheme:light}
+  html,body{background:#fff!important}
+  body>:not(main),.cardhead,.intro,.cardtools,.cardlabel{display:none!important}
+  .cardband{padding:0!important}
+  .cardband>.wrap,.cards{max-width:none;margin:0;display:block}
+  .cardwrap{container-type:normal;width:105mm;height:148mm;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .cardwrap:first-child{break-after:page}
+  .card{font-size:7.4pt;width:98mm;height:140mm;flex:none;aspect-ratio:auto;border-radius:0;box-shadow:none;border:.25mm solid #b3a792}
+  .card .term{text-decoration:none;background:none}
+}
