@@ -17,15 +17,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=b17865b85c">
-<link rel="stylesheet" href="css/studio.css?v=5e18e927aa">
+<link rel="stylesheet" href="css/site.css?v=7f09ba68ba">
+<link rel="stylesheet" href="css/studio.css?v=6be72436ff">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 
 <header class="site-nav band-x"><div class="wrap navbar">
   <a class="brand" href="./" data-i18n-skip><b lang="zh-Hant">象棋</b><span>xiangqi</span></a>
-  <nav aria-label="Site"><a class="wide" href="./#pieces">Pieces</a><a class="wide" href="./#board">Board</a><a href="./#play">Play</a><a href="print.html">Print</a><a href="studio.html" aria-current="page">Studio</a><a href="guide.html">Guide</a><a class="gh" href="https://github.com/alexnodeland/xiangqi" data-i18n-skip>GitHub</a></nav>
+  <nav aria-label="Site"><a class="wide" href="./#pieces">Pieces</a><a class="wide" href="./#board">Board</a><a href="./#play">Play</a><a href="print.html">Print</a><a href="guide.html">Guide</a><a href="studio.html" aria-current="page">Studio</a><a class="gh" href="https://github.com/alexnodeland/xiangqi" data-i18n-skip>GitHub</a></nav>
   <div class="langs" data-i18n-skip><a href="studio.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="zh-hans/studio.html" hreflang="zh-Hans" lang="zh-Hans">简</a><a href="zh-hant/studio.html" hreflang="zh-Hant" lang="zh-Hant">繁</a></div>
 </div></header>
 
@@ -117,7 +117,6 @@
       <h2 id="hKeep">Keep your design</h2>
       <p class="pnote">The page's link holds every colour and inscription you chose. Copy it to share the design or to come back to it; this browser also remembers it.</p>
       <div class="keep"><button class="btn dark" id="copyLink" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1M11.5 8.5a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1"/></svg><span class="t">Copy link</span></button><button class="btn line" id="reset" type="button"><span class="t">Start over</span></button><span class="copied" id="copied" role="status"></span></div>
-      <!-- The "Download 3MF" control goes in #studioDownload, built from window.XQStudio.design() (docs/js/studio.js). -->
       <div class="download" id="studioDownload"></div>
     </section>
   </div>
@@ -127,13 +126,14 @@
 <footer class="site-foot band-x"><div class="wrap foot">
   <div class="fbrand"><span class="say" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">xiàng</span><b>象</b><span class="jp">zoeng6</span></span><span class="c"><span class="py">qí</span><b>棋</b><span class="jp">kei4</span></span></span>
     <p>A chess set you learn to read. Free to print for personal use.</p></div>
-  <div><h4>The set</h4><nav aria-label="The set"><a href="./#pieces">Pieces</a><a href="./#board">Board</a><a href="./#play">How to play</a><a href="print.html">Print it</a><a href="guide.html">Companion guide</a></nav></div>
+  <div><h4>The set</h4><nav aria-label="The set"><a href="./#pieces">Pieces</a><a href="./#board">Board</a><a href="./#play">How to play</a><a href="print.html">Print it</a><a href="guide.html">Companion guide</a><a href="studio.html">Studio</a></nav></div>
   <div><h4>Source</h4><nav aria-label="Source"><a href="https://github.com/alexnodeland/xiangqi">GitHub repository</a><a href="https://github.com/alexnodeland/xiangqi/releases/tag/v0.2.0"><span class="t">Release</span> v0.2.0</a><a href="https://github.com/alexnodeland/xiangqi/blob/main/PRINTING.md">Print notes</a><a href="https://github.com/alexnodeland/xiangqi/issues">Report a print</a></nav></div>
   <div><h4>Made with</h4><nav aria-label="Made with"><a href="https://makerworld.com/models/153096">Josh-3D's original</a><a href="https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project">Ancient Chinese Characters</a><a href="https://github.com/lxgw/LxgwWenKai">LXGW WenKai</a><a href="https://www.freecad.org/" data-i18n-skip>FreeCAD</a></nav></div>
   <p class="legal">The Chinese pages are translated from the English; corrections are welcome on <a href="https://github.com/alexnodeland/xiangqi/issues">GitHub</a>. A remix of <a href="https://makerworld.com/models/153096">“Chinese Chess w/magnets!” by Josh-3D</a>. Models, renders and guide text: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Code: MIT. Fonts: LXGW WenKai and Noto (OFL). Glyph tracings: public domain.</p>
 </div></footer>
 
 <script type="module" src="js/studio.js?v=595d590c31"></script>
+<script type="module" src="js/studio-download.js?v=501209de64"></script>
 <script src="js/terms.js?v=ed72092c30" defer></script>
 </body>
 </html>

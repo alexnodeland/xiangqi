@@ -192,3 +192,13 @@ def test_footnotes_cite_what_was_used():
                 assert cited == {pages["%s-%s.svg" % (char, script)]}, (p["id"], side, cited)
             for s in (s for v in refs.values() for s in v):
                 assert s["url"].startswith("https://") and s["name"], s
+
+
+def test_every_page_has_the_same_bar():
+    """Every page's bar lists the same pages in the same order (only which one is current differs)."""
+    import re as _re
+    bars = {}
+    for path in sorted(DOCS.glob("*.html")):
+        nav = _re.search(r'<nav aria-label="Site">(.*?)</nav>', path.read_text(encoding="utf-8"), _re.S).group(1)
+        bars[path.name] = _re.findall(r">([^<]+)</a>", nav)
+    assert len({tuple(b) for b in bars.values()}) == 1, bars

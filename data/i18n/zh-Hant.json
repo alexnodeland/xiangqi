@@ -295,6 +295,12 @@
   "CUHK character database": "漢語多功能字庫",
   "CUHK Cantonese readings": "粵語審音配詞字庫",
   "Four real pieces that test every tone mark, both text colours and the pieces' two pauses.": "四枚真實的棋子，測試每個聲調符號、兩種文字顏色和棋子的兩次暫停。",
-  "The middle of the hinge, with three magnet and three disc pockets, to test the fold, the board's pauses and the grip.": "鉸鏈的中段，有三個磁石槽和三個鋼片槽，用來測試摺疊、棋盤的暫停和吸力。"
+  "The middle of the hinge, with three magnet and three disc pockets, to test the fold, the board's pauses and the grip.": "鉸鏈的中段，有三個磁石槽和三個鋼片槽，用來測試摺疊、棋盤的暫停和吸力。",
+  "Print your design": "打印你的設計",
+  "Each file is the release's print file with your colours in its three filament slots and your inscriptions left in or out. Bambu Studio opens it as a project for another printer and offers to switch to your X2D; switch, and every part keeps its colour.": "每個檔案都是正式版的打印檔，三個線材槽換上你選的顏色，文字按你的選擇保留或略去。Bambu Studio 會把它當作另一部打印機的專案打開，並提議切換到你的 X2D；切換後，每個部件都保留原來的顏色。",
+  "Board": "棋盤",
+  "Making the file…": "正在製作檔案……",
+  "Saved:": "已儲存：",
+  "The file couldn't be made here. The release's own files are on the Print page.": "這裏未能製作檔案。正式版的檔案可在「打印」頁下載。"
  }
 }

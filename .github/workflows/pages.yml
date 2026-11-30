@@ -3,7 +3,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ["docs/**", ".github/workflows/pages.yml"]
+    paths: ["docs/**", ".github/workflows/pages.yml", "pyproject.toml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +21,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: The studio's base files, from the release pyproject.toml names
+        run: |
+          v=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          curl -fsSL "https://github.com/alexnodeland/xiangqi/releases/download/v$v/xiangqi-3mf-with-project-settings.zip" -o "$RUNNER_TEMP/p.zip"
+          mkdir -p docs/print
+          unzip -o -j "$RUNNER_TEMP/p.zip" 'xiangqi-board.3mf' 'xiangqi-pieces-red.3mf' 'xiangqi-pieces-black.3mf' -d docs/print
+          ls -la docs/print
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs

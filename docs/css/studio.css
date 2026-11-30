@@ -3,9 +3,6 @@
    the panel scrolling beneath it. */
 .stband [hidden],.studioband [hidden]{display:none!important}
 html{overflow-anchor:none}  /* js/studio.js keeps a tapped slot in place itself */
-/* the bar's links keep their width: on a narrow phone the row scrolls sideways rather than squeezing the words into each
-   other (they already overlap at 320 px on the other pages; this belongs in site.css once Studio is in every bar) */
-.site-nav nav a{flex:none}
 
 /* the title */
 .stband{padding-top:clamp(28px,4vw,52px);padding-bottom:clamp(26px,3.4vw,44px)}
@@ -166,3 +163,10 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped slot in place itself 
 @media(max-width:520px){.themes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(pointer:coarse){.lines button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.sw::before,.theme,.slot,.feat{transition:none}}
+
+/* the download: one button per print */
+.download{margin-top:22px}
+.download h3{font:700 17px/1.3 var(--kai);margin:0 0 6px}
+.dlbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.dlbtns .btn{min-height:44px}
+.dlstatus:empty{display:none}

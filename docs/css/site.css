@@ -298,3 +298,6 @@ a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent
   input[type=range]::-webkit-slider-thumb{width:30px;height:30px;margin-top:-12px}
   input[type=range]::-moz-range-thumb{width:30px;height:30px}
 }
+
+/* the bar's links keep their width: on a narrow phone the row scrolls sideways rather than squeezing words together */
+.site-nav nav a{flex:none}

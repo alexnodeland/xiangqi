@@ -22,14 +22,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=b17865b85c">
+<link rel="stylesheet" href="css/site.css?v=7f09ba68ba">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 
 <header class="site-nav band-x"><div class="wrap navbar">
   <a class="brand" href="./" data-i18n-skip><b lang="zh-Hant">象棋</b><span>xiangqi</span></a>
-  <nav aria-label="Site"><a class="wide" href="#pieces">Pieces</a><a class="wide" href="#board">Board</a><a href="#play">Play</a><a href="print.html">Print</a><a href="guide.html">Guide</a><a class="gh" href="https://github.com/alexnodeland/xiangqi" data-i18n-skip>GitHub</a></nav>
+  <nav aria-label="Site"><a class="wide" href="#pieces">Pieces</a><a class="wide" href="#board">Board</a><a href="#play">Play</a><a href="print.html">Print</a><a href="guide.html">Guide</a><a href="studio.html">Studio</a><a class="gh" href="https://github.com/alexnodeland/xiangqi" data-i18n-skip>GitHub</a></nav>
   <div class="langs" data-i18n-skip><a href="./" hreflang="en" lang="en" aria-current="true">EN</a><a href="zh-hans/" hreflang="zh-Hans" lang="zh-Hans">简</a><a href="zh-hant/" hreflang="zh-Hant" lang="zh-Hant">繁</a></div>
 </div></header>
 
@@ -74,7 +74,7 @@
   <div>
     <div class="boardstage" id="boardStage"><div class="loading" id="boardLoading"><span class="t">Loading the board</span></div></div>
     <div class="fold"><label for="foldRange">Fold</label><input id="foldRange" type="range" min="0" max="180" value="0" step="1" aria-describedby="foldTicks"><output id="foldOut" for="foldRange">0°</output>
-      <div class="ticks" id="foldTicks"><span>Open</span><span>Halfway</span><span>Closed</span></div></div>
+      <div class="ticks" id="foldTicks"><span class="t">Open</span><span class="t">Halfway</span><span class="t">Closed</span></div></div>
   </div>
   <div>
     <div class="head"><span class="say mark" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">Chǔ</span><b>楚</b><span class="jp">co2</span></span><span class="c"><span class="py">hé</span><b>河</b><span class="jp">ho4</span></span></span>
@@ -136,7 +136,7 @@
 <footer class="site-foot band-x"><div class="wrap foot">
   <div class="fbrand"><span class="say" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">xiàng</span><b>象</b><span class="jp">zoeng6</span></span><span class="c"><span class="py">qí</span><b>棋</b><span class="jp">kei4</span></span></span>
     <p>A chess set you learn to read. Free to print for personal use.</p></div>
-  <div><h4>The set</h4><nav aria-label="The set"><a href="#pieces">Pieces</a><a href="#board">Board</a><a href="#play">How to play</a><a href="print.html">Print it</a><a href="guide.html">Companion guide</a></nav></div>
+  <div><h4>The set</h4><nav aria-label="The set"><a href="#pieces">Pieces</a><a href="#board">Board</a><a href="#play">How to play</a><a href="print.html">Print it</a><a href="guide.html">Companion guide</a><a href="studio.html">Studio</a></nav></div>
   <div><h4>Source</h4><nav aria-label="Source"><a href="https://github.com/alexnodeland/xiangqi">GitHub repository</a><a href="https://github.com/alexnodeland/xiangqi/releases/tag/v0.2.0"><span class="t">Release</span> v0.2.0</a><a href="https://github.com/alexnodeland/xiangqi/blob/main/PRINTING.md">Print notes</a><a href="https://github.com/alexnodeland/xiangqi/issues">Report a print</a></nav></div>
   <div><h4>Made with</h4><nav aria-label="Made with"><a href="https://makerworld.com/models/153096">Josh-3D's original</a><a href="https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project">Ancient Chinese Characters</a><a href="https://github.com/lxgw/LxgwWenKai">LXGW WenKai</a><a href="https://www.freecad.org/" data-i18n-skip>FreeCAD</a></nav></div>
   <p class="legal">The Chinese pages are translated from the English; corrections are welcome on <a href="https://github.com/alexnodeland/xiangqi/issues">GitHub</a>. A remix of <a href="https://makerworld.com/models/153096">“Chinese Chess w/magnets!” by Josh-3D</a>. Models, renders and guide text: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Code: MIT. Fonts: LXGW WenKai and Noto (OFL). Glyph tracings: public domain.</p>

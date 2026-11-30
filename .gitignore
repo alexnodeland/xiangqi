@@ -13,3 +13,5 @@ ref/parts/
 .venv/
 .pytest_cache/
 .ruff_cache/
+# the studio's base files: the Pages workflow copies them from the release
+docs/print/

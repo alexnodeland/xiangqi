@@ -167,7 +167,8 @@ def rewrite_urls(soup):
     el["data-root"] = "../"
 
 
-ASSETS = ["css/site.css", "css/guide.css", "css/studio.css", "js/viewer.js", "js/terms.js", "js/studio.js"]
+ASSETS = ["css/site.css", "css/guide.css", "css/studio.css", "js/viewer.js", "js/terms.js", "js/studio.js",
+          "js/studio-download.js"]
 
 
 def stamp(html, page=None):
