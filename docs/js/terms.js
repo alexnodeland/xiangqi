@@ -171,13 +171,20 @@
     t.setAttribute("aria-expanded", "false");
     t.setAttribute("aria-describedby", "termcard");
     t.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { clearTimeout(hideT); showT = setTimeout(() => show(t), 110); } });
-    t.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { clearTimeout(showT); hideT = setTimeout(hide, 160); } });
+    // leaving the word starts a short close, which the card cancels if the pointer reaches it, so its links can be
+    // clicked; it closes once the pointer has left both
+    t.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { clearTimeout(showT); hideT = setTimeout(hide, 260); } });
     // focus opens the card only from the keyboard: a tap focuses the word too, and opening on that focus let the
     // tap's own click close the card again, so a phone needed two taps
     t.addEventListener("focus", () => { if (!refocus && t.matches(":focus-visible")) show(t); });
     t.addEventListener("blur", e => { if (!card.contains(e.relatedTarget)) hideT = setTimeout(hide, 120); });
     t.addEventListener("click", e => { e.preventDefault(); clearTimeout(showT); current === t && !card.hidden ? hide() : show(t); });
-    t.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); current === t ? hide() : show(t); } });
+    t.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); current === t ? hide() : show(t); }
+      // Tab from a word whose card has links (the footnotes, the board's pieces) goes into the card
+      const first = current === t && !card.hidden && card.querySelector("a[href]");
+      if (e.key === "Tab" && !e.shiftKey && first) { e.preventDefault(); first.focus(); }
+    });
   }
   const wireAll = root => root.querySelectorAll && root.querySelectorAll(".term[data-term]").forEach(wire);
   wireAll(document);
@@ -215,6 +222,12 @@
   let refocus = false;  // Escape hands focus back to the word without reopening its card
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && current) { const t = current; hide(); refocus = true; t.focus({ preventScroll: true }); refocus = false; }
+  });
+  card.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") clearTimeout(hideT); });
+  // the pointer leaving the card closes it, unless the keyboard is working inside it (a clicked link doesn't count)
+  card.addEventListener("pointerleave", e => {
+    const a = document.activeElement;
+    if (e.pointerType === "mouse" && !(card.contains(a) && a.matches(":focus-visible"))) hideT = setTimeout(hide, 260);
   });
   card.addEventListener("focusout", e => { if (!card.contains(e.relatedTarget) && e.relatedTarget !== current) hideT = setTimeout(hide, 120); });
   document.addEventListener("pointerdown", e => { if (current && !e.target.closest(".term") && !e.target.closest("#termcard")) hide(); });
