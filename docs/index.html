@@ -15,6 +15,7 @@
 <meta property="og:url" content="https://xiangqi.alexnodeland.com/">
 <meta property="og:image" content="https://xiangqi.alexnodeland.com/img/board-play.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<script>/* the print section moved to its own page: old links to it still land there */if(/^#(downloads|dl)$/.test(location.hash))location.replace("print.html")</script>
 <script id="lang-redirect">/* a Chinese browser goes to the Chinese page once; a choice made on the switch sticks */try{if(!localStorage.getItem("xq-lang")){var l=((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();if(l.indexOf("zh")===0){var d=/hant|tw|hk|mo/.test(l)?"zh-hant/":"zh-hans/",f=location.pathname.split("/").pop();location.replace(d+(f==="index.html"?"":f)+location.hash)}}}catch(e){}</script>
 <link rel="icon" href="img/tops/black-chariot.png">
 <link rel="apple-touch-icon" href="img/tops/black-chariot.png">
@@ -28,7 +29,7 @@
 
 <header class="site-nav band-x"><div class="wrap navbar">
   <a class="brand" href="./" data-i18n-skip><b lang="zh-Hant">象棋</b><span>xiangqi</span></a>
-  <nav aria-label="Site"><a class="wide" href="#pieces">Pieces</a><a class="wide" href="#board">Board</a><a href="#play">Play</a><a href="#downloads">Print</a><a href="guide.html">Guide</a><a class="gh" href="https://github.com/alexnodeland/xiangqi" data-i18n-skip>GitHub</a></nav>
+  <nav aria-label="Site"><a class="wide" href="#pieces">Pieces</a><a class="wide" href="#board">Board</a><a href="#play">Play</a><a href="print.html">Print</a><a href="guide.html">Guide</a><a class="gh" href="https://github.com/alexnodeland/xiangqi" data-i18n-skip>GitHub</a></nav>
   <div class="langs" data-i18n-skip><a href="./" hreflang="en" lang="en" aria-current="true">EN</a><a href="zh-hans/" hreflang="zh-Hans" lang="zh-Hans">简</a><a href="zh-hant/" hreflang="zh-Hant" lang="zh-Hant">繁</a></div>
 </div></header>
 
@@ -40,7 +41,7 @@
     <p class="lede">Each piece wears its character in the oldest form that survives, carved in <span class="term" data-term="oracle-bone">bone</span> or cast in <span class="term" data-term="bronze-script">bronze</span> as much as three thousand years ago. Around the rim: simplified and traditional script, Mandarin and Cantonese. Underneath: an old saying, set like a coin. And the board folds shut to become the box.</p>
     <p class="status"><b>Not printed yet.</b> Designed and checked in CAD. Start with the two test prints.</p>
     <div class="btns">
-      <a class="btn solid" href="#downloads"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v10m-4-4 4 4 4-4M4 17h12"/></svg><span class="t">Download the prints</span></a>
+      <a class="btn solid" href="print.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v10m-4-4 4 4 4-4M4 17h12"/></svg><span class="t">Download the prints</span></a>
       <a class="btn ghost" href="guide.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10 5c-2-1.5-4.5-2-7-1.5v11c2.5-.5 5 0 7 1.5 2-1.5 4.5-2 7-1.5v-11c-2.5-.5-5 0-7 1.5zm0 0v11"/></svg><span class="t">Read the guide</span></a>
     </div>
   </div>
@@ -122,28 +123,6 @@
     </ul>
   </div>
 </div></section>
-
-<section class="band" id="downloads"><div class="wrap">
-  <div class="head"><span class="say mark" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">kāi</span><b>開</b><span class="jp">hoi1</span></span><span class="c"><span class="py">jú</span><b>局</b><span class="jp">guk6</span></span></span>
-    <h2>Print your own.</h2></div>
-  <p class="intro">Open a 3MF in Bambu Studio and every part already knows its filament: slot 1, the bulk colour, on the X2D's single-spool nozzle; slots 2 and 3 from the AMS. Print in this order. The two test prints come first: they're your opening.</p>
-  <ol class="steps" id="dl"></ol>
-  <div class="also" id="dlAlso"><span class="t">Also</span></div>
-  <div class="cols" style="margin-top:40px">
-    <div><h3>You'll need</h3><ul class="list">
-      <li>81 magnets, 4 × 6 mm: 32 in the pieces, 45 sealed in the board, 4 catches</li>
-      <li>77 steel discs, ½ inch across and 1 mm thick (up to 1.2 mm fits), sold as magnet strike plates: 32 in the pieces and 45 in the board, all from <a href="https://www.amazon.com/totalElement-Steel-Discs-Strike-Plates/dp/B091J97J2B">one 250 pack on Amazon</a>. Avoid 304 stainless, which is barely magnetic</li>
-      <li>4 round rubber bumpers, 8 mm across and 2–2.5 mm thick, for the feet</li>
-      <li>PLA in bronze, off-white and black for the pieces; cream, brown and white for the board</li>
-      <li>A matched pair of 0.2 mm hotends for the pieces; 0.4 mm for the board</li></ul></div>
-    <div><h3>Two pauses per print</h3><ul class="list">
-      <li><b>Pieces:</b> at <b>2.6 mm</b> drop a steel disc into each piece; at <b>8.6 mm</b> a magnet, which snaps onto its disc.</li>
-      <li><b>Board:</b> at <b>2.4 mm</b> drop the steel discs into the lid; at <b>7.6 mm</b> the magnets into the storage half.</li>
-      <li><b>One rule for every magnet:</b> touch the end that goes in first to a finished piece's underside. If it pulls, drop it in that way. (For the very first four, take them off one stacked column without turning them over.)</li>
-      <li>To add the pauses in Bambu Studio's preview, right-click the layer slider and choose Add pause, on the first layer above each height.</li></ul></div>
-  </div>
-</div></section>
-
 <section class="band brown"><div class="wrap cols">
   <div>
     <div class="head"><div class="marks"><span class="say mark pair" lang="zh-Hans" aria-hidden="true"><span class="c"><span class="py">xià</span><b>下</b></span><span class="c"><span class="py">qí</span><b>棋</b></span></span><span class="slash" aria-hidden="true">/</span><span class="say mark pair" lang="zh-Hant" aria-hidden="true"><span class="c"><b>捉</b><span class="jp">zuk1</span></span><span class="c"><b>棋</b><span class="jp">kei2</span></span></span></div>
@@ -157,7 +136,7 @@
 <footer class="site-foot band-x"><div class="wrap foot">
   <div class="fbrand"><span class="say" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">xiàng</span><b>象</b><span class="jp">zoeng6</span></span><span class="c"><span class="py">qí</span><b>棋</b><span class="jp">kei4</span></span></span>
     <p>A chess set you learn to read. Free to print for personal use.</p></div>
-  <div><h4>The set</h4><nav aria-label="The set"><a href="#pieces">Pieces</a><a href="#board">Board</a><a href="#play">How to play</a><a href="#downloads">Print it</a><a href="guide.html">Companion guide</a></nav></div>
+  <div><h4>The set</h4><nav aria-label="The set"><a href="#pieces">Pieces</a><a href="#board">Board</a><a href="#play">How to play</a><a href="print.html">Print it</a><a href="guide.html">Companion guide</a></nav></div>
   <div><h4>Source</h4><nav aria-label="Source"><a href="https://github.com/alexnodeland/xiangqi">GitHub repository</a><a href="https://github.com/alexnodeland/xiangqi/releases/tag/v0.1.0">Release v0.1.0</a><a href="https://github.com/alexnodeland/xiangqi/blob/main/PRINTING.md">Print notes</a><a href="https://github.com/alexnodeland/xiangqi/issues">Report a print</a></nav></div>
   <div><h4>Made with</h4><nav aria-label="Made with"><a href="https://makerworld.com/models/153096">Josh-3D's original</a><a href="https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project">Ancient Chinese Characters</a><a href="https://github.com/lxgw/LxgwWenKai">LXGW WenKai</a><a href="https://www.freecad.org/" data-i18n-skip>FreeCAD</a></nav></div>
   <p class="legal">The Chinese pages are translated from the English; corrections are welcome on <a href="https://github.com/alexnodeland/xiangqi/issues">GitHub</a>. A remix of <a href="https://makerworld.com/models/153096">“Chinese Chess w/magnets!” by Josh-3D</a>. Models, renders and guide text: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Code: MIT. Fonts: LXGW WenKai and Noto (OFL). Glyph tracings: public domain.</p>
@@ -168,24 +147,7 @@
 <script>
 {
 const ROOT = document.documentElement.dataset.root || "", T = window.XQ_T || {}, t = s => T[s] || s;  // see src/i18n.py
-const REL = "https://github.com/alexnodeland/xiangqi/releases/download/v0.1.0/";  // the tag is pyproject.toml's version (tests/test_site.py)
-const DL = [  // in print order
-  ["xiangqi-coupon.3mf", "Piece test", "Four real pieces with every tone mark, both text colours and the pieces' two pauses.", "0.2 mm nozzle · about 2.5 h"],
-  ["xiangqi-hinge-coupon.3mf", "Hinge test", "The middle of the hinge, with three magnet and three disc pockets: the fold, the board's pauses and the grip.", "0.4 mm nozzle · under 1 h"],
-  ["xiangqi-pieces-red.3mf", "Red pieces", "Sixteen weighted, white-topped pieces with bronze and oracle-bone tops, simplified sayings underneath. Two pauses.", "0.2 mm nozzle · about 9 h"],
-  ["xiangqi-pieces-black.3mf", "Black pieces", "Sixteen weighted, black-topped pieces with oracle-bone, bronze and seal tops, traditional sayings underneath. Two pauses.", "0.2 mm nozzle · about 9 h"],
-  ["xiangqi-board.3mf", "Folding board", "Both halves and the hinge in one print, face down, with two pauses.", "0.4 mm nozzle · about 9 h"]];
-const ALSO = [
-  ["xiangqi-3mf-with-project-settings.zip", "3MFs with project settings", "for when Bambu Studio refuses the files above"],
-  ["xiangqi-stl.zip", "STL parts", "for other slicers"],
-  ["xiangqi-step.zip", "STEP (CAD)", "for remixing"]];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const dl = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v10m-4-4 4 4 4-4M4 17h12"/></svg>';
-document.getElementById("dl").innerHTML = DL.map(([f, title, d, meta]) => `<li>
-  <div><h3>${esc(t(title))} <small>${esc(t(meta))}</small></h3><p>${esc(t(d))}</p></div>
-  <a class="btn dark" href="${REL}${f}" aria-label="${esc(t("Download"))} ${esc(t(title))}, ${esc(f)}">${dl}${esc(f).replace(/-/g, "-<wbr>")}</a></li>`).join("");
-document.getElementById("dlAlso").insertAdjacentHTML("beforeend", ALSO.map(([f, title, why]) =>
-  `<a class="btn line" href="${REL}${f}" title="${esc(t(why))}">${dl}${esc(t(title))}</a>`).join(""));
 fetch(ROOT + "data/set.json").then(r => r.json()).then(d => {
   document.querySelector("#talk tbody").innerHTML = d.talk.map(t => `<tr><td>${esc(t.en)}</td><td class="zh"><span lang="zh-Hans">${esc(t.mandarin[0])}</span> <i>${esc(t.mandarin[1])}</i></td><td class="zh"><span lang="zh-Hant">${esc(t.cantonese[0])}</span> <i>${esc(t.cantonese[1])}</i></td></tr>`).join("");
 }).catch(() => {});

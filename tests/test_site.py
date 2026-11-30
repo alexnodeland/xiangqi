@@ -38,7 +38,7 @@ VERSION = re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text
 
 
 def test_downloads_are_release_assets():
-    html = (DOCS / "index.html").read_text(encoding="utf-8")
+    html = (DOCS / "print.html").read_text(encoding="utf-8")
     linked = set(re.findall(r"releases/download/v[\w.]+/([\w.-]+)", html))
     if "releases/download/" in html:  # the buttons are built in JS from a list of file names
         linked |= set(re.findall(r'"(xiangqi-[\w.-]+\.(?:3mf|zip))"', html))
@@ -48,7 +48,7 @@ def test_downloads_are_release_assets():
 
 def test_release_links_carry_the_version():
     """A pre-release never answers /releases/latest, so every link names the tag: v + pyproject.toml's version."""
-    for path in (DOCS / "index.html", DOCS / "guide.html", ROOT / "README.md"):
+    for path in [*sorted(DOCS.glob("*.html")), ROOT / "README.md"]:
         text = path.read_text(encoding="utf-8")
         assert "releases/latest" not in text, "%s links /releases/latest" % path.name
         tags = set(re.findall(r"releases/(?:download|tag)/(v[\w.]+)", text))
@@ -155,3 +155,11 @@ def test_font_covers_every_chinese_character():
     data = (DOCS / "data" / "set.json").read_text(encoding="utf-8")
     missing = sorted({c for c in CJK.findall(data) if ord(c) not in tc | sc})
     assert not missing, "site data: not in the fonts: %s" % "".join(missing)
+
+
+def test_old_print_links_reach_the_print_page():
+    """The print section moved from the landing page to print.html: nothing links the old anchor, and a link from
+    elsewhere to /#downloads or /#dl is forwarded."""
+    for path in pages() + [DOCS / "404.html", ROOT / "README.md"]:
+        assert "#downloads" not in path.read_text(encoding="utf-8").replace("(downloads|dl)", ""), path.name
+    assert 'location.replace("print.html")' in (DOCS / "index.html").read_text(encoding="utf-8")
