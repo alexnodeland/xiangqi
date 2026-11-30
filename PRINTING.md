@@ -32,13 +32,39 @@ What changed:
    text, top disc, top glyph and underside saying, on filaments 1, 2 and 3. If Bambu won't take a file, use the copy with the same
    name in `out/fallback/`. Those carry Josh-3D's project settings block and ask you to switch the printer to the
    X2D.
-2. **Print the two coupons:** the 4 pieces, and the hinge.
-   - The piece coupon has the pieces' two pauses (steel discs, then magnets; see Print): it rehearses them.
-   - Check the side text and tone marks, and the weight in the hand.
-   - Check that the hinge coupon folds a full 180° without welding.
-3. **Test the grip and the pauses.** The hinge coupon has three sealed magnets in half A and three sealed steel discs
-   in half B (x = −23, 0, 23). Add the two pauses (2.4 mm and 7.6 mm, see Print), drop them in, and compare how a
-   coupon piece grips each half before committing to the full board.
+2. **Print the two coupons, in two rounds.** The first needs no hardware; the second needs the magnets and steel discs.
+   Each check names what a failure points to in the CAD.
+
+### Round 1: no magnets or discs yet
+
+Print `xiangqi-coupon.3mf` (0.2 mm nozzle, about 2.6 h) and `xiangqi-hinge-coupon.3mf` (0.4 mm, under 1 h). Add the
+pauses as for a real print (see Print): at each one the pocket is open, so measure it, then resume and let it seal
+over empty. These pieces are for testing only.
+
+| Check | Expect | If not |
+|---|---|---|
+| Piece disc pocket, at the 2.6 mm pause | 13.2 mm across, 1.3 mm deep | A ½-inch disc (12.7 mm) needs ≥ 12.9 mm: raise `WDISC_D` in `src/pieces.py` |
+| Piece magnet pocket, at the 8.6 mm pause | 4.1 mm across | A 4 mm magnet needs ≥ 4.05 mm: raise `MAG_R` |
+| Board disc pockets (hinge coupon, half B), at 2.4 mm | 13.2 mm across, 1.4 mm deep | Raise `DISC_D` / `DISC_POCKET` in `src/board.py` |
+| Board magnet pockets (hinge coupon, half A), at 7.6 mm | 4.09 mm across, 6.2 mm deep | Raise `MAG_D` / `MAG_POCKET` |
+| Tone marks and pinyin on the rim | Every mark separate and readable | Thin or merged strokes: raise the rim text size, or check the purge between colours |
+| Top glyph, underside saying | Clean edges, no colour bleeding into the body | Bleed: raise the flushing volumes in Bambu Studio before touching the CAD |
+| Hinge coupon | Folds a full 180° by hand, without force or clicking, and stops flat when opened | Welded or stiff: raise `KN_GAP` (0.5 mm); doesn't stop flat: check `flat_open_stop` |
+| 九宮 and the margin talk (on the full board only) | Readable at arm's length | Below the 0.4 mm nozzle's limit: raise `PALACE_EM` or the talk sizes in `src/boardface.py` |
+
+### Round 2: with the hardware
+
+Print the piece coupon again with the steel discs and magnets in, and the hinge coupon with its three discs and
+three magnets.
+
+| Check | Expect | If not |
+|---|---|---|
+| Discs drop in flat at the pause, sticky side down if they have backing | Flush, nothing standing proud | Proud: the pocket is too shallow (`WDISC_T_MAX`, `DISC_POCKET`) |
+| Magnets drop in and snap onto the disc | Seated, below the next layer | Proud: `MAGNET_L_MAX`, `MAG_POCKET` |
+| A finished piece on a board magnet (hinge coupon, half A) | Holds when the coupon is turned on its side | Weak: thinner skin (`SKIN_A`) or a stronger magnet grade |
+| A piece over a board disc (half B) | Pulled flat onto its point | Weak: the disc is too far down (`SKIN_B`) |
+| Weight in the hand | About 3.5 g, against the original's 2.5 g | Feels light: switch the piece plates to solid infill, or add a second disc (see ROADMAP.md) |
+| Polarity | Every magnet goes in the same way round | See Hardware: the first four come off one stacked column |
 
 What has been checked:
 
