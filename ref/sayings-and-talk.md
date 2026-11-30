@@ -75,3 +75,19 @@ Red's are printed in simplified and black's in traditional.
 - "Your move" (到你, 輪到你了) and "good move" (好棋).
 - 紅先黑後 as a set phrase.
 - The everyday Cantonese term for checkmate.
+
+## Website marks and the rules section (2026-11-30)
+
+The reading stacks on the website (`site_marks` in `data/set.json`) reuse readings already verified above where they
+can. The new characters were checked against two sources: Unihan (kMandarin, kCantonese) and CUHK 粵語審音配詞字庫.
+
+| Character | Mandarin (Unihan) | Cantonese (Unihan) | Cantonese (CUHK) |
+|---|---|---|---|
+| 走 | zǒu | zau2 | zau2 |
+| 日 | rì | jat6 | jat6 |
+| 田 | tián | tin4 | tin4 |
+| 後 | hòu | hau6 | hau6 |
+| 軍 | jūn | gwan1 | gwan1 |
+
+- 馬走日，象走田: the classic mnemonic for the horse's and elephant's moves.
+- 馬後炮: the horse-and-cannon mate, and an everyday idiom for belated help (Wiktionary 馬後炮).

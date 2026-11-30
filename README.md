@@ -101,7 +101,7 @@ with every part's filament pre-assigned, plus STL and STEP. The details are in *
 
 ## 📚 Learn as you play
 
-The **[companion guide](https://alexnodeland.github.io/xiangqi/guide.html)** covers each piece's story:
+The **[companion guide](https://alexnodeland.github.io/xiangqi/guide.html)** starts with **[how to play](https://alexnodeland.github.io/xiangqi/guide.html#play)**: the goal, the rules in a minute, two moves you can read from their characters (馬走日, 象走田), and first strategy for opening, attack and defence. Then each piece's story:
 
 - how its character grew from a picture, and why red and black differ
 - its readings in Mandarin and Cantonese

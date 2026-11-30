@@ -99,20 +99,32 @@ async function show(name) {
 }
 
 const picker = document.getElementById("picker");
-for (const side of ["black", "red"]) for (const kind of KINDS) {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.dataset.name = `${side}-${kind}`;
-  b.setAttribute("aria-label", `${side} ${kind}`);
-  b.innerHTML = `<img src="img/tops/${side}-${kind}.png" alt="">`;
-  b.addEventListener("click", () => show(b.dataset.name));
-  picker.appendChild(b);
+for (const side of ["black", "red"]) {
+  const label = document.createElement("span");
+  label.className = "side-label";
+  label.textContent = side === "black" ? "Black" : "Red";
+  picker.appendChild(label);
+  for (const kind of KINDS) {
+    const b = document.createElement("button");
+    const name = `${side === "black" ? "Black" : "Red"} ${IDS[kind]}`;
+    b.type = "button";
+    b.dataset.name = `${side}-${kind}`;
+    b.setAttribute("aria-label", name);
+    b.title = name;
+    b.innerHTML = `<img src="img/tops/${side}-${kind}.png" alt="">`;
+    b.addEventListener("click", () => show(b.dataset.name));
+    picker.appendChild(b);
+  }
 }
 document.getElementById("flipBtn").addEventListener("click", e => {
   flipTarget = flipTarget ? 0 : Math.PI;
   e.currentTarget.textContent = flipTarget ? "Turn it back" : "Turn it over";
 });
-show(current).catch(() => { document.getElementById("pieceLoading").textContent = "Couldn't load the model."; });
+const failed = id => {  // the spinner stops and says so; the renders further down still show the set
+  const el = document.getElementById(id);
+  if (el) { el.classList.add("failed"); el.innerHTML = "<span>The 3D model didn't load. The pictures below show it.</span>"; }
+};
+show(current).catch(() => failed("pieceLoading"));
 
 // --- the board --------------------------------------------------------------------------------------------
 const boardEl = document.getElementById("boardStage");
@@ -121,6 +133,7 @@ let B = null, halfA = null, auto = !reduced, t0 = performance.now();
 const setFold = deg => {
   if (halfA) halfA.rotation.x = THREE.MathUtils.degToRad(deg);
   range.value = String(Math.round(deg));
+  range.style.setProperty("--fill", `${(deg / 180) * 100}%`);  // the track fills behind the bronze handle
   out.textContent = `${Math.round(deg)}°`;
 };
 range.addEventListener("input", () => { auto = false; setFold(+range.value); });
@@ -135,7 +148,7 @@ new IntersectionObserver((entries, io) => {
     B.scene.add(s);
     frame(B.camera, B.controls, s, 1.5, 0.75);
     document.getElementById("boardLoading")?.remove();
-  }, undefined, () => { document.getElementById("boardLoading").textContent = "Couldn't load the model."; });
+  }, undefined, () => failed("boardLoading"));
 }, { rootMargin: "200px" }).observe(boardEl);
 
 // --- one loop drives both -------------------------------------------------------------------------------

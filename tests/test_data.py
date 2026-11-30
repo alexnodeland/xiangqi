@@ -136,14 +136,24 @@ def test_site_marks_agree_with_the_set():
     river = DATA["river"]["a"]
     assert joined(MARKS[river[0]]["pinyin"]) == river[1].replace(" ", "").lower()
     assert " ".join(MARKS[river[0]]["jyutping"]) == river[2]
+    check = next(t for t in DATA["talk"] if t["en"] == "check")
+    assert joined(MARKS[check["cantonese"][0]]["pinyin"]) == check["mandarin"][1].replace(" ", "")
+    assert " ".join(MARKS[check["cantonese"][0]]["jyutping"]) == check["cantonese"][1]
+    for piece in DATA["pieces"]:  # a character a mark shares with a piece reads as that piece does
+        for side in ("red", "black"):
+            d = piece[side]
+            for m in DATA["site_marks"]:
+                for i, ch in enumerate(m["text"]):
+                    if ch == d["trad"] and m["jyutping"] and ch in "馬象炮":
+                        assert m["jyutping"][i] == d["jyutping"], (m["text"], ch, d["jyutping"])
     play = next(t for t in DATA["talk"] if t["en"] == "play chess")
     assert joined(MARKS[play["mandarin"][0]]["pinyin"]) == play["mandarin"][1].replace(" ", "")
     assert " ".join(MARKS[play["cantonese"][0]]["jyutping"]) == play["cantonese"][1]
 
 
 def test_site_stacks_come_from_the_data():
-    """Every character the landing page sets with readings above/below matches a mark in data/set.json."""
-    html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    """Every character the site sets with readings above/below matches a mark in data/set.json."""
+    html = "".join((ROOT / "docs" / p).read_text(encoding="utf-8") for p in ("index.html", "guide.html"))
     known = set()
     for m in DATA["site_marks"]:
         for i, ch in enumerate(m["text"]):

@@ -5,51 +5,60 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>象棋 Xiangqi · a chess set you learn to read</title>
 <meta name="description" content="A 3D-printable Chinese chess set for learners: each piece wears its character in its oldest surviving form, with simplified and traditional script, Mandarin and Cantonese readings, and a saying underneath. The board folds into its own case.">
+<meta name="theme-color" content="#56351a">
+<meta property="og:type" content="website">
 <meta property="og:title" content="象棋 Xiangqi · a chess set you learn to read">
 <meta property="og:description" content="Ancient-script tops, two scripts, Mandarin and Cantonese, and a board that is its own case. Free to print.">
-<meta property="og:image" content="img/board-play.jpg">
+<meta property="og:url" content="https://alexnodeland.github.io/xiangqi/">
+<meta property="og:image" content="https://alexnodeland.github.io/xiangqi/img/board-play.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/tops/black-chariot.png">
+<link rel="apple-touch-icon" href="img/tops/black-chariot.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=7">
+<link rel="stylesheet" href="css/site.css?v=9">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 
-<header class="band brown"><div class="wrap">
-  <nav class="top"><a class="brand" href="./" lang="zh-Hant">象棋</a>
-    <div class="links"><a href="#pieces">Pieces</a><a href="#board">Board</a><a href="#downloads">Print</a><a href="guide.html">Guide</a><a href="https://github.com/alexnodeland/xiangqi">GitHub</a></div></nav>
-  <div class="hero">
-    <div>
-      <h1><span class="sr">象棋, xiàngqí, zoeng6 kei4: </span><span class="say big" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">xiàng</span><b>象</b><span class="jp">zoeng6</span></span><span class="c"><span class="py">qí</span><b>棋</b><span class="jp">kei4</span></span></span>
-        <span class="tag">A chess set you learn to read.</span></h1>
-      <p class="key">Mandarin rides above each character, Cantonese below, just as they wrap the pieces.</p>
-      <p class="lede">Each piece wears its character in the oldest form that survives, carved in bone or cast in bronze as much as three thousand years ago. Around the rim: simplified and traditional script, Mandarin and Cantonese. Underneath: an old saying, set like a coin. And the board folds shut to become the box.</p>
-      <p class="status"><b>Not printed yet.</b> Designed and checked in CAD. Start with the two test prints.</p>
-      <div class="btns"><a class="btn solid" href="#downloads">Download the prints</a><a class="btn ghost" href="guide.html">Read the guide</a></div>
-    </div>
-    <div>
-      <div class="stage" id="pieceStage"><div class="loading" id="pieceLoading">Loading the piece…</div><span class="hint">Drag to turn</span></div>
-      <div class="tools"><div class="now" id="pieceNow" aria-live="polite"></div><button id="flipBtn" type="button">Turn it over</button></div>
-      <div class="picker" id="picker" aria-label="Choose a piece"></div>
+<header class="site-nav band-x"><div class="wrap navbar">
+  <a class="brand" href="./"><b lang="zh-Hant">象棋</b><span>xiangqi</span></a>
+  <nav aria-label="Site"><a href="#pieces">Pieces</a><a href="#board">Board</a><a href="#play">Play</a><a href="#downloads">Print</a><a href="guide.html">Guide</a><a class="gh" href="https://github.com/alexnodeland/xiangqi">GitHub</a></nav>
+</div></header>
+
+<section class="band brown" style="padding-top:clamp(36px,5vw,72px)"><div class="wrap hero">
+  <div>
+    <h1><span class="sr">象棋, xiàngqí, zoeng6 kei4: </span><span class="say big" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">xiàng</span><b>象</b><span class="jp">zoeng6</span></span><span class="c"><span class="py">qí</span><b>棋</b><span class="jp">kei4</span></span></span>
+      <span class="tag">A chess set you learn to read.</span></h1>
+    <p class="key">Mandarin rides above each character, Cantonese below, just as they wrap the pieces.</p>
+    <p class="lede">Each piece wears its character in the oldest form that survives, carved in bone or cast in bronze as much as three thousand years ago. Around the rim: simplified and traditional script, Mandarin and Cantonese. Underneath: an old saying, set like a coin. And the board folds shut to become the box.</p>
+    <p class="status"><b>Not printed yet.</b> Designed and checked in CAD. Start with the two test prints.</p>
+    <div class="btns">
+      <a class="btn solid" href="#downloads"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v10m-4-4 4 4 4-4M4 17h12"/></svg>Download the prints</a>
+      <a class="btn ghost" href="guide.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10 5c-2-1.5-4.5-2-7-1.5v11c2.5-.5 5 0 7 1.5 2-1.5 4.5-2 7-1.5v-11c-2.5-.5-5 0-7 1.5zm0 0v11"/></svg>Read the guide</a>
     </div>
   </div>
-</div></header>
+  <div>
+    <div class="stage" id="pieceStage"><div class="loading" id="pieceLoading"><span>Loading the piece</span></div><span class="hint"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 10a6 6 0 0 1 11-3.3M16 10a6 6 0 0 1-11 3.3M15 3v4h-4M5 17v-4h4"/></svg>Drag to turn</span></div>
+    <div class="tools"><div class="now" id="pieceNow" aria-live="polite"></div><button id="flipBtn" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 10h14M6 6l-3 4 3 4M14 6l3 4-3 4"/></svg><span>Turn it over</span></button></div>
+    <div class="picker" id="picker" role="group" aria-label="Choose a piece"></div>
+  </div>
+</div></section>
 
 <section class="band" style="padding-block:0"><div class="wrap">
   <video class="wide" src="media/assemble.mp4" autoplay muted loop playsinline poster="img/board-play.jpg" aria-label="All 32 pieces settling onto the board, rank by rank"></video>
 </div></section>
 
 <section class="band" id="pieces"><div class="wrap layers">
-  <video src="media/explode.mp4" autoplay muted loop playsinline poster="img/pieces-coupon.jpg" aria-label="One piece coming apart into the layers it prints in"></video>
+  <video src="media/explode.mp4" autoplay muted loop playsinline poster="img/pieces-coupon.jpg" aria-label="One piece coming apart into its layers: glyph, top, steel disc, body, coin saying, magnet"></video>
   <div>
     <div class="head"><span class="say mark" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">qí</span><b>棋</b><span class="jp">kei4</span></span><span class="c"><span class="py">zǐ</span><b>子</b><span class="jp">zi2</span></span></span>
       <h2>Every piece says four things.</h2></div>
     <div class="facts">
       <div class="fact"><div class="ic" lang="zh-Hant">甲</div><div><b>On top, its oldest face</b><p>The character as it was first written, traced from real inscriptions on shell, bone and bronze. Red wears bronze script; black, mostly oracle bone.</p></div></div>
       <div class="fact"><div class="ic" lang="zh-Hans">车</div><div><b>Around the rim, two scripts and two tongues</b><p>车 jū in simplified with its Mandarin, 車 geoi1 in traditional with its Cantonese, a quarter turn apart.</p></div></div>
-      <div class="fact"><div class="ic" lang="zh-Hant">錢</div><div><b>Underneath, a saying minted like a coin</b><p>Four characters ring the magnet like the legend on a cash coin, each saying built on the piece's own character: 過河卒子, the soldier across the river who can't turn back.</p></div></div>
+      <div class="fact"><div class="ic" lang="zh-Hant">錢</div><div><b>Underneath, a saying minted like a coin</b><p>Four characters ring the centre like the legend on a cash coin, each saying built on the piece's own character: 過河卒子, the soldier across the river who can't turn back.</p></div></div>
       <div class="fact"><div class="ic" lang="zh-Hant">磁</div><div><b>Inside, a magnet and a weight</b><p>A sealed 4 × 6 mm magnet sits on a ½-inch steel disc: about 3.5 g in the hand, half again the original's, and the disc backs the magnet so it holds firmly to the board's hidden magnets and steel.</p></div></div>
     </div>
   </div>
@@ -57,8 +66,9 @@
 
 <section class="band tile" id="board"><div class="wrap boardview">
   <div>
-    <div class="boardstage" id="boardStage"><div class="loading mute" id="boardLoading">Loading the board…</div></div>
-    <div class="fold"><label for="foldRange" class="small">Fold</label><input id="foldRange" type="range" min="0" max="180" value="0" step="1"><output id="foldOut" for="foldRange">0°</output></div>
+    <div class="boardstage" id="boardStage"><div class="loading" id="boardLoading"><span>Loading the board</span></div></div>
+    <div class="fold"><label for="foldRange">Fold</label><input id="foldRange" type="range" min="0" max="180" value="0" step="1" aria-describedby="foldTicks"><output id="foldOut" for="foldRange">0°</output>
+      <div class="ticks" id="foldTicks"><span>Open</span><span>Halfway</span><span>Closed</span></div></div>
   </div>
   <div>
     <div class="head"><span class="say mark" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">Chǔ</span><b>楚</b><span class="jp">co2</span></span><span class="c"><span class="py">hé</span><b>河</b><span class="jp">ho4</span></span></span>
@@ -76,13 +86,13 @@
 
 <section class="band"><div class="wrap">
   <h2>Up close</h2>
-  <div class="gallery">
-    <figure><img src="img/board-play.jpg" alt="The board set up for a game" loading="lazy"><figcaption>Set up for a game</figcaption></figure>
-    <figure><img src="img/board-open.jpg" alt="The case open with the pieces in their wells" loading="lazy"><figcaption>Open, every piece in its well</figcaption></figure>
-    <figure><img src="img/board-tray-lineage.jpg" alt="The lineage on the well floors" loading="lazy"><figcaption>Each well shows where its character came from</figcaption></figure>
-    <figure><img src="img/board-lid-guide.jpg" alt="The move guide inside the lid" loading="lazy"><figcaption>The move guide inside the lid</figcaption></figure>
-    <figure><img src="img/pieces-tops.jpg" alt="All fourteen tops" loading="lazy"><figcaption>Fourteen tops in ancient script</figcaption></figure>
-    <figure><img src="img/pieces-undersides.jpg" alt="The coin-style sayings underneath" loading="lazy"><figcaption>Sayings underneath, like coins</figcaption></figure>
+  <div class="gallery" id="gallery">
+    <figure><button type="button"><img src="img/board-play.jpg" alt="The board set up for a game" loading="lazy"></button><figcaption>Set up for a game</figcaption></figure>
+    <figure><button type="button"><img src="img/board-open.jpg" alt="The case open with the pieces in their wells" loading="lazy"></button><figcaption>Open, every piece in its well</figcaption></figure>
+    <figure><button type="button"><img src="img/board-tray-lineage.jpg" alt="The lineage on the well floors" loading="lazy"></button><figcaption>Each well shows where its character came from</figcaption></figure>
+    <figure><button type="button"><img src="img/board-lid-guide.jpg" alt="The move guide inside the lid" loading="lazy"></button><figcaption>The move guide inside the lid</figcaption></figure>
+    <figure><button type="button"><img src="img/pieces-tops.jpg" alt="All fourteen tops" loading="lazy"></button><figcaption>Fourteen tops in ancient script</figcaption></figure>
+    <figure><button type="button"><img src="img/pieces-undersides.jpg" alt="The coin-style sayings underneath" loading="lazy"></button><figcaption>Sayings underneath, like coins</figcaption></figure>
   </div>
   <div class="cols" style="margin-top:28px">
     <div class="media"><video src="media/fold.mp4" autoplay muted loop playsinline poster="img/board-open.jpg" aria-label="The lid folding shut over the stored pieces"></video><p class="small mute">The lid folds over the pieces in their wells.</p></div>
@@ -90,12 +100,31 @@
   </div>
 </div></section>
 
-<section class="band tile" id="downloads"><div class="wrap">
+<section class="band tile" id="play"><div class="wrap">
+  <div class="head"><span class="say mark" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">jiāng</span><b>將</b><span class="jp">zoeng1</span></span><span class="c"><span class="py">jūn</span><b>軍</b><span class="jp">gwan1</span></span></span>
+    <h2>Trap the general, and keep yours safe.</h2></div>
+  <div class="play">
+    <div>
+      <p class="lede">Each side has a general who never leaves his palace, the 3 × 3 box marked with an X. Attack him so that no move can save him: that is checkmate, and the game. Call out 將軍, "check!", each time you threaten him.</p>
+      <p class="mute">Everything else is how you get there: chariots that sweep the board, horses and elephants that move in the shapes of characters, a cannon that leaps to capture, and soldiers that grow stronger once they cross the river.</p>
+      <div class="btns"><a class="btn dark" href="guide.html#play">Rules and first strategy</a></div>
+    </div>
+    <ul class="rules">
+      <li><span class="ic" aria-hidden="true">先</span><div><b>Red moves first</b><p>Then one piece a turn. Pieces stand on the points where lines cross, and capture by moving onto an enemy.</p></div></li>
+      <li><span class="ic" aria-hidden="true">帥</span><div><b>The generals may never face each other</b><p>Not on an open file with nothing between. So each general is a long-range threat of his own.</p></div></li>
+      <li><span class="ic" aria-hidden="true">困</span><div><b>Stalemate loses</b><p>If it is your turn and you have no legal move, the game is over, unlike in Western chess.</p></div></li>
+      <li><span class="ic" aria-hidden="true">止</span><div><b>No endless checking</b><p>Repeat the same checks over and over and you must change course, or lose.</p></div></li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" id="downloads"><div class="wrap">
   <div class="head"><span class="say mark" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">kāi</span><b>開</b><span class="jp">hoi1</span></span><span class="c"><span class="py">jú</span><b>局</b><span class="jp">guk6</span></span></span>
     <h2>Print your own.</h2></div>
-  <p class="intro">Open a 3MF in Bambu Studio and every part already knows its filament: slot 1, the bulk colour, on the X2D's single-spool nozzle; slots 2 and 3 from the AMS. Make the two test prints first. They're your opening.</p>
-  <div class="dlgrid" id="dl"></div>
-  <div class="cols" style="margin-top:32px">
+  <p class="intro">Open a 3MF in Bambu Studio and every part already knows its filament: slot 1, the bulk colour, on the X2D's single-spool nozzle; slots 2 and 3 from the AMS. Print in this order. The two test prints come first: they're your opening.</p>
+  <ol class="steps" id="dl"></ol>
+  <div class="also" id="dlAlso"><span>Also</span></div>
+  <div class="cols" style="margin-top:40px">
     <div><h3>You'll need</h3><ul class="list">
       <li>81 magnets, 4 × 6 mm: 32 in the pieces, 45 sealed in the board, 4 catches</li>
       <li>77 steel discs, ½ inch across and 1 mm thick (up to 1.2 mm fits), sold as magnet strike plates: 32 in the pieces and 45 in the board, all from <a href="https://www.amazon.com/totalElement-Steel-Discs-Strike-Plates/dp/B091J97J2B">one 250 pack on Amazon</a>. Avoid 304 stainless, which is barely magnetic</li>
@@ -106,7 +135,7 @@
       <li><b>Pieces:</b> at <b>2.6 mm</b> drop a steel disc into each piece; at <b>8.6 mm</b> a magnet, which snaps onto its disc.</li>
       <li><b>Board:</b> at <b>2.4 mm</b> drop the steel discs into the lid; at <b>7.6 mm</b> the magnets into the storage half.</li>
       <li><b>One rule for every magnet:</b> touch the end that goes in first to a finished piece's underside. If it pulls, drop it in that way. (For the very first four, take them off one stacked column without turning them over.)</li>
-      <li>To add them in Bambu Studio's preview, right-click the layer slider and choose Add pause, on the first layer above each height.</li></ul></div>
+      <li>To add the pauses in Bambu Studio's preview, right-click the layer slider and choose Add pause, on the first layer above each height.</li></ul></div>
   </div>
 </div></section>
 
@@ -117,35 +146,58 @@
     <p class="lede">Even “play chess” changes between the two: Mandarin says 下棋, Cantonese 捉棋. The guide tells each piece's story, how its character grew from a picture and what to call it in both languages. The table here is the talk printed in the board's margins.</p>
     <div class="btns"><a class="btn solid" href="guide.html">Read the guide</a></div>
   </div>
-  <div class="scroll"><table id="talk"><thead><tr><th>English</th><th>Mandarin</th><th>Cantonese</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table id="talk" class="talk"><thead><tr><th>English</th><th>Mandarin</th><th>Cantonese</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 
-<footer class="band"><div class="wrap">
-  <p>Made with FreeCAD, Blender and a stack of dictionaries. A remix of <a href="https://makerworld.com/models/153096">“Chinese Chess w/magnets!” by Josh-3D</a> (CC BY-NC-SA). Models, renders and guide text: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Code: MIT. Fonts: LXGW WenKai and Noto (OFL). Glyph tracings: public domain, from the Wikimedia Commons Ancient Chinese Characters project. <a href="https://github.com/alexnodeland/xiangqi">Source on GitHub</a>.</p>
+<footer class="site-foot band-x"><div class="wrap foot">
+  <div class="fbrand"><span class="say" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">xiàng</span><b>象</b><span class="jp">zoeng6</span></span><span class="c"><span class="py">qí</span><b>棋</b><span class="jp">kei4</span></span></span>
+    <p>A chess set you learn to read. Free to print for personal use.</p></div>
+  <div><h4>The set</h4><nav aria-label="The set"><a href="#pieces">Pieces</a><a href="#board">Board</a><a href="#play">How to play</a><a href="#downloads">Print it</a><a href="guide.html">Companion guide</a></nav></div>
+  <div><h4>Source</h4><nav aria-label="Source"><a href="https://github.com/alexnodeland/xiangqi">GitHub repository</a><a href="https://github.com/alexnodeland/xiangqi/releases/tag/v0.1.0">Release v0.1.0</a><a href="https://github.com/alexnodeland/xiangqi/blob/main/PRINTING.md">Print notes</a><a href="https://github.com/alexnodeland/xiangqi/issues">Report a print</a></nav></div>
+  <div><h4>Made with</h4><nav aria-label="Made with"><a href="https://makerworld.com/models/153096">Josh-3D's original</a><a href="https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project">Ancient Chinese Characters</a><a href="https://github.com/lxgw/LxgwWenKai">LXGW WenKai</a><a href="https://www.freecad.org/">FreeCAD</a></nav></div>
+  <p class="legal">A remix of <a href="https://makerworld.com/models/153096">“Chinese Chess w/magnets!” by Josh-3D</a>. Models, renders and guide text: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Code: MIT. Fonts: LXGW WenKai and Noto (OFL). Glyph tracings: public domain.</p>
 </div></footer>
+
+<dialog class="viewer" id="viewer" aria-label="Image"><img alt=""><div class="bar"><p></p><button type="button" data-close>Close</button></div></dialog>
 
 <script>
 {
 const REL = "https://github.com/alexnodeland/xiangqi/releases/download/v0.1.0/";  // the tag is pyproject.toml's version (tests/test_site.py)
-const DL = [
-  ["xiangqi-coupon.3mf", "Piece test", "Four real pieces with every tone mark, both text colours and the pieces' two pauses. About 2.5 hours.", "0.2 mm", "print first"],
-  ["xiangqi-hinge-coupon.3mf", "Hinge test", "The middle of the hinge, with three magnet and three disc pockets: tests the fold, the pauses and the grip.", "0.4 mm", "print first"],
-  ["xiangqi-pieces-red.3mf", "Red pieces", "Sixteen weighted, white-topped pieces in bronze script, simplified sayings underneath. Two pauses.", "0.2 mm", "about 9 h"],
-  ["xiangqi-pieces-black.3mf", "Black pieces", "Sixteen weighted, black-topped pieces, mostly oracle bone, traditional sayings underneath. Two pauses.", "0.2 mm", "about 9 h"],
-  ["xiangqi-board.3mf", "Folding board", "Both halves and the hinge in one print, face down, with two pauses.", "0.4 mm", "about 9 h"],
-  ["xiangqi-3mf-with-project-settings.zip", "Same, with settings", "Copies carrying a project-settings block, for when Bambu Studio refuses the files above.", "", "fallback"],
-  ["xiangqi-stl.zip", "STL parts", "Every colour part as its own STL, for other slicers.", "", ""],
-  ["xiangqi-step.zip", "STEP (CAD)", "Solid models for remixing.", "", ""]];
+const DL = [  // in print order
+  ["xiangqi-coupon.3mf", "Piece test", "Four real pieces with every tone mark, both text colours and the pieces' two pauses.", "0.2 mm nozzle · about 2.5 h"],
+  ["xiangqi-hinge-coupon.3mf", "Hinge test", "The middle of the hinge, with three magnet and three disc pockets: the fold, the board's pauses and the grip.", "0.4 mm nozzle · under 1 h"],
+  ["xiangqi-pieces-red.3mf", "Red pieces", "Sixteen weighted, white-topped pieces in bronze script, simplified sayings underneath. Two pauses.", "0.2 mm nozzle · about 9 h"],
+  ["xiangqi-pieces-black.3mf", "Black pieces", "Sixteen weighted, black-topped pieces, mostly oracle bone, traditional sayings underneath. Two pauses.", "0.2 mm nozzle · about 9 h"],
+  ["xiangqi-board.3mf", "Folding board", "Both halves and the hinge in one print, face down, with two pauses.", "0.4 mm nozzle · about 9 h"]];
+const ALSO = [
+  ["xiangqi-3mf-with-project-settings.zip", "3MFs with project settings", "for when Bambu Studio refuses the files above"],
+  ["xiangqi-stl.zip", "STL parts", "for other slicers"],
+  ["xiangqi-step.zip", "STEP (CAD)", "for remixing"]];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-document.getElementById("dl").innerHTML = DL.map(([f, t, d, n, tag]) => `<div class="card">
-  <div class="cardhead"><h3>${esc(t)}</h3>${tag ? `<span class="tag">${esc(tag)}</span>` : ""}</div>
-  <p class="meta">${esc(d)}${n ? ` <span class="nozzle">${esc(n)} nozzle</span>` : ""}</p>
-  <a class="btn dl${f.endsWith(".zip") ? " alt" : ""}" href="${REL}${f}">${esc(f).replace(/-/g, "-<wbr>")}</a></div>`).join("");
+const dl = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v10m-4-4 4 4 4-4M4 17h12"/></svg>';
+document.getElementById("dl").innerHTML = DL.map(([f, t, d, meta]) => `<li>
+  <div><h3>${esc(t)} <small>${esc(meta)}</small></h3><p>${esc(d)}</p></div>
+  <a class="btn dark" href="${REL}${f}" aria-label="Download ${esc(t)}, ${esc(f)}">${dl}${esc(f).replace(/-/g, "-<wbr>")}</a></li>`).join("");
+document.getElementById("dlAlso").insertAdjacentHTML("beforeend", ALSO.map(([f, t, why]) =>
+  `<a class="btn line" href="${REL}${f}" title="${esc(why)}">${dl}${esc(t)}</a>`).join(""));
 fetch("data/set.json").then(r => r.json()).then(d => {
   document.querySelector("#talk tbody").innerHTML = d.talk.map(t => `<tr><td>${esc(t.en)}</td><td class="zh"><span lang="zh-Hans">${esc(t.mandarin[0])}</span> <i>${esc(t.mandarin[1])}</i></td><td class="zh"><span lang="zh-Hant">${esc(t.cantonese[0])}</span> <i>${esc(t.cantonese[1])}</i></td></tr>`).join("");
 }).catch(() => {});
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) {  // no autoplaying loops; each can still be played
+  document.querySelectorAll("video[autoplay]").forEach(v => { v.removeAttribute("autoplay"); v.pause(); v.controls = true; });
+}
+// the image viewer: opens on a click, closes on Escape, the button, or a click outside the picture
+const viewer = document.getElementById("viewer");
+document.getElementById("gallery").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const img = b.querySelector("img");
+  viewer.querySelector("img").src = img.src; viewer.querySelector("img").alt = img.alt;
+  viewer.querySelector("p").textContent = b.parentElement.querySelector("figcaption").textContent;
+  viewer.showModal();
+});
+viewer.addEventListener("click", e => { if (e.target === viewer || e.target.closest("[data-close]")) viewer.close(); });
 }
 </script>
-<script type="module" src="js/viewer.js?v=4"></script>
+<script type="module" src="js/viewer.js?v=5"></script>
 </body>
 </html>
