@@ -33,7 +33,8 @@ What changed:
    name in `out/fallback/`. Those carry Josh-3D's project settings block and ask you to switch the printer to the
    X2D.
 2. **Print the two coupons, in two rounds.** The first needs no hardware; the second needs the magnets and steel discs.
-   Each check names what a failure points to in the CAD.
+   Each check names what a failure points to in the CAD. With the hardware already in hand, do both in one print: at
+   each pause, measure the open pocket first, then drop the part in.
 
 ### Round 1: no magnets or discs yet
 
