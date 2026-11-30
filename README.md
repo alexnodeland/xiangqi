@@ -11,11 +11,11 @@ Oracle-bone tops · simplified & traditional · Mandarin & Cantonese · sayings 
 🧪 **Status: designed and checked in CAD, not printed yet.** Print the two coupons first, and open an issue with what you find.
 
 [![ci](https://github.com/alexnodeland/xiangqi/actions/workflows/ci.yml/badge.svg)](https://github.com/alexnodeland/xiangqi/actions/workflows/ci.yml)
-[![pages](https://github.com/alexnodeland/xiangqi/actions/workflows/pages.yml/badge.svg)](https://alexnodeland.github.io/xiangqi/)
+[![pages](https://github.com/alexnodeland/xiangqi/actions/workflows/pages.yml/badge.svg)](https://xiangqi.alexnodeland.com/)
 [![models: CC BY-NC-SA 4.0](https://img.shields.io/badge/models-CC%20BY--NC--SA%204.0-8a6f3a)](LICENSE-MODELS.md)
 [![code: MIT](https://img.shields.io/badge/code-MIT-5a3818)](LICENSE)
 
-**[🌐 Website](https://alexnodeland.github.io/xiangqi/) ([简体中文](https://alexnodeland.github.io/xiangqi/zh-hans/) · [繁體中文](https://alexnodeland.github.io/xiangqi/zh-hant/)) · [📖 Companion guide](https://alexnodeland.github.io/xiangqi/guide.html) · [⬇️ Download the prints](https://github.com/alexnodeland/xiangqi/releases/tag/v0.1.0)**
+**[🌐 Website](https://xiangqi.alexnodeland.com/) ([简体中文](https://xiangqi.alexnodeland.com/zh-hans/) · [繁體中文](https://xiangqi.alexnodeland.com/zh-hant/)) · [📖 Companion guide](https://xiangqi.alexnodeland.com/guide.html) · [⬇️ Download the prints](https://github.com/alexnodeland/xiangqi/releases/tag/v0.1.0)**
 
 </div>
 
@@ -101,7 +101,7 @@ with every part's filament pre-assigned, plus STL and STEP. The details are in *
 
 ## 📚 Learn as you play
 
-The **[companion guide](https://alexnodeland.github.io/xiangqi/guide.html)** starts with **[how to play](https://alexnodeland.github.io/xiangqi/guide.html#play)**: the goal, the rules in a minute, two moves you can read from their characters (馬走日, 象走田), and first strategy for opening, attack and defence. Then each piece's story:
+The **[companion guide](https://xiangqi.alexnodeland.com/guide.html)** starts with **[how to play](https://xiangqi.alexnodeland.com/guide.html#play)**: the goal, the rules in a minute, two moves you can read from their characters (馬走日, 象走田), and first strategy for opening, attack and defence. Then each piece's story:
 
 - how its character grew from a picture, and why red and black differ
 - its readings in Mandarin and Cantonese

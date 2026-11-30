@@ -14,6 +14,13 @@ source. Read `README.md` for what it is and `PRINTING.md` for the print and tech
 | `just check` | ruff + pytest | what CI runs; also gates on `out/*/report.json` when present |
 | `just release vX.Y.Z` | gh | `src/package_release.py` refuses on any failed build check |
 
+## Where the site lives
+
+**https://xiangqi.alexnodeland.com/** is a GitHub Pages custom domain. It is set in the repo's Pages settings, and the
+DNS (CNAME `xiangqi` → `alexnodeland.github.io.`) is in Alex's Google Cloud DNS zone for alexnodeland.com, which is
+verified on the GitHub account. The old alexnodeland.github.io/xiangqi/ addresses redirect to it. Absolute links to the
+site use the custom domain, and `tests/test_site.py` holds that.
+
 ## The website in three languages
 
 - **English is written by hand in `docs/`.** The Traditional and Simplified pages (`docs/zh-hant/`, `docs/zh-hans/`)

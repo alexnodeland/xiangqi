@@ -84,6 +84,19 @@ ZH = {"zh-hant": "zh-Hant", "zh-hans": "zh-Hans"}
 CJK = re.compile(r"[\u3400-\u9fff\uf900-\ufaff\u2e80-\u2fdf]")
 
 
+SITE = "https://xiangqi.alexnodeland.com/"  # the Pages custom domain (repo settings; DNS: CNAME xiangqi -> alexnodeland.github.io)
+
+
+def test_site_lives_at_its_own_domain():
+    """Social cards, hreflang alternates and the README name the custom domain, and the 404 page's base is the root
+    of it: under alexnodeland.github.io/xiangqi/ a /xiangqi/ base would point nowhere."""
+    for path in [ROOT / "README.md", *pages(), DOCS / "404.html"]:
+        assert "alexnodeland.github.io" not in path.read_text(encoding="utf-8"), path.name
+    assert '<base href="/">' in (DOCS / "404.html").read_text(encoding="utf-8")
+    index = (DOCS / "index.html").read_text(encoding="utf-8")
+    assert '<meta property="og:url" content="%s">' % SITE in index
+
+
 def test_chinese_pages_exist_and_are_marked():
     for d, tag in ZH.items():
         for page in ("index.html", "guide.html"):
