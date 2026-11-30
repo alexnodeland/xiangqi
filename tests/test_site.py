@@ -68,7 +68,8 @@ def test_site_data_matches_source():
 
     def strip(o):
         if isinstance(o, dict):
-            return {k: strip(v) for k, v in o.items() if not k.endswith("_zh_hans") and k not in ("hans", "hant")}
+            built = ("hans", "hant", "refs")  # what src/i18n.py adds for the website
+            return {k: strip(v) for k, v in o.items() if not k.endswith("_zh_hans") and k not in built}
         return [strip(x) for x in o] if isinstance(o, list) else o
     def unmark(o):
         if isinstance(o, dict):
@@ -163,3 +164,30 @@ def test_old_print_links_reach_the_print_page():
     for path in pages() + [DOCS / "404.html", ROOT / "README.md"]:
         assert "#downloads" not in path.read_text(encoding="utf-8").replace("(downloads|dl)", ""), path.name
     assert 'location.replace("print.html")' in (DOCS / "index.html").read_text(encoding="utf-8")
+
+
+def test_footnotes_cite_what_was_used():
+    """The guide's footnotes (src/refs.py, shipped in docs/data/set.json): every piece side cites its readings, top,
+    story and saying, and a top cites exactly the Commons page of the file src/glyphs.py traced for it."""
+    import ast
+    import json
+
+    tree = ast.parse((ROOT / "src" / "glyphs.py").read_text(encoding="utf-8"))
+    tops = next(ast.literal_eval(n.value) for n in tree.body
+                if isinstance(n, ast.Assign) and any(getattr(t, "id", None) == "TOPS" for t in n.targets))
+    pages = dict(re.findall(r"\| (\S+\.svg) \| (https://commons\.wikimedia\.org/\S+) \|",
+                            (ROOT / "ref" / "glyphs" / "SOURCES.md").read_text(encoding="utf-8")))
+    data = json.loads((DOCS / "data" / "set.json").read_text(encoding="utf-8"))
+    kind = {"cannon": "canon"}
+    for p in data["pieces"]:
+        for side in ("red", "black"):
+            refs = p[side]["refs"]
+            assert {"readings", "top", "story", "saying"} <= set(refs), (p["id"], side, sorted(refs))
+            char, script, _ = tops["%s-%s" % (side, kind.get(p["id"], p["id"]))]
+            cited = {s["url"] for s in refs["top"]}
+            if (side, p["id"]) == ("red", "elephant"):  # composed from traced 木 and 目
+                assert {pages["木-oracle.svg"], pages["目-oracle.svg"]} <= cited
+            else:
+                assert cited == {pages["%s-%s.svg" % (char, script)]}, (p["id"], side, cited)
+            for s in (s for v in refs.values() for s in v):
+                assert s["url"].startswith("https://") and s["name"], s

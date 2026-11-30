@@ -35,6 +35,66 @@
      "meaning_zh_hans": "放弃车来保住帅：牺牲次要的，保住最重要的。原是象棋术语。",
      "hant": "棄車保帥",
      "hans": "弃车保帅"
+    },
+    "refs": {
+     "readings": [
+      {
+       "name": "Unihan",
+       "what": "帥",
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=5E25"
+      },
+      {
+       "name": "CUHK Cantonese readings",
+       "what": "帥",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%AB%D3"
+      }
+     ],
+     "top": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "帥",
+       "script": "bronze",
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%B8%A5-bronze.svg"
+      }
+     ],
+     "lineage": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "帥",
+       "script": "bronze",
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%B8%A5-bronze.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "帥",
+       "script": "seal",
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%B8%A5-seal.svg"
+      }
+     ],
+     "story": [
+      {
+       "name": "Wiktionary",
+       "what": "帥",
+       "url": "https://en.wiktionary.org/wiki/%E5%B8%A5#Glyph_origin"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "帥",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%B8%A5"
+      }
+     ],
+     "saying": [
+      {
+       "name": "Wiktionary",
+       "what": "棄車保帥",
+       "url": "https://en.wiktionary.org/wiki/%E6%A3%84%E8%BB%8A%E4%BF%9D%E5%B8%A5"
+      },
+      {
+       "name": "Taiwan MOE dictionary",
+       "what": "棄車保帥",
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E6%A3%84%E8%BB%8A%E4%BF%9D%E5%B8%A5"
+      }
+     ]
     }
    },
    "black": {
@@ -58,6 +118,60 @@
      "meaning_zh_hans": "将门出虎子：名门出身而有才干的子弟。",
      "hant": "將門虎子",
      "hans": "将门虎子"
+    },
+    "refs": {
+     "readings": [
+      {
+       "name": "Unihan",
+       "what": "將",
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=5C07"
+      },
+      {
+       "name": "CUHK Cantonese readings",
+       "what": "將",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%B1N"
+      }
+     ],
+     "top": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "將",
+       "script": "seal",
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%B0%87-seal.svg"
+      }
+     ],
+     "lineage": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "將",
+       "script": "seal",
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%B0%87-seal.svg"
+      }
+     ],
+     "story": [
+      {
+       "name": "Wiktionary",
+       "what": "將",
+       "url": "https://en.wiktionary.org/wiki/%E5%B0%87#Glyph_origin"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "將",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%B0%87"
+      }
+     ],
+     "saying": [
+      {
+       "name": "Wiktionary",
+       "what": "將門虎子",
+       "url": "https://en.wiktionary.org/wiki/%E5%B0%87%E9%96%80%E8%99%8E%E5%AD%90"
+      },
+      {
+       "name": "Taiwan MOE dictionary",
+       "what": "將門虎子",
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%B0%87%E9%96%80%E8%99%8E%E5%AD%90"
+      }
+     ]
     }
    }
   },
@@ -93,6 +207,76 @@
      "meaning_zh_hans": "学业有成，便出仕为官（语出《论语》，亦作“学而优则仕”）。",
      "hant": "學優而仕",
      "hans": "学优而仕"
+    },
+    "refs": {
+     "readings": [
+      {
+       "name": "Unihan",
+       "what": "仕",
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=4ED5"
+      },
+      {
+       "name": "CUHK Cantonese readings",
+       "what": "仕",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%A5K"
+      }
+     ],
+     "top": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "士",
+       "script": "bronze",
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%A3%AB-bronze.svg"
+      }
+     ],
+     "lineage": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "士",
+       "script": "bronze",
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%A3%AB-bronze.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "士",
+       "script": "seal",
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%A3%AB-seal.svg"
+      }
+     ],
+     "story": [
+      {
+       "name": "Wiktionary",
+       "what": "仕",
+       "url": "https://en.wiktionary.org/wiki/%E4%BB%95#Glyph_origin"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "仕",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BB%95"
+      },
+      {
+       "name": "Wiktionary",
+       "what": "士",
+       "url": "https://en.wiktionary.org/wiki/%E5%A3%AB#Glyph_origin"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "士",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%A3%AB"
+      }
+     ],
+     "saying": [
+      {
+       "name": "Wiktionary",
+       "what": "學優而仕",
+       "url": "https://en.wiktionary.org/wiki/%E5%AD%B8%E5%84%AA%E8%80%8C%E4%BB%95"
+      },
+      {
+       "name": "Taiwan MOE dictionary",
+       "what": "學優而仕",
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%AD%B8%E5%84%AA%E8%80%8C%E4%BB%95"
+      }
+     ]
     }
    },
    "black": {
@@ -116,6 +300,66 @@
      "meaning_zh_hans": "作战时走在士兵前面：以身作则。",
      "hant": "身先士卒",
      "hans": "身先士卒"
+    },
+    "refs": {
+     "readings": [
+      {
+       "name": "Unihan",
+       "what": "士",
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=58EB"
+      },
+      {
+       "name": "CUHK Cantonese readings",
+       "what": "士",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%A4h"
+      }
+     ],
+     "top": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "士",
+       "script": "bronze",
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%A3%AB-bronze.svg"
+      }
+     ],
+     "lineage": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "士",
+       "script": "bronze",
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%A3%AB-bronze.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "士",
+       "script": "seal",
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%A3%AB-seal.svg"
+      }
+     ],
+     "story": [
+      {
+       "name": "Wiktionary",
+       "what": "士",
+       "url": "https://en.wiktionary.org/wiki/%E5%A3%AB#Glyph_origin"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "士",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%A3%AB"
+      }
+     ],
+     "saying": [
+      {
+       "name": "Wiktionary",
+       "what": "身先士卒",
+       "url": "https://en.wiktionary.org/wiki/%E8%BA%AB%E5%85%88%E5%A3%AB%E5%8D%92"
+      },
+      {
+       "name": "Taiwan MOE dictionary",
+       "what": "身先士卒",
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E8%BA%AB%E5%85%88%E5%A3%AB%E5%8D%92"
+      }
+     ]
     }
    }
   },
@@ -151,6 +395,78 @@
      "meaning_zh_hans": "出征为将，入朝为相：文武兼备。",
      "hant": "出將入相",
      "hans": "出将入相"
+    },
+    "refs": {
+     "readings": [
+      {
+       "name": "Unihan",
+       "what": "相",
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=76F8"
+      },
+      {
+       "name": "CUHK Cantonese readings",
+       "what": "相",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%AC%DB"
+      }
+     ],
+     "top": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "木",
+       "script": "oracle bone",
+       "url": "https://commons.wikimedia.org/wiki/File:%E6%9C%A8-oracle.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "目",
+       "script": "oracle bone",
+       "url": "https://commons.wikimedia.org/wiki/File:%E7%9B%AE-oracle.svg"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "相",
+       "note": "E357 (合集36901)",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%9B%B8"
+      }
+     ],
+     "lineage": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "木",
+       "script": "oracle bone",
+       "url": "https://commons.wikimedia.org/wiki/File:%E6%9C%A8-oracle.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "目",
+       "script": "oracle bone",
+       "url": "https://commons.wikimedia.org/wiki/File:%E7%9B%AE-oracle.svg"
+      }
+     ],
+     "story": [
+      {
+       "name": "Wiktionary",
+       "what": "相",
+       "url": "https://en.wiktionary.org/wiki/%E7%9B%B8#Glyph_origin"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "相",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%9B%B8"
+      }
+     ],
+     "saying": [
+      {
+       "name": "Wiktionary",
+       "what": "出將入相",
+       "url": "https://en.wiktionary.org/wiki/%E5%87%BA%E5%B0%87%E5%85%A5%E7%9B%B8"
+      },
+      {
+       "name": "Taiwan MOE dictionary",
+       "what": "出將入相",
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%87%BA%E5%B0%87%E5%85%A5%E7%9B%B8"
+      }
+     ]
     }
    },
    "black": {
@@ -174,6 +490,72 @@
      "meaning_zh_hans": "盲人摸象：只摸到一部分便判断整体，以偏概全。",
      "hant": "盲人摸象",
      "hans": "盲人摸象"
+    },
+    "refs": {
+     "readings": [
+      {
+       "name": "Unihan",
+       "what": "象",
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=8C61"
+      },
+      {
+       "name": "CUHK Cantonese readings",
+       "what": "象",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%B6H"
+      }
+     ],
+     "top": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "象",
+       "script": "oracle bone",
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%B1%A1-oracle.svg"
+      }
+     ],
+     "lineage": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "象",
+       "script": "oracle bone",
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%B1%A1-oracle.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "象",
+       "script": "bronze",
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%B1%A1-bronze.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "象",
+       "script": "seal",
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%B1%A1-seal.svg"
+      }
+     ],
+     "story": [
+      {
+       "name": "Wiktionary",
+       "what": "象",
+       "url": "https://en.wiktionary.org/wiki/%E8%B1%A1#Glyph_origin"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "象",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%B1%A1"
+      }
+     ],
+     "saying": [
+      {
+       "name": "Wiktionary",
+       "what": "盲人摸象",
+       "url": "https://en.wiktionary.org/wiki/%E7%9B%B2%E4%BA%BA%E6%91%B8%E8%B1%A1"
+      },
+      {
+       "name": "Taiwan MOE dictionary",
+       "what": "盲人摸象",
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E7%9B%B2%E4%BA%BA%E6%91%B8%E8%B1%A1"
+      }
+     ]
     }
    }
   },
@@ -210,6 +592,87 @@
      "meaning_zh_hans": "车如流水，马如游龙：交通繁忙。这里普通话读 chē；粤语仍读 geoi1。",
      "hant": "車水馬龍",
      "hans": "车水马龙"
+    },
+    "refs": {
+     "readings": [
+      {
+       "name": "Unihan",
+       "what": "俥",
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=4FE5"
+      }
+     ],
+     "top": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "車",
+       "script": "bronze",
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-bronze.svg"
+      }
+     ],
+     "lineage": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "車",
+       "script": "oracle bone",
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-oracle.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "車",
+       "script": "bronze",
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-bronze.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "車",
+       "script": "seal",
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-seal.svg"
+      }
+     ],
+     "story": [
+      {
+       "name": "Wiktionary",
+       "what": "俥",
+       "url": "https://en.wiktionary.org/wiki/%E4%BF%A5#Glyph_origin"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "俥",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BF%A5"
+      },
+      {
+       "name": "Wiktionary",
+       "what": "車",
+       "url": "https://en.wiktionary.org/wiki/%E8%BB%8A#Glyph_origin"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "車",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%BB%8A"
+      }
+     ],
+     "saying": [
+      {
+       "name": "Wiktionary",
+       "what": "車水馬龍",
+       "url": "https://en.wiktionary.org/wiki/%E8%BB%8A%E6%B0%B4%E9%A6%AC%E9%BE%8D"
+      },
+      {
+       "name": "Taiwan MOE dictionary",
+       "what": "車水馬龍",
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E8%BB%8A%E6%B0%B4%E9%A6%AC%E9%BE%8D"
+      },
+      {
+       "name": "MDBG",
+       "what": "車水馬龍",
+       "url": "https://www.mdbg.net/chinese/dictionary?wdqb=%E8%BB%8A%E6%B0%B4%E9%A6%AC%E9%BE%8D"
+      },
+      {
+       "name": "CantoDict",
+       "what": "車水馬龍",
+       "url": "https://www.cantonese.sheik.co.uk/dictionary/search/?searchtype=1&text=%E8%BB%8A%E6%B0%B4%E9%A6%AC%E9%BE%8D"
+      }
+     ]
     }
    },
    "black": {
@@ -233,6 +696,77 @@
      "meaning_zh_hans": "前面翻倒的车是后车的警示：从别人的错误中学习。台湾读作 qián jū。",
      "hant": "前車之鑑",
      "hans": "前车之鉴"
+    },
+    "refs": {
+     "readings": [
+      {
+       "name": "Unihan",
+       "what": "車",
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=8ECA"
+      },
+      {
+       "name": "CUHK Cantonese readings",
+       "what": "車",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%A8%AE"
+      }
+     ],
+     "top": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "車",
+       "script": "oracle bone",
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-oracle.svg"
+      }
+     ],
+     "lineage": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "車",
+       "script": "oracle bone",
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-oracle.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "車",
+       "script": "bronze",
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-bronze.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "車",
+       "script": "seal",
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-seal.svg"
+      }
+     ],
+     "story": [
+      {
+       "name": "Wiktionary",
+       "what": "車",
+       "url": "https://en.wiktionary.org/wiki/%E8%BB%8A#Glyph_origin"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "車",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%BB%8A"
+      }
+     ],
+     "saying": [
+      {
+       "name": "Wiktionary",
+       "what": "前車之鑑",
+       "url": "https://en.wiktionary.org/wiki/%E5%89%8D%E8%BB%8A%E4%B9%8B%E9%91%91"
+      },
+      {
+       "name": "Taiwan MOE dictionary",
+       "what": "前車之鑑",
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%89%8D%E8%BB%8A%E4%B9%8B%E9%91%91"
+      },
+      {
+       "name": "MDBG",
+       "what": "前車之鑑",
+       "url": "https://www.mdbg.net/chinese/dictionary?wdqb=%E5%89%8D%E8%BB%8A%E4%B9%8B%E9%91%91"
+      }
+     ]
     }
    }
   },
@@ -269,6 +803,87 @@
      "meaning_zh_hans": "战马一到便告成功：一出手就成功。",
      "hant": "馬到成功",
      "hans": "马到成功"
+    },
+    "refs": {
+     "readings": [
+      {
+       "name": "Unihan",
+       "what": "傌",
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=508C"
+      },
+      {
+       "name": "CUHK Cantonese readings",
+       "what": "傌",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%D8X"
+      }
+     ],
+     "top": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "馬",
+       "script": "bronze",
+       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-bronze.svg"
+      }
+     ],
+     "lineage": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "馬",
+       "script": "oracle bone",
+       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-oracle.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "馬",
+       "script": "bronze",
+       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-bronze.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "馬",
+       "script": "seal",
+       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-seal.svg"
+      }
+     ],
+     "story": [
+      {
+       "name": "Wiktionary",
+       "what": "傌",
+       "url": "https://en.wiktionary.org/wiki/%E5%82%8C#Glyph_origin"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "傌",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%82%8C"
+      },
+      {
+       "name": "Wiktionary",
+       "what": "馬",
+       "url": "https://en.wiktionary.org/wiki/%E9%A6%AC#Glyph_origin"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "馬",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%A6%AC"
+      }
+     ],
+     "saying": [
+      {
+       "name": "Wiktionary",
+       "what": "馬到成功",
+       "url": "https://en.wiktionary.org/wiki/%E9%A6%AC%E5%88%B0%E6%88%90%E5%8A%9F"
+      },
+      {
+       "name": "Taiwan MOE dictionary",
+       "what": "馬到成功",
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E9%A6%AC%E5%88%B0%E6%88%90%E5%8A%9F"
+      },
+      {
+       "name": "CantoDict",
+       "what": "馬到成功",
+       "url": "https://www.cantonese.sheik.co.uk/dictionary/search/?searchtype=1&text=%E9%A6%AC%E5%88%B0%E6%88%90%E5%8A%9F"
+      }
+     ]
     }
    },
    "black": {
@@ -292,6 +907,77 @@
      "meaning_zh_hans": "边塞老翁丢了马：坏事也可能变成好事。",
      "hant": "塞翁失馬",
      "hans": "塞翁失马"
+    },
+    "refs": {
+     "readings": [
+      {
+       "name": "Unihan",
+       "what": "馬",
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=99AC"
+      },
+      {
+       "name": "CUHK Cantonese readings",
+       "what": "馬",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%B0%A8"
+      }
+     ],
+     "top": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "馬",
+       "script": "oracle bone",
+       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-oracle.svg"
+      }
+     ],
+     "lineage": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "馬",
+       "script": "oracle bone",
+       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-oracle.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "馬",
+       "script": "bronze",
+       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-bronze.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "馬",
+       "script": "seal",
+       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-seal.svg"
+      }
+     ],
+     "story": [
+      {
+       "name": "Wiktionary",
+       "what": "馬",
+       "url": "https://en.wiktionary.org/wiki/%E9%A6%AC#Glyph_origin"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "馬",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%A6%AC"
+      }
+     ],
+     "saying": [
+      {
+       "name": "Wiktionary",
+       "what": "塞翁失馬",
+       "url": "https://en.wiktionary.org/wiki/%E5%A1%9E%E7%BF%81%E5%A4%B1%E9%A6%AC"
+      },
+      {
+       "name": "Taiwan MOE dictionary",
+       "what": "塞翁失馬",
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%A1%9E%E7%BF%81%E5%A4%B1%E9%A6%AC"
+      },
+      {
+       "name": "CantoDict",
+       "what": "塞翁失馬",
+       "url": "https://www.cantonese.sheik.co.uk/dictionary/search/?searchtype=1&text=%E5%A1%9E%E7%BF%81%E5%A4%B1%E9%A6%AC"
+      }
+     ]
     }
    }
   },
@@ -327,6 +1013,91 @@
      "meaning_zh_hans": "按照旧方子炮制：照现成的方法去做。这里的炮读 páo，即古义“烘烤”。",
      "hant": "如法炮製",
      "hans": "如法炮制"
+    },
+    "refs": {
+     "readings": [
+      {
+       "name": "Unihan",
+       "what": "炮",
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=70AE"
+      },
+      {
+       "name": "CUHK Cantonese readings",
+       "what": "炮",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%AC%B6"
+      }
+     ],
+     "top": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "火",
+       "script": "oracle bone",
+       "url": "https://commons.wikimedia.org/wiki/File:%E7%81%AB-oracle.svg"
+      }
+     ],
+     "lineage": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "火",
+       "script": "oracle bone",
+       "url": "https://commons.wikimedia.org/wiki/File:%E7%81%AB-oracle.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "炮",
+       "script": "seal",
+       "url": "https://commons.wikimedia.org/wiki/File:%E7%82%AE-seal.svg"
+      }
+     ],
+     "story": [
+      {
+       "name": "Wiktionary",
+       "what": "炮",
+       "url": "https://en.wiktionary.org/wiki/%E7%82%AE#Glyph_origin"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "炮",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%82%AE"
+      },
+      {
+       "name": "Wiktionary",
+       "what": "火",
+       "url": "https://en.wiktionary.org/wiki/%E7%81%AB#Glyph_origin"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "火",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%81%AB"
+      }
+     ],
+     "saying": [
+      {
+       "name": "Wiktionary",
+       "what": "如法炮製",
+       "url": "https://en.wiktionary.org/wiki/%E5%A6%82%E6%B3%95%E7%82%AE%E8%A3%BD"
+      },
+      {
+       "name": "Taiwan MOE dictionary",
+       "what": "如法炮製",
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%A6%82%E6%B3%95%E7%82%AE%E8%A3%BD"
+      },
+      {
+       "name": "MDBG",
+       "what": "如法炮製",
+       "url": "https://www.mdbg.net/chinese/dictionary?wdqb=%E5%A6%82%E6%B3%95%E7%82%AE%E8%A3%BD"
+      },
+      {
+       "name": "CantoDict",
+       "what": "如法炮製",
+       "url": "https://www.cantonese.sheik.co.uk/dictionary/search/?searchtype=1&text=%E5%A6%82%E6%B3%95%E7%82%AE%E8%A3%BD"
+      },
+      {
+       "name": "CUHK Cantonese readings",
+       "what": "炮",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%AC%B6"
+      }
+     ]
     }
    },
    "black": {
@@ -350,6 +1121,82 @@
      "meaning_zh_hans": "一炮就红：一夜成名。",
      "hant": "一炮而紅",
      "hans": "一炮而红"
+    },
+    "refs": {
+     "readings": [
+      {
+       "name": "Unihan",
+       "what": "砲",
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=7832"
+      },
+      {
+       "name": "CUHK Cantonese readings",
+       "what": "砲",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%AF%A5"
+      }
+     ],
+     "top": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "石",
+       "script": "oracle bone",
+       "url": "https://commons.wikimedia.org/wiki/File:%E7%9F%B3-oracle.svg"
+      }
+     ],
+     "lineage": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "石",
+       "script": "oracle bone",
+       "url": "https://commons.wikimedia.org/wiki/File:%E7%9F%B3-oracle.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "石",
+       "script": "bronze",
+       "url": "https://commons.wikimedia.org/wiki/File:%E7%9F%B3-bronze.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "石",
+       "script": "seal",
+       "url": "https://commons.wikimedia.org/wiki/File:%E7%9F%B3-seal.svg"
+      }
+     ],
+     "story": [
+      {
+       "name": "Wiktionary",
+       "what": "砲",
+       "url": "https://en.wiktionary.org/wiki/%E7%A0%B2#Glyph_origin"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "砲",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%A0%B2"
+      },
+      {
+       "name": "Wiktionary",
+       "what": "石",
+       "url": "https://en.wiktionary.org/wiki/%E7%9F%B3#Glyph_origin"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "石",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%9F%B3"
+      }
+     ],
+     "saying": [
+      {
+       "name": "Wiktionary",
+       "what": "一炮而紅",
+       "url": "https://en.wiktionary.org/wiki/%E4%B8%80%E7%82%AE%E8%80%8C%E7%B4%85"
+      },
+      {
+       "name": "Taiwan MOE dictionary",
+       "what": "一炮而紅",
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E4%B8%80%E7%82%AE%E8%80%8C%E7%B4%85"
+      }
+     ]
     }
    }
   },
@@ -385,6 +1232,72 @@
      "meaning_zh_hans": "用兵贵在神速。",
      "hant": "兵貴神速",
      "hans": "兵贵神速"
+    },
+    "refs": {
+     "readings": [
+      {
+       "name": "Unihan",
+       "what": "兵",
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=5175"
+      },
+      {
+       "name": "CUHK Cantonese readings",
+       "what": "兵",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%A7L"
+      }
+     ],
+     "top": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "兵",
+       "script": "oracle bone",
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%85%B5-oracle.svg"
+      }
+     ],
+     "lineage": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "兵",
+       "script": "oracle bone",
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%85%B5-oracle.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "兵",
+       "script": "bronze",
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%85%B5-bronze.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "兵",
+       "script": "seal",
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%85%B5-seal.svg"
+      }
+     ],
+     "story": [
+      {
+       "name": "Wiktionary",
+       "what": "兵",
+       "url": "https://en.wiktionary.org/wiki/%E5%85%B5#Glyph_origin"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "兵",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%85%B5"
+      }
+     ],
+     "saying": [
+      {
+       "name": "Wiktionary",
+       "what": "兵貴神速",
+       "url": "https://en.wiktionary.org/wiki/%E5%85%B5%E8%B2%B4%E7%A5%9E%E9%80%9F"
+      },
+      {
+       "name": "Taiwan MOE dictionary",
+       "what": "兵貴神速",
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%85%B5%E8%B2%B4%E7%A5%9E%E9%80%9F"
+      }
+     ]
     }
    },
    "black": {
@@ -408,6 +1321,71 @@
      "meaning_zh_hans": "过了河的卒子只能前进，没有退路。原为象棋俗语。",
      "hant": "過河卒子",
      "hans": "过河卒子"
+    },
+    "refs": {
+     "readings": [
+      {
+       "name": "Unihan",
+       "what": "卒",
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=5352"
+      },
+      {
+       "name": "CUHK Cantonese readings",
+       "what": "卒",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%A8%F2"
+      }
+     ],
+     "top": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "卒",
+       "script": "bronze",
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%8D%92-bronze.svg"
+      }
+     ],
+     "lineage": [
+      {
+       "name": "Wikimedia Commons",
+       "what": "卒",
+       "script": "bronze",
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%8D%92-bronze.svg"
+      },
+      {
+       "name": "Wikimedia Commons",
+       "what": "卒",
+       "script": "seal",
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%8D%92-seal.svg"
+      }
+     ],
+     "story": [
+      {
+       "name": "Wiktionary",
+       "what": "卒",
+       "url": "https://en.wiktionary.org/wiki/%E5%8D%92#Glyph_origin"
+      },
+      {
+       "name": "CUHK character database",
+       "what": "卒",
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%8D%92"
+      }
+     ],
+     "saying": [
+      {
+       "name": "Wiktionary",
+       "what": "過河卒子",
+       "url": "https://en.wiktionary.org/wiki/%E9%81%8E%E6%B2%B3%E5%8D%92%E5%AD%90"
+      },
+      {
+       "name": "Taiwan MOE dictionary",
+       "what": "過河卒子",
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E9%81%8E%E6%B2%B3%E5%8D%92%E5%AD%90"
+      },
+      {
+       "name": "CantoDict",
+       "what": "過河卒子",
+       "url": "https://www.cantonese.sheik.co.uk/dictionary/search/?searchtype=1&text=%E9%81%8E%E6%B2%B3%E5%8D%92%E5%AD%90"
+      }
+     ]
     }
    }
   }

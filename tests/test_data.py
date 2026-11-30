@@ -213,6 +213,7 @@ def test_pages_mark_only_known_terms():
     for path in sorted((ROOT / "docs").glob("*.html")):
         html = path.read_text(encoding="utf-8")
         used = set(re.findall(r'data-term="([^"]+)"', html))
+        used = {u for u in used if not u.startswith("fn:${")}  # the guide's footnotes: tests/test_site.py checks them
         if "bp:${k}/${id}" in used:
             used.discard("bp:${k}/${id}")
             fed = set(re.findall(r'"(chariot|horse|elephant|advisor|general|cannon|soldier)"', html))

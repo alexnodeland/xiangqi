@@ -306,6 +306,13 @@ def site_data():
             sy["hans"] = sy["text"] if side == "red" else to_simplified(sy["trad"])  # red's sayings are simplified
     for m in data["site_marks"]:
         m["hans"] = to_simplified(m["text"])
+    # the guide's footnotes (src/refs.py): each piece side's sources, from the research records
+    sys.path.insert(0, os.path.join(ROOT, "src"))
+    import refs
+    found = refs.refs(data)
+    for p in data["pieces"]:
+        for side in ("red", "black"):
+            p[side]["refs"] = found[p["id"]][side]
     return json.dumps(data, ensure_ascii=False, indent=1) + "\n"
 
 

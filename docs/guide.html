@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=b10c02d722">
+<link rel="stylesheet" href="css/site.css?v=eece861b31">
 <link rel="stylesheet" href="css/guide.css?v=779a7e901d">
 </head>
 <body>
@@ -156,12 +156,18 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;",
 const KIND = {general: "general", advisor: "advisor", elephant: "elephant", horse: "horse", chariot: "chariot", cannon: "canon", soldier: "soldier"};
 const ch = d => L === "zh-Hans" ? d.simp : d.trad;  // a piece's character in the page's script
 const name = p => ch(p.red) === ch(p.black) ? ch(p.red) : `${ch(p.red)}／${ch(p.black)}`;
-const side = (p, k) => { const d = p[k], f = k + "-" + KIND[p.id], s = d.saying; return `<div class="side ${k}">
-<h4><span class="c">${esc(d.simp === d.trad ? d.trad : d.simp + " " + d.trad)}</span><span class="rd">${esc(d.pinyin)} · ${esc(d.jyutping)} · ${esc(t(k))}</span></h4>
-<div class="imgs"><figure><img class="topimg" src="${R}img/tops/${f}.png" alt="${esc(zh(d, "top"))}" loading="lazy"><figcaption>${esc(t("Top:"))}${L === "en" ? " " : ""}${esc(zh(d, "top"))}</figcaption></figure>
-<figure><img class="lin" src="${R}img/lineage/${f}.png" alt="${esc(t("Lineage of"))}${L === "en" ? " " : ""}${esc(d.trad)}" loading="lazy"><figcaption>${esc(t("Lineage in its well"))}</figcaption></figure></div>
-<p class="story">${esc(zh(d, "story"))}</p>
-<div class="saying"><div class="s">${esc(s.text)}</div><p>${esc(s.pinyin)} · ${esc(s.jyutping)}</p><p>${esc(zh(s, "meaning"))}</p></div></div>`; };
+// footnotes: a numbered superscript per kind of source, numbered in the order they appear in the entry; each opens a
+// card (terms.js) listing its sources, generated from the research records by src/refs.py
+const notes = (p, k) => { let n = 0; const fn = {};
+  for (const key of ["readings", "top", "lineage", "story", "saying"]) if (p[k].refs && p[k].refs[key]) { const i = ++n;
+    fn[key] = `<sup class="fn"><span class="term fnref" data-term="fn:${p.id}/${k}/${key}" aria-label="${esc(t("Sources"))} ${i}">${i}</span></sup>`; }
+  return key => fn[key] || ""; };
+const side = (p, k) => { const d = p[k], f = k + "-" + KIND[p.id], s = d.saying, fn = notes(p, k); return `<div class="side ${k}">
+<h4><span class="c">${esc(d.simp === d.trad ? d.trad : d.simp + " " + d.trad)}</span><span class="rd">${esc(d.pinyin)} · ${esc(d.jyutping)} · ${esc(t(k))}${fn("readings")}</span></h4>
+<div class="imgs"><figure><img class="topimg" src="${R}img/tops/${f}.png" alt="${esc(zh(d, "top"))}" loading="lazy"><figcaption>${esc(t("Top:"))}${L === "en" ? " " : ""}${esc(zh(d, "top"))}${fn("top")}</figcaption></figure>
+<figure><img class="lin" src="${R}img/lineage/${f}.png" alt="${esc(t("Lineage of"))}${L === "en" ? " " : ""}${esc(d.trad)}" loading="lazy"><figcaption>${esc(t("Lineage in its well"))}${fn("lineage")}</figcaption></figure></div>
+<p class="story">${esc(zh(d, "story"))}${fn("story")}</p>
+<div class="saying"><div class="s">${esc(s.text)}</div><p>${esc(s.pinyin)} · ${esc(s.jyutping)}</p><p>${esc(zh(s, "meaning"))}${fn("saying")}</p></div></div>`; };
 const board = () => {
   const X = i => 60 + 100 * i, Y = j => 118 + 100 * j; let g = "";
   for (let j = 0; j < 10; j++) g += `<line x1="${X(0)}" y1="${Y(j)}" x2="${X(8)}" y2="${Y(j)}"/>`;
@@ -193,6 +199,6 @@ fetch(R + "data/set.json").then(r => r.json()).then(D => {
 }).catch(() => { document.getElementById("pieces").insertAdjacentHTML("beforeend", `<p>${esc(t("The pieces didn't load. Try reloading the page."))}</p>`); });
 }
 </script>
-<script src="js/terms.js?v=3762798c9f" defer></script>
+<script src="js/terms.js?v=ed72092c30" defer></script>
 </body>
 </html>

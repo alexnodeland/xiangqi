@@ -84,6 +84,21 @@
                body: `<div class="tc-row"><img class="tc-top" src="${ROOT}img/tops/${side}-${kind}.png" alt="">${stack(big(d.trad, d.simp), [d.pinyin], [d.jyutping])}${alt(d.trad, d.simp)}</div>`,
                more: { href: "#" + pid, label: t("Read its full entry"), back: t("Back to the board") } };
     }
+    if (data && id.startsWith("fn:")) {  // a footnote in the guide: the sources behind one part of an entry
+      const [pid, side, key] = id.slice(3).split("/");
+      const p = data.pieces.find(x => x.id === pid), list = p && p[side].refs && p[side].refs[key];
+      if (!list) return null;
+      const KEY = { readings: "Readings", top: "Top", lineage: "Lineage", story: "Story", saying: "Saying" };
+      // one line per character (or saying, or traced form): what it is, then its sources
+      const rows = new Map();
+      for (const s of list) {
+        const head = s.what + (s.script ? " " + t(s.script) : "") + (s.note ? " " + s.note : "");
+        rows.set(head, (rows.get(head) || []).concat(s));
+      }
+      return { en: t(KEY[key]), kind: t("Sources"), def: "", body: `<ul class="tc-src">` + [...rows].map(([head, ss]) =>
+        `<li><span class="w" lang="zh-Hant">${esc(head)}</span> ` + ss.map(s =>
+          `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(t(s.name))}</a>`).join(" · ") + "</li>").join("") + "</ul>" };
+    }
     const g = data && data.glossary.find(x => x.id === id);
     if (!g) return null;
     if (g.piece) {
