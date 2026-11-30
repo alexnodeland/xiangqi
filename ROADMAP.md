@@ -13,6 +13,10 @@ What's planned, in rough order. Open an issue if you'd like to help with one.
   they exist and their licence allows, played from the dictionary cards.
 - **Try the moves.** A small board in the guide: pick a piece and see every point it can reach, with a hobbled
   horse, a blocked elephant and the cannon's screen shown.
+- **Studio files name the filament, not just its colour.** A studio download opens in Bambu Studio with your colours,
+  but every slot says PLA Basic (or Matte), whatever line the colour belongs to. Writing each slot's Bambu filament
+  type too would let the slicer use the right profile; it needs a check in Bambu Studio that the types survive
+  "Adapt Settings".
 - **Studio files for the X2D.** The studio's 3MFs carry a project block that opens on the original P1S and asks
   to switch to the X2D. An X2D project block would open directly; it needs a check in Bambu Studio itself, since
   the command-line slicer can't slice one.
