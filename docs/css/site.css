@@ -199,6 +199,28 @@ td.zh i{font-style:normal;margin-left:.35em;opacity:.85}
 .brown th{color:var(--line2)}
 .brown th,.brown td{border-color:rgba(242,233,216,.22)}
 
+/* --- dictionary popovers: a marked word, and the one card it opens ----------------------------------------- */
+.term{text-decoration:underline dotted 1.5px;text-decoration-color:var(--bronze);text-underline-offset:4px;cursor:help;border-radius:3px}
+.brown .term{text-decoration-color:var(--bronze-lt)}
+.term:hover,.term[aria-expanded=true]{background:color-mix(in srgb,var(--bronze) 14%,transparent)}
+.termcard{position:fixed;z-index:120;width:max-content;max-width:min(340px,calc(100vw - 16px));background:var(--board3);color:var(--line);
+  border:1px solid rgba(242,233,216,.16);border-radius:14px;padding:13px 15px 14px;box-shadow:0 12px 32px rgba(20,10,0,.38);
+  font:15px/1.5 var(--sans);animation:pop .12s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(-3px)}}
+.termcard[hidden]{display:none}
+.tc-head{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.tc-head b{font:700 18px/1.2 var(--kai);color:#fff}
+.tc-head span{font-size:13px;color:var(--line2)}
+.tc-row{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.tc-row + .tc-row{margin-top:8px}
+.tc-row .say{font-size:34px;color:#fff}
+.tc-row .say .py{color:var(--bronze-lt)}.tc-row .say .jp{color:var(--line2)}
+.tc-label{font:400 13px/1 var(--kai);color:var(--line2);min-width:4.6em;align-self:center}
+.tc-word{font:700 22px/1.2 var(--kai);color:#fff}
+.tc-rd{color:var(--line2);align-self:center}
+.tc-alt{font:400 14px/1.2 var(--kai);color:var(--line2);align-self:center;display:inline-flex;gap:8px}
+.tc-def{margin:10px 0 0;color:var(--line2);font-size:14.5px;max-width:none}
+
 /* --- footer ------------------------------------------------------------------------------------------------ */
 .site-foot{background:var(--board3);color:var(--line2);padding-top:56px;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 .foot{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:32px}
@@ -225,4 +247,4 @@ td.zh i{font-style:normal;margin-left:.35em;opacity:.85}
   .brown table.talk tr{border-color:rgba(242,233,216,.22)}
   table.talk td{border:0;padding:0;white-space:normal}table.talk td:first-child{grid-column:1/-1;font-size:14px;opacity:.85}
   table.talk td.zh span{font-size:19px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before{transition:none!important;animation-duration:0s!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before{transition:none!important;animation-duration:0s!important}.termcard{animation:none}}

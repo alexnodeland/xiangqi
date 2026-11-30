@@ -47,7 +47,11 @@ lint:
 
 # pytest: data rules, build reports (where built), site links
 test:
-    uv run --with pytest pytest -q
+    uv run --with pytest --with opencc-python-reimplemented==0.1.7 pytest -q
+
+# a character's readings from Unihan and CUHK, before it goes into data/set.json (needs the network)
+readings +chars:
+    python3 -I src/readings.py {{chars}}
 
 # install the pre-commit hooks
 hooks:

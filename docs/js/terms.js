@@ -1,0 +1,98 @@
+// Dictionary popovers. A word marked <span class="term" data-term="id"> opens a small card: the word in both
+// scripts, its Mandarin reading above and Cantonese below, the English, and what it means. Everything in the card
+// comes from data/set.json (the "glossary", which points at the pieces, the table talk and the reading marks where
+// it can). Hover or focus shows it, a tap toggles it, Escape or a tap elsewhere closes it. There is one card, kept on
+// <body>, so no scrolling box or sticky bar can clip it.
+(() => {
+  const terms = [...document.querySelectorAll(".term[data-term]")];
+  if (!terms.length) return;
+  const card = document.createElement("div");
+  card.className = "termcard";
+  card.id = "termcard";
+  card.setAttribute("role", "tooltip");
+  card.hidden = true;
+  document.body.appendChild(card);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const stack = (chars, py, jp, lang = "zh-Hant") => `<span class="say" lang="${lang}">` + [...chars].map((ch, i) =>
+    `<span class="c">${py ? `<span class="py">${esc(py[i] || "")}</span>` : ""}<b>${esc(ch)}</b>${jp ? `<span class="jp">${esc(jp[i] || "")}</span>` : ""}</span>`).join("") + "</span>";
+  // the big characters are the traditional forms; the simplified form follows when it differs
+  const alt = (trad, simp) => simp && simp !== trad ? `<span class="tc-alt" lang="zh-Hans" title="simplified">简 ${esc(simp)}</span>` : "";
+  let data = null;
+  const loaded = fetch("data/set.json").then(r => r.json()).then(d => { data = d; }).catch(() => {});
+
+  function content(id) {
+    const g = data && data.glossary.find(x => x.id === id);
+    if (!g) return null;
+    if (g.piece) {
+      const p = data.pieces.find(x => x.id === g.piece);
+      const row = (label, d) => `<div class="tc-row"><span class="tc-label">${label}</span>${stack(d.trad, [d.pinyin], [d.jyutping])}${alt(d.trad, d.simp)}</div>`;
+      return { en: p.en, kind: "piece", body: row("Red", p.red) + row("Black", p.black), def: p.rule };
+    }
+    if (g.talk) {
+      const t = data.talk.find(x => x.en === g.talk);
+      return { en: t.en, kind: "", def: g.def, body:
+        `<div class="tc-row"><span class="tc-label">Mandarin</span><span class="tc-word" lang="zh-Hans">${esc(t.mandarin[0])}</span><span class="tc-rd">${esc(t.mandarin[1])}</span></div>` +
+        `<div class="tc-row"><span class="tc-label">Cantonese</span><span class="tc-word" lang="zh-Hant">${esc(t.cantonese[0])}</span><span class="tc-rd">${esc(t.cantonese[1])}</span></div>` };
+    }
+    if (g.mark) {
+      const m = data.site_marks.find(x => x.text === g.mark);
+      return { en: "", kind: "", body: `<div class="tc-row">${stack(m.text, m.pinyin, m.jyutping)}</div>`, def: g.def };
+    }
+    if (g.saying) {
+      const [pid, side] = g.saying.split("/");
+      const sy = data.pieces.find(x => x.id === pid)[side].saying;
+      return { en: "", kind: "", body: `<div class="tc-row">${stack(sy.text, sy.pinyin.split(" "), sy.jyutping.split(" "))}${alt(sy.trad || sy.text, sy.simp)}</div>`,
+               def: sy.meaning };
+    }
+    if (g.river) {
+      const [a, b] = [data.river.a, data.river.b];
+      return { en: "the river", kind: "", def: g.def, body: `<div class="tc-row">${stack(a[0], a[1].split(" "), a[2].split(" "))}` +
+        `${stack(b[0], b[2].split(" "), b[3].split(" "))}${alt(b[0], b[1])}</div>` };
+    }
+    return { en: g.en, kind: "", body: `<div class="tc-row">${stack(g.trad, g.pinyin, g.jyutping)}${alt(g.trad, g.simp)}</div>`, def: g.def };
+  }
+
+  let current = null, showT = 0, hideT = 0;
+  function place(term) {
+    const r = term.getBoundingClientRect(), cw = card.offsetWidth, ch = card.offsetHeight;
+    let left = Math.min(Math.max(8, r.left + r.width / 2 - cw / 2), innerWidth - cw - 8);
+    let top = r.bottom + 10;
+    if (top + ch > innerHeight - 8 && r.top - ch - 10 > 8) top = r.top - ch - 10;
+    card.style.left = `${left}px`;
+    card.style.top = `${top}px`;
+  }
+  async function show(term) {
+    clearTimeout(hideT);
+    await loaded;
+    const c = content(term.dataset.term);
+    if (!c) return;
+    if (current && current !== term) current.setAttribute("aria-expanded", "false");
+    current = term;
+    term.setAttribute("aria-expanded", "true");
+    card.innerHTML = (c.en ? `<div class="tc-head"><b>${esc(c.en)}</b>${c.kind ? `<span>${esc(c.kind)}</span>` : ""}</div>` : "") +
+      c.body + (c.def ? `<p class="tc-def">${esc(c.def)}</p>` : "");
+    card.hidden = false;
+    place(term);
+  }
+  function hide() {
+    if (current) current.setAttribute("aria-expanded", "false");
+    current = null;
+    card.hidden = true;
+  }
+  for (const t of terms) {
+    t.tabIndex = 0;
+    t.setAttribute("role", "button");
+    t.setAttribute("aria-expanded", "false");
+    t.setAttribute("aria-describedby", "termcard");
+    t.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { clearTimeout(hideT); showT = setTimeout(() => show(t), 110); } });
+    t.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { clearTimeout(showT); hideT = setTimeout(hide, 160); } });
+    t.addEventListener("focus", () => show(t));
+    t.addEventListener("blur", () => { hideT = setTimeout(hide, 120); });
+    t.addEventListener("click", e => { e.preventDefault(); clearTimeout(showT); current === t && !card.hidden ? hide() : show(t); });
+    t.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); current === t ? hide() : show(t); } });
+  }
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && current) { const t = current; hide(); t.focus({ preventScroll: true }); } });
+  document.addEventListener("pointerdown", e => { if (current && !e.target.closest(".term") && !e.target.closest("#termcard")) hide(); });
+  addEventListener("scroll", () => { if (current) place(current); }, { passive: true });
+  addEventListener("resize", () => { if (current) place(current); });
+})();

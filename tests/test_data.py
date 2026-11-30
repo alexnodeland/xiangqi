@@ -163,3 +163,48 @@ def test_site_stacks_come_from_the_data():
     assert cells, "no reading stacks found on the landing page"
     stray = sorted({(ch, py, jp) for py, ch, jp in cells} - known)
     assert not stray, "stacks not in data/set.json site_marks: %s" % stray
+
+
+GLOSSARY = {g["id"]: g for g in DATA["glossary"]}
+
+
+def test_glossary_entries_resolve():
+    """Every popover entry either points at words already in the data or carries its own, one reading a character."""
+    assert len(GLOSSARY) == len(DATA["glossary"]), "duplicate glossary ids"
+    pieces = {p["id"] for p in DATA["pieces"]}
+    talk = {t["en"] for t in DATA["talk"]}
+    for g in DATA["glossary"]:
+        assert g.get("def") or "piece" in g or "saying" in g, g["id"]  # pieces and sayings bring their own
+        if "piece" in g:
+            assert g["piece"] in pieces, g["id"]
+        elif "talk" in g:
+            assert g["talk"] in talk, g["id"]
+        elif "mark" in g:
+            assert g["mark"] in MARKS, g["id"]
+        elif "saying" in g:
+            pid, side = g["saying"].split("/")
+            assert pid in pieces and side in SIDES, g["id"]
+        elif g.get("river"):
+            pass
+        else:
+            n = len(g["trad"])
+            assert len(g["simp"]) == n and len(g["pinyin"]) == n and len(g["jyutping"]) == n, g["id"]
+            check_pinyin(" ".join(g["pinyin"]).lower())
+            assert all(JYUTPING.match(s) for s in g["jyutping"]), g["id"]
+
+
+def test_glossary_simplified_is_opencc():
+    """The Simplified form of each glossary word is OpenCC's t2s conversion of the Traditional (pinned version)."""
+    opencc = pytest.importorskip("opencc")
+    cc = opencc.OpenCC("t2s")
+    for g in DATA["glossary"]:
+        if "trad" in g:
+            assert g["simp"] == cc.convert(g["trad"]), (g["id"], g["simp"], cc.convert(g["trad"]))
+
+
+def test_pages_mark_only_known_terms():
+    """Every word the site marks for a popover has a glossary entry."""
+    for page in ("index.html", "guide.html"):
+        html = (ROOT / "docs" / page).read_text(encoding="utf-8")
+        used = set(re.findall(r'data-term="([^"]+)"', html))
+        assert used <= set(GLOSSARY), "%s marks unknown terms: %s" % (page, sorted(used - set(GLOSSARY)))
