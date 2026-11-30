@@ -210,6 +210,8 @@ the English name and pinyin, a diagram on board points, and a short note.
 - the cannon jumping its screen to capture
 - the soldier before and after the river
 
+The diagrams are data, `data/move-guide.json`. The guide's piece cards on the website draw the same file.
+
 **Text:** the note text is 2.6 mm cap height, at the limit of a 0.4 nozzle. `out/board/guide.json` records how much
 of the ink is that fine (letter joins and arrow tips, about 8%).
 

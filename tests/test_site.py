@@ -238,8 +238,6 @@ def test_fonts_are_subsets_of_what_the_pages_show():
     data = [json.loads((DOCS / "data" / f).read_text(encoding="utf-8"))
             for f in ("set.json", "studio.json", "bambu-pla.json")]
     for path in pages() + [DOCS / "404.html"]:
-        if path.name == "guide.html":  # keeps the whole fonts until its restructure lands (src/i18n.py FONTS_WHOLE)
-            continue
         text = path.read_text(encoding="utf-8")
         urls = [htmllib.unescape(u) for u in FONT_LINK.findall(text)]
         assert urls and "fonts.googleapis.com/css2?family=" not in FONT_LINK.sub("", text), path.name
@@ -256,3 +254,48 @@ def test_rules_card_prints_on_a6_and_is_linked():
     css = (DOCS / "css" / "card.css").read_text(encoding="utf-8")
     assert "@page{size:105mm 148mm;margin:0}" in css and "width:98mm;height:140mm" in css
     assert 'href="rules-card.html"' in (DOCS / "print.html").read_text(encoding="utf-8")
+
+
+def test_old_try_links_reach_the_pieces():
+    """"Try the moves" (#try) and the two figures before it became part of each piece's card: nothing links the old
+    anchors, and a link from elsewhere to guide.html#try or #shapes is forwarded to #pieces, before the language
+    redirect so a Chinese browser lands there too."""
+    for path in pages() + [DOCS / "404.html", ROOT / "README.md"]:
+        text = path.read_text(encoding="utf-8")
+        assert not re.search(r'#(try|shapes)\b(?!\|)', text.replace("^#(try|shapes)$", "")), path.name
+    for page in ("guide.html", "zh-hant/guide.html", "zh-hans/guide.html"):
+        html = (DOCS / page).read_text(encoding="utf-8")
+        forward = html.find('if(/^#(try|shapes)$/.test(location.hash))history.replaceState(null,"","#pieces")')
+        assert forward > 0, page
+        assert 'id="pieces"' in html, page
+        redirect = html.find('id="lang-redirect"')
+        assert redirect < 0 or forward < redirect, page
+
+
+def test_lid_and_site_share_the_move_diagrams():
+    """data/move-guide.json is the one source of the move diagrams: src/guide.py builds every lid panel from it (no
+    diagram is written in the script), and the website serves the same file to the guide's piece cards."""
+    import json
+
+    src = json.loads((ROOT / "data" / "move-guide.json").read_text(encoding="utf-8"))
+    ids = [d["id"] for d in src["pieces"]]
+    guide = (ROOT / "src" / "guide.py").read_text(encoding="utf-8")
+    assert '"move-guide.json"' in guide
+    assert re.findall(r'piece_diagram\("(\w+)"\)', guide) == ids, "every lid panel, in order, from the data"
+    assert not re.search(r'\(\s*"(?:piece|ring|block|x|target)",\s*\d', guide), "a diagram mark written in guide.py"
+    assert (DOCS / "data" / "move-guide.json").read_text(encoding="utf-8") == \
+        (ROOT / "data" / "move-guide.json").read_text(encoding="utf-8"), "run `just i18n`"
+    assert {p["id"] for p in json.loads((DOCS / "data" / "set.json").read_text(encoding="utf-8"))["pieces"]} == set(ids)
+
+
+def test_module_imports_are_stamped():
+    """The guide imports js/try-moves.js by its hash, and try-moves.js imports moves.js by moves.js's: an old moves.js
+    kept in a cache beside a new try-moves.js would leave every card without its board."""
+    import hashlib
+
+    tm = (DOCS / "js" / "try-moves.js").read_text(encoding="utf-8")
+    moves = hashlib.sha256((DOCS / "js" / "moves.js").read_bytes()).hexdigest()[:10]
+    assert 'from "./moves.js?v=%s"' % moves in tm
+    own = hashlib.sha256(tm.encode("utf-8")).hexdigest()[:10]
+    for page in ("guide.html", "zh-hant/guide.html", "zh-hans/guide.html"):
+        assert 'js/try-moves.js?v=%s"' % own in (DOCS / page).read_text(encoding="utf-8"), page

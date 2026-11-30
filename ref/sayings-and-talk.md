@@ -91,3 +91,31 @@ can. The new characters were checked against two sources: Unihan (kMandarin, kCa
 
 - 馬走日，象走田: the classic mnemonic for the horse's and elephant's moves.
 - 馬後炮: the horse-and-cannon mate, and an everyday idiom for belated help (Wiktionary 馬後炮).
+
+## Move sayings on the guide's piece cards (2026-11-30)
+
+Each piece card in the guide shows a saying beside its move diagram only where a traditional phrase for that move is
+sourced (`move_saying` in `data/set.json`, pointing at a glossary entry and a reading mark). Checked against WT, MOE,
+MDBG, WHK and CD as above, and zh.wikipedia 象棋 (`https://zh.wikipedia.org/wiki/象棋`).
+
+| Piece | Saying | Pinyin | Jyutping | Meaning | Notes |
+|---|---|---|---|---|---|
+| horse | 馬走日 / 马走日 | mǎ zǒu rì | maa5 zau2 jat6 | the horse goes along a 日 | WT 馬走日 (Chinese chess phrase, synonym 馬行日). MOE 事急馬行田: 下象棋時，馬走日字步，象走田字步. zh.wikipedia 象棋: 馬行日. Readings as in the section above. |
+| elephant | 象走田 | xiàng zǒu tián | zoeng6 zau2 tin4 | the elephant goes along a 田 | WT 象走田 (synonym 象行田). MOE 事急馬行田, as above. zh.wikipedia 象棋: 象行田. |
+
+Looked for and not used:
+
+- **王不見王** (wáng bù jiàn wáng, wong4 bat1 gin3 wong4), "a king doesn't see a king", players' name for the face-off
+  rule. In Wiktionary as a xiangqi idiom with both readings, and named in zh.wikipedia 象棋 (「王不見王」或者「將帥對臉」),
+  but not in MOE, MDBG, words.hk or CantoDict: one dictionary, where the site promises two. The glossary's 將帥照面
+  names the rule.
+
+- **The rhymed verse 馬走日，象走田，車走直路炮翻山…** (with lines for the advisor and soldier). Found only on folk pages
+  (萌娘百科, maigoo, video sites), in versions that differ line by line; not in zh.wikipedia 象棋, zh.wikisource,
+  Wiktionary or MOE. zh.wikipedia's only 炮翻山 is a rule of 暗棋 (banqi), a different game.
+- **卒子過河可橫行** (zh.wikipedia 象棋, idioms: something small that does much). One source and no dictionary; the
+  soldier's card already carries 過河卒子 on black's underside.
+- **三步不出車，棋已輸半盤** (zh.wikipedia 象棋): advice about developing the chariot, not how it moves.
+- **象棋的士子——專走斜路** (zh.wikipedia 象棋, a 歇後語): one source, and a pun on 邪路 ("crooked ways").
+
+So the advisor, chariot, cannon and soldier cards show the diagram and the rule without a saying.

@@ -18,7 +18,8 @@ What gets translated:
   that contain Latin letters, plus the alt/title/aria-label/content attributes that do;
 - js: the strings the page scripts build at runtime, passed to them as window.XQ_T;
 - data: the *_zh fields in data/set.json (piece stories, rules, glossary definitions…), to which this adds
-  *_zh_hans versions in the website's copy, docs/data/set.json.
+  *_zh_hans versions in the website's copy, docs/data/set.json. data/move-guide.json (the lid's move diagrams, which
+  the guide's piece cards draw) is copied beside it as it is.
 """
 
 import json
@@ -176,15 +177,38 @@ ASSETS = ["css/site.css", "css/guide.css", "css/studio.css", "css/card.css", "js
           "js/studio.js", "js/studio-download.js", "js/try-moves.js"]
 
 
-def stamp(html, page=None):
-    """Point every stylesheet and script at ?v=<hash of its contents>, so a changed file is never served stale; and give
-    a page its hreflang alternates (the same page in each language), generated rather than written by hand."""
+# a module's own imports, stamped the same way: the page names the module by its hash, but the files it imports would
+# otherwise be served from a cache, old, beside the new module (try-moves.js needs moves.js's newest exports)
+MODULE_IMPORTS = {"js/try-moves.js": ["js/moves.js"]}
+
+
+def digest(text):
     import hashlib
+    return hashlib.sha256(text.encode("utf-8") if isinstance(text, str) else text).hexdigest()[:10]
+
+
+def stamped_modules():
+    """Each module in MODULE_IMPORTS with its imports pointed at ?v=<hash of the imported file>."""
+    out = {}
+    for mod, deps in MODULE_IMPORTS.items():
+        text = open(os.path.join(DOCS, mod), encoding="utf-8").read()
+        for dep in deps:
+            v = digest(open(os.path.join(DOCS, dep), "rb").read())
+            name = re.escape(os.path.basename(dep))
+            text = re.sub(r"""(["']\./%s)(\?v=[^"']*)?(["'])""" % name, r"\1?v=%s\3" % v, text)
+        out[mod] = text
+    return out
+
+
+def stamp(html, page=None, modules=None):
+    """Point every stylesheet and script at ?v=<hash of its contents>, so a changed file is never served stale; and give
+    a page its hreflang alternates (the same page in each language), generated rather than written by hand. modules:
+    the stamped text of the modules in MODULE_IMPORTS, which is what the site serves."""
     for asset in ASSETS:
         if not os.path.exists(os.path.join(DOCS, asset)):
             continue
-        digest = hashlib.sha256(open(os.path.join(DOCS, asset), "rb").read()).hexdigest()[:10]
-        html = re.sub(r"(%s)\?v=[^\"']*" % re.escape(asset), r"\1?v=" + digest, html)
+        v = digest((modules or {}).get(asset) or open(os.path.join(DOCS, asset), "rb").read())
+        html = re.sub(r"(%s)\?v=[^\"']*" % re.escape(asset), r"\1?v=" + v, html)
     # the release every download and release link names: pyproject.toml's version (a pre-release never answers
     # /releases/latest, so links name the tag)
     import tomllib
@@ -262,14 +286,10 @@ def font_links(chars, soup_style=False):
     return "".join('<link href="%s" rel="stylesheet">\n' % u for u in urls)
 
 
-# pages that keep the whole fonts for now: the guide is being restructured on main, and takes the subsets after
-FONTS_WHOLE = {"guide.html"}
-
-
 def set_fonts(outputs):
     """Point every page's font links at the subsets of what its language can show."""
     data = [outputs[os.path.join(DOCS, "data", f)] for f in ("set.json", "studio.json", "bambu-pla.json")]
-    pages = [p for p in PAGES if p not in FONTS_WHOLE]
+    pages = list(PAGES)
     groups = {"en": [os.path.join(DOCS, p) for p in pages + ["404.html"]]}
     for d, tag in LANGS.items():
         groups[tag] = [os.path.join(DOCS, d, p) for p in pages]
@@ -286,10 +306,11 @@ def build(check=False):
     src = json.load(open(SOURCE, encoding="utf-8")) if os.path.exists(SOURCE) else {"units": {}, "js": {}}
     tr = src.get("units", {})
     used, missing = set(), []
-    outputs = {}
+    modules = stamped_modules()
+    outputs = {os.path.join(DOCS, mod): text for mod, text in modules.items()}
     for page in PAGES + ["404.html"]:  # the English pages get fresh asset stamps (and alternates) too
         path = os.path.join(DOCS, page)
-        outputs[path] = stamp(open(path, encoding="utf-8").read(), page if page in PAGES else None)
+        outputs[path] = stamp(open(path, encoding="utf-8").read(), page if page in PAGES else None, modules)
     for page in PAGES:
         english = outputs[os.path.join(DOCS, page)]
         for d, tag in LANGS.items():
@@ -335,6 +356,9 @@ def build(check=False):
             soup.find("head").append(script)
             outputs[os.path.join(DOCS, d, page)] = str(soup)
     outputs[os.path.join(DOCS, "data", "set.json")] = site_data()
+    # the lid's move diagrams, which each piece card in the guide draws (src/guide.py inlays the same file)
+    outputs[os.path.join(DOCS, "data", "move-guide.json")] = open(os.path.join(ROOT, "data", "move-guide.json"),
+                                                                  encoding="utf-8").read()
     outputs.update(studio_data())
     set_fonts(outputs)
     lock, stale = data_lock()

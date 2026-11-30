@@ -1,9 +1,9 @@
-// docs/js/moves.js, the move rules behind the guide's "Try the moves" board: `node --test "tests/*.test.mjs"`.
+// docs/js/moves.js, the move rules behind the board on each of the guide's piece cards: `node --test "tests/*.test.mjs"`.
 // Points are {x, y}: x 0–8 left to right as red sees the board, y 0 at black's back rank to 9 at red's.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { KINDS, SCENARIOS, allMoves, analyse, facing, inCheck, opening, play } from "../docs/js/moves.js";
+import { KINDS, SCENARIOS, allMoves, analyse, explain, facing, inCheck, opening, play, reachable } from "../docs/js/moves.js";
 
 const R = (kind, x, y) => ({ side: "red", kind, x, y }), B = (kind, x, y) => ({ side: "black", kind, x, y });
 const pts = list => list.map(m => `${m.x},${m.y}`).sort();
@@ -205,13 +205,47 @@ test("each scenario starts with its own rule showing", () => {
   assert.equal(analyse(across, 2, 4).moves.find(m => m.x === 3).capture.kind, "horse");
 });
 
-test("every string the board writes has a Traditional Chinese translation", () => {
-  // try-moves.js passes each sentence and name it shows through t() as a literal; src/i18n.py hands
-  // data/i18n/zh-Hant.json's "js" to the Chinese pages, and nothing else would notice one missing
-  const src = readFileSync(new URL("../docs/js/try-moves.js", import.meta.url), "utf8");
+// the sentences the board's line can say, by explain()'s keys (try-moves.js SAY)
+const TRY = readFileSync(new URL("../docs/js/try-moves.js", import.meta.url), "utf8");
+const SAY = new Set([...TRY.slice(TRY.indexOf("const SAY = {"), TRY.indexOf("};", TRY.indexOf("const SAY = {")))
+  .matchAll(/^\s+(\w+): t\(/gm)].map(m => m[1]));
+
+test("the line by each board explains every position its piece can reach, and only what that position shows", () => {
+  assert.ok(SAY.size > 10, [...SAY].join(" "));
+  const used = new Set();
+  for (const kind of KINDS) {
+    const all = reachable(SCENARIOS[kind]);
+    assert.ok(all.length > 1, kind + " can move");
+    for (const pos of all) {
+      const me = pos[0], a = analyse(pos, me.x, me.y), keys = explain(kind, a), at = `${kind} on ${me.x},${me.y}`;
+      assert.equal(me.kind, kind);
+      assert.ok(keys.length > 0, at + ": nothing to say");
+      for (const k of keys) { assert.ok(SAY.has(k), `${at}: no sentence for ${k}`); used.add(k); }
+      // the sentences that count are true where they are said
+      if (keys.includes("leg")) assert.equal(a.blocked.filter(b => b.why === "leg").length, 2, at);
+      if (keys.includes("bank")) assert.equal(a.blocked.filter(b => b.why === "river").length, 2, at);
+      if (keys.includes("corner")) assert.equal(a.moves.length, 1, at);
+      if (keys.includes("centre")) assert.equal(a.moves.length, 4, at);
+      if (keys.includes("jump")) assert.ok(a.inWay.some(w => w.why === "screen") && a.moves.some(m => m.capture), at);
+    }
+  }
+  // and every sentence is said somewhere: a line no position gives is dead weight
+  assert.deepEqual([...SAY].filter(k => !used.has(k)), []);
+  // each card starts on the point its scenario was chosen for
+  const first = kind => explain(kind, analyse(SCENARIOS[kind], SCENARIOS[kind][0].x, SCENARIOS[kind][0].y));
+  assert.deepEqual(KINDS.map(first), [["face"], ["corner"], ["eye", "bank"], ["leg"], ["own", "take"], ["jump"], ["home"]]);
+});
+
+test("every string the cards write has a Traditional Chinese translation", () => {
+  // try-moves.js and the guide's own script pass each sentence and name they show through t() as a literal;
+  // src/i18n.py hands data/i18n/zh-Hant.json's "js" to the Chinese pages, and nothing else would notice one missing
+  const html = readFileSync(new URL("../docs/guide.html", import.meta.url), "utf8");
+  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join("\n");
+  const src = TRY + "\n" + inline;
   const js = JSON.parse(readFileSync(new URL("../data/i18n/zh-Hant.json", import.meta.url), "utf8")).js;
   const keys = [...src.matchAll(/\bt\("((?:[^"\\]|\\.)*)"\)/g)].map(m => JSON.parse(`"${m[1]}"`));
   assert.ok(keys.length > 20, `only ${keys.length} strings found`);
+  assert.ok(keys.includes("Start again") && keys.includes("The pieces didn't load. Try reloading the page."), keys.join(" | "));
   const missing = keys.filter(k => !(k in js));
   assert.deepEqual(missing, []);
   // and every placeholder in an English template survives in its translation

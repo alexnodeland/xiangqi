@@ -371,9 +371,10 @@
     "相",
     "象"
    ],
-   "rule": "Exactly two points diagonally, blocked by a piece on the point between. Never crosses the river.",
+   "rule": "Exactly two points diagonally, blocked by a piece on the point between, the elephant's eye. Never crosses the river.",
    "rule_zh": "斜走恰好兩點，中間那一點有子便不能這樣走（塞象眼）。不能過河。",
    "rule_zh_hans": "斜走恰好两点，中间那一点有子便不能这样走（塞象眼）。不能过河。",
+   "move_saying": "xiang-zou-tian",
    "red": {
     "simp": "相",
     "trad": "相",
@@ -779,9 +780,10 @@
     "馬",
     "傌"
    ],
-   "rule": "One point straight, then one diagonally outward. A piece on the first point blocks it.",
+   "rule": "One point straight, then one diagonally outward. A piece on the first point blocks it: that's hobbling the horse's leg.",
    "rule_zh": "先直走一點，再向外斜走一點。第一點有子便不能這樣走（蹩馬腿）。",
    "rule_zh_hans": "先直走一点，再向外斜走一点。第一点有子便不能这样走（蹩马腿）。",
+   "move_saying": "ma-zou-ri",
    "red": {
     "simp": "马",
     "trad": "傌",
@@ -1753,16 +1755,16 @@
   {
    "id": "ma-zou-ri",
    "mark": "馬走日",
-   "def": "'The horse goes along a 日': one point straight, then one diagonally, corner to corner of a 1 × 2 box.",
-   "def_zh": "馬走「日」字：先直走一點，再斜走一點，從 1 × 2 方格的一角走到對角。",
-   "def_zh_hans": "马走“日”字：先直走一点，再斜走一点，从 1 × 2 方格的一角走到对角。"
+   "def": "'The horse goes along a 日': corner to corner of a 1 × 2 box.",
+   "def_zh": "馬走「日」字：從 1 × 2 方格的一角走到對角。",
+   "def_zh_hans": "马走“日”字：从 1 × 2 方格的一角走到对角。"
   },
   {
    "id": "xiang-zou-tian",
    "mark": "象走田",
-   "def": "'The elephant goes along a 田': two points diagonally, corner to corner of a 2 × 2 box.",
-   "def_zh": "象走「田」字：斜走兩點，從 2 × 2 方格的一角走到對角。",
-   "def_zh_hans": "象走“田”字：斜走两点，从 2 × 2 方格的一角走到对角。"
+   "def": "'The elephant goes along a 田': corner to corner of a 2 × 2 box.",
+   "def_zh": "象走「田」字：從 2 × 2 方格的一角走到對角。",
+   "def_zh_hans": "象走“田”字：从 2 × 2 方格的一角走到对角。"
   },
   {
    "id": "ma-hou-pao",

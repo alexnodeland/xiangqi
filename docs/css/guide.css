@@ -21,16 +21,10 @@ nav.jump a:active{background:rgba(242,233,216,.14)}
 
 /* how to play */
 .gplay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,60px);align-items:start}
-.gplay h3,.shapes h3,.strategy h3{font-size:clamp(22px,2.2vw,26px);margin-bottom:.5em}
+.gplay h3{font-size:clamp(22px,2.2vw,26px);margin-bottom:.5em}
 .gplay p{color:var(--mute)}
-.shapes{margin-top:clamp(36px,5vw,64px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.shapes > h3{grid-column:1/-1;margin:0}
-.shape{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px 22px;align-items:center;background:var(--bg);border:1px solid var(--rule);border-radius:18px;padding:20px}
-.shape .say{font-size:44px;color:var(--ink)}
-.shape svg{height:118px;width:auto;flex:none}
-.shape p{margin:0;color:var(--mute);font-size:15.5px;grid-column:1/-1}
-.shape .fig{display:flex;align-items:center;gap:18px;grid-column:1/-1}
-.strategy{margin-top:clamp(36px,5vw,64px)}
+
+/* first strategy, after the pieces */
 .strategy .cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
 .strategy h4{font-size:20px;margin-bottom:.6em;display:flex;align-items:baseline;gap:10px}
 .strategy h4 span{font:400 15px/1 var(--sans);color:var(--mute)}
@@ -40,15 +34,28 @@ nav.jump a:active{background:rgba(242,233,216,.14)}
 .strategy .say{font-size:30px;color:var(--ink);margin:6px 0 4px}
 .values{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:15px}
 .values span{white-space:nowrap}
+.strategy li.named{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+.strategy li.named .say{font-size:34px;margin:0;color:var(--ink)}
 
-/* the pieces */
+/* the pieces: how to use the cards and the symbols, once, then one card per piece (built from the data) */
+.pintro > p:first-child{margin:0 0 18px}
+.pintro .note{margin:12px 0 0}
 .piece{border-top:1px solid var(--rule);padding-top:30px;margin-top:30px}
-.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:6px}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:14px}
 .ph h3{font-size:clamp(26px,2.8vw,32px);margin:0}
 .ph .en{font:400 17px/1 var(--kai);color:var(--mute)}
-.rule{margin:0 0 18px;max-width:70ch}
+/* how it moves (js/try-moves.js): the lid's diagram with the saying and rule beside it, then the line and Start again,
+   and the board to the right; on a phone the board follows the rule, and the line follows the board */
+.move{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);
+  grid-template-areas:"how board" "say board" "reset board" ". board";grid-template-rows:auto auto auto 1fr;
+  column-gap:clamp(24px,4vw,56px);align-items:start;margin-bottom:30px}
+.how{grid-area:how;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;gap:14px 24px;align-items:start}
+.mg{grid-row:span 2;width:calc(var(--w) * .9px);height:auto;display:block}
+.msay .say{font-size:40px;color:var(--ink)}
+.gloss{margin:.45em 0 0;font-size:15.5px;color:var(--mute)}
+.rule{margin:0;font-size:17px;max-width:60ch}
 .sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
-.side{background:var(--tile);border-radius:18px;padding:18px;display:grid;gap:12px}
+.side{background:var(--tile);border-radius:18px;padding:18px;display:grid;gap:12px;align-content:start}
 .side h4{margin:0;font:700 18px/1.3 var(--kai);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
 .side h4 .c{font:700 36px/1 var(--kai)}
 .red .c{color:var(--red)}.black .c{color:var(--blk)}
@@ -66,35 +73,10 @@ nav.jump a:active{background:rgba(242,233,216,.14)}
 .renders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .renders img{width:100%;height:auto;border-radius:12px;display:block}
 td.zh{font:700 19px/1.4 var(--kai);white-space:nowrap}
-@media(max-width:900px){.ghero,.gplay{grid-template-columns:minmax(0,1fr)}.strategy .cols3{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.sides,.renders,.shapes{grid-template-columns:minmax(0,1fr)}
-  .anat .row{grid-template-columns:88px minmax(0,1fr)}.anat .view{width:88px;height:88px}}
-.shape svg .g{stroke:light-dark(#b9ab98,#5a4d3f)}
-.shape svg .p{stroke:var(--bronze);stroke-linecap:round;stroke-linejoin:round}
-.shape svg .d{fill:light-dark(var(--board),#e8d9bd)}
-.shape svg .e{fill:var(--bg);stroke:var(--bronze);stroke-width:3}
-.shape svg .x{fill:light-dark(#b9ab98,#5a4d3f)}
-.strategy li.named{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
-.strategy li.named .say{font-size:34px;margin:0;color:var(--ink)}
 
-/* try the moves (js/try-moves.js): text, picker and key on the left, the board on the right; on a phone the board
-   follows the picker. The marks are the lid guide's symbols in the board's own cream and bronze, told apart by shape. */
-.try{margin-top:clamp(36px,5vw,64px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);
-  grid-template-areas:"head play" "intro play" "pick play" "key play" ". play";grid-template-rows:auto auto auto auto 1fr;
-  column-gap:clamp(24px,4vw,56px);align-items:start}
-.try h3{grid-area:head;font-size:clamp(22px,2.2vw,26px);margin-bottom:.5em}
-.try-intro{grid-area:intro;color:var(--mute);margin:0}
-.try-pick{grid-area:pick;container-type:inline-size;margin:22px 0 0}
-.try-pick>div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
-.try-pick button{display:grid;justify-items:center;align-content:start;gap:6px;padding:9px 3px 8px;min-height:44px;border:1.5px solid var(--rule);
-  border-radius:14px;background:var(--bg);color:var(--ink);font:700 14px/1.15 var(--kai);cursor:pointer;
-  transition:border-color .15s,background-color .15s}
-.try-pick img{width:min(48px,100%);aspect-ratio:1;border-radius:50%}
-.try-pick button[aria-pressed=true]{border-color:var(--bronze);background:color-mix(in srgb,var(--bronze) 13%,var(--bg));box-shadow:inset 0 0 0 1px var(--bronze)}
-@media(hover:hover){.try-pick button:hover{border-color:var(--bronze)}}
-.try-pick button:active{background:color-mix(in srgb,var(--bronze) 20%,var(--bg))}
-.try-play{grid-area:play;width:100%;max-width:460px;justify-self:center}
-.try-board{background:#6b4420;border-radius:14px;padding:10px;box-shadow:inset 0 0 0 1px rgba(242,233,216,.08)}
+/* each card's board (js/try-moves.js). The marks are the lid guide's symbols in the board's own cream and bronze,
+   told apart by shape. The field keeps the board's size before the board is drawn. */
+.try-board{grid-area:board;width:100%;background:#6b4420;border-radius:14px;padding:10px;box-shadow:inset 0 0 0 1px rgba(242,233,216,.08)}
 .try-field{position:relative;aspect-ratio:920/1136}
 .try-field svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .try-field .grid{stroke:#efe4cf;stroke-width:4;stroke-linecap:square}
@@ -115,25 +97,31 @@ td.zh{font:700 19px/1.4 var(--kai);white-space:nowrap}
 @media(hover:hover){.try-hits button:hover{background:rgba(242,233,216,.16)}}
 .try-hits button:active{background:rgba(242,233,216,.28)}
 .try-hits button:focus-visible{outline:3px solid #fff;outline-offset:-2px;border-radius:50%}
-/* the line under the board: every line it can say is laid under the shown one, unseen, so its height never changes */
-.try-say{display:grid;margin-top:16px}
-.try-say>.try-line{grid-area:1/1;margin:0;font-size:16px;color:var(--ink);border-left:3px solid var(--bronze);padding-left:12px;max-width:none}
+/* the line by the board: every line it can say is laid under the shown one, unseen, so its height never changes */
+.try-say{grid-area:say;display:grid;margin-top:22px}
+.try-say>.try-line{grid-area:1/1;margin:0;font-size:16px;color:var(--ink);border-left:3px solid var(--bronze);padding-left:12px;max-width:60ch}
 .try-say>.try-now{align-self:start}.try-say>.ghost{visibility:hidden}
-.try-reset{margin-top:16px}
+.try-reset{grid-area:reset;justify-self:start;margin-top:16px}
 .try-reset svg{width:17px;height:17px}
-.try-key{grid-area:key;margin-top:26px}
-.try-key ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 18px}
+
+/* the symbols, in the key above the cards and in each card's diagram (the lid's, data/move-guide.json) */
+.try-key ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px 18px}
 .try-key li{display:flex;align-items:center;gap:10px;font-size:15px}
 .try-key svg{width:34px;height:34px;flex:none}
-.try-key .kb{fill:#6b4420}.try-key .kl{stroke:#efe4cf;stroke-width:1.5;opacity:.55}
-.try-key .me{fill:#dcb873}.try-key .gap{fill:#3c2410}.try-key .pr{fill:#e1ded6}.try-key .pb{fill:#282828}
-.try-key .mv{fill:#6b4420;stroke:#dcb873;stroke-width:3.5}
-.try-key .way,.try-key .cap{fill:none;stroke:#efe4cf;stroke-width:2.6}
-.try-key .ko{fill:#2e1a0a;stroke:#efe4cf;stroke-width:1}.try-key .no{fill:none;stroke:#efe4cf;stroke-width:2.8;stroke-linecap:round}
-.try-key .note{margin:12px 0 0}
-@container (max-width:520px){.try-pick>div{grid-template-columns:repeat(4,minmax(0,1fr))}}
-/* one character a name in Chinese: all seven fit in a row on a phone */
-@container (min-width:350px) and (max-width:520px){:lang(zh) .try-pick>div{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}}
-@media(max-width:900px){.try{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "intro" "pick" "play" "key";grid-template-rows:none}
-  .try-play{margin-top:22px;max-width:520px}}
-@media(max-width:640px){.try-board{padding:6px;border-radius:12px}}
+:is(.try-key,.mg) .kb{fill:#6b4420}.try-key .kl{stroke:#efe4cf;stroke-width:1.5;opacity:.55}
+:is(.try-key,.mg) .me{fill:#dcb873}:is(.try-key,.mg) .gap{fill:#3c2410}:is(.try-key,.mg) .pr{fill:#e1ded6}:is(.try-key,.mg) .pb{fill:#282828}
+:is(.try-key,.mg) .mv{fill:#6b4420;stroke:#dcb873;stroke-width:3.5}
+:is(.try-key,.mg) :is(.way,.cap){fill:none;stroke:#efe4cf;stroke-width:2.6}
+:is(.try-key,.mg) .ko{fill:#2e1a0a;stroke:#efe4cf;stroke-width:1}:is(.try-key,.mg) .no{fill:none;stroke:#efe4cf;stroke-width:2.8;stroke-linecap:round}
+:is(.try-key,.mg) .rv{fill:none;stroke:#efe4cf;stroke-width:2;stroke-linecap:round}
+.mg .gl{fill:none;stroke:#efe4cf;stroke-width:2;opacity:.7;stroke-linecap:square}
+.mg .ar{fill:none;stroke:#dcb873;stroke-width:3.2;stroke-linejoin:round}.mg .ah{fill:#dcb873}
+
+@media(max-width:900px){.ghero,.gplay{grid-template-columns:minmax(0,1fr)}.strategy .cols3{grid-template-columns:minmax(0,1fr)}
+  .move{grid-template-columns:minmax(0,1fr);grid-template-areas:"how" "board" "say" "reset";grid-template-rows:none}
+  .try-board{margin-top:22px;max-width:460px;justify-self:center}.mg{width:calc(var(--w) * .75px)}}
+@media(max-width:640px){.sides,.renders{grid-template-columns:minmax(0,1fr)}
+  .how{column-gap:16px}.msay + .rule{grid-column:1/-1}
+  .anat .row{grid-template-columns:88px minmax(0,1fr)}.anat .view{width:88px;height:88px}
+  .try-board{padding:6px;border-radius:12px}.msay .say{font-size:34px}.mg{width:calc(var(--w) * .62px)}}
+@media(max-width:359px){.how{grid-template-columns:minmax(0,1fr)}.mg{grid-row:auto}}

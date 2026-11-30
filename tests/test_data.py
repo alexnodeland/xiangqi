@@ -254,3 +254,15 @@ def test_a_changed_english_field_marks_its_chinese_stale():
     assert stale == []
     paths = i18n.data_pairs(DATA)
     assert "pieces/horse/red/story" in paths and "glossary/palace/def" in paths, sorted(paths)[:5]
+
+
+def test_move_sayings_resolve():
+    """A piece's move_saying names the glossary entry for a saying that says how it moves (shown on its card in the
+    guide): a reading mark with both readings and a definition in both languages."""
+    sayings = {p["id"]: p["move_saying"] for p in DATA["pieces"] if "move_saying" in p}
+    assert sayings == {"elephant": "xiang-zou-tian", "horse": "ma-zou-ri"}
+    for pid, gid in sayings.items():
+        g = GLOSSARY[gid]
+        m = MARKS[g["mark"]]
+        assert m["pinyin"] and m["jyutping"], pid
+        assert g["def"] and g["def_zh"], pid

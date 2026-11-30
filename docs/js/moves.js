@@ -1,5 +1,5 @@
-// How each xiangqi piece moves, as pure functions with no page and no dependencies: the guide's "Try the moves"
-// board (try-moves.js) draws what these return, and tests/moves.test.mjs holds them to the rules.
+// How each xiangqi piece moves, as pure functions with no page and no dependencies: the board on each of the guide's
+// piece cards (try-moves.js) draws what these return, and tests/moves.test.mjs holds them to the rules.
 //
 // The board is 9 files by 10 ranks of points. A point is {x, y}: x 0–8 left to right as red sees the board (red
 // at the bottom), y 0–9 from black's back rank (0) to red's (9). Red's half is y 5–9, black's y 0–4, and the river
@@ -173,3 +173,37 @@ export const SCENARIOS = {
   // one step from the river; a black horse waits on the far bank, beside where it will land
   soldier: [R("soldier", 2, 5), B("horse", 3, 4)],
 };
+
+/**
+ * What the line under a card's board says about a position, as keys into try-moves.js's sentences: only what this
+ * position shows (the pieces in the way, the river, a capture), never the rule, which the card states above it.
+ * The analysis is analyse()'s for the piece that moves, the first in the position.
+ */
+export function explain(kind, a) {
+  const p = a.piece, why = w => a.blocked.some(b => b.why === w), legs = a.inWay.filter(w => w.why === "leg").length;
+  const own = a.inWay.some(w => w.why === "own"), take = a.moves.some(m => m.capture);
+  switch (kind) {
+    case "general": return why("face") ? ["face"] : [];
+    case "advisor": return [p.x === 4 && p.y === (p.side === "red" ? 8 : 1) ? "centre" : "corner"];
+    case "elephant": return why("eye") || why("river") ? [...(why("eye") ? ["eye"] : []), ...(why("river") ? ["bank"] : [])] : ["open"];
+    case "horse": return [legs > 1 ? "legs" : legs ? "leg" : "free"];
+    case "chariot": return own || take ? [...(own ? ["own"] : []), ...(take ? ["take"] : [])] : ["clear"];
+    case "cannon": return [take ? "jump" : "nothing"];
+    case "soldier": return [p.y === (p.side === "red" ? 0 : 9) ? "end" : ownHalf(p.side, p.y) ? "home" : "across"];
+    default: throw new Error("unknown kind: " + kind);
+  }
+}
+
+/** Every position reachable when only the first piece moves (whatever it lands on is taken), the start included. */
+export function reachable(start) {
+  const key = pos => pos.map(p => `${p.side}${p.kind}${p.x},${p.y}`).join(" ");
+  const seen = new Map([[key(start), start]]), todo = [start];
+  while (todo.length) {
+    const pos = todo.pop(), me = pos[0];
+    for (const m of analyse(pos, me.x, me.y).moves) {
+      const next = play(pos, me, m.x, m.y), k = key(next);
+      if (!seen.has(k)) { seen.set(k, next); todo.push(next); }
+    }
+  }
+  return [...seen.values()];
+}

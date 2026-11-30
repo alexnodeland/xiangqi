@@ -1,119 +1,190 @@
-// The guide's "Try the moves" board (guide.html #try). Pick one of red's seven pieces and it stands in a position
-// where its own rule shows (SCENARIOS in moves.js). The board marks, with the symbols of the move guide inside the
-// lid, every point it can move to, the points it can't reach and the pieces in the way, and the pieces it can capture;
-// tap a ring and it moves there. Only the picked piece moves.
-// The line under the board is chosen from what moves.js reports for the piece where it now stands. Every sentence
-// and name this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
-// (tests/moves.test.mjs checks every one).
-import { SCENARIOS, analyse, ownHalf, pieceAt, play } from "./moves.js";
+// The "how it moves" part of each piece card in the guide (guide.html #pieces), built by the page's own script once
+// the data has loaded:
+// - diagram(spec): the piece's move diagram from the lid's move guide (data/move-guide.json, which src/guide.py inlays
+//   in the lid), drawn with the board's symbols;
+// - mount(el, kind): a board to try the piece on. Red's piece of that kind stands where its own rule shows (SCENARIOS
+//   in moves.js); the board marks, with the symbols of the move guide inside the lid, every point it can move to, the
+//   points it can't reach and the pieces in the way, and the pieces it can capture. Tap a ring and it moves there;
+//   only that piece moves. The line beside the board says what this position shows (explain() in moves.js), never
+//   the rule, which the card states above it.
+// The line and the Start again button are written at once; the board itself is drawn when it nears the screen.
+// Every sentence and name this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json
+// "js" (tests/moves.test.mjs checks every one).
+import { SCENARIOS, analyse, explain, pieceAt, play, reachable } from "./moves.js?v=204ea6b3a1";
 
-const box = document.getElementById("try");
-if (box) {
-  const ROOT = document.documentElement.dataset.root || "";
-  const LANG = window.XQ_LANG || "en", EN = LANG === "en";
-  const T = window.XQ_T || {};
-  const t = s => T[s] || s;
-  const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const cap = s => (EN ? s[0].toUpperCase() + s.slice(1) : s);
-  const SVG = "http://www.w3.org/2000/svg";
-  const REDUCE = matchMedia("(prefers-reduced-motion: reduce)");
+const ROOT = document.documentElement.dataset.root || "";
+const LANG = window.XQ_LANG || "en", EN = LANG === "en";
+const T = window.XQ_T || {};
+const t = s => T[s] || s;
+const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const cap = s => (EN ? s[0].toUpperCase() + s.slice(1) : s);
+const SVG = "http://www.w3.org/2000/svg";
+const REDUCE = matchMedia("(prefers-reduced-motion: reduce)");
 
-  const NAME = {
-    red: { general: t("red general"), advisor: t("red advisor"), elephant: t("red elephant"), horse: t("red horse"),
-           chariot: t("red chariot"), cannon: t("red cannon"), soldier: t("red soldier") },
-    black: { general: t("black general"), advisor: t("black advisor"), elephant: t("black elephant"), horse: t("black horse"),
-             chariot: t("black chariot"), cannon: t("black cannon"), soldier: t("black soldier") },
-  };
-  // a point as the reader names it: files from red's right (as on the board), ranks from red's side
-  const NUM = "一二三四五六七八九十";
-  const where = (x, y) => fill(t("file {f}, rank {r}"), EN ? { f: 9 - x, r: 10 - y } : { f: NUM[8 - x], r: NUM[9 - y] });
+const NAME = {
+  red: { general: t("red general"), advisor: t("red advisor"), elephant: t("red elephant"), horse: t("red horse"),
+         chariot: t("red chariot"), cannon: t("red cannon"), soldier: t("red soldier") },
+  black: { general: t("black general"), advisor: t("black advisor"), elephant: t("black elephant"), horse: t("black horse"),
+           chariot: t("black chariot"), cannon: t("black cannon"), soldier: t("black soldier") },
+};
+// a point as the reader names it: files from red's right (as on the board), ranks from red's side
+const NUM = "一二三四五六七八九十";
+const where = (x, y) => fill(t("file {f}, rank {r}"), EN ? { f: 9 - x, r: 10 - y } : { f: NUM[8 - x], r: NUM[9 - y] });
 
-  const SAY = {
-    general: t("The general steps one point straight, and never leaves the palace."),
-    face: t("It can't step onto the black general's file: with nothing between them, the two generals would face each other."),
-    advisor: t("The advisor steps one point diagonally, and never leaves the palace."),
-    corner: t("From a corner of the palace, its only move is back to the centre."),
-    centre: t("From the centre, it can reach all four corners."),
-    elephant: t("The elephant moves two points diagonally, from one corner of a 田 to the far corner."),
-    eye: t("A piece in the middle of the 田, the elephant's eye, blocks that move."),
-    river: t("The elephant never crosses the river."),
-    horse: t("The horse moves one point straight, then one diagonally."),
-    leg: t("A piece on the point next to the horse blocks the two moves that pass it: that's hobbling the horse's leg."),
-    legs: t("Pieces on the points next to the horse block the moves that pass them: that's hobbling the horse's leg."),
-    chariot: t("The chariot moves any distance in a straight line, until a piece is in the way."),
-    own: t("Your own piece stops the chariot: it can't jump."),
-    take: t("The chariot captures the first black piece in its line, and goes no further."),
-    cannon: t("The cannon moves like the chariot. To capture, it must jump exactly one piece, the screen."),
-    jump: t("The cannon captures by jumping exactly one piece, the screen, onto the piece behind it. Otherwise it moves like the chariot."),
-    home: t("Before the river, the soldier only steps forward, one point at a time."),
-    across: t("Across the river, the soldier can also step sideways, but never back."),
-    end: t("At the far edge of the board, the soldier can only step sideways."),
-  };
-  // every line explain() can give: each is laid under the shown one, unseen, so the board never moves when it changes
-  const LINES = [["general"], ["general", "face"], ["advisor", "corner"], ["advisor", "centre"], ["elephant"],
-    ["elephant", "river"], ["eye"], ["eye", "river"], ["horse"], ["leg"], ["legs"], ["chariot"], ["own"], ["take"],
-    ["own", "take"], ["cannon"], ["jump"], ["home"], ["across"], ["end"]];
-  const explain = (kind, a) => {
-    const p = a.piece, why = w => a.blocked.some(b => b.why === w), legs = a.inWay.filter(w => w.why === "leg").length;
-    const own = a.inWay.some(w => w.why === "own"), take = a.moves.some(m => m.capture);
-    return {
-      general: why("face") ? ["general", "face"] : ["general"],
-      advisor: ["advisor", p.x === 4 && p.y === 8 ? "centre" : "corner"],
-      elephant: [why("eye") ? "eye" : "elephant", ...(why("river") ? ["river"] : [])],
-      horse: [legs > 1 ? "legs" : legs ? "leg" : "horse"],
-      chariot: own || take ? [...(own ? ["own"] : []), ...(take ? ["take"] : [])] : ["chariot"],
-      cannon: [take ? "jump" : "cannon"],
-      soldier: [p.y === 0 ? "end" : ownHalf("red", p.y) ? "home" : "across"],
-    }[kind];
-  };
-  const line = keys => keys.map(k => SAY[k]).join(EN ? " " : "");
+// what a position shows, by explain()'s keys
+const SAY = {
+  face: t("It can't step onto the black general's file: with nothing between them, the two generals would face each other."),
+  corner: t("From a corner of the palace, its only move is back to the centre."),
+  centre: t("From the centre, it can reach all four corners."),
+  open: t("Nothing is on its eyes here, so every move is open."),
+  eye: t("A piece on one of its eyes blocks the move past it."),
+  bank: t("On the river bank, its two moves across the river aren't allowed."),
+  free: t("Nothing stands next to it, so no move is blocked."),
+  leg: t("The piece next to it blocks the two moves past it."),
+  legs: t("The pieces next to it block the moves past them."),
+  clear: t("Its lines are clear to the edges of the board."),
+  own: t("Its own piece is in the way, so it stops short of it."),
+  take: t("It can capture the first black piece in its line, but can't go past it."),
+  nothing: t("Nothing to capture from here."),
+  jump: t("It can jump the piece in the square, its screen, to capture the one behind."),
+  home: t("It hasn't crossed the river yet, so it can only step forward."),
+  across: t("It's across the river now, so it can step sideways too."),
+  end: t("At the far edge of the board, the soldier can only step sideways."),
+};
+const line = keys => keys.map(k => SAY[k]).join(EN ? " " : "");
 
-  // the board, drawn like the guide's: 100 units between points, file numbers behind each back rank
-  const X = i => 60 + 100 * i, Y = j => 118 + 100 * j;
-  const FILE = { cannon: "canon" };
-  const top = p => `${ROOT}img/tops/${p.side}-${FILE[p.kind] || p.kind}.png`;
-  const grid = () => {
-    let g = "";
-    for (let j = 0; j < 10; j++) g += `<line x1="${X(0)}" y1="${Y(j)}" x2="${X(8)}" y2="${Y(j)}"/>`;
-    for (let i = 0; i < 9; i++) g += i === 0 || i === 8 ? `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(9)}"/>`
-      : `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(4)}"/><line x1="${X(i)}" y1="${Y(5)}" x2="${X(i)}" y2="${Y(9)}"/>`;
-    for (const [a, b] of [[0, 2], [7, 9]]) g += `<line x1="${X(3)}" y1="${Y(a)}" x2="${X(5)}" y2="${Y(b)}"/><line x1="${X(5)}" y1="${Y(a)}" x2="${X(3)}" y2="${Y(b)}"/>`;
-    let nums = "";
-    for (let i = 0; i < 9; i++) nums += `<text x="${X(i)}" y="${Y(9) + 74}">${NUM[8 - i]}</text><text x="${X(i)}" y="${Y(0) - 74}" transform="rotate(180 ${X(i)} ${Y(0) - 74})">${NUM[i]}</text>`;
-    return `<defs><clipPath id="try-puck" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>
+// --- the move diagram ----------------------------------------------------------------------------------------
+// data/move-guide.json's points are [i, j], j from the bottom rank up; here 40 units a point (the palace's 60, as on
+// the lid), and the symbols are the board's own at the size of the key above the cards
+const MARK_AT = {
+  piece: '<circle class="me" r="13"/><circle class="gap" r="10"/><circle class="pr" r="8.5"/>',
+  ring: '<circle class="mv" r="7"/>',
+  block: '<circle class="pb" r="8.5"/><rect class="way" x="-12" y="-12" width="24" height="24" rx="3"/>',
+  x: '<circle class="ko" r="10"/><path class="no" d="M-4.5 -4.5l9 9M4.5 -4.5l-9 9"/>',
+  target: '<circle class="pb" r="8.5"/><circle class="cap" r="13.5"/>',
+};
+const END = { piece: 17, ring: 12 };  // an arrow leaves the piece's edge and stops short of a ring, as on the lid
+const r1 = v => Math.round(v * 10) / 10;
+const d = pts => "M" + pts.map(q => q.map(r1).join(" ")).join("L");
+
+function arrow(pts, s0, s1) {
+  const p = pts.map(q => [...q]), n = p.length;
+  const unit = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+  const d0 = unit(p[0], p[1]), d1 = unit(p[n - 2], p[n - 1]), H = 9, W = 5.5;
+  p[0] = [p[0][0] + d0[0] * s0, p[0][1] + d0[1] * s0];
+  const tip = [p[n - 1][0] - d1[0] * s1, p[n - 1][1] - d1[1] * s1], base = [tip[0] - d1[0] * H, tip[1] - d1[1] * H];
+  p[n - 1] = [tip[0] - d1[0] * H * 0.9, tip[1] - d1[1] * H * 0.9];
+  const head = [[base[0] - d1[1] * W, base[1] + d1[0] * W], tip, [base[0] + d1[1] * W, base[1] - d1[0] * W]];
+  return `<path class="ar" d="${d(p)}"/><path class="ah" d="${d(head)}Z"/>`;
+}
+
+// the river, as on the lid: two wavy lines
+function river(y, x0, x1, pt) {
+  const wave = yy => d(Array.from({ length: 61 }, (_, k) => {
+    const x = x0 + (x1 - x0) * k / 60;
+    return [x, yy + 0.09 * pt * Math.sin(2 * Math.PI * (x - x0) / (0.6 * pt))];
+  }));
+  return wave(y - 0.2 * pt) + wave(y + 0.2 * pt);
+}
+
+/** The move diagram for one piece of data/move-guide.json, as an SVG string. */
+export function diagram(spec) {
+  const [n, m] = spec.grid, PT = spec.palace ? 60 : 40, M = 24;
+  const X = i => i * PT, Y = j => (m - 1 - j) * PT, w = (n - 1) * PT, h = (m - 1) * PT;
+  const above = spec.river_above ? 0.72 * PT + 8 : 0;
+  let rv = "", cut = null;
+  if (spec.river_between != null) {  // between two ranks: no file line crosses it
+    const y = (Y(spec.river_between) + Y(spec.river_between + 1)) / 2;
+    rv = river(y, -0.3 * PT, w + 0.3 * PT, PT);
+    cut = [y - 0.38 * PT, y + 0.38 * PT];
+  } else if (spec.river_above) {
+    rv = river(-0.72 * PT, -0.3 * PT, w + 0.3 * PT, PT);
+  }
+  let g = "";
+  for (let j = 0; j < m; j++) g += `M0 ${Y(j)}H${w}`;
+  for (let i = 0; i < n; i++) g += cut ? `M${X(i)} 0V${r1(cut[0])}M${X(i)} ${r1(cut[1])}V${h}` : `M${X(i)} 0V${h}`;
+  if (spec.palace) g += `M0 0L${w} ${h}M${w} 0L0 ${h}`;
+  let arrows = "";
+  for (const a of spec.arrows || []) arrows += arrow(a.path.map(([i, j]) => [X(i), Y(j)]), END[a.from] || 0, END[a.to] || 0);
+  if (spec.jump) {  // the cannon's capture: an arc over its screen to the target, bowing right
+    const [a, b] = [spec.jump.from, spec.jump.to].map(([i, j]) => [X(i), Y(j)]);
+    const c = [(a[0] + b[0]) / 2 + spec.jump.bow * PT, (a[1] + b[1]) / 2];
+    arrows += arrow(Array.from({ length: 40 }, (_, k) => {
+      const s = 0.12 + 0.74 * k / 39, u = 1 - s;
+      return [u * u * a[0] + 2 * u * s * c[0] + s * s * b[0], u * u * a[1] + 2 * u * s * c[1] + s * s * b[1]];
+    }), 0, 0);
+  }
+  const vb = [-M, -M - above, w + 2 * M, h + 2 * M + above];
+  return `<svg class="mg" viewBox="${vb.map(r1).join(" ")}" style="--w:${r1(vb[2])}" aria-hidden="true" focusable="false">` +
+    `<rect class="kb" x="${vb[0]}" y="${r1(vb[1])}" width="${vb[2]}" height="${r1(vb[3])}" rx="14"/>` +
+    `<path class="gl" d="${g}"/>${rv ? `<path class="rv" d="${rv}"/>` : ""}${arrows}` +
+    spec.marks.map(([k, i, j]) => `<g transform="translate(${X(i)} ${Y(j)})">${MARK_AT[k]}</g>`).join("") + "</svg>";
+}
+
+// --- the board -------------------------------------------------------------------------------------------------
+// drawn like the guide's: 100 units between points, file numbers behind each back rank
+const X = i => 60 + 100 * i, Y = j => 118 + 100 * j;
+const FILE = { cannon: "canon" };
+const top = p => `${ROOT}img/tops/${p.side}-${FILE[p.kind] || p.kind}.png`;
+const grid = clip => {
+  let g = "";
+  for (let j = 0; j < 10; j++) g += `<line x1="${X(0)}" y1="${Y(j)}" x2="${X(8)}" y2="${Y(j)}"/>`;
+  for (let i = 0; i < 9; i++) g += i === 0 || i === 8 ? `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(9)}"/>`
+    : `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(4)}"/><line x1="${X(i)}" y1="${Y(5)}" x2="${X(i)}" y2="${Y(9)}"/>`;
+  for (const [a, b] of [[0, 2], [7, 9]]) g += `<line x1="${X(3)}" y1="${Y(a)}" x2="${X(5)}" y2="${Y(b)}"/><line x1="${X(5)}" y1="${Y(a)}" x2="${X(3)}" y2="${Y(b)}"/>`;
+  let nums = "";
+  for (let i = 0; i < 9; i++) nums += `<text x="${X(i)}" y="${Y(9) + 74}">${NUM[8 - i]}</text><text x="${X(i)}" y="${Y(0) - 74}" transform="rotate(180 ${X(i)} ${Y(0) - 74})">${NUM[i]}</text>`;
+  return `<defs><clipPath id="${clip}" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>
 <g class="grid">${g}</g>
 <g class="river"><text x="${X(2)}" y="${Y(4) + 66}">楚 河</text><text x="${X(6)}" y="${Y(4) + 66}">${LANG === "zh-Hans" ? "汉 界" : "漢 界"}</text></g>
 <g class="nums">${nums}</g><g class="under"></g><g class="pcs"></g><g class="over"></g>`;
-  };
-  // the lid's symbols: a ring where it can go, a cross where it can't, a square round a piece in the way, a ring round
-  // a piece it can capture, and the piece itself on a bronze disc
-  const at = (x, y) => `transform="translate(${X(x)} ${Y(y)})"`;
-  const MARK = {
-    ring: (x, y) => `<circle class="mv" cx="${X(x)}" cy="${Y(y)}" r="17"/>`,
-    // on a dark disc, so it never reads as a crossing of the board's lines (the palace's diagonals cross in an X)
-    cross: (x, y, onPiece) => `<g class="no${onPiece ? " on" : ""}" ${at(x, y)}><circle class="ko" r="${onPiece ? 25 : 23}"/><path d="M-11 -11L11 11M11 -11L-11 11"/></g>`,
-    square: (x, y) => `<rect class="way" x="${X(x) - 49}" y="${Y(y) - 49}" width="98" height="98" rx="12"/>`,
-    target: (x, y) => `<circle class="cap" cx="${X(x)}" cy="${Y(y)}" r="52"/>`,
-  };
+};
+// the lid's symbols: a ring where it can go, a cross where it can't, a square round a piece in the way, a ring round
+// a piece it can capture, and the piece itself on a bronze disc
+const at = (x, y) => `transform="translate(${X(x)} ${Y(y)})"`;
+const MARK = {
+  ring: (x, y) => `<circle class="mv" cx="${X(x)}" cy="${Y(y)}" r="17"/>`,
+  // on a dark disc, so it never reads as a crossing of the board's lines (the palace's diagonals cross in an X)
+  cross: (x, y, onPiece) => `<g class="no${onPiece ? " on" : ""}" ${at(x, y)}><circle class="ko" r="${onPiece ? 25 : 23}"/><path d="M-11 -11L11 11M11 -11L-11 11"/></g>`,
+  square: (x, y) => `<rect class="way" x="${X(x) - 49}" y="${Y(y) - 49}" width="98" height="98" rx="12"/>`,
+  target: (x, y) => `<circle class="cap" cx="${X(x)}" cy="${Y(y)}" r="52"/>`,
+};
+const RESET = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8.5A6 6 0 1 1 5 13.5"/><path d="M4 4v4.5h4.5"/></svg>';
 
-  const field = box.querySelector(".try-field");
-  field.innerHTML = `<svg viewBox="0 0 920 1136" role="img">${grid()}</svg><div class="try-hits"></div>`;
-  const svg = field.querySelector("svg"), hits = field.querySelector(".try-hits");
-  const under = svg.querySelector("g.under"), over = svg.querySelector("g.over"), pcs = svg.querySelector("g.pcs");
-  const say = box.querySelector(".try-say"), now = box.querySelector(".try-now");
-  say.insertAdjacentHTML("beforeend", LINES.map(k => `<p class="try-line ghost" aria-hidden="true">${esc(line(k))}</p>`).join(""));
-  const picks = [...box.querySelectorAll(".try-pick button")];
+// a board is drawn as it nears the screen, or when the keyboard reaches its card; until then its field keeps the
+// board's place, so nothing moves when it appears
+const waiting = new Map();
+const near = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting && waiting.has(e.target)) waiting.get(e.target)();
+}), { rootMargin: "1000px 0px" }) : null;
+let made = 0;
 
-  let kind = null, pos = [];
-  // the piece's <g> moves with a CSS transform, so a move slides (site.css stops it for reduced motion)
+/** A board for red's piece of this kind, added to el: the board, the line that explains it, and Start again. */
+export function mount(el, kind) {
+  const start = SCENARIOS[kind], uid = ++made;
+  // every line the board can give, from every point the piece can reach: each is laid under the shown one, unseen, so
+  // the card's height never changes with it
+  const lines = [...new Set(reachable(start).map(pos => line(explain(kind, analyse(pos, pos[0].x, pos[0].y)))))];
+  el.insertAdjacentHTML("beforeend", `<div class="try-board"><div class="try-field"></div></div>
+<div class="try-say"><p class="try-line try-now"></p>${lines.map(s => `<p class="try-line ghost" aria-hidden="true">${esc(s)}</p>`).join("")}</div>
+<button type="button" class="btn line try-reset">${RESET}<span>${esc(t("Start again"))}</span></button>`);
+  const field = el.querySelector(".try-field"), now = el.querySelector(".try-now"), reset = el.querySelector(".try-reset");
+  let pos = start.map((p, i) => ({ ...p, uid: i })), svg = null, hits, under, over, pcs;
+
+  // the line beside the board, and what a screen reader hears: what just happened, then the line
+  const tell = news => {
+    const me = pos[0];
+    now.innerHTML = (news ? `<span class="sr">${esc(news)}${EN ? " " : ""}</span>` : "") + esc(line(explain(kind, analyse(pos, me.x, me.y))));
+  };
+  // the piece's <g> moves with a CSS transform, so a move slides (guide.css stops it for reduced motion)
   const place = (g, p) => { g.style.transform = `translate(${X(p.x)}px, ${Y(p.y)}px)`; };
   const pieceEl = p => {
     const g = document.createElementNS(SVG, "g");
     g.setAttribute("class", p.uid === 0 ? "pc me" : "pc");
     g.dataset.uid = p.uid;
     g.innerHTML = (p.uid === 0 ? '<circle class="halo" r="54"/><circle class="gap" r="47"/>' : "") +
-      `<image href="${top(p)}" x="-43" y="-43" width="86" height="86" clip-path="url(#try-puck)"/>`;
+      `<image href="${top(p)}" x="-43" y="-43" width="86" height="86" clip-path="url(#try-puck-${uid})"/>`;
     place(g, p);
     return g;
   };
@@ -139,44 +210,60 @@ if (box) {
     hits.innerHTML = order.map(m => `<button type="button" data-x="${m.x}" data-y="${m.y}" style="left:${X(m.x) / 9.2}%;top:${Y(m.y) / 11.36}%" aria-label="${esc(m.capture
       ? fill(t("Capture the {piece} on {pos}"), { piece: NAME[m.capture.side][m.capture.kind], pos: where(m.x, m.y) })
       : fill(t("Move to {pos}"), { pos: where(m.x, m.y) }))}"></button>`).join("");
-    if (focusFirst) (hits.querySelector("button") || box.querySelector(".try-reset")).focus({ preventScroll: true });
-    return a;
+    if (focusFirst) (hits.querySelector("button") || reset).focus({ preventScroll: true });
   }
 
-  // the line under the board, and what a screen reader hears: what just happened, then the line
-  function tell(a, news) {
-    now.innerHTML = (news ? `<span class="sr">${esc(news)}${EN ? " " : ""}</span>` : "") + esc(line(explain(kind, a)));
-  }
-
-  function pick(k, news) {
-    kind = k;
-    pos = SCENARIOS[k].map((p, uid) => ({ ...p, uid }));
-    picks.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.kind === k)));
+  function setUp() {  // every piece back where it started
+    pos = start.map((p, i) => ({ ...p, uid: i }));
     pcs.innerHTML = "";
     for (const p of [...pos].reverse()) pcs.appendChild(pieceEl(p));  // the moving piece last, so it slides over the rest
-    tell(draw(false), news);
+    draw(false);
   }
 
-  picks.forEach(b => b.addEventListener("click", () => { if (b.dataset.kind !== kind) pick(b.dataset.kind); }));
-  box.querySelector(".try-reset").addEventListener("click", () => pick(kind, t("Back to the start.")));
-  hits.addEventListener("click", e => {
-    let b = e.target.closest("button");
-    if (!b) return;
-    // a tap or click (detail > 0; the keyboard's is 0): on a small phone the points are closer than a fingertip, so
-    // neighbouring targets overlap, and the one whose point is nearest wins
-    if (e.detail > 0) {
-      let best = Infinity;
-      for (const c of hits.querySelectorAll("button")) {
-        const r = c.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY);
-        if (d < best) { best = d; b = c; }
+  function build() {
+    if (svg) return;
+    waiting.delete(field);
+    if (near) near.unobserve(field);
+    for (const a of ["tabindex", "role", "aria-label"]) field.removeAttribute(a);
+    field.innerHTML = `<svg viewBox="0 0 920 1136" role="img">${grid(`try-puck-${uid}`)}</svg><div class="try-hits"></div>`;
+    svg = field.querySelector("svg");
+    hits = field.querySelector(".try-hits");
+    [under, over, pcs] = ["g.under", "g.over", "g.pcs"].map(s => svg.querySelector(s));
+    setUp();
+    hits.addEventListener("click", e => {
+      let b = e.target.closest("button");
+      if (!b) return;
+      // a tap or click (detail > 0; the keyboard's is 0): on a small phone the points are closer than a fingertip, so
+      // neighbouring targets overlap, and the one whose point is nearest wins
+      if (e.detail > 0) {
+        let best = Infinity;
+        for (const c of hits.querySelectorAll("button")) {
+          const r = c.getBoundingClientRect(), dist = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY);
+          if (dist < best) { best = dist; b = c; }
+        }
       }
-    }
-    const x = +b.dataset.x, y = +b.dataset.y, taken = pieceAt(pos, x, y);
-    pos = play(pos, pos[0], x, y);
-    const news = taken ? fill(t("Captured the {piece}."), { piece: NAME[taken.side][taken.kind] }) : fill(t("Moved to {pos}."), { pos: where(x, y) });
-    tell(draw(e.detail === 0), news);  // from the keyboard (no pointer: detail 0), focus goes on to the new rings
-  });
+      const x = +b.dataset.x, y = +b.dataset.y, taken = pieceAt(pos, x, y);
+      pos = play(pos, pos[0], x, y);
+      draw(e.detail === 0);  // from the keyboard (no pointer: detail 0), focus goes on to the new rings
+      tell(taken ? fill(t("Captured the {piece}."), { piece: NAME[taken.side][taken.kind] }) : fill(t("Moved to {pos}."), { pos: where(x, y) }));
+    });
+  }
 
-  pick("horse");
+  reset.addEventListener("click", () => {
+    if (svg) setUp(); else build();
+    tell(t("Back to the start."));
+  });
+  tell();
   now.setAttribute("aria-live", "polite");  // only after the first line, so loading the page announces nothing
+  if (near) {
+    waiting.set(field, build);
+    near.observe(field);
+    // the keyboard can arrive before the board is drawn: until then the field itself takes the focus, draws the board
+    // and hands the focus to its first point
+    field.tabIndex = 0;
+    field.setAttribute("role", "group");
+    field.setAttribute("aria-label", t("The board, red at the bottom. Files count from red's right, ranks from red's side."));
+    field.addEventListener("focus", () => { build(); (hits.querySelector("button") || reset).focus(); }, { once: true });
+    el.addEventListener("focusin", build);  // Start again, reached from below
+  } else build();
 }

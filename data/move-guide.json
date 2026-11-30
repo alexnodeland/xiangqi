@@ -1,0 +1,27 @@
+{
+ "_about": "How each piece moves, as the small diagrams of the move guide inside the lid. One source for two drawings: src/guide.py inlays them in the lid, and the companion guide (docs/guide.html, from the copy src/i18n.py makes in docs/data/) draws them on each piece's card, so the two can't disagree. In the lid's order. A diagram is a grid of points, grid [files, ranks]; a point is [i, j], i from the left, j from the bottom rank up. marks: [kind, i, j], kind one of piece (this piece), ring (can move here), block (a piece in the way), x (not allowed), target (can capture). arrows: a path of points; an arrow leaves the edge of the piece it starts on (from: piece) and stops short of the ring it ends on (to: ring), or runs to the point itself. palace: the palace's diagonals, drawn at the palace's wider pitch. river_above: the river above the top rank; river_between: the river between rank j and j + 1, which no file line crosses. jump: the cannon's capture, an arc from one point to another bowing right by bow points.",
+ "pieces": [
+  {"id": "general", "grid": [3, 3], "palace": true,
+   "marks": [["piece", 1, 1], ["ring", 1, 0], ["ring", 0, 1], ["ring", 2, 1], ["ring", 1, 2]]},
+  {"id": "advisor", "grid": [3, 3], "palace": true,
+   "marks": [["piece", 1, 1], ["ring", 0, 0], ["ring", 2, 0], ["ring", 0, 2], ["ring", 2, 2]]},
+  {"id": "elephant", "grid": [5, 5], "river_above": true,
+   "marks": [["piece", 2, 2], ["ring", 0, 0], ["ring", 4, 0], ["ring", 0, 4], ["block", 3, 3], ["x", 4, 4]],
+   "arrows": [{"path": [[2, 2], [0, 0]], "from": "piece", "to": "ring"}]},
+  {"id": "horse", "grid": [5, 5],
+   "marks": [["piece", 2, 2], ["ring", 1, 0], ["ring", 3, 0], ["ring", 0, 1], ["ring", 4, 1], ["ring", 0, 3],
+             ["ring", 4, 3], ["block", 2, 3], ["x", 1, 4], ["x", 3, 4]],
+   "arrows": [{"path": [[2, 2], [2, 1], [1, 0]], "from": "piece", "to": "ring"}]},
+  {"id": "chariot", "grid": [5, 5],
+   "marks": [["piece", 2, 2]],
+   "arrows": [{"path": [[2, 2], [0, 2]], "from": "piece"}, {"path": [[2, 2], [4, 2]], "from": "piece"},
+              {"path": [[2, 2], [2, 0]], "from": "piece"}, {"path": [[2, 2], [2, 4]], "from": "piece"}]},
+  {"id": "cannon", "grid": [5, 5],
+   "marks": [["piece", 2, 0], ["block", 2, 2], ["target", 2, 4]],
+   "arrows": [{"path": [[2, 0], [0, 0]], "from": "piece"}, {"path": [[2, 0], [4, 0]], "from": "piece"},
+              {"path": [[2, 0], [2, 1]], "from": "piece"}],
+   "jump": {"from": [2, 0], "to": [2, 4], "bow": 1.2}},
+  {"id": "soldier", "grid": [5, 5], "river_between": 1,
+   "marks": [["piece", 1, 0], ["ring", 1, 1], ["piece", 3, 3], ["ring", 3, 4], ["ring", 2, 3], ["ring", 4, 3]]}
+ ]
+}

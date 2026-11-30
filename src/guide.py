@@ -12,6 +12,7 @@ glyphs printed on the pieces) with their characters and pinyin, the English name
 and a short note. One colour (brown on the cream floor), so symbols differ by shape:
   ● this piece   ○ can move here   ■ a piece in the way   ✕ not allowed   ◉ can capture   ≈ the river
 
+The diagrams come from data/move-guide.json, which the website's piece cards draw too.
 Writes out/board/guide.json (play frame: x = -u, read from the tray side) and out/board/guide-preview.png.
 """
 
@@ -155,47 +156,46 @@ def diagram(n, m, marks, arrows=(), p=P, palace=False, river_between=None, river
 
 
 # --- the seven pieces ------------------------------------------------------------------------------------------
-def jump_arc():
-    """Cannon capture: from (2,0) over the screen at (2,2) to the target at (2,4), bowing to the right."""
-    a, b = np.array(pt(2, 0, 5, 5)), np.array(pt(2, 4, 5, 5))
-    ctrl = (a + b) / 2 + np.array([6.0, 0.0])
+# The diagrams are data (data/move-guide.json), shared with the website's piece cards so the two can't disagree; an
+# arrow's ends are named there (from the piece's edge, to the ring's) and resolved to radii here.
+END_R = {"piece": PIECE_R + 0.3, "ring": RING_R + 0.3}
+MOVE_GUIDE = {d["id"]: d for d in json.load(open(os.path.join(ROOT, "data", "move-guide.json"),
+                                                  encoding="utf-8"))["pieces"]}
+
+
+def jump_arc(spec, n, m, p):
+    """Cannon capture: from its point over the screen to the target, an arc bowing to the right."""
+    a, b = np.array(pt(*spec["from"], n, m, p)), np.array(pt(*spec["to"], n, m, p))
+    ctrl = (a + b) / 2 + np.array([spec["bow"] * p, 0.0])
     ts = np.linspace(0.12, 0.86, 40)
     pts = [tuple((1 - t) ** 2 * a + 2 * (1 - t) * t * ctrl + t ** 2 * b) for t in ts]
     return arrow(pts, 0, 0, w=0.7, head=1.8)
 
 
+def piece_diagram(pid):
+    d = MOVE_GUIDE[pid]
+    (n, m), palace = d["grid"], d.get("palace", False)
+    p = P_PAL if palace else P
+    arrows = [(a["path"], END_R.get(a.get("from"), 0), END_R.get(a.get("to"), 0)) for a in d.get("arrows", [])]
+    return diagram(n, m, d["marks"], arrows=arrows, p=p, palace=palace, river_between=d.get("river_between"),
+                   river_above=d.get("river_above", False),
+                   extra=jump_arc(d["jump"], n, m, p) if "jump" in d else None)
+
+
 PIECES = [
-    ("General", ("帅", "shuài"), ("将", "jiàng"),
-     diagram(3, 3, [("piece", 1, 1), ("ring", 1, 0), ("ring", 0, 1), ("ring", 2, 1), ("ring", 1, 2)],
-             p=P_PAL, palace=True),
+    ("General", ("帅", "shuài"), ("将", "jiàng"), piece_diagram("general"),
      "One step straight, inside the palace. The generals may never face each other."),
-    ("Advisor", ("仕", "shì"), ("士", "shì"),
-     diagram(3, 3, [("piece", 1, 1), ("ring", 0, 0), ("ring", 2, 0), ("ring", 0, 2), ("ring", 2, 2)],
-             p=P_PAL, palace=True),
+    ("Advisor", ("仕", "shì"), ("士", "shì"), piece_diagram("advisor"),
      "One step diagonally, inside the palace."),
-    ("Elephant", ("相", "xiàng"), ("象", "xiàng"),
-     diagram(5, 5, [("piece", 2, 2), ("ring", 0, 0), ("ring", 4, 0), ("ring", 0, 4), ("block", 3, 3), ("x", 4, 4)],
-             arrows=[([(2, 2), (0, 0)], PIECE_R + 0.3, RING_R + 0.3)], river_above=True),
+    ("Elephant", ("相", "xiàng"), ("象", "xiàng"), piece_diagram("elephant"),
      "Two points diagonally. Can be blocked. Never crosses the river."),
-    ("Horse", ("马", "mǎ"), ("马", "mǎ"),
-     diagram(5, 5, [("piece", 2, 2), ("ring", 1, 0), ("ring", 3, 0), ("ring", 0, 1), ("ring", 4, 1),
-                    ("ring", 0, 3), ("ring", 4, 3), ("block", 2, 3), ("x", 1, 4), ("x", 3, 4)],
-             arrows=[([(2, 2), (2, 1), (1, 0)], PIECE_R + 0.3, RING_R + 0.3)]),
+    ("Horse", ("马", "mǎ"), ("马", "mǎ"), piece_diagram("horse"),
      "One point straight, then one diagonal. Can be blocked."),
-    ("Chariot", ("车", "jū"), ("车", "jū"),
-     diagram(5, 5, [("piece", 2, 2)], arrows=[([(2, 2), (0, 2)], PIECE_R + 0.3, 0),
-                                               ([(2, 2), (4, 2)], PIECE_R + 0.3, 0),
-                                               ([(2, 2), (2, 0)], PIECE_R + 0.3, 0),
-                                               ([(2, 2), (2, 4)], PIECE_R + 0.3, 0)]),
+    ("Chariot", ("车", "jū"), ("车", "jū"), piece_diagram("chariot"),
      "Any distance in a straight line. Cannot jump."),
-    ("Cannon", ("炮", "pào"), ("炮", "pào"),
-     diagram(5, 5, [("piece", 2, 0), ("block", 2, 2), ("target", 2, 4)],
-             arrows=[([(2, 0), (0, 0)], PIECE_R + 0.3, 0), ([(2, 0), (4, 0)], PIECE_R + 0.3, 0),
-                     ([(2, 0), (2, 1)], PIECE_R + 0.3, 0)], extra=jump_arc()),
+    ("Cannon", ("炮", "pào"), ("炮", "pào"), piece_diagram("cannon"),
      "Moves like the chariot. Captures by jumping exactly one piece."),
-    ("Soldier", ("兵", "bīng"), ("卒", "zú"),
-     diagram(5, 5, [("piece", 1, 0), ("ring", 1, 1), ("piece", 3, 3), ("ring", 3, 4), ("ring", 2, 3),
-                    ("ring", 4, 3)], river_between=1),
+    ("Soldier", ("兵", "bīng"), ("卒", "zú"), piece_diagram("soldier"),
      "One point forward. Across the river, also sideways. Never back."),
 ]
 

@@ -39,8 +39,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
   the characters its language can show (the pages, `docs/js`, `docs/css` and the data they render; the css2 API's
   `text=`, split across links to keep each URL under the API's limit). Served whole, the CJK font came in ~75 kB
   slices, and a page with a few dozen characters pulled 2–3.7 MB of them. A test fails on any character missing from
-  its page's subset; text a script builds from somewhere else needs adding to `font_chars()`. The guide keeps the whole
-  fonts until its restructure lands (`FONTS_WHOLE` in `src/i18n.py`); empty that set and run `just i18n` to move it over.
+  its page's subset; text a script builds from somewhere else needs adding to `font_chars()`.
 - **The Simplified pages load the mainland-standard cut of LXGW WenKai**, so 即 and 真 don't draw as 卽 and 眞.
   Every Chinese character must be in the font its page uses: the font test reads `ref/fonts/*.ranges`, which
   `src/font_coverage.py` refreshes.
@@ -63,9 +62,20 @@ site use the custom domain, and `tests/test_site.py` holds that.
 - **The bar** links Print, Guide and Studio (象棋 is home; the footer keeps the home page's sections). The language
   switch is a `<details class="langs">` dropdown; `src/i18n.py` points its links at the same page in each language
   and stamps its button with the page's language. Keep the bar the same on every page (a test holds it).
-- **Try the moves** (the guide's `#try`): `docs/js/try-moves.js` draws what `docs/js/moves.js` (the move rules, pure,
-  no DOM) returns, with the lid guide's symbols. `tests/moves.test.mjs` holds the rules, checks that each scenario
-  shows its rule, and fails when a string the board writes (`t("…")` in try-moves.js) has no "js" translation.
+- **The piece cards** (the guide's `#pieces`, one per piece: name, how it moves, its two sides). The guide's inline
+  script builds them only after `data/set.json`, `data/move-guide.json` and `docs/js/try-moves.js` have all loaded,
+  then calls `mount(el, kind)` on each card; nothing waits on static markup or script order.
+  - **The diagram is the lid's.** `data/move-guide.json` is read by `src/guide.py` and drawn by try-moves.js
+    `diagram()`. When you change it, `out/board/guide.json` and `guide-preview.png` must stay byte-identical unless
+    the lid is meant to change.
+  - **The board** draws what `docs/js/moves.js` (the move rules, pure, no DOM) returns, with the lid guide's symbols.
+    Its line says only what the position shows (`explain()`), never the rule the card states above it.
+  - **A saying** sits beside the diagram only where one is sourced (`move_saying` in `data/set.json`; the search is
+    in `ref/sayings-and-talk.md`).
+  - **Tests:** `tests/moves.test.mjs` holds the rules and every line a board can say. `tests/guide-cards.test.mjs`
+    runs the card builder against the data. Both fail when a `t("…")` string has no "js" translation.
+  - **Caching:** `src/i18n.py` stamps try-moves.js's own import of moves.js, as it stamps the pages' assets.
+  - **Old links:** `#try` and `#shapes` forward to `#pieces`.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.

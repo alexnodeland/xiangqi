@@ -101,12 +101,15 @@ with every part's filament pre-assigned, plus STL and STEP. The details are in *
 
 ## 📚 Learn as you play
 
-The **[companion guide](https://xiangqi.alexnodeland.com/guide.html)** starts with **[how to play](https://xiangqi.alexnodeland.com/guide.html#play)**: the goal, the rules in a minute, two moves you can read from their characters (馬走日, 象走田), and first strategy for opening, attack and defence. Then each piece's story:
+The **[companion guide](https://xiangqi.alexnodeland.com/guide.html)** starts with **[how to play](https://xiangqi.alexnodeland.com/guide.html#play)**: the goal and the rules in a minute. Then **[one card per piece](https://xiangqi.alexnodeland.com/guide.html#pieces)**:
 
+- how it moves: the lid's diagram, the rule, the saying players use where there is one (馬走日, 象走田),
+  and a board to try it on
 - how its character grew from a picture, and why red and black differ
 - its readings in Mandarin and Cantonese
 - the saying on its underside
-- how to read the board's numbers (炮二平五!)
+
+After the pieces: first strategy for opening, attack and defence, and how to read the board's numbers (炮二平五!).
 
 | | Mandarin | Cantonese |
 |---|---|---|
