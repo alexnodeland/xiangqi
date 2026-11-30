@@ -3,10 +3,49 @@
 // comes from data/set.json (the "glossary", which points at the pieces, the table talk and the reading marks where
 // it can). Hover or focus shows it, a tap toggles it, Escape or a tap elsewhere closes it. There is one card, kept on
 // <body>, so no scrolling box or sticky bar can clip it.
-// The language links remember a choice, so the English pages don't send a Chinese browser back to Chinese.
-document.querySelectorAll(".langs a[hreflang]").forEach(a => a.addEventListener("click", () => {
-  try { localStorage.setItem("xq-lang", a.hreflang); } catch (e) { /* private mode */ }
-}));
+// The language links remember a choice, so the English pages don't send a Chinese browser back to Chinese, and keep
+// the reader's place: the pages in the three languages are built from the same markup, block for block, so the block
+// at the top of the screen (and how far into it) is found again on the other page, whatever the length of its text.
+(() => {
+  const BLOCKS = "h1,h2,h3,h4,p,li,dt,dd,figure,figcaption,section,article,div,img,table,tr";
+  const blocks = () => [...document.body.querySelectorAll(BLOCKS)].filter(el => !el.closest(".termcard, .site-nav"));
+  const line = () => (document.querySelector(".site-nav")?.getBoundingClientRect().bottom || 0) + 8;
+  const here = p => p.replace(/index\.html$/, "");
+  document.querySelectorAll(".langs a[hreflang]").forEach(a => a.addEventListener("click", () => {
+    try {
+      localStorage.setItem("xq-lang", a.hreflang);
+      const y = line(), all = blocks();
+      let i = -1, frac = 0;
+      all.forEach((el, k) => {  // the deepest block across the line: descendants come after their ancestors
+        const r = el.getBoundingClientRect();
+        if (r.height > 0 && r.top <= y && r.bottom > y) { i = k; frac = (y - r.top) / r.height; }
+      });
+      if (i >= 0 && scrollY > 0) {
+        const to = here(new URL(a.href, location.href).pathname);
+        sessionStorage.setItem("xq-place", JSON.stringify({ to, i, frac, n: all.length, at: Date.now() }));
+      }
+    } catch (e) { /* private mode */ }
+  }));
+  let place = null;
+  try { place = JSON.parse(sessionStorage.getItem("xq-place")); sessionStorage.removeItem("xq-place"); } catch (e) { /* none */ }
+  if (!place || place.to !== here(location.pathname) || Date.now() - place.at > 15000) return;
+  // the guide and the landing page build some of their sections from data after loading, and fonts and images settle
+  // late, so the place is kept for a few seconds as the layout grows, and let go at the reader's first scroll or touch
+  let done = false;
+  const go = () => {
+    if (done) return;
+    const el = blocks()[place.i];
+    if (!el || blocks().length < place.n) return;  // not built yet
+    const r = el.getBoundingClientRect();
+    window.scrollTo({ top: scrollY + r.top + place.frac * r.height - line(), behavior: "instant" });
+  };
+  const stop = () => { done = true; ro.disconnect(); };
+  const ro = new ResizeObserver(go);
+  ro.observe(document.body);
+  go();
+  ["wheel", "touchstart", "keydown", "pointerdown"].forEach(t => addEventListener(t, stop, { once: true, passive: true }));
+  setTimeout(stop, 4000);
+})();
 
 (() => {
   const ROOT = document.documentElement.dataset.root || "";  // "../" on the Chinese pages
