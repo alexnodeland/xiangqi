@@ -9,18 +9,23 @@
 <meta property="og:title" content="象棋 Xiangqi · the companion guide">
 <meta property="og:image" content="https://alexnodeland.github.io/xiangqi/img/board-lid-guide.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<script id="lang-redirect">/* a Chinese browser goes to the Chinese page once; a choice made on the switch sticks */try{if(!localStorage.getItem("xq-lang")){var l=((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();if(l.indexOf("zh")===0){var d=/hant|tw|hk|mo/.test(l)?"zh-hant/":"zh-hans/",f=location.pathname.split("/").pop();location.replace(d+(f==="index.html"?"":f)+location.hash)}}}catch(e){}</script>
+<link rel="alternate" hreflang="en" href="https://alexnodeland.github.io/xiangqi/guide.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://alexnodeland.github.io/xiangqi/zh-hans/guide.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://alexnodeland.github.io/xiangqi/zh-hant/guide.html">
 <link rel="icon" href="img/tops/black-chariot.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=10">
-<link rel="stylesheet" href="css/guide.css?v=3">
+<link rel="stylesheet" href="css/site.css?v=0d6c3aa3c9">
+<link rel="stylesheet" href="css/guide.css?v=afa151ce57">
 </head>
 <body>
 
 <header class="site-nav band-x"><div class="wrap navbar">
-  <a class="brand" href="./"><b lang="zh-Hant">象棋</b><span>xiangqi</span></a>
-  <nav aria-label="Site"><a href="./#pieces">Pieces</a><a href="./#board">Board</a><a href="#play">Play</a><a href="./#downloads">Print</a><a href="guide.html" aria-current="page">Guide</a><a class="gh" href="https://github.com/alexnodeland/xiangqi">GitHub</a></nav>
+  <a class="brand" href="./" data-i18n-skip><b lang="zh-Hant">象棋</b><span>xiangqi</span></a>
+  <nav aria-label="Site"><a class="wide" href="./#pieces">Pieces</a><a class="wide" href="./#board">Board</a><a href="#play">Play</a><a href="./#downloads">Print</a><a href="guide.html" aria-current="page">Guide</a><a class="gh" href="https://github.com/alexnodeland/xiangqi" data-i18n-skip>GitHub</a></nav>
+  <div class="langs" data-i18n-skip><a href="guide.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="zh-hans/guide.html" hreflang="zh-Hans" lang="zh-Hans">简</a><a href="zh-hant/guide.html" hreflang="zh-Hant" lang="zh-Hant">繁</a></div>
 </div></header>
 
 <section class="band brown" style="padding-top:clamp(32px,4vw,56px)"><div class="wrap">
@@ -29,10 +34,10 @@
   <div class="ghero">
     <div class="board" id="board" aria-label="The board in its starting position"></div>
     <div class="anat">
-      <div class="row"><img src="img/tops/black-chariot.png" alt="Oracle-bone 車 on a black top"><div><b>Top: the oldest form</b><p><span class="term" data-term="oracle-bone">Oracle bone</span>, <span class="term" data-term="bronze-script">bronze</span> or <span class="term" data-term="seal-script">seal script</span>, from public-domain tracings of attested forms. Red mostly bronze, black mostly oracle bone.</p></div></div>
-      <div class="row"><div class="chip">车<br>jū</div><div><b>Side: two scripts, two languages</b><p><span class="term" data-term="simplified">Simplified</span> with Mandarin <span class="term" data-term="pinyin">pinyin</span>, <span class="term" data-term="traditional">traditional</span> with Cantonese <span class="term" data-term="jyutping">Jyutping</span>, for example 车 jū and 車 geoi1.</p></div></div>
-      <div class="row"><div class="chip">前車<br>之鑑</div><div><b>Underside: a saying</b><p>Set like a Chinese cash coin round the centre: four characters, read clockwise from the top.</p></div></div>
-      <div class="row"><div class="chip">一…九</div><div><b>Board: numbers and table talk</b><p>Files counted 一 to 九 from each player's right; check, capture, draw and more in the side margins.</p></div></div>
+      <div class="row"><img src="img/tops/black-chariot.png" alt="Oracle-bone 車 on a black top"><div><b class="t">Top: the oldest form</b><p><span class="term" data-term="oracle-bone">Oracle bone</span>, <span class="term" data-term="bronze-script">bronze</span> or <span class="term" data-term="seal-script">seal script</span>, from public-domain tracings of attested forms. Where two old forms survive, the two sides show different ones.</p></div></div>
+      <div class="row"><div class="chip" lang="zh-Hans">车<br>jū</div><div><b class="t">Side: two scripts, two languages</b><p><span class="term" data-term="simplified">Simplified</span> with Mandarin <span class="term" data-term="pinyin">pinyin</span>, <span class="term" data-term="traditional">traditional</span> with Cantonese <span class="term" data-term="jyutping">Jyutping</span>, for example 车 jū and 車 geoi1.</p></div></div>
+      <div class="row"><div class="chip" lang="zh-Hant">前車<br>之鑑</div><div><b class="t">Underside: a saying</b><p>Set like a Chinese cash coin round the centre: four characters, read clockwise from the top.</p></div></div>
+      <div class="row"><div class="chip">一…九</div><div><b class="t">Board: numbers and table talk</b><p>Files counted 一 to 九 from each player's right; check, capture, draw and more in the side margins.</p></div></div>
     </div>
   </div>
   <nav class="jump" id="jump" aria-label="Jump to a piece"><a href="#play">How to play</a></nav>
@@ -43,18 +48,18 @@
   <div class="gplay">
     <div>
       <h3>The goal</h3>
-      <p>Each side has a <span class="term" data-term="general">general</span>, 帥 for red and 將 for black, who never leaves his <span class="term" data-term="palace">palace</span>: the 3 × 3 box marked with an X. Attack him so that no move can save him and the game is yours. That's <span class="term" data-term="checkmate">checkmate</span>. The general is never actually taken; the game ends the move before.</p>
+      <p>Each side has a <span class="term" data-term="general">general</span>, 帥 for red and 將 for black, who never leaves his <span class="term" data-term="palace">palace</span>: the box of 3 × 3 points marked with an X. Attack him so that no move can save him and the game is yours. That's <span class="term" data-term="checkmate">checkmate</span>. The general is never actually taken; the game ends the move before.</p>
       <p>Your own general is the one piece you can't lose, so every plan has two halves: open a way into the enemy palace, and keep yours shut. Call out <span class="term" data-term="check">將軍</span>, "check!", each time you threaten him.</p>
     </div>
     <div>
       <h3>The rules in a minute</h3>
       <ul class="rules">
-        <li><span class="ic" aria-hidden="true">先</span><div><b>Red moves first</b><p>Then each side moves one piece a turn. There's no passing.</p></div></li>
-        <li><span class="ic" aria-hidden="true">吃</span><div><b>Pieces stand on the points</b><p>Where the lines cross, not in the squares. You <span class="term" data-term="capture">capture</span> by moving onto an enemy piece. Only the <span class="term" data-term="cannon">cannon</span> captures differently: it must jump exactly one piece to reach its target.</p></div></li>
-        <li><span class="ic" aria-hidden="true">將</span><div><b>Answer every check</b><p>When your general is attacked you must deal with it at once: move him, block the line, or take the attacker.</p></div></li>
-        <li><span class="ic" aria-hidden="true">帥</span><div><b>The generals may never <span class="term" data-term="face-off">face each other</span></b><p>Not on an open file with nothing between them. A move that would leave them eye to eye isn't allowed, which makes each general a long-range threat of his own.</p></div></li>
-        <li><span class="ic" aria-hidden="true">困</span><div><b><span class="term" data-term="stalemate">Stalemate</span> loses</b><p>If it's your turn and you have no legal move, you lose. In Western chess that would be a draw.</p></div></li>
-        <li><span class="ic" aria-hidden="true">止</span><div><b>No <span class="term" data-term="perpetual-check">endless checking</span></b><p>Repeating the same checks over and over is forbidden: the side giving them must change course or lose. A game is <span class="term" data-term="draw">drawn</span> by agreement, or when neither side can still force mate.</p></div></li>
+        <li><span class="ic" aria-hidden="true">先</span><div><b class="t">Red moves first</b><p>Then each side moves one piece a turn. There's no passing.</p></div></li>
+        <li><span class="ic" aria-hidden="true">吃</span><div><b class="t">Pieces stand on the points</b><p>Where the lines cross, not in the squares. You <span class="term" data-term="capture">capture</span> by moving onto an enemy piece. Only the <span class="term" data-term="cannon">cannon</span> captures differently: it must jump exactly one piece to reach its target.</p></div></li>
+        <li><span class="ic" aria-hidden="true">將</span><div><b class="t">Answer every check</b><p>When your general is attacked you must deal with it at once: move him, block the line, or take the attacker.</p></div></li>
+        <li><span class="ic" aria-hidden="true">帥</span><div><b class="t">The generals may never <span class="term" data-term="face-off">face each other</span></b><p>Not on an open file with nothing between them. A move that would leave them eye to eye isn't allowed, which makes each general a long-range threat of his own.</p></div></li>
+        <li><span class="ic" aria-hidden="true">困</span><div><b class="t"><span class="term" data-term="stalemate">Stalemate</span> loses</b><p>If it's your turn and you have no legal move, you lose. In Western chess that would be a draw.</p></div></li>
+        <li><span class="ic" aria-hidden="true">止</span><div><b class="t">No <span class="term" data-term="perpetual-check">endless checking</span></b><p>Repeating the same checks over and over is forbidden: the side giving them must change course or lose. A game is <span class="term" data-term="draw">drawn</span> by agreement, or when neither side can still force mate.</p></div></li>
       </ul>
     </div>
   </div>
@@ -62,9 +67,9 @@
   <div class="shapes">
     <h3>Two moves you can read</h3>
     <div class="shape"><div class="fig"><svg viewBox="0 0 60 100" aria-hidden="true"><g fill="none" stroke-width="3"><rect class="g" x="10" y="10" width="40" height="80"/><path class="g" d="M10 50h40"/><path class="p" stroke-width="4" d="M10 90V50L48 12"/></g><circle class="x" cx="10" cy="50" r="4"/><circle class="d" cx="10" cy="90" r="7"/><circle class="e" cx="50" cy="10" r="7"/></svg><div><span class="sr">馬走日, mǎ zǒu rì, maa5 zau2 jat6</span><span class="say" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">mǎ</span><b>馬</b><span class="jp">maa5</span></span><span class="c"><span class="py">zǒu</span><b>走</b><span class="jp">zau2</span></span><span class="c"><span class="py">rì</span><b>日</b><span class="jp">jat6</span></span></span></div></div>
-      <p>The <span class="term" data-term="horse">horse</span> moves along a <b>日</b>: one point straight, then one diagonally, from one corner of a 1 × 2 box to the far corner. A piece on the first point blocks it, which players call hobbling the horse's leg.</p></div>
+      <p>The <span class="term" data-term="horse">horse</span> moves along a <b>日</b>: one point straight, then one diagonally, from one corner of a 1 × 2 box to the far corner. A piece on that first point blocks the move, which players call hobbling the horse's leg.</p></div>
     <div class="shape"><div class="fig"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke-width="3"><rect class="g" x="10" y="10" width="80" height="80"/><path class="g" d="M50 10v80M10 50h80"/><path class="p" stroke-width="4" d="M10 90L88 12"/></g><circle class="x" cx="50" cy="50" r="4"/><circle class="d" cx="10" cy="90" r="7"/><circle class="e" cx="90" cy="10" r="7"/></svg><div><span class="sr">象走田, xiàng zǒu tián, zoeng6 zau2 tin4</span><span class="say" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">xiàng</span><b>象</b><span class="jp">zoeng6</span></span><span class="c"><span class="py">zǒu</span><b>走</b><span class="jp">zau2</span></span><span class="c"><span class="py">tián</span><b>田</b><span class="jp">tin4</span></span></span></div></div>
-      <p>The <span class="term" data-term="elephant">elephant</span> moves along a <b>田</b>: two points diagonally, from one corner of a 2 × 2 box to the far corner. A piece in the middle of the 田 blocks it, and it can never cross the <span class="term" data-term="river">river</span>.</p></div>
+      <p>The <span class="term" data-term="elephant">elephant</span> moves along a <b>田</b>: two points diagonally, from one corner of a 2 × 2 box to the far corner. A piece in the middle of the 田 blocks the move, and it can never cross the <span class="term" data-term="river">river</span>.</p></div>
   </div>
 
   <div class="strategy">
@@ -78,7 +83,7 @@
         <li><b>Aim at the palace.</b>The general can't leave his 3 × 3 box, so a few pieces can cover every way out.</li>
         <li><b>Give your cannon a <span class="term" data-term="screen">screen</span>.</b>It threatens only through exactly one piece, so line one up in front of it, yours or the enemy's.</li>
         <li><b>Mate takes two.</b>Chariot with horse, two chariots, or horse with cannon.</li>
-        <li class="named"><div><span class="sr">馬後炮, mǎ hòu pào, maa5 hau6 paau3</span><span class="say" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">mǎ</span><b>馬</b><span class="jp">maa5</span></span><span class="c"><span class="py">hòu</span><b>後</b><span class="jp">hau6</span></span><span class="c"><span class="py">pào</span><b>炮</b><span class="jp">paau3</span></span></span></div><div><b>The cannon behind the horse</b>The classic mate: the cannon checks over its own horse while the horse seals the exits. It's so well known that <span class="term" data-term="ma-hou-pao">馬後炮</span> became an everyday idiom for help that comes too late.</div></li>
+        <li class="named"><div data-i18n-skip><span class="sr">馬後炮, mǎ hòu pào, maa5 hau6 paau3</span><span class="say" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">mǎ</span><b>馬</b><span class="jp">maa5</span></span><span class="c"><span class="py">hòu</span><b>後</b><span class="jp">hau6</span></span><span class="c"><span class="py">pào</span><b>炮</b><span class="jp">paau3</span></span></span></div><div class="t"><b>The cannon behind the horse</b>The classic mate: the cannon checks over its own horse while the horse seals the exits. It's so well known that <span class="term" data-term="ma-hou-pao">馬後炮</span> became an everyday idiom for help that comes too late.</div></li>
         <li><b>Send <span class="term" data-term="soldier">soldiers</span> over the river.</b>Once across they can step sideways too, and near the palace in an endgame they're dangerous.</li></ul></div>
       <div><h4>Defence <span>keeping yours safe</span></h4><ul>
         <li><b>Keep the guards at home.</b><span class="term" data-term="advisor">Advisors</span> and elephants are weak attackers, but they wall in your general. Trade them away and the palace opens up.</li>
@@ -135,47 +140,58 @@
     <p>A chess set you learn to read. Free to print for personal use.</p></div>
   <div><h4>The set</h4><nav aria-label="The set"><a href="./#pieces">Pieces</a><a href="./#board">Board</a><a href="#play">How to play</a><a href="./#downloads">Print it</a><a href="guide.html">Companion guide</a></nav></div>
   <div><h4>Source</h4><nav aria-label="Source"><a href="https://github.com/alexnodeland/xiangqi">GitHub repository</a><a href="https://github.com/alexnodeland/xiangqi/releases/tag/v0.1.0">Release v0.1.0</a><a href="https://github.com/alexnodeland/xiangqi/blob/main/PRINTING.md">Print notes</a><a href="https://github.com/alexnodeland/xiangqi/issues">Report a print</a></nav></div>
-  <div><h4>Made with</h4><nav aria-label="Made with"><a href="https://makerworld.com/models/153096">Josh-3D's original</a><a href="https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project">Ancient Chinese Characters</a><a href="https://github.com/lxgw/LxgwWenKai">LXGW WenKai</a><a href="https://www.freecad.org/">FreeCAD</a></nav></div>
-  <p class="legal">A remix of <a href="https://makerworld.com/models/153096">“Chinese Chess w/magnets!” by Josh-3D</a>. Models, renders and guide text: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Code: MIT. Fonts: LXGW WenKai and Noto (OFL). Glyph tracings: public domain.</p>
+  <div><h4>Made with</h4><nav aria-label="Made with"><a href="https://makerworld.com/models/153096">Josh-3D's original</a><a href="https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project">Ancient Chinese Characters</a><a href="https://github.com/lxgw/LxgwWenKai">LXGW WenKai</a><a href="https://www.freecad.org/" data-i18n-skip>FreeCAD</a></nav></div>
+  <p class="legal">The Chinese pages are translated from the English; corrections are welcome on <a href="https://github.com/alexnodeland/xiangqi/issues">GitHub</a>. A remix of <a href="https://makerworld.com/models/153096">“Chinese Chess w/magnets!” by Josh-3D</a>. Models, renders and guide text: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Code: MIT. Fonts: LXGW WenKai and Noto (OFL). Glyph tracings: public domain.</p>
 </div></footer>
 
 <script>
 {
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const KIND={general:"general",advisor:"advisor",elephant:"elephant",horse:"horse",chariot:"chariot",cannon:"canon",soldier:"soldier"};
-const side=(p,k)=>{const d=p[k];const f=k+"-"+KIND[p.id];const s=d.saying;return `<div class="side ${k}">
-<h4><span class="c">${esc(d.simp===d.trad?d.trad:d.simp+" "+d.trad)}</span><span class="rd">${esc(d.pinyin)} · ${esc(d.jyutping)} · ${k}</span></h4>
-<div class="imgs"><figure><img class="topimg" src="img/tops/${f}.png" alt="${esc(d.top)}" loading="lazy"><figcaption>Top: ${esc(d.top)}</figcaption></figure>
-<figure><img class="lin" src="img/lineage/${f}.png" alt="Lineage of ${esc(d.trad)}" loading="lazy"><figcaption>Lineage in its well</figcaption></figure></div>
-<p class="story">${esc(d.story)}</p>
-<div class="saying"><div class="s">${esc(s.text)}</div><p>${esc(s.pinyin)} · ${esc(s.jyutping)}</p><p>${esc(s.meaning)}</p></div></div>`};
-const board=()=>{
-const X=i=>60+100*i,Y=j=>118+100*j;let g="";
-for(let j=0;j<10;j++)g+=`<line x1="${X(0)}" y1="${Y(j)}" x2="${X(8)}" y2="${Y(j)}"/>`;
-for(let i=0;i<9;i++){if(i===0||i===8)g+=`<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(9)}"/>`;else g+=`<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(4)}"/><line x1="${X(i)}" y1="${Y(5)}" x2="${X(i)}" y2="${Y(9)}"/>`}
-for(const [a,b] of [[0,2],[7,9]])g+=`<line x1="${X(3)}" y1="${Y(a)}" x2="${X(5)}" y2="${Y(b)}"/><line x1="${X(5)}" y1="${Y(a)}" x2="${X(3)}" y2="${Y(b)}"/>`;
-const back=["chariot","horse","elephant","advisor","general","advisor","elephant","horse","chariot"];
-const pc=(k,id,i,j)=>`<a href="#${id}"><image href="img/tops/${k}-${KIND[id]}.png" x="${X(i)-43}" y="${Y(j)-43}" width="86" height="86" clip-path="url(#puck)"><title>${k} ${id}</title></image></a>`;
-let ps="";back.forEach((id,i)=>{ps+=pc("black",id,i,0)+pc("red",id,i,9)});
-[1,7].forEach(i=>{ps+=pc("black","cannon",i,2)+pc("red","cannon",i,7)});
-[0,2,4,6,8].forEach(i=>{ps+=pc("black","soldier",i,3)+pc("red","soldier",i,6)});
-const N="一二三四五六七八九";let nums="";
-for(let i=0;i<9;i++){nums+=`<text x="${X(i)}" y="${Y(9)+74}">${N[8-i]}</text><text x="${X(i)}" y="${Y(0)-74}" transform="rotate(180 ${X(i)} ${Y(0)-74})">${N[i]}</text>`}
-return `<svg viewBox="0 0 920 1136" role="img"><defs><clipPath id="puck" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs><g stroke="#efe4cf" stroke-width="4" stroke-linecap="square">${g}</g>
-<g fill="#efe4cf" font-family="LXGW WenKai TC,serif" font-size="44" font-weight="700" text-anchor="middle"><text x="${X(2)}" y="${Y(4)+66}">楚 河</text><text x="${X(6)}" y="${Y(4)+66}">漢 界</text></g>
-<g fill="#efe4cf" font-family="LXGW WenKai TC,sans-serif" font-size="30" font-weight="700" text-anchor="middle" dominant-baseline="central">${nums}</g>${ps}</svg>`};
-document.getElementById("board").innerHTML=board();
-fetch("data/set.json").then(r=>r.json()).then(D=>{
-document.getElementById("pieces").insertAdjacentHTML("beforeend",D.pieces.map(p=>`<article class="piece" id="${p.id}">
-<div class="ph"><h3>${esc(p.en)}</h3><span class="en">${esc(p.red.trad)} / ${esc(p.black.trad)}</span></div>
-<p class="rule">${esc(p.rule)}</p><div class="sides">${side(p,"red")}${side(p,"black")}</div></article>`).join(""));
-document.getElementById("jump").innerHTML+=D.pieces.map(p=>`<a href="#${p.id}">${esc(p.en)} ${esc(p.red.trad)}</a>`).join("");
-document.querySelector("#talk tbody").innerHTML=D.talk.map(t=>`<tr><td>${esc(t.en)}${t.on_board?"":" <span class=\"rd\">(not on the board)</span>"}</td><td class="zh">${esc(t.mandarin.join(" "))}</td><td class="zh">${esc(t.cantonese.join(" "))}</td></tr>`).join("");
-document.getElementById("open").innerHTML=D.openings.map(o=>`<tr><td class="zh">${esc(o.name)} ${esc(o.trad)}<div class="rd">${esc(o.pinyin)}</div></td><td>${esc(o.en)}</td></tr>`).join("");
-if(location.hash){const el=document.querySelector(location.hash);if(el)el.scrollIntoView()}
-}).catch(()=>{document.getElementById("pieces").insertAdjacentHTML("beforeend","<p>Couldn't load data/set.json.</p>")});
+// Everything below is built from data/set.json. On the Chinese pages (src/i18n.py) ROOT reaches the shared files,
+// t() translates this script's own words and zh() picks a data field's translation; the English names stay
+// alongside, so each language can read the other.
+const R = document.documentElement.dataset.root || "", L = window.XQ_LANG || "en", T = window.XQ_T || {};
+const t = s => T[s] || s;
+const zh = (o, f) => (L === "zh-Hans" && o[f + "_zh_hans"]) || (L === "zh-Hant" && o[f + "_zh"]) || o[f];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const KIND = {general: "general", advisor: "advisor", elephant: "elephant", horse: "horse", chariot: "chariot", cannon: "canon", soldier: "soldier"};
+const ch = d => L === "zh-Hans" ? d.simp : d.trad;  // a piece's character in the page's script
+const name = p => ch(p.red) === ch(p.black) ? ch(p.red) : `${ch(p.red)}／${ch(p.black)}`;
+const side = (p, k) => { const d = p[k], f = k + "-" + KIND[p.id], s = d.saying; return `<div class="side ${k}">
+<h4><span class="c">${esc(d.simp === d.trad ? d.trad : d.simp + " " + d.trad)}</span><span class="rd">${esc(d.pinyin)} · ${esc(d.jyutping)} · ${esc(t(k))}</span></h4>
+<div class="imgs"><figure><img class="topimg" src="${R}img/tops/${f}.png" alt="${esc(zh(d, "top"))}" loading="lazy"><figcaption>${esc(t("Top:"))}${L === "en" ? " " : ""}${esc(zh(d, "top"))}</figcaption></figure>
+<figure><img class="lin" src="${R}img/lineage/${f}.png" alt="${esc(t("Lineage of"))}${L === "en" ? " " : ""}${esc(d.trad)}" loading="lazy"><figcaption>${esc(t("Lineage in its well"))}</figcaption></figure></div>
+<p class="story">${esc(zh(d, "story"))}</p>
+<div class="saying"><div class="s">${esc(s.text)}</div><p>${esc(s.pinyin)} · ${esc(s.jyutping)}</p><p>${esc(zh(s, "meaning"))}</p></div></div>`; };
+const board = () => {
+  const X = i => 60 + 100 * i, Y = j => 118 + 100 * j; let g = "";
+  for (let j = 0; j < 10; j++) g += `<line x1="${X(0)}" y1="${Y(j)}" x2="${X(8)}" y2="${Y(j)}"/>`;
+  for (let i = 0; i < 9; i++) g += i === 0 || i === 8 ? `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(9)}"/>`
+    : `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(4)}"/><line x1="${X(i)}" y1="${Y(5)}" x2="${X(i)}" y2="${Y(9)}"/>`;
+  for (const [a, b] of [[0, 2], [7, 9]]) g += `<line x1="${X(3)}" y1="${Y(a)}" x2="${X(5)}" y2="${Y(b)}"/><line x1="${X(5)}" y1="${Y(a)}" x2="${X(3)}" y2="${Y(b)}"/>`;
+  const back = ["chariot", "horse", "elephant", "advisor", "general", "advisor", "elephant", "horse", "chariot"];
+  const pc = (k, id, i, j) => `<a href="#${id}"><image href="${R}img/tops/${k}-${KIND[id]}.png" x="${X(i) - 43}" y="${Y(j) - 43}" width="86" height="86" clip-path="url(#puck)"><title>${esc(t(k))} ${id}</title></image></a>`;
+  let ps = "";
+  back.forEach((id, i) => { ps += pc("black", id, i, 0) + pc("red", id, i, 9); });
+  [1, 7].forEach(i => { ps += pc("black", "cannon", i, 2) + pc("red", "cannon", i, 7); });
+  [0, 2, 4, 6, 8].forEach(i => { ps += pc("black", "soldier", i, 3) + pc("red", "soldier", i, 6); });
+  const N = "一二三四五六七八九"; let nums = "";
+  for (let i = 0; i < 9; i++) nums += `<text x="${X(i)}" y="${Y(9) + 74}">${N[8 - i]}</text><text x="${X(i)}" y="${Y(0) - 74}" transform="rotate(180 ${X(i)} ${Y(0) - 74})">${N[i]}</text>`;
+  return `<svg viewBox="0 0 920 1136" role="img"><defs><clipPath id="puck" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs><g stroke="#efe4cf" stroke-width="4" stroke-linecap="square">${g}</g>
+<g fill="#efe4cf" font-family="LXGW WenKai TC,serif" font-size="44" font-weight="700" text-anchor="middle"><text x="${X(2)}" y="${Y(4) + 66}">楚 河</text><text x="${X(6)}" y="${Y(4) + 66}">${L === "zh-Hans" ? "汉 界" : "漢 界"}</text></g>
+<g fill="#efe4cf" font-family="LXGW WenKai TC,sans-serif" font-size="30" font-weight="700" text-anchor="middle" dominant-baseline="central">${nums}</g>${ps}</svg>`;
+};
+document.getElementById("board").innerHTML = board();
+fetch(R + "data/set.json").then(r => r.json()).then(D => {
+  document.getElementById("pieces").insertAdjacentHTML("beforeend", D.pieces.map(p => `<article class="piece" id="${p.id}">
+<div class="ph"><h3>${esc(L === "en" ? p.en : name(p))}</h3><span class="en">${esc(L === "en" ? `${p.red.trad} / ${p.black.trad}` : p.en)}</span></div>
+<p class="rule">${esc(zh(p, "rule"))}</p><div class="sides">${side(p, "red")}${side(p, "black")}</div></article>`).join(""));
+  document.getElementById("jump").innerHTML += D.pieces.map(p => `<a href="#${p.id}">${esc(L === "en" ? `${p.en} ${p.red.trad}` : `${name(p)} ${p.en}`)}</a>`).join("");
+  document.querySelector("#talk tbody").innerHTML = D.talk.map(x => `<tr><td>${esc(x.en)}${x.on_board ? "" : ` <span class="rd">${esc(t("(not on the board)"))}</span>`}</td><td class="zh">${esc(x.mandarin.join(" "))}</td><td class="zh">${esc(x.cantonese.join(" "))}</td></tr>`).join("");
+  document.getElementById("open").innerHTML = D.openings.map(o => `<tr><td class="zh">${esc(o.name)} ${esc(o.trad)}<div class="rd">${esc(o.pinyin)}</div></td><td>${esc(zh(o, "en"))}</td></tr>`).join("");
+  if (location.hash) { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }
+}).catch(() => { document.getElementById("pieces").insertAdjacentHTML("beforeend", `<p>${esc(t("The pieces didn't load. Try reloading the page."))}</p>`); });
 }
 </script>
-<script src="js/terms.js?v=2" defer></script>
+<script src="js/terms.js?v=19f62ed245" defer></script>
 </body>
 </html>

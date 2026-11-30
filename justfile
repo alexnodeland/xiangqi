@@ -13,6 +13,10 @@ art:
     uv run --script src/boardface.py
     uv run --script src/guide.py
 
+# the Chinese pages (docs/zh-hant/, docs/zh-hans/) and the site's data, from the English pages and the translations
+i18n:
+    uv run --script src/i18n.py
+
 # the 14 piece variants and their plates (about 5 min)
 pieces:
     PYTHONUNBUFFERED=1 {{freecad}} src/pieces.py
@@ -34,12 +38,17 @@ render:
 site:
     {{blender}} -b --python-exit-code 1 -P render/export_glb.py
     python3 -I src/site_assets.py
+    uv run --script src/i18n.py
 
 # everything, in order
 all: art pieces board fallbacks render animate site
 
 # what CI runs: lint, data rules, the 2-D art pipeline with its checks, build reports, site links
-check: lint art test
+check: lint art i18n-check test
+
+# fail if a translation is missing or stale, or the Chinese pages weren't rebuilt
+i18n-check:
+    uv run --script src/i18n.py --check
 
 # ruff over the code
 lint:

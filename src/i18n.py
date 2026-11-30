@@ -1,0 +1,277 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["beautifulsoup4==4.12.3", "opencc-python-reimplemented==0.1.7"]
+# ///
+"""The website in three languages: English (written by hand in docs/), and Traditional and Simplified Chinese,
+generated from it into docs/zh-hant/ and docs/zh-hans/.
+
+    uv run --script src/i18n.py           # build the Chinese pages and docs/data/set.json
+    uv run --script src/i18n.py --check   # fail if anything is missing, stale, or not rebuilt (CI runs this)
+
+Translations live in data/i18n/zh-Hant.json, keyed by the English they translate (as gettext keys by its msgid):
+change an English sentence and its translation goes missing, so the check fails until it is translated again.
+Only Traditional is written by hand; Simplified is OpenCC's t2s conversion of it. Text inside «…» is kept exactly
+(piece characters, deliberate 车/車 pairs) and the guillemets are dropped. The Traditional follows Hong Kong usage.
+
+What gets translated:
+- units: the innermost text blocks of each page (headings, paragraphs, list items, captions, buttons, links, …)
+  that contain Latin letters, plus the alt/title/aria-label/content attributes that do;
+- js: the strings the page scripts build at runtime, passed to them as window.XQ_T;
+- data: the *_zh fields in data/set.json (piece stories, rules, glossary definitions…), to which this adds
+  *_zh_hans versions in the website's copy, docs/data/set.json.
+"""
+
+import json
+import os
+import re
+import sys
+import warnings
+
+from bs4 import BeautifulSoup, MarkupResemblesLocatorWarning
+from opencc import OpenCC
+
+ROOT = os.getcwd()
+DOCS = os.path.join(ROOT, "docs")
+PAGES = ["index.html", "guide.html"]
+LANGS = {"zh-hant": "zh-Hant", "zh-hans": "zh-Hans"}  # directory -> BCP 47 tag
+SOURCE = os.path.join(ROOT, "data", "i18n", "zh-Hant.json")
+BLOCKS = {"title", "h1", "h2", "h3", "h4", "p", "li", "figcaption", "th", "td", "label", "dt", "dd", "option"}
+INLINES = {"a", "button", "small"}  # units only when no block holds them (a link in a paragraph goes with it)
+UNIT_CLASSES = {"t", "tag", "key", "status", "intro"}
+ATTRS = ["alt", "title", "aria-label", "content"]
+LATIN = re.compile(r"[A-Za-z]{2}")
+CC = OpenCC("t2s")
+warnings.filterwarnings("ignore", category=MarkupResemblesLocatorWarning)  # short translations look like paths to bs4
+
+
+def is_block(el):
+    classes = set(el.get("class", [])) if hasattr(el, "get") else set()
+    return getattr(el, "name", None) in BLOCKS or bool(UNIT_CLASSES & classes)
+
+
+def is_unit(el):
+    if getattr(el, "name", None) is None or el.has_attr("data-i18n-skip"):
+        return False
+    if is_block(el):
+        return True
+    return el.name in INLINES and not any(is_block(p) for p in el.parents)
+
+
+def skipped(el):
+    """Inside a reading stack, a screen-reader label, a script, or anything marked data-i18n-skip."""
+    for p in [el, *el.parents]:
+        if getattr(p, "name", None) in ("script", "style", "svg"):
+            return True
+        if hasattr(p, "get") and (p.has_attr("data-i18n-skip") or {"say", "sr"} & set(p.get("class", []))):
+            return True
+    return False
+
+
+def inner(el):
+    return "".join(str(c) for c in el.contents).strip()
+
+
+def units(soup):
+    """Innermost unit elements with Latin text: a unit inside another unit wins."""
+    found = []
+    for el in soup.find_all(True):
+        if not is_unit(el) or skipped(el):
+            continue
+        if any(is_unit(d) and not skipped(d) for d in el.find_all(True)):
+            continue  # a finer unit inside: translate that instead
+        if LATIN.search(el.get_text()):
+            found.append(el)
+    return found
+
+
+def attr_units(soup):
+    out = []
+    for el in soup.find_all(True):
+        if skipped(el) and el.name != "meta":
+            continue
+        for a in ATTRS:
+            v = el.get(a)
+            if isinstance(v, str) and LATIN.search(v) and not v.startswith(("http", "#")) and el.name != "link":
+                meta_text = el.get("name") == "description" or el.get("property") in ("og:title", "og:description")
+                if el.name == "meta" and not meta_text:
+                    continue
+                out.append((el, a, v))
+    return out
+
+
+ALWAYS_KEEP = "俥傌"  # the red chariot and horse: t2s would make them 伡 and 㐷, forms no xiangqi set uses
+
+
+# t2s changes characters, not vocabulary: the Traditional is written in Hong Kong usage, so these turn the converted
+# text into mainland usage (after t2s, so the left side is already simplified), and 「」 into the mainland's “”
+MAINLAND = [("程式码", "代码"), ("原始码", "源代码"), ("储存库", "仓库"), ("专案设定", "项目设置"), ("专案", "项目"),
+            ("字型", "字体"), ("磁石", "磁铁"), ("载入", "加载"), ("回报", "反馈"), ("点按", "点击"), ("档案", "文件"),
+            ("档", "文件"), ("吋", "英寸"), ("「", "“"), ("」", "”"), ("『", "‘"), ("』", "’")]
+
+
+def mainland(text):
+    for hk, cn in MAINLAND:
+        text = text.replace(hk, cn)
+    return text
+
+
+def to_simplified(text):
+    """OpenCC t2s and mainland usage, except inside «…», which is kept as written; the guillemets are dropped."""
+    text = re.sub("([%s])" % ALWAYS_KEEP, r"«\1»", text)
+    parts = re.split(r"(«[^»]*»)", text)
+    return "".join(p[1:-1] if p.startswith("«") else mainland(CC.convert(p)) for p in parts)
+
+
+def keep(text):
+    return re.sub(r"«([^»]*)»", r"\1", text)
+
+
+SC_FONT = "https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-%s.css"
+
+
+def simplify(soup):
+    """The Simplified pages: the mainland-standard cut of LXGW WenKai first (so 即 and 真 don't draw as 卽 and 眞),
+    and the reading stacks in Simplified characters; their readings don't change."""
+    head = soup.find("head")
+    for weight in ("regular", "bold"):
+        head.append(soup.new_tag("link", rel="stylesheet", href=SC_FONT % weight))
+    style = soup.new_tag("style")
+    style.string = (':root{--kai:"LXGW WenKai","LXGW WenKai TC","Noto Sans",serif;'
+                    '--sans:"Noto Sans","LXGW WenKai","LXGW WenKai TC",system-ui,sans-serif}')
+    head.append(style)
+    for b in soup.select(".say .c > b, .ic"):  # reading stacks, and the round character icons
+        b.string = to_simplified(b.get_text())
+    for sr in soup.select(".sr"):  # a stack's screen-reader label says what the stack now shows
+        nxt = sr.find_next_sibling()
+        if nxt is not None and "say" in nxt.get("class", []):
+            sr.string = to_simplified(sr.get_text())
+    for el in soup.select('.say[lang="zh-Hant"], .ic[lang="zh-Hant"]'):
+        el["lang"] = "zh-Hans"  # what they now hold
+
+
+def rewrite_urls(soup):
+    """The Chinese pages sit one directory down: shared files are ../, the other page in the same language is not."""
+    for el in soup.find_all(True):
+        for a in ("src", "href", "poster"):
+            v = el.get(a)
+            if not isinstance(v, str) or re.match(r"^(https?:|mailto:|#|/|data:)", v):
+                continue
+            if v in ("./", "index.html", "guide.html") or v.startswith(("./#", "index.html#", "guide.html#")):
+                continue
+            el[a] = "../" + v
+    el = soup.find("html")
+    el["data-root"] = "../"
+
+
+ASSETS = ["css/site.css", "css/guide.css", "js/viewer.js", "js/terms.js"]
+
+
+def stamp(html):
+    """Point every stylesheet and script at ?v=<hash of its contents>, so a changed file is never served stale."""
+    import hashlib
+    for asset in ASSETS:
+        digest = hashlib.sha256(open(os.path.join(DOCS, asset), "rb").read()).hexdigest()[:10]
+        html = re.sub(r"(%s)\?v=[^\"']*" % re.escape(asset), r"\1?v=" + digest, html)
+    return html
+
+
+def build(check=False):
+    src = json.load(open(SOURCE, encoding="utf-8")) if os.path.exists(SOURCE) else {"units": {}, "js": {}}
+    tr = src.get("units", {})
+    used, missing = set(), []
+    outputs = {}
+    for page in PAGES + ["404.html"]:  # the English pages get fresh asset stamps too
+        path = os.path.join(DOCS, page)
+        outputs[path] = stamp(open(path, encoding="utf-8").read())
+    for page in PAGES:
+        english = outputs[os.path.join(DOCS, page)]
+        for d, tag in LANGS.items():
+            soup = BeautifulSoup(english, "html.parser")
+            for el in units(soup):
+                key = inner(el)
+                if key not in tr:
+                    missing.append(key)
+                    continue
+                used.add(key)
+                zh = tr[key] if tag == "zh-Hant" else to_simplified(tr[key])
+                el.clear()
+                el.append(BeautifulSoup(keep(zh), "html.parser"))
+            for el, a, v in attr_units(soup):
+                if v not in tr:
+                    missing.append(v)
+                    continue
+                used.add(v)
+                el[a] = keep(tr[v] if tag == "zh-Hant" else to_simplified(tr[v]))
+            soup.find("html")["lang"] = tag
+            if tag == "zh-Hans":
+                simplify(soup)
+            redirect = soup.find(id="lang-redirect")
+            if redirect:
+                redirect.decompose()  # only the English pages send a Chinese browser on
+            rewrite_urls(soup)
+            here = "" if page == "index.html" else page
+            for a in soup.select(".langs a[hreflang]"):  # the switch: the same page in each language
+                code = a["hreflang"]
+                a["href"] = "../" + ("" if code == "en" else code.lower() + "/") + here
+                if code == tag:
+                    a["aria-current"] = "true"
+                elif a.has_attr("aria-current"):
+                    del a["aria-current"]
+            js = {k: keep(v if tag == "zh-Hant" else to_simplified(v)) for k, v in src.get("js", {}).items()}
+            script = soup.new_tag("script")
+            script.string = "window.XQ_LANG=%s;window.XQ_T=%s;" % (json.dumps(tag), json.dumps(js, ensure_ascii=False))
+            soup.find("head").append(script)
+            outputs[os.path.join(DOCS, d, page)] = str(soup)
+    outputs[os.path.join(DOCS, "data", "set.json")] = site_data()
+    missing = list(dict.fromkeys(missing))
+    orphans = sorted(set(tr) - used)
+    return outputs, missing, orphans
+
+
+def site_data():
+    """data/set.json for the website: every *_zh field (Traditional) gains a *_zh_hans twin (Simplified)."""
+    def walk(o):
+        if isinstance(o, dict):
+            out = {}
+            for k, v in o.items():
+                out[k] = walk(v)
+                if k.endswith("_zh") and isinstance(v, str):
+                    out[k] = keep(v)
+                    out[k + "_hans"] = keep(to_simplified(v))
+            return out
+        if isinstance(o, list):
+            return [walk(x) for x in o]
+        return o
+    data = walk(json.load(open(os.path.join(ROOT, "data", "set.json"), encoding="utf-8")))
+    # both scripts of every saying and reading mark, so a popover can lead with the page's own script
+    for p in data["pieces"]:
+        for side in ("red", "black"):
+            sy = p[side]["saying"]
+            sy["hant"] = sy["trad"]
+            sy["hans"] = sy["text"] if side == "red" else to_simplified(sy["trad"])  # red's sayings are simplified
+    for m in data["site_marks"]:
+        m["hans"] = to_simplified(m["text"])
+    return json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+
+
+if __name__ == "__main__":
+    check = "--check" in sys.argv
+    outputs, missing, orphans = build(check)
+    if "--list" in sys.argv:
+        json.dump(missing, sys.stdout, ensure_ascii=False, indent=1)
+        sys.exit(0)
+    print("%d units missing a translation, %d translations no longer used" % (len(missing), len(orphans)))
+    if missing or orphans:
+        for m in missing[:20]:
+            print("  missing:", m[:110])
+        for o in orphans[:20]:
+            print("  unused: ", o[:110])
+        sys.exit(1)
+    for path, html in outputs.items():
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        if check:
+            if not os.path.exists(path) or open(path, encoding="utf-8").read() != html:
+                sys.exit("%s is out of date: run `just i18n`" % os.path.relpath(path, ROOT))
+        else:
+            open(path, "w", encoding="utf-8").write(html)
+    print("ok" if check else "wrote %d pages" % len(outputs))

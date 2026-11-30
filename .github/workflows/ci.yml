@@ -12,6 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"  # scikit-image has wheels for it; left alone, uv may pick a Python that has none
       - uses: extractions/setup-just@v3
       - name: rsvg-convert (renders the glyph tracings)
         run: sudo apt-get update && sudo apt-get install -y librsvg2-bin

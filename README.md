@@ -15,7 +15,7 @@ Oracle-bone tops · simplified & traditional · Mandarin & Cantonese · sayings 
 [![models: CC BY-NC-SA 4.0](https://img.shields.io/badge/models-CC%20BY--NC--SA%204.0-8a6f3a)](LICENSE-MODELS.md)
 [![code: MIT](https://img.shields.io/badge/code-MIT-5a3818)](LICENSE)
 
-**[🌐 Website](https://alexnodeland.github.io/xiangqi/) · [📖 Companion guide](https://alexnodeland.github.io/xiangqi/guide.html) · [⬇️ Download the prints](https://github.com/alexnodeland/xiangqi/releases/tag/v0.1.0)**
+**[🌐 Website](https://alexnodeland.github.io/xiangqi/) ([简体中文](https://alexnodeland.github.io/xiangqi/zh-hans/) · [繁體中文](https://alexnodeland.github.io/xiangqi/zh-hant/)) · [📖 Companion guide](https://alexnodeland.github.io/xiangqi/guide.html) · [⬇️ Download the prints](https://github.com/alexnodeland/xiangqi/releases/tag/v0.1.0)**
 
 </div>
 
@@ -27,7 +27,7 @@ Oracle-bone tops · simplified & traditional · Mandarin & Cantonese · sayings 
 
 | | | |
 |:-:|---|---|
-| 🏺 | **Top** | The oldest attested form of the character: oracle bone, bronze or seal script, from public-domain tracings of real inscriptions. Red wears bronze, black mostly oracle bone. |
+| 🏺 | **Top** | The oldest attested form of the character: oracle bone, bronze or seal script, from public-domain tracings of real inscriptions. Where two old forms survive, red and black wear different ones. |
 | 🔤 | **Side** | Simplified + Mandarin pinyin, traditional + Cantonese Jyutping, evenly spaced around the rim: **车 jū · 車 geoi1** |
 | 🪙 | **Underside** | A well-known saying with the piece's own character, set like a Chinese cash coin around the magnet: **過河卒子**, a soldier across the river can't go back |
 | 🧲 | **Inside** | A sealed 4 × 6 mm magnet on a 1/2-inch steel disc: about 3.5 g in the hand, and the disc backs the magnet so it grips the board harder |

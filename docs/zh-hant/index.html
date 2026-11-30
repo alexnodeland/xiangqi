@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+
+<html data-root="../" lang="zh-Hant">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<title>象棋 · 一副教你識字的棋</title>
+<meta content="一副為學習者而設、可 3D 打印的象棋：每枚棋子刻着它的字現存最古老的寫法，配簡繁兩體、普通話和粵語讀音，底面還有一句古語。棋盤可摺成棋盒。" name="description"/>
+<meta content="#56351a" name="theme-color"/>
+<meta content="website" property="og:type"/>
+<meta content="象棋 · 一副教你識字的棋" property="og:title"/>
+<meta content="古文字頂面、簡繁兩體、普通話和粵語，還有一個本身就是棋盒的棋盤。免費打印。" property="og:description"/>
+<meta content="https://alexnodeland.github.io/xiangqi/" property="og:url"/>
+<meta content="https://alexnodeland.github.io/xiangqi/img/board-play.jpg" property="og:image"/>
+<meta content="summary_large_image" name="twitter:card"/>
+
+<link href="https://alexnodeland.github.io/xiangqi/" hreflang="en" rel="alternate"/>
+<link href="https://alexnodeland.github.io/xiangqi/zh-hans/" hreflang="zh-Hans" rel="alternate"/>
+<link href="https://alexnodeland.github.io/xiangqi/zh-hant/" hreflang="zh-Hant" rel="alternate"/>
+<link href="../img/tops/black-chariot.png" rel="icon"/>
+<link href="../img/tops/black-chariot.png" rel="apple-touch-icon"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&amp;family=Noto+Sans:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="../css/site.css?v=0d6c3aa3c9" rel="stylesheet"/>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>window.XQ_LANG="zh-Hant";window.XQ_T={"Top:": "頂面：", "Black": "黑方", "Red": "紅方", "black": "黑方", "red": "紅方", "Turn it back": "翻回來", "Turn it over": "翻過來", "The 3D model didn't load. The pictures below show it.": "3D 模型未能載入，請參看下方的圖片。", "piece": "棋子", "Mandarin": "普通話", "Cantonese": "粵語", "simplified": "簡體", "Lineage of": "字源：", "Lineage in its well": "槽底的字源", "(not on the board)": "（棋盤上沒有）", "The pieces didn't load. Try reloading the page.": "棋子未能載入，請重新載入頁面。", "Download": "下載", "Piece test": "棋子測試件", "Hinge test": "鉸鏈測試件", "Red pieces": "紅方棋子", "Black pieces": "黑方棋子", "Folding board": "摺疊棋盤", "Four real pieces with every tone mark, both text colours and the pieces' two pauses.": "四枚真實棋子，包含所有聲調符號、兩種文字顏色，以及棋子的兩次暫停。", "The middle of the hinge, with three magnet and three disc pockets: the fold, the board's pauses and the grip.": "鉸鏈的中段，附三個磁石槽和三個鋼片槽：測試摺疊、棋盤的暫停和吸力。", "Both halves and the hinge in one print, face down, with two pauses.": "兩半棋盤連鉸鏈一次打印，正面朝下，暫停兩次。", "0.2 mm nozzle · about 2.5 h": "0.2 毫米噴嘴 · 約 2.5 小時", "0.4 mm nozzle · under 1 h": "0.4 毫米噴嘴 · 不足 1 小時", "0.2 mm nozzle · about 9 h": "0.2 毫米噴嘴 · 約 9 小時", "0.4 mm nozzle · about 9 h": "0.4 毫米噴嘴 · 約 9 小時", "3MFs with project settings": "附專案設定的 3MF 檔", "STL parts": "STL 部件", "STEP (CAD)": "STEP（CAD）", "for when Bambu Studio refuses the files above": "若 Bambu Studio 打不開上面的檔案，可改用這些", "for other slicers": "供其他切片軟件使用", "for remixing": "供改編使用", "Sixteen weighted, white-topped pieces with bronze and oracle-bone tops, simplified sayings underneath. Two pauses.": "十六枚加重棋子，白色頂面刻金文和甲骨文，底面為簡體古語。暫停兩次。", "Sixteen weighted, black-topped pieces with oracle-bone, bronze and seal tops, traditional sayings underneath. Two pauses.": "十六枚加重棋子，黑色頂面刻甲骨文、金文和篆書，底面為繁體古語。暫停兩次。", "traditional": "繁體"};</script></head>
+<body>
+<header class="site-nav band-x"><div class="wrap navbar">
+<a class="brand" data-i18n-skip="" href="./"><b lang="zh-Hant">象棋</b><span>xiangqi</span></a>
+<nav aria-label="網站"><a class="wide" href="#pieces">棋子</a><a class="wide" href="#board">棋盤</a><a href="#play">玩法</a><a href="#downloads">打印</a><a href="guide.html">指南</a><a class="gh" data-i18n-skip="" href="https://github.com/alexnodeland/xiangqi">GitHub</a></nav>
+<div class="langs" data-i18n-skip=""><a href="../" hreflang="en" lang="en">EN</a><a href="../zh-hans/" hreflang="zh-Hans" lang="zh-Hans">简</a><a aria-current="true" href="../zh-hant/" hreflang="zh-Hant" lang="zh-Hant">繁</a></div>
+</div></header>
+<section class="band brown" style="padding-top:clamp(36px,5vw,72px)"><div class="wrap hero">
+<div>
+<h1><span class="sr">象棋, xiàngqí, zoeng6 kei4: </span><span aria-hidden="true" class="say big" lang="zh-Hant"><span class="c"><span class="py">xiàng</span><b>象</b><span class="jp">zoeng6</span></span><span class="c"><span class="py">qí</span><b>棋</b><span class="jp">kei4</span></span></span>
+<span class="tag">一副教你識字的象棋。</span></h1>
+<p class="key"><span class="term" data-term="mandarin">普通話</span>讀音在每個字的上方，<span class="term" data-term="cantonese">粵語</span>讀音在下方，與棋子側面的排法一樣。</p>
+<p class="lede">每枚棋子頂面都是它的字現存最古老的寫法，最早可追溯到三千年前，或<span class="term" data-term="oracle-bone">刻於甲骨</span>，或<span class="term" data-term="bronze-script">鑄於青銅</span>。邊緣一圈是簡體和繁體字，配普通話和粵語讀音；底面是一句古語，排成古錢的樣式。棋盤一合，就是棋盒。</p>
+<p class="status"><b>尚未實際打印。</b>已在 CAD 中設計並逐項檢查。請先打印兩件測試件。</p>
+<div class="btns">
+<a class="btn solid" href="#downloads"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 20 20"><path d="M10 3v10m-4-4 4 4 4-4M4 17h12"></path></svg><span class="t">下載打印檔</span></a>
+<a class="btn ghost" href="guide.html"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 20 20"><path d="M10 5c-2-1.5-4.5-2-7-1.5v11c2.5-.5 5 0 7 1.5 2-1.5 4.5-2 7-1.5v-11c-2.5-.5-5 0-7 1.5zm0 0v11"></path></svg><span class="t">閱讀指南</span></a>
+</div>
+</div>
+<div>
+<div class="stage" id="pieceStage"><div class="loading" id="pieceLoading"><span class="t">正在載入棋子</span></div><span class="hint"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 20 20"><path d="M4 10a6 6 0 0 1 11-3.3M16 10a6 6 0 0 1-11 3.3M15 3v4h-4M5 17v-4h4"></path></svg><span class="t">拖動旋轉</span></span></div>
+<div class="tools"><div aria-live="polite" class="now" id="pieceNow"></div><button id="flipBtn" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 20 20"><path d="M3 10h14M6 6l-3 4 3 4M14 6l3 4-3 4"></path></svg><span class="t">翻過來</span></button></div>
+<div aria-label="選擇棋子" class="picker" id="picker" role="group"></div>
+</div>
+</div></section>
+<section class="band" style="padding-block:0"><div class="wrap">
+<video aria-label="32 枚棋子逐行落在棋盤上" autoplay="" class="wide" loop="" muted="" playsinline="" poster="../img/board-play.jpg" src="../media/assemble.mp4"></video>
+</div></section>
+<section class="band" id="pieces"><div class="wrap layers">
+<video aria-label="一枚棋子分解成各層：古字、頂面、鋼片、棋身、錢文古語、磁石" autoplay="" loop="" muted="" playsinline="" poster="../img/pieces-coupon.jpg" src="../media/explode.mp4"></video>
+<div>
+<div class="head"><span aria-hidden="true" class="say mark" lang="zh-Hant"><span class="c"><span class="py">qí</span><b>棋</b><span class="jp">kei4</span></span><span class="c"><span class="py">zǐ</span><b>子</b><span class="jp">zi2</span></span></span>
+<h2>每枚棋子都告訴你四件事。</h2></div>
+<div class="facts">
+<div class="fact"><div class="ic" lang="zh-Hant">甲</div><div><b class="t">頂面：最古老的字形</b><p>字最初的樣子，描自龜甲、獸骨和青銅器上的真實古文字。若有兩種古字形存世，紅黑雙方各用其一：<span class="term" data-term="bronze-script">金文</span>、<span class="term" data-term="oracle-bone">甲骨文</span>或篆書。</p></div></div>
+<div class="fact"><div class="ic" lang="zh-Hans">车</div><div><b class="t">側面：兩種字體，兩種語言</b><p><span class="term" data-term="chariot">车 jū</span> 是<span class="term" data-term="simplified">簡體</span>配普通話，<span class="term" data-term="chariot">車 geoi1</span> 是<span class="term" data-term="traditional">繁體</span>配粵語，兩者相隔四分之一圈。</p></div></div>
+<div class="fact"><div class="ic" lang="zh-Hant">錢</div><div><b class="t">底面：一句鑄成古錢模樣的古語</b><p>四個字像古錢上的錢文一樣環繞中心，每句都含有該棋子本身的字，例如「<span class="term" data-term="guo-he-zu-zi">過河卒子</span>」：過了河的卒子，不能回頭。</p></div></div>
+<div class="fact"><div class="ic" lang="zh-Hant">磁</div><div><b class="t">內部：一塊磁石和一塊配重</b><p>密封在內的 4 × 6 毫米磁石，疊在一塊半吋鋼片上：拿在手裏約 3.5 克，比原作重一半；鋼片還托住磁石，令棋子更牢固地吸在棋盤暗藏的磁石和鋼片上。</p></div></div>
+</div>
+</div>
+</div></section>
+<section class="band tile" id="board"><div class="wrap boardview">
+<div>
+<div class="boardstage" id="boardStage"><div class="loading" id="boardLoading"><span class="t">正在載入棋盤</span></div></div>
+<div class="fold"><label for="foldRange">摺疊</label><input aria-describedby="foldTicks" id="foldRange" max="180" min="0" step="1" type="range" value="0"/><output for="foldRange" id="foldOut">0°</output>
+<div class="ticks" id="foldTicks"><span>Open</span><span>Halfway</span><span>Closed</span></div></div>
+</div>
+<div>
+<div class="head"><span aria-hidden="true" class="say mark" lang="zh-Hant"><span class="c"><span class="py">Chǔ</span><b>楚</b><span class="jp">co2</span></span><span class="c"><span class="py">hé</span><b>河</b><span class="jp">ho4</span></span></span>
+<h2>棋盤就是棋盒。</h2></div>
+<p>棋盤在<span class="term" data-term="river">河界</span>處對摺。翻過來，兩半便成了兩個托盤，邊對邊合上，厚 16 毫米，整副棋都收在裏面。</p>
+<ul class="list">
+<li><b>三十二個凹槽</b>，每枚棋子一個。每個槽底都刻着該字的演變：甲骨文、金文、<span class="term" data-term="seal-script">篆書</span>、楷書。</li>
+<li><b>每種走法的圖解</b>印在盒蓋內，以棋子頂面的古字作圖示。</li>
+<li><b>路數一至九</b>標在雙方底線之後；兩側邊緣印有兩種語言的<b>對局用語</b>（將軍、吃子、和棋）。</li>
+<li><b>磁石和鋼片</b>暗藏在表面之下，在打印中途兩次暫停時封入；另有扣合磁石讓棋盒保持關閉。</li>
+<li><b>橡膠腳墊和倒角邊</b>：放在桌上安穩無聲，合上時輕柔，攤平時剛好停住。</li>
+</ul>
+</div>
+</div></section>
+<section class="band"><div class="wrap">
+<h2>細看</h2>
+<div class="gallery" id="gallery">
+<figure><button type="button"><img alt="擺好開局的棋盤" loading="lazy" src="../img/board-play.jpg"/></button><figcaption>擺好開局</figcaption></figure>
+<figure><button type="button"><img alt="打開的棋盒，棋子收在槽中" loading="lazy" src="../img/board-open.jpg"/></button><figcaption>打開棋盒，每枚棋子各歸其槽</figcaption></figure>
+<figure><button type="button"><img alt="槽底的字源演變" loading="lazy" src="../img/board-tray-lineage.jpg"/></button><figcaption>每個槽都顯示該字的來源</figcaption></figure>
+<figure><button type="button"><img alt="盒蓋內的走法圖解" loading="lazy" src="../img/board-lid-guide.jpg"/></button><figcaption>盒蓋內的走法圖解</figcaption></figure>
+<figure><button type="button"><img alt="全部十四款頂面" loading="lazy" src="../img/pieces-tops.jpg"/></button><figcaption>十四款古文字頂面</figcaption></figure>
+<figure><button type="button"><img alt="錢幣式的底面古語" loading="lazy" src="../img/pieces-undersides.jpg"/></button><figcaption>底面古語，如同古錢</figcaption></figure>
+</div>
+<div class="cols" style="margin-top:28px">
+<div class="media"><video aria-label="盒蓋合上，覆在收好的棋子上" autoplay="" loop="" muted="" playsinline="" poster="../img/board-open.jpg" src="../media/fold.mp4"></video><p class="small mute">盒蓋覆在槽中的棋子上。</p></div>
+<div class="media"><video aria-label="鏡頭環繞擺好開局的棋盤" autoplay="" loop="" muted="" playsinline="" poster="../img/board-play.jpg" src="../media/flyover.mp4"></video><p class="small mute">擺好開局。</p></div>
+</div>
+</div></section>
+<section class="band tile" id="play"><div class="wrap">
+<div class="head"><span aria-hidden="true" class="say mark" lang="zh-Hant"><span class="c"><span class="py">jiāng</span><b>將</b><span class="jp">zoeng1</span></span><span class="c"><span class="py">jūn</span><b>軍</b><span class="jp">gwan1</span></span></span>
+<h2>擒住對方主帥，守好自己的。</h2></div>
+<div class="play">
+<div>
+<p class="lede">雙方各有一位<span class="term" data-term="general">主帥</span>，從不離開自己的<span class="term" data-term="palace">九宮</span>，即畫有交叉斜線、由 3 × 3 個點組成的方框。攻擊他，令對方無法應將，這就是<span class="term" data-term="checkmate">將死</span>，也就贏了。每次威脅對方主帥時，喊一聲「<span class="term" data-term="check">將軍</span>！」</p>
+<p class="mute">其餘一切都是達成這個目標的方法：縱橫全盤的車，按字形走動的馬和象，隔子跳吃的炮，還有過河後變強的兵卒。</p>
+<div class="btns"><a class="btn dark" href="guide.html#play">規則與入門策略</a></div>
+</div>
+<ul class="rules">
+<li><span aria-hidden="true" class="ic">先</span><div><b class="t">紅方先行</b><p>之後雙方輪流，每次走一子。棋子立在線與線的交叉點上，走到敵子所在的點即可<span class="term" data-term="capture">吃子</span>。</p></div></li>
+<li><span aria-hidden="true" class="ic">帥</span><div><b class="t">雙方主帥不可<span class="term" data-term="face-off">照面</span></b><p>同一直線上若中間沒有棋子相隔，兩帥不可相對。因此每位主帥本身也是遠程的威脅。</p></div></li>
+<li><span aria-hidden="true" class="ic">困</span><div><b class="t"><span class="term" data-term="stalemate">困斃</span>算輸</b><p>輪到你走而無子可動，便算輸棋，這點與國際象棋不同。</p></div></li>
+<li><span aria-hidden="true" class="ic">止</span><div><b class="t">不可<span class="term" data-term="perpetual-check">長將</span></b><p>不斷重複同樣的將軍，必須變着，否則判負。</p></div></li>
+</ul>
+</div>
+</div></section>
+<section class="band" id="downloads"><div class="wrap">
+<div class="head"><span aria-hidden="true" class="say mark" lang="zh-Hant"><span class="c"><span class="py">kāi</span><b>開</b><span class="jp">hoi1</span></span><span class="c"><span class="py">jú</span><b>局</b><span class="jp">guk6</span></span></span>
+<h2>自己打印一副。</h2></div>
+<p class="intro">在 Bambu Studio 中打開 3MF 檔，每個部件都已指定好線材：1 號槽放主色，接 X2D 的單線材噴嘴；2、3 號槽由 AMS 供料。請按以下次序打印。兩件測試件最先打印：這就是你的開局。</p>
+<ol class="steps" id="dl"></ol>
+<div class="also" id="dlAlso"><span class="t">另有</span></div>
+<div class="cols" style="margin-top:40px">
+<div><h3>所需材料</h3><ul class="list">
+<li>81 塊 4 × 6 毫米磁石：棋子 32 塊，棋盤內封 45 塊，扣合用 4 塊</li>
+<li>77 塊鋼片，直徑半吋、厚 1 毫米（1.2 毫米以內均可），網店多以「magnet strike plates」（磁石吸片）出售：棋子 32 塊，棋盤 45 塊，<a href="https://www.amazon.com/totalElement-Steel-Discs-Strike-Plates/dp/B091J97J2B">Amazon 上一包 250 片</a>便足夠。避免 304 不鏽鋼，它幾乎不吸磁</li>
+<li>4 個圓形橡膠墊，直徑 8 毫米、厚 2–2.5 毫米，用作棋盒腳墊</li>
+<li>PLA 線材：棋子用古銅色、米白色和黑色；棋盤用奶油色、棕色和白色</li>
+<li>棋子用一對相同的 0.2 毫米噴嘴；棋盤用 0.4 毫米</li></ul></div>
+<div><h3>每次打印暫停兩次</h3><ul class="list">
+<li><b>棋子：</b>到 <b>2.6 毫米</b>時，在每枚棋子中放入一塊鋼片；到 <b>8.6 毫米</b>時放入磁石，它會自動吸在鋼片上。</li>
+<li><b>棋盤：</b>到 <b>2.4 毫米</b>時把鋼片放入盒蓋；到 <b>7.6 毫米</b>時把磁石放入收納棋子的那一半。</li>
+<li><b>每塊磁石都用同一規則：</b>把先放進去的一端碰一下已完成棋子的底面，若相吸，就照這個方向放入。（最初四塊磁石還沒有棋子可試，便從同一疊磁石上逐塊取下，不要翻轉。）</li>
+<li>在 Bambu Studio 的預覽中，右鍵點按層數滑桿並選「Add pause」，加在每個高度之上的第一層。</li></ul></div>
+</div>
+</div></section>
+<section class="band brown"><div class="wrap cols">
+<div>
+<div class="head"><div class="marks"><span aria-hidden="true" class="say mark pair" lang="zh-Hans"><span class="c"><span class="py">xià</span><b>下</b></span><span class="c"><span class="py">qí</span><b>棋</b></span></span><span aria-hidden="true" class="slash">/</span><span aria-hidden="true" class="say mark pair" lang="zh-Hant"><span class="c"><b>捉</b><span class="jp">zuk1</span></span><span class="c"><b>棋</b><span class="jp">kei2</span></span></span></div>
+<h2>對局時這樣說。</h2></div>
+<p class="lede">連「下棋」兩種語言也說法不同：普通話說<span class="term" data-term="play-chess">下棋</span>，粵語說<span class="term" data-term="play-chess">捉棋</span>。指南講述每枚棋子的故事：它的字如何由圖畫演變而來，兩種語言怎樣稱呼。這裏的表格就是印在棋盤邊緣的對局用語。</p>
+<div class="btns"><a class="btn solid" href="guide.html">閱讀指南</a></div>
+</div>
+<div class="scroll"><table class="talk" id="talk"><thead><tr><th>英語</th><th>普通話</th><th>粵語</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+<footer class="site-foot band-x"><div class="wrap foot">
+<div class="fbrand"><span aria-hidden="true" class="say" lang="zh-Hant"><span class="c"><span class="py">xiàng</span><b>象</b><span class="jp">zoeng6</span></span><span class="c"><span class="py">qí</span><b>棋</b><span class="jp">kei4</span></span></span>
+<p>一副教你識字的象棋。可免費打印作個人用途。</p></div>
+<div><h4>本套棋</h4><nav aria-label="本套棋"><a href="#pieces">棋子</a><a href="#board">棋盤</a><a href="#play">玩法</a><a href="#downloads">打印</a><a href="guide.html">指南</a></nav></div>
+<div><h4>原始碼</h4><nav aria-label="原始碼"><a href="https://github.com/alexnodeland/xiangqi">GitHub 儲存庫</a><a href="https://github.com/alexnodeland/xiangqi/releases/tag/v0.1.0">版本 v0.1.0</a><a href="https://github.com/alexnodeland/xiangqi/blob/main/PRINTING.md">打印說明</a><a href="https://github.com/alexnodeland/xiangqi/issues">回報打印結果</a></nav></div>
+<div><h4>製作素材</h4><nav aria-label="製作素材"><a href="https://makerworld.com/models/153096">Josh-3D 原作</a><a href="https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project">古代漢字計劃</a><a href="https://github.com/lxgw/LxgwWenKai">霞鶩文楷</a><a data-i18n-skip="" href="https://www.freecad.org/">FreeCAD</a></nav></div>
+<p class="legal">中文版譯自英文版，繁體依香港用語；如有錯漏，歡迎在 <a href="https://github.com/alexnodeland/xiangqi/issues">GitHub</a> 指正。本作改編自 <a href="https://makerworld.com/models/153096">Josh-3D 的「Chinese Chess w/magnets!」</a>。模型、渲染圖和指南文字：<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>。程式碼：MIT。字型：霞鶩文楷及 Noto（OFL）。古文字描摹：公有領域。</p>
+</div></footer>
+<dialog aria-label="圖片" class="viewer" id="viewer"><img alt=""/><div class="bar"><p></p><button data-close="" type="button">關閉</button></div></dialog>
+<script>
+{
+const ROOT = document.documentElement.dataset.root || "", T = window.XQ_T || {}, t = s => T[s] || s;  // see src/i18n.py
+const REL = "https://github.com/alexnodeland/xiangqi/releases/download/v0.1.0/";  // the tag is pyproject.toml's version (tests/test_site.py)
+const DL = [  // in print order
+  ["xiangqi-coupon.3mf", "Piece test", "Four real pieces with every tone mark, both text colours and the pieces' two pauses.", "0.2 mm nozzle · about 2.5 h"],
+  ["xiangqi-hinge-coupon.3mf", "Hinge test", "The middle of the hinge, with three magnet and three disc pockets: the fold, the board's pauses and the grip.", "0.4 mm nozzle · under 1 h"],
+  ["xiangqi-pieces-red.3mf", "Red pieces", "Sixteen weighted, white-topped pieces with bronze and oracle-bone tops, simplified sayings underneath. Two pauses.", "0.2 mm nozzle · about 9 h"],
+  ["xiangqi-pieces-black.3mf", "Black pieces", "Sixteen weighted, black-topped pieces with oracle-bone, bronze and seal tops, traditional sayings underneath. Two pauses.", "0.2 mm nozzle · about 9 h"],
+  ["xiangqi-board.3mf", "Folding board", "Both halves and the hinge in one print, face down, with two pauses.", "0.4 mm nozzle · about 9 h"]];
+const ALSO = [
+  ["xiangqi-3mf-with-project-settings.zip", "3MFs with project settings", "for when Bambu Studio refuses the files above"],
+  ["xiangqi-stl.zip", "STL parts", "for other slicers"],
+  ["xiangqi-step.zip", "STEP (CAD)", "for remixing"]];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dl = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v10m-4-4 4 4 4-4M4 17h12"/></svg>';
+document.getElementById("dl").innerHTML = DL.map(([f, title, d, meta]) => `<li>
+  <div><h3>${esc(t(title))} <small>${esc(t(meta))}</small></h3><p>${esc(t(d))}</p></div>
+  <a class="btn dark" href="${REL}${f}" aria-label="${esc(t("Download"))} ${esc(t(title))}, ${esc(f)}">${dl}${esc(f).replace(/-/g, "-<wbr>")}</a></li>`).join("");
+document.getElementById("dlAlso").insertAdjacentHTML("beforeend", ALSO.map(([f, title, why]) =>
+  `<a class="btn line" href="${REL}${f}" title="${esc(t(why))}">${dl}${esc(t(title))}</a>`).join(""));
+fetch(ROOT + "data/set.json").then(r => r.json()).then(d => {
+  document.querySelector("#talk tbody").innerHTML = d.talk.map(t => `<tr><td>${esc(t.en)}</td><td class="zh"><span lang="zh-Hans">${esc(t.mandarin[0])}</span> <i>${esc(t.mandarin[1])}</i></td><td class="zh"><span lang="zh-Hant">${esc(t.cantonese[0])}</span> <i>${esc(t.cantonese[1])}</i></td></tr>`).join("");
+}).catch(() => {});
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) {  // no autoplaying loops; each can still be played
+  document.querySelectorAll("video[autoplay]").forEach(v => { v.removeAttribute("autoplay"); v.pause(); v.controls = true; });
+}
+// the image viewer: opens on a click, closes on Escape, the button, or a click outside the picture
+const viewer = document.getElementById("viewer");
+document.getElementById("gallery").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const img = b.querySelector("img");
+  viewer.querySelector("img").src = img.src; viewer.querySelector("img").alt = img.alt;
+  viewer.querySelector("p").textContent = b.parentElement.querySelector("figcaption").textContent;
+  viewer.showModal();
+});
+viewer.addEventListener("click", e => { if (e.target === viewer || e.target.closest("[data-close]")) viewer.close(); });
+}
+</script>
+<script src="../js/viewer.js?v=a475ada0a3" type="module"></script>
+<script defer="" src="../js/terms.js?v=19f62ed245"></script>
+</body>
+</html>

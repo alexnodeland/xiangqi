@@ -153,11 +153,16 @@ def test_site_marks_agree_with_the_set():
 
 def test_site_stacks_come_from_the_data():
     """Every character the site sets with readings above/below matches a mark in data/set.json."""
-    html = "".join((ROOT / "docs" / p).read_text(encoding="utf-8") for p in ("index.html", "guide.html"))
+    html = "".join((ROOT / "docs" / p).read_text(encoding="utf-8")
+                   for p in ("index.html", "guide.html", "zh-hant/index.html", "zh-hant/guide.html",
+                             "zh-hans/index.html", "zh-hans/guide.html"))
     known = set()
+    simp = pytest.importorskip("opencc").OpenCC("t2s").convert  # the Simplified pages show the stacks simplified
     for m in DATA["site_marks"]:
         for i, ch in enumerate(m["text"]):
-            known.add((ch, m["pinyin"][i] if m["pinyin"] else "", m["jyutping"][i] if m["jyutping"] else ""))
+            reading = (m["pinyin"][i] if m["pinyin"] else "", m["jyutping"][i] if m["jyutping"] else "")
+            known.add((ch, *reading))
+            known.add((simp(ch), *reading))
     cells = re.findall(r'<span class="c">(?:<span class="py">([^<]*)</span>)?<b>(.)</b>'
                        r'(?:<span class="jp">([^<]*)</span>)?</span>', html)
     assert cells, "no reading stacks found on the landing page"
@@ -208,3 +213,19 @@ def test_pages_mark_only_known_terms():
         html = (ROOT / "docs" / page).read_text(encoding="utf-8")
         used = set(re.findall(r'data-term="([^"]+)"', html))
         assert used <= set(GLOSSARY), "%s marks unknown terms: %s" % (page, sorted(used - set(GLOSSARY)))
+
+
+
+def test_every_english_text_has_its_chinese():
+    """Each piece's rule, top, story and saying meaning, each opening and each glossary definition carries a *_zh
+    translation (Traditional; src/i18n.py adds the Simplified)."""
+    gaps = []
+    for p in DATA["pieces"]:
+        gaps += [p["id"] + ".rule"] if "rule_zh" not in p else []
+        for side in SIDES:
+            d = p[side]
+            gaps += ["%s.%s.%s" % (p["id"], side, f) for f in ("top", "story") if f + "_zh" not in d]
+            gaps += ["%s.%s.meaning" % (p["id"], side)] if "meaning_zh" not in d["saying"] else []
+    gaps += [o["name"] for o in DATA["openings"] if "en_zh" not in o]
+    gaps += [g["id"] for g in DATA["glossary"] if "def" in g and "def_zh" not in g]
+    assert not gaps, gaps

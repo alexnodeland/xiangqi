@@ -9,7 +9,8 @@ ASSETS = (ROOT / "src" / "release_assets.txt").read_text(encoding="utf-8").split
 
 
 def pages():
-    return sorted(DOCS.glob("*.html"))
+    """The hand-written English pages and the Chinese ones src/i18n.py generates from them."""
+    return sorted(DOCS.glob("*.html")) + sorted(DOCS.glob("zh-*/*.html"))
 
 
 def test_site_exists():
@@ -25,8 +26,10 @@ def test_local_references_exist():
                 continue
             if not (page.parent / ref.split("?")[0]).exists():
                 missing.append("%s -> %s" % (page.name, ref))
+        root = re.search(r'data-root="([^"]*)"', html)  # the scripts prefix their paths with it
+        base = page.parent / (root.group(1) if root else "")
         for ref in re.findall(r'"((?:models|img|data)/[^"$]+)"', html):
-            if not (page.parent / ref).exists():
+            if not (base / ref).exists():
                 missing.append("%s -> %s" % (page.name, ref))
     assert not missing, missing
 
@@ -60,5 +63,81 @@ def test_readme_references_exist():
 
 
 def test_site_data_matches_source():
-    """docs/data/set.json is a copy for the website (src/site_assets.py); it must not drift from data/set.json."""
-    assert (DOCS / "data" / "set.json").read_bytes() == (ROOT / "data" / "set.json").read_bytes()
+    """docs/data/set.json is data/set.json plus the Simplified twins src/i18n.py adds to the translated fields."""
+    import json
+
+    def strip(o):
+        if isinstance(o, dict):
+            return {k: strip(v) for k, v in o.items() if not k.endswith("_zh_hans") and k not in ("hans", "hant")}
+        return [strip(x) for x in o] if isinstance(o, list) else o
+    def unmark(o):
+        if isinstance(o, dict):
+            return {k: re.sub(r"«([^»]*)»", r"\1", v) if k.endswith("_zh") and isinstance(v, str) else unmark(v)
+                    for k, v in o.items()}
+        return [unmark(x) for x in o] if isinstance(o, list) else o
+    site = json.loads((DOCS / "data" / "set.json").read_text(encoding="utf-8"))
+    src = json.loads((ROOT / "data" / "set.json").read_text(encoding="utf-8"))
+    assert strip(site) == unmark(src)
+
+
+ZH = {"zh-hant": "zh-Hant", "zh-hans": "zh-Hans"}
+CJK = re.compile(r"[\u3400-\u9fff\uf900-\ufaff\u2e80-\u2fdf]")
+
+
+def test_chinese_pages_exist_and_are_marked():
+    for d, tag in ZH.items():
+        for page in ("index.html", "guide.html"):
+            html = (DOCS / d / page).read_text(encoding="utf-8")
+            assert '<html lang="%s"' % tag in html or "lang=\"%s\"" % tag in html.split(">", 2)[1], (d, page)
+            assert "«" not in html and "»" not in html, "%s/%s keeps a protection mark" % (d, page)
+            assert "lang-redirect" not in html, "%s/%s would redirect" % (d, page)
+
+
+def test_simplified_keeps_the_deliberate_pairs():
+    """Where the English shows a character both ways (车 jū beside 車 geoi1), the Simplified pages do too; and the
+    red chariot and horse never become 伡 or 㐷, forms no xiangqi set uses."""
+    for page in ("index.html", "guide.html"):
+        html = (DOCS / "zh-hans" / page).read_text(encoding="utf-8")
+        assert "车 jū" in html and "車 geoi1" in html, page
+    for path in pages():
+        text = path.read_text(encoding="utf-8")
+        assert "伡" not in text and "㐷" not in text, path.name
+    site = (DOCS / "data" / "set.json").read_text(encoding="utf-8")
+    assert "伡" not in site and "㐷" not in site
+
+
+def test_simplified_pages_use_mainland_usage():
+    """t2s changes characters, not words: src/i18n.py's MAINLAND table turns Hong Kong vocabulary and 「」 quotes into
+    mainland usage on the Simplified pages."""
+    hk = ["「", "」", "程式码", "原始码", "储存库", "专案", "字型", "磁石", "载入", "回报", "档案", "吋"]
+    for page in ("index.html", "guide.html"):
+        html = (DOCS / "zh-hans" / page).read_text(encoding="utf-8")
+        assert not [w for w in hk if w in html], (page, [w for w in hk if w in html])
+    site = (DOCS / "data" / "set.json").read_text(encoding="utf-8")
+    import json
+    data = json.loads(site)
+    for p in data["pieces"]:  # every saying in both scripts, for the popovers
+        assert p["red"]["saying"]["hans"] == p["red"]["saying"]["text"], p["id"]
+        assert p["black"]["saying"]["hant"] == p["black"]["saying"]["text"], p["id"]
+
+
+def ranges(name):
+    covered = set()
+    for line in (ROOT / "ref" / "fonts" / (name + ".ranges")).read_text().splitlines():
+        if line and not line.startswith("#"):
+            a, _, b = line.partition("-")
+            covered.update(range(int(a, 16), int(b or a, 16) + 1))
+    return covered
+
+
+def test_font_covers_every_chinese_character():
+    """Every Chinese character on a page is in the font that page sets it in (ref/fonts, both weights): LXGW WenKai
+    TC on the English and Traditional pages and for the site's data; the mainland cut, then TC, on the Simplified."""
+    tc, sc = ranges("lxgw-wenkai-tc"), ranges("lxgw-wenkai")
+    for path in pages():
+        covered = tc | sc if path.parent.name == "zh-hans" else tc
+        missing = sorted({c for c in CJK.findall(path.read_text(encoding="utf-8")) if ord(c) not in covered})
+        assert not missing, "%s: not in the font: %s" % (path.relative_to(DOCS), "".join(missing))
+    data = (DOCS / "data" / "set.json").read_text(encoding="utf-8")
+    missing = sorted({c for c in CJK.findall(data) if ord(c) not in tc | sc})
+    assert not missing, "site data: not in the fonts: %s" % "".join(missing)

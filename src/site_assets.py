@@ -17,7 +17,7 @@ def magick(src, dst, *args):
     subprocess.run(["magick", src, *args, "-strip", dst], check=True)
 
 
-shutil.copyfile(os.path.join(ROOT, "data", "set.json"), os.path.join(DOCS, "data", "set.json"))
+# docs/data/set.json is written by src/i18n.py (it adds the Simplified twins of the translated fields)
 for f in sorted(os.listdir(os.path.join(ROOT, "render"))):
     if f.endswith(".png"):
         magick(os.path.join(ROOT, "render", f), os.path.join(IMG, f[:-4] + ".jpg"), "-resize", "1600x1600>",

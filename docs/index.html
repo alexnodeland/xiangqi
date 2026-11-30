@@ -12,19 +12,24 @@
 <meta property="og:url" content="https://alexnodeland.github.io/xiangqi/">
 <meta property="og:image" content="https://alexnodeland.github.io/xiangqi/img/board-play.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<script id="lang-redirect">/* a Chinese browser goes to the Chinese page once; a choice made on the switch sticks */try{if(!localStorage.getItem("xq-lang")){var l=((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();if(l.indexOf("zh")===0){var d=/hant|tw|hk|mo/.test(l)?"zh-hant/":"zh-hans/",f=location.pathname.split("/").pop();location.replace(d+(f==="index.html"?"":f)+location.hash)}}}catch(e){}</script>
+<link rel="alternate" hreflang="en" href="https://alexnodeland.github.io/xiangqi/">
+<link rel="alternate" hreflang="zh-Hans" href="https://alexnodeland.github.io/xiangqi/zh-hans/">
+<link rel="alternate" hreflang="zh-Hant" href="https://alexnodeland.github.io/xiangqi/zh-hant/">
 <link rel="icon" href="img/tops/black-chariot.png">
 <link rel="apple-touch-icon" href="img/tops/black-chariot.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=10">
+<link rel="stylesheet" href="css/site.css?v=0d6c3aa3c9">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 
 <header class="site-nav band-x"><div class="wrap navbar">
-  <a class="brand" href="./"><b lang="zh-Hant">象棋</b><span>xiangqi</span></a>
-  <nav aria-label="Site"><a href="#pieces">Pieces</a><a href="#board">Board</a><a href="#play">Play</a><a href="#downloads">Print</a><a href="guide.html">Guide</a><a class="gh" href="https://github.com/alexnodeland/xiangqi">GitHub</a></nav>
+  <a class="brand" href="./" data-i18n-skip><b lang="zh-Hant">象棋</b><span>xiangqi</span></a>
+  <nav aria-label="Site"><a class="wide" href="#pieces">Pieces</a><a class="wide" href="#board">Board</a><a href="#play">Play</a><a href="#downloads">Print</a><a href="guide.html">Guide</a><a class="gh" href="https://github.com/alexnodeland/xiangqi" data-i18n-skip>GitHub</a></nav>
+  <div class="langs" data-i18n-skip><a href="./" hreflang="en" lang="en" aria-current="true">EN</a><a href="zh-hans/" hreflang="zh-Hans" lang="zh-Hans">简</a><a href="zh-hant/" hreflang="zh-Hant" lang="zh-Hant">繁</a></div>
 </div></header>
 
 <section class="band brown" style="padding-top:clamp(36px,5vw,72px)"><div class="wrap hero">
@@ -35,13 +40,13 @@
     <p class="lede">Each piece wears its character in the oldest form that survives, carved in <span class="term" data-term="oracle-bone">bone</span> or cast in <span class="term" data-term="bronze-script">bronze</span> as much as three thousand years ago. Around the rim: simplified and traditional script, Mandarin and Cantonese. Underneath: an old saying, set like a coin. And the board folds shut to become the box.</p>
     <p class="status"><b>Not printed yet.</b> Designed and checked in CAD. Start with the two test prints.</p>
     <div class="btns">
-      <a class="btn solid" href="#downloads"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v10m-4-4 4 4 4-4M4 17h12"/></svg>Download the prints</a>
-      <a class="btn ghost" href="guide.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10 5c-2-1.5-4.5-2-7-1.5v11c2.5-.5 5 0 7 1.5 2-1.5 4.5-2 7-1.5v-11c-2.5-.5-5 0-7 1.5zm0 0v11"/></svg>Read the guide</a>
+      <a class="btn solid" href="#downloads"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v10m-4-4 4 4 4-4M4 17h12"/></svg><span class="t">Download the prints</span></a>
+      <a class="btn ghost" href="guide.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10 5c-2-1.5-4.5-2-7-1.5v11c2.5-.5 5 0 7 1.5 2-1.5 4.5-2 7-1.5v-11c-2.5-.5-5 0-7 1.5zm0 0v11"/></svg><span class="t">Read the guide</span></a>
     </div>
   </div>
   <div>
-    <div class="stage" id="pieceStage"><div class="loading" id="pieceLoading"><span>Loading the piece</span></div><span class="hint"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 10a6 6 0 0 1 11-3.3M16 10a6 6 0 0 1-11 3.3M15 3v4h-4M5 17v-4h4"/></svg>Drag to turn</span></div>
-    <div class="tools"><div class="now" id="pieceNow" aria-live="polite"></div><button id="flipBtn" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 10h14M6 6l-3 4 3 4M14 6l3 4-3 4"/></svg><span>Turn it over</span></button></div>
+    <div class="stage" id="pieceStage"><div class="loading" id="pieceLoading"><span class="t">Loading the piece</span></div><span class="hint"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 10a6 6 0 0 1 11-3.3M16 10a6 6 0 0 1-11 3.3M15 3v4h-4M5 17v-4h4"/></svg><span class="t">Drag to turn</span></span></div>
+    <div class="tools"><div class="now" id="pieceNow" aria-live="polite"></div><button id="flipBtn" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 10h14M6 6l-3 4 3 4M14 6l3 4-3 4"/></svg><span class="t">Turn it over</span></button></div>
     <div class="picker" id="picker" role="group" aria-label="Choose a piece"></div>
   </div>
 </div></section>
@@ -56,17 +61,17 @@
     <div class="head"><span class="say mark" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">qí</span><b>棋</b><span class="jp">kei4</span></span><span class="c"><span class="py">zǐ</span><b>子</b><span class="jp">zi2</span></span></span>
       <h2>Every piece says four things.</h2></div>
     <div class="facts">
-      <div class="fact"><div class="ic" lang="zh-Hant">甲</div><div><b>On top, its oldest face</b><p>The character as it was first written, traced from real inscriptions on shell, bone and bronze. Red wears <span class="term" data-term="bronze-script">bronze script</span>; black, mostly <span class="term" data-term="oracle-bone">oracle bone</span>.</p></div></div>
-      <div class="fact"><div class="ic" lang="zh-Hans">车</div><div><b>Around the rim, two scripts and two tongues</b><p><span class="term" data-term="chariot">车 jū</span> in <span class="term" data-term="simplified">simplified</span> with its Mandarin, <span class="term" data-term="chariot">車 geoi1</span> in <span class="term" data-term="traditional">traditional</span> with its Cantonese, a quarter turn apart.</p></div></div>
-      <div class="fact"><div class="ic" lang="zh-Hant">錢</div><div><b>Underneath, a saying minted like a coin</b><p>Four characters ring the centre like the legend on a cash coin, each saying built on the piece's own character: <span class="term" data-term="guo-he-zu-zi">過河卒子</span>, the soldier across the river who can't turn back.</p></div></div>
-      <div class="fact"><div class="ic" lang="zh-Hant">磁</div><div><b>Inside, a magnet and a weight</b><p>A sealed 4 × 6 mm magnet sits on a ½-inch steel disc: about 3.5 g in the hand, half again the original's, and the disc backs the magnet so it holds firmly to the board's hidden magnets and steel.</p></div></div>
+      <div class="fact"><div class="ic" lang="zh-Hant">甲</div><div><b class="t">On top, its oldest face</b><p>The character as it was first written, traced from real inscriptions on shell, bone and bronze. Where two old forms survive, red and black wear different ones: <span class="term" data-term="bronze-script">bronze script</span>, <span class="term" data-term="oracle-bone">oracle bone</span> or seal.</p></div></div>
+      <div class="fact"><div class="ic" lang="zh-Hans">车</div><div><b class="t">Around the rim, two scripts and two tongues</b><p><span class="term" data-term="chariot">车 jū</span> in <span class="term" data-term="simplified">simplified</span> with its Mandarin, <span class="term" data-term="chariot">車 geoi1</span> in <span class="term" data-term="traditional">traditional</span> with its Cantonese, a quarter turn apart.</p></div></div>
+      <div class="fact"><div class="ic" lang="zh-Hant">錢</div><div><b class="t">Underneath, a saying minted like a coin</b><p>Four characters ring the centre like the legend on a cash coin, each saying built on the piece's own character: <span class="term" data-term="guo-he-zu-zi">過河卒子</span>, the soldier across the river who can't turn back.</p></div></div>
+      <div class="fact"><div class="ic" lang="zh-Hant">磁</div><div><b class="t">Inside, a magnet and a weight</b><p>A sealed 4 × 6 mm magnet sits on a ½-inch steel disc: about 3.5 g in the hand, half again the original's, and the disc backs the magnet so it holds firmly to the board's hidden magnets and steel.</p></div></div>
     </div>
   </div>
 </div></section>
 
 <section class="band tile" id="board"><div class="wrap boardview">
   <div>
-    <div class="boardstage" id="boardStage"><div class="loading" id="boardLoading"><span>Loading the board</span></div></div>
+    <div class="boardstage" id="boardStage"><div class="loading" id="boardLoading"><span class="t">Loading the board</span></div></div>
     <div class="fold"><label for="foldRange">Fold</label><input id="foldRange" type="range" min="0" max="180" value="0" step="1" aria-describedby="foldTicks"><output id="foldOut" for="foldRange">0°</output>
       <div class="ticks" id="foldTicks"><span>Open</span><span>Halfway</span><span>Closed</span></div></div>
   </div>
@@ -105,15 +110,15 @@
     <h2>Trap the general, and keep yours safe.</h2></div>
   <div class="play">
     <div>
-      <p class="lede">Each side has a <span class="term" data-term="general">general</span> who never leaves his <span class="term" data-term="palace">palace</span>, the 3 × 3 box marked with an X. Attack him so that no move can save him: that is <span class="term" data-term="checkmate">checkmate</span>, and the game. Call out <span class="term" data-term="check">將軍</span>, "check!", each time you threaten him.</p>
+      <p class="lede">Each side has a <span class="term" data-term="general">general</span> who never leaves his <span class="term" data-term="palace">palace</span>, the box of 3 × 3 points marked with an X. Attack him so that no move can save him: that is <span class="term" data-term="checkmate">checkmate</span>, and the game. Call out <span class="term" data-term="check">將軍</span>, "check!", each time you threaten him.</p>
       <p class="mute">Everything else is how you get there: chariots that sweep the board, horses and elephants that move in the shapes of characters, a cannon that leaps to capture, and soldiers that grow stronger once they cross the river.</p>
       <div class="btns"><a class="btn dark" href="guide.html#play">Rules and first strategy</a></div>
     </div>
     <ul class="rules">
-      <li><span class="ic" aria-hidden="true">先</span><div><b>Red moves first</b><p>Then one piece a turn. Pieces stand on the points where lines cross, and <span class="term" data-term="capture">capture</span> by moving onto an enemy.</p></div></li>
-      <li><span class="ic" aria-hidden="true">帥</span><div><b>The generals may never <span class="term" data-term="face-off">face each other</span></b><p>Not on an open file with nothing between. So each general is a long-range threat of his own.</p></div></li>
-      <li><span class="ic" aria-hidden="true">困</span><div><b><span class="term" data-term="stalemate">Stalemate</span> loses</b><p>If it is your turn and you have no legal move, the game is over, unlike in Western chess.</p></div></li>
-      <li><span class="ic" aria-hidden="true">止</span><div><b>No <span class="term" data-term="perpetual-check">endless checking</span></b><p>Repeat the same checks over and over and you must change course, or lose.</p></div></li>
+      <li><span class="ic" aria-hidden="true">先</span><div><b class="t">Red moves first</b><p>Then one piece a turn. Pieces stand on the points where lines cross, and <span class="term" data-term="capture">capture</span> by moving onto an enemy.</p></div></li>
+      <li><span class="ic" aria-hidden="true">帥</span><div><b class="t">The generals may never <span class="term" data-term="face-off">face each other</span></b><p>Not on an open file with nothing between. So each general is a long-range threat of his own.</p></div></li>
+      <li><span class="ic" aria-hidden="true">困</span><div><b class="t"><span class="term" data-term="stalemate">Stalemate</span> loses</b><p>If it is your turn and you have no legal move, the game is over, unlike in Western chess.</p></div></li>
+      <li><span class="ic" aria-hidden="true">止</span><div><b class="t">No <span class="term" data-term="perpetual-check">endless checking</span></b><p>Repeat the same checks over and over and you must change course, or lose.</p></div></li>
     </ul>
   </div>
 </div></section>
@@ -123,7 +128,7 @@
     <h2>Print your own.</h2></div>
   <p class="intro">Open a 3MF in Bambu Studio and every part already knows its filament: slot 1, the bulk colour, on the X2D's single-spool nozzle; slots 2 and 3 from the AMS. Print in this order. The two test prints come first: they're your opening.</p>
   <ol class="steps" id="dl"></ol>
-  <div class="also" id="dlAlso"><span>Also</span></div>
+  <div class="also" id="dlAlso"><span class="t">Also</span></div>
   <div class="cols" style="margin-top:40px">
     <div><h3>You'll need</h3><ul class="list">
       <li>81 magnets, 4 × 6 mm: 32 in the pieces, 45 sealed in the board, 4 catches</li>
@@ -154,20 +159,21 @@
     <p>A chess set you learn to read. Free to print for personal use.</p></div>
   <div><h4>The set</h4><nav aria-label="The set"><a href="#pieces">Pieces</a><a href="#board">Board</a><a href="#play">How to play</a><a href="#downloads">Print it</a><a href="guide.html">Companion guide</a></nav></div>
   <div><h4>Source</h4><nav aria-label="Source"><a href="https://github.com/alexnodeland/xiangqi">GitHub repository</a><a href="https://github.com/alexnodeland/xiangqi/releases/tag/v0.1.0">Release v0.1.0</a><a href="https://github.com/alexnodeland/xiangqi/blob/main/PRINTING.md">Print notes</a><a href="https://github.com/alexnodeland/xiangqi/issues">Report a print</a></nav></div>
-  <div><h4>Made with</h4><nav aria-label="Made with"><a href="https://makerworld.com/models/153096">Josh-3D's original</a><a href="https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project">Ancient Chinese Characters</a><a href="https://github.com/lxgw/LxgwWenKai">LXGW WenKai</a><a href="https://www.freecad.org/">FreeCAD</a></nav></div>
-  <p class="legal">A remix of <a href="https://makerworld.com/models/153096">“Chinese Chess w/magnets!” by Josh-3D</a>. Models, renders and guide text: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Code: MIT. Fonts: LXGW WenKai and Noto (OFL). Glyph tracings: public domain.</p>
+  <div><h4>Made with</h4><nav aria-label="Made with"><a href="https://makerworld.com/models/153096">Josh-3D's original</a><a href="https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project">Ancient Chinese Characters</a><a href="https://github.com/lxgw/LxgwWenKai">LXGW WenKai</a><a href="https://www.freecad.org/" data-i18n-skip>FreeCAD</a></nav></div>
+  <p class="legal">The Chinese pages are translated from the English; corrections are welcome on <a href="https://github.com/alexnodeland/xiangqi/issues">GitHub</a>. A remix of <a href="https://makerworld.com/models/153096">“Chinese Chess w/magnets!” by Josh-3D</a>. Models, renders and guide text: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Code: MIT. Fonts: LXGW WenKai and Noto (OFL). Glyph tracings: public domain.</p>
 </div></footer>
 
 <dialog class="viewer" id="viewer" aria-label="Image"><img alt=""><div class="bar"><p></p><button type="button" data-close>Close</button></div></dialog>
 
 <script>
 {
+const ROOT = document.documentElement.dataset.root || "", T = window.XQ_T || {}, t = s => T[s] || s;  // see src/i18n.py
 const REL = "https://github.com/alexnodeland/xiangqi/releases/download/v0.1.0/";  // the tag is pyproject.toml's version (tests/test_site.py)
 const DL = [  // in print order
   ["xiangqi-coupon.3mf", "Piece test", "Four real pieces with every tone mark, both text colours and the pieces' two pauses.", "0.2 mm nozzle · about 2.5 h"],
   ["xiangqi-hinge-coupon.3mf", "Hinge test", "The middle of the hinge, with three magnet and three disc pockets: the fold, the board's pauses and the grip.", "0.4 mm nozzle · under 1 h"],
-  ["xiangqi-pieces-red.3mf", "Red pieces", "Sixteen weighted, white-topped pieces in bronze script, simplified sayings underneath. Two pauses.", "0.2 mm nozzle · about 9 h"],
-  ["xiangqi-pieces-black.3mf", "Black pieces", "Sixteen weighted, black-topped pieces, mostly oracle bone, traditional sayings underneath. Two pauses.", "0.2 mm nozzle · about 9 h"],
+  ["xiangqi-pieces-red.3mf", "Red pieces", "Sixteen weighted, white-topped pieces with bronze and oracle-bone tops, simplified sayings underneath. Two pauses.", "0.2 mm nozzle · about 9 h"],
+  ["xiangqi-pieces-black.3mf", "Black pieces", "Sixteen weighted, black-topped pieces with oracle-bone, bronze and seal tops, traditional sayings underneath. Two pauses.", "0.2 mm nozzle · about 9 h"],
   ["xiangqi-board.3mf", "Folding board", "Both halves and the hinge in one print, face down, with two pauses.", "0.4 mm nozzle · about 9 h"]];
 const ALSO = [
   ["xiangqi-3mf-with-project-settings.zip", "3MFs with project settings", "for when Bambu Studio refuses the files above"],
@@ -175,12 +181,12 @@ const ALSO = [
   ["xiangqi-step.zip", "STEP (CAD)", "for remixing"]];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dl = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v10m-4-4 4 4 4-4M4 17h12"/></svg>';
-document.getElementById("dl").innerHTML = DL.map(([f, t, d, meta]) => `<li>
-  <div><h3>${esc(t)} <small>${esc(meta)}</small></h3><p>${esc(d)}</p></div>
-  <a class="btn dark" href="${REL}${f}" aria-label="Download ${esc(t)}, ${esc(f)}">${dl}${esc(f).replace(/-/g, "-<wbr>")}</a></li>`).join("");
-document.getElementById("dlAlso").insertAdjacentHTML("beforeend", ALSO.map(([f, t, why]) =>
-  `<a class="btn line" href="${REL}${f}" title="${esc(why)}">${dl}${esc(t)}</a>`).join(""));
-fetch("data/set.json").then(r => r.json()).then(d => {
+document.getElementById("dl").innerHTML = DL.map(([f, title, d, meta]) => `<li>
+  <div><h3>${esc(t(title))} <small>${esc(t(meta))}</small></h3><p>${esc(t(d))}</p></div>
+  <a class="btn dark" href="${REL}${f}" aria-label="${esc(t("Download"))} ${esc(t(title))}, ${esc(f)}">${dl}${esc(f).replace(/-/g, "-<wbr>")}</a></li>`).join("");
+document.getElementById("dlAlso").insertAdjacentHTML("beforeend", ALSO.map(([f, title, why]) =>
+  `<a class="btn line" href="${REL}${f}" title="${esc(t(why))}">${dl}${esc(t(title))}</a>`).join(""));
+fetch(ROOT + "data/set.json").then(r => r.json()).then(d => {
   document.querySelector("#talk tbody").innerHTML = d.talk.map(t => `<tr><td>${esc(t.en)}</td><td class="zh"><span lang="zh-Hans">${esc(t.mandarin[0])}</span> <i>${esc(t.mandarin[1])}</i></td><td class="zh"><span lang="zh-Hant">${esc(t.cantonese[0])}</span> <i>${esc(t.cantonese[1])}</i></td></tr>`).join("");
 }).catch(() => {});
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) {  // no autoplaying loops; each can still be played
@@ -198,7 +204,7 @@ document.getElementById("gallery").addEventListener("click", e => {
 viewer.addEventListener("click", e => { if (e.target === viewer || e.target.closest("[data-close]")) viewer.close(); });
 }
 </script>
-<script type="module" src="js/viewer.js?v=5"></script>
-<script src="js/terms.js?v=2" defer></script>
+<script type="module" src="js/viewer.js?v=a475ada0a3"></script>
+<script src="js/terms.js?v=19f62ed245" defer></script>
 </body>
 </html>

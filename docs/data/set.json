@@ -1,156 +1,1092 @@
 {
-  "_about": "The one source for every word printed on the set or shown on the site. Readings: Wiktionary, cross-checked for Cantonese against Unihan, CUHK 粵語審音配詞字庫, words.hk and CantoDict; sayings are Taiwan MOE 重編國語辭典 and/or Wiktionary headwords. Notes and sources per item: ref/sayings-and-talk.md and ref/etymology-research.md. Validated by tests/test_data.py.",
-  "pieces": [
-    {
-      "id": "general", "kind": "General", "en": "General", "core": ["帅", "帥", "将", "將"],
-      "rule": "One point straight, inside the palace. The two generals may never face each other on an open file.",
-      "red": {"simp": "帅", "trad": "帥", "pinyin": "shuài", "jyutping": "seoi3", "top": "bronze 帥",
-        "story": "Contested. The oldest forms may show hands and a staff, pulling and leading, hence 'commander'; some scholars see a cloth held in two hands. 帥 is also modern slang for handsome (好帥).",
-        "saying": {"text": "弃车保帅", "trad": "棄車保帥", "pinyin": "qì jū bǎo shuài", "jyutping": "hei3 geoi1 bou2 seoi3",
-          "meaning": "Give up the chariot to save the general: sacrifice the lesser to keep what matters. A xiangqi term first."}},
-      "black": {"simp": "将", "trad": "將", "pinyin": "jiàng", "jyutping": "zoeng3", "top": "Qin seal 將",
-        "story": "A hand (寸) offering meat (⺼), with 爿 for the sound and perhaps an offering table. 'To lead' and 'general' came later; it is attested from Warring States bamboo slips.",
-        "saying": {"text": "將門虎子", "trad": "將門虎子", "pinyin": "jiàng mén hǔ zǐ", "jyutping": "zoeng3 mun4 fu2 zi2",
-          "meaning": "A tiger cub from a general's house: a capable child of a distinguished family."}}
-    },
-    {
-      "id": "advisor", "kind": "Advisor", "en": "Advisor", "core": ["仕", "士"],
-      "rule": "One point diagonally, inside the palace.",
-      "red": {"simp": "仕", "trad": "仕", "pinyin": "shì", "jyutping": "si6", "top": "bronze 士",
-        "story": "A person (人) and 士, which gives both meaning and sound: a man in office. 仕 has bronze forms but no public-domain tracing, so its top shows 士.",
-        "saying": {"text": "学优而仕", "trad": "學優而仕", "pinyin": "xué yōu ér shì", "jyutping": "hok6 jau1 ji4 si6",
-          "meaning": "When study has borne fruit, serve as an official (Analects; also 學而優則仕)."}},
-      "black": {"simp": "士", "trad": "士", "pinyin": "shì", "jyutping": "si6", "top": "bronze 士",
-        "story": "Most scholars see an axe blade, the weapon that marked a warrior; 'scholar' came much later. The old 'one + ten' reading is a later reinterpretation.",
-        "saying": {"text": "身先士卒", "trad": "身先士卒", "pinyin": "shēn xiān shì zú", "jyutping": "san1 sin1 si6 zeot1",
-          "meaning": "Lead ahead of the soldiers: lead by example."}}
-    },
-    {
-      "id": "elephant", "kind": "Elephant", "en": "Elephant / minister", "core": ["相", "象"],
-      "rule": "Exactly two points diagonally, blocked by a piece on the point between. Never crosses the river.",
-      "red": {"simp": "相", "trad": "相", "pinyin": "xiàng", "jyutping": "soeng3", "top": "oracle-bone 相, composed",
-        "story": "An eye (目) beside a tree (木): to look closely. 'Minister' and 'mutual' are later senses; on the red side it stands in for 象, which sounds the same. The top is composed from traced oracle-bone 木 and 目, arranged as in the inscription (CUHK E357).",
-        "saying": {"text": "出将入相", "trad": "出將入相", "pinyin": "chū jiàng rù xiàng", "jyutping": "ceot1 zoeng3 jap6 soeng3",
-          "meaning": "General abroad, minister at home: able in both war and government."}},
-      "black": {"simp": "象", "trad": "象", "pinyin": "xiàng", "jyutping": "zoeng6", "top": "oracle-bone 象",
-        "story": "An elephant from the side, trunk raised: one of the most literal pictures in Chinese writing.",
-        "saying": {"text": "盲人摸象", "trad": "盲人摸象", "pinyin": "máng rén mō xiàng", "jyutping": "maang4 jan4 mo2 zoeng6",
-          "meaning": "The blind men and the elephant: judging the whole from a part."}}
-    },
-    {
-      "id": "chariot", "kind": "Chariot", "en": "Chariot", "core": ["车", "車", "俥"],
-      "rule": "Any distance in a straight line. Cannot jump.",
-      "red": {"simp": "车", "trad": "俥", "pinyin": "jū", "jyutping": "geoi1", "top": "bronze 車",
-        "story": "A chariot from above: two wheels on an axle and a pole to the yoke. 俥 is a modern red-side variant with 亻 added. As a piece 車 is jū / geoi1, not chē.",
-        "saying": {"text": "车水马龙", "trad": "車水馬龍", "pinyin": "chē shuǐ mǎ lóng", "jyutping": "geoi1 seoi2 maa5 lung4",
-          "meaning": "Carriages like water, horses like dragons: busy traffic. Mandarin says chē here; Cantonese keeps geoi1."}},
-      "black": {"simp": "车", "trad": "車", "pinyin": "jū", "jyutping": "geoi1", "top": "oracle-bone 車",
-        "story": "The oracle-bone chariot shows both wheels with their spokes, the axle and the pole, seen from above.",
-        "saying": {"text": "前車之鑑", "trad": "前車之鑑", "pinyin": "qián chē zhī jiàn", "jyutping": "cin4 geoi1 zi1 gaam3",
-          "meaning": "The overturned cart ahead is a warning: learn from others' mistakes. Taiwan reads qián jū."}}
-    },
-    {
-      "id": "horse", "kind": "Horse", "en": "Horse", "core": ["马", "馬", "傌"],
-      "rule": "One point straight, then one diagonally outward. A piece on the first point blocks it.",
-      "red": {"simp": "马", "trad": "傌", "pinyin": "mǎ", "jyutping": "maa5", "top": "bronze 馬",
-        "story": "傌 is an old character meaning 'to scold', borrowed for the red horse because it contains 馬. Its ancient form is just 馬.",
-        "saying": {"text": "马到成功", "trad": "馬到成功", "pinyin": "mǎ dào chéng gōng", "jyutping": "maa5 dou3 sing4 gung1",
-          "meaning": "Success the moment the horse arrives: instant success."}},
-      "black": {"simp": "马", "trad": "馬", "pinyin": "mǎ", "jyutping": "maa5", "top": "oracle-bone 馬",
-        "story": "A horse drawn on end, facing left, mane flowing. The four dots at the bottom of 馬 are its legs, not fire.",
-        "saying": {"text": "塞翁失馬", "trad": "塞翁失馬", "pinyin": "sài wēng shī mǎ", "jyutping": "coi3 jung1 sat1 maa5",
-          "meaning": "The old frontiersman lost his horse: a setback may be a blessing."}}
-    },
-    {
-      "id": "cannon", "kind": "Canon", "en": "Cannon", "core": ["炮", "砲"],
-      "rule": "Moves like the chariot. Captures by jumping exactly one piece, the screen.",
-      "red": {"simp": "炮", "trad": "炮", "pinyin": "pào", "jyutping": "paau3", "top": "oracle-bone 火",
-        "story": "Fire (火) and 包 for the sound. The oldest dictionary, 說文, gives 'to roast meat'; 'cannon' came after gunpowder. The top is oracle-bone 火, flames, easily confused with 山.",
-        "saying": {"text": "如法炮制", "trad": "如法炮製", "pinyin": "rú fǎ páo zhì", "jyutping": "jyu4 faat3 paau3 zai3",
-          "meaning": "Prepare it by the old recipe: follow an established method. Here 炮 is páo, the old 'roast' meaning."}},
-      "black": {"simp": "炮", "trad": "砲", "pinyin": "pào", "jyutping": "paau3", "top": "oracle-bone 石",
-        "story": "Stone (石) and 包: a stone-throwing catapult, which is what the piece was. The oldest 石 is a hanging stone chime.",
-        "saying": {"text": "一炮而紅", "trad": "一炮而紅", "pinyin": "yī pào ér hóng", "jyutping": "jat1 paau3 ji4 hung4",
-          "meaning": "One shot and famous: overnight success."}}
-    },
-    {
-      "id": "soldier", "kind": "Soldier", "en": "Soldier", "core": ["兵", "卒"],
-      "rule": "One point forward. Across the river, also one point sideways. Never back.",
-      "red": {"simp": "兵", "trad": "兵", "pinyin": "bīng", "jyutping": "bing1", "top": "oracle-bone 兵",
-        "story": "Two hands gripping an axe or adze: first 'weapon', then the one who carries it. The 丘 + 八 story is folk etymology.",
-        "saying": {"text": "兵贵神速", "trad": "兵貴神速", "pinyin": "bīng guì shén sù", "jyutping": "bing1 gwai3 san4 cuk1",
-          "meaning": "In war, speed is everything."}},
-      "black": {"simp": "卒", "trad": "卒", "pinyin": "zú", "jyutping": "zeot1", "top": "bronze 卒",
-        "story": "A garment (衣) with an added mark; scholars disagree whether it meant 'finished sewing' or a uniform. The oracle-bone form is disputed, so the top is bronze.",
-        "saying": {"text": "過河卒子", "trad": "過河卒子", "pinyin": "guò hé zú zi", "jyutping": "gwo3 ho4 zeot1 zi2",
-          "meaning": "A soldier across the river can only go forward: no way back. A xiangqi saying."}}
+ "_about": "The one source for every word printed on the set or shown on the site. Readings: Wiktionary, cross-checked for Cantonese against Unihan, CUHK 粵語審音配詞字庫, words.hk and CantoDict; sayings are Taiwan MOE 重編國語辭典 and/or Wiktionary headwords. Notes and sources per item: ref/sayings-and-talk.md and ref/etymology-research.md. Validated by tests/test_data.py.",
+ "pieces": [
+  {
+   "id": "general",
+   "kind": "General",
+   "en": "General",
+   "core": [
+    "帅",
+    "帥",
+    "将",
+    "將"
+   ],
+   "rule": "One point straight, inside the palace. The two generals may never face each other on an open file.",
+   "rule_zh": "在九宮內每次直走一點。兩帥不可在同一直線上無子相隔地照面。",
+   "rule_zh_hans": "在九宫内每次直走一点。两帅不可在同一直线上无子相隔地照面。",
+   "red": {
+    "simp": "帅",
+    "trad": "帥",
+    "pinyin": "shuài",
+    "jyutping": "seoi3",
+    "top": "bronze 帥",
+    "top_zh": "金文帥",
+    "top_zh_hans": "金文帥",
+    "story": "Contested. The oldest forms may show hands and a staff, pulling and leading, hence 'commander'; some scholars see a cloth held in two hands. 帥 is also modern slang for handsome (好帥).",
+    "story_zh": "有爭議。最古老的字形或許是雙手和一根杖，有牽引、帶領之意，因而引申為「統帥」；也有學者認為是兩手持巾。帥字在現代口語裏也解作英俊（好帥）。",
+    "story_zh_hans": "有争议。最古老的字形或许是双手和一根杖，有牵引、带领之意，因而引申为“统帅”；也有学者认为是两手持巾。帅字在现代口语里也解作英俊（好帅）。",
+    "saying": {
+     "text": "弃车保帅",
+     "trad": "棄車保帥",
+     "pinyin": "qì jū bǎo shuài",
+     "jyutping": "hei3 geoi1 bou2 seoi3",
+     "meaning": "Give up the chariot to save the general: sacrifice the lesser to keep what matters. A xiangqi term first.",
+     "meaning_zh": "放棄車來保住帥：犧牲次要的，保住最重要的。原是象棋術語。",
+     "meaning_zh_hans": "放弃车来保住帅：牺牲次要的，保住最重要的。原是象棋术语。",
+     "hant": "棄車保帥",
+     "hans": "弃车保帅"
     }
+   },
+   "black": {
+    "simp": "将",
+    "trad": "將",
+    "pinyin": "jiàng",
+    "jyutping": "zoeng3",
+    "top": "Qin seal 將",
+    "top_zh": "秦篆將",
+    "top_zh_hans": "秦篆將",
+    "story": "A hand (寸) offering meat (肉), with 爿 for the sound and perhaps an offering table. 'To lead' and 'general' came later; it is attested from Warring States bamboo slips.",
+    "story_zh": "一隻手（寸）奉上肉，以爿表音，或許還畫了一張祭台。「率領」和「將領」是後起的意思；此字見於戰國竹簡。",
+    "story_zh_hans": "一只手（寸）奉上肉，以爿表音，或许还画了一张祭台。“率领”和“将领”是后起的意思；此字见于战国竹简。",
+    "saying": {
+     "text": "將門虎子",
+     "trad": "將門虎子",
+     "pinyin": "jiàng mén hǔ zǐ",
+     "jyutping": "zoeng3 mun4 fu2 zi2",
+     "meaning": "A tiger cub from a general's house: a capable child of a distinguished family.",
+     "meaning_zh": "將門出虎子：名門出身而有才幹的子弟。",
+     "meaning_zh_hans": "将门出虎子：名门出身而有才干的子弟。",
+     "hant": "將門虎子",
+     "hans": "将门虎子"
+    }
+   }
+  },
+  {
+   "id": "advisor",
+   "kind": "Advisor",
+   "en": "Advisor",
+   "core": [
+    "仕",
+    "士"
+   ],
+   "rule": "One point diagonally, inside the palace.",
+   "rule_zh": "在九宮內每次斜走一點。",
+   "rule_zh_hans": "在九宫内每次斜走一点。",
+   "red": {
+    "simp": "仕",
+    "trad": "仕",
+    "pinyin": "shì",
+    "jyutping": "si6",
+    "top": "bronze 士",
+    "top_zh": "金文士",
+    "top_zh_hans": "金文士",
+    "story": "A person (人) and 士, which gives both meaning and sound: a man in office. 仕 has bronze forms but no public-domain tracing, so its top shows 士.",
+    "story_zh": "人加士，士兼表意和表音：做官的人。仕有金文字形，但沒有公有領域的摹本，所以頂面用士。",
+    "story_zh_hans": "人加士，士兼表意和表音：做官的人。仕有金文字形，但没有公有领域的摹本，所以顶面用士。",
+    "saying": {
+     "text": "学优而仕",
+     "trad": "學優而仕",
+     "pinyin": "xué yōu ér shì",
+     "jyutping": "hok6 jau1 ji4 si6",
+     "meaning": "When study has borne fruit, serve as an official (Analects; also 學而優則仕).",
+     "meaning_zh": "學業有成，便出仕為官（語出《論語》，亦作「學而優則仕」）。",
+     "meaning_zh_hans": "学业有成，便出仕为官（语出《论语》，亦作“学而优则仕”）。",
+     "hant": "學優而仕",
+     "hans": "学优而仕"
+    }
+   },
+   "black": {
+    "simp": "士",
+    "trad": "士",
+    "pinyin": "shì",
+    "jyutping": "si6",
+    "top": "bronze 士",
+    "top_zh": "金文士",
+    "top_zh_hans": "金文士",
+    "story": "Most scholars see an axe blade, the weapon that marked a warrior; 'scholar' came much later. The old 'one + ten' reading is a later reinterpretation.",
+    "story_zh": "多數學者認為是斧刃，即標誌武士的兵器；「讀書人」是很後來的意思。舊說「一加十」是後世的附會。",
+    "story_zh_hans": "多数学者认为是斧刃，即标志武士的兵器；“读书人”是很后来的意思。旧说“一加十”是后世的附会。",
+    "saying": {
+     "text": "身先士卒",
+     "trad": "身先士卒",
+     "pinyin": "shēn xiān shì zú",
+     "jyutping": "san1 sin1 si6 zeot1",
+     "meaning": "Lead ahead of the soldiers: lead by example.",
+     "meaning_zh": "作戰時走在士兵前面：以身作則。",
+     "meaning_zh_hans": "作战时走在士兵前面：以身作则。",
+     "hant": "身先士卒",
+     "hans": "身先士卒"
+    }
+   }
+  },
+  {
+   "id": "elephant",
+   "kind": "Elephant",
+   "en": "Elephant / minister",
+   "core": [
+    "相",
+    "象"
+   ],
+   "rule": "Exactly two points diagonally, blocked by a piece on the point between. Never crosses the river.",
+   "rule_zh": "斜走恰好兩點，中間那一點有子便不能這樣走（塞象眼）。不能過河。",
+   "rule_zh_hans": "斜走恰好两点，中间那一点有子便不能这样走（塞象眼）。不能过河。",
+   "red": {
+    "simp": "相",
+    "trad": "相",
+    "pinyin": "xiàng",
+    "jyutping": "soeng3",
+    "top": "oracle-bone 相, composed",
+    "top_zh": "甲骨文相（組合而成）",
+    "top_zh_hans": "甲骨文相（组合而成）",
+    "story": "An eye (目) beside a tree (木): to look closely. 'Minister' and 'mutual' are later senses; on the red side it stands in for 象, which sounds the same in Mandarin. The top is composed from traced oracle-bone 木 and 目, arranged as in the inscription (CUHK E357).",
+    "story_zh": "目在木旁：仔細察看。「宰相」和「互相」是後起的意思；紅方用它代替普通話同音的象。頂面由描摹的甲骨文木和目組合而成，排法依照甲骨原文（中大字庫 E357）。",
+    "story_zh_hans": "目在木旁：仔细察看。“宰相”和“互相”是后起的意思；红方用它代替普通话同音的象。顶面由描摹的甲骨文木和目组合而成，排法依照甲骨原文（中大字库 E357）。",
+    "saying": {
+     "text": "出将入相",
+     "trad": "出將入相",
+     "pinyin": "chū jiàng rù xiàng",
+     "jyutping": "ceot1 zoeng3 jap6 soeng3",
+     "meaning": "General abroad, minister at home: able in both war and government.",
+     "meaning_zh": "出征為將，入朝為相：文武兼備。",
+     "meaning_zh_hans": "出征为将，入朝为相：文武兼备。",
+     "hant": "出將入相",
+     "hans": "出将入相"
+    }
+   },
+   "black": {
+    "simp": "象",
+    "trad": "象",
+    "pinyin": "xiàng",
+    "jyutping": "zoeng6",
+    "top": "oracle-bone 象",
+    "top_zh": "甲骨文象",
+    "top_zh_hans": "甲骨文象",
+    "story": "An elephant from the side, trunk raised: one of the most literal pictures in Chinese writing.",
+    "story_zh": "側面的大象，長鼻高舉：漢字中最直觀的象形字之一。",
+    "story_zh_hans": "侧面的大象，长鼻高举：汉字中最直观的象形字之一。",
+    "saying": {
+     "text": "盲人摸象",
+     "trad": "盲人摸象",
+     "pinyin": "máng rén mō xiàng",
+     "jyutping": "maang4 jan4 mo2 zoeng6",
+     "meaning": "The blind men and the elephant: judging the whole from a part.",
+     "meaning_zh": "盲人摸象：只摸到一部分便判斷整體，以偏概全。",
+     "meaning_zh_hans": "盲人摸象：只摸到一部分便判断整体，以偏概全。",
+     "hant": "盲人摸象",
+     "hans": "盲人摸象"
+    }
+   }
+  },
+  {
+   "id": "chariot",
+   "kind": "Chariot",
+   "en": "Chariot",
+   "core": [
+    "车",
+    "車",
+    "俥"
+   ],
+   "rule": "Any distance in a straight line. Cannot jump.",
+   "rule_zh": "直線行走，不限距離，不能越子。",
+   "rule_zh_hans": "直线行走，不限距离，不能越子。",
+   "red": {
+    "simp": "车",
+    "trad": "俥",
+    "pinyin": "jū",
+    "jyutping": "geoi1",
+    "top": "bronze 車",
+    "top_zh": "金文車",
+    "top_zh_hans": "金文車",
+    "story": "A chariot from above: two wheels on an axle and a pole to the yoke. 俥 is a modern red-side variant with 亻 added. As a piece 車 is jū / geoi1, not chē.",
+    "story_zh": "從上方看的車：一條軸上兩個輪，前有車轅連到軛。俥是紅方用的現代異體，加了亻旁。作為棋子，車讀 jū / geoi1，不讀 chē。",
+    "story_zh_hans": "从上方看的车：一条轴上两个轮，前有车辕连到轭。俥是红方用的现代异体，加了亻旁。作为棋子，车读 jū / geoi1，不读 chē。",
+    "saying": {
+     "text": "车水马龙",
+     "trad": "車水馬龍",
+     "pinyin": "chē shuǐ mǎ lóng",
+     "jyutping": "geoi1 seoi2 maa5 lung4",
+     "meaning": "Carriages like water, horses like dragons: busy traffic. Mandarin says chē here; Cantonese keeps geoi1.",
+     "meaning_zh": "車如流水，馬如游龍：交通繁忙。這裏普通話讀 chē；粵語仍讀 geoi1。",
+     "meaning_zh_hans": "车如流水，马如游龙：交通繁忙。这里普通话读 chē；粤语仍读 geoi1。",
+     "hant": "車水馬龍",
+     "hans": "车水马龙"
+    }
+   },
+   "black": {
+    "simp": "车",
+    "trad": "車",
+    "pinyin": "jū",
+    "jyutping": "geoi1",
+    "top": "oracle-bone 車",
+    "top_zh": "甲骨文車",
+    "top_zh_hans": "甲骨文車",
+    "story": "The oracle-bone chariot shows both wheels with their spokes, the axle and the pole, seen from above.",
+    "story_zh": "甲骨文的車，從上方看：兩個輪連同輪輻、車軸和車轅都畫了出來。",
+    "story_zh_hans": "甲骨文的车，从上方看：两个轮连同轮辐、车轴和车辕都画了出来。",
+    "saying": {
+     "text": "前車之鑑",
+     "trad": "前車之鑑",
+     "pinyin": "qián chē zhī jiàn",
+     "jyutping": "cin4 geoi1 zi1 gaam3",
+     "meaning": "The overturned cart ahead is a warning: learn from others' mistakes. Taiwan reads qián jū.",
+     "meaning_zh": "前面翻倒的車是後車的警示：從別人的錯誤中學習。台灣讀作 qián jū。",
+     "meaning_zh_hans": "前面翻倒的车是后车的警示：从别人的错误中学习。台湾读作 qián jū。",
+     "hant": "前車之鑑",
+     "hans": "前车之鉴"
+    }
+   }
+  },
+  {
+   "id": "horse",
+   "kind": "Horse",
+   "en": "Horse",
+   "core": [
+    "马",
+    "馬",
+    "傌"
+   ],
+   "rule": "One point straight, then one diagonally outward. A piece on the first point blocks it.",
+   "rule_zh": "先直走一點，再向外斜走一點。第一點有子便不能這樣走（蹩馬腿）。",
+   "rule_zh_hans": "先直走一点，再向外斜走一点。第一点有子便不能这样走（蹩马腿）。",
+   "red": {
+    "simp": "马",
+    "trad": "傌",
+    "pinyin": "mǎ",
+    "jyutping": "maa5",
+    "top": "bronze 馬",
+    "top_zh": "金文馬",
+    "top_zh_hans": "金文馬",
+    "story": "傌 is an old character meaning 'to scold', borrowed for the red horse because it contains 馬. Its ancient form is just 馬.",
+    "story_zh": "傌是古字，意思是「罵」，因為字中有馬而借作紅方的馬。它的古字形就是馬。",
+    "story_zh_hans": "傌是古字，意思是“骂”，因为字中有马而借作红方的马。它的古字形就是马。",
+    "saying": {
+     "text": "马到成功",
+     "trad": "馬到成功",
+     "pinyin": "mǎ dào chéng gōng",
+     "jyutping": "maa5 dou3 sing4 gung1",
+     "meaning": "Success the moment the horse arrives: instant success.",
+     "meaning_zh": "戰馬一到便告成功：一出手就成功。",
+     "meaning_zh_hans": "战马一到便告成功：一出手就成功。",
+     "hant": "馬到成功",
+     "hans": "马到成功"
+    }
+   },
+   "black": {
+    "simp": "马",
+    "trad": "馬",
+    "pinyin": "mǎ",
+    "jyutping": "maa5",
+    "top": "oracle-bone 馬",
+    "top_zh": "甲骨文馬",
+    "top_zh_hans": "甲骨文馬",
+    "story": "A horse drawn on end, facing left, mane flowing. The four dots at the bottom of 馬 are its legs, not fire.",
+    "story_zh": "豎着畫的馬，面朝左，鬃毛飄揚。馬字底部的四點是馬腿，不是火。",
+    "story_zh_hans": "竖着画的马，面朝左，鬃毛飘扬。馬字底部的四点是马腿，不是火。",
+    "saying": {
+     "text": "塞翁失馬",
+     "trad": "塞翁失馬",
+     "pinyin": "sài wēng shī mǎ",
+     "jyutping": "coi3 jung1 sat1 maa5",
+     "meaning": "The old frontiersman lost his horse: a setback may be a blessing.",
+     "meaning_zh": "邊塞老翁丟了馬：壞事也可能變成好事。",
+     "meaning_zh_hans": "边塞老翁丢了马：坏事也可能变成好事。",
+     "hant": "塞翁失馬",
+     "hans": "塞翁失马"
+    }
+   }
+  },
+  {
+   "id": "cannon",
+   "kind": "Canon",
+   "en": "Cannon",
+   "core": [
+    "炮",
+    "砲"
+   ],
+   "rule": "Moves like the chariot. Captures by jumping exactly one piece, the screen.",
+   "rule_zh": "走法與車相同。吃子時必須恰好隔着一子（炮架）跳過去吃。",
+   "rule_zh_hans": "走法与车相同。吃子时必须恰好隔着一子（炮架）跳过去吃。",
+   "red": {
+    "simp": "炮",
+    "trad": "炮",
+    "pinyin": "pào",
+    "jyutping": "paau3",
+    "top": "oracle-bone 火",
+    "top_zh": "甲骨文火",
+    "top_zh_hans": "甲骨文火",
+    "story": "Fire (火) and 包 for the sound. The oldest dictionary, 說文, gives 'to roast meat'; 'cannon' came after gunpowder. The top is oracle-bone 火, flames, easily confused with 山.",
+    "story_zh": "火表意，包表音。最早的字典《說文》解作「烤肉」；「火炮」之義要到有了火藥以後才出現。頂面是甲骨文的火，像火焰，容易與山字混淆。",
+    "story_zh_hans": "火表意，包表音。最早的字典《说文》解作“烤肉”；“火炮”之义要到有了火药以后才出现。顶面是甲骨文的火，像火焰，容易与山字混淆。",
+    "saying": {
+     "text": "如法炮制",
+     "trad": "如法炮製",
+     "pinyin": "rú fǎ páo zhì",
+     "jyutping": "jyu4 faat3 paau3 zai3",
+     "meaning": "Prepare it by the old recipe: follow an established method. Here 炮 is páo, the old 'roast' meaning.",
+     "meaning_zh": "按照舊方子炮製：照現成的方法去做。這裏的炮讀 páo，即古義「烘烤」。",
+     "meaning_zh_hans": "按照旧方子炮制：照现成的方法去做。这里的炮读 páo，即古义“烘烤”。",
+     "hant": "如法炮製",
+     "hans": "如法炮制"
+    }
+   },
+   "black": {
+    "simp": "炮",
+    "trad": "砲",
+    "pinyin": "pào",
+    "jyutping": "paau3",
+    "top": "oracle-bone 石",
+    "top_zh": "甲骨文石",
+    "top_zh_hans": "甲骨文石",
+    "story": "Stone (石) and 包: a stone-throwing catapult, which is what the piece was. The oldest 石 is a hanging stone chime.",
+    "story_zh": "石加包：投石機，這正是這枚棋子的原型。最古老的石字是一塊懸掛的石磬。",
+    "story_zh_hans": "石加包：投石机，这正是这枚棋子的原型。最古老的石字是一块悬挂的石磬。",
+    "saying": {
+     "text": "一炮而紅",
+     "trad": "一炮而紅",
+     "pinyin": "yī pào ér hóng",
+     "jyutping": "jat1 paau3 ji4 hung4",
+     "meaning": "One shot and famous: overnight success.",
+     "meaning_zh": "一炮就紅：一夜成名。",
+     "meaning_zh_hans": "一炮就红：一夜成名。",
+     "hant": "一炮而紅",
+     "hans": "一炮而红"
+    }
+   }
+  },
+  {
+   "id": "soldier",
+   "kind": "Soldier",
+   "en": "Soldier",
+   "core": [
+    "兵",
+    "卒"
+   ],
+   "rule": "One point forward. Across the river, also one point sideways. Never back.",
+   "rule_zh": "每次向前一點。過河後也可橫走一點。永不後退。",
+   "rule_zh_hans": "每次向前一点。过河后也可横走一点。永不后退。",
+   "red": {
+    "simp": "兵",
+    "trad": "兵",
+    "pinyin": "bīng",
+    "jyutping": "bing1",
+    "top": "oracle-bone 兵",
+    "top_zh": "甲骨文兵",
+    "top_zh_hans": "甲骨文兵",
+    "story": "Two hands gripping an axe or adze: first 'weapon', then the one who carries it. The 丘 + 八 story is folk etymology.",
+    "story_zh": "雙手握着斧或錛：先指「兵器」，後指拿兵器的人。「丘加八」的說法是民間字源。",
+    "story_zh_hans": "双手握着斧或锛：先指“兵器”，后指拿兵器的人。“丘加八”的说法是民间字源。",
+    "saying": {
+     "text": "兵贵神速",
+     "trad": "兵貴神速",
+     "pinyin": "bīng guì shén sù",
+     "jyutping": "bing1 gwai3 san4 cuk1",
+     "meaning": "In war, speed is everything.",
+     "meaning_zh": "用兵貴在神速。",
+     "meaning_zh_hans": "用兵贵在神速。",
+     "hant": "兵貴神速",
+     "hans": "兵贵神速"
+    }
+   },
+   "black": {
+    "simp": "卒",
+    "trad": "卒",
+    "pinyin": "zú",
+    "jyutping": "zeot1",
+    "top": "bronze 卒",
+    "top_zh": "金文卒",
+    "top_zh_hans": "金文卒",
+    "story": "A garment (衣) with an added mark; scholars disagree whether it meant 'finished sewing' or a uniform. The oracle-bone form is disputed, so the top is bronze.",
+    "story_zh": "衣加一個記號；學者對它原指「縫製完成」還是指制服意見不一。甲骨文字形有爭議，所以頂面用金文。",
+    "story_zh_hans": "衣加一个记号；学者对它原指“缝制完成”还是指制服意见不一。甲骨文字形有争议，所以顶面用金文。",
+    "saying": {
+     "text": "過河卒子",
+     "trad": "過河卒子",
+     "pinyin": "guò hé zú zi",
+     "jyutping": "gwo3 ho4 zeot1 zi2",
+     "meaning": "A soldier across the river can only go forward: no way back. A xiangqi saying.",
+     "meaning_zh": "過了河的卒子只能前進，沒有退路。原為象棋俗語。",
+     "meaning_zh_hans": "过了河的卒子只能前进，没有退路。原为象棋俗语。",
+     "hant": "過河卒子",
+     "hans": "过河卒子"
+    }
+   }
+  }
+ ],
+ "talk": [
+  {
+   "en": "check",
+   "mandarin": [
+    "将军",
+    "jiāngjūn"
+   ],
+   "cantonese": [
+    "將軍",
+    "zoeng1 gwan1"
+   ],
+   "on_board": true
+  },
+  {
+   "en": "checkmate",
+   "mandarin": [
+    "将死",
+    "jiāngsǐ"
+   ],
+   "cantonese": [
+    "將死",
+    "zoeng1 sei2"
+   ],
+   "on_board": false
+  },
+  {
+   "en": "capture",
+   "mandarin": [
+    "吃",
+    "chī"
+   ],
+   "cantonese": [
+    "食",
+    "sik6"
+   ],
+   "on_board": true
+  },
+  {
+   "en": "draw",
+   "mandarin": [
+    "和棋",
+    "héqí"
+   ],
+   "cantonese": [
+    "打和",
+    "daa2 wo4"
+   ],
+   "on_board": true
+  },
+  {
+   "en": "take back",
+   "mandarin": [
+    "悔棋",
+    "huǐqí"
+   ],
+   "cantonese": [
+    "悔棋",
+    "fui3 kei2"
+   ],
+   "on_board": true
+  },
+  {
+   "en": "resign",
+   "mandarin": [
+    "认输",
+    "rènshū"
+   ],
+   "cantonese": [
+    "認輸",
+    "jing6 syu1"
+   ],
+   "on_board": true
+  },
+  {
+   "en": "play chess",
+   "mandarin": [
+    "下棋",
+    "xiàqí"
+   ],
+   "cantonese": [
+    "捉棋",
+    "zuk1 kei2"
+   ],
+   "on_board": true
+  },
+  {
+   "en": "the classic first move",
+   "mandarin": [
+    "炮二平五",
+    "pào èr píng wǔ"
+   ],
+   "cantonese": [
+    "炮二平五",
+    "paau3 ji6 ping4 ng5"
+   ],
+   "on_board": true
+  }
+ ],
+ "openings": [
+  {
+   "name": "当头炮",
+   "trad": "當頭炮",
+   "pinyin": "dāng tóu pào",
+   "en": "Central cannon: 炮二平五, the cannon on the middle file facing the general. Also 'a head-on attack'.",
+   "en_zh": "炮二平五，炮在中路直指對方主帥。也比喻迎頭痛擊。",
+   "en_zh_hans": "炮二平五，炮在中路直指对方主帅。也比喻迎头痛击。"
+  },
+  {
+   "name": "屏风马",
+   "trad": "屏風馬",
+   "pinyin": "píng fēng mǎ",
+   "en": "Screen horses: both horses out (馬8進7, 馬2進3), the usual reply.",
+   "en_zh": "兩馬齊出（馬8進7、馬2進3），是最常見的應法。",
+   "en_zh_hans": "两马齐出（马8进7、马2进3），是最常见的应法。"
+  },
+  {
+   "name": "仙人指路",
+   "trad": "仙人指路",
+   "pinyin": "xiān rén zhǐ lù",
+   "en": "The immortal points the way: open with a soldier, 兵三進一 or 兵七進一.",
+   "en_zh": "以兵開局：兵三進一或兵七進一。",
+   "en_zh_hans": "以兵开局：兵三进一或兵七进一。"
+  },
+  {
+   "name": "飞象局",
+   "trad": "飛象局",
+   "pinyin": "fēi xiàng jú",
+   "en": "Flying elephant: 相三進五 or 相七進五, a quiet, solid start.",
+   "en_zh": "相三進五或相七進五，穩健的開局。",
+   "en_zh_hans": "相三进五或相七进五，稳健的开局。"
+  }
+ ],
+ "river": {
+  "a": [
+   "楚河",
+   "Chǔ hé",
+   "co2 ho4"
   ],
-  "talk": [
-    {"en": "check", "mandarin": ["将军", "jiāngjūn"], "cantonese": ["將軍", "zoeng1 gwan1"], "on_board": true},
-    {"en": "checkmate", "mandarin": ["将死", "jiāngsǐ"], "cantonese": ["將死", "zoeng1 sei2"], "on_board": false},
-    {"en": "capture", "mandarin": ["吃", "chī"], "cantonese": ["食", "sik6"], "on_board": true},
-    {"en": "draw", "mandarin": ["和棋", "héqí"], "cantonese": ["打和", "daa2 wo4"], "on_board": true},
-    {"en": "take back", "mandarin": ["悔棋", "huǐqí"], "cantonese": ["悔棋", "fui3 kei2"], "on_board": true},
-    {"en": "resign", "mandarin": ["认输", "rènshū"], "cantonese": ["認輸", "jing6 syu1"], "on_board": true},
-    {"en": "play chess", "mandarin": ["下棋", "xiàqí"], "cantonese": ["捉棋", "zuk1 kei2"], "on_board": true},
-    {"en": "the classic first move", "mandarin": ["炮二平五", "pào èr píng wǔ"], "cantonese": ["炮二平五", "paau3 ji6 ping4 ng5"], "on_board": true}
-  ],
-  "openings": [
-    {"name": "当头炮", "trad": "當頭炮", "pinyin": "dāng tóu pào", "en": "Central cannon: 炮二平五, the cannon on the middle file facing the general. Also 'a head-on attack'."},
-    {"name": "屏风马", "trad": "屏風馬", "pinyin": "píng fēng mǎ", "en": "Screen horses: both horses out (馬8進7, 馬2進3), the usual reply."},
-    {"name": "仙人指路", "trad": "仙人指路", "pinyin": "xiān rén zhǐ lù", "en": "The immortal points the way: open with a soldier, 兵三進一 or 兵七進一."},
-    {"name": "飞象局", "trad": "飛象局", "pinyin": "fēi xiàng jú", "en": "Flying elephant: 相三進五 or 相七進五, a quiet, solid start."}
-  ],
-  "river": {"a": ["楚河", "Chǔ hé", "co2 ho4"], "b": ["漢界", "汉界", "Hàn jiè", "hon3 gaai3"]},
-  "title": {"text": "象棋", "pinyin": "xiàngqí", "jyutping": "zoeng6 kei4"},
-  "site_marks": [
-    {"text": "象棋", "pinyin": ["xiàng", "qí"], "jyutping": ["zoeng6", "kei4"], "en": "xiangqi, Chinese chess"},
-    {"text": "棋子", "pinyin": ["qí", "zǐ"], "jyutping": ["kei4", "zi2"], "en": "the pieces"},
-    {"text": "楚河", "pinyin": ["Chǔ", "hé"], "jyutping": ["co2", "ho4"], "en": "the Chu river, where the board folds"},
-    {"text": "開局", "pinyin": ["kāi", "jú"], "jyutping": ["hoi1", "guk6"], "en": "the opening"},
-    {"text": "下棋", "pinyin": ["xià", "qí"], "jyutping": null, "en": "play chess, as Mandarin says it"},
-    {"text": "捉棋", "pinyin": null, "jyutping": ["zuk1", "kei2"], "en": "play chess, as Cantonese says it"},
-    {"text": "將軍", "pinyin": ["jiāng", "jūn"], "jyutping": ["zoeng1", "gwan1"], "en": "check! (literally 'command the army')"},
-    {"text": "馬走日", "pinyin": ["mǎ", "zǒu", "rì"], "jyutping": ["maa5", "zau2", "jat6"], "en": "the horse moves along a 日: the corners of a 1 x 2 box"},
-    {"text": "象走田", "pinyin": ["xiàng", "zǒu", "tián"], "jyutping": ["zoeng6", "zau2", "tin4"], "en": "the elephant moves along a 田: the corners of a 2 x 2 box"},
-    {"text": "馬後炮", "pinyin": ["mǎ", "hòu", "pào"], "jyutping": ["maa5", "hau6", "paau3"], "en": "horse-and-cannon mate; in everyday speech, help that comes too late"}
-  ],
-  "glossary": [
-    {"id": "general", "piece": "general"},
-    {"id": "advisor", "piece": "advisor"},
-    {"id": "elephant", "piece": "elephant"},
-    {"id": "horse", "piece": "horse"},
-    {"id": "chariot", "piece": "chariot"},
-    {"id": "cannon", "piece": "cannon"},
-    {"id": "soldier", "piece": "soldier"},
-    {"id": "check", "talk": "check", "def": "Threatening the enemy general. Called out as 將軍, literally 'command the army'; it must be answered at once."},
-    {"id": "checkmate", "talk": "checkmate", "def": "Check with no way out: the game is won. The general is never actually taken."},
-    {"id": "capture", "talk": "capture", "def": "Taking a piece by moving onto its point. Both languages say 'eat': 吃 in Mandarin, 食 in Cantonese."},
-    {"id": "draw", "talk": "draw", "def": "A game neither side wins, by agreement or because neither can still force mate."},
-    {"id": "play-chess", "talk": "play chess", "def": "To play a game of chess. Mandarin says 下棋, 'put down chess'; Cantonese says 捉棋, 'catch chess'."},
-    {"id": "first-move", "talk": "the classic first move", "def": "Cannon two to five: red's cannon slides from file 2 to the central file 5, aiming at the enemy general. The most common first move."},
-    {"id": "river", "river": true, "def": "The empty row across the middle, labelled 楚河 漢界, the Chu River and the Han Border, after the war between Chu and Han (206–202 BC)."},
-    {"id": "ma-zou-ri", "mark": "馬走日", "def": "'The horse goes along a 日': one point straight, then one diagonally, corner to corner of a 1 × 2 box."},
-    {"id": "xiang-zou-tian", "mark": "象走田", "def": "'The elephant goes along a 田': two points diagonally, corner to corner of a 2 × 2 box."},
-    {"id": "ma-hou-pao", "mark": "馬後炮", "def": "The horse-and-cannon mate: the cannon checks over its own horse while the horse seals the exits. In everyday speech, help that comes too late."},
-    {"id": "guo-he-zu-zi", "saying": "soldier/black"},
-    {"id": "xiangqi", "mark": "象棋", "def": "Chinese chess: two armies of sixteen pieces on a board of 9 × 10 points, split by a river."},
-    {"id": "palace", "en": "palace", "trad": "九宮", "simp": "九宫", "pinyin": ["jiǔ", "gōng"], "jyutping": ["gau2", "gung1"], "def": "The 3 × 3 box marked with an X on each side. The general and his advisors never leave it."},
-    {"id": "stalemate", "en": "stalemate", "trad": "困斃", "simp": "困毙", "pinyin": ["kùn", "bì"], "jyutping": ["kwan3", "bai6"], "def": "Having no legal move on your turn. In xiangqi it loses the game; in Western chess it would be a draw."},
-    {"id": "perpetual-check", "en": "perpetual check", "trad": "長將", "simp": "长将", "pinyin": ["cháng", "jiāng"], "jyutping": ["coeng4", "zoeng1"], "def": "Checking over and over without end. It's forbidden: the side giving the checks must change course or lose."},
-    {"id": "screen", "en": "screen", "trad": "炮架", "simp": "炮架", "pinyin": ["pào", "jià"], "jyutping": ["paau3", "gaa3"], "def": "The one piece a cannon has to jump over to capture or to give check, the cannon's 'mount'."},
-    {"id": "face-off", "en": "the generals facing", "trad": "將帥照面", "simp": "将帅照面", "pinyin": ["jiàng", "shuài", "zhào", "miàn"], "jyutping": ["zoeng3", "seoi3", "ziu3", "min6"], "def": "The two generals on one open file with nothing between them. No move may leave them like that."},
-    {"id": "oracle-bone", "en": "oracle bone script", "trad": "甲骨文", "simp": "甲骨文", "pinyin": ["jiǎ", "gǔ", "wén"], "jyutping": ["gaap3", "gwat1", "man4"], "def": "The oldest Chinese writing, carved on turtle shells and ox bones for divination in the late Shang dynasty, about 1250–1050 BC."},
-    {"id": "bronze-script", "en": "bronze script", "trad": "金文", "simp": "金文", "pinyin": ["jīn", "wén"], "jyutping": ["gam1", "man4"], "def": "Inscriptions cast into ritual bronze vessels, mostly of the Western Zhou dynasty (about 1046–771 BC)."},
-    {"id": "seal-script", "en": "seal script", "trad": "篆書", "simp": "篆书", "pinyin": ["zhuàn", "shū"], "jyutping": ["syun6", "syu1"], "def": "The script the Qin state standardised when it unified China in 221 BC. It is still cut on name seals."},
-    {"id": "regular-script", "en": "regular script", "trad": "楷書", "simp": "楷书", "pinyin": ["kǎi", "shū"], "jyutping": ["kaai2", "syu1"], "def": "The standard script since about the 4th century AD, and the one textbooks teach. This site sets its characters in a regular-script font."},
-    {"id": "simplified", "en": "simplified characters", "trad": "簡體字", "simp": "简体字", "pinyin": ["jiǎn", "tǐ", "zì"], "jyutping": ["gaan2", "tai2", "zi6"], "def": "The forms used in mainland China and Singapore since the 1950s and 60s. Every piece shows its character this way beside its Mandarin reading."},
-    {"id": "traditional", "en": "traditional characters", "trad": "繁體字", "simp": "繁体字", "pinyin": ["fán", "tǐ", "zì"], "jyutping": ["faan4", "tai2", "zi6"], "def": "The forms used in Hong Kong, Macau and Taiwan, and in older writing everywhere. Every piece shows its character this way beside its Cantonese reading."},
-    {"id": "pinyin", "en": "pinyin", "trad": "拼音", "simp": "拼音", "pinyin": ["pīn", "yīn"], "jyutping": ["ping3", "jam1"], "def": "The standard way of writing Mandarin in the Latin alphabet, with tone marks over the vowels: mā má mǎ mà."},
-    {"id": "jyutping", "en": "Jyutping", "trad": "粵拼", "simp": "粤拼", "pinyin": ["yuè", "pīn"], "jyutping": ["jyut6", "ping3"], "def": "The Linguistic Society of Hong Kong's way of writing Cantonese in the Latin alphabet (1993), with the tone as a number from 1 to 6."},
-    {"id": "mandarin", "en": "Mandarin", "trad": "普通話", "simp": "普通话", "pinyin": ["pǔ", "tōng", "huà"], "jyutping": ["pou2", "tung1", "waa2"], "def": "Standard Chinese, the common language of mainland China, Taiwan and Singapore. Its readings sit above the characters on this site."},
-    {"id": "cantonese", "en": "Cantonese", "trad": "粵語", "simp": "粤语", "pinyin": ["yuè", "yǔ"], "jyutping": ["jyut6", "jyu5"], "def": "The language of Guangdong, Hong Kong and Macau, with six tones. Its readings sit below the characters on this site."},
-    {"id": "idiom", "en": "set phrase", "trad": "成語", "simp": "成语", "pinyin": ["chéng", "yǔ"], "jyutping": ["sing4", "jyu5"], "def": "A fixed phrase, usually four characters, often drawn from a classical story. The sayings under the pieces are idioms and proverbs like these."}
+  "b": [
+   "漢界",
+   "汉界",
+   "Hàn jiè",
+   "hon3 gaai3"
   ]
+ },
+ "title": {
+  "text": "象棋",
+  "pinyin": "xiàngqí",
+  "jyutping": "zoeng6 kei4"
+ },
+ "site_marks": [
+  {
+   "text": "象棋",
+   "pinyin": [
+    "xiàng",
+    "qí"
+   ],
+   "jyutping": [
+    "zoeng6",
+    "kei4"
+   ],
+   "en": "xiangqi, Chinese chess",
+   "hans": "象棋"
+  },
+  {
+   "text": "棋子",
+   "pinyin": [
+    "qí",
+    "zǐ"
+   ],
+   "jyutping": [
+    "kei4",
+    "zi2"
+   ],
+   "en": "the pieces",
+   "hans": "棋子"
+  },
+  {
+   "text": "楚河",
+   "pinyin": [
+    "Chǔ",
+    "hé"
+   ],
+   "jyutping": [
+    "co2",
+    "ho4"
+   ],
+   "en": "the Chu river, where the board folds",
+   "hans": "楚河"
+  },
+  {
+   "text": "開局",
+   "pinyin": [
+    "kāi",
+    "jú"
+   ],
+   "jyutping": [
+    "hoi1",
+    "guk6"
+   ],
+   "en": "the opening",
+   "hans": "开局"
+  },
+  {
+   "text": "下棋",
+   "pinyin": [
+    "xià",
+    "qí"
+   ],
+   "jyutping": null,
+   "en": "play chess, as Mandarin says it",
+   "hans": "下棋"
+  },
+  {
+   "text": "捉棋",
+   "pinyin": null,
+   "jyutping": [
+    "zuk1",
+    "kei2"
+   ],
+   "en": "play chess, as Cantonese says it",
+   "hans": "捉棋"
+  },
+  {
+   "text": "將軍",
+   "pinyin": [
+    "jiāng",
+    "jūn"
+   ],
+   "jyutping": [
+    "zoeng1",
+    "gwan1"
+   ],
+   "en": "check! (literally 'command the army')",
+   "hans": "将军"
+  },
+  {
+   "text": "馬走日",
+   "pinyin": [
+    "mǎ",
+    "zǒu",
+    "rì"
+   ],
+   "jyutping": [
+    "maa5",
+    "zau2",
+    "jat6"
+   ],
+   "en": "the horse moves along a 日: the corners of a 1 x 2 box",
+   "hans": "马走日"
+  },
+  {
+   "text": "象走田",
+   "pinyin": [
+    "xiàng",
+    "zǒu",
+    "tián"
+   ],
+   "jyutping": [
+    "zoeng6",
+    "zau2",
+    "tin4"
+   ],
+   "en": "the elephant moves along a 田: the corners of a 2 x 2 box",
+   "hans": "象走田"
+  },
+  {
+   "text": "馬後炮",
+   "pinyin": [
+    "mǎ",
+    "hòu",
+    "pào"
+   ],
+   "jyutping": [
+    "maa5",
+    "hau6",
+    "paau3"
+   ],
+   "en": "horse-and-cannon mate; in everyday speech, help that comes too late",
+   "hans": "马后炮"
+  }
+ ],
+ "glossary": [
+  {
+   "id": "general",
+   "piece": "general"
+  },
+  {
+   "id": "advisor",
+   "piece": "advisor"
+  },
+  {
+   "id": "elephant",
+   "piece": "elephant"
+  },
+  {
+   "id": "horse",
+   "piece": "horse"
+  },
+  {
+   "id": "chariot",
+   "piece": "chariot"
+  },
+  {
+   "id": "cannon",
+   "piece": "cannon"
+  },
+  {
+   "id": "soldier",
+   "piece": "soldier"
+  },
+  {
+   "id": "check",
+   "talk": "check",
+   "def": "Threatening the enemy general. Called out as 將軍, literally 'command the army'; it must be answered at once.",
+   "def_zh": "攻擊對方主帥。要喊「將軍」，字面意思是「統領軍隊」；被將軍的一方必須立即應將。",
+   "def_zh_hans": "攻击对方主帅。要喊“将军”，字面意思是“统领军队”；被将军的一方必须立即应将。"
+  },
+  {
+   "id": "checkmate",
+   "talk": "checkmate",
+   "def": "Check with no way out: the game is won. The general is never actually taken.",
+   "def_zh": "將軍而對方無法應將：將軍的一方獲勝。主帥從不真的被吃掉。",
+   "def_zh_hans": "将军而对方无法应将：将军的一方获胜。主帅从不真的被吃掉。"
+  },
+  {
+   "id": "capture",
+   "talk": "capture",
+   "def": "Taking a piece by moving onto its point. Both languages say 'eat': 吃 in Mandarin, 食 in Cantonese.",
+   "def_zh": "走到對方棋子所在的點，把它吃掉。兩種語言都用表示「進食」的字：普通話說吃，粵語說食。",
+   "def_zh_hans": "走到对方棋子所在的点，把它吃掉。两种语言都用表示“进食”的字：普通话说吃，粤语说食。"
+  },
+  {
+   "id": "draw",
+   "talk": "draw",
+   "def": "A game neither side wins, by agreement or because neither can still force mate.",
+   "def_zh": "不分勝負的棋局：經雙方同意，或雙方都已無法將死對方。",
+   "def_zh_hans": "不分胜负的棋局：经双方同意，或双方都已无法将死对方。"
+  },
+  {
+   "id": "play-chess",
+   "talk": "play chess",
+   "def": "To play a game of chess. Mandarin says 下棋, 'put down chess'; Cantonese says 捉棋, 'catch chess'.",
+   "def_zh": "下一盤棋。普通話說下棋，即「放下棋子」；粵語說捉棋，字面是「捉住棋子」。",
+   "def_zh_hans": "下一盘棋。普通话说下棋，即“放下棋子”；粤语说捉棋，字面是“捉住棋子”。"
+  },
+  {
+   "id": "first-move",
+   "talk": "the classic first move",
+   "def": "Cannon two to five: red's cannon slides from file 2 to the central file 5, aiming at the enemy general. The most common first move.",
+   "def_zh": "炮二平五：紅方的炮從二路平移到中路五路，直指對方主帥。最常見的第一步。",
+   "def_zh_hans": "炮二平五：红方的炮从二路平移到中路五路，直指对方主帅。最常见的第一步。"
+  },
+  {
+   "id": "river",
+   "river": true,
+   "def": "The empty row across the middle, labelled 楚河 漢界, the Chu River and the Han Border, after the war between Chu and Han (206–202 BC).",
+   "def_zh": "棋盤中間空出的一行，寫着「楚河　漢界」，源自楚漢相爭（公元前 206 至前 202 年）。",
+   "def_zh_hans": "棋盘中间空出的一行，写着“楚河　汉界”，源自楚汉相争（公元前 206 至前 202 年）。"
+  },
+  {
+   "id": "ma-zou-ri",
+   "mark": "馬走日",
+   "def": "'The horse goes along a 日': one point straight, then one diagonally, corner to corner of a 1 × 2 box.",
+   "def_zh": "馬走「日」字：先直走一點，再斜走一點，從 1 × 2 方格的一角走到對角。",
+   "def_zh_hans": "马走“日”字：先直走一点，再斜走一点，从 1 × 2 方格的一角走到对角。"
+  },
+  {
+   "id": "xiang-zou-tian",
+   "mark": "象走田",
+   "def": "'The elephant goes along a 田': two points diagonally, corner to corner of a 2 × 2 box.",
+   "def_zh": "象走「田」字：斜走兩點，從 2 × 2 方格的一角走到對角。",
+   "def_zh_hans": "象走“田”字：斜走两点，从 2 × 2 方格的一角走到对角。"
+  },
+  {
+   "id": "ma-hou-pao",
+   "mark": "馬後炮",
+   "def": "The horse-and-cannon mate: the cannon checks over its own horse while the horse seals the exits. In everyday speech, help that comes too late.",
+   "def_zh": "馬炮配合的殺法：炮隔着自己的馬將軍，馬封住主帥的出路。日常用語中比喻事後才來的幫助。",
+   "def_zh_hans": "马炮配合的杀法：炮隔着自己的马将军，马封住主帅的出路。日常用语中比喻事后才来的帮助。"
+  },
+  {
+   "id": "guo-he-zu-zi",
+   "saying": "soldier/black"
+  },
+  {
+   "id": "xiangqi",
+   "mark": "象棋",
+   "def": "Chinese chess: two armies of sixteen pieces on a board of 9 × 10 points, split by a river.",
+   "def_zh": "中國象棋：雙方各十六子，在 9 × 10 個交叉點的棋盤上對弈，中間以河界分隔。",
+   "def_zh_hans": "中国象棋：双方各十六子，在 9 × 10 个交叉点的棋盘上对弈，中间以河界分隔。"
+  },
+  {
+   "id": "palace",
+   "en": "palace",
+   "trad": "九宮",
+   "simp": "九宫",
+   "pinyin": [
+    "jiǔ",
+    "gōng"
+   ],
+   "jyutping": [
+    "gau2",
+    "gung1"
+   ],
+   "def": "The box of 3 × 3 points marked with an X on each side. The general and his advisors never leave it.",
+   "def_zh": "雙方各一個畫有交叉斜線、由 3 × 3 個點組成的方框。主帥和士永不離開。",
+   "def_zh_hans": "双方各一个画有交叉斜线、由 3 × 3 个点组成的方框。主帅和士永不离开。"
+  },
+  {
+   "id": "stalemate",
+   "en": "stalemate",
+   "trad": "困斃",
+   "simp": "困毙",
+   "pinyin": [
+    "kùn",
+    "bì"
+   ],
+   "jyutping": [
+    "kwan3",
+    "bai6"
+   ],
+   "def": "Having no legal move on your turn. In xiangqi it loses the game; in Western chess it would be a draw.",
+   "def_zh": "輪到自己走時無子可動。在象棋中算輸；在國際象棋中則是和局。",
+   "def_zh_hans": "轮到自己走时无子可动。在象棋中算输；在国际象棋中则是和局。"
+  },
+  {
+   "id": "perpetual-check",
+   "en": "perpetual check",
+   "trad": "長將",
+   "simp": "长将",
+   "pinyin": [
+    "cháng",
+    "jiāng"
+   ],
+   "jyutping": [
+    "coeng4",
+    "zoeng1"
+   ],
+   "def": "Checking over and over without end. It's forbidden: the side giving the checks must change course or lose.",
+   "def_zh": "無休止地反覆將軍。這是禁止的：將軍的一方必須變着，否則判負。",
+   "def_zh_hans": "无休止地反复将军。这是禁止的：将军的一方必须变着，否则判负。"
+  },
+  {
+   "id": "screen",
+   "en": "screen",
+   "trad": "炮架",
+   "simp": "炮架",
+   "pinyin": [
+    "pào",
+    "jià"
+   ],
+   "jyutping": [
+    "paau3",
+    "gaa3"
+   ],
+   "def": "The one piece a cannon has to jump over to capture or to give check, the cannon's 'mount'.",
+   "def_zh": "炮吃子或將軍時必須隔着的那一枚棋子，即「炮架」。",
+   "def_zh_hans": "炮吃子或将军时必须隔着的那一枚棋子，即“炮架”。"
+  },
+  {
+   "id": "face-off",
+   "en": "the generals facing",
+   "trad": "將帥照面",
+   "simp": "将帅照面",
+   "pinyin": [
+    "jiàng",
+    "shuài",
+    "zhào",
+    "miàn"
+   ],
+   "jyutping": [
+    "zoeng3",
+    "seoi3",
+    "ziu3",
+    "min6"
+   ],
+   "def": "The two generals on one open file with nothing between them. No move may leave them like that.",
+   "def_zh": "兩帥在同一直線上，中間沒有棋子相隔。任何走法都不能造成這種局面。",
+   "def_zh_hans": "两帅在同一直线上，中间没有棋子相隔。任何走法都不能造成这种局面。"
+  },
+  {
+   "id": "oracle-bone",
+   "en": "oracle bone script",
+   "trad": "甲骨文",
+   "simp": "甲骨文",
+   "pinyin": [
+    "jiǎ",
+    "gǔ",
+    "wén"
+   ],
+   "jyutping": [
+    "gaap3",
+    "gwat1",
+    "man4"
+   ],
+   "def": "The oldest Chinese writing, carved on turtle shells and ox bones for divination in the late Shang dynasty, about 1250–1050 BC.",
+   "def_zh": "最古老的漢字，商代晚期（約公元前 1250 至前 1050 年）刻在龜甲和獸骨上，用於占卜。",
+   "def_zh_hans": "最古老的汉字，商代晚期（约公元前 1250 至前 1050 年）刻在龟甲和兽骨上，用于占卜。"
+  },
+  {
+   "id": "bronze-script",
+   "en": "bronze script",
+   "trad": "金文",
+   "simp": "金文",
+   "pinyin": [
+    "jīn",
+    "wén"
+   ],
+   "jyutping": [
+    "gam1",
+    "man4"
+   ],
+   "def": "Inscriptions cast into ritual bronze vessels, mostly of the Western Zhou dynasty (about 1046–771 BC).",
+   "def_zh": "鑄在青銅禮器上的銘文，主要屬西周（約公元前 1046 至前 771 年）。",
+   "def_zh_hans": "铸在青铜礼器上的铭文，主要属西周（约公元前 1046 至前 771 年）。"
+  },
+  {
+   "id": "seal-script",
+   "en": "seal script",
+   "trad": "篆書",
+   "simp": "篆书",
+   "pinyin": [
+    "zhuàn",
+    "shū"
+   ],
+   "jyutping": [
+    "syun6",
+    "syu1"
+   ],
+   "def": "The script the Qin state standardised when it unified China in 221 BC. It is still cut on name seals.",
+   "def_zh": "秦統一中國（公元前 221 年）時規範的字體，至今仍刻在印章上。",
+   "def_zh_hans": "秦统一中国（公元前 221 年）时规范的字体，至今仍刻在印章上。"
+  },
+  {
+   "id": "regular-script",
+   "en": "regular script",
+   "trad": "楷書",
+   "simp": "楷书",
+   "pinyin": [
+    "kǎi",
+    "shū"
+   ],
+   "jyutping": [
+    "kaai2",
+    "syu1"
+   ],
+   "def": "The standard script since about the 4th century AD, and the one textbooks teach. This site sets its characters in a regular-script font.",
+   "def_zh": "約公元四世紀以來的標準字體，也是課本所教的字體。本網站的漢字以楷書字型排印。",
+   "def_zh_hans": "约公元四世纪以来的标准字体，也是课本所教的字体。本网站的汉字以楷书字体排印。"
+  },
+  {
+   "id": "simplified",
+   "en": "simplified characters",
+   "trad": "簡體字",
+   "simp": "简体字",
+   "pinyin": [
+    "jiǎn",
+    "tǐ",
+    "zì"
+   ],
+   "jyutping": [
+    "gaan2",
+    "tai2",
+    "zi6"
+   ],
+   "def": "The forms used in mainland China and Singapore since the 1950s and 60s. Every piece shows its character this way beside its Mandarin reading.",
+   "def_zh": "中國內地和新加坡自 1950、60 年代起使用的字形。每枚棋子都以簡體配普通話讀音。",
+   "def_zh_hans": "中国内地和新加坡自 1950、60 年代起使用的字形。每枚棋子都以简体配普通话读音。"
+  },
+  {
+   "id": "traditional",
+   "en": "traditional characters",
+   "trad": "繁體字",
+   "simp": "繁体字",
+   "pinyin": [
+    "fán",
+    "tǐ",
+    "zì"
+   ],
+   "jyutping": [
+    "faan4",
+    "tai2",
+    "zi6"
+   ],
+   "def": "The forms used in Hong Kong, Macau and Taiwan, and in older writing everywhere. Every piece shows its character this way beside its Cantonese reading.",
+   "def_zh": "香港、澳門和台灣使用的字形，也見於各地的舊文獻。每枚棋子都以繁體配粵語讀音。",
+   "def_zh_hans": "香港、澳门和台湾使用的字形，也见于各地的旧文献。每枚棋子都以繁体配粤语读音。"
+  },
+  {
+   "id": "pinyin",
+   "en": "pinyin",
+   "trad": "拼音",
+   "simp": "拼音",
+   "pinyin": [
+    "pīn",
+    "yīn"
+   ],
+   "jyutping": [
+    "ping3",
+    "jam1"
+   ],
+   "def": "The standard way of writing Mandarin in the Latin alphabet, with tone marks over the vowels: mā má mǎ mà.",
+   "def_zh": "以拉丁字母拼寫普通話的標準方案，聲調符號標在元音上：mā má mǎ mà。",
+   "def_zh_hans": "以拉丁字母拼写普通话的标准方案，声调符号标在元音上：mā má mǎ mà。"
+  },
+  {
+   "id": "jyutping",
+   "en": "Jyutping",
+   "trad": "粵拼",
+   "simp": "粤拼",
+   "pinyin": [
+    "yuè",
+    "pīn"
+   ],
+   "jyutping": [
+    "jyut6",
+    "ping3"
+   ],
+   "def": "The Linguistic Society of Hong Kong's way of writing Cantonese in the Latin alphabet (1993), with the tone as a number from 1 to 6.",
+   "def_zh": "香港語言學學會（1993 年）制定的粵語拉丁字母拼寫方案，聲調以 1 至 6 的數字表示。",
+   "def_zh_hans": "香港语言学学会（1993 年）制定的粤语拉丁字母拼写方案，声调以 1 至 6 的数字表示。"
+  },
+  {
+   "id": "mandarin",
+   "en": "Mandarin",
+   "trad": "普通話",
+   "simp": "普通话",
+   "pinyin": [
+    "pǔ",
+    "tōng",
+    "huà"
+   ],
+   "jyutping": [
+    "pou2",
+    "tung1",
+    "waa2"
+   ],
+   "def": "Standard Chinese, the common language of mainland China, Taiwan and Singapore. Its readings sit above the characters on this site.",
+   "def_zh": "標準漢語，中國內地、台灣和新加坡的通用語言。本網站把它的讀音標在漢字上方。",
+   "def_zh_hans": "标准汉语，中国内地、台湾和新加坡的通用语言。本网站把它的读音标在汉字上方。"
+  },
+  {
+   "id": "cantonese",
+   "en": "Cantonese",
+   "trad": "粵語",
+   "simp": "粤语",
+   "pinyin": [
+    "yuè",
+    "yǔ"
+   ],
+   "jyutping": [
+    "jyut6",
+    "jyu5"
+   ],
+   "def": "The language of Guangdong, Hong Kong and Macau, with six tones. Its readings sit below the characters on this site.",
+   "def_zh": "廣東、香港和澳門的語言，有六個聲調。本網站把它的讀音標在漢字下方。",
+   "def_zh_hans": "广东、香港和澳门的语言，有六个声调。本网站把它的读音标在汉字下方。"
+  },
+  {
+   "id": "idiom",
+   "en": "set phrase",
+   "trad": "成語",
+   "simp": "成语",
+   "pinyin": [
+    "chéng",
+    "yǔ"
+   ],
+   "jyutping": [
+    "sing4",
+    "jyu5"
+   ],
+   "def": "A fixed phrase, usually four characters, often drawn from a classical story. The sayings under the pieces are idioms and proverbs like these.",
+   "def_zh": "固定詞組，通常四個字，多出自古代故事。棋子底面的古語就是這類成語和俗語。",
+   "def_zh_hans": "固定词组，通常四个字，多出自古代故事。棋子底面的古语就是这类成语和俗语。"
+  }
+ ]
 }

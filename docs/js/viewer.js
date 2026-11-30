@@ -7,6 +7,14 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// The Chinese pages live one directory down and carry their strings (src/i18n.py): ROOT finds the shared files,
+// t() translates what this script writes, and zh() picks a data field's translation.
+const ROOT = document.documentElement.dataset.root || "";
+const LANG = window.XQ_LANG || "en";
+const T = window.XQ_T || {};
+const t = s => T[s] || s;
+const zh = (o, f) => (LANG === "zh-Hans" && o[f + "_zh_hans"]) || (LANG === "zh-Hant" && o[f + "_zh"]) || o[f];
+const SP = LANG === "en" ? " " : "";  // Chinese runs words together, and its colon is full width
 const draco = new DRACOLoader().setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/");
 const loader = new GLTFLoader().setDRACOLoader(draco);
 const cache = new Map();
@@ -67,7 +75,7 @@ let flipTarget = 0;
 const KINDS = ["chariot", "horse", "elephant", "advisor", "general", "canon", "soldier"];
 const IDS = { chariot: "chariot", horse: "horse", elephant: "elephant", advisor: "advisor", general: "general", canon: "cannon", soldier: "soldier" };
 let data = null;
-fetch("data/set.json").then(r => r.json()).then(d => { data = d; label(current); }).catch(() => {});
+fetch(ROOT + "data/set.json").then(r => r.json()).then(d => { data = d; label(current); relabel(); }).catch(() => {});
 let current = "black-chariot";
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -79,18 +87,34 @@ function label(name) {
   const now = document.getElementById("pieceNow");
   if (!p) return;
   const d = p[side];
-  const who = `${side[0].toUpperCase() + side.slice(1)} ${p.en.toLowerCase()}`;
-  now.innerHTML = `<span class="sr">${esc(d.trad)}, ${esc(d.pinyin)}, ${esc(d.jyutping)}. ${esc(who)}, top: ${esc(d.top)}.</span>` +
+  const who = pieceName(side, p);
+  now.innerHTML = `<span class="sr">${esc(d.trad)}, ${esc(d.pinyin)}, ${esc(d.jyutping)}. ${esc(who)}, ${esc(t("Top:"))}${SP}${esc(zh(d, "top"))}.</span>` +
     `<span class="say" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">${esc(d.pinyin)}</span>` +
     `<b>${esc(d.trad)}</b><span class="jp">${esc(d.jyutping)}</span></span></span>` +
-    `<span class="what" aria-hidden="true">${esc(who)}<br>Top: ${esc(d.top)}</span>`;
+    `<span class="what" aria-hidden="true">${esc(who)}<br>${esc(t("Top:"))}${SP}${esc(zh(d, "top"))}</span>`;
+}
+
+// "Black chariot" in English; 黑方 車 in Chinese, in the page's script
+function pieceName(side, p) {
+  const Side = side === "black" ? "Black" : "Red";
+  if (LANG === "en") return `${Side} ${p.en.toLowerCase()}`;
+  return `${t(Side)}${LANG === "zh-Hans" ? p[side].simp : p[side].trad}`;
+}
+function relabel() {
+  document.querySelectorAll("#picker button").forEach(b => {
+    const [side, kind] = b.dataset.name.split("-");
+    const p = data.pieces.find(x => x.id === IDS[kind]);
+    const name = pieceName(side, p);
+    b.setAttribute("aria-label", name);
+    b.title = name;
+  });
 }
 
 async function show(name) {
   current = name;
   document.querySelectorAll("#picker button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.name === name)));
   label(name);
-  const obj = await load(`models/${name}.glb`);
+  const obj = await load(`${ROOT}models/${name}.glb`);
   holder.clear();
   holder.add(obj);
   holder.rotation.set(flipTarget, 0, 0);
@@ -102,7 +126,7 @@ const picker = document.getElementById("picker");
 for (const side of ["black", "red"]) {
   const label = document.createElement("span");
   label.className = "side-label";
-  label.textContent = side === "black" ? "Black" : "Red";
+  label.textContent = t(side === "black" ? "Black" : "Red");
   picker.appendChild(label);
   for (const kind of KINDS) {
     const b = document.createElement("button");
@@ -111,18 +135,18 @@ for (const side of ["black", "red"]) {
     b.dataset.name = `${side}-${kind}`;
     b.setAttribute("aria-label", name);
     b.title = name;
-    b.innerHTML = `<img src="img/tops/${side}-${kind}.png" alt="">`;
+    b.innerHTML = `<img src="${ROOT}img/tops/${side}-${kind}.png" alt="">`;
     b.addEventListener("click", () => show(b.dataset.name));
     picker.appendChild(b);
   }
 }
 document.getElementById("flipBtn").addEventListener("click", e => {
   flipTarget = flipTarget ? 0 : Math.PI;
-  e.currentTarget.textContent = flipTarget ? "Turn it back" : "Turn it over";
+  e.currentTarget.querySelector(".t").textContent = t(flipTarget ? "Turn it back" : "Turn it over");  // keeps the icon
 });
 const failed = id => {  // the spinner stops and says so; the renders further down still show the set
   const el = document.getElementById(id);
-  if (el) { el.classList.add("failed"); el.innerHTML = "<span>The 3D model didn't load. The pictures below show it.</span>"; }
+  if (el) { el.classList.add("failed"); el.innerHTML = `<span>${esc(t("The 3D model didn't load. The pictures below show it."))}</span>`; }
 };
 show(current).catch(() => failed("pieceLoading"));
 
@@ -142,7 +166,7 @@ new IntersectionObserver((entries, io) => {
   io.disconnect();
   B = stage(boardEl, { fov: 32, exposure: 1.0 });
   B.controls.addEventListener("start", () => { auto = false; });
-  loader.load("models/board.glb", g => {
+  loader.load(ROOT + "models/board.glb", g => {
     const s = g.scene;
     halfA = s.getObjectByName("halfA");
     B.scene.add(s);
