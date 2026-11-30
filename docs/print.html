@@ -31,9 +31,9 @@
 <section class="band" id="downloads" style="padding-top:clamp(36px,5vw,72px)"><div class="wrap">
   <div class="head"><span class="say mark" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">kāi</span><b>開</b><span class="jp">hoi1</span></span><span class="c"><span class="py">jú</span><b>局</b><span class="jp">guk6</span></span></span>
     <h2>Print your own.</h2></div>
-  <p class="intro">Open a 3MF in Bambu Studio and every part already knows its filament: slot 1, the bulk colour, on the X2D's single-spool nozzle; slots 2 and 3 from the AMS. Print in this order. The two test prints come first: they're your opening.</p>
+  <p class="intro">Open a 3MF in Bambu Studio and every part already has its filament assigned: slot 1, the bulk colour, goes on the X2D's single-spool nozzle, and slots 2 and 3 come from the AMS. Print the files in this order. The two test prints come first: they're your opening.</p>
   <ol class="steps" id="dl"></ol>
-  <div class="also" id="dlAlso"><span class="t">Also</span></div>
+  <div class="also" id="dlAlso"><span class="t">Other files</span></div>
   <div class="cols" style="margin-top:40px">
     <div><h3>You'll need</h3><ul class="list">
       <li>81 magnets, 4 × 6 mm: 32 in the pieces, 45 sealed in the board, 4 catches</li>
@@ -42,10 +42,11 @@
       <li>PLA in bronze, off-white and black for the pieces; cream, brown and white for the board</li>
       <li>A matched pair of 0.2 mm hotends for the pieces; 0.4 mm for the board</li></ul></div>
     <div><h3>Two pauses per print</h3><ul class="list">
+      <li>To add a pause in Bambu Studio's preview, right-click the layer slider on the first layer above each height and choose Add pause.</li>
       <li><b>Pieces:</b> at <b>2.6 mm</b> drop a steel disc into each piece; at <b>8.6 mm</b> a magnet, which snaps onto its disc.</li>
       <li><b>Board:</b> at <b>2.4 mm</b> drop the steel discs into the lid; at <b>7.6 mm</b> the magnets into the storage half.</li>
       <li><b>One rule for every magnet:</b> touch the end that goes in first to a finished piece's underside. If it pulls, drop it in that way. (For the very first four, take them off one stacked column without turning them over.)</li>
-      <li>To add the pauses in Bambu Studio's preview, right-click the layer slider and choose Add pause, on the first layer above each height.</li></ul></div>
+      <li><b>Glue:</b> a dot of CA under each board magnet stops it jumping to the nozzle.</li></ul></div>
   </div>
 </div></section>
 </main>
@@ -64,8 +65,8 @@
 const ROOT = document.documentElement.dataset.root || "", T = window.XQ_T || {}, t = s => T[s] || s;  // see src/i18n.py
 const REL = "https://github.com/alexnodeland/xiangqi/releases/download/v0.2.0/";  // the tag is pyproject.toml's version (tests/test_site.py)
 const DL = [  // in print order
-  ["xiangqi-coupon.3mf", "Piece test", "Four real pieces with every tone mark, both text colours and the pieces' two pauses.", "0.2 mm nozzle · about 2.5 h"],
-  ["xiangqi-hinge-coupon.3mf", "Hinge test", "The middle of the hinge, with three magnet and three disc pockets: the fold, the board's pauses and the grip.", "0.4 mm nozzle · under 1 h"],
+  ["xiangqi-coupon.3mf", "Piece test", "Four real pieces that test every tone mark, both text colours and the pieces' two pauses.", "0.2 mm nozzle · about 2.5 h"],
+  ["xiangqi-hinge-coupon.3mf", "Hinge test", "The middle of the hinge, with three magnet and three disc pockets, to test the fold, the board's pauses and the grip.", "0.4 mm nozzle · under 1 h"],
   ["xiangqi-pieces-red.3mf", "Red pieces", "Sixteen weighted, white-topped pieces with bronze and oracle-bone tops, simplified sayings underneath. Two pauses.", "0.2 mm nozzle · about 9 h"],
   ["xiangqi-pieces-black.3mf", "Black pieces", "Sixteen weighted, black-topped pieces with oracle-bone, bronze and seal tops, traditional sayings underneath. Two pauses.", "0.2 mm nozzle · about 9 h"],
   ["xiangqi-board.3mf", "Folding board", "Both halves and the hinge in one print, face down, with two pauses.", "0.4 mm nozzle · about 9 h"]];

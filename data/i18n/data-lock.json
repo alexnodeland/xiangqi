@@ -128,8 +128,8 @@
   "zh": "4a6f050edb15"
  },
  "pieces/advisor/black/story": {
-  "en": "f053ed8e97d0",
-  "zh": "0a4958e3474d"
+  "en": "a2da5ba18a25",
+  "zh": "f8d4ec79af5f"
  },
  "pieces/advisor/black/top": {
   "en": "f9572d990082",
@@ -156,8 +156,8 @@
   "zh": "a590be8bc787"
  },
  "pieces/cannon/black/story": {
-  "en": "2e64cdcd09ed",
-  "zh": "ba3b5657131b"
+  "en": "440ac6feb363",
+  "zh": "ed7fe63682bf"
  },
  "pieces/cannon/black/top": {
   "en": "413af53bf2e6",
@@ -168,8 +168,8 @@
   "zh": "be44718b9037"
  },
  "pieces/cannon/red/story": {
-  "en": "086d17192794",
-  "zh": "5dfce7c20db4"
+  "en": "5847cfea2494",
+  "zh": "d679da47d72e"
  },
  "pieces/cannon/red/top": {
   "en": "72c9cd4b3dc1",
@@ -196,8 +196,8 @@
   "zh": "6c4af1d8965e"
  },
  "pieces/chariot/red/story": {
-  "en": "7c5be873a175",
-  "zh": "0cc8f41f17d8"
+  "en": "e224bdfccf87",
+  "zh": "ac2cdc5359ec"
  },
  "pieces/chariot/red/top": {
   "en": "b07738d15b63",
@@ -224,12 +224,12 @@
   "zh": "9126615f5ccb"
  },
  "pieces/elephant/red/story": {
-  "en": "6b8973cb21f6",
-  "zh": "d38f423e8135"
+  "en": "74d79736c3e3",
+  "zh": "f19da9420c08"
  },
  "pieces/elephant/red/top": {
-  "en": "1b036daf5404",
-  "zh": "faee198b77b8"
+  "en": "4971f189d3ea",
+  "zh": "e43ec84363d1"
  },
  "pieces/elephant/rule": {
   "en": "fc9bbc76e37b",
@@ -240,20 +240,20 @@
   "zh": "c080a3f0612a"
  },
  "pieces/general/black/story": {
-  "en": "26dbe0632552",
-  "zh": "bedb4e7d0aa3"
+  "en": "4fd9e30b9c54",
+  "zh": "e799f500f9c3"
  },
  "pieces/general/black/top": {
   "en": "f5748ef7c27e",
   "zh": "c564870e0a0c"
  },
  "pieces/general/red/saying/meaning": {
-  "en": "6e6804dbbebf",
-  "zh": "b9a4fcfc471f"
+  "en": "90e552ee578e",
+  "zh": "100927375e19"
  },
  "pieces/general/red/story": {
-  "en": "ccecd2c74409",
-  "zh": "bc99899467a6"
+  "en": "8fa85e84d816",
+  "zh": "54ea88a34a2b"
  },
  "pieces/general/red/top": {
   "en": "ed900cb72b17",
@@ -280,8 +280,8 @@
   "zh": "093fc60ca0a8"
  },
  "pieces/horse/red/story": {
-  "en": "6e4ee391cbab",
-  "zh": "f743284e7622"
+  "en": "20db17e10b08",
+  "zh": "a2ab50acd7a9"
  },
  "pieces/horse/red/top": {
   "en": "2b1df49b42c3",
@@ -292,8 +292,8 @@
   "zh": "02805280650c"
  },
  "pieces/soldier/black/saying/meaning": {
-  "en": "9d7e6890f5f6",
-  "zh": "9eab6c821ef1"
+  "en": "f38f29cb130a",
+  "zh": "c941ca43ad47"
  },
  "pieces/soldier/black/story": {
   "en": "72ac01503426",
