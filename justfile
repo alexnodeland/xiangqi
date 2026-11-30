@@ -54,9 +54,22 @@ i18n-check:
 lint:
     uv tool run ruff check src render tests
 
-# pytest: data rules, build reports (where built), site links
+# pytest: data rules, build reports (where built), site links; node: the studio's 3MF maker
 test:
     uv run --with pytest --with opencc-python-reimplemented==0.1.7 --with beautifulsoup4==4.12.3 pytest -q
+    node --test "tests/*.test.mjs"
+
+# the X2D slicer presets, flattened from the installed Bambu Studio's profiles, into out/x2d/
+presets:
+    python3 -I src/x2d_presets.py
+
+# the studio's 3MFs, sliced: every feature left out must slice, with fewer colour changes (needs Bambu Studio)
+studio-proof: presets
+    node src/studio_proof.mjs
+
+# the Bambu PLA colour catalogue (data/bambu-pla.json), read from the installed Bambu Studio
+colours:
+    uv run --script src/bambu_colours.py
 
 # a character's readings from Unihan and CUHK, before it goes into data/set.json (needs the network)
 readings +chars:

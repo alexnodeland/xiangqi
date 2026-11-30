@@ -1,24 +1,64 @@
-"""Fallback 3MFs: the same files with Josh-3D's project-settings block added (python3 -I src/fallbacks.py).
+"""3MFs with project settings: the same files with a three-filament project block (python3 -I src/fallbacks.py).
 
-Bambu Studio's command-line slicer needs that block to slice a file at all; with it, the coupon slices on X2D
-presets with every part's filament honoured. Use these only if Bambu Studio refuses the preset-free files in
-out/. Opening one asks you to switch the printer from the original's P1S to your X2D.
+Bambu Studio's command-line slicer needs a project block to slice a file at all; with this one, every file slices on
+X2D presets with each part's filament honoured. The block is Josh-3D's original, trimmed from his six filaments to
+the three these files use, with the colours of the set's own Bambu filaments (data/bambu-pla.json), so the slots
+open showing the right colours. Opening one asks you to switch the printer from the original's P1S to your X2D.
+
+The studio (docs/js/threemf.js) starts from these files: it leaves features out by moving parts between the three
+slots, and writes your colours into the block.
 """
 
+import json
 import os
 import shutil
 import zipfile
 
 ROOT = os.getcwd()
 SETTINGS = os.path.join(ROOT, "ref", "unz", "Metadata", "project_settings.config")
-SRC = ["out/pieces/xiangqi-coupon.3mf", "out/pieces/xiangqi-pieces-red.3mf", "out/pieces/xiangqi-pieces-black.3mf",
-       "out/board/xiangqi-hinge-coupon.3mf", "out/board/xiangqi-board.3mf"]
+COLOURS = json.load(open(os.path.join(ROOT, "data", "bambu-pla.json")))["colours"]
+CATALOGUE = {(c["line"], c["code"]): c for c in COLOURS}
+# each file's three slots, as (Bambu line, colour code): what the set is printed in
+BRONZE, WHITE, BLACK = ("PLA Basic", "10801"), ("PLA Basic", "10100"), ("PLA Basic", "10101")
+LATTE, COCOA = ("PLA Matte", "11800"), ("PLA Basic", "10802")
+FILES = {
+    "out/pieces/xiangqi-coupon.3mf": (BRONZE, WHITE, BLACK),
+    "out/pieces/xiangqi-pieces-red.3mf": (BRONZE, WHITE, BLACK),     # body, top disc + side text + saying, glyph
+    "out/pieces/xiangqi-pieces-black.3mf": (BRONZE, BLACK, WHITE),
+    "out/board/xiangqi-hinge-coupon.3mf": (LATTE, COCOA, WHITE),
+    "out/board/xiangqi-board.3mf": (LATTE, COCOA, WHITE),            # body + inlays, face, lines + text
+}
 DST = os.path.join(ROOT, "out", "fallback")
-os.makedirs(DST, exist_ok=True)
-for rel in SRC:
-    out = os.path.join(DST, os.path.basename(rel))
-    shutil.copyfile(os.path.join(ROOT, rel), out)
-    with zipfile.ZipFile(out, "a", zipfile.ZIP_DEFLATED) as z:
-        if "Metadata/project_settings.config" not in z.namelist():
-            z.write(SETTINGS, "Metadata/project_settings.config")
-    print("wrote", out)
+
+
+def three_filaments(d):
+    """Josh-3D's block is for a one-nozzle P1S with six filaments: every six-long list is per filament, the flush
+    matrix is 6 x 6 and the flush vector holds two values per filament. Keep the first three."""
+    n = len(d["filament_colour"])
+    out = {}
+    for k, v in d.items():
+        if isinstance(v, list) and len(v) == n:
+            v = v[:3]
+        elif k == "flush_volumes_matrix" and len(v) == n * n:
+            v = [v[r * n + c] for r in range(3) for c in range(3)]
+        elif k == "flush_volumes_vector" and len(v) == 2 * n:
+            v = v[:6]
+        out[k] = v
+    return out
+
+
+def main():
+    os.makedirs(DST, exist_ok=True)
+    base = three_filaments(json.load(open(SETTINGS)))
+    for rel, slots in FILES.items():
+        block = dict(base, filament_colour=[CATALOGUE[s]["hex"] for s in slots])
+        out = os.path.join(DST, os.path.basename(rel))
+        shutil.copyfile(os.path.join(ROOT, rel), out)
+        with zipfile.ZipFile(out, "a", zipfile.ZIP_DEFLATED) as z:
+            if "Metadata/project_settings.config" not in z.namelist():
+                z.writestr("Metadata/project_settings.config", json.dumps(block, indent=4))
+        print("wrote %s  %s" % (out, ", ".join("%s %s" % (CATALOGUE[s]["line"], CATALOGUE[s]["en"]) for s in slots)))
+
+
+if __name__ == "__main__":
+    main()

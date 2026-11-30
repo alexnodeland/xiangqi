@@ -15,6 +15,9 @@ jobs:
         with:
           python-version: "3.12"  # scikit-image has wheels for it; left alone, uv may pick a Python that has none
       - uses: extractions/setup-just@v3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"  # the studio's 3MF maker uses deflate-raw streams (Node 21+)
       - name: rsvg-convert (renders the glyph tracings)
         run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
       - run: just check
