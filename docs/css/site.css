@@ -48,10 +48,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 .site-nav nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-right:-8px}
 .site-nav nav::-webkit-scrollbar{display:none}
 .site-nav nav a{color:var(--line2);text-decoration:none;font-size:15px;padding:8px 10px;border-radius:8px;white-space:nowrap}
-.site-nav nav a:hover{color:#fff;background:rgba(242,233,216,.08)}
+@media(hover:hover){.site-nav nav a:hover{color:#fff;background:rgba(242,233,216,.08)}}
+.site-nav nav a:active{color:#fff;background:rgba(242,233,216,.08)}
 .langs{display:flex;gap:2px;flex:none;border:1px solid rgba(242,233,216,.28);border-radius:999px;padding:2px}
 .langs a{color:var(--line2);text-decoration:none;font:400 14px/1 var(--kai);padding:6px 10px;border-radius:999px;min-width:34px;text-align:center}
-.langs a:hover{color:#fff;background:rgba(242,233,216,.1)}
+@media(hover:hover){.langs a:hover{color:#fff;background:rgba(242,233,216,.1)}}
+.langs a:active{color:#fff;background:rgba(242,233,216,.1)}
 .langs a[aria-current]{background:var(--line);color:var(--board);font-weight:700}
 .navbar nav{margin-left:auto}
 .site-nav nav a[aria-current=page]{color:#fff;box-shadow:inset 0 -2px 0 var(--bronze-lt);border-radius:0}
@@ -86,18 +88,22 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 .btn:active{transform:translateY(1px)}
 .btn svg{width:17px;height:17px;flex:none}
 .btn.solid{background:var(--line);color:var(--board)}
-.btn.solid:hover{background:#fff}
+@media(hover:hover){.btn.solid:hover{background:#fff}}
+.btn.solid:active{background:#fff}
 .btn.ghost{border-color:rgba(242,233,216,.5);color:var(--line);background:transparent}
-.btn.ghost:hover{background:rgba(242,233,216,.12);border-color:rgba(242,233,216,.8)}
+@media(hover:hover){.btn.ghost:hover{background:rgba(242,233,216,.12);border-color:rgba(242,233,216,.8)}}
+.btn.ghost:active{background:rgba(242,233,216,.12);border-color:rgba(242,233,216,.8)}
 .btn.dark{background:var(--board);color:var(--line)}
-.btn.dark:hover{background:var(--board2)}
+@media(hover:hover){.btn.dark:hover{background:var(--board2)}}
+.btn.dark:active{background:var(--board2)}
 .btn.line{background:transparent;color:var(--ink);border-color:var(--rule)}
-.btn.line:hover{border-color:var(--bronze)}
+@media(hover:hover){.btn.line:hover{border-color:var(--bronze)}}
+.btn.line:active{border-color:var(--bronze)}
 
 /* the live piece */
 .stage{position:relative;aspect-ratio:1/1;border-radius:22px;background:radial-gradient(120% 90% at 50% 40%,#7a522a 0%,#45290f 72%);overflow:hidden;
   box-shadow:inset 0 0 0 1px rgba(242,233,216,.08)}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
 .stage canvas:active{cursor:grabbing}
 .stage .hint{position:absolute;left:14px;bottom:12px;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--line2);opacity:.85;pointer-events:none}
 .stage .hint svg{width:15px;height:15px}
@@ -107,19 +113,25 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 .loading span{grid-area:1/1;margin-top:28px;max-width:30ch;text-align:center}
 .loading.failed::before{display:none}.loading.failed span{margin-top:0}
 @keyframes spin{to{transform:rotate(360deg)}}
-.tools{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+/* one row always: the name wraps inside its own column, the button keeps its size (a long name used to push it
+   onto a line of its own) */
+.tools{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:14px}
 .tools button{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1.5px solid rgba(242,233,216,.5);color:var(--line);
-  border-radius:999px;padding:9px 16px;font:700 15px/1 var(--kai);cursor:pointer;min-height:42px;transition:background-color .15s,border-color .15s}
-.tools button:hover{background:rgba(242,233,216,.12);border-color:rgba(242,233,216,.8)}
+  border-radius:999px;padding:9px 16px;font:700 15px/1 var(--kai);cursor:pointer;min-height:42px;transition:background-color .15s,border-color .15s;
+  flex:none;white-space:nowrap}
+@media(hover:hover){.tools button:hover{background:rgba(242,233,216,.12);border-color:rgba(242,233,216,.8)}}
+.tools button:active{background:rgba(242,233,216,.12);border-color:rgba(242,233,216,.8)}
 .tools button svg{width:16px;height:16px}
-.now{display:flex;align-items:flex-end;gap:14px;min-height:64px}
-.now .say{font-size:44px;color:var(--line)}
-.now .what{font:400 16px/1.35 var(--kai);color:var(--line2);padding-bottom:6px}
+.now{display:flex;align-items:flex-end;gap:14px;min-height:64px;flex:1 1 auto;min-width:0}
+.now .say{font-size:44px;color:var(--line);flex:none}
+.now .what{font:400 16px/1.35 var(--kai);color:var(--line2);padding-bottom:6px;min-width:0}
+.now .what{display:grid}.now .what>*{grid-area:1/1}.now .what .ghost{visibility:hidden}
 .picker{display:grid;grid-template-columns:48px repeat(7,minmax(0,1fr));gap:7px;margin-top:14px;align-items:center}
 .picker .side-label{font:400 14px/1 var(--kai);color:var(--line2)}
 .picker button{aspect-ratio:1/1;border-radius:50%;border:2px solid transparent;padding:0;background:#3c2410;cursor:pointer;overflow:hidden;
   transition:transform .15s,border-color .15s;box-shadow:0 1px 0 rgba(0,0,0,.25)}
-.picker button:hover{transform:translateY(-2px)}
+@media(hover:hover){.picker button:hover{transform:translateY(-2px)}}
+.picker button:active{transform:translateY(-2px)}
 .picker button img{width:100%;height:100%;border-radius:50%}
 .picker button[aria-pressed=true]{border-color:var(--bronze-lt);transform:translateY(-2px)}
 
@@ -134,7 +146,7 @@ video.wide{width:100%;border-radius:0 0 22px 22px;background:#cdbfae;margin-top:
 .fact p{margin:.2em 0 0;color:var(--mute)}
 .boardview{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
 .boardstage{position:relative;aspect-ratio:4/3;border-radius:22px;background:radial-gradient(120% 90% at 50% 35%,#efe7da 0%,#cdbfae 80%);overflow:hidden;color:#6b5a48}
-.boardstage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.boardstage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
 .boardstage canvas:active{cursor:grabbing}
 .list{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .list li{padding-left:26px;position:relative}
@@ -159,7 +171,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
 .gallery figure{margin:0}
 .gallery button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:14px;overflow:hidden}
 .gallery img{width:100%;aspect-ratio:16/10;object-fit:cover;transition:transform .35s}
-.gallery button:hover img{transform:scale(1.03)}
+@media(hover:hover){.gallery button:hover img{transform:scale(1.03)}}
+.gallery button:active img{transform:scale(1.03)}
 .gallery figcaption{font:400 15px/1.4 var(--kai);color:var(--mute);margin-top:8px}
 dialog.viewer{border:0;padding:0;background:transparent;max-width:min(1400px,94vw);max-height:92vh;color:var(--line)}
 dialog.viewer::backdrop{background:rgba(20,12,4,.82);backdrop-filter:blur(4px)}
@@ -207,7 +220,9 @@ td.zh i{font-style:normal;margin-left:.35em;opacity:.85}
 /* --- dictionary popovers: a marked word, and the one card it opens ----------------------------------------- */
 .term{text-decoration:underline dotted 1.5px;text-decoration-color:var(--bronze);text-underline-offset:4px;cursor:help;border-radius:3px}
 .brown .term{text-decoration-color:var(--bronze-lt)}
-.term:hover,.term[aria-expanded=true]{background:color-mix(in srgb,var(--bronze) 14%,transparent)}
+.term[aria-expanded=true]{background:color-mix(in srgb,var(--bronze) 14%,transparent)}
+@media(hover:hover){.term:hover{background:color-mix(in srgb,var(--bronze) 14%,transparent)}}
+.term:active{background:color-mix(in srgb,var(--bronze) 14%,transparent)}
 .termcard{position:fixed;z-index:120;width:max-content;max-width:min(340px,calc(100vw - 16px));background:var(--board3);color:var(--line);
   border:1px solid rgba(242,233,216,.16);border-radius:14px;padding:13px 15px 14px;box-shadow:0 12px 32px rgba(20,10,0,.38);
   font:15px/1.5 var(--sans);animation:pop .12s ease-out}
@@ -235,7 +250,8 @@ td.zh i{font-style:normal;margin-left:.35em;opacity:.85}
 .foot h4{font-size:17px;color:var(--line);margin-bottom:10px}
 .foot nav{display:grid;gap:7px}
 .foot a{color:var(--line2);text-decoration:none;font-size:15px}
-.foot a:hover{color:#fff;text-decoration:underline}
+@media(hover:hover){.foot a:hover{color:#fff;text-decoration:underline}}
+.foot a:active{color:#fff;text-decoration:underline}
 .foot .legal{grid-column:1/-1;border-top:1px solid rgba(242,233,216,.14);padding-top:18px;font-size:13px;color:#bba98f;max-width:none}
 .foot .legal a{font-size:13px;color:#d9c7a8;text-decoration:underline}
 
@@ -245,6 +261,8 @@ td.zh i{font-style:normal;margin-left:.35em;opacity:.85}
   .picker .side-label{grid-column:1/-1;margin-top:4px}.say.mark{font-size:38px}.brand span{display:none}
   .steps li{grid-template-columns:40px minmax(0,1fr);gap:12px}.steps li::before{width:36px;height:36px;font-size:17px}
   .steps .btn{grid-column:1/-1;justify-self:stretch;justify-content:center}}
+@media(max-width:400px){.tools{gap:10px}.now{gap:10px}.now .what{font-size:15px}.tools button{padding:9px 13px}}
+@media(max-width:359px){.tools button{padding:9px 12px}.tools button .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 @media(max-width:640px){.site-nav nav{gap:0;margin-right:-6px}.site-nav nav a{font-size:14px;padding:8px 7px}.site-nav nav a.gh,.site-nav nav a.wide{display:none}.langs a{padding:6px 8px;min-width:30px}
   /* the talk table becomes a list on a phone: the English, then the two ways to say it side by side */
   table.talk thead{display:none}table.talk,table.talk tbody{display:block}
@@ -253,3 +271,14 @@ td.zh i{font-style:normal;margin-left:.35em;opacity:.85}
   table.talk td{border:0;padding:0;white-space:normal}table.talk td:first-child{grid-column:1/-1;font-size:14px;opacity:.85}
   table.talk td.zh span{font-size:19px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before{transition:none!important;animation-duration:0s!important}.termcard{animation:none}}
+
+/* touch: a swipe up or down over a 3-D view scrolls the page (a sideways drag turns it); no grey flash on tap; no
+   double-tap zoom on controls; and fingertip-sized targets where the drawn control is smaller than a finger */
+a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(pointer:coarse){
+  .site-nav nav a,.langs a{position:relative}
+  .site-nav nav a::after,.langs a::after{content:"";position:absolute;inset:-8px -1px}
+  input[type=range]{height:44px}
+  input[type=range]::-webkit-slider-thumb{width:30px;height:30px;margin-top:-12px}
+  input[type=range]::-moz-range-thumb{width:30px;height:30px}
+}

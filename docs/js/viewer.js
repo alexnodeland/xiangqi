@@ -39,6 +39,9 @@ function stage(el, { fov = 30, exposure = 1.0 } = {}) {
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.enablePan = false;
+  // OrbitControls claims every touch (touch-action: none), which traps a phone's scroll on the view: let vertical swipes
+  // scroll the page and keep sideways drags (and pinch) for turning
+  renderer.domElement.style.touchAction = "pan-y";
   const fit = () => {
     const w = el.clientWidth, h = el.clientHeight;
     renderer.setSize(w, h, false);
@@ -91,7 +94,18 @@ function label(name) {
   now.innerHTML = `<span class="sr">${esc(d.trad)}, ${esc(d.pinyin)}, ${esc(d.jyutping)}. ${esc(who)}, ${esc(t("Top:"))}${SP}${esc(zh(d, "top"))}.</span>` +
     `<span class="say" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">${esc(d.pinyin)}</span>` +
     `<b>${esc(d.trad)}</b><span class="jp">${esc(d.jyutping)}</span></span></span>` +
-    `<span class="what" aria-hidden="true">${esc(who)}<br>${esc(t("Top:"))}${SP}${esc(zh(d, "top"))}</span>`;
+    `<span class="what" aria-hidden="true"><span>${line(side, p)}</span>${ghosts()}</span>`;
+}
+
+const line = (side, p) => `${esc(pieceName(side, p))}<br>${esc(t("Top:"))}${SP}${esc(zh(p[side], "top"))}`;
+// every piece's label, invisible, in the same grid cell as the shown one: the row is always as tall as the longest
+// label at this width, so choosing another piece never moves what's below it
+let ghostHTML = "";
+function ghosts() {
+  if (!ghostHTML && data) {
+    ghostHTML = data.pieces.flatMap(p => ["red", "black"].map(side => `<span class="ghost">${line(side, p)}</span>`)).join("");
+  }
+  return ghostHTML;
 }
 
 // "Black chariot" in English; 黑方 車 in Chinese, in the page's script

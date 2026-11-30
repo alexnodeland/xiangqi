@@ -70,11 +70,15 @@ document.querySelectorAll(".langs a[hreflang]").forEach(a => a.addEventListener(
   }
 
   let current = null, showT = 0, hideT = 0;
+  // the visible part of the page: on a phone the visual viewport, less a strip at the bottom where Safari's floating
+  // toolbar sits over the page
+  const COARSE = matchMedia("(pointer: coarse)");
   function place(term) {
     const r = term.getBoundingClientRect(), cw = card.offsetWidth, ch = card.offsetHeight;
-    let left = Math.min(Math.max(8, r.left + r.width / 2 - cw / 2), innerWidth - cw - 8);
+    const vv = window.visualViewport, vw = vv ? vv.width : innerWidth, vh = (vv ? vv.height : innerHeight) - (COARSE.matches ? 72 : 0);
+    let left = Math.min(Math.max(8, r.left + r.width / 2 - cw / 2), vw - cw - 8);
     let top = r.bottom + 10;
-    if (top + ch > innerHeight - 8 && r.top - ch - 10 > 8) top = r.top - ch - 10;
+    if (top + ch > vh - 8 && r.top - ch - 10 > 60) top = r.top - ch - 10;
     card.style.left = `${left}px`;
     card.style.top = `${top}px`;
   }
@@ -103,13 +107,20 @@ document.querySelectorAll(".langs a[hreflang]").forEach(a => a.addEventListener(
     t.setAttribute("aria-describedby", "termcard");
     t.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { clearTimeout(hideT); showT = setTimeout(() => show(t), 110); } });
     t.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { clearTimeout(showT); hideT = setTimeout(hide, 160); } });
-    t.addEventListener("focus", () => show(t));
-    t.addEventListener("blur", () => { hideT = setTimeout(hide, 120); });
+    // focus opens the card only from the keyboard: a tap focuses the word too, and opening on that focus let the
+    // tap's own click close the card again, so a phone needed two taps
+    t.addEventListener("focus", () => { if (!refocus && t.matches(":focus-visible")) show(t); });
+    t.addEventListener("blur", e => { if (!card.contains(e.relatedTarget)) hideT = setTimeout(hide, 120); });
     t.addEventListener("click", e => { e.preventDefault(); clearTimeout(showT); current === t && !card.hidden ? hide() : show(t); });
     t.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); current === t ? hide() : show(t); } });
   }
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && current) { const t = current; hide(); t.focus({ preventScroll: true }); } });
+  let refocus = false;  // Escape hands focus back to the word without reopening its card
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && current) { const t = current; hide(); refocus = true; t.focus({ preventScroll: true }); refocus = false; }
+  });
+  card.addEventListener("focusout", e => { if (!card.contains(e.relatedTarget) && e.relatedTarget !== current) hideT = setTimeout(hide, 120); });
   document.addEventListener("pointerdown", e => { if (current && !e.target.closest(".term") && !e.target.closest("#termcard")) hide(); });
   addEventListener("scroll", () => { if (current) place(current); }, { passive: true });
   addEventListener("resize", () => { if (current) place(current); });
+  if (window.visualViewport) visualViewport.addEventListener("resize", () => { if (current) place(current); });
 })();
