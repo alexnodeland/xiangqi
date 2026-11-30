@@ -9,8 +9,12 @@ What's planned, in rough order. Open an issue if you'd like to help with one.
 
 ## On the website
 
-- **Hear each reading.** Mandarin and Cantonese audio for every character, from Wikimedia Commons recordings where
-  they exist and their licence allows, played from the dictionary cards.
+- **Hear each reading.** Mandarin and Cantonese audio from the dictionary cards. Checked 2026-11-30: openly licensed
+  native recordings on Wikimedia Commons (Lingua Libre and others) cover 13 of the set's 57 words in Mandarin and 12
+  in Cantonese, none of the 14 sayings, and get the readings that matter most wrong or leave them out (車 as jū /
+  geoi1, 將 as zoeng3). So: either a native Mandarin and a native Cantonese speaker record all 57 through Lingua
+  Libre (about an hour each, open licence, and Wiktionary gains them too), or synthesised speech from the readings
+  in `data/set.json`, labelled as synthetic and spot-checked by a native speaker.
 - **Try the moves.** A small board in the guide: pick a piece and see every point it can reach, with a hobbled
   horse, a blocked elephant and the cannon's screen shown.
 - **Studio files name the filament, not just its colour.** A studio download opens in Bambu Studio with your colours,
