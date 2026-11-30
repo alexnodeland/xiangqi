@@ -1,0 +1,18 @@
+name: ci
+# Every push and pull request: lint, the data rules, the whole 2-D art pipeline (tops, lineage, board face,
+# move guide) with its printability checks, and the website's links. The FreeCAD and Blender builds are heavy
+# and run locally (`just all`); their reports are gated by the same tests when present.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: extractions/setup-just@v3
+      - name: rsvg-convert (renders the glyph tracings)
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
+      - run: just check

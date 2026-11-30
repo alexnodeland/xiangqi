@@ -1,0 +1,14 @@
+# build outputs: regenerate with `just all`; print files ship as release assets
+out/
+render/*.log
+render/*.png
+__pycache__/
+*.pyc
+.DS_Store
+# Josh-3D's original project and meshes: download them from MakerWorld (see README), don't redistribute
+ref/ChineseChess_BambuPlate.3mf
+ref/unz/
+ref/parts/
+.venv/
+.pytest_cache/
+.ruff_cache/

@@ -1,0 +1,152 @@
+// The two live models on the landing page: a piece you can turn over, and a board you can fold.
+// Models are Draco-compressed glTF made by render/export_glb.py from the same STLs as the print files.
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const draco = new DRACOLoader().setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/");
+const loader = new GLTFLoader().setDRACOLoader(draco);
+const cache = new Map();
+const load = url => {
+  if (!cache.has(url)) cache.set(url, new Promise((ok, fail) => loader.load(url, g => ok(g.scene), undefined, fail)));
+  return cache.get(url).then(s => s.clone(true));
+};
+
+function stage(el, { fov = 30, exposure = 1.0 } = {}) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = exposure;
+  el.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const key = new THREE.DirectionalLight(0xffffff, 1.6);
+  key.position.set(1, 2, 1.5);
+  scene.add(key);
+  const camera = new THREE.PerspectiveCamera(fov, 1, 0.001, 50);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.enablePan = false;
+  const fit = () => {
+    const w = el.clientWidth, h = el.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  };
+  const ro = new ResizeObserver(fit);
+  ro.observe(el);
+  fit();
+  return { renderer, scene, camera, controls };
+}
+
+function frame(camera, controls, obj, dist = 2.2, elev = 0.45) {
+  const box = new THREE.Box3().setFromObject(obj);
+  const size = box.getSize(new THREE.Vector3()).length();
+  const c = box.getCenter(new THREE.Vector3());
+  controls.target.copy(c);
+  camera.position.set(c.x, c.y + size * elev, c.z + size * dist * 0.5);
+  camera.near = size / 100;
+  camera.far = size * 20;
+  camera.updateProjectionMatrix();
+  controls.minDistance = size * 0.6;
+  controls.maxDistance = size * 3;
+}
+
+// --- the piece ------------------------------------------------------------------------------------------------
+const pieceEl = document.getElementById("pieceStage");
+const P = stage(pieceEl, { fov: 28, exposure: 1.05 });
+P.controls.autoRotate = !reduced;
+P.controls.autoRotateSpeed = 1.6;
+const holder = new THREE.Group();
+P.scene.add(holder);
+let flipTarget = 0;
+const KINDS = ["chariot", "horse", "elephant", "advisor", "general", "canon", "soldier"];
+const IDS = { chariot: "chariot", horse: "horse", elephant: "elephant", advisor: "advisor", general: "general", canon: "cannon", soldier: "soldier" };
+let data = null;
+fetch("data/set.json").then(r => r.json()).then(d => { data = d; label(current); }).catch(() => {});
+let current = "black-chariot";
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// The piece's name as a reading stack (Mandarin above, Cantonese below), the way it wraps the piece's rim.
+function label(name) {
+  const [side, kind] = name.split("-");
+  const p = data && data.pieces.find(x => x.id === IDS[kind]);
+  const now = document.getElementById("pieceNow");
+  if (!p) return;
+  const d = p[side];
+  const who = `${side[0].toUpperCase() + side.slice(1)} ${p.en.toLowerCase()}`;
+  now.innerHTML = `<span class="sr">${esc(d.trad)}, ${esc(d.pinyin)}, ${esc(d.jyutping)}. ${esc(who)}, top: ${esc(d.top)}.</span>` +
+    `<span class="say" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">${esc(d.pinyin)}</span>` +
+    `<b>${esc(d.trad)}</b><span class="jp">${esc(d.jyutping)}</span></span></span>` +
+    `<span class="what" aria-hidden="true">${esc(who)}<br>Top: ${esc(d.top)}</span>`;
+}
+
+async function show(name) {
+  current = name;
+  document.querySelectorAll("#picker button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.name === name)));
+  label(name);
+  const obj = await load(`models/${name}.glb`);
+  holder.clear();
+  holder.add(obj);
+  holder.rotation.set(flipTarget, 0, 0);
+  document.getElementById("pieceLoading")?.remove();
+  if (!show.framed) { frame(P.camera, P.controls, holder, 3.4, 1.15); show.framed = true; }
+}
+
+const picker = document.getElementById("picker");
+for (const side of ["black", "red"]) for (const kind of KINDS) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.dataset.name = `${side}-${kind}`;
+  b.setAttribute("aria-label", `${side} ${kind}`);
+  b.innerHTML = `<img src="img/tops/${side}-${kind}.png" alt="">`;
+  b.addEventListener("click", () => show(b.dataset.name));
+  picker.appendChild(b);
+}
+document.getElementById("flipBtn").addEventListener("click", e => {
+  flipTarget = flipTarget ? 0 : Math.PI;
+  e.currentTarget.textContent = flipTarget ? "Turn it back" : "Turn it over";
+});
+show(current).catch(() => { document.getElementById("pieceLoading").textContent = "Couldn't load the model."; });
+
+// --- the board --------------------------------------------------------------------------------------------
+const boardEl = document.getElementById("boardStage");
+const range = document.getElementById("foldRange"), out = document.getElementById("foldOut");
+let B = null, halfA = null, auto = !reduced, t0 = performance.now();
+const setFold = deg => {
+  if (halfA) halfA.rotation.x = THREE.MathUtils.degToRad(deg);
+  range.value = String(Math.round(deg));
+  out.textContent = `${Math.round(deg)}°`;
+};
+range.addEventListener("input", () => { auto = false; setFold(+range.value); });
+new IntersectionObserver((entries, io) => {
+  if (!entries.some(e => e.isIntersecting)) return;
+  io.disconnect();
+  B = stage(boardEl, { fov: 32, exposure: 1.0 });
+  B.controls.addEventListener("start", () => { auto = false; });
+  loader.load("models/board.glb", g => {
+    const s = g.scene;
+    halfA = s.getObjectByName("halfA");
+    B.scene.add(s);
+    frame(B.camera, B.controls, s, 1.5, 0.75);
+    document.getElementById("boardLoading")?.remove();
+  }, undefined, () => { document.getElementById("boardLoading").textContent = "Couldn't load the model."; });
+}, { rootMargin: "200px" }).observe(boardEl);
+
+// --- one loop drives both -------------------------------------------------------------------------------
+(function tick(now) {
+  requestAnimationFrame(tick);
+  holder.rotation.x += (flipTarget - holder.rotation.x) * 0.08;
+  P.controls.update();
+  P.renderer.render(P.scene, P.camera);
+  if (B) {
+    if (auto && halfA) setFold(90 - 90 * Math.cos(((now - t0) / 1000) * 0.6));
+    B.controls.update();
+    B.renderer.render(B.scene, B.camera);
+  }
+})(performance.now());

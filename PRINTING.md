@@ -1,0 +1,297 @@
+# Printing and technical notes
+
+A remix of **Josh-3D's "Chinese Chess w/magnets!"** ([MakerWorld 153096](https://makerworld.com/models/153096),
+**CC BY-NC-SA**). The magnetic pucks and board geometry are his. This remix keeps the licence: personal and
+non-commercial use, share-alike, credit to Josh-3D.
+
+What changed:
+
+- **Tops:** the oldest attested form of each piece's character (oracle bone, bronze or seal script), from
+  public-domain vector tracings of attested forms. They replace the original pictograms.
+- **Sides:** simplified character · Mandarin pinyin · traditional character · Cantonese Jyutping, evenly spaced around
+  each puck. They're inlaid flush in the piece's own face colour.
+- **Undersides:** each piece carries a well-known saying containing its own character, laid out like a Chinese cash
+  coin around the magnet (red's in simplified, black's in traditional).
+- **Board margins:** file numbers 一…九 behind each back rank, and table talk along the sides (check, capture,
+  draw…) in Mandarin and Cantonese.
+- **Board:** folds at the river and is its own case.
+  - Half A stores all 32 pieces in wells. Each well floor shows that piece's lineage (oracle → bronze → seal →
+    modern).
+  - Half B's inside is a picture guide to how every piece moves.
+  - The board's magnets and steel discs are sealed in, out of sight; only the four catch magnets show, flush in
+    the rims.
+  - Rubber bumpers in its feet; every outer edge chamfered.
+- **Weight:** each piece carries its magnet sealed inside, with a 1/2-inch steel disc above it: about 3.5 g a piece,
+  against about 2.5 g for the original. The disc also backs the magnet, so it grips the board harder. (Printing the
+  pieces at 100% infill makes them about 5 g, and each plate takes about 14 h instead of 9.)
+  - The river reads 楚河 · Chǔ hé · co2 ho4 and 漢界 汉界 · Hàn jiè · hon3 gaai3.
+
+## Before printing (nothing here has been printed yet)
+
+1. **Open `out/pieces/xiangqi-coupon.3mf` in Bambu Studio.** Check for 4 objects with 5 parts each: body, side
+   text, top disc, top glyph and underside saying, on filaments 1, 2 and 3. If Bambu won't take a file, use the copy with the same
+   name in `out/fallback/`. Those carry Josh-3D's project settings block and ask you to switch the printer to the
+   X2D.
+2. **Print the two coupons:** the 4 pieces, and the hinge.
+   - The piece coupon has the pieces' two pauses (steel discs, then magnets; see Print): it rehearses them.
+   - Check the side text and tone marks, and the weight in the hand.
+   - Check that the hinge coupon folds a full 180° without welding.
+3. **Test the grip and the pauses.** The hinge coupon has three sealed magnets in half A and three sealed steel discs
+   in half B (x = −23, 0, 23). Add the two pauses (2.4 mm and 7.6 mm, see Print), drop them in, and compare how a
+   coupon piece grips each half before committing to the full board.
+
+What has been checked:
+
+- **Geometry:** every build check passes (`out/*/report.json`), and the board's fold has been swept from 0° to
+  180°.
+- **Bambu's importer** reads every part's filament.
+- **Slicing:** all five files slice on the X2D presets with every filament in use (table below). That's through
+  the `out/fallback/` copies, because Bambu Studio's command-line slicer needs a project-settings block. The
+  preset-free files in `out/` are meant for the GUI, which is step 1.
+
+## Files
+
+| Path | What |
+|---|---|
+| `out/pieces/xiangqi-coupon.3mf` | **Print first.** 4 real pieces (將 傌 俥 卒) covering every tone mark, the hardest strokes and both text colours. |
+| `out/pieces/xiangqi-pieces-red.3mf`, `-black.3mf` | 16 pieces per plate, every part's filament pre-assigned. |
+| `out/board/xiangqi-hinge-coupon.3mf` | **Print first.** The middle 80 mm of the hinge, both halves, print-in-place. Check that it folds 180° freely. |
+| `out/board/xiangqi-board.3mf` | The folding board, open, face down, hinge printed in place. |
+| `out/pieces/variants/*.step`, `out/board/board.step` | CAD for further remixing. |
+| `render/*.png` | Previews. |
+| `out/*/report.json` | Every check the build ran. |
+
+## Nozzles and filaments
+
+**Nozzles:**
+
+- **Pieces: a matched pair of 0.2 mm hotends.** Every stroke is at least 0.25 mm, so tone marks, top glyphs and
+  coin characters keep their detail. Bambu Studio's X2D 0.2 presets assume both nozzles are 0.2.
+- **Board: the 0.4 mm pair.** Its artwork is designed to 0.4 rules (strokes 0.5 mm, gaps 0.3 mm), which keeps it
+  a ~9 h print.
+
+**Mapping on your X2D** (AMS on the left nozzle, one spool on the right):
+
+| Slot | Pieces | Board | Nozzle |
+|---|---|---|---|
+| 1 | bronze body | cream body | **right** (the single spool: the bulk colour) |
+| 2 | off-white: red's tops, side text and underside; black's glyphs | brown: field, lineage, move guide | left (AMS) |
+| 3 | black: black's tops, side text and underside; red's glyphs | white: lines and margin text | left (AMS) |
+
+With this mapping, every layer of the pieces' side-text band switches nozzles rather than swapping filament. The
+AMS only swaps between 2 and 3 in a piece's top and bottom millimetre and in the board's face layers. Set the
+filament-to-nozzle grouping in Bambu Studio's filament panel.
+
+Red's pieces are the white-topped ones; red moves first. Put a real red in slot 2 if you like.
+
+## Print
+
+Bambu Studio's command-line slicer (2.9) on the X2D system presets, PLA Basic in three slots: the pieces on a
+pair of 0.2 mm hotends at 0.10 mm layers, the board on 0.4 mm at 0.20 mm. Every file slices, every part lands on
+its filament, and the weights include purge.
+
+| File | Nozzle | Layers | Time | Filament (slots 1 / 2 / 3) | Filament changes |
+|---|---|---|---|---|---|
+| piece coupon (4) | 0.2 | 0.10 mm | ~2.6 h | 13 / 19 / 1 g | 69 (both sides on one plate) |
+| red plate (16) | 0.2 | 0.10 mm | ~9.0 h | 28 / 6 / 2 g | 9 |
+| black plate (16) | 0.2 | 0.10 mm | ~8.9 h | 26 / 3 / 6 g | 9 |
+| hinge coupon | 0.4 | 0.20 mm | ~0.8 h | 9 / 3 / 1 g | 1 |
+| board | 0.4 | 0.20 mm | ~9.3 h | 134 / 43 / 9 g | 5 |
+
+The CLI put every filament on one nozzle. Assign them across both nozzles in the GUI and the coupon's changes
+become fast nozzle swaps.
+
+- **Pieces:**
+  - Print with the 0.2 mm hotends at 0.08–0.10 mm layers (the X2D 0.2 presets).
+  - They print top face down, as in the original, at the preset's infill.
+  - Two pauses per plate, for the steel discs and then the magnets (below).
+  - Every stroke is at least 0.25 mm (glyphs at least 0.28 mm).
+- **Board:**
+  - Print at 0.2 mm layers, face down and open, about 225 × 246 mm.
+  - It sits at x 26–251 mm, inside the X2D's two-nozzle zone (x ≥ 20.5).
+  - Only the first 1 mm (the face) and the 0.4 mm lineage layer on half A's tray floor change colour.
+  - The hinge works the way Josh-3D's case hinge does: short 45° cone pins in cone sockets, which need no
+    support, with 0.45 mm clearance and 0.5 mm between knuckles. The halves are 0.4 mm apart where closest.
+    This exact hinge is new and unprinted, so the hinge coupon comes first.
+- **Closed:** the case is 16.0 mm thick plus the hinge spine.
+- **Stored pieces:** each stands in a Ø22 × 4.8 mm well with 0.3 mm of clearance and 0.8 mm of headroom under the
+  lid.
+- **Print pauses:** add them in Bambu Studio's preview by right-clicking the layer slider and choosing Add pause.
+  The pause runs *before* the layer you pick prints.
+  - **Pieces, at 2.6 mm:** pick the first layer above 2.6 mm (2.7 mm at 0.1 mm layers). Drop a steel disc flat into
+    each piece's wide pocket.
+  - **Pieces, at 8.6 mm:** pick 8.7 mm. Drop a magnet down each piece's narrow pocket; it snaps onto the disc, so it
+    needs no glue.
+  - **Board, at 2.4 mm:** pick the first layer above 2.4 mm (2.6 mm at 0.2 mm layers). Drop the 45 steel discs into half
+    B's pockets; an adhesive-backed disc goes in sticky side down.
+  - **Board, at 7.6 mm:** pick 7.8 mm. Drop the 45 board magnets into half A's pockets.
+  - **Polarity:** see Hardware below. Once a magnet is printed over, its polarity is fixed.
+  - **Glue:** a dot of CA under each board magnet stops it jumping to the nozzle.
+  - The hinge coupon has three of each board pocket, so it rehearses both board pauses.
+- **Play:** the board stands on four rubber bumpers, one in each foot, level with the hinge (the knuckles reach
+  3.5 mm below the rims). Opened flat, the river edges stop it 2-3° past flat, so it never folds backwards. When
+  closed, the feet nest in the other half's recesses, bumpers and all, and line the halves up.
+- **Edges:** every outer edge of the case has a 0.8 mm chamfer; the river seam stays square.
+- **Grip:** the board magnets sit 1.4 mm under the face (the original's were 2.0 mm), so pieces grip a little
+  harder than on Josh-3D's board. The steel discs in half B sit 1.0 mm under.
+
+## Hardware
+
+| Qty | Part | Where |
+|---|---|---|
+| 32 | 4 × 6 mm magnets | pieces, sealed in at a print pause on top of the steel disc |
+| 32 | 1/2-inch steel discs, the same as below | pieces, sealed in at a print pause: weight, and a backing plate for the magnet |
+| 45 | 4 × 6 mm magnets | half A, under the points, sealed in at a print pause |
+| 4 | 4 × 6 mm magnets | catch magnets, two per half at the far edge |
+| 45 | 1/2-inch (12.7 mm) steel discs 1 mm thick (the pieces take up to 1.2 mm, the board 1.4 mm: measure other discs before printing), sold as magnet strike plates (e.g. [totalElement, 250 pack](https://www.amazon.com/totalElement-Steel-Discs-Strike-Plates/dp/B091J97J2B)). 3/8-inch or 10 mm discs fit too. Plain or adhesive-backed; mild steel or 430 stainless, not 304, which is barely magnetic | half B, under the points, sealed in at a print pause (magnets there would repel half A's when closed). With the pieces' 32 that's 77 discs: one 250 pack |
+| 4 | Round rubber bumpers, 8 mm across, 2-2.5 mm thick (e.g. 3M Bumpon SJ5302) | one in each foot's seat |
+
+**Polarity:**
+
+One rule covers every magnet, in the pieces and in the board: **touch the end that goes in first to a finished
+piece's underside. If it pulls, drop it in that way.** It works for both prints:
+
+- **Board** (printed face down): a magnet's lower end ends up under the playing face, so it has to pull a piece's
+  underside.
+- **Pieces** (printed top down): a magnet's upper end ends up at the underside. A lower end that pulls the
+  reference's underside leaves the reference's own pole at the new piece's underside.
+- **The very first four** (the piece coupon, before any finished piece exists): stack them into one column and take
+  each off the top without turning it over. From then on, a coupon piece is the reference.
+- **Catch magnets:** they sit in open pockets after printing. Put the half-A ones in first, then hold each half-B
+  magnet against its partner to find the right face, and glue them.
+
+
+## The move guide (inside the lid)
+
+Eight panels, read like the traditional piece order:
+
+- **Back row:** a key (象棋 xiàngqí · zoeng6 kei4, the symbols, "Red moves first"), then General, Advisor,
+  Elephant.
+- **Front row:** Horse, Chariot, Cannon, Soldier.
+
+Each panel shows the piece's two tops (red's and black's, the same glyphs as on the pieces) with their characters,
+the English name and pinyin, a diagram on board points, and a short note.
+
+**Symbols:** ● this piece, ○ can move here, ■ a piece in the way, ✕ not allowed, ◉ can capture, ≈ the river.
+
+**The diagrams show:**
+
+- the palace for the general and advisor
+- the elephant's two-point diagonal, which a piece in between blocks and which never crosses the river
+- the horse's straight-then-diagonal step and its blocked "leg"
+- the chariot sliding any distance
+- the cannon jumping its screen to capture
+- the soldier before and after the river
+
+**Text:** the note text is 2.6 mm cap height, at the limit of a 0.4 nozzle. `out/board/guide.json` records how much
+of the ink is that fine (letter joins and arrow tips, about 8%).
+
+## Under each piece: a saying, like a coin
+
+The magnet sits in the middle like the hole of a 方孔錢 cash coin. Around it are a rim, a square frame and four
+characters, upright, read clockwise from the top. Each saying is a dictionary headword containing the piece's own
+character. Readings, meanings and sources are in `ref/sayings-and-talk.md`.
+
+| Piece | Red | Black |
+|---|---|---|
+| General | 弃车保帅 qì jū bǎo shuài · hei3 geoi1 bou2 seoi3: give up the chariot to save the general | 將門虎子 jiàng mén hǔ zǐ · zoeng3 mun4 fu2 zi2: a tiger cub from a general's house |
+| Advisor | 学优而仕 xué yōu ér shì · hok6 jau1 ji4 si6: study well, then serve | 身先士卒 shēn xiān shì zú · san1 sin1 si6 zeot1: lead from the front |
+| Elephant | 出将入相 chū jiàng rù xiàng · ceot1 zoeng3 jap6 soeng3: general abroad, minister at home | 盲人摸象 máng rén mō xiàng · maang4 jan4 mo2 zoeng6: the blind men and the elephant |
+| Chariot | 车水马龙 chē shuǐ mǎ lóng · geoi1 seoi2 maa5 lung4: bustling traffic | 前車之鑑 qián chē zhī jiàn · cin4 geoi1 zi1 gaam3: learn from the cart that overturned ahead |
+| Horse | 马到成功 mǎ dào chéng gōng · maa5 dou3 sing4 gung1: instant success | 塞翁失馬 sài wēng shī mǎ · coi3 jung1 sat1 maa5: a setback may be a blessing |
+| Cannon | 如法炮制 rú fǎ páo zhì · jyu4 faat3 paau3 zai3: follow the old recipe | 一炮而紅 yī pào ér hóng · jat1 paau3 ji4 hung4: overnight fame |
+| Soldier | 兵贵神速 bīng guì shén sù · bing1 gwai3 san4 cuk1: speed is everything | 過河卒子 guò hé zú zi · gwo3 ho4 zeot1 zi2: across the river, no way back |
+
+**Readings to notice:**
+
+- **車** is jū in 棄車保帥 but chē in 車水馬龍. Cantonese keeps geoi1 in both.
+- **炮** is páo in 如法炮制. That is its oldest meaning, to roast or prepare medicine, which is what 說文 records.
+- **將軍 ("check!")** is jiāng / zoeng1, not the piece's jiàng / zoeng3.
+
+## Board margins
+
+- **File numbers.** Each player counts the files 一 to 九 from their own right, so red's 一 is black's 九.
+  - Printed notation uses 一–九 for red and 1–9 for black. Here both sides use characters.
+  - Moves are written piece, file, verb, number: 進 advance, 退 retreat, 平 sideways.
+  - The classic first move 炮二平五: red's cannon slides from file 2 to the central file 5.
+- **Table talk**, two lines per side margin (checkmate is in the README and on the companion page only, because its everyday
+  Cantonese term is unconfirmed):
+
+| English | Mandarin | Cantonese |
+|---|---|---|
+| check | 将军 jiāngjūn | 將軍 zoeng1 gwan1 |
+| checkmate | 将死 jiāngsǐ | 將死 zoeng1 sei2 |
+| capture | 吃 chī | 食 sik6 |
+| draw | 和棋 héqí | 打和 daa2 wo4 |
+| take back | 悔棋 huǐqí | 悔棋 fui3 kei2 |
+| resign | 认输 rènshū | 認輸 jing6 syu1 |
+| play chess | 下棋 xiàqí | 捉棋 zuk1 kei2 |
+| central cannon | 炮二平五 pào èr píng wǔ | paau3 ji6 ping4 ng5 |
+
+## The characters
+
+Readings come from Wiktionary's pronunciation sections. The Cantonese is cross-checked against Unihan, CUHK's 粵語審音配詞字庫 and CantoDict.
+
+- **車:** read jū in Mandarin and geoi1 in Cantonese when it is the chess piece (not chē / ce1).
+- **仕 / 士:** both si6. CUHK's 粵語審音配詞字庫 lists 仕 with that single reading, so it is a homophone of 士 in Cantonese too.
+- **Jyutping:** the Linguistic Society of Hong Kong's standard romanisation. The number is the tone (1–6).
+
+| Piece | Red 简 / 繁 · pinyin · Jyutping | Black 简 / 繁 · pinyin · Jyutping | Top: red / black |
+|---|---|---|---|
+| General | 帅 / 帥 · shuài · seoi3 | 将 / 將 · jiàng · zoeng3 | 帥 bronze / 將 seal |
+| Advisor | 仕 / 仕 · shì · si6 | 士 / 士 · shì · si6 | 士 bronze (both) |
+| Elephant | 相 / 相 · xiàng · soeng3 | 象 / 象 · xiàng · zoeng6 | 相 oracle (composed) / 象 oracle |
+| Chariot | 车 / 俥 · jū · geoi1 | 车 / 車 · jū · geoi1 | 車 bronze / 車 oracle |
+| Horse | 马 / 傌 · mǎ · maa5 | 马 / 馬 · mǎ · maa5 | 馬 bronze / 馬 oracle |
+| Cannon | 炮 / 炮 · pào · paau3 | 炮 / 砲 · pào · paau3 | 火 oracle / 石 oracle |
+| Soldier | 兵 / 兵 · bīng · bing1 | 卒 / 卒 · zú · zeot1 | 兵 oracle / 卒 bronze |
+
+### How the tops were chosen
+
+`ref/etymology-research.md` has the full notes and sources: Wiktionary glyph origins and the CUHK 漢語多功能字庫.
+
+- **Shown:** the oldest attested form, from Wikimedia Commons' Ancient Chinese Characters project (public-domain
+  vector tracings of attested forms; `ref/glyphs/SOURCES.md`). Nothing is drawn from memory.
+- **Thickened for printing:** every stroke is at least 0.5 mm, and gaps under 0.3 mm are closed for a 0.4 mm
+  nozzle. The forms are slightly bolder than the originals and fine interior detail merges, most visibly in the
+  chariot's spoked wheels.
+- **Later characters** (俥, 傌, 砲, and 仕 with no tracing) show the oldest form of the part that carries the
+  meaning: 車, 馬, 石 and 士.
+- **Contested readings** use the form whose identification is safest: bronze 卒, not the disputed oracle-bone 卒;
+  bronze 士, the axe blade.
+- **相** is the one composition. It uses the traced oracle-bone 木 (tree) and 目 (eye), placed as in the attested
+  oracle-bone 相 (CUHK E357, 合集36901): tree on the left, eye on the right, stood on end.
+
+The stories in brief, with disputes flagged:
+
+- **車:** a chariot from above, two wheels on an axle and a pole to the yoke.
+- **馬:** a horse drawn on end with a flowing mane. The four dots at the bottom are legs, not fire.
+- **象:** an elephant with its trunk raised.
+- **相:** an eye looking at a tree, "to inspect". "Minister" came later, and 相 and 象 are homophones (xiàng).
+- **兵:** two hands gripping an axe or adze. It meant "weapon" first, then "soldier". The 丘 + 八 story is folk
+  etymology.
+- **卒:** a garment (衣) with a mark. Scholars disagree whether the mark meant "finished sewing" or a uniform.
+- **士:** most scholars see an axe blade, the warrior's weapon. 說文's "one + ten" reading is later.
+- **砲:** stone (石) + 包 for the sound. It named a stone-throwing catapult, which is what the piece first was.
+  The oldest form of 石 is a hanging stone chime.
+- **炮:** fire (火) + 包. In 說文 it meant roasting meat; "cannon" came after gunpowder.
+- **帥:** contested. The oldest forms may show hands and a staff ("to lead"), or a cloth held in both hands.
+- **將:** a hand (寸) offering meat (⺼), with 爿 for the sound (maybe an offering table). It is attested from the
+  Warring States; "general" came later.
+- **Red/black characters:** the different characters for the two sides are later. Song-dynasty chess coins used
+  the same characters on both sides.
+
+## Rebuild
+
+```sh
+uv run --script src/glyphs.py          # tops + tray lineage from ref/glyphs (about 1 min)
+uv run --script src/boardface.py       # board face: grid (checked against the original), river text, squares
+uv run --script src/guide.py           # the move guide for the lid
+/Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd src/pieces.py   # 14 piece variants (~4 min)
+/Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd src/board.py    # folding board (~15 min)
+/opt/homebrew/bin/blender -b -P render/render_pieces.py
+/opt/homebrew/bin/blender -b -P render/render_board.py
+```
+
+Fonts: Noto Sans CJK SC/TC Bold (SIL OFL, `fonts/`). The original's parts are extracted from Josh-3D's project by
+`src/extract_3mf.py` into `ref/parts/`.

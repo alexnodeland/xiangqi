@@ -1,0 +1,26 @@
+# `just hooks` installs these. The heavy builds are not hooked; `just all` runs them.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.6
+    hooks:
+      - id: ruff
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-json
+      - id: check-yaml
+      - id: end-of-file-fixer
+        exclude: '\.(svg|stl|glb|3mf)$'
+      - id: trailing-whitespace
+        exclude: '\.(svg|stl|glb|3mf)$'
+      - id: check-added-large-files
+        args: ["--maxkb=6000"]
+        exclude: ^fonts/  # the pinned Noto CJK fonts the builds use (OFL), about 14 MB together
+  - repo: local
+    hooks:
+      - id: data-and-site
+        name: data rules and site links
+        entry: uv run --with pytest pytest -q tests/test_data.py tests/test_site.py
+        language: system
+        pass_filenames: false
+        files: '^(data/|docs/|src/boardface\.py|src/glyphs\.py|tests/)'

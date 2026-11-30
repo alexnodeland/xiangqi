@@ -1,0 +1,186 @@
+<div align="center">
+
+<img src="docs/media/assemble.gif" alt="All 32 pieces settling onto the board" width="720">
+
+# 象棋 Xiangqi
+
+### A Chinese chess set that teaches you to read it
+
+Oracle-bone tops · simplified & traditional · Mandarin & Cantonese · sayings underneath · a board that is its own case
+
+🧪 **Status: designed and checked in CAD, not printed yet.** Print the two coupons first, and open an issue with what you find.
+
+[![ci](https://github.com/alexnodeland/xiangqi/actions/workflows/ci.yml/badge.svg)](https://github.com/alexnodeland/xiangqi/actions/workflows/ci.yml)
+[![pages](https://github.com/alexnodeland/xiangqi/actions/workflows/pages.yml/badge.svg)](https://alexnodeland.github.io/xiangqi/)
+[![models: CC BY-NC-SA 4.0](https://img.shields.io/badge/models-CC%20BY--NC--SA%204.0-8a6f3a)](LICENSE-MODELS.md)
+[![code: MIT](https://img.shields.io/badge/code-MIT-5a3818)](LICENSE)
+
+**[🌐 Website](https://alexnodeland.github.io/xiangqi/) · [📖 Companion guide](https://alexnodeland.github.io/xiangqi/guide.html) · [⬇️ Download the prints](https://github.com/alexnodeland/xiangqi/releases/tag/v0.1.0)**
+
+</div>
+
+---
+
+## ✨ Every piece tells you four things
+
+<img src="docs/img/pieces-tops.jpg" alt="The fourteen tops in ancient script" width="100%">
+
+| | | |
+|:-:|---|---|
+| 🏺 | **Top** | The oldest attested form of the character: oracle bone, bronze or seal script, from public-domain tracings of real inscriptions. Red wears bronze, black mostly oracle bone. |
+| 🔤 | **Side** | Simplified + Mandarin pinyin, traditional + Cantonese Jyutping, evenly spaced around the rim: **车 jū · 車 geoi1** |
+| 🪙 | **Underside** | A well-known saying with the piece's own character, set like a Chinese cash coin around the magnet: **過河卒子**, a soldier across the river can't go back |
+| 🧲 | **Inside** | A sealed 4 × 6 mm magnet on a 1/2-inch steel disc: about 3.5 g in the hand, and the disc backs the magnet so it grips the board harder |
+
+<table><tr>
+<td width="50%"><img src="docs/media/explode.gif" alt="A piece coming apart into its layers"></td>
+<td width="50%"><img src="docs/img/pieces-undersides.jpg" alt="The coin-style sayings on the undersides"></td>
+</tr><tr>
+<td><img src="docs/img/pieces-turn-black-general.jpg" alt="将 jiàng · 將 zoeng3 around the black general"></td>
+<td><img src="docs/img/pieces-coupon.jpg" alt="Four pieces with their side text"></td>
+</tr></table>
+
+## 🪵 The board is the case
+
+<div align="center"><img src="docs/media/fold.gif" alt="The lid folding shut over the pieces" width="640"></div>
+
+The board folds at the river on a print-in-place hinge. Flip it over and the halves are trays that close rim to
+rim into a **16 mm** case:
+
+- 🕳️ **32 wells**, one per piece, each with its character's lineage on the floor: oracle bone → bronze → seal → modern
+- 🗺️ **A picture guide to every move** inside the lid, with the pieces' own tops as icons
+- 🔢 **File numbers 一…九** behind each back rank, and 💬 **table talk** in the margins (check, capture, draw) in
+  Mandarin and Cantonese
+- 🧲 **Hidden magnets and steel**, sealed in at two print pauses, and catch magnets to hold it shut
+- 🪶 **Rubber feet and chamfered edges**: it sits quietly on the table and closes softly
+
+<table><tr>
+<td><img src="docs/img/board-tray-lineage.jpg" alt="The lineage on the well floors"></td>
+<td><img src="docs/img/board-lid-guide.jpg" alt="The move guide inside the lid"></td>
+</tr><tr>
+<td><img src="docs/img/board-open.jpg" alt="Open, pieces in their wells"></td>
+<td><img src="docs/img/board-closed.jpg" alt="Closed"></td>
+</tr></table>
+
+<div align="center"><img src="docs/media/flyover.gif" alt="A flyover of the board set up for a game" width="640"></div>
+
+## 🖨️ Print it
+
+Everything is on **[release v0.1.0](https://github.com/alexnodeland/xiangqi/releases/tag/v0.1.0)**, a pre-release until the first prints are in: Bambu Studio 3MFs
+with every part's filament pre-assigned, plus STL and STEP. The details are in **[PRINTING.md](PRINTING.md)**.
+
+| | File | What | Nozzle |
+|:-:|---|---|:-:|
+| 1️⃣ | `xiangqi-coupon.3mf` | **Print first.** Four real pieces with every tone mark and both text colours, ~2.5 h | 0.2 |
+| 2️⃣ | `xiangqi-hinge-coupon.3mf` | **Print first.** The middle of the hinge, three magnet and three disc pockets: fold, pauses, grip | 0.4 |
+| ♟️ | `xiangqi-pieces-red.3mf` / `-black.3mf` | Sixteen weighted pieces per plate, ~9 h each, two pauses | 0.2 |
+| 🪵 | `xiangqi-board.3mf` | Both halves and the hinge in one print, face down, ~9 h, two pauses | 0.4 |
+| 📦 | `xiangqi-stl.zip` · `xiangqi-step.zip` | Every part for other slicers, and CAD for remixing | |
+
+**🧰 You'll need**
+
+- 81 magnets, 4 × 6 mm: 32 in the pieces, 45 sealed in the board, 4 catches
+- 77 steel discs, 1/2 inch × 1 mm (up to 1.2 mm fits), sold as magnet strike plates: 32 in the pieces, 45 in the board, all from
+  [one 250 pack on Amazon](https://www.amazon.com/totalElement-Steel-Discs-Strike-Plates/dp/B091J97J2B). Not 304 stainless, which is barely magnetic.
+- 4 round rubber bumpers, 8 mm across and 2–2.5 mm thick (e.g. 3M Bumpon SJ5302), for the feet
+- PLA in bronze, off-white and black for the pieces; cream, brown and white for the board
+
+**🎨 Filament slots on a Bambu X2D** (AMS on the left nozzle, one spool on the right)
+
+- Slot 1 is the bulk colour (bronze or cream) and goes on the **right** nozzle.
+- Slots 2 and 3 come from the AMS.
+- The pieces' side-text bands then switch nozzles instead of swapping filament.
+
+**⏸️ Two pauses per print**
+
+- **Pieces:** at **2.6 mm** drop a steel disc into each piece, then at **8.6 mm** a magnet, which snaps onto the disc.
+- **Board:** at **2.4 mm** drop the steel discs into the lid, then at **7.6 mm** the magnets into the storage half.
+- 🧭 **One polarity rule for every magnet:** touch the end that goes in first to a finished piece's underside. If it
+  pulls, drop it in that way. (For the piece coupon's first four, before any piece exists, take them off one stacked
+  column without turning them over.)
+
+## 📚 Learn as you play
+
+The **[companion guide](https://alexnodeland.github.io/xiangqi/guide.html)** covers each piece's story:
+
+- how its character grew from a picture, and why red and black differ
+- its readings in Mandarin and Cantonese
+- the saying on its underside
+- how to read the board's numbers (炮二平五!)
+
+| | Mandarin | Cantonese |
+|---|---|---|
+| check | 将军 jiāngjūn | 將軍 zoeng1 gwan1 |
+| capture | 吃 chī | 食 sik6 |
+| draw | 和棋 héqí | 打和 daa2 wo4 |
+| play chess | 下棋 xiàqí | 捉棋 zuk1 kei2 |
+
+**How the history was handled:**
+
+- Every glyph is a traced, attested form. Nothing is drawn from memory.
+- Disputed etymologies are flagged as disputed.
+- Every reading and saying is checked against at least two dictionaries: Wiktionary, Taiwan MOE, CUHK, words.hk
+  and CantoDict.
+
+The notes are in [`ref/etymology-research.md`](ref/etymology-research.md) and
+[`ref/sayings-and-talk.md`](ref/sayings-and-talk.md).
+
+## 🛠️ Build it yourself
+
+Everything is generated from source: **FreeCAD** (headless) for the solids, **Blender** for renders and
+animations, Python with [`uv`](https://docs.astral.sh/uv/) for the 2-D artwork, and [`just`](https://just.systems)
+to drive it.
+
+```sh
+just check     # lint, data rules, the 2-D art pipeline and its printability checks, site links (what CI runs)
+just all       # + pieces (FreeCAD), board (FreeCAD), fallbacks, renders, animations, site models
+just serve     # the website at http://localhost:8765
+just release v0.1.0 --prerelease
+```
+
+```mermaid
+flowchart LR
+  T["ref/glyphs<br/>tracings"] --> G["glyphs.py<br/>tops · lineage · icons"]
+  D["data/set.json<br/>every word"] --> P["pieces.py<br/>FreeCAD"]
+  G --> P
+  G --> F["boardface.py · guide.py<br/>board art"]
+  D --> F
+  F --> B["board.py<br/>FreeCAD"]
+  P --> R["render · animate<br/>Blender"]
+  B --> R
+  R --> W["docs/<br/>website"]
+  P --> Z["release<br/>3MF · STL · STEP"]
+  B --> Z
+```
+
+**✅ What gets checked** (`just check` runs on every push)
+
+- **Words:** [`data/set.json`](data/set.json) holds every printed word.
+  - Each saying has four characters and contains its piece's character.
+  - Pinyin and Jyutping syllables match the characters one for one.
+  - The board's printed table talk must match the data.
+- **Glyphs:** every top traces back to a public-domain source listed in `ref/glyphs/SOURCES.md`.
+- **Printability:** every glyph, letter and diagram is tested on a raster for strokes thinner than the nozzle allows
+  and gaps it would merge.
+- **Grid:** the board grid is checked against Josh-3D's original, to within 0.02%.
+- **The heavy builds** check themselves, and a release refuses any failed check:
+  - **Pieces:** every inlay is flush and conserves volume.
+  - **Board:** the halves never collide across a 0° to 180° fold sweep, the feet nest when closed, the stored pieces
+    clear the lid, and every part fits the bed and the X2D's two-nozzle zone.
+
+## 🙏 Credits & licences
+
+- **Base model:** [“Chinese Chess w/magnets!” by Josh-3D](https://makerworld.com/models/153096) (CC BY-NC-SA). This
+  remix keeps his piece profile, magnet pockets, board and grid, and his case's print-in-place hinge approach. His
+  original files are not redistributed; get them from MakerWorld.
+- **Glyph tracings:** Wikimedia Commons, [Ancient Chinese Characters project](https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project), public domain.
+- **Etymology:** English Wiktionary and the CUHK 漢語多功能字庫.
+- **Fonts:** Noto Sans CJK SC/TC on the prints (SIL OFL 1.1, in `fonts/`); the website sets its characters in
+  [LXGW WenKai](https://github.com/lxgw/LxgwWenKai) and its text in Noto Sans (both OFL, served by Google Fonts).
+
+| | Licence |
+|---|---|
+| 🧊 Models, renders, artwork, guide text | [CC BY-NC-SA 4.0](LICENSE-MODELS.md) |
+| 💻 Code | [MIT](LICENSE) |
+| 🔤 Fonts | [OFL 1.1](fonts/LICENSE-Noto-CJK.txt) |
+| 🏺 Glyph tracings | Public domain, [sources](ref/glyphs/SOURCES.md) |

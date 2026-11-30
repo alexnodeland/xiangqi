@@ -1,0 +1,155 @@
+"""The words on the set: one source (data/set.json), internally consistent, and matching what the builds print."""
+
+import ast
+import json
+import re
+import unicodedata
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = json.loads((ROOT / "data" / "set.json").read_text(encoding="utf-8"))
+SIDES = ("red", "black")
+JYUTPING = re.compile(r"^[a-z]+[1-6]$")
+PINYIN = re.compile(r"^[a-zü]+$")  # after stripping tone marks
+TONED = set("āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ")
+
+
+def hanzi(s):
+    return [c for c in s if unicodedata.category(c) == "Lo"]
+
+
+def literal(path, name):
+    """A module-level literal assignment, read without importing the (FreeCAD / heavy) script."""
+    tree = ast.parse((ROOT / path).read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == name for t in node.targets):
+            return ast.literal_eval(node.value)
+    raise KeyError(name)
+
+
+def check_pinyin(text, syllables=None):
+    """syllables: how many syllables the text spells (word-joined pinyin such as jiāngjūn has a mark per syllable)."""
+    tokens = text.split()
+    for syl in tokens:
+        limit = 1 if syllables in (None, len(tokens)) else syllables
+        assert sum(c in TONED for c in syl) <= limit, "too many tone marks: %r" % syl
+        base = unicodedata.normalize("NFD", syl)
+        base = "".join(c for c in base if unicodedata.category(c) != "Mn").replace("ü", "ü")
+        assert PINYIN.match(base), "not pinyin: %r" % syl
+
+
+PIECES = [(p, side) for p in DATA["pieces"] for side in SIDES]
+
+
+@pytest.mark.parametrize("p,side", PIECES, ids=lambda x: x if isinstance(x, str) else x["id"])
+def test_piece_readings(p, side):
+    d = p[side]
+    assert len(hanzi(d["simp"])) == len(hanzi(d["trad"])) == 1
+    check_pinyin(d["pinyin"])
+    assert all(JYUTPING.match(s) for s in d["jyutping"].split()), d["jyutping"]
+
+
+@pytest.mark.parametrize("p,side", PIECES, ids=lambda x: x if isinstance(x, str) else x["id"])
+def test_saying(p, side):
+    s = p[side]["saying"]
+    chars = hanzi(s["text"])
+    assert len(chars) == 4, "the underside is a four-character coin legend"
+    assert len(hanzi(s["trad"])) == 4
+    assert any(c in p["core"] for c in chars + hanzi(s["trad"])), "the saying must contain the piece's character"
+    assert len(s["pinyin"].split()) == 4 and len(s["jyutping"].split()) == 4, "one reading per character"
+    check_pinyin(s["pinyin"])
+    assert all(JYUTPING.match(x) for x in s["jyutping"].split())
+    assert s["meaning"].strip()
+
+
+def test_talk():
+    for t in DATA["talk"]:
+        (mc, mp), (cc, cp) = t["mandarin"], t["cantonese"]
+        assert len(hanzi(mc)) == len(mp.split()) or len(mp.split()) == 1, t["en"]  # 将军 jiāngjūn is one word
+        check_pinyin(mp, syllables=len(hanzi(mc)))
+        assert all(JYUTPING.match(x) for x in cp.split()), t["en"]
+        assert len(hanzi(cc)) == len(cp.split()), "one Jyutping syllable per character: %s" % t["en"]
+
+
+def test_board_prints_the_data():
+    """Every table-talk word printed in the board margins comes from data/set.json."""
+    talk = literal("src/boardface.py", "TALK")
+    printed = {text for lines in talk.values() for line in lines for text, kind in line if kind != "en"}
+    known = set()
+    for t in DATA["talk"]:
+        if t["on_board"]:
+            known |= {t["mandarin"][0], t["mandarin"][1], t["cantonese"][0], t["cantonese"][1]}
+    assert printed <= known, "printed but not in data/set.json: %s" % sorted(printed - known)
+    on_board = {t["mandarin"][0] for t in DATA["talk"] if t["on_board"]}
+    assert on_board <= printed, "in data/set.json but not printed: %s" % sorted(on_board - printed)
+
+
+def test_tops_have_sources():
+    """Every top glyph comes from a traced file that SOURCES.md lists as public domain."""
+    tops = literal("src/glyphs.py", "TOPS")
+    sources = (ROOT / "ref" / "glyphs" / "SOURCES.md").read_text(encoding="utf-8")
+    for char, script, _ in tops.values():
+        parts = [("木", "oracle"), ("目", "oracle")] if char == "相" else [(char, script)]
+        for c, sc in parts:
+            name = "%s-%s.svg" % (c, sc)
+            assert (ROOT / "ref" / "glyphs" / name).exists(), name
+            row = [ln for ln in sources.splitlines() if ln.startswith("| %s |" % name)]
+            assert row and "Public domain" in row[0], name
+
+
+def test_lineage_floor_matches_the_wells():
+    """glyphs.py fits the lineage inside LIN_FLOOR_R; board.py checks it against WELL_R - 0.4 (PIECE_D / 2 + 0.3)."""
+    board = (ROOT / "src" / "board.py").read_text(encoding="utf-8")
+    glyphs = (ROOT / "src" / "glyphs.py").read_text(encoding="utf-8")
+    piece_d = float(re.search(r"^PIECE_D, PIECE_H = ([\d.]+),", board, re.M).group(1))
+    m = re.search(r"^WELL_R, WELL_D = PIECE_D / 2 \+ ([\d.]+),", board, re.M)
+    assert m, "WELL_R's definition changed: update this test"
+    zone = piece_d / 2 + float(m.group(1)) - 0.4
+    assert "cyl_z(x, y, WELL_R - 0.4," in board, "the lineage check's zone changed: update this test"
+    floor = float(re.search(r"^LIN_FLOOR_R\s*=\s*([\d.]+)", glyphs, re.M).group(1))
+    assert floor <= zone - 0.05, "LIN_FLOOR_R %.2f must sit inside the well floor zone %.2f" % (floor, zone)
+
+
+MARKS = {m["text"]: m for m in DATA["site_marks"]}
+
+
+@pytest.mark.parametrize("m", DATA["site_marks"], ids=lambda m: m["text"])
+def test_site_mark_readings(m):
+    """The site's reading stacks: one syllable per character, each a valid pinyin / Jyutping syllable."""
+    assert m["pinyin"] or m["jyutping"]
+    if m["pinyin"]:
+        assert len(m["pinyin"]) == len(m["text"])
+        check_pinyin(" ".join(m["pinyin"]).lower())
+    if m["jyutping"]:
+        assert len(m["jyutping"]) == len(m["text"])
+        assert all(JYUTPING.match(s) for s in m["jyutping"]), m["jyutping"]
+
+
+def test_site_marks_agree_with_the_set():
+    """Marks that repeat a word printed on the set read exactly as the set prints it."""
+    joined = lambda xs: "".join(xs).lower()  # noqa: E731
+    title = DATA["title"]
+    assert joined(MARKS[title["text"]]["pinyin"]) == title["pinyin"].replace(" ", "").lower()
+    assert " ".join(MARKS[title["text"]]["jyutping"]) == title["jyutping"]
+    river = DATA["river"]["a"]
+    assert joined(MARKS[river[0]]["pinyin"]) == river[1].replace(" ", "").lower()
+    assert " ".join(MARKS[river[0]]["jyutping"]) == river[2]
+    play = next(t for t in DATA["talk"] if t["en"] == "play chess")
+    assert joined(MARKS[play["mandarin"][0]]["pinyin"]) == play["mandarin"][1].replace(" ", "")
+    assert " ".join(MARKS[play["cantonese"][0]]["jyutping"]) == play["cantonese"][1]
+
+
+def test_site_stacks_come_from_the_data():
+    """Every character the landing page sets with readings above/below matches a mark in data/set.json."""
+    html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    known = set()
+    for m in DATA["site_marks"]:
+        for i, ch in enumerate(m["text"]):
+            known.add((ch, m["pinyin"][i] if m["pinyin"] else "", m["jyutping"][i] if m["jyutping"] else ""))
+    cells = re.findall(r'<span class="c">(?:<span class="py">([^<]*)</span>)?<b>(.)</b>'
+                       r'(?:<span class="jp">([^<]*)</span>)?</span>', html)
+    assert cells, "no reading stacks found on the landing page"
+    stray = sorted({(ch, py, jp) for py, ch, jp in cells} - known)
+    assert not stray, "stacks not in data/set.json site_marks: %s" % stray

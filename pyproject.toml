@@ -1,0 +1,24 @@
+# Tooling config only: the build scripts carry their own dependencies (uv inline metadata) or run inside
+# FreeCAD / Blender.
+[project]
+name = "xiangqi"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E731", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/pieces.py" = ["E402"]
+"src/board.py" = ["E402"]
+# measurement probes of the original model: terse by design, run by hand once
+"src/probe_*.py" = ["E501", "E701", "E702"]
+"src/extract_3mf.py" = ["E701"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

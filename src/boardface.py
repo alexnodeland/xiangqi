@@ -1,0 +1,270 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["numpy", "scipy", "scikit-image", "shapely>=2", "pillow"]
+# ///
+"""2-D artwork for the folding board, as polygons in the board's play frame (mm, y up, fold line y = 0).
+
+    uv run --script src/boardface.py        (after src/glyphs.py)
+
+Writes out/board/face.json with:
+  lines_a / lines_b   the grid (white), rebuilt from Josh-3D's measured board and checked against it
+  river_a / river_b   楚河 (half A) and 漢界 汉界 (half B) with Mandarin pinyin and Cantonese Jyutping, each
+                      upright for the player on that side
+  lineage_a           the storage-square artwork on half A's tray floor (brown), already mirrored so it
+                      reads correctly looking into the open tray
+  cells_a             which piece lives in which storage square
+"""
+
+import json
+import os
+
+import numpy as np
+from PIL import Image, ImageDraw
+from shapely import affinity
+from shapely.geometry import LineString, Polygon, box, mapping, shape
+from shapely.ops import unary_union
+from skimage import measure  # noqa: F401  (textpoly needs it in this env)
+
+from textpoly import text_poly
+
+ROOT = os.getcwd()
+OUT = os.path.join(ROOT, "out", "board")
+os.makedirs(OUT, exist_ok=True)
+FONT_SC = os.path.join(ROOT, "fonts", "NotoSansSC-Bold.otf")
+FONT_TC = os.path.join(ROOT, "fonts", "NotoSansTC-Bold.otf")
+
+PITCH, LINE_W, FRAME_R = 23.0, 1.6, 6.8  # measured: pitch, line width, frame corner radius at the centreline
+FILES = [PITCH * i for i in range(-4, 5)]
+RANKS = [11.5 + PITCH * k for k in range(5)]  # |y| of each half's rank lines
+SEAM = 0.2
+FX, FY = 105.0, 115.5  # the brown field (Josh-3D: 210 x 231)
+RIVER_BAND = (SEAM + 1.0, RANKS[0] - LINE_W / 2 - 1.0)  # |y| range for the river text
+
+checks = []
+
+
+def check(name, ok, detail=""):
+    checks.append({"check": name, "ok": bool(ok), "detail": detail})
+    print("%s  %s  %s" % ("PASS" if ok else "FAIL", name, detail))
+
+
+def grid(sign, fillet):
+    """One half's grid lines (sign -1 = half A, y < 0)."""
+    y0, y1 = RANKS[0], RANKS[-1]
+    frame_c = box(-92, y0, 92, y1).buffer(-FRAME_R, join_style="mitre").buffer(FRAME_R, quad_segs=32)
+    parts = [frame_c.exterior.buffer(LINE_W / 2, cap_style="flat", join_style="mitre")]
+    parts += [LineString([(-92, y), (92, y)]).buffer(LINE_W / 2, cap_style="flat") for y in RANKS[1:-1]]
+    parts += [LineString([(x, y0), (x, y1)]).buffer(LINE_W / 2, cap_style="flat") for x in FILES[1:-1]]
+    # the palace: the three ranks nearest the player, files -23..23
+    pa, pb = RANKS[2], RANKS[4]
+    parts += [LineString([(-23, pb), (23, pa)]).buffer(LINE_W / 2, cap_style="flat"),
+              LineString([(23, pb), (-23, pa)]).buffer(LINE_W / 2, cap_style="flat")]
+    g = unary_union(parts)
+    if fillet:  # rounds every cell's corners, as the original does
+        g = g.buffer(fillet, quad_segs=16).buffer(-fillet, quad_segs=16)
+    g = g.intersection(box(-93, y0 - 1, 93, y1 + 1))
+    return affinity.scale(g, 1, sign, origin=(0, 0))
+
+
+# --- calibrate the cell-corner fillet against the original inlay --------------------------------------
+ref = json.load(open(os.path.join(ROOT, "ref", "josh3d-grid-outline.json")))  # 2-D outline of Josh-3D's grid inlay
+
+
+def ref_shape(polys):
+    outer = sorted((Polygon(p).buffer(0) for p in polys), key=lambda q: -q.area)
+    geom = outer[0]
+    for q in outer[1:]:
+        geom = geom.difference(q) if geom.contains(q.representative_point()) else geom.union(q)
+    return geom
+
+
+ref_a = ref_shape(ref["BoardTop_Inlay1"])
+best = min(((f, grid(-1, f).symmetric_difference(ref_a).area) for f in np.arange(0.0, 2.01, 0.1)),
+           key=lambda t: t[1])
+FILLET = round(float(best[0]), 2)
+xor = best[1]
+check("grid_matches_original", xor < 0.02 * ref_a.area, "fillet %.1f mm; differs from Josh-3D's inlay by %.1f of "
+      "%.0f mm2 (%.2f%%)" % (FILLET, xor, ref_a.area, 100 * xor / ref_a.area))
+lines_a, lines_b = grid(-1, FILLET), grid(1, FILLET)
+
+
+# --- text: shared with the move guide (src/textpoly.py) ---------------------------------------------------
+
+
+def river(items, centre_y, upright_sign):
+    """items: [(text, font, em_mm, is_cjk)], laid left to right, centred on x = 0 and on the band."""
+    gap = 4.0
+    geoms = [text_poly(t, f, e) for t, f, e, _ in items]
+    widths = [g.bounds[2] - g.bounds[0] for g in geoms]
+    x = -(sum(widths) + gap * (len(items) - 1)) / 2
+    placed = []
+    # one baseline: CJK centred on the band, romanisation x-height centred on it too
+    for (_t, f, e, cjk), g, w in zip(items, geoms, widths):
+        b = g.bounds
+        if cjk:
+            dy = -(b[1] + b[3]) / 2
+        else:
+            xh = text_poly("x", f, e).bounds
+            dy = -(xh[1] + xh[3]) / 2
+        placed.append(affinity.translate(g, x - b[0], dy))
+        x += w + gap
+    t = unary_union(placed)
+    if upright_sign < 0:  # half B's player sits at +y: turn the text to face them
+        t = affinity.rotate(t, 180, origin=(0, 0))
+    return affinity.translate(t, 0, centre_y)
+
+
+band_c = sum(RIVER_BAND) / 2
+CJK_EM, ROM_EM = 7.0, 4.2
+river_a = river([("楚河", FONT_TC, CJK_EM, True), ("Chǔ hé", FONT_SC, ROM_EM, False),
+                 ("co2 ho4", FONT_SC, ROM_EM, False)], -band_c, 1)
+river_b = river([("漢界", FONT_TC, CJK_EM, True), ("汉界", FONT_SC, CJK_EM, True), ("Hàn jiè", FONT_SC, ROM_EM, False),
+                 ("hon3 gaai3", FONT_SC, ROM_EM, False)], band_c, -1)
+for name, r, s in (("river_a", river_a, -1), ("river_b", river_b, 1)):
+    b = r.bounds
+    inside = RIVER_BAND[0] <= s * b[1 if s > 0 else 3] and s * b[3 if s > 0 else 1] <= RIVER_BAND[1]
+    check("river_text_in_band: " + name, inside and abs(b[0]) < 90 and abs(b[2]) < 90,
+          "y %.1f..%.1f, x %.1f..%.1f" % (b[1], b[3], b[0], b[2]))
+
+# --- the margins: file numbers and table talk ------------------------------------------------------------
+# File numbers as on Chinese boards: each player counts files 1-9 from their own right; red in Chinese
+# numerals and (by Alex's choice) black too, though printed notation uses 1-9 for black. Behind each back
+# rank, upright for that player.
+FAR_C = (RANKS[-1] + LINE_W / 2 + FY) / 2  # centre of the brown strip behind the back rank
+NUM_EM = 6.0
+
+
+def centred(g, x, y):
+    b = g.bounds
+    return affinity.translate(g, x - (b[0] + b[2]) / 2, y - (b[1] + b[3]) / 2)
+
+
+nums_a = unary_union([centred(text_poly(n, FONT_TC, NUM_EM), x, -FAR_C)  # red: right is +x
+                      for n, x in zip("一二三四五六七八九", sorted(FILES, reverse=True))])
+nums_b = affinity.rotate(unary_union([centred(text_poly(n, FONT_TC, NUM_EM), x, -FAR_C)  # black, turned to face them
+                                      for n, x in zip("一二三四五六七八九", sorted(FILES, reverse=True))]),
+                         180, origin=(0, 0))
+
+# Table talk: what you say across the board, in Mandarin (simplified + pinyin) and Cantonese (traditional +
+# Jyutping), two lines in each side margin, the tops of the letters toward the board's edge.
+TALK = {  # (half, side of the player): [line, line]; a line is [(text, kind)], kind: en / sc / tc / rom
+    ("a", "left"): [[("check", "en"), ("将军", "sc"), ("jiāngjūn", "rom"), ("將軍", "tc"), ("zoeng1 gwan1", "rom")],
+                    [("capture", "en"), ("吃", "sc"), ("chī", "rom"), ("食", "tc"), ("sik6", "rom")]],
+    ("a", "right"): [[("draw", "en"), ("和棋", "sc"), ("héqí", "rom"), ("打和", "tc"), ("daa2 wo4", "rom")],
+                     [("take back", "en"), ("悔棋", "sc"), ("huǐqí", "rom"), ("fui3 kei2", "rom")]],
+    ("b", "left"): [[("resign", "en"), ("认输", "sc"), ("rènshū", "rom"), ("認輸", "tc"), ("jing6 syu1", "rom")],
+                    [("play chess", "en"), ("下棋", "sc"), ("xiàqí", "rom"), ("捉棋", "tc"), ("zuk1 kei2", "rom")]],
+    ("b", "right"): [[("the classic first move", "en"), ("炮二平五", "sc")],
+                     [("pào èr píng wǔ", "rom"), ("paau3 ji6 ping4 ng5", "rom")]],
+}
+# Checkmate (将死) stays on the companion page only: its everyday Cantonese term is unconfirmed.
+# Sources: Wiktionary, MDBG, words.hk, CantoDict, Taiwan MOE (README.md). 將軍 here is jiāng / zoeng1, not the
+# piece's jiàng / zoeng3; Cantonese says 食 for capture and 打和 for a draw; 悔棋's 棋 takes the changed tone kei2.
+TALK_FONT = {"en": (FONT_SC, 3.4), "sc": (FONT_SC, 4.0), "tc": (FONT_TC, 4.0), "rom": (FONT_SC, 3.4)}
+GAP_AFTER = {"en": 3.2, "sc": 1.0, "tc": 1.0, "rom": 3.2}
+SIDE_C = (92 + LINE_W / 2 + FX) / 2  # centre of the side margin strip
+STRIP = (RANKS[0] + 1.5, RANKS[-1] - 1.5)  # |y| span along the strip
+
+
+def talk_line(items):
+    x, parts = 0.0, []
+    for text, kind in items:
+        g = text_poly(text, *TALK_FONT[kind])
+        b = g.bounds
+        parts.append(affinity.translate(g, x - b[0], 0))
+        x += (b[2] - b[0]) + GAP_AFTER[kind]
+    return unary_union(parts)
+
+
+def strip(lines, side):
+    """Two lines, centred, along a side margin of half A (the player sits at -y); tops toward the edge."""
+    placed = []
+    for k, line in enumerate(lines):
+        g = talk_line(line)
+        b = g.bounds
+        placed.append(affinity.translate(g, -(b[0] + b[2]) / 2, (2.75 if k == 0 else -2.75) - (b[1] + b[3]) / 2))
+    g = unary_union(placed)
+    g = affinity.rotate(g, 90 if side == "left" else -90, origin=(0, 0))
+    return affinity.translate(g, -SIDE_C if side == "left" else SIDE_C, -sum(STRIP) / 2)
+
+
+talk_a = unary_union([strip(TALK[("a", "left")], "left"), strip(TALK[("a", "right")], "right")])
+talk_b = affinity.rotate(unary_union([strip(TALK[("b", "left")], "left"), strip(TALK[("b", "right")], "right")]),
+                         180, origin=(0, 0))
+for name, g, lines in (("a", talk_a, lines_a), ("b", talk_b, lines_b)):
+    b = g.bounds
+    check("table_talk_in_margins: " + name, abs(b[0]) <= FX - 0.6 and abs(b[2]) <= FX - 0.6 and
+          max(abs(b[1]), abs(b[3])) <= RANKS[-1] and min(abs(b[1]), abs(b[3])) >= RANKS[0],
+          "x %.1f..%.1f, y %.1f..%.1f" % (b[0], b[2], b[1], b[3]))
+    check("table_talk_clear_of_grid: " + name, g.distance(lines) >= 0.6, "%.2f mm from the nearest line"
+          % g.distance(lines))
+for name, g, lines in (("a", nums_a, lines_a), ("b", nums_b, lines_b)):
+    b = g.bounds
+    check("file_numbers_behind_back_rank: " + name, RANKS[-1] + LINE_W / 2 + 0.6 <= min(abs(b[1]), abs(b[3])) and
+          max(abs(b[1]), abs(b[3])) <= FY - 0.6 and g.distance(lines) >= 0.6, "y %.1f..%.1f" % (b[1], b[3]))
+text_a = unary_union([river_a, nums_a, talk_a])
+text_b = unary_union([river_b, nums_b, talk_b])
+
+# --- storage squares (half A) ------------------------------------------------------------------------------
+# Tray view: looking into the open tray from half A's far edge (u right, v toward the fold). Rows by v.
+ROWS = {
+    -92.0: ("red", ["Chariot", "Horse", "Elephant", "Advisor", "General", "Advisor", "Elephant", "Horse"]),
+    -69.0: ("red", ["Chariot", "Canon", "Soldier", "Soldier", "Soldier", "Soldier", "Soldier", "Canon"]),
+    -46.0: ("black", ["Chariot", "Canon", "Soldier", "Soldier", "Soldier", "Soldier", "Soldier", "Canon"]),
+    -23.0: ("black", ["Chariot", "Horse", "Elephant", "Advisor", "General", "Advisor", "Elephant", "Horse"]),
+}
+U = [-80.5 + PITCH * i for i in range(8)]
+cells, art = [], []
+for v, (side, kinds) in ROWS.items():
+    for u, kind in zip(U, kinds):
+        lid = "%s-%s" % (side, kind.lower())
+        lin = json.load(open(os.path.join(ROOT, "out", "glyphs", "lineage-%s.json" % lid)))
+        poly = [shape(p) for p in lin["polygons"]]
+        g = affinity.translate(unary_union(poly), u, v)
+        art.append(affinity.scale(g, -1, 1, origin=(0, 0)))  # tray view -> play frame: x = -u (seen from below)
+        cells.append({"side": side, "kind": kind, "x": -u, "y": v})
+counts = {}
+for c in cells:
+    counts[(c["side"], c["kind"])] = counts.get((c["side"], c["kind"]), 0) + 1
+want = {"General": 1, "Advisor": 2, "Elephant": 2, "Chariot": 2, "Horse": 2, "Canon": 2, "Soldier": 5}
+check("every_piece_has_a_square", all(counts.get((s, k), 0) == n for s in ("red", "black") for k, n in want.items())
+      and len(cells) == 32, "%d squares" % len(cells))
+lineage_a = unary_union(art).simplify(0.02)  # 0.02 mm: far below a 0.4 nozzle, ~5x fewer vertices
+
+
+def dump(g):
+    polys = list(g.geoms) if g.geom_type == "MultiPolygon" else [g]
+    return [mapping(p) for p in polys]
+
+
+json.dump({"fillet": FILLET, "lines_a": dump(lines_a), "lines_b": dump(lines_b), "text_a": dump(text_a),
+           "text_b": dump(text_b), "lineage_a": dump(lineage_a), "cells_a": cells, "checks": checks},
+          open(os.path.join(OUT, "face.json"), "w"), ensure_ascii=False)
+
+# preview of the open board's face and of half A's tray floor
+S = 4
+im = Image.new("RGB", (230 * S, 250 * S), (211, 183, 167))
+dr = ImageDraw.Draw(im)
+tx = lambda x, y: (115 * S + x * S, 125 * S - y * S)  # noqa: E731
+dr.rectangle([tx(-105, 115.5), tx(105, SEAM)], fill=(110, 70, 30))
+dr.rectangle([tx(-105, -SEAM), tx(105, -115.5)], fill=(110, 70, 30))
+for g, col in ((lines_a, (235, 232, 224)), (lines_b, (235, 232, 224)), (text_a, (235, 232, 224)),
+               (text_b, (235, 232, 224))):
+    for p in (g.geoms if g.geom_type == "MultiPolygon" else [g]):
+        dr.polygon([tx(x, y) for x, y in p.exterior.coords], fill=col)
+        for h in p.interiors:
+            dr.polygon([tx(x, y) for x, y in h.coords], fill=(110, 70, 30))
+im.save(os.path.join(OUT, "face-preview.png"))
+im = Image.new("RGB", (230 * S, 130 * S), (211, 183, 167))
+dr = ImageDraw.Draw(im)
+tv = lambda x, y: (115 * S - x * S, 5 * S - y * S)  # noqa: E731  (tray view: u = -x)
+for p in (lineage_a.geoms if lineage_a.geom_type == "MultiPolygon" else [lineage_a]):
+    dr.polygon([tv(x, y) for x, y in p.exterior.coords], fill=(90, 62, 20))
+    for h in p.interiors:
+        dr.polygon([tv(x, y) for x, y in h.coords], fill=(211, 183, 167))
+for c in cells:
+    cx, cy = tv(c["x"], c["y"])
+    dr.ellipse([cx - 10.7 * S, cy - 10.7 * S, cx + 10.7 * S, cy + 10.7 * S], outline=(150, 120, 100))
+im.save(os.path.join(OUT, "tray-preview.png"))
+print("checks: %d passed, %d failed" % (sum(c["ok"] for c in checks), sum(not c["ok"] for c in checks)))
+raise SystemExit(1 if any(not c["ok"] for c in checks) else 0)

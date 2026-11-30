@@ -1,0 +1,8 @@
+xiangqi-coupon.3mf
+xiangqi-pieces-red.3mf
+xiangqi-pieces-black.3mf
+xiangqi-hinge-coupon.3mf
+xiangqi-board.3mf
+xiangqi-3mf-with-project-settings.zip
+xiangqi-stl.zip
+xiangqi-step.zip

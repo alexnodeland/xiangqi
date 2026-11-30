@@ -1,0 +1,73 @@
+# Xiangqi learner's set: the whole pipeline from tracings to print files, renders and site models.
+
+freecad := "/Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd"
+blender := "blender"
+
+# list recipes
+default:
+    @just --list
+
+# 2-D artwork: tops, icons and lineage (glyphs), board face and margins, the lid's move guide
+art:
+    uv run --script src/glyphs.py
+    uv run --script src/boardface.py
+    uv run --script src/guide.py
+
+# the 14 piece variants and their plates (about 5 min)
+pieces:
+    PYTHONUNBUFFERED=1 {{freecad}} src/pieces.py
+
+# the folding board, its hinge coupon and every check incl. the fold sweep (about 15 min)
+board:
+    PYTHONUNBUFFERED=1 {{freecad}} src/board.py
+
+# copies of the 3MFs that carry a project-settings block (for Bambu's CLI, or if the GUI refuses the others)
+fallbacks:
+    python3 -I src/fallbacks.py
+
+# preview renders into render/
+render:
+    {{blender}} -b --python-exit-code 1 -P render/render_pieces.py -- --samples 64
+    {{blender}} -b --python-exit-code 1 -P render/render_board.py -- --samples 48
+
+# glTF models and images for the website (docs/)
+site:
+    {{blender}} -b --python-exit-code 1 -P render/export_glb.py
+    python3 -I src/site_assets.py
+
+# everything, in order
+all: art pieces board fallbacks render animate site
+
+# what CI runs: lint, data rules, the 2-D art pipeline with its checks, build reports, site links
+check: lint art test
+
+# ruff over the code
+lint:
+    uv tool run ruff check src render tests
+
+# pytest: data rules, build reports (where built), site links
+test:
+    uv run --with pytest pytest -q
+
+# install the pre-commit hooks
+hooks:
+    uv tool run pre-commit install
+
+# GIF and MP4 loops: exploded piece, board fold, flyover (Blender + ffmpeg)
+animate:
+    {{blender}} -b --python-exit-code 1 -P render/animate.py
+    python3 -I src/encode_animations.py
+
+# assemble the release assets into out/release/ (refuses on any failed build check)
+package:
+    python3 -I src/package_release.py
+
+# the tag must be pyproject.toml's version, which the site's and README's download links carry (tests/test_site.py)
+# tag and publish a release with the print files: just release v0.1.0 --prerelease
+release version *flags: package
+    test "{{version}}" = "v$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)" || { echo "tag {{version}} is not pyproject.toml's version"; exit 1; }
+    gh release create {{version}} out/release/* --title "Xiangqi learner's set {{version}}" --notes-file RELEASE_NOTES.md {{flags}}
+
+# serve the website locally
+serve:
+    python3 -m http.server 8765 --directory docs

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>象棋 Xiangqi · the companion guide</title>
+<link rel="icon" href="img/tops/black-chariot.png">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a hobby object and a study companion
+   IDEA the set's own board: brown field, cream lines, bronze pucks, red and black sides
+   PICTURE the board with all 32 ancient-glyph tops in their starting places, each a link to its piece
+   COLOUR board brown and cream lead; white reading ground; xiangqi red and ink black; bronze for small marks
+   TYPE LXGW WenKai TC (kaishu, the script textbooks teach) for display and every character + Noto Sans for body text
+   LAYOUT laptop: board left, how-to-read-a-piece right, in a brown band; phone: title, board, then the rest */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14110d);--ink:light-dark(#1b1712,#efe8dc);--mute:light-dark(#5c5349,#b9ae9e);--board:#5e3b1a;--line:#efe4cf;--red:light-dark(#b0261c,#ff7a6b);--blk:light-dark(#1b1712,#efe8dc);--bronze:light-dark(#7a5b22,#d6b26a);--rule:light-dark(#e6ded2,#3a3229);--tile:light-dark(#f6f1e9,#1f1a14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.65 "Noto Sans","LXGW WenKai TC",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--board);color:var(--line);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem)}
+.hero h1{font:700 clamp(44px,6vw,72px)/1.05 "LXGW WenKai TC","Noto Sans",serif;letter-spacing:0;margin:0 0 .35em}
+.hero h1 span{font:400 .42em/1 "LXGW WenKai TC","Noto Sans",serif;letter-spacing:0;opacity:.85;margin-left:.4em}
+.lede{max-width:60ch;margin:0 0 1.6rem;color:#e9dcc3}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,3vw,44px);align-items:start}
+.board{background:#6b4420;border-radius:10px;padding:10px}
+.board svg{display:block;width:100%;height:auto}
+.anat{display:grid;gap:14px}
+.anat .row{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center;background:rgba(0,0,0,.18);border-radius:10px;padding:12px}
+.anat img,.anat .chip{width:92px;height:92px;border-radius:50%}
+.chip{display:grid;place-items:center;background:#8a6a2f;color:#fff;font:700 16px/1.2 "LXGW WenKai TC","Noto Sans",serif;text-align:center}
+.anat b{display:block;color:#fff}
+.anat p{margin:.1em 0 0;color:#e9dcc3;font-size:15px}
+h2{font:700 clamp(28px,3.2vw,38px)/1.15 "LXGW WenKai TC","Noto Sans",serif;letter-spacing:0;text-wrap:balance;margin:0 0 .4em}
+h3{font:700 clamp(24px,2.6vw,30px)/1.2 "LXGW WenKai TC","Noto Sans",serif;margin:0}
+.piece{border-top:1px solid var(--rule);padding-top:28px;margin-top:28px;scroll-margin-top:16px}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:6px}
+.ph .en{font-size:15px;color:var(--mute)}
+.rule{margin:0 0 16px;max-width:70ch}
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.side{background:var(--tile);border-radius:12px;padding:16px;display:grid;gap:12px}
+.side h4{margin:0;font:700 18px/1.3 "LXGW WenKai TC","Noto Sans",serif;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.side h4 .c{font:700 34px/1 "LXGW WenKai TC","Noto Sans",serif}
+.red .c{color:var(--red)}.black .c{color:var(--blk)}
+.rd{font-size:15px;color:var(--mute)}
+.imgs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+.imgs figure{margin:0}.imgs img{width:100%;height:auto;display:block}
+.imgs .topimg{border-radius:50%}
+.imgs .lin{border-radius:8px}
+figcaption{font-size:13px;color:var(--mute);margin-top:4px}
+.story{margin:0;font-size:15.5px}
+.saying{border-left:3px solid var(--bronze);padding-left:12px}
+.saying .s{font:700 26px/1.3 "LXGW WenKai TC","Noto Sans",serif;letter-spacing:.12em}
+.saying p{margin:.15em 0 0;font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td.zh{font:700 19px/1.4 "LXGW WenKai TC","Noto Sans",serif;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.note{font-size:14px;color:var(--mute)}
+.renders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.renders img{width:100%;height:auto;border-radius:10px;display:block}
+nav.jump{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+nav.jump a{color:var(--line);text-decoration:none;border:1px solid rgba(239,228,207,.45);border-radius:999px;padding:4px 12px;font-size:14px}
+nav.jump a:hover{background:rgba(239,228,207,.15)}
+a{color:var(--red)}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.sides,.cols,.renders{grid-template-columns:minmax(0,1fr)}.anat .row{grid-template-columns:72px minmax(0,1fr)}.anat img,.anat .chip{width:72px;height:72px}}
+.back{margin:0 0 1rem}.back a{color:#e9dcc3;text-decoration:none;font-size:15px}.back a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+
+
+<section class="band hero"><div class="wrap">
+  <p class="back"><a href="./">← 象棋 xiangqi · the set</a></p>
+  <h1>象棋 <span>xiàngqí · zoeng6 kei4</span></h1>
+  <p class="lede">A Chinese chess set for learning Mandarin and Cantonese. Every piece wears the oldest written form of its character on top, both scripts and both pronunciations around its side, and a well-known saying underneath. Tap a piece to read its story.</p>
+  <div class="top">
+    <div class="board" id="board" aria-label="The board in its starting position"></div>
+    <div class="anat">
+      <div class="row"><img src="img/tops/black-chariot.png" alt="Oracle-bone 車 on a black top"><div><b>Top: the oldest form</b><p>Oracle-bone, bronze or seal script, from public-domain tracings of attested forms. Red mostly bronze, black mostly oracle bone.</p></div></div>
+      <div class="row"><div class="chip">车<br>jū</div><div><b>Side: two scripts, two languages</b><p>Simplified with Mandarin pinyin, traditional with Cantonese Jyutping, e.g. 车 jū · 車 geoi1.</p></div></div>
+      <div class="row"><div class="chip">前車<br>之鑑</div><div><b>Underside: a saying</b><p>Set like a Chinese cash coin around the magnet: four characters, read clockwise from the top.</p></div></div>
+      <div class="row"><div class="chip">一…九</div><div><b>Board: numbers and table talk</b><p>Files counted 一 to 九 from each player's right; check, capture, draw and more in the side margins.</p></div></div>
+    </div>
+  </div>
+  <nav class="jump" id="jump"></nav>
+</div></section>
+
+<section class="band"><div class="wrap" id="pieces">
+  <h2>The pieces</h2>
+  <p class="note">Each lineage tile reads oracle bone → bronze → seal → modern, left to right then down; a blank quarter means no form survives, the identification is disputed, or no public-domain tracing exists. These tiles are printed in the storage wells under each piece.</p>
+</div></section>
+
+<section class="band" style="background:var(--tile)"><div class="wrap cols">
+  <div>
+    <h2>Reading the board</h2>
+    <p>Each player numbers the nine files 一 to 九 from their own right, so red's 一 is black's 九. Printed scores use 一–九 for red and 1–9 for black; this board uses characters on both sides.</p>
+    <p>A move is written <b>piece · file · verb · number</b>, with three verbs: <b>進 / 进 jìn</b> advance, <b>退 tuì</b> retreat, <b>平 píng</b> sideways. After 平 the number is the file the piece lands on. After 進 or 退 it is the number of ranks for pieces that move straight (chariot, cannon, soldier, general) and the destination file for the horse, elephant and advisor.</p>
+    <p><b>炮二平五</b> pào èr píng wǔ · paau3 ji6 ping4 ng5: red's cannon slides from file 2 to the central file 5, the most common first move. Black's usual reply is 馬8進7 (horse from file 8 forward to file 7).</p>
+  </div>
+  <div>
+    <h2>Table talk</h2>
+    <div class="scroll"><table id="talk"><thead><tr><th>English</th><th>Mandarin</th><th>Cantonese</th></tr></thead><tbody></tbody></table></div>
+    <p class="note">將軍 ("check!") is jiāng / zoeng1, not the piece's jiàng / zoeng3. Mandarin captures with 吃 and Cantonese with 食 (both "eat"); Cantonese draws with 打和 and plays chess with 捉棋. Checkmate's everyday Cantonese term is unconfirmed, so it is the one line not printed on the board.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+  <div>
+    <h2>Four openings</h2>
+    <div class="scroll"><table><tbody id="open"></tbody></table></div>
+  </div>
+  <div>
+    <h2>The set</h2>
+    <div class="renders">
+      <img src="img/board-play.jpg" alt="The board set up for a game">
+      <img src="img/board-open.jpg" alt="The case open, pieces stored in their wells">
+      <img src="img/board-lid-guide.jpg" alt="The move guide inside the lid">
+      <img src="img/pieces-coupon.jpg" alt="Four pieces showing side text and tops">
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--tile)"><div class="wrap">
+  <h2>Sources and care</h2>
+  <p class="note">Glyph forms: Wikimedia Commons, Ancient Chinese Characters project (public domain). Etymologies: English Wiktionary glyph origins and the CUHK 漢語多功能字庫, with disputes flagged. Readings: Wiktionary, cross-checked for Cantonese against Unihan, CUHK 粵語審音配詞字庫, words.hk and CantoDict. Sayings: Taiwan MOE 重編國語辭典 and Wiktionary headwords. A few Jyutping readings for whole phrases are assembled from each character's dictionary reading. The pieces and board remix Josh-3D's "Chinese Chess w/magnets!" (MakerWorld, CC BY-NC-SA).</p>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KIND={general:"general",advisor:"advisor",elephant:"elephant",horse:"horse",chariot:"chariot",cannon:"canon",soldier:"soldier"};
+const side=(p,k)=>{const d=p[k];const f=k+"-"+KIND[p.id];const s=d.saying;return `<div class="side ${k}">
+<h4><span class="c">${esc(d.simp===d.trad?d.trad:d.simp+" "+d.trad)}</span><span class="rd">${esc(d.pinyin)} · ${esc(d.jyutping)} · ${k}</span></h4>
+<div class="imgs"><figure><img class="topimg" src="img/tops/${f}.png" alt="${esc(d.top)}" loading="lazy"><figcaption>Top: ${esc(d.top)}</figcaption></figure>
+<figure><img class="lin" src="img/lineage/${f}.png" alt="Lineage of ${esc(d.trad)}" loading="lazy"><figcaption>Lineage in its well</figcaption></figure></div>
+<p class="story">${esc(d.story)}</p>
+<div class="saying"><div class="s">${esc(s.text)}</div><p>${esc(s.pinyin)} · ${esc(s.jyutping)}</p><p>${esc(s.meaning)}</p></div></div>`};
+const board=()=>{
+const X=i=>60+100*i,Y=j=>118+100*j;let g="";
+for(let j=0;j<10;j++)g+=`<line x1="${X(0)}" y1="${Y(j)}" x2="${X(8)}" y2="${Y(j)}"/>`;
+for(let i=0;i<9;i++){if(i===0||i===8)g+=`<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(9)}"/>`;else g+=`<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(4)}"/><line x1="${X(i)}" y1="${Y(5)}" x2="${X(i)}" y2="${Y(9)}"/>`}
+for(const [a,b] of [[0,2],[7,9]])g+=`<line x1="${X(3)}" y1="${Y(a)}" x2="${X(5)}" y2="${Y(b)}"/><line x1="${X(5)}" y1="${Y(a)}" x2="${X(3)}" y2="${Y(b)}"/>`;
+const back=["chariot","horse","elephant","advisor","general","advisor","elephant","horse","chariot"];
+const pc=(k,id,i,j)=>`<a href="#${id}"><image href="img/tops/${k}-${KIND[id]}.png" x="${X(i)-43}" y="${Y(j)-43}" width="86" height="86" clip-path="url(#puck)"><title>${k} ${id}</title></image></a>`;
+let ps="";back.forEach((id,i)=>{ps+=pc("black",id,i,0)+pc("red",id,i,9)});
+[1,7].forEach(i=>{ps+=pc("black","cannon",i,2)+pc("red","cannon",i,7)});
+[0,2,4,6,8].forEach(i=>{ps+=pc("black","soldier",i,3)+pc("red","soldier",i,6)});
+const N="一二三四五六七八九";let nums="";
+for(let i=0;i<9;i++){nums+=`<text x="${X(i)}" y="${Y(9)+74}">${N[8-i]}</text><text x="${X(i)}" y="${Y(0)-74}" transform="rotate(180 ${X(i)} ${Y(0)-74})">${N[i]}</text>`}
+return `<svg viewBox="0 0 920 1136" role="img"><defs><clipPath id="puck" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs><g stroke="#efe4cf" stroke-width="4" stroke-linecap="square">${g}</g>
+<g fill="#efe4cf" font-family="LXGW WenKai TC,serif" font-size="44" font-weight="700" text-anchor="middle"><text x="${X(2)}" y="${Y(4)+66}">楚 河</text><text x="${X(6)}" y="${Y(4)+66}">漢 界</text></g>
+<g fill="#efe4cf" font-family="LXGW WenKai TC,sans-serif" font-size="30" font-weight="700" text-anchor="middle" dominant-baseline="central">${nums}</g>${ps}</svg>`};
+document.getElementById("board").innerHTML=board();
+fetch("data/set.json").then(r=>r.json()).then(D=>{
+document.getElementById("pieces").insertAdjacentHTML("beforeend",D.pieces.map(p=>`<article class="piece" id="${p.id}">
+<div class="ph"><h3>${esc(p.en)}</h3><span class="en">${esc(p.red.trad)} / ${esc(p.black.trad)}</span></div>
+<p class="rule">${esc(p.rule)}</p><div class="sides">${side(p,"red")}${side(p,"black")}</div></article>`).join(""));
+document.getElementById("jump").innerHTML=D.pieces.map(p=>`<a href="#${p.id}">${esc(p.en)} ${esc(p.red.trad)}</a>`).join("");
+document.querySelector("#talk tbody").innerHTML=D.talk.map(t=>`<tr><td>${esc(t.en)}${t.on_board?"":" <span class=\"rd\">(not on the board)</span>"}</td><td class="zh">${esc(t.mandarin.join(" "))}</td><td class="zh">${esc(t.cantonese.join(" "))}</td></tr>`).join("");
+document.getElementById("open").innerHTML=D.openings.map(o=>`<tr><td class="zh">${esc(o.name)} ${esc(o.trad)}<div class="rd">${esc(o.pinyin)}</div></td><td>${esc(o.en)}</td></tr>`).join("");
+if(location.hash){const el=document.querySelector(location.hash);if(el)el.scrollIntoView()}
+}).catch(()=>{document.getElementById("pieces").insertAdjacentHTML("beforeend","<p>Couldn't load data/set.json.</p>")});
+}
+</script>
+</body>
+</html>

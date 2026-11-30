@@ -1,0 +1,77 @@
+# Sayings, table talk and notation: verified readings
+
+Checked 2026-11-29 against:
+
+- English Wiktionary (WT), `https://en.wiktionary.org/wiki/<word>`
+- Taiwan MOE 重編國語辭典修訂本 (MOE)
+- MDBG / CC-CEDICT (MDBG)
+- words.hk (WHK)
+- CantoDict (CD)
+- CUHK 粵語審音配詞字庫 (CUHK)
+- zh/en Wikipedia 象棋
+
+"Composed" means the reading is assembled from cited entries for each part; no single page gives the whole
+phrase.
+
+## Piece undersides: one saying per piece, containing that piece's character
+
+Red's are printed in simplified and black's in traditional.
+
+| Piece | Printed | Trad / simp | Meaning | Pinyin | Jyutping | Notes |
+|---|---|---|---|---|---|---|
+| red general 帥 | 弃车保帅 | 棄車保帥 / 弃车保帅 | give up the chariot to save the general: sacrifice the lesser to keep what matters | qì jū bǎo shuài | hei3 geoi1 bou2 seoi3 | MOE: a xiangqi term first (本是下象棋的術語). 車 keeps the chess reading jū / geoi1. WT, MOE. |
+| black general 將 | 將門虎子 | 將門虎子 / 将门虎子 | a tiger cub from a general's house: a capable child of a distinguished family | jiàng mén hǔ zǐ | zoeng3 mun4 fu2 zi2 | Jyutping composed (WT 將門 + 虎子). MOE. |
+| red advisor 仕 | 学优而仕 | 學優而仕 / 学优而仕 | when study has borne fruit, serve as an official (論語·子張) | xué yōu ér shì | hok6 jau1 ji4 si6 | Also written 學而優則仕. MOE, WT. |
+| black advisor 士 | 身先士卒 | 身先士卒 | lead ahead of the soldiers: lead by example | shēn xiān shì zú | san1 sin1 si6 zeot1 | Contains 卒 too. MOE, WT. |
+| red elephant 相 | 出将入相 | 出將入相 / 出将入相 | general in the field, minister at court: equally able in war and government | chū jiàng rù xiàng | ceot1 zoeng3 jap6 soeng3 | Contains 將 too. MOE, WT. |
+| black elephant 象 | 盲人摸象 | 盲人摸象 | the blind men and the elephant: judging the whole from a part | máng rén mō xiàng | maang4 jan4 mo2 zoeng6 | MOE, WT (Jyutping WT only). |
+| red chariot | 车水马龙 | 車水馬龍 / 车水马龙 | carriages like water, horses like dragons: busy traffic | chē shuǐ mǎ lóng | geoi1 seoi2 maa5 lung4 | Mandarin uses the everyday chē. Cantonese keeps the literary geoi1, the chess reading (CUHK: geoi1 多用於書面語). WT, MDBG, MOE, CD, CUHK. |
+| black chariot 車 | 前車之鑑 | 前車之鑑 / 前车之鉴 | the overturned cart ahead is a warning: learn from others' mistakes | qián chē zhī jiàn (Taiwan MOE: qián jū) | cin4 geoi1 zi1 gaam3 | WT, MDBG, MOE. |
+| red horse | 马到成功 | 馬到成功 / 马到成功 | success the moment the horse arrives: instant success | mǎ dào chéng gōng | maa5 dou3 sing4 gung1 | WT, MOE, CD. |
+| black horse 馬 | 塞翁失馬 | 塞翁失馬 / 塞翁失马 | the old frontiersman lost his horse: a setback may be a blessing | sài wēng shī mǎ | coi3 jung1 sat1 maa5 | Long form 塞翁失馬，焉知非福. WT, MOE, CD. |
+| red cannon 炮 | 如法炮制 | 如法炮製 / 如法炮制 | prepare it by the old recipe: follow an established method | rú fǎ páo zhì | jyu4 faat3 paau3 zai3 (CUHK: paau4) | 炮 here is páo, to roast or prepare medicine, its oldest meaning (說文 "roast meat"). MOE, MDBG, WT, CD, CUHK. |
+| black cannon 砲 | 一炮而紅 | 一炮而紅 / 一炮而红 | one shot and famous: overnight success | yī pào ér hóng | jat1 paau3 ji4 hung4 | Written with 炮; black's piece uses the variant 砲 of the same word. WT, MOE. |
+| red soldier 兵 | 兵贵神速 | 兵貴神速 / 兵贵神速 | in war, speed is everything | bīng guì shén sù | bing1 gwai3 san4 cuk1 | WT, MOE. |
+| black soldier 卒 | 過河卒子 | 過河卒子 / 过河卒子 | a soldier who has crossed the river: can only go forward, no way back | guò hé zú zi | gwo3 ho4 zeot1 zi2 | MOE: 本指象棋中的兵卒，只能前進，不能後退. WT, MOE, CD. |
+
+## Table talk (board margins)
+
+| English | Mandarin | Cantonese | Notes |
+|---|---|---|---|
+| check | 将军 jiāngjūn | 將軍 zoeng1 gwan1 | Same word. 將 is jiāng / zoeng1 here, not the piece's jiàng / zoeng3. MOE, WHK, WT. |
+| checkmate | 将死 jiāngsǐ | 將死 zoeng1 sei2 | Cantonese reading from WT. The everyday Cantonese term is unconfirmed. |
+| capture | 吃 chī | 食 sik6 | Different word. WHK example: 一開始就食咗我幾隻棋. |
+| draw | 和棋 héqí | 打和 daa2 wo4 | Different word. MDBG; WT and CD give 打和. |
+| take back a move | 悔棋 huǐqí | 悔棋 fui3 kei2 | WT gives the changed tone kei4-2. |
+| resign | 认输 rènshū | 認輸 jing6 syu1 | WT, MDBG, CD. |
+| play chess | 下棋 xiàqí | 捉棋 zuk1 kei2 | Different word. WHK 捉棋. |
+| central cannon | 炮二平五 pào èr píng wǔ | paau3 ji6 ping4 ng5 | The most common first move (zh/en Wikipedia). Cantonese composed from the single characters. |
+
+## Notation
+
+- **Files** are numbered 1–9 from each player's own right (en and zh Wikipedia).
+  - zh.wikipedia: red writes 一 to 九, black writes 1 to 9. **This board prints 一…九 for both sides, by Alex's
+    choice.**
+  - Red's 一 is black's 9.
+- **Verbs:** 進 / 进 jìn advance, 退 tuì retreat, 平 píng sideways.
+  - After 平 the number is the destination file.
+  - After 進 or 退 it is the number of ranks for pieces that move straight (車 炮 兵 帥), and the destination file
+    for 馬, 相 and 仕.
+- **Examples:**
+  - 炮二平五: red's cannon moves from file 2 to the central file 5 (zh.wikipedia).
+  - 馬8進7: black's horse moves forward to file 7.
+
+## Openings (companion page)
+
+- 當頭炮 / 当头炮 dāng tóu pào, "central cannon": 炮二平五. Figuratively, a head-on attack (MOE, WT, en.wikipedia).
+- 屏風馬 / 屏风马 píng fēng mǎ, "screen horses": the usual reply, 馬8進7 then 馬2進3 (en and zh Wikipedia). Reading
+  composed.
+- 仙人指路 xiān rén zhǐ lù, "the immortal points the way": opening with a soldier, 兵三進一 or 兵七進一
+  (zh.wikipedia). Reading composed.
+- 飛象局 fēi xiàng jú, "flying elephant": 相三進五 or 相七進五 (zh.wikipedia names it 飛象局). Reading composed.
+
+## Not verified, and not printed
+
+- "Your move" (到你, 輪到你了) and "good move" (好棋).
+- 紅先黑後 as a set phrase.
+- The everyday Cantonese term for checkmate.
