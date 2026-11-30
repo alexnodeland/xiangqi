@@ -51,7 +51,7 @@ over empty. These pieces are for testing only.
 | Tone marks and pinyin on the rim | Every mark separate and readable | Thin or merged strokes: raise the rim text size, or check the purge between colours |
 | Top glyph, underside saying | Clean edges, no colour bleeding into the body | Bleed: raise the flushing volumes in Bambu Studio before touching the CAD |
 | Hinge coupon | Folds a full 180° by hand, without force or clicking, and stops flat when opened | Welded or stiff: raise `KN_GAP` (0.5 mm); doesn't stop flat: check `flat_open_stop` |
-| 九宮 and the margin talk (on the full board only) | Readable at arm's length | Below the 0.4 mm nozzle's limit: raise `PALACE_EM` or the talk sizes in `src/boardface.py` |
+| 九宮 with its readings, and the margin talk (on the full board only) | Readable at arm's length | The characters are already as large as the palace allows; the readings and talk are 3.4 mm (`ROM_EM`, `TALK_FONT` in `src/boardface.py`) |
 
 ### Round 2: with the hardware
 

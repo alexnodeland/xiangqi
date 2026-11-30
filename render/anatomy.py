@@ -6,7 +6,7 @@
 Writes into render/anatomy/:
   top.png         straight down on the top: the oracle-bone 車
   bottom.png      straight down on the underside, the piece turned over: 前車之鑑
-  board.png       a corner of the board, straight down: file numbers, the end of the table talk, 九宮
+  board.png       red's palace, straight down: 九宫 with its readings, and the file numbers behind it
   side/0001.png   one turn of the piece seen from just above the table, so the rim's 车 jū and 車 geoi1 pass by;
   ...             src/site_assets.py encodes the frames into a looping video
 Each view is rendered on a transparent background with the table as a shadow catcher; src/site_assets.py lays it
@@ -85,7 +85,7 @@ def load(path, material, parent):
     return ob
 
 
-if "--board" in argv:  # the Board row: a corner of half A seen straight down (file numbers, talk's end, 九宮)
+if "--board" in argv:  # the Board row: red's palace seen straight down (九宫 and its readings, file numbers)
     B = os.path.join(ROOT, "out", "board")
     BM = {"cream": mat("cream", (0.69, 0.56, 0.47), 0.65), "brown": mat("brown", (0.15, 0.065, 0.017), 0.55),
           "line": mat("line", (0.88, 0.81, 0.69), 0.6)}
@@ -97,9 +97,9 @@ if "--board" in argv:  # the Board row: a corner of half A seen straight down (f
         bpy.context.selected_objects[0].data.materials.append(BM[m])
     bpy.ops.object.light_add(type="SUN", rotation=(math.radians(25), math.radians(-15), 0))
     bpy.context.object.data.energy = 3.0
-    bpy.ops.object.camera_add(location=(-0.077, -0.087, 0.3))
+    bpy.ops.object.camera_add(location=(0.0, -0.081, 0.3))  # red's palace, its name and readings, the numbers behind
     scene.camera = bpy.context.object
-    scene.camera.data.type, scene.camera.data.ortho_scale = "ORTHO", 0.062
+    scene.camera.data.type, scene.camera.data.ortho_scale = "ORTHO", 0.070
     scene.render.filepath = os.path.join(OUT, "board.png")
     os.makedirs(OUT, exist_ok=True)
     bpy.ops.render.render(write_still=True)

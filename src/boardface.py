@@ -169,14 +169,16 @@ GAP_AFTER = {"en": 3.2, "sc": 1.0, "tc": 1.0, "rom": 3.2}
 SIDE_C = (92 + LINE_W / 2 + FX) / 2  # centre of the side margin strip
 STRIP = (RANKS[0] + 1.5, RANKS[-1] - 1.5)  # |y| span along the strip
 
-# The palace note: 九宮 in the left margin and 九宫 in the right, on each half, at the back end of the strip, level
-# with the palace (the three ranks nearest the player). The table talk moves toward the river to make room.
-PALACE_EM, NOTE_GAP = 5.0, 2.5
-PALACE_TEXT = {"left": ("九宮", FONT_TC), "right": ("九宫", FONT_SC)}
-note_len = max(b[2] - b[0] for b in (text_poly(t, f, PALACE_EM).bounds for t, f in PALACE_TEXT.values()))
-NOTE_C = STRIP[1] - note_len / 2  # |y| centre of the note
-TALK_C = (STRIP[0] + STRIP[1] - note_len - NOTE_GAP) / 2  # |y| centre of the talk, in what's left of the strip
-
+# The palace label: 九 and 宮 large in each palace's front half, one in each triangle the diagonals make either side of
+# the centre file (empty at the start of play; only the general can step onto the front-centre point), each under its
+# readings, pinyin over Jyutping, just outside the palace toward the river. Upright for that half's player. One
+# script per side, as on the pieces' undersides: red's palace (half A) in Simplified, black's (half B) in Traditional.
+# The characters are set as large as fits with everything clear of every line; the readings at the margin talk's size.
+TALK_C = sum(STRIP) / 2  # the talk, centred in its strip
+PALACE_LABEL = {"a": (("九", "jiǔ", "gau2"), ("宫", "gōng", "gung1"), FONT_SC),
+                "b": (("九", "jiǔ", "gau2"), ("宮", "gōng", "gung1"), FONT_TC)}
+LABEL_CLEAR, LABEL_GAP = 0.6, 0.5  # from every line; between the two readings
+ROM_EM = 3.4  # the readings, at the margin talk's size (TALK_FONT["rom"])
 
 def talk_line(items):
     x, parts = 0.0, []
@@ -200,15 +202,32 @@ def strip(lines, side):
     return affinity.translate(g, -SIDE_C if side == "left" else SIDE_C, -TALK_C)
 
 
-def palace_note(side):
-    """九宮 / 九宫 along a side margin of half A, at the back end, tops toward the edge like the talk."""
-    text, font = PALACE_TEXT[side]
-    g = text_poly(text, font, PALACE_EM)
+def put(g, cx, top=None, bottom=None):
+    """g centred on x = cx, with its top (or bottom) at the given y."""
     b = g.bounds
-    g = affinity.translate(g, -(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2)
-    g = affinity.rotate(g, 90 if side == "left" else -90, origin=(0, 0))
-    return affinity.translate(g, -SIDE_C if side == "left" else SIDE_C, -NOTE_C)
+    return affinity.translate(g, cx - (b[0] + b[2]) / 2, (top - b[3]) if top is not None else (bottom - b[1]))
 
+
+def palace_label(half, em, lines):
+    """Half A's frame (the player at -y). Each character hangs just inside the palace's front line, slid out from the
+    centre file until it and its readings clear every line; None if a character of this size doesn't fit."""
+    left, right, font = PALACE_LABEL[half]
+    inside, outside = -RANKS[2] - LINE_W / 2 - LABEL_CLEAR - 0.2, -RANKS[2] + LINE_W / 2 + LABEL_CLEAR + 0.05
+    out = []
+    for (ch, py, jp), sgn in ((left, -1), (right, 1)):
+        tri = Polygon([(sgn * 23, -RANKS[2]), (0, -RANKS[2]), (0, -RANKS[3])])
+        for k in range(160):
+            cx = sgn * (2.0 + 0.1 * k)
+            c = put(text_poly(ch, font, em), cx, top=inside)
+            j = put(text_poly(jp, FONT_SC, ROM_EM), cx, bottom=outside)
+            pin = put(text_poly(py, FONT_SC, ROM_EM), cx, bottom=j.bounds[3] + LABEL_GAP)
+            g = unary_union([c, j, pin])
+            if tri.contains(c) and g.distance(lines) >= LABEL_CLEAR - 1e-6:
+                out.append(g)
+                break
+        else:
+            return None
+    return unary_union(out)
 
 talk_a = unary_union([strip(TALK[("a", "left")], "left"), strip(TALK[("a", "right")], "right")])
 talk_b = affinity.rotate(unary_union([strip(TALK[("b", "left")], "left"), strip(TALK[("b", "right")], "right")]),
@@ -224,17 +243,25 @@ for name, g, lines in (("a", nums_a, lines_a), ("b", nums_b, lines_b)):
     b = g.bounds
     check("file_numbers_behind_back_rank: " + name, RANKS[-1] + LINE_W / 2 + 0.6 <= min(abs(b[1]), abs(b[3])) and
           max(abs(b[1]), abs(b[3])) <= FY - 0.6 and g.distance(lines) >= 0.6, "y %.1f..%.1f" % (b[1], b[3]))
-palace_a = unary_union([palace_note("left"), palace_note("right")])
-palace_b = affinity.rotate(palace_a, 180, origin=(0, 0))
-for name, g, lines, talk, nums in (("a", palace_a, lines_a, talk_a, nums_a), ("b", palace_b, lines_b, talk_b, nums_b)):
-    b = g.bounds
-    level = min(abs(b[1]), abs(b[3])) >= RANKS[2] and max(abs(b[1]), abs(b[3])) <= RANKS[-1]
-    check("palace_note_level_with_palace: " + name, level and abs(b[0]) <= FX - 0.6 and abs(b[2]) <= FX - 0.6,
-          "x %.1f..%.1f, y %.1f..%.1f (palace |y| %.1f..%.1f)" % (b[0], b[2], b[1], b[3], RANKS[2], RANKS[-1]))
-    clear = g.distance(lines) >= 0.6 and g.distance(talk) >= 1.0 and g.distance(nums) >= 1.0
-    check("palace_note_clear: " + name, clear,
-          "%.2f mm from the grid, %.2f from the talk, %.2f from the numbers"
-          % (g.distance(lines), g.distance(talk), g.distance(nums)))
+# the largest characters that fit, the same for both palaces (the grid is the same on both halves)
+for PALACE_EM in [x / 5 for x in range(60, 19, -1)]:  # 12.0 mm down to 4.0
+    if palace_label("a", PALACE_EM, lines_a) is not None and palace_label("b", PALACE_EM, lines_a) is not None:
+        break
+palace_a = palace_label("a", PALACE_EM, lines_a)
+palace_b = affinity.rotate(palace_label("b", PALACE_EM, lines_a), 180, origin=(0, 0))
+# where each part may be: the characters in the palace's front half, the readings in the squares just in front of it
+front_half = Polygon([(-23, -RANKS[2]), (23, -RANKS[2]), (0, -RANKS[3])])
+front_squares = box(-23, -RANKS[2], 23, -RANKS[1])
+for name, g, lines, sgn in (("a", palace_a, lines_a, 1), ("b", palace_b, lines_b, -1)):
+    allowed = unary_union([affinity.scale(front_half, 1, sgn, origin=(0, 0)), affinity.scale(front_squares, 1, sgn,
+                                                                                                   origin=(0, 0))])
+    check("palace_label_on_palace: " + name, allowed.buffer(0.01).contains(g),
+          "characters %.1f mm in the palace, readings %.1f mm in front of it; %.1f x %.1f mm in all"
+          % (PALACE_EM, ROM_EM, g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1]))
+    check("palace_label_clear_of_lines: " + name, g.distance(lines) >= LABEL_CLEAR - 1e-6,
+          "%.2f mm from the nearest line" % g.distance(lines))
+check("palace_label_readings_size", ROM_EM >= TALK_FONT["rom"][1],
+      "readings at %.2f mm, the talk's at %.2f mm" % (ROM_EM, TALK_FONT["rom"][1]))
 
 
 # printability on a raster, as for the move guide (src/guide.py): ink narrower than 0.45 mm, gaps narrower than 0.3
@@ -257,14 +284,15 @@ def opening(m, r):
 
 
 RES = 0.02
-for side in ("left", "right"):
-    ink = rasterise(palace_note(side), RES)
+for half in ("a", "b"):  # the characters by the move guide's rule; the readings are held to the talk's size above
+    char = unary_union([text_poly(PALACE_LABEL[half][i][0], PALACE_LABEL[half][2], PALACE_EM) for i in (0, 1)])
+    ink = rasterise(char, RES)
     thin = 100 * (1 - opening(ink, 0.45 / 2 / RES).sum() / ink.sum())
     narrow = ~ink & ~opening(~ink, 0.3 / 2 / RES)
     lab, n = ndimage.label(narrow)
     sizes = ndimage.sum(narrow, lab, range(1, n + 1)) * RES ** 2 if n else np.array([0.0])
     gaps = float(sizes[sizes > 0.05].sum())
-    check("palace_note_printable: " + PALACE_TEXT[side][0], thin < 12 and gaps < 5,
+    check("palace_label_printable: " + half, thin < 12 and gaps < 5,
           "%.1f%% of the ink narrower than 0.45 mm, %.1f mm2 of gaps narrower than 0.3 mm" % (thin, gaps))
 
 text_a = unary_union([river_a, nums_a, talk_a, palace_a])

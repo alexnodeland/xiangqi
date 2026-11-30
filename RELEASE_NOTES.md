@@ -1,16 +1,17 @@
-A fix to v0.2.0, still a pre-release: the black pieces' file in `xiangqi-3mf-with-project-settings.zip` had its
-two colours swapped, so Bambu Studio showed off-white tops with black glyphs. The pieces' files number their slots by
-colour (slot 2 off-white, slot 3 black), and black's top, rim and saying are in slot 3. Nothing else changed: the
-geometry and the plain 3MFs are v0.2.0's.
+The third pre-release of the xiangqi learner's set: 九宮 moves into the palace.
+
+- **Each palace carries its name.** 九 and 宮 sit large (9.8 mm) in the palace's front half, either side of the
+  centre file, each under its readings, pinyin over Jyutping, just outside the palace toward the river. Red's palace
+  is in Simplified (九宫), black's in Traditional (九宮), as on the pieces' undersides. This replaces v0.2's four
+  small notes in the side margins, and the table talk is back where it was.
+- Every board check passes: the label clears every line by 0.65 mm, the readings are the margin talk's size, and the
+  characters print with under 1% of their ink below the 0.4 mm nozzle's limit. The pieces haven't changed.
 
 Everything is designed and checked in CAD and slices cleanly, but nothing has been printed yet. Print the two test pieces first and open an issue with what you find.
 
-**What's new since v0.1.0**
+**Also since v0.1.0**
 
-- **九宮 by each palace.** The board names the palace in its side margins, 九宮 on the left and 九宫 on the right,
-  level with the palace, as 楚河 漢界 names the river. The table talk moved a few millimetres toward the river to
-  make room. The pieces haven't changed.
-- **The face's text is four parts per half:** file numbers, table talk, river and palace. Any of them can be left
+- **The face's text is four parts per half:** file numbers, table talk, river and palace name. Any of them can be left
   out by printing it in the face's colour; nothing else about the board changes.
 - **The 3MFs with project settings carry three filaments,** the three each print uses, coloured with the set's
   Bambu filaments (pieces: PLA Basic Bronze, Jade White and Black; board: PLA Matte Latte Brown, PLA Basic Cocoa

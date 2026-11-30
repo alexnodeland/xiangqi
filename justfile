@@ -89,7 +89,7 @@ package:
     python3 -I src/package_release.py
 
 # the tag must be pyproject.toml's version, which the site's and README's download links carry (tests/test_site.py)
-# tag and publish a release with the print files: just release v0.2.1 --prerelease
+# tag and publish a release with the print files: just release v0.3.0 --prerelease
 release version *flags: package
     test "{{version}}" = "v$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)" || { echo "tag {{version}} is not pyproject.toml's version"; exit 1; }
     gh release create {{version}} out/release/* --title "Xiangqi learner's set {{version}}" --notes-file RELEASE_NOTES.md {{flags}}
