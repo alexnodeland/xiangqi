@@ -231,5 +231,23 @@
    ],
    "name_zh_hans": "橡木配胡桃木"
   }
- ]
+ ],
+ "file_slots": {
+  "_about": "Which filament slot of each print file holds each of the studio's slots (roles). The pieces' files number their slots by colour, not by role: slot 2 is the off-white filament and slot 3 the black in both, so the black pieces' top, rim and saying (black) are in slot 3 and their glyph (off-white) in slot 2. tests/threemf.test.mjs checks this against the released files.",
+  "board": {
+   "1": 1,
+   "2": 2,
+   "3": 3
+  },
+  "red": {
+   "1": 1,
+   "2": 2,
+   "3": 3
+  },
+  "black": {
+   "1": 1,
+   "2": 3,
+   "3": 2
+  }
+ }
 }

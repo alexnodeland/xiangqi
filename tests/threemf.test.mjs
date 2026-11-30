@@ -58,3 +58,21 @@ for (const [group, path] of Object.entries(REAL)) {
     assert.deepEqual(ps.filament_colour, ["#111111", "#222222", "#333333"]);
   });
 }
+
+// the studio's slots against the released files' own: a role in the wrong slot recolours the wrong parts
+const STUDIO = JSON.parse(readFileSync("data/studio.json", "utf8"));
+const ROLES = { pieces: { "body": 1, "top disc": 2, "side text": 2, "underside saying": 2, "top glyph": 3 } };
+for (const [which, file] of [["red", "xiangqi-pieces-red"], ["black", "xiangqi-pieces-black"]]) {
+  const path = `out/fallback/${file}.3mf`;
+  test(`the ${which} pieces' parts sit in the file slots data/studio.json maps their roles to`, { skip: !existsSync(path) }, async () => {
+    const xml = new TextDecoder().decode((await unzip(readFileSync(path))).find(e => e.name === "Metadata/model_settings.config").data);
+    const map = STUDIO.file_slots[which];
+    for (const block of xml.match(/<part [^>]*>[\s\S]*?<\/part>/g)) {
+      const name = block.match(/key="name" value="([^"]*)"/)[1], slot = +block.match(/key="extruder" value="(\d+)"/)[1];
+      assert.equal(slot, map[ROLES.pieces[name]], `${which} ${name}`);
+    }
+    // and the project block colours the top as the set is printed: red's white, black's black
+    const ps = JSON.parse(new TextDecoder().decode((await unzip(readFileSync(path))).find(e => e.name === "Metadata/project_settings.config").data));
+    assert.equal(ps.filament_colour[map[2] - 1], which === "red" ? "#FFFFFF" : "#000000", `${which} top's colour`);
+  });
+}

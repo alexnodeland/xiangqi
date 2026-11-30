@@ -13,6 +13,8 @@ const FILES = [  // [file, the design's colours, threemf.js group, label]
   ["xiangqi-pieces-black", "black", "pieces", "Black pieces"],
 ];
 const cache = new Map();
+// which file slot holds each of the studio's slots: the black pieces' file numbers its slots by colour (data/studio.json)
+const slotsOf = fetch(`${ROOT}data/studio.json`).then(r => r.json()).then(d => d.file_slots);
 const icon = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v10m-4-4 4 4 4-4M4 17h12"/></svg>';
 
 async function base(file) {
@@ -34,7 +36,9 @@ async function make(button, [file, which, group]) {
   try {
     await window.XQStudio.ready;
     const d = window.XQStudio.design();
-    const { bytes } = await rewrite3mf(await base(file), group, d.colours[which], d.features);
+    const map = (await slotsOf)[which], colours = {};
+    for (const role of [1, 2, 3]) colours[map[role]] = d.colours[which][role];
+    const { bytes } = await rewrite3mf(await base(file), group, colours, d.features);
     const url = URL.createObjectURL(new Blob([bytes], { type: "model/3mf" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: `${file}-studio.3mf` });
     document.body.appendChild(a);

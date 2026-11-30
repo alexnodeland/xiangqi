@@ -24,7 +24,8 @@ LATTE, COCOA = ("PLA Matte", "11800"), ("PLA Basic", "10802")
 FILES = {
     "out/pieces/xiangqi-coupon.3mf": (BRONZE, WHITE, BLACK),
     "out/pieces/xiangqi-pieces-red.3mf": (BRONZE, WHITE, BLACK),     # body, top disc + side text + saying, glyph
-    "out/pieces/xiangqi-pieces-black.3mf": (BRONZE, BLACK, WHITE),
+    # (the pieces' files number slots by colour: 2 is off-white and 3 black in both, so the roles swap for black)
+    "out/pieces/xiangqi-pieces-black.3mf": (BRONZE, WHITE, BLACK),   # body, glyph, top disc + side text + saying
     "out/board/xiangqi-hinge-coupon.3mf": (LATTE, COCOA, WHITE),
     "out/board/xiangqi-board.3mf": (LATTE, COCOA, WHITE),            # body + inlays, face, lines + text
 }
