@@ -50,6 +50,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
 - **The bar** links Print, Guide and Studio (象棋 is home; the footer keeps the home page's sections). The language
   switch is a `<details class="langs">` dropdown; `src/i18n.py` points its links at the same page in each language
   and stamps its button with the page's language. Keep the bar the same on every page (a test holds it).
+- **Try the moves** (the guide's `#try`): `docs/js/try-moves.js` draws what `docs/js/moves.js` (the move rules, pure,
+  no DOM) returns, with the lid guide's symbols. `tests/moves.test.mjs` holds the rules, checks that each scenario
+  shows its rule, and fails when a string the board writes (`t("…")` in try-moves.js) has no "js" translation.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.

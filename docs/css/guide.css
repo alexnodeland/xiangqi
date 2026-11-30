@@ -76,3 +76,64 @@ td.zh{font:700 19px/1.4 var(--kai);white-space:nowrap}
 .shape svg .x{fill:light-dark(#b9ab98,#5a4d3f)}
 .strategy li.named{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
 .strategy li.named .say{font-size:34px;margin:0;color:var(--ink)}
+
+/* try the moves (js/try-moves.js): text, picker and key on the left, the board on the right; on a phone the board
+   follows the picker. The marks are the lid guide's symbols in the board's own cream and bronze, told apart by shape. */
+.try{margin-top:clamp(36px,5vw,64px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);
+  grid-template-areas:"head play" "intro play" "pick play" "key play" ". play";grid-template-rows:auto auto auto auto 1fr;
+  column-gap:clamp(24px,4vw,56px);align-items:start}
+.try h3{grid-area:head;font-size:clamp(22px,2.2vw,26px);margin-bottom:.5em}
+.try-intro{grid-area:intro;color:var(--mute);margin:0}
+.try-pick{grid-area:pick;container-type:inline-size;margin:22px 0 0}
+.try-pick>div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.try-pick button{display:grid;justify-items:center;align-content:start;gap:6px;padding:9px 3px 8px;min-height:44px;border:1.5px solid var(--rule);
+  border-radius:14px;background:var(--bg);color:var(--ink);font:700 14px/1.15 var(--kai);cursor:pointer;
+  transition:border-color .15s,background-color .15s}
+.try-pick img{width:min(48px,100%);aspect-ratio:1;border-radius:50%}
+.try-pick button[aria-pressed=true]{border-color:var(--bronze);background:color-mix(in srgb,var(--bronze) 13%,var(--bg));box-shadow:inset 0 0 0 1px var(--bronze)}
+@media(hover:hover){.try-pick button:hover{border-color:var(--bronze)}}
+.try-pick button:active{background:color-mix(in srgb,var(--bronze) 20%,var(--bg))}
+.try-play{grid-area:play;width:100%;max-width:460px;justify-self:center}
+.try-board{background:#6b4420;border-radius:14px;padding:10px;box-shadow:inset 0 0 0 1px rgba(242,233,216,.08)}
+.try-field{position:relative;aspect-ratio:920/1136}
+.try-field svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.try-field .grid{stroke:#efe4cf;stroke-width:4;stroke-linecap:square}
+.try-field .river{fill:#efe4cf;opacity:.6;font:700 44px "LXGW WenKai TC",serif;text-anchor:middle}
+.try-field .nums{fill:#efe4cf;font:700 30px "LXGW WenKai TC",sans-serif;text-anchor:middle;dominant-baseline:central}
+.try-field .pc{transition:transform .24s ease-out,opacity .24s}
+.try-field .pc.gone{opacity:0}
+.try-field .halo{fill:#dcb873}.try-field .gap{fill:#3c2410}
+.try-field .mv{fill:#6b4420;stroke:#dcb873;stroke-width:7}
+.try-field .no path{fill:none;stroke:#efe4cf;stroke-width:6.5;stroke-linecap:round}
+.try-field .no .ko{fill:#2e1a0a;stroke:#efe4cf;stroke-width:2}
+.try-field .way{fill:none;stroke:#efe4cf;stroke-width:6}
+.try-field .cap{fill:none;stroke:#efe4cf;stroke-width:6}
+/* the tap targets: one button per point it can move to, at least a fingertip wide */
+.try-hits{position:absolute;inset:0}
+.try-hits button{position:absolute;width:max(44px,10.87%);aspect-ratio:1;transform:translate(-50%,-50%);margin:0;padding:0;border:0;
+  border-radius:50%;background:transparent;cursor:pointer}
+@media(hover:hover){.try-hits button:hover{background:rgba(242,233,216,.16)}}
+.try-hits button:active{background:rgba(242,233,216,.28)}
+.try-hits button:focus-visible{outline:3px solid #fff;outline-offset:-2px;border-radius:50%}
+/* the line under the board: every line it can say is laid under the shown one, unseen, so its height never changes */
+.try-say{display:grid;margin-top:16px}
+.try-say>.try-line{grid-area:1/1;margin:0;font-size:16px;color:var(--ink);border-left:3px solid var(--bronze);padding-left:12px;max-width:none}
+.try-say>.try-now{align-self:start}.try-say>.ghost{visibility:hidden}
+.try-reset{margin-top:16px}
+.try-reset svg{width:17px;height:17px}
+.try-key{grid-area:key;margin-top:26px}
+.try-key ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 18px}
+.try-key li{display:flex;align-items:center;gap:10px;font-size:15px}
+.try-key svg{width:34px;height:34px;flex:none}
+.try-key .kb{fill:#6b4420}.try-key .kl{stroke:#efe4cf;stroke-width:1.5;opacity:.55}
+.try-key .me{fill:#dcb873}.try-key .gap{fill:#3c2410}.try-key .pr{fill:#e1ded6}.try-key .pb{fill:#282828}
+.try-key .mv{fill:#6b4420;stroke:#dcb873;stroke-width:3.5}
+.try-key .way,.try-key .cap{fill:none;stroke:#efe4cf;stroke-width:2.6}
+.try-key .ko{fill:#2e1a0a;stroke:#efe4cf;stroke-width:1}.try-key .no{fill:none;stroke:#efe4cf;stroke-width:2.8;stroke-linecap:round}
+.try-key .note{margin:12px 0 0}
+@container (max-width:520px){.try-pick>div{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* one character a name in Chinese: all seven fit in a row on a phone */
+@container (min-width:350px) and (max-width:520px){:lang(zh) .try-pick>div{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}}
+@media(max-width:900px){.try{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "intro" "pick" "play" "key";grid-template-rows:none}
+  .try-play{margin-top:22px;max-width:520px}}
+@media(max-width:640px){.try-board{padding:6px;border-radius:12px}}

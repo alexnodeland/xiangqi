@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v=02a4a8648a">
-<link rel="stylesheet" href="css/guide.css?v=653f13f11c">
+<link rel="stylesheet" href="css/guide.css?v=42c0b6263c">
 </head>
 <body>
 
@@ -40,7 +40,7 @@
       <div class="row"><img class="view" src="img/anatomy/board.jpg" alt="A palace on the board: 九宫 with its readings, and the file numbers behind it" loading="lazy"><div><b class="t">Board: numbers and table talk</b><p>Files counted 一 to 九 from each player's right; check, capture, draw and more in the side margins; each palace's name, <span class="term" data-term="palace">九宮</span>, in the palace with its readings.</p></div></div>
     </div>
   </div>
-  <nav class="jump" id="jump" aria-label="Jump to a piece"><a href="#play">How to play</a></nav>
+  <nav class="jump" id="jump" aria-label="Jump to a piece"><a href="#play">How to play</a><a href="#try">Try the moves</a></nav>
 </div></section>
 
 <section class="band tile" id="play"><div class="wrap">
@@ -70,6 +70,36 @@
       <p>The <span class="term" data-term="horse">horse</span> moves along a <b>日</b>: one point straight, then one diagonally, from one corner of a 1 × 2 box to the far corner. A piece on that first point blocks the move, which players call hobbling the horse's leg.</p></div>
     <div class="shape"><div class="fig"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke-width="3"><rect class="g" x="10" y="10" width="80" height="80"/><path class="g" d="M50 10v80M10 50h80"/><path class="p" stroke-width="4" d="M10 90L88 12"/></g><circle class="x" cx="50" cy="50" r="4"/><circle class="d" cx="10" cy="90" r="7"/><circle class="e" cx="90" cy="10" r="7"/></svg><div><span class="sr">象走田, xiàng zǒu tián, zoeng6 zau2 tin4</span><span class="say" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">xiàng</span><b>象</b><span class="jp">zoeng6</span></span><span class="c"><span class="py">zǒu</span><b>走</b><span class="jp">zau2</span></span><span class="c"><span class="py">tián</span><b>田</b><span class="jp">tin4</span></span></span></div></div>
       <p>The <span class="term" data-term="elephant">elephant</span> moves along a <b>田</b>: two points diagonally, from one corner of a 2 × 2 box to the far corner. A piece in the middle of the 田 blocks the move, and it can never cross the <span class="term" data-term="river">river</span>.</p></div>
+  </div>
+
+  <!-- built by js/try-moves.js from the rules in js/moves.js -->
+  <div class="try" id="try">
+    <h3>Try the moves</h3>
+    <p class="try-intro">Pick a piece: it starts in a position that shows its own rule. Tap a ring to move it there and see where it can go next. The other pieces stay where they are.</p>
+    <div class="try-pick" role="group" aria-label="Pick a piece"><div>
+      <button type="button" data-kind="general" aria-pressed="false"><img src="img/tops/red-general.png" alt=""><span class="t">General</span></button>
+      <button type="button" data-kind="advisor" aria-pressed="false"><img src="img/tops/red-advisor.png" alt=""><span class="t">Advisor</span></button>
+      <button type="button" data-kind="elephant" aria-pressed="false"><img src="img/tops/red-elephant.png" alt=""><span class="t">Elephant</span></button>
+      <button type="button" data-kind="horse" aria-pressed="false"><img src="img/tops/red-horse.png" alt=""><span class="t">Horse</span></button>
+      <button type="button" data-kind="chariot" aria-pressed="false"><img src="img/tops/red-chariot.png" alt=""><span class="t">Chariot</span></button>
+      <button type="button" data-kind="cannon" aria-pressed="false"><img src="img/tops/red-canon.png" alt=""><span class="t">Cannon</span></button>
+      <button type="button" data-kind="soldier" aria-pressed="false"><img src="img/tops/red-soldier.png" alt=""><span class="t">Soldier</span></button>
+    </div></div>
+    <div class="try-play">
+      <div class="try-board"><div class="try-field"></div></div>
+      <div class="try-say"><p class="try-line try-now"></p></div>
+      <button type="button" class="btn line try-reset"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8.5A6 6 0 1 1 5 13.5"/><path d="M4 4v4.5h4.5"/></svg><span class="t">Start again</span></button>
+    </div>
+    <div class="try-key">
+      <ul>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="me" cx="20" cy="20" r="13"/><circle class="gap" cx="20" cy="20" r="10"/><circle class="pr" cx="20" cy="20" r="8.5"/></svg><span class="t">this piece</span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="mv" cx="20" cy="20" r="7"/></svg><span class="t">can move here</span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="pb" cx="20" cy="20" r="8.5"/><rect class="way" x="8" y="8" width="24" height="24" rx="3"/></svg><span class="t">a piece in the way</span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="ko" cx="20" cy="20" r="10"/><path class="no" d="M15.5 15.5l9 9M24.5 15.5l-9 9"/></svg><span class="t">not allowed</span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="pb" cx="20" cy="20" r="8.5"/><circle class="cap" cx="20" cy="20" r="13.5"/></svg><span class="t">can capture</span></li>
+      </ul>
+      <p class="note">The same symbols as the move guide inside the lid.</p>
+    </div>
   </div>
 
   <div class="strategy">
@@ -212,6 +242,7 @@ fetch(R + "data/set.json").then(r => r.json()).then(D => {
 }).catch(() => { document.getElementById("pieces").insertAdjacentHTML("beforeend", `<p>${esc(t("The pieces didn't load. Try reloading the page."))}</p>`); });
 }
 </script>
+<script type="module" src="js/try-moves.js?v=4a9d095510"></script>
 <script src="js/terms.js?v=7b11a61c07" defer></script>
 </body>
 </html>

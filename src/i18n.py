@@ -171,7 +171,7 @@ def rewrite_urls(soup):
 
 
 ASSETS = ["css/site.css", "css/guide.css", "css/studio.css", "js/viewer.js", "js/terms.js", "js/studio.js",
-          "js/studio-download.js"]
+          "js/studio-download.js", "js/try-moves.js"]
 
 
 def stamp(html, page=None):
