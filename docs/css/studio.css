@@ -1,0 +1,168 @@
+/* The model studio's own parts; tokens, type, bar, footer, buttons, the reading stack and the fold slider come from
+   site.css. Laptop: the stage on the left, held in view while the panel scrolls; phone: the stage held under the bar,
+   the panel scrolling beneath it. */
+.stband [hidden],.studioband [hidden]{display:none!important}
+html{overflow-anchor:none}  /* js/studio.js keeps a tapped slot in place itself */
+/* the bar's links keep their width: on a narrow phone the row scrolls sideways rather than squeezing the words into each
+   other (they already overlap at 320 px on the other pages; this belongs in site.css once Studio is in every bar) */
+.site-nav nav a{flex:none}
+
+/* the title */
+.stband{padding-top:clamp(28px,4vw,52px);padding-bottom:clamp(26px,3.4vw,44px)}
+.stitle{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"say h1" "say lede";column-gap:clamp(16px,2.4vw,30px);align-items:end}
+.stitle .say{grid-area:say;font-size:clamp(60px,7vw,88px);color:var(--line)}
+.stitle h1{grid-area:h1;font:700 clamp(30px,3.5vw,46px)/1.1 var(--kai);color:var(--line);margin-bottom:.3em}
+.stitle .lede{grid-area:lede;margin:0;max-width:62ch}
+
+/* the stage and its controls */
+.studioband{padding-top:clamp(20px,3vw,40px)}
+.studio{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(330px,1fr);gap:clamp(24px,3.5vw,52px);align-items:start}
+.viewcol{position:sticky;top:calc(var(--nav-h) + 16px);z-index:5}
+.sstage{position:relative;height:clamp(360px,calc(100svh - var(--nav-h) - 120px),720px);border-radius:22px;overflow:hidden;
+  background:radial-gradient(120% 95% at 50% 36%,light-dark(#f4efe7,#5b5248) 0%,light-dark(#cfc4b4,#2c2620) 88%);
+  box-shadow:inset 0 0 0 1px light-dark(rgba(60,40,20,.08),rgba(242,233,216,.08))}
+.sstage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+.sstage canvas:active{cursor:grabbing}
+.sstage .hint{position:absolute;left:14px;bottom:12px;display:inline-flex;align-items:center;gap:6px;font-size:13px;
+  color:light-dark(#6b5a48,#d8ccbb);pointer-events:none}
+.sstage .hint svg{width:15px;height:15px}
+.sstage .loading{color:light-dark(#6b5a48,#d8ccbb)}
+.stools{display:flex;align-items:center;gap:14px;margin-top:12px;height:68px}  /* one height for every view: no jump below */
+.stools .now{flex:1 1 auto}
+.stools .now .say{font-size:40px;color:var(--ink)}
+.stools .now .what{color:var(--mute);font-size:15px}
+.stools .now .what.solo{font:700 17px/1.3 var(--kai);color:var(--ink);padding-bottom:0}
+.stools .fold{flex:1 1 auto;margin-top:0}
+/* turning over sits on the stage, out of the fold slider's way */
+.turn{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:8px;border:1.5px solid light-dark(rgba(60,40,20,.22),rgba(242,233,216,.3));
+  background:light-dark(rgba(255,255,255,.78),rgba(21,17,12,.62));color:var(--ink);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  border-radius:999px;padding:9px 16px;font:700 15px/1 var(--kai);cursor:pointer;min-height:44px;white-space:nowrap;
+  transition:background-color .15s,border-color .15s}
+.turn svg{width:16px;height:16px}
+@media(hover:hover){.turn:hover{border-color:var(--bronze)}}
+.turn:active{border-color:var(--bronze);background:var(--tile)}
+
+/* the panel */
+.psec{padding-block:24px;border-top:1px solid var(--rule)}
+.psec:first-child{border-top:0;padding-top:0}
+.psec h2{font-size:clamp(24px,2.3vw,29px);margin-bottom:.4em}
+.psec h3{font-size:17px;line-height:1.3;margin:18px 0 6px}
+.pnote{color:var(--mute);font-size:15px;line-height:1.55;margin:0 0 14px}
+
+/* what to look at: the board, the full set, or a piece by its top */
+.views{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.views button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px 8px 12px;border-radius:999px;
+  border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);font:700 15px/1 var(--kai);cursor:pointer;
+  transition:background-color .15s,border-color .15s}
+.views button svg{width:20px;height:20px;flex:none}
+@media(hover:hover){.views button:hover{border-color:var(--bronze)}}
+.views button:active{border-color:var(--bronze)}
+.views button[aria-pressed=true]{background:var(--board);border-color:light-dark(var(--board),var(--bronze-lt));color:var(--line)}
+.spicker{margin-top:0;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:6px}
+.spicker .side-label{color:var(--mute)}
+.spicker button{background:var(--tile);box-shadow:none;border-width:2.5px}
+.spicker button[aria-pressed=true]{border-color:var(--bronze)}
+
+/* themes: a little board and two pieces in the theme's nine colours */
+.themes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.theme{display:grid;justify-items:center;align-content:start;gap:6px;padding:10px 6px 9px;border-radius:14px;border:0;background:var(--tile);
+  color:var(--ink);cursor:pointer;font:400 14px/1.25 var(--kai);text-align:center;box-shadow:inset 0 0 0 1.5px transparent;
+  transition:box-shadow .15s,transform .1s}
+.theme svg{width:100%;max-width:92px;height:auto}
+.theme svg .o{stroke:rgba(0,0,0,.2);stroke-width:1}
+.theme svg text{font:700 13px var(--kai);text-anchor:middle;dominant-baseline:central}
+@media(hover:hover){.theme:hover{box-shadow:inset 0 0 0 1.5px var(--rule)}}
+.theme:active{transform:translateY(1px)}
+.theme[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--bronze)}
+.theme[aria-pressed=true] .tn{font-weight:700}
+
+/* the nine slots: tap one, then a colour */
+.sgroup h3{margin-top:16px}
+.slot{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-areas:"chip role" "chip name" "chip hint";column-gap:12px;
+  align-items:center;width:100%;text-align:left;padding:8px 10px;margin:2px 0;border-radius:12px;border:1.5px solid transparent;
+  background:none;color:var(--ink);cursor:pointer;min-height:56px;font:inherit;transition:background-color .15s,border-color .15s}
+.slot .chip{grid-area:chip;width:38px;height:38px;border-radius:50%;align-self:start;margin-top:2px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.22),0 0 0 1px light-dark(transparent,rgba(242,233,216,.22))}
+.slot .st{display:contents}
+.slot .st .t:first-child{grid-area:role;font:700 16px/1.3 var(--kai)}
+.slot .hint{grid-area:hint;font-size:13px;line-height:1.4;color:var(--mute)}
+.slot .name{grid-area:name;font-size:14.5px;line-height:1.4}
+.slot .nw{display:inline-block;font-size:12.5px;color:light-dark(#8a4a10,#f2b27a);border:1px solid currentColor;border-radius:999px;padding:0 7px;margin-left:4px}
+@media(hover:hover){.slot:hover{background:var(--tile)}}
+.slot:active{background:var(--tile)}
+.slot{position:relative;padding-right:36px}
+.slot::after{content:"";position:absolute;right:14px;top:24px;width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;
+  transform:rotate(45deg);transition:transform .15s}
+.slot[aria-expanded=true]{background:var(--tile);border-color:var(--bronze);border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent}
+.slot[aria-expanded=true]::after{transform:translateY(4px) rotate(-135deg)}
+
+/* the palette for the chosen slot */
+.palette{margin:-2px 0 8px;padding:6px 14px 14px;border-radius:0 0 12px 12px;background:var(--tile);border:1.5px solid var(--bronze);border-top:0}
+.pfor{font:700 16px/1.3 var(--kai);margin:0 0 10px}
+.lines{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.lines button{min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);
+  font:400 14px/1.2 var(--sans);cursor:pointer;transition:background-color .15s,border-color .15s}
+@media(hover:hover){.lines button:hover{border-color:var(--bronze)}}
+.lines button:active{border-color:var(--bronze)}
+.lines button[aria-pressed=true]{background:var(--board);border-color:light-dark(var(--board),var(--bronze-lt));color:var(--line)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:2px}
+.sw{position:relative;aspect-ratio:1/1;min-height:44px;border:0;padding:0;background:none;cursor:pointer;border-radius:50%}
+.sw::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--c);transition:transform .12s;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.22),0 0 0 1px light-dark(transparent,rgba(242,233,216,.22))}
+@media(hover:hover){.sw:hover::before{transform:scale(1.08)}}
+.sw:active::before{transform:scale(.92)}
+.sw[aria-checked=true]::after{content:"";position:absolute;inset:0;border-radius:50%;border:2.5px solid var(--ink)}
+.sw:focus-visible{outline:2px solid var(--bronze);outline-offset:1px}
+.caption{min-height:1.5em;margin:10px 0 0;font-size:14px;color:var(--mute);max-width:none}
+.warn{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.45;margin:10px 0 0;padding:8px 10px;border-radius:8px;max-width:none;
+  background:light-dark(#fbeadb,#3b2816);border-left:3px solid light-dark(#b8661f,#e0924a)}
+.warn svg{width:18px;height:18px;flex:none;margin-top:1px;color:light-dark(#8a4a10,#f2b27a)}
+.any{display:flex;align-items:center;gap:12px;margin-top:12px;cursor:pointer;min-height:48px;width:max-content;max-width:100%}
+.any input{width:48px;height:48px;padding:0;border:0;border-radius:50%;background:conic-gradient(from 90deg,#e05050,#e0c050,#50c070,#50a0e0,#9060d0,#e05050);
+  cursor:pointer;flex:none}
+.any input::-webkit-color-swatch-wrapper{padding:5px}
+.any input::-webkit-color-swatch{border:0;border-radius:50%;box-shadow:0 0 0 2px var(--tile)}
+.any input::-moz-color-swatch{border:0;border-radius:50%}
+.any.on input{box-shadow:0 0 0 2.5px var(--ink)}
+.any .anyt .t{display:block}
+.any .anyt .t:first-child{font:700 16px/1.3 var(--kai)}
+.any .hint{font-size:13px;color:var(--mute)}
+
+/* inscriptions */
+.feats{display:grid;gap:0}
+.feat{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;padding:9px 8px;margin:0 -8px;cursor:pointer;
+  min-height:44px;border-radius:10px;transition:background-color .15s}
+.feat input{width:22px;height:22px;margin:1px 0 0;accent-color:light-dark(var(--board),var(--bronze-lt));cursor:pointer}
+.feat .ft .t{display:block}
+.feat .ft .t:first-child{font:700 16px/1.3 var(--kai)}
+.feat .hint{font-size:13.5px;line-height:1.45;color:var(--mute)}
+@media(hover:hover){.feat:hover{background:var(--tile)}}
+.feat:active{background:var(--tile)}
+
+/* keep and share */
+.keep{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.keep .btn{font-size:15px}
+.copied{font-size:14px;color:var(--mute)}
+.download:empty{display:none}
+
+@media(max-width:900px){
+  .studio{grid-template-columns:minmax(0,1fr)}
+  /* the stage stays under the bar while the panel scrolls beneath it */
+  .viewcol{top:var(--nav-h);background:var(--bg);margin-inline:calc(-1 * max(var(--pad),env(safe-area-inset-left,0px)));
+    padding:10px max(var(--pad),env(safe-area-inset-left,0px)) 0;border-bottom:1px solid var(--rule)}
+  .sstage{height:min(72vw,46svh);min-height:220px;border-radius:16px}
+  .stools{height:64px;margin-top:6px;padding-bottom:6px}
+  .stools .now .say{font-size:34px}
+  .panel{padding-top:18px}
+}
+/* a phone on its side has no height to spare for a held stage */
+@media(max-width:900px) and (max-height:560px){.viewcol{position:static;margin-inline:0;padding:0;border:0}.sstage{height:70svh}}
+@media(max-width:640px){.spicker{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+  .stitle{grid-template-areas:"say h1" "lede lede";row-gap:14px}.stitle .say{font-size:50px}.stitle h1{font-size:30px;margin:0 0 .1em}
+  .stitle .lede{font-size:16px}.stband{padding-top:22px;padding-bottom:24px}}
+@media(max-width:400px){.stools{gap:10px}.stools .now .what{font-size:14px}}
+/* seven tops to a row would be smaller than a fingertip: four and three */
+@media(max-width:359px){.spicker{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px}}
+@media(max-width:520px){.themes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(pointer:coarse){.lines button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.sw::before,.theme,.slot,.feat{transition:none}}

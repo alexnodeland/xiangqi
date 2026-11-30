@@ -124,8 +124,9 @@ def test_simplified_keeps_the_deliberate_pairs():
 def test_simplified_pages_use_mainland_usage():
     """t2s changes characters, not words: src/i18n.py's MAINLAND table turns Hong Kong vocabulary and 「」 quotes into
     mainland usage on the Simplified pages."""
-    hk = ["「", "」", "程式码", "原始码", "储存库", "专案", "字型", "磁石", "载入", "回报", "档案", "吋"]
-    for page in ("index.html", "guide.html"):
+    hk = ["「", "」", "程式码", "原始码", "储存库", "专案", "字型", "磁石", "载入", "回报", "档案", "吋",
+          "连结", "网址列"]
+    for page in ("index.html", "guide.html", "studio.html"):
         html = (DOCS / "zh-hans" / page).read_text(encoding="utf-8")
         assert not [w for w in hk if w in html], (page, [w for w in hk if w in html])
     site = (DOCS / "data" / "set.json").read_text(encoding="utf-8")

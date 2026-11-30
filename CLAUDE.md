@@ -35,6 +35,15 @@ site use the custom domain, and `tests/test_site.py` holds that.
 - **The Simplified pages load the mainland-standard cut of LXGW WenKai**, so 即 and 真 don't draw as 卽 and 眞.
   Every Chinese character must be in the font its page uses: the font test reads `ref/fonts/*.ranges`, which
   `src/font_coverage.py` refreshes.
+- **What gets translated:** block elements (`p`, `li`, `h1`–`h4`, `label`, …), bare `a`/`button`/`small`, and anything
+  with `class="t"`. A plain `<span>`, `<legend>` or `<output>` holding English stays English and the check still
+  passes: give it `class="t"`.
+- **The model studio** (`docs/studio.html`, `docs/js/studio.js`) reads `data/studio.json` (which mesh prints in
+  which filament slot, what each inscription checkbox changes, the themes by Bambu product code) and
+  `data/bambu-pla.json` (Bambu Studio's own colour table); `just i18n` copies both into `docs/data/`.
+  `tests/test_studio.py` holds the themes to the catalogue (and to 3:1 contrast for every inlay) and the mesh names
+  to the models. A catalogue colour is its code, never its hex: several share one (Jade White and Ivory White are
+  both #FFFFFF).
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.

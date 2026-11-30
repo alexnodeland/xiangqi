@@ -1,0 +1,42 @@
+{
+ "_about": "The model studio (docs/studio.html). Each print file has three filament slots (src/board.py, src/pieces.py): 'slots' says which web-model meshes print in which slot; 'features' says which meshes each inscription checkbox controls and the slot it prints in when left off (the colour around it, since every inscription is a flush inlay). Themes are whole-set looks made only of Bambu Lab PLA colours, named by product code in data/bambu-pla.json, as [slot 1, slot 2, slot 3] per print. src/i18n.py copies this file to docs/data/ with Simplified names; tests/test_studio.py checks the codes, the contrast of every inlay against what it is inlaid in, and the mesh names.",
+ "slots": {
+  "board": {
+   "1": ["board-body-A", "board-body-B"],
+   "2": ["board-field-A", "board-field-B", "board-lineage", "board-guide"],
+   "3": ["board-lines-A", "board-lines-B", "board-river-A", "board-river-B", "board-palace-A", "board-palace-B",
+         "board-numbers-A", "board-numbers-B", "board-talk-A", "board-talk-B"]
+  },
+  "piece": {
+   "1": ["{side}-{kind}-body"],
+   "2": ["{side}-{kind}-disc", "{side}-{kind}-text", "{side}-{kind}-bottom"],
+   "3": ["{side}-{kind}-glyph"]
+  }
+ },
+ "features": [
+  {"id": "side", "model": "piece", "meshes": ["{side}-{kind}-text"], "off": 1, "where": "rim"},
+  {"id": "saying", "model": "piece", "meshes": ["{side}-{kind}-bottom"], "off": 1, "where": "under"},
+  {"id": "river", "model": "board", "meshes": ["board-river-A", "board-river-B"], "off": 2, "where": "face"},
+  {"id": "palace", "model": "board", "meshes": ["board-palace-A", "board-palace-B"], "off": 2, "where": "face"},
+  {"id": "numbers", "model": "board", "meshes": ["board-numbers-A", "board-numbers-B"], "off": 2, "where": "face"},
+  {"id": "talk", "model": "board", "meshes": ["board-talk-A", "board-talk-B"], "off": 2, "where": "face"},
+  {"id": "lineage", "model": "board", "meshes": ["board-lineage"], "off": 1, "where": "under"},
+  {"id": "guide", "model": "board", "meshes": ["board-guide"], "off": 1, "where": "under"}
+ ],
+ "no_fine_nozzle": {
+  "lines": ["PLA Wood", "PLA Marble", "PLA Sparkle"],
+  "why": "Bambu Studio 02.09.01.70 has no 0.2 mm nozzle profile for these lines on any printer (Resources/profiles/BBL/filament; the X2D's are for 0.4, 0.6 and 0.8 mm), and the pieces print with a 0.2 mm nozzle; the board's 0.4 mm nozzle takes them all"
+ },
+ "themes": [
+  {"id": "cocoa", "name": "Cocoa and bronze", "name_zh": "可可棕配青銅",
+   "board": ["11800", "10802", "10201"], "red": ["10801", "10201", "10101"], "black": ["10801", "10101", "10201"]},
+  {"id": "ink", "name": "Ink and jade", "name_zh": "墨與玉",
+   "board": ["11101", "11100", "10101"], "red": ["13500", "11100", "10200"], "black": ["13500", "11101", "11100"]},
+  {"id": "cinnabar", "name": "Cinnabar and gold", "name_zh": "朱漆描金",
+   "board": ["10200", "11101", "13405"], "red": ["13404", "10200", "11101"], "black": ["13404", "11101", "13405"]},
+  {"id": "porcelain", "name": "Blue and white", "name_zh": "青花",
+   "board": ["11602", "10100", "10604"], "red": ["10100", "11200", "11100"], "black": ["10100", "11602", "11100"]},
+  {"id": "oak", "name": "Oak and walnut", "name_zh": "橡木配胡桃木",
+   "board": ["13106", "13107", "11401"], "red": ["11803", "11100", "11202"], "black": ["11803", "11802", "11401"]}
+ ]
+}

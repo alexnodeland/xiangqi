@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>象棋 Xiangqi · model studio</title>
+<link rel="alternate" hreflang="en" href="https://xiangqi.alexnodeland.com/studio.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://xiangqi.alexnodeland.com/zh-hans/studio.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://xiangqi.alexnodeland.com/zh-hant/studio.html">
+<meta name="description" content="Colour the xiangqi set in real Bambu Lab PLA, choose which inscriptions to print, and turn every piece and the folding board in 3D. The page's link keeps your design.">
+<meta name="theme-color" content="#56351a">
+<meta property="og:title" content="象棋 Xiangqi · model studio">
+<meta property="og:image" content="https://xiangqi.alexnodeland.com/img/board-play.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script id="lang-redirect">/* a Chinese browser goes to the Chinese page once; a choice made on the switch sticks */try{if(!localStorage.getItem("xq-lang")){var l=((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();if(l.indexOf("zh")===0){var d=/hant|tw|hk|mo/.test(l)?"zh-hant/":"zh-hans/",f=location.pathname.split("/").pop();location.replace(d+(f==="index.html"?"":f)+location.hash)}}}catch(e){}</script>
+<link rel="icon" href="img/tops/black-chariot.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=b17865b85c">
+<link rel="stylesheet" href="css/studio.css?v=5e18e927aa">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+
+<header class="site-nav band-x"><div class="wrap navbar">
+  <a class="brand" href="./" data-i18n-skip><b lang="zh-Hant">象棋</b><span>xiangqi</span></a>
+  <nav aria-label="Site"><a class="wide" href="./#pieces">Pieces</a><a class="wide" href="./#board">Board</a><a href="./#play">Play</a><a href="print.html">Print</a><a href="studio.html" aria-current="page">Studio</a><a href="guide.html">Guide</a><a class="gh" href="https://github.com/alexnodeland/xiangqi" data-i18n-skip>GitHub</a></nav>
+  <div class="langs" data-i18n-skip><a href="studio.html" hreflang="en" lang="en" aria-current="true">EN</a><a href="zh-hans/studio.html" hreflang="zh-Hans" lang="zh-Hans">简</a><a href="zh-hant/studio.html" hreflang="zh-Hant" lang="zh-Hant">繁</a></div>
+</div></header>
+
+<main>
+<section class="band brown stband"><div class="wrap stitle">
+  <span class="sr">象棋, xiàngqí, zoeng6 kei4</span><span class="say" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">xiàng</span><b>象</b><span class="jp">zoeng6</span></span><span class="c"><span class="py">qí</span><b>棋</b><span class="jp">kei4</span></span></span>
+  <h1>Model studio</h1>
+  <p class="lede">Turn any piece or the board, colour the set in real Bambu Lab PLA, and choose which inscriptions to print. The page's link keeps your design.</p>
+</div></section>
+
+<section class="band studioband"><div class="wrap studio">
+  <div class="viewcol">
+    <div class="sstage" id="stage">
+      <div class="loading" id="loading"><span class="t">Loading the model</span></div>
+      <span class="hint"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 10a6 6 0 0 1 11-3.3M16 10a6 6 0 0 1-11 3.3M15 3v4h-4M5 17v-4h4"/></svg><span class="t">Drag to turn</span></span>
+      <button class="turn" id="turnBtn" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 10h14M6 6l-3 4 3 4M14 6l3 4-3 4"/></svg><span class="t">Turn it over</span></button>
+    </div>
+    <div class="stools">
+      <div class="now" id="now" aria-live="polite"></div>
+      <div class="fold" id="fold" hidden><label for="foldRange">Fold</label><input id="foldRange" type="range" min="0" max="180" value="0" step="1" aria-describedby="foldTicks"><output id="foldOut" for="foldRange">0°</output>
+        <div class="ticks" id="foldTicks"><span class="t">Open</span><span class="t">Halfway</span><span class="t">Closed</span></div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <section class="psec" aria-labelledby="hLook">
+      <h2 id="hLook">Look at</h2>
+      <div class="views" id="views" role="group" aria-label="Board or full set">
+        <button type="button" data-view="board" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 12h17M9 3.5v17M15 3.5v17"/></svg><span class="t">Board</span></button>
+        <button type="button" data-view="set" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><circle cx="8.5" cy="8.5" r="2.3"/><circle cx="15.5" cy="8.5" r="2.3"/><circle cx="8.5" cy="15.5" r="2.3"/><circle cx="15.5" cy="15.5" r="2.3"/></svg><span class="t">Full set</span></button>
+      </div>
+      <div class="picker spicker" id="picker" role="group" aria-label="Choose a piece"></div>
+    </section>
+
+    <section class="psec" aria-labelledby="hColours">
+      <h2 id="hColours">Colours</h2>
+      <p class="pnote">Each print uses three filaments. Pick a theme (the first is the set as designed), then tap any of the nine slots below to change its colour.</p>
+      <div class="themes" id="themes" role="group" aria-label="Themes"></div>
+      <div class="slots" id="slots">
+        <div class="sgroup" role="group" aria-labelledby="hBoardSlots"><h3 id="hBoardSlots">Board</h3>
+          <button class="slot" type="button" data-group="board" data-slot="1" aria-expanded="false" aria-controls="palette"><span class="chip" aria-hidden="true"></span><span class="st"><span class="t">Case</span><span class="t hint">Slot 1: the outside, the trays and the rim</span></span><span class="name"></span></button>
+          <button class="slot" type="button" data-group="board" data-slot="2" aria-expanded="false" aria-controls="palette"><span class="chip" aria-hidden="true"></span><span class="st"><span class="t">Face, trays and guide</span><span class="t hint">Slot 2: the playing field, the tray inscriptions and the move guide</span></span><span class="name"></span></button>
+          <button class="slot" type="button" data-group="board" data-slot="3" aria-expanded="false" aria-controls="palette"><span class="chip" aria-hidden="true"></span><span class="st"><span class="t">Lines and text</span><span class="t hint">Slot 3: the grid, the river and palace notes, the numbers and the table talk</span></span><span class="name"></span></button>
+        </div>
+        <div class="sgroup" role="group" aria-labelledby="hRedSlots"><h3 id="hRedSlots">Red pieces</h3>
+          <button class="slot" type="button" data-group="red" data-slot="1" aria-expanded="false" aria-controls="palette"><span class="chip" aria-hidden="true"></span><span class="st"><span class="t">Body</span><span class="t hint">Slot 1</span></span><span class="name"></span></button>
+          <button class="slot" type="button" data-group="red" data-slot="2" aria-expanded="false" aria-controls="palette"><span class="chip" aria-hidden="true"></span><span class="st"><span class="t">Top and lettering</span><span class="t hint">Slot 2: the top, the side script and the underside saying</span></span><span class="name"></span></button>
+          <button class="slot" type="button" data-group="red" data-slot="3" aria-expanded="false" aria-controls="palette"><span class="chip" aria-hidden="true"></span><span class="st"><span class="t">Ancient character</span><span class="t hint">Slot 3: the old form on the top</span></span><span class="name"></span></button>
+        </div>
+        <div class="sgroup" role="group" aria-labelledby="hBlackSlots"><h3 id="hBlackSlots">Black pieces</h3>
+          <button class="slot" type="button" data-group="black" data-slot="1" aria-expanded="false" aria-controls="palette"><span class="chip" aria-hidden="true"></span><span class="st"><span class="t">Body</span><span class="t hint">Slot 1</span></span><span class="name"></span></button>
+          <button class="slot" type="button" data-group="black" data-slot="2" aria-expanded="false" aria-controls="palette"><span class="chip" aria-hidden="true"></span><span class="st"><span class="t">Top and lettering</span><span class="t hint">Slot 2: the top, the side script and the underside saying</span></span><span class="name"></span></button>
+          <button class="slot" type="button" data-group="black" data-slot="3" aria-expanded="false" aria-controls="palette"><span class="chip" aria-hidden="true"></span><span class="st"><span class="t">Ancient character</span><span class="t hint">Slot 3: the old form on the top</span></span><span class="name"></span></button>
+        </div>
+      </div>
+      <div class="palette" id="palette" hidden>
+        <p class="pfor sr" id="paletteFor"></p>
+        <div class="lines" id="lines" role="group" aria-label="Bambu Lab PLA lines"></div>
+        <div class="swatches" id="swatches" role="radiogroup" aria-labelledby="paletteFor"></div>
+        <p class="caption" id="caption" aria-hidden="true"></p>
+        <p class="warn" id="nozzleWarn" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 2.5 16.5h15zM10 8v4M10 14.5v.01"/></svg><span class="t">The pieces print with a 0.2 mm nozzle, and Bambu Studio has no 0.2 mm profile for PLA Wood, Marble or Sparkle.</span></p>
+        <label class="any"><input type="color" id="anyColour" value="#847d48"><span class="anyt"><span class="t">Any colour</span><span class="t hint">For a filament that isn't listed</span></span></label>
+      </div>
+    </section>
+
+    <section class="psec" aria-labelledby="hInscriptions">
+      <h2 id="hInscriptions">Inscriptions</h2>
+      <p class="pnote">Every inscription is inlaid flush. Leave one off and it prints in the colour around it, so the surface stays smooth.</p>
+      <h3 id="hOnPieces">On the pieces</h3>
+      <div class="feats" role="group" aria-labelledby="hOnPieces">
+        <label class="feat"><input type="checkbox" data-feature="side" checked><span class="ft"><span class="t">Side script</span><span class="t hint">Both scripts and readings around the rim</span></span></label>
+        <label class="feat"><input type="checkbox" data-feature="saying" checked><span class="ft"><span class="t">Underside saying</span><span class="t hint">The four-character saying, set like a coin</span></span></label>
+      </div>
+      <h3 id="hOnFace">On the board's face</h3>
+      <div class="feats" role="group" aria-labelledby="hOnFace">
+        <label class="feat"><input type="checkbox" data-feature="river" checked><span class="ft"><span class="t">River note</span><span class="t hint">楚河 and 漢界 with their readings, across the middle</span></span></label>
+        <label class="feat"><input type="checkbox" data-feature="palace" checked><span class="ft"><span class="t">Palace note</span><span class="t hint">九宮 in the margins beside each palace</span></span></label>
+        <label class="feat"><input type="checkbox" data-feature="numbers" checked><span class="ft"><span class="t">File numbers</span><span class="t hint">一 to 九 behind each back rank</span></span></label>
+        <label class="feat"><input type="checkbox" data-feature="talk" checked><span class="ft"><span class="t">Table talk</span><span class="t hint">Check, capture, draw and more, in the side margins</span></span></label>
+      </div>
+      <h3 id="hInside">Inside the case</h3>
+      <div class="feats" role="group" aria-labelledby="hInside">
+        <label class="feat"><input type="checkbox" data-feature="lineage" checked><span class="ft"><span class="t">Tray inscriptions</span><span class="t hint">Each character's lineage, on the floor of its well</span></span></label>
+        <label class="feat"><input type="checkbox" data-feature="guide" checked><span class="ft"><span class="t">Move guide</span><span class="t hint">The picture guide to every move, inside the lid</span></span></label>
+      </div>
+    </section>
+
+    <section class="psec" aria-labelledby="hKeep">
+      <h2 id="hKeep">Keep your design</h2>
+      <p class="pnote">The page's link holds every colour and inscription you chose. Copy it to share the design or to come back to it; this browser also remembers it.</p>
+      <div class="keep"><button class="btn dark" id="copyLink" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1M11.5 8.5a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1"/></svg><span class="t">Copy link</span></button><button class="btn line" id="reset" type="button"><span class="t">Start over</span></button><span class="copied" id="copied" role="status"></span></div>
+      <!-- The "Download 3MF" control goes in #studioDownload, built from window.XQStudio.design() (docs/js/studio.js). -->
+      <div class="download" id="studioDownload"></div>
+    </section>
+  </div>
+</div></section>
+</main>
+
+<footer class="site-foot band-x"><div class="wrap foot">
+  <div class="fbrand"><span class="say" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">xiàng</span><b>象</b><span class="jp">zoeng6</span></span><span class="c"><span class="py">qí</span><b>棋</b><span class="jp">kei4</span></span></span>
+    <p>A chess set you learn to read. Free to print for personal use.</p></div>
+  <div><h4>The set</h4><nav aria-label="The set"><a href="./#pieces">Pieces</a><a href="./#board">Board</a><a href="./#play">How to play</a><a href="print.html">Print it</a><a href="guide.html">Companion guide</a></nav></div>
+  <div><h4>Source</h4><nav aria-label="Source"><a href="https://github.com/alexnodeland/xiangqi">GitHub repository</a><a href="https://github.com/alexnodeland/xiangqi/releases/tag/v0.2.0"><span class="t">Release</span> v0.2.0</a><a href="https://github.com/alexnodeland/xiangqi/blob/main/PRINTING.md">Print notes</a><a href="https://github.com/alexnodeland/xiangqi/issues">Report a print</a></nav></div>
+  <div><h4>Made with</h4><nav aria-label="Made with"><a href="https://makerworld.com/models/153096">Josh-3D's original</a><a href="https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project">Ancient Chinese Characters</a><a href="https://github.com/lxgw/LxgwWenKai">LXGW WenKai</a><a href="https://www.freecad.org/" data-i18n-skip>FreeCAD</a></nav></div>
+  <p class="legal">The Chinese pages are translated from the English; corrections are welcome on <a href="https://github.com/alexnodeland/xiangqi/issues">GitHub</a>. A remix of <a href="https://makerworld.com/models/153096">“Chinese Chess w/magnets!” by Josh-3D</a>. Models, renders and guide text: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Code: MIT. Fonts: LXGW WenKai and Noto (OFL). Glyph tracings: public domain.</p>
+</div></footer>
+
+<script type="module" src="js/studio.js?v=595d590c31"></script>
+<script src="js/terms.js?v=ed72092c30" defer></script>
+</body>
+</html>

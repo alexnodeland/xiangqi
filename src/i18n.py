@@ -5,7 +5,7 @@
 """The website in three languages: English (written by hand in docs/), and Traditional and Simplified Chinese,
 generated from it into docs/zh-hant/ and docs/zh-hans/.
 
-    uv run --script src/i18n.py           # build the Chinese pages and docs/data/set.json
+    uv run --script src/i18n.py           # build the Chinese pages and docs/data/ (set.json, the studio's data)
     uv run --script src/i18n.py --check   # fail if anything is missing, stale, or not rebuilt (CI runs this)
 
 Translations live in data/i18n/zh-Hant.json, keyed by the English they translate (as gettext keys by its msgid):
@@ -109,7 +109,8 @@ ALWAYS_KEEP = "俥傌"  # the red chariot and horse: t2s would make them 伡 and
 # text into mainland usage (after t2s, so the left side is already simplified), and 「」 into the mainland's “”
 MAINLAND = [("程式码", "代码"), ("原始码", "源代码"), ("储存库", "仓库"), ("专案设定", "项目设置"), ("专案", "项目"),
             ("字型", "字体"), ("磁石", "磁铁"), ("载入", "加载"), ("回报", "反馈"), ("点按", "点击"), ("档案", "文件"),
-            ("档", "文件"), ("吋", "英寸"), ("「", "“"), ("」", "”"), ("『", "‘"), ("』", "’")]
+            ("档", "文件"), ("吋", "英寸"), ("连结", "链接"),
+            ("网址列", "地址栏"), ("「", "“"), ("」", "”"), ("『", "‘"), ("』", "’")]
 
 
 def mainland(text):
@@ -166,7 +167,7 @@ def rewrite_urls(soup):
     el["data-root"] = "../"
 
 
-ASSETS = ["css/site.css", "css/guide.css", "js/viewer.js", "js/terms.js"]
+ASSETS = ["css/site.css", "css/guide.css", "css/studio.css", "js/viewer.js", "js/terms.js", "js/studio.js"]
 
 
 def stamp(html, page=None):
@@ -241,6 +242,7 @@ def build(check=False):
             soup.find("head").append(script)
             outputs[os.path.join(DOCS, d, page)] = str(soup)
     outputs[os.path.join(DOCS, "data", "set.json")] = site_data()
+    outputs.update(studio_data())
     lock, stale = data_lock()
     outputs[DATA_LOCK] = json.dumps(lock, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
     missing = list(dict.fromkeys(missing)) + ["data: %s (the English changed, its Chinese didn't)" % s for s in stale]
@@ -320,6 +322,20 @@ def site_data():
         for side in ("red", "black"):
             p[side]["refs"] = found[p["id"]][side]
     return json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+
+
+def studio_data():
+    """The model studio's data for the website: Bambu's PLA colours as extracted (data/bambu-pla.json, which already
+    names each colour in both scripts), and data/studio.json with a Simplified twin for each theme's name."""
+    out = {}
+    src = os.path.join(ROOT, "data", "bambu-pla.json")
+    out[os.path.join(DOCS, "data", "bambu-pla.json")] = open(src, encoding="utf-8").read()
+    studio = json.load(open(os.path.join(ROOT, "data", "studio.json"), encoding="utf-8"))
+    for theme in studio["themes"]:
+        theme["name_zh_hans"] = keep(to_simplified(theme["name_zh"]))
+        theme["name_zh"] = keep(theme["name_zh"])
+    out[os.path.join(DOCS, "data", "studio.json")] = json.dumps(studio, ensure_ascii=False, indent=1) + "\n"
+    return out
 
 
 if __name__ == "__main__":

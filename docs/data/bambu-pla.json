@@ -1,0 +1,809 @@
+{
+ "source": "Bambu Studio 02.09.01.70, Resources/profiles/BBL/filament/filaments_color_codes.json",
+ "read": "2026-11-30",
+ "lines": [
+  "PLA Basic",
+  "PLA Matte",
+  "PLA Silk",
+  "PLA Silk+",
+  "PLA Metal",
+  "PLA Wood",
+  "PLA Marble",
+  "PLA Sparkle",
+  "PLA Galaxy"
+ ],
+ "colours": [
+  {
+   "line": "PLA Basic",
+   "code": "10100",
+   "hex": "#FFFFFF",
+   "en": "Jade White",
+   "zh_hans": "玉石白",
+   "zh_hant": "玉石白"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10101",
+   "hex": "#000000",
+   "en": "Black",
+   "zh_hans": "黑色",
+   "zh_hant": "黑色"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10102",
+   "hex": "#A6A9AA",
+   "en": "Silver",
+   "zh_hans": "银色",
+   "zh_hant": "銀色"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10103",
+   "hex": "#8E9089",
+   "en": "Gray",
+   "zh_hans": "灰色",
+   "zh_hant": "灰色"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10104",
+   "hex": "#D1D3D5",
+   "en": "Light Gray",
+   "zh_hans": "浅灰",
+   "zh_hant": "淺灰"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10105",
+   "hex": "#545454",
+   "en": "Dark Gray",
+   "zh_hans": "深灰",
+   "zh_hant": "深灰"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10200",
+   "hex": "#C12E1F",
+   "en": "Red",
+   "zh_hans": "红色",
+   "zh_hant": "紅色"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10201",
+   "hex": "#F7E6DE",
+   "en": "Beige",
+   "zh_hans": "杏色",
+   "zh_hant": "杏色"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10202",
+   "hex": "#EC008C",
+   "en": "Magenta",
+   "zh_hans": "品红",
+   "zh_hant": "品紅"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10203",
+   "hex": "#F55A74",
+   "en": "Pink",
+   "zh_hans": "粉色",
+   "zh_hant": "粉色"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10204",
+   "hex": "#F5547C",
+   "en": "Hot Pink",
+   "zh_hans": "桃红色",
+   "zh_hant": "桃紅色"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10205",
+   "hex": "#9D2235",
+   "en": "Maroon Red",
+   "zh_hans": "胭脂红",
+   "zh_hant": "胭脂紅"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10300",
+   "hex": "#FF6A13",
+   "en": "Orange",
+   "zh_hans": "橙色",
+   "zh_hant": "橙色"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10301",
+   "hex": "#FF9016",
+   "en": "Pumpkin Orange",
+   "zh_hans": "南瓜橙",
+   "zh_hant": "南瓜橙"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10400",
+   "hex": "#F4EE2A",
+   "en": "Yellow",
+   "zh_hans": "黄色",
+   "zh_hant": "黃色"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10401",
+   "hex": "#E4BD68",
+   "en": "Gold",
+   "zh_hans": "金色",
+   "zh_hant": "金色"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10402",
+   "hex": "#FEC600",
+   "en": "Sunflower Yellow",
+   "zh_hans": "暖黄色",
+   "zh_hant": "暖黃色"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10501",
+   "hex": "#00AE42",
+   "en": "Bambu Green",
+   "zh_hans": "拓竹绿",
+   "zh_hant": "拓竹綠"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10502",
+   "hex": "#3F8E43",
+   "en": "Mistletoe Green",
+   "zh_hans": "圣诞绿",
+   "zh_hant": "聖誕綠"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10503",
+   "hex": "#BECF00",
+   "en": "Bright Green",
+   "zh_hans": "苹果绿",
+   "zh_hant": "蘋果綠"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10601",
+   "hex": "#0A2989",
+   "en": "Blue",
+   "zh_hans": "蓝色",
+   "zh_hant": "藍色"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10602",
+   "hex": "#5B6579",
+   "en": "Blue Gray",
+   "zh_hans": "蓝灰",
+   "zh_hant": "藍灰"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10603",
+   "hex": "#0086D6",
+   "en": "Cyan",
+   "zh_hans": "青色",
+   "zh_hant": "青色"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10604",
+   "hex": "#0056B8",
+   "en": "Cobalt Blue",
+   "zh_hans": "钴蓝色",
+   "zh_hant": "鈷藍色"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10605",
+   "hex": "#00B1B7",
+   "en": "Turquoise",
+   "zh_hans": "松石绿",
+   "zh_hant": "松石綠"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10700",
+   "hex": "#5E43B7",
+   "en": "Purple",
+   "zh_hans": "紫色",
+   "zh_hant": "紫色"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10701",
+   "hex": "#482960",
+   "en": "Indigo Purple",
+   "zh_hans": "绀紫色",
+   "zh_hant": "紺紫色"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10800",
+   "hex": "#9D432C",
+   "en": "Brown",
+   "zh_hans": "棕色",
+   "zh_hant": "棕色"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10801",
+   "hex": "#847D48",
+   "en": "Bronze",
+   "zh_hans": "青铜",
+   "zh_hant": "青銅"
+  },
+  {
+   "line": "PLA Basic",
+   "code": "10802",
+   "hex": "#6F5034",
+   "en": "Cocoa Brown",
+   "zh_hans": "可可棕",
+   "zh_hant": "可可棕"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11100",
+   "hex": "#FFFFFF",
+   "en": "Ivory White",
+   "zh_hans": "象牙白",
+   "zh_hant": "象牙白"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11101",
+   "hex": "#000000",
+   "en": "Charcoal",
+   "zh_hans": "炭黑",
+   "zh_hant": "炭黑"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11102",
+   "hex": "#9B9EA0",
+   "en": "Ash Gray",
+   "zh_hans": "岩石灰",
+   "zh_hant": "岩石灰"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11103",
+   "hex": "#CBC6B8",
+   "en": "Bone White",
+   "zh_hans": "骨白",
+   "zh_hant": "骨白"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11104",
+   "hex": "#757575",
+   "en": "Nardo Gray",
+   "zh_hans": "枪灰色",
+   "zh_hant": "槍灰色"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11200",
+   "hex": "#DE4343",
+   "en": "Scarlet Red",
+   "zh_hans": "猩红",
+   "zh_hant": "猩紅"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11201",
+   "hex": "#E8AFCF",
+   "en": "Sakura Pink",
+   "zh_hans": "樱花粉",
+   "zh_hant": "櫻花粉"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11202",
+   "hex": "#BB3D43",
+   "en": "Dark Red",
+   "zh_hans": "暗夜红",
+   "zh_hant": "暗夜紅"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11203",
+   "hex": "#B15533",
+   "en": "Terracotta",
+   "zh_hans": "砖红色",
+   "zh_hant": "磚紅色"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11204",
+   "hex": "#950051",
+   "en": "Plum",
+   "zh_hans": "莓果紫",
+   "zh_hant": "莓果紫"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11300",
+   "hex": "#F99963",
+   "en": "Mandarin Orange",
+   "zh_hans": "橘橙",
+   "zh_hant": "橘橙"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11400",
+   "hex": "#F7D959",
+   "en": "Lemon Yellow",
+   "zh_hans": "柠檬黄",
+   "zh_hant": "檸檬黃"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11401",
+   "hex": "#E8DBB7",
+   "en": "Desert Tan",
+   "zh_hans": "沙漠黄",
+   "zh_hant": "沙漠黃"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11500",
+   "hex": "#61C680",
+   "en": "Grass Green",
+   "zh_hans": "草绿",
+   "zh_hant": "草綠"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11501",
+   "hex": "#68724D",
+   "en": "Dark Green",
+   "zh_hans": "暗夜绿",
+   "zh_hant": "暗夜綠"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11502",
+   "hex": "#C2E189",
+   "en": "Apple Green",
+   "zh_hans": "果绿色",
+   "zh_hant": "果綠色"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11600",
+   "hex": "#0078BF",
+   "en": "Marine Blue",
+   "zh_hans": "海蓝",
+   "zh_hant": "海藍"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11601",
+   "hex": "#A3D8E1",
+   "en": "Ice Blue",
+   "zh_hans": "冰蓝",
+   "zh_hant": "冰藍"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11602",
+   "hex": "#042F56",
+   "en": "Dark Blue",
+   "zh_hans": "暗夜蓝",
+   "zh_hant": "暗夜藍"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11603",
+   "hex": "#56B7E6",
+   "en": "Sky Blue",
+   "zh_hans": "天蓝色",
+   "zh_hant": "天藍色"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11700",
+   "hex": "#AE96D4",
+   "en": "Lilac Purple",
+   "zh_hans": "丁香紫",
+   "zh_hant": "丁香紫"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11800",
+   "hex": "#D3B7A7",
+   "en": "Latte Brown",
+   "zh_hans": "拿铁褐",
+   "zh_hant": "拿鐵褐"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11801",
+   "hex": "#7D6556",
+   "en": "Dark Brown",
+   "zh_hans": "暗夜棕",
+   "zh_hant": "暗夜棕"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11802",
+   "hex": "#4D3324",
+   "en": "Dark Chocolate",
+   "zh_hans": "深棕色",
+   "zh_hant": "深棕色"
+  },
+  {
+   "line": "PLA Matte",
+   "code": "11803",
+   "hex": "#AE835B",
+   "en": "Caramel",
+   "zh_hans": "沙棕色",
+   "zh_hant": "沙棕色"
+  },
+  {
+   "line": "PLA Silk",
+   "code": "13104",
+   "hex": "#EAECEB",
+   "en": "Silver",
+   "zh_hans": "银色",
+   "zh_hant": "銀色"
+  },
+  {
+   "line": "PLA Silk",
+   "code": "13105",
+   "hex": "#FFFFFF",
+   "en": "White",
+   "zh_hans": "白色",
+   "zh_hant": "白色"
+  },
+  {
+   "line": "PLA Silk",
+   "code": "13202",
+   "hex": "#EEB1C1",
+   "en": "Pink",
+   "zh_hans": "粉色",
+   "zh_hant": "粉色"
+  },
+  {
+   "line": "PLA Silk",
+   "code": "13300",
+   "hex": "#5E4B3C",
+   "en": "Copper",
+   "zh_hans": "铜色",
+   "zh_hant": "銅色"
+  },
+  {
+   "line": "PLA Silk",
+   "code": "13401",
+   "hex": "#E5B03D",
+   "en": "Gold",
+   "zh_hans": "金色",
+   "zh_hant": "金色"
+  },
+  {
+   "line": "PLA Silk",
+   "code": "13502",
+   "hex": "#4CE4A0",
+   "en": "Green",
+   "zh_hans": "绿色",
+   "zh_hant": "綠色"
+  },
+  {
+   "line": "PLA Silk",
+   "code": "13601",
+   "hex": "#147BD1",
+   "en": "Blue",
+   "zh_hans": "蓝色",
+   "zh_hant": "藍色"
+  },
+  {
+   "line": "PLA Silk",
+   "code": "13701",
+   "hex": "#854CE4",
+   "en": "Purple",
+   "zh_hans": "紫色",
+   "zh_hant": "紫色"
+  },
+  {
+   "line": "PLA Silk+",
+   "code": "13108",
+   "hex": "#5F6367",
+   "en": "Titan Gray",
+   "zh_hans": "钛灰色",
+   "zh_hant": "鈦灰色"
+  },
+  {
+   "line": "PLA Silk+",
+   "code": "13109",
+   "hex": "#C8C8C8",
+   "en": "Silver",
+   "zh_hans": "丝绸银",
+   "zh_hant": "絲綢銀"
+  },
+  {
+   "line": "PLA Silk+",
+   "code": "13110",
+   "hex": "#FFFFFF",
+   "en": "White",
+   "zh_hans": "丝绸白",
+   "zh_hant": "絲綢白"
+  },
+  {
+   "line": "PLA Silk+",
+   "code": "13205",
+   "hex": "#D02727",
+   "en": "Candy Red",
+   "zh_hans": "糖果红",
+   "zh_hant": "糖果紅"
+  },
+  {
+   "line": "PLA Silk+",
+   "code": "13206",
+   "hex": "#BA9594",
+   "en": "Rose Gold",
+   "zh_hans": "烟粉色",
+   "zh_hant": "煙粉色"
+  },
+  {
+   "line": "PLA Silk+",
+   "code": "13207",
+   "hex": "#F7ADA6",
+   "en": "Pink",
+   "zh_hans": "丝绸粉",
+   "zh_hant": "絲綢粉"
+  },
+  {
+   "line": "PLA Silk+",
+   "code": "13404",
+   "hex": "#F3CFB2",
+   "en": "Champagne",
+   "zh_hans": "香槟色",
+   "zh_hant": "香檳色"
+  },
+  {
+   "line": "PLA Silk+",
+   "code": "13405",
+   "hex": "#F4A925",
+   "en": "Gold",
+   "zh_hans": "丝绸金",
+   "zh_hant": "絲綢金"
+  },
+  {
+   "line": "PLA Silk+",
+   "code": "13506",
+   "hex": "#018814",
+   "en": "Candy Green",
+   "zh_hans": "糖果绿",
+   "zh_hant": "糖果綠"
+  },
+  {
+   "line": "PLA Silk+",
+   "code": "13507",
+   "hex": "#96DCB9",
+   "en": "Mint",
+   "zh_hans": "薄荷绿",
+   "zh_hant": "薄荷綠"
+  },
+  {
+   "line": "PLA Silk+",
+   "code": "13603",
+   "hex": "#A8C6EE",
+   "en": "Baby Blue",
+   "zh_hans": "天空蓝",
+   "zh_hant": "天空藍"
+  },
+  {
+   "line": "PLA Silk+",
+   "code": "13604",
+   "hex": "#008BDA",
+   "en": "Blue",
+   "zh_hans": "丝绸蓝",
+   "zh_hant": "絲綢藍"
+  },
+  {
+   "line": "PLA Silk+",
+   "code": "13702",
+   "hex": "#8671CB",
+   "en": "Purple",
+   "zh_hans": "丝绸紫",
+   "zh_hant": "絲綢紫"
+  },
+  {
+   "line": "PLA Metal",
+   "code": "13100",
+   "hex": "#43403D",
+   "en": "Iron Gray Metallic",
+   "zh_hans": "深空灰",
+   "zh_hant": "深空灰"
+  },
+  {
+   "line": "PLA Metal",
+   "code": "13400",
+   "hex": "#B39B84",
+   "en": "Iridium Gold Metallic",
+   "zh_hans": "香槟金",
+   "zh_hant": "香檳金"
+  },
+  {
+   "line": "PLA Metal",
+   "code": "13500",
+   "hex": "#1D7C6A",
+   "en": "Oxide Green Metallic",
+   "zh_hans": "极光绿",
+   "zh_hant": "極光綠"
+  },
+  {
+   "line": "PLA Metal",
+   "code": "13600",
+   "hex": "#39699E",
+   "en": "Cobalt Blue Metallic",
+   "zh_hans": "典雅蓝",
+   "zh_hant": "典雅藍"
+  },
+  {
+   "line": "PLA Metal",
+   "code": "13800",
+   "hex": "#AA6443",
+   "en": "Copper Brown Metallic",
+   "zh_hans": "咖啡金",
+   "zh_hant": "咖啡金"
+  },
+  {
+   "line": "PLA Wood",
+   "code": "13106",
+   "hex": "#D6CCA3",
+   "en": "White Oak",
+   "zh_hans": "白橡木",
+   "zh_hant": "白橡木"
+  },
+  {
+   "line": "PLA Wood",
+   "code": "13107",
+   "hex": "#4F3F24",
+   "en": "Black Walnut",
+   "zh_hans": "黑胡桃",
+   "zh_hant": "黑胡桃"
+  },
+  {
+   "line": "PLA Wood",
+   "code": "13204",
+   "hex": "#4C241C",
+   "en": "Rosewood",
+   "zh_hans": "红木",
+   "zh_hant": "紅木"
+  },
+  {
+   "line": "PLA Wood",
+   "code": "13403",
+   "hex": "#C98935",
+   "en": "Ochre Yellow",
+   "zh_hans": "赭石黄",
+   "zh_hant": "赭石黃"
+  },
+  {
+   "line": "PLA Wood",
+   "code": "13505",
+   "hex": "#918669",
+   "en": "Classic Birch",
+   "zh_hans": "经典桦木",
+   "zh_hant": "經典樺木"
+  },
+  {
+   "line": "PLA Wood",
+   "code": "13801",
+   "hex": "#995F11",
+   "en": "Clay Brown",
+   "zh_hans": "陶土褐",
+   "zh_hant": "陶土褐"
+  },
+  {
+   "line": "PLA Marble",
+   "code": "13103",
+   "hex": "#F7F3F0",
+   "en": "White Marble",
+   "zh_hans": "大理石",
+   "zh_hant": "大理石"
+  },
+  {
+   "line": "PLA Marble",
+   "code": "13201",
+   "hex": "#AD4E38",
+   "en": "Red Granite",
+   "zh_hans": "砖红",
+   "zh_hant": "磚紅"
+  },
+  {
+   "line": "PLA Sparkle",
+   "code": "13101",
+   "hex": "#2D2B28",
+   "en": "Onyx Black Sparkle",
+   "zh_hans": "黑色",
+   "zh_hant": "黑色"
+  },
+  {
+   "line": "PLA Sparkle",
+   "code": "13102",
+   "hex": "#8E9089",
+   "en": "Slate Gray Sparkle",
+   "zh_hans": "灰色",
+   "zh_hant": "灰色"
+  },
+  {
+   "line": "PLA Sparkle",
+   "code": "13200",
+   "hex": "#792B36",
+   "en": "Crimson Red Sparkle",
+   "zh_hans": "红色",
+   "zh_hant": "紅色"
+  },
+  {
+   "line": "PLA Sparkle",
+   "code": "13402",
+   "hex": "#CEA629",
+   "en": "Classic Gold Sparkle",
+   "zh_hans": "金色",
+   "zh_hant": "金色"
+  },
+  {
+   "line": "PLA Sparkle",
+   "code": "13501",
+   "hex": "#3F5443",
+   "en": "Alpine Green Sparkle",
+   "zh_hans": "绿色",
+   "zh_hant": "綠色"
+  },
+  {
+   "line": "PLA Sparkle",
+   "code": "13700",
+   "hex": "#483D8B",
+   "en": "Royal Purple Sparkle",
+   "zh_hans": "深蓝",
+   "zh_hant": "深藍"
+  },
+  {
+   "line": "PLA Galaxy",
+   "code": "13203",
+   "hex": "#684A43",
+   "en": "Brown",
+   "zh_hans": "星河棕",
+   "zh_hant": "星河棕"
+  },
+  {
+   "line": "PLA Galaxy",
+   "code": "13503",
+   "hex": "#3B665E",
+   "en": "Green",
+   "zh_hans": "星河绿",
+   "zh_hant": "星河綠"
+  },
+  {
+   "line": "PLA Galaxy",
+   "code": "13504",
+   "hex": "#424379",
+   "en": "Nebulae",
+   "zh_hans": "星云色",
+   "zh_hant": "星雲色"
+  },
+  {
+   "line": "PLA Galaxy",
+   "code": "13602",
+   "hex": "#594177",
+   "en": "Purple",
+   "zh_hans": "星河紫",
+   "zh_hant": "星河紫"
+  }
+ ]
+}
