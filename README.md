@@ -15,7 +15,7 @@ Oracle-bone tops · simplified & traditional · Mandarin & Cantonese · sayings 
 [![models: CC BY-NC-SA 4.0](https://img.shields.io/badge/models-CC%20BY--NC--SA%204.0-8a6f3a)](LICENSE-MODELS.md)
 [![code: MIT](https://img.shields.io/badge/code-MIT-5a3818)](LICENSE)
 
-**[🌐 Website](https://xiangqi.alexnodeland.com/) ([简体中文](https://xiangqi.alexnodeland.com/zh-hans/) · [繁體中文](https://xiangqi.alexnodeland.com/zh-hant/)) · [📖 Companion guide](https://xiangqi.alexnodeland.com/guide.html) · [⬇️ Download the prints](https://github.com/alexnodeland/xiangqi/releases/tag/v0.2.0)**
+**[🌐 Website](https://xiangqi.alexnodeland.com/) ([简体中文](https://xiangqi.alexnodeland.com/zh-hans/) · [繁體中文](https://xiangqi.alexnodeland.com/zh-hant/)) · [📖 Companion guide](https://xiangqi.alexnodeland.com/guide.html) · [⬇️ Download the prints](https://github.com/alexnodeland/xiangqi/releases/tag/v0.2.1)**
 
 </div>
 
@@ -66,7 +66,7 @@ rim into a **16 mm** case:
 
 ## 🖨️ Print it
 
-Everything is on **[release v0.2.0](https://github.com/alexnodeland/xiangqi/releases/tag/v0.2.0)**, a pre-release until the first prints are in: Bambu Studio 3MFs
+Everything is on **[release v0.2.1](https://github.com/alexnodeland/xiangqi/releases/tag/v0.2.1)**, a pre-release until the first prints are in: Bambu Studio 3MFs
 with every part's filament pre-assigned, plus STL and STEP. The details are in **[PRINTING.md](PRINTING.md)**.
 
 | | File | What | Nozzle |
@@ -135,7 +135,7 @@ to drive it.
 just check     # lint, data rules, the 2-D art pipeline and its printability checks, site links (what CI runs)
 just all       # + pieces (FreeCAD), board (FreeCAD), fallbacks, renders, animations, site models
 just serve     # the website at http://localhost:8765
-just release v0.2.0 --prerelease
+just release v0.2.1 --prerelease
 ```
 
 ```mermaid

@@ -1,5 +1,9 @@
-The second pre-release of the xiangqi learner's set. Everything is designed and checked in CAD and slices cleanly,
-but nothing has been printed yet. Print the two test pieces first and open an issue with what you find.
+A fix to v0.2.0, still a pre-release: the black pieces' file in `xiangqi-3mf-with-project-settings.zip` had its
+two colours swapped, so Bambu Studio showed off-white tops with black glyphs. The pieces' files number their slots by
+colour (slot 2 off-white, slot 3 black), and black's top, rim and saying are in slot 3. Nothing else changed: the
+geometry and the plain 3MFs are v0.2.0's.
+
+Everything is designed and checked in CAD and slices cleanly, but nothing has been printed yet. Print the two test pieces first and open an issue with what you find.
 
 **What's new since v0.1.0**
 
