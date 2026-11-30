@@ -76,6 +76,17 @@ site use the custom domain, and `tests/test_site.py` holds that.
     runs the card builder against the data. Both fail when a `t("…")` string has no "js" translation.
   - **Caching:** `src/i18n.py` stamps try-moves.js's own import of moves.js, as it stamps the pages' assets.
   - **Old links:** `#try` and `#shapes` forward to `#pieces`.
+- **The play page** (`docs/play.html`, `docs/js/play.js`, `docs/css/play.css`): a whole game against the computer on
+  the guide's board (try-moves.js exports its grid, pieces and marks). The rules, the end of a game, the engine's
+  notation (FEN, ICCS) and the traditional notation (炮二平五) are pure functions in `moves.js`.
+  - **The engine is XQWLight** (GPL-2.0-or-later), vendored unmodified in `docs/vendor/xqwlight-<commit>/` with its
+    licence and a README of SHA-256 sums that `tests/test_site.py` checks; `.gitattributes` and the whitespace hooks
+    leave those files alone (CRLF, no final newline). Fairy-Stockfish's browser builds need SharedArrayBuffer: GitHub
+    Pages can't send the headers, and a service worker scoped to the play page alone broke the engine's threads.
+  - **`docs/js/play-worker.js`** (ours, MIT) loads it in a Web Worker with `importScripts`, only when a game starts,
+    and sets the levels (by depth, never time). `tests/play.test.mjs` runs that worker against `moves.js` (every
+    legal move, check and the end through random games) and holds the levels to their calibration by self-play.
+  - The page checks every engine move against `moves.js` before playing it; Take back and New game stop the worker.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.

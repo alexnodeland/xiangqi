@@ -299,3 +299,40 @@ def test_module_imports_are_stamped():
     own = hashlib.sha256(tm.encode("utf-8")).hexdigest()[:10]
     for page in ("guide.html", "zh-hant/guide.html", "zh-hans/guide.html"):
         assert 'js/try-moves.js?v=%s"' % own in (DOCS / page).read_text(encoding="utf-8"), page
+
+
+def test_play_page_modules_are_stamped():
+    """play.js imports moves.js and try-moves.js, and starts its worker, by each file's hash as served, so a cached
+    old file never runs beside a new one; the play pages name play.js by its own."""
+    import hashlib
+
+    play = (DOCS / "js" / "play.js").read_text(encoding="utf-8")
+    for name in ("moves.js", "try-moves.js", "play-worker.js"):
+        h = hashlib.sha256((DOCS / "js" / name).read_bytes()).hexdigest()[:10]
+        assert '"./%s?v=%s"' % (name, h) in play, name
+    own = hashlib.sha256(play.encode("utf-8")).hexdigest()[:10]
+    for page in ("play.html", "zh-hant/play.html", "zh-hans/play.html"):
+        assert 'js/play.js?v=%s"' % own in (DOCS / page).read_text(encoding="utf-8"), page
+
+
+def test_vendored_engine_is_unmodified_and_loads_only_for_a_game():
+    """The play page's computer opponent, XQWLight (GPL-2.0-or-later), is served exactly as published: every file
+    matches the size and SHA-256 its README lists, and the licence is beside it. Only the play page's worker loads it,
+    only the play page's script starts that worker, and only the play pages load that script."""
+    import hashlib
+
+    folders = sorted(DOCS.glob("vendor/xqwlight-*"))
+    assert len(folders) == 1, folders
+    readme = (folders[0] / "README.md").read_text(encoding="utf-8")
+    rows = re.findall(r"\| `([\w.]+)` \| [^|]+ \| (\d+) \| `([0-9a-f]{64})` \|", readme)
+    assert {f for f, _, _ in rows} == {"position.js", "search.js", "book.js", "LICENSE"}, rows
+    for f, size, sha in rows:
+        data = (folders[0] / f).read_bytes()
+        assert len(data) == int(size) and hashlib.sha256(data).hexdigest() == sha, "%s was changed" % f
+    assert "GNU GENERAL PUBLIC LICENSE" in (folders[0] / "LICENSE").read_text(encoding="utf-8")
+    texts = {p.relative_to(DOCS).as_posix(): p.read_text(encoding="utf-8")
+             for p in [*DOCS.glob("*.html"), *DOCS.glob("zh-*/*.html"), *DOCS.glob("js/*.js"), DOCS / "404.html"]}
+    loads = lambda pattern: sorted(k for k, v in texts.items() if re.search(pattern, v))  # noqa: E731
+    assert loads(r"importScripts\(") == ["js/play-worker.js"]
+    assert loads(r"play-worker\.js\?v=") == ["js/play.js"]
+    assert loads(r'<script[^>]+js/play\.js') == ["play.html", "zh-hans/play.html", "zh-hant/play.html"]

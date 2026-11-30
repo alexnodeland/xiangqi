@@ -10,9 +10,9 @@ repos:
       - id: check-json
       - id: check-yaml
       - id: end-of-file-fixer
-        exclude: '\.(svg|stl|glb|3mf)$'
+        exclude: '(\.(svg|stl|glb|3mf)$|^docs/vendor/)'  # vendored files stay exactly as published
       - id: trailing-whitespace
-        exclude: '\.(svg|stl|glb|3mf)$'
+        exclude: '(\.(svg|stl|glb|3mf)$|^docs/vendor/)'
       - id: check-added-large-files
         args: ["--maxkb=6000"]
         exclude: ^fonts/  # the pinned Noto CJK fonts the builds use (OFL), about 14 MB together

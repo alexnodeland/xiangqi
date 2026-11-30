@@ -1,0 +1,147 @@
+// The computer opponent on the play page (play.html, js/play.js), in a Web Worker so its search never holds up the
+// page. The engine is XQWLight (docs/vendor/xqwlight-6221733/: GPL-2.0-or-later, served exactly as published); this
+// file is the site's own code (MIT), and it talks to the page in messages:
+//   ask    {id, moves: ["h2e2", …], level: "learning" | "casual" | "stronger" | "hint", review}
+//   answer {id, move: "h7e7" | null, review: {loss, best} | null}   or   {id, error}
+//   warm   {warm: true}: load the opening book ahead of the first question (no answer)
+// Moves are ICCS coordinates (files a–i from red's left, ranks 0–9 from red's side), as moves.js iccs() writes them.
+// The game always starts from the opening and every move is played again, so the engine sees repetitions. review asks
+// how much the last move gave away: the score of the best move there, less the score of the one played.
+// The page checks every move this returns against moves.js before playing it.
+"use strict";
+
+const XQW = "../vendor/xqwlight-6221733/";
+importScripts(XQW + "position.js", XQW + "search.js");
+
+const XQ_START = "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w";
+const XQ_FILES = "abcdefghi";
+
+// The levels. Strength is set by search depth, never by time, so a slow phone plays as well as a fast laptop (the time
+// limit on the deeper searches only stops a rare runaway). Calibrated by self-play (tests/play.test.mjs):
+// - learning scores every move one ply deep (and on through the captures that follow), picks among the best few at
+//   random (spread, in the engine's units: a soldier is about 10 to 20, a horse 90, a chariot 200), and one move in five
+//   (slip) plays any legal move at all. It takes what's left hanging but never sees two moves ahead, and its slips
+//   leave pieces to take: a player who only takes what's hanging and keeps their own pieces covered beats it. Outside
+//   its slips it doesn't walk into a checkmate on the very next move (guard), so a game lasts long enough to learn from.
+// - casual looks three plies ahead, with a little randomness and the opening book: it beats that player most games.
+// - stronger is XQWLight's own search, seven plies, with the book.
+const XQ_LEVELS = {
+  learning: { book: false, depth: 1, slip: 0.2, spread: 30, guard: true },
+  casual: { book: true, depth: 3, slip: 0, spread: 4 },
+  stronger: { book: true, depth: 7, ms: 2500 },
+  hint: { book: true, depth: 6, ms: 2500 },  // the hint: the same whatever level the game is at
+};
+const XQ_REVIEW_DEPTH = 2;  // enough to see a piece left hanging or a simple fork
+
+let xqBook = false;
+function xqLoadBook() {
+  if (!xqBook) { importScripts(XQW + "book.js"); xqBook = true; }
+}
+
+// our files and ranks to XQWLight's squares: a 16 × 16 board with the 9 × 10 points from file 3 and rank 3, black's
+// back rank at the top
+const xqSquare = (f, r) => COORD_XY(FILE_LEFT + f, RANK_TOP + 9 - r);
+function xqMove(s) {
+  const m = /^([a-i])([0-9])([a-i])([0-9])$/.exec(s);
+  return m ? MOVE(xqSquare(XQ_FILES.indexOf(m[1]), +m[2]), xqSquare(XQ_FILES.indexOf(m[3]), +m[4])) : 0;
+}
+const xqPoint = sq => XQ_FILES[FILE_X(sq) - FILE_LEFT] + (RANK_TOP + 9 - RANK_Y(sq));
+const xqIccs = mv => xqPoint(SRC(mv)) + xqPoint(DST(mv));
+
+/** The engine's position after the moves, which must each be legal. */
+function xqReplay(moves) {
+  const pos = new Position();
+  pos.fromFen(XQ_START);
+  for (const s of moves) {
+    const mv = xqMove(s);
+    if (!mv || !pos.legalMove(mv) || !pos.makeMove(mv)) throw new Error("illegal move " + s);
+  }
+  pos.distance = 0;
+  return pos;
+}
+
+/** Every legal move in the position, in the engine's numbering. */
+function xqLegal(pos) {
+  return pos.generateMoves(null).filter(mv => {
+    if (!pos.makeMove(mv)) return false;
+    pos.undoMakeMove();
+    return true;
+  });
+}
+
+// what Search.searchMain sets up before it searches, so its searchFull can score moves one by one
+function xqPrepare(search) {
+  search.hashTable = [];
+  for (let i = 0; i <= search.hashMask; i++) search.hashTable.push({ depth: 0, flag: 0, vl: 0, mv: 0, zobristLock: 0 });
+  search.killerTable = [];
+  for (let i = 0; i < LIMIT_DEPTH; i++) search.killerTable.push([0, 0]);
+  search.historyTable = [];
+  for (let i = 0; i < 4096; i++) search.historyTable.push(0);
+  search.mvResult = 0;
+  search.allNodes = 0;
+  search.pos.distance = 0;
+}
+
+/** Every legal move with its score for the side to move, searched depth plies deep (and on through captures). */
+function xqScore(pos, depth) {
+  const search = new Search(pos, 14), out = [];
+  xqPrepare(search);
+  for (const mv of xqLegal(pos)) {
+    pos.makeMove(mv);
+    const vl = -search.searchFull(-MATE_VALUE, MATE_VALUE, pos.inCheck() ? depth : depth - 1, true);
+    pos.undoMakeMove();
+    out.push({ mv, vl });
+  }
+  return out.sort((a, b) => b.vl - a.vl);
+}
+
+/** The move the engine plays at a level, in its own numbering; 0 when there is none. rnd is Math.random. */
+function xqChoose(pos, level, rnd) {
+  const L = XQ_LEVELS[level];
+  if (!L) throw new Error("no level " + level);
+  if (L.book) {
+    xqLoadBook();
+    const mv = pos.bookMove();
+    if (mv > 0 && pos.makeMove(mv)) {  // as searchMain does: a book move that repeats a position isn't played
+      const repeats = pos.repStatus(3) !== 0;
+      pos.undoMakeMove();
+      if (!repeats) return mv;
+    }
+  }
+  if (L.ms) return new Search(pos, 16).searchMain(L.depth, L.ms);
+  let scored = xqScore(pos, L.depth);
+  if (!scored.length) return 0;
+  if (rnd() < L.slip) return scored[Math.floor(rnd() * scored.length)].mv;
+  if (L.guard) {  // outside its slips, never a move that walks into checkmate on the very next move
+    const safe = new Set(xqScore(pos, 2).filter(s => s.vl > -WIN_VALUE).map(s => s.mv));
+    if (safe.size) scored = scored.filter(s => safe.has(s.mv));
+  }
+  // among the rest, a move a little worse than the best is chosen less often, a much worse one hardly ever
+  const best = scored[0].vl, w = scored.map(s => Math.exp((s.vl - best) / L.spread));
+  let r = rnd() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < scored.length; i++) if ((r -= w[i]) <= 0) return scored[i].mv;
+  return scored[0].mv;
+}
+
+/** How much the last of the moves gave away, against the best move in its place. */
+function xqReview(moves) {
+  if (!moves.length) return null;
+  const pos = xqReplay(moves.slice(0, -1)), played = xqMove(moves[moves.length - 1]);
+  const scored = xqScore(pos, XQ_REVIEW_DEPTH), mine = scored.find(s => s.mv === played);
+  if (!mine) return null;
+  return { loss: scored[0].vl - mine.vl, best: xqIccs(scored[0].mv), score: mine.vl, bestScore: scored[0].vl };
+}
+
+function xqAnswer(ask, rnd = Math.random) {
+  try {
+    const review = ask.review ? xqReview(ask.moves) : null;
+    const pos = xqReplay(ask.moves);
+    const mv = xqChoose(pos, ask.level, rnd);
+    return { id: ask.id, move: mv > 0 ? xqIccs(mv) : null, review };
+  } catch (e) {
+    return { id: ask.id, error: String(e && e.message || e) };
+  }
+}
+
+// {warm: true}, sent as a game starts, loads the opening book now rather than on the first question that needs it
+self.onmessage = e => (e.data && e.data.warm ? xqLoadBook() : postMessage(xqAnswer(e.data)));

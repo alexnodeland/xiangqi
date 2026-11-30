@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { KINDS, SCENARIOS, allMoves, analyse, explain, facing, inCheck, opening, play, reachable } from "../docs/js/moves.js";
+import { KINDS, SCENARIOS, allMoves, analyse, current, explain, facing, fen, fromIccs, iccs, inCheck, legal, move, newGame, notation,
+  opening, outcome, play, reachable, takeBack, toMove } from "../docs/js/moves.js";
 
 const R = (kind, x, y) => ({ side: "red", kind, x, y }), B = (kind, x, y) => ({ side: "black", kind, x, y });
 const pts = list => list.map(m => `${m.x},${m.y}`).sort();
@@ -236,16 +237,19 @@ test("the line by each board explains every position its piece can reach, and on
   assert.deepEqual(KINDS.map(first), [["face"], ["corner"], ["eye", "bank"], ["leg"], ["own", "take"], ["jump"], ["home"]]);
 });
 
-test("every string the cards write has a Traditional Chinese translation", () => {
+test("every string the cards and the play page write has a Traditional Chinese translation", () => {
   // try-moves.js and the guide's own script pass each sentence and name they show through t() as a literal;
   // src/i18n.py hands data/i18n/zh-Hant.json's "js" to the Chinese pages, and nothing else would notice one missing
   const html = readFileSync(new URL("../docs/guide.html", import.meta.url), "utf8");
   const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join("\n");
-  const src = TRY + "\n" + inline;
+  // and the play page's script (play.js), which builds every line of its game
+  const PLAY = readFileSync(new URL("../docs/js/play.js", import.meta.url), "utf8");
+  const src = TRY + "\n" + inline + "\n" + PLAY;
   const js = JSON.parse(readFileSync(new URL("../data/i18n/zh-Hant.json", import.meta.url), "utf8")).js;
   const keys = [...src.matchAll(/\bt\("((?:[^"\\]|\\.)*)"\)/g)].map(m => JSON.parse(`"${m[1]}"`));
   assert.ok(keys.length > 20, `only ${keys.length} strings found`);
   assert.ok(keys.includes("Start again") && keys.includes("The pieces didn't load. Try reloading the page."), keys.join(" | "));
+  assert.ok(keys.includes("Your move.") && keys.includes("Check!"), "play.js's strings are read too");
   const missing = keys.filter(k => !(k in js));
   assert.deepEqual(missing, []);
   // and every placeholder in an English template survives in its translation
@@ -253,4 +257,140 @@ test("every string the cards write has a Traditional Chinese translation", () =>
     const holes = s => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(",");
     assert.equal(holes(js[k]), holes(k), k);
   }
+});
+
+// --- a whole game: the play page (play.js) -------------------------------------------------------------------------
+const game = start => ({ positions: [start], moves: [] });  // red to move
+const moves = (g, list) => list.reduce((g, s) => { const m = fromIccs(s); return move(g, m.from.x, m.from.y, m.x, m.y); }, g);
+
+test("a game: red moves first, only the side to move moves, only legally, and moves can be taken back", () => {
+  let g = newGame();
+  assert.equal(toMove(g), "red");
+  assert.equal(legal(g, 1, 0, 2, 2), null, "black's horse can't move on red's turn");
+  assert.ok(legal(g, 7, 7, 7, 0), "the cannon takes the horse over the black cannon");
+  assert.equal(legal(g, 7, 7, 7, 1), null, "but can't stop past its screen");
+  assert.throws(() => move(g, 4, 9, 4, 7), /illegal/);
+  g = move(g, 7, 7, 4, 7);  // 炮二平五
+  assert.equal(toMove(g), "black");
+  assert.equal(g.positions.length, 2);
+  assert.ok(legal(g, 1, 0, 2, 2));
+  g = move(g, 1, 0, 2, 2);
+  assert.deepEqual(takeBack(g, 2), newGame());
+  assert.deepEqual(takeBack(newGame(), 2), newGame());
+});
+
+test("checkmate: in check with no way out loses", () => {
+  // two red chariots: one checks along black's back rank, the other holds the rank in front of it
+  const pos = [R("general", 5, 9), R("chariot", 0, 0), R("chariot", 8, 1), B("general", 3, 0)];
+  const g = { positions: [pos], moves: [{}] };  // black to move
+  assert.equal(toMove(g), "black");
+  assert.ok(inCheck(pos, "black"));
+  assert.deepEqual(outcome(g), { winner: "red", why: "checkmate" });
+  // the generals' face-off counts as an attack: red's general on file 4 stops black's general stepping onto it
+  const face = [R("general", 4, 9), R("chariot", 0, 0), R("chariot", 8, 1), B("general", 3, 0), B("advisor", 3, 2)];
+  assert.deepEqual(analyse(face, 3, 0).moves, []);
+  assert.deepEqual(outcome({ positions: [face], moves: [{}] }), { winner: "red", why: "checkmate" });
+  // one escape square is enough to go on
+  assert.equal(outcome({ positions: [[R("general", 5, 9), R("chariot", 0, 0), B("general", 3, 0)]], moves: [{}] }), null);
+});
+
+test("stalemate: no legal move, though not in check, loses too", () => {
+  // black's general isn't attacked, but every point it could step to is: rank 1 by the chariot, file 4 by the face-off
+  const pos = [R("general", 4, 9), R("chariot", 0, 1), B("general", 3, 0)];
+  const g = { positions: [pos], moves: [{}] };
+  assert.ok(!inCheck(pos, "black"));
+  assert.deepEqual(allMoves(pos, "black"), []);
+  assert.deepEqual(outcome(g), { winner: "red", why: "stalemate" });
+  // red to move in the same position is no stalemate
+  assert.equal(outcome(game(pos)), null);
+});
+
+test("a draw when neither side has a piece that can cross the river", () => {
+  const pos = [R("general", 4, 9), R("advisor", 4, 8), R("elephant", 2, 9), B("general", 3, 0), B("elephant", 6, 0)];
+  assert.deepEqual(outcome(game(pos)), { winner: null, why: "material" });
+  assert.equal(outcome(game([...pos, B("soldier", 0, 3)])), null);
+});
+
+test("the same position three times: a draw, unless one side checked all the way round, and then it loses", () => {
+  // both horses out and back, twice: the opening stands for the third time
+  const shuffle = ["b0c2", "b9c7", "c2b0", "c7b9"];
+  const g = moves(newGame(), [...shuffle, ...shuffle]);
+  assert.equal(outcome(moves(newGame(), [...shuffle, ...shuffle.slice(0, 3)])), null);
+  assert.equal(outcome(moves(newGame(), shuffle)), null, "twice is not yet");
+  assert.deepEqual(outcome(g), { winner: null, why: "repetition" });
+  // red's chariot checks along rank 9, then rank 8, and the black general steps between them: perpetual check
+  const pos = [R("general", 3, 9), R("chariot", 0, 1), B("general", 4, 0)];
+  const cycle = ["a8a9", "e9e8", "a9a8", "e8e9"];
+  const p = moves(game(pos), [...cycle, ...cycle]);
+  assert.ok(p.moves.every((_, i) => i % 2 || inCheck(p.positions[i + 1], "black")), "red checked with every move");
+  assert.deepEqual(outcome(p), { winner: "black", why: "perpetual" });
+});
+
+test("positions and moves in the engine's notation: FEN, and ICCS files a–i and ranks 0–9 from red's side", () => {
+  const pos = opening();
+  assert.equal(fen(pos, "red"), "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w");
+  // red's left chariot is a0, black's right one (as black sees it) i9
+  assert.deepEqual(fromIccs("a0a1"), { from: { x: 0, y: 9 }, x: 0, y: 8 });
+  assert.equal(pieceKind(pos, fromIccs("a0a1").from), "red chariot");
+  assert.equal(pieceKind(pos, fromIccs("i9i8").from), "black chariot");
+  // 炮二平五 is h2e2, and the position after it
+  const m = { from: { x: 7, y: 7 }, x: 4, y: 7 };
+  assert.equal(iccs(m), "h2e2");
+  assert.deepEqual(fromIccs("h2e2"), m);
+  assert.deepEqual(fromIccs("H2-E2"), m);
+  assert.equal(fromIccs("j2e2"), null);
+  assert.equal(fen(play(pos, pieceAt(pos, 7, 7), 4, 7), "black"), "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C2C4/9/RNBAKABNR b");
+  for (const q of allMoves(pos, "red")) assert.deepEqual(fromIccs(iccs({ from: q.from, x: q.x, y: q.y })), { from: { x: q.from.x, y: q.from.y }, x: q.x, y: q.y });
+});
+const pieceAt = (pos, x, y) => pos.find(p => p.x === x && p.y === y);
+const pieceKind = (pos, at) => { const p = pieceAt(pos, at.x, at.y); return p && `${p.side} ${p.kind}`; };
+
+// the words of the traditional notation, as the Traditional pages use them
+const W = {
+  pieces: {
+    red: { general: "帥", advisor: "仕", elephant: "相", horse: "傌", chariot: "俥", cannon: "炮", soldier: "兵" },
+    black: { general: "將", advisor: "士", elephant: "象", horse: "馬", chariot: "車", cannon: "砲", soldier: "卒" },
+  },
+  files: { red: [..."一二三四五六七八九"], black: [..."123456789"] },
+  forward: "進", back: "退", across: "平", front: "前", middle: "中", rear: "後", count: [..."一二三四五"],
+};
+const written = (start, list) => {
+  let g = game(start);
+  return list.map(s => { const m = fromIccs(s), out = notation(current(g), m, W); g = move(g, m.from.x, m.from.y, m.x, m.y); return out; });
+};
+
+test("the traditional notation: xqbase.com's example game, black's files in figures, and 前 for the front cannon (the guide writes black's 馬8進7 in plain figures, and so does the page)", () => {
+  // 中国象棋电脑应用规范(二) section 3, move for move
+  assert.deepEqual(written(opening(), ["h2e2", "h7e7", "e2e6", "d9e8", "h0g2", "h9g7", "b2e2", "b9c7", "e6e4", "i9h9"]),
+    ["炮二平五", "砲8平5", "炮五進四", "士4進5", "傌二進三", "馬8進7", "炮八平五", "馬2進3", "前炮退二", "車9平8"]);
+});
+
+test("the traditional notation tells pieces on one file apart", () => {
+  const g = [R("general", 4, 9), B("general", 3, 0)];
+  // two chariots: 前 and 後, the front one being further up the board for red and further down for black
+  assert.equal(notation([...g, R("chariot", 0, 5), R("chariot", 0, 8)], fromIccs("a4a6"), W), "前俥進二");
+  assert.equal(notation([...g, R("chariot", 0, 5), R("chariot", 0, 8)], fromIccs("a1b1"), W), "後俥平八");
+  assert.equal(notation([...g, B("chariot", 8, 2), B("chariot", 8, 6)], fromIccs("i3i2"), W), "前車進1");
+  assert.equal(notation([...g, B("chariot", 8, 2), B("chariot", 8, 6)], fromIccs("i7h7"), W), "後車平8");
+  // two horses: 前 and 後, then the file it lands on
+  assert.equal(notation([...g, R("horse", 2, 5), R("horse", 2, 7)], fromIccs("c2d4"), W), "後傌進六");
+  // advisors and elephants never need it: only one of the two can go each way
+  assert.equal(notation([...g, R("advisor", 5, 7), R("advisor", 5, 9)], fromIccs("f0e1"), W), "仕四進五");
+  assert.equal(notation([...g, R("advisor", 5, 7), R("advisor", 5, 9)], fromIccs("f2e1"), W), "仕四退五");
+  assert.equal(notation([...g, R("elephant", 2, 9), R("elephant", 2, 5)], fromIccs("c4e2"), W), "相七退五");
+  // soldiers: two on a file are 前 and 後, three 前 中 後, four or five counted from the front
+  const sol = (xs, side = "red") => xs.map(([x, y]) => ({ side, kind: "soldier", x, y }));
+  assert.equal(notation([...g, ...sol([[0, 2], [0, 3]])], fromIccs("a7a8"), W), "前兵進一");
+  assert.equal(notation([...g, ...sol([[0, 2], [0, 3], [0, 4]])], fromIccs("a6b6"), W), "中兵平八");
+  assert.equal(notation([...g, ...sol([[0, 2], [0, 3], [0, 4]])], fromIccs("a5a6"), W), "後兵進一");
+  assert.equal(notation([...g, ...sol([[0, 1], [0, 2], [0, 3], [0, 4]])], fromIccs("a6b6"), W), "三兵平八");
+  // and xqbase.com's own example: four soldiers on files 四 and 六 are counted 一 to 四, file 四 first, front to back;
+  // the fifth, alone on its file, is named by its file
+  const four = [...g.slice(0, 1), B("general", 5, 0), ...sol([[5, 1], [5, 3], [4, 2], [3, 1], [3, 3]])];
+  assert.deepEqual(["f8e8", "f6e6", "e7e8", "d8e8", "d6e6"].map(s => notation(four, fromIccs(s), W)),
+    ["一兵平五", "二兵平五", "兵五進一", "三兵平五", "四兵平五"]);
+  // the same for black, whose files are counted from its own right, in figures (the count stays 一 to 五)
+  const mirror = four.map(p => ({ ...p, side: p.side === "red" ? "black" : "red", x: 8 - p.x, y: 9 - p.y }));
+  assert.deepEqual(["d1e1", "d3e3", "e2e1", "f1e1", "f3e3"].map(s => notation(mirror, fromIccs(s), W)),
+    ["一卒平5", "二卒平5", "卒5進1", "三卒平5", "四卒平5"]);
 });

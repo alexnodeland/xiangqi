@@ -180,10 +180,13 @@ flowchart LR
 - **Etymology:** English Wiktionary and the CUHK 漢語多功能字庫.
 - **Fonts:** Noto Sans CJK SC/TC on the prints (SIL OFL 1.1, in `fonts/`); the website sets its characters in
   [LXGW WenKai](https://github.com/lxgw/LxgwWenKai) and its text in Noto Sans (both OFL, served by Google Fonts).
+- **Computer opponent:** the website's play page runs [XQWLight](https://github.com/xqbase/xqwlight) by Morning Yellow
+  (xqbase.com), served unchanged with [its licence](docs/vendor/xqwlight-6221733/LICENSE) in `docs/vendor/`.
 
 | | Licence |
 |---|---|
 | 🧊 Models, renders, artwork, guide text | [CC BY-NC-SA 4.0](LICENSE-MODELS.md) |
 | 💻 Code | [MIT](LICENSE) |
+| ♟️ XQWLight, the play page's engine (`docs/vendor/`) | [GPL-2.0-or-later](docs/vendor/xqwlight-6221733/LICENSE), unmodified; the site's code that runs it stays MIT |
 | 🔤 Fonts | [OFL 1.1](fonts/LICENSE-Noto-CJK.txt) |
 | 🏺 Glyph tracings | Public domain, [sources](ref/glyphs/SOURCES.md) |

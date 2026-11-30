@@ -1,0 +1,2 @@
+# the vendored engine is served byte for byte as published (CRLF, no final newline): git must not touch it
+docs/vendor/** -text

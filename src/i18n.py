@@ -173,13 +173,16 @@ def rewrite_urls(soup):
     el["data-root"] = "../"
 
 
-ASSETS = ["css/site.css", "css/guide.css", "css/studio.css", "css/card.css", "js/viewer.js", "js/terms.js",
-          "js/studio.js", "js/studio-download.js", "js/try-moves.js"]
+ASSETS = ["css/site.css", "css/guide.css", "css/studio.css", "css/card.css", "css/play.css", "js/viewer.js",
+          "js/terms.js", "js/studio.js", "js/studio-download.js", "js/try-moves.js", "js/play.js"]
 
 
 # a module's own imports, stamped the same way: the page names the module by its hash, but the files it imports would
-# otherwise be served from a cache, old, beside the new module (try-moves.js needs moves.js's newest exports)
-MODULE_IMPORTS = {"js/try-moves.js": ["js/moves.js"]}
+# otherwise be served from a cache, old, beside the new module (try-moves.js needs moves.js's newest exports). In order:
+# a module stamped here is stamped into the ones after it as it will be served, so one run settles every hash. play.js
+# names its worker, play-worker.js, the same way.
+MODULE_IMPORTS = {"js/try-moves.js": ["js/moves.js"],
+                  "js/play.js": ["js/moves.js", "js/try-moves.js", "js/play-worker.js"]}
 
 
 def digest(text):
@@ -193,7 +196,7 @@ def stamped_modules():
     for mod, deps in MODULE_IMPORTS.items():
         text = open(os.path.join(DOCS, mod), encoding="utf-8").read()
         for dep in deps:
-            v = digest(open(os.path.join(DOCS, dep), "rb").read())
+            v = digest(out[dep] if dep in out else open(os.path.join(DOCS, dep), "rb").read())
             name = re.escape(os.path.basename(dep))
             text = re.sub(r"""(["']\./%s)(\?v=[^"']*)?(["'])""" % name, r"\1?v=%s\3" % v, text)
         out[mod] = text

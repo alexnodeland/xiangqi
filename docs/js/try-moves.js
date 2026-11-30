@@ -8,28 +8,29 @@
 //   only that piece moves. The line beside the board says what this position shows (explain() in moves.js), never
 //   the rule, which the card states above it.
 // The line and the Start again button are written at once; the board itself is drawn when it nears the screen.
+// The play page (play.js) draws its board with the same grid, pieces and symbols, so this exports them.
 // Every sentence and name this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json
 // "js" (tests/moves.test.mjs checks every one).
-import { SCENARIOS, analyse, explain, pieceAt, play, reachable } from "./moves.js?v=204ea6b3a1";
+import { SCENARIOS, analyse, explain, pieceAt, play, reachable } from "./moves.js?v=291eb886c5";
 
-const ROOT = document.documentElement.dataset.root || "";
-const LANG = window.XQ_LANG || "en", EN = LANG === "en";
+export const ROOT = document.documentElement.dataset.root || "";
+export const LANG = window.XQ_LANG || "en", EN = LANG === "en";
 const T = window.XQ_T || {};
-const t = s => T[s] || s;
-const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const cap = s => (EN ? s[0].toUpperCase() + s.slice(1) : s);
-const SVG = "http://www.w3.org/2000/svg";
-const REDUCE = matchMedia("(prefers-reduced-motion: reduce)");
+export const t = s => T[s] || s;
+export const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+export const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+export const cap = s => (EN ? s[0].toUpperCase() + s.slice(1) : s);
+export const SVG = "http://www.w3.org/2000/svg";
+export const REDUCE = matchMedia("(prefers-reduced-motion: reduce)");
 
-const NAME = {
+export const NAME = {
   red: { general: t("red general"), advisor: t("red advisor"), elephant: t("red elephant"), horse: t("red horse"),
          chariot: t("red chariot"), cannon: t("red cannon"), soldier: t("red soldier") },
   black: { general: t("black general"), advisor: t("black advisor"), elephant: t("black elephant"), horse: t("black horse"),
            chariot: t("black chariot"), cannon: t("black cannon"), soldier: t("black soldier") },
 };
 // a point as the reader names it: files from red's right (as on the board), ranks from red's side
-const NUM = "一二三四五六七八九十";
+export const NUM = "一二三四五六七八九十";
 const where = (x, y) => fill(t("file {f}, rank {r}"), EN ? { f: 9 - x, r: 10 - y } : { f: NUM[8 - x], r: NUM[9 - y] });
 
 // what a position shows, by explain()'s keys
@@ -68,7 +69,7 @@ const END = { piece: 17, ring: 12 };  // an arrow leaves the piece's edge and st
 const r1 = v => Math.round(v * 10) / 10;
 const d = pts => "M" + pts.map(q => q.map(r1).join(" ")).join("L");
 
-function arrow(pts, s0, s1) {
+export function arrow(pts, s0, s1) {
   const p = pts.map(q => [...q]), n = p.length;
   const unit = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
   const d0 = unit(p[0], p[1]), d1 = unit(p[n - 2], p[n - 1]), H = 9, W = 5.5;
@@ -124,10 +125,10 @@ export function diagram(spec) {
 
 // --- the board -------------------------------------------------------------------------------------------------
 // drawn like the guide's: 100 units between points, file numbers behind each back rank
-const X = i => 60 + 100 * i, Y = j => 118 + 100 * j;
+export const X = i => 60 + 100 * i, Y = j => 118 + 100 * j;
 const FILE = { cannon: "canon" };
-const top = p => `${ROOT}img/tops/${p.side}-${FILE[p.kind] || p.kind}.png`;
-const grid = clip => {
+export const top = p => `${ROOT}img/tops/${p.side}-${FILE[p.kind] || p.kind}.png`;
+export const grid = clip => {
   let g = "";
   for (let j = 0; j < 10; j++) g += `<line x1="${X(0)}" y1="${Y(j)}" x2="${X(8)}" y2="${Y(j)}"/>`;
   for (let i = 0; i < 9; i++) g += i === 0 || i === 8 ? `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(9)}"/>`
@@ -143,14 +144,14 @@ const grid = clip => {
 // the lid's symbols: a ring where it can go, a cross where it can't, a square round a piece in the way, a ring round
 // a piece it can capture, and the piece itself on a bronze disc
 const at = (x, y) => `transform="translate(${X(x)} ${Y(y)})"`;
-const MARK = {
+export const MARK = {
   ring: (x, y) => `<circle class="mv" cx="${X(x)}" cy="${Y(y)}" r="17"/>`,
   // on a dark disc, so it never reads as a crossing of the board's lines (the palace's diagonals cross in an X)
   cross: (x, y, onPiece) => `<g class="no${onPiece ? " on" : ""}" ${at(x, y)}><circle class="ko" r="${onPiece ? 25 : 23}"/><path d="M-11 -11L11 11M11 -11L-11 11"/></g>`,
   square: (x, y) => `<rect class="way" x="${X(x) - 49}" y="${Y(y) - 49}" width="98" height="98" rx="12"/>`,
   target: (x, y) => `<circle class="cap" cx="${X(x)}" cy="${Y(y)}" r="52"/>`,
 };
-const RESET = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8.5A6 6 0 1 1 5 13.5"/><path d="M4 4v4.5h4.5"/></svg>';
+export const RESET = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8.5A6 6 0 1 1 5 13.5"/><path d="M4 4v4.5h4.5"/></svg>';
 
 // a board is drawn as it nears the screen, or when the keyboard reaches its card; until then its field keeps the
 // board's place, so nothing moves when it appears

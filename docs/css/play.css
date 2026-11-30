@@ -1,0 +1,101 @@
+/* "Play the computer" (play.html, js/play.js). The board is the guide's (guide.css .try-board, .try-field, .try-hits,
+   .try-key); this adds the page's layout, the game's own marks and the panel beside the board. Marks are told apart by
+   shape, never by red against green: a ring (can move), a ring round a piece (can capture), a cross (not allowed), a dot
+   and four corners (the last move), a ring with spokes (check), an arrow (a hint; dashed for the better move). */
+.play-band{padding-top:clamp(28px,4vw,56px)}
+.play-band h1{font-size:clamp(30px,3.4vw,40px);line-height:1.15;margin:0 0 .1em}
+.play-band .intro{margin-bottom:22px}
+.game{display:grid;grid-template-columns:minmax(0,540px) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+.play-board{width:100%;grid-area:auto}  /* not the guide card's "board" area */
+.play-field{cursor:default}
+
+/* the game's marks on the board */
+.play-field .lf{fill:#dcb873;opacity:.85}
+.play-field .lt{fill:none;stroke:#efe4cf;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.play-field .chk circle{fill:none;stroke:#efe4cf;stroke-width:7}
+.play-field .chk path{fill:none;stroke:#efe4cf;stroke-width:7;stroke-linecap:round}
+.play-field .hint .ar{fill:none;stroke:#dcb873;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}
+.play-field .hint .ah{fill:#dcb873}
+.play-field .hint.better .ar{stroke-dasharray:5 4}
+.play-field .hd{fill:none;stroke:#dcb873;stroke-width:6}
+.play-hits[aria-disabled=true] button{cursor:default}
+.play-field[aria-busy=true] .pcs{opacity:.92}
+
+/* the panel: the choices before a game, then the game's line, controls and moves */
+.panel{display:grid;gap:18px;align-content:start}
+.panel [hidden]{display:none}
+.setup{display:grid;gap:18px}
+.playing{display:grid;gap:14px}
+.setup fieldset{border:0;margin:0;padding:0;min-width:0}
+.setup legend{font:700 18px/1.3 var(--kai);padding:0;margin-bottom:10px}
+.seg{display:grid;gap:10px}
+.seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg3{grid-template-columns:minmax(0,1fr)}
+.opt{position:relative;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.opt input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.opt .face{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border:1.5px solid var(--rule);border-radius:14px;
+  background:var(--bg);transition:border-color .15s,background-color .15s}
+.opt .face img{width:36px;height:36px;border-radius:50%;flex:none}
+.opt .face>span{display:grid;gap:2px}
+.opt .face .t{font:700 17px/1.25 var(--kai)}
+.opt .face small{font-size:13.5px;line-height:1.3;color:var(--mute)}
+.opt input:checked+.face{border-color:var(--bronze);background:var(--tile);box-shadow:inset 0 0 0 1.5px var(--bronze)}
+.opt input:focus-visible+.face{outline:2px solid var(--bronze);outline-offset:3px}
+@media(hover:hover){.opt:hover .face{border-color:var(--bronze)}}
+.opt:active .face{border-color:var(--bronze)}
+.start{justify-self:start}
+.start svg{width:15px;height:15px}
+
+.who{margin:0;font-size:15px;color:var(--mute)}
+.gstatus{min-height:7.5em;display:grid;align-content:start;gap:8px}
+.gstatus p{margin:0}
+.gstatus .last{font-size:16px}
+.gstatus .turn{font:700 17px/1.4 var(--kai);display:flex;align-items:center;gap:10px}
+.nt{font:700 1.1em/1 var(--kai);letter-spacing:.04em;white-space:nowrap}
+.gstatus .check{display:flex;align-items:flex-end;gap:14px;border-left:3px solid var(--bronze);padding-left:12px}
+.gstatus .check b{font-family:var(--kai)}
+.chk-say{font-size:34px;color:var(--ink)}
+.gstatus .better,.gstatus .hintline{border-left:3px dashed var(--bronze);padding-left:12px;font-size:15.5px}
+.result{display:flex;align-items:center;gap:16px;border-left:3px solid var(--bronze);padding:4px 0 4px 14px}
+.result .big{font:700 40px/1.1 var(--kai);text-decoration-thickness:2px;white-space:nowrap;flex:none}
+.result p{font-size:16px}
+.spin{width:16px;height:16px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;flex:none;animation:spin .9s linear infinite}
+.controls{display:flex;flex-wrap:wrap;gap:10px}
+.controls .btn{padding:12px 16px;white-space:nowrap}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+@media(hover:hover){.btn.line:disabled:hover{border-color:var(--rule)}}
+.record .rh{font-size:20px;margin:0 0 8px}
+.moves{list-style:none;counter-reset:mv;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:4px 18px;
+  max-height:16em;overflow-y:auto;overscroll-behavior:auto}
+.moves li{counter-increment:mv;display:grid;grid-template-columns:2.2em 6em 6em;gap:8px;align-items:baseline;font-size:17px}
+.moves li::before{content:counter(mv) ".";color:var(--mute);font-size:14px;text-align:right}
+.moves:empty{display:none}
+.record .note{margin:10px 0 0}
+
+.play-key{margin-top:26px}
+.play-key .lf{fill:#dcb873}
+.play-key .lt{fill:none;stroke:#efe4cf;stroke-width:2.4;stroke-linecap:round}
+.play-key .ar{fill:none;stroke:#dcb873;stroke-width:3.2;stroke-linecap:round}
+.play-key .ah{fill:#dcb873}
+.credit{margin:18px 0 0;max-width:80ch}
+
+@media(max-width:900px){
+  .game{grid-template-columns:minmax(0,1fr)}
+  .play-board{max-width:520px;justify-self:center}
+  /* before a game the choices come first, so Start is on the first screen; during one the board leads */
+  .game:not(.on) .panel{order:-1}
+  .seg3{grid-template-columns:minmax(0,1fr)}
+  .moves{max-height:none;overflow:visible}
+  /* during a game on a phone: Hint, Take back and New game sit right under the board, then what just happened */
+  .playing .controls{order:-2}
+  .playing .gstatus{order:-1}
+}
+@media(min-width:901px){.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}.seg3 .face{align-items:flex-start}}
+@media(max-width:640px){
+  .play-board{padding:6px;border-radius:12px}
+  .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .controls .btn{justify-content:center;padding:12px 6px;font-size:15px;gap:6px}
+  .start{justify-self:stretch;justify-content:center}
+  .gstatus{min-height:5.5em}
+}
+@media(max-width:359px){.controls .btn svg{display:none}.seg2{grid-template-columns:minmax(0,1fr)}}
