@@ -11,7 +11,10 @@ source. Read `README.md` for what it is and `PRINTING.md` for the print and tech
 | `just pieces` | FreeCAD (`freecadcmd`) | 14 piece variants + plates → `out/pieces/` (3MF with per-part filament, STEP/STL) |
 | `just board` | FreeCAD | the folding board + hinge coupon → `out/board/`; ~15 min (fold sweep, booleans) |
 | `just render` / `animate` / `site` | Blender + ffmpeg | renders, loops (MP4/GIF) and glTF models → `render/`, `docs/` |
-| `just check` | ruff + pytest | what CI runs; also gates on `out/*/report.json` when present |
+| `just fallbacks` | python | `out/fallback/`: the 3MFs with a three-filament project block in the set's Bambu colours (what the studio starts from) |
+| `just presets` / `studio-proof` | Bambu Studio CLI | X2D presets flattened from the app's own profiles → `out/x2d/`; the studio's 3MFs sliced against the released ones |
+| `just colours` | uv script | Bambu Studio's colour table → `data/bambu-pla.json` (checked in: CI has no Bambu Studio) |
+| `just check` | ruff + pytest + node | what CI runs; also gates on `out/*/report.json` and `out/fallback/` when present |
 | `just release vX.Y.Z` | gh | `src/package_release.py` refuses on any failed build check |
 
 ## Where the site lives
@@ -48,6 +51,33 @@ site use the custom domain, and `tests/test_site.py` holds that.
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.
 
+## Print files and the studio
+
+- **Every print file has three filament slots, and the pieces' files number them by colour:** slot 2 is off-white and
+  slot 3 black in both, so red's top, rim and saying are slot 2 and its glyph slot 3, and black's the other way round.
+  The studio's slots are roles (top and text, glyph); `data/studio.json` `file_slots` maps them, and
+  `tests/threemf.test.mjs` checks every part of the built files against it. The board: 1 body, 2 face + tray
+  inscriptions + lid guide, 3 lines + text.
+- **Every inscription is a flush inlay**, so leaving one out means printing its part in the slot around it
+  (`docs/js/threemf.js`); the geometry never changes. The face's text is four parts per half (numbers, talk, river,
+  palace) for that reason.
+- **The site's base files for the studio's download** are the release's project-settings 3MFs: the Pages workflow
+  unzips them into `docs/print/` (gitignored) from the release `pyproject.toml` names. Locally, copy
+  `out/fallback/xiangqi-{board,pieces-red,pieces-black}.3mf` there.
+- **Bambu's command-line slicer** segfaults (exit 139) on a 3MF with no project block, and can't slice an X2D project
+  it exported itself ("No valid nozzle found"); slice the project-settings files with `--load-settings` and
+  `--load-filaments` from `out/x2d/`.
+- **The guide's footnotes are generated** (`src/refs.py`) from `ref/glyphs/SOURCES.md`, `src/glyphs.py`'s TOPS and
+  LINEAGE and `ref/sayings-and-talk.md`; never type a source link by hand.
+- **Translated data fields are locked:** `data/i18n/data-lock.json` fingerprints each English field and its `*_zh`
+  twin, and the build fails when the English changes and the Chinese doesn't.
+
+## Releases
+
+`just release vX.Y.Z --prerelease --draft` (bump `pyproject.toml` first: `src/i18n.py` stamps that version into every
+download and release link), then push, then `gh release edit vX.Y.Z --draft=false --target main`, so the tag lands on
+the pushed commit and the site never links a release that doesn't exist yet. Slice every file before tagging.
+
 ## Rules
 
 - **Words come only from `data/set.json`.** Every printed or published word (readings, sayings, table talk) lives
@@ -60,9 +90,16 @@ site use the custom domain, and `tests/test_site.py` holds that.
   check that would have caught it.
 - **Printability rules are by nozzle.** Pieces follow the 0.2 mm rules (stroke ≥ 0.28 mm, gap ≥ 0.18 mm); the board
   follows 0.4 mm (0.5 / 0.3). These are `RULES` in `src/glyphs.py`.
+- **Copy follows Addy Osmani's Clarity** (github.com/addyosmani/clarity): one reader (a printer owner curious about
+  Chinese), every sentence pays, one name per thing (the "rim", the "case"), nothing claimed the research doesn't hold.
 - **Don't commit Josh-3D's original files** (`ref/unz`, `ref/parts`, his 3MF). They are gitignored; link to
   MakerWorld instead.
 - **FreeCAD traps:**
   - `makeOffset2D` segfaults on glyph outlines, so use raster checks.
   - ShapeString `Size` is the cap height.
   - Run with `PYTHONUNBUFFERED=1`; a segfault prints nothing.
+- **Other traps:**
+  - zsh doesn't split `$var` into words: a `for spec in "a 0.2"; set -- $spec` loop silently fails. Use arrays.
+  - Cycles on Metal: set `kernel_optimization_level = "OFF"`, or the background kernel compile crashes Blender
+    mid-render with exit 0.
+  - `node --test tests/` reads the folder as a module on Node 26: use `node --test "tests/*.test.mjs"`.

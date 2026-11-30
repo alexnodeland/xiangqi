@@ -299,5 +299,9 @@ a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent
   input[type=range]::-moz-range-thumb{width:30px;height:30px}
 }
 
-/* the bar's links keep their width: on a narrow phone the row scrolls sideways rather than squeezing words together */
+/* the bar's links keep their width: on a narrow phone the row scrolls sideways rather than squeezing words together.
+   On a phone the bar drops Play (the rules are in the guide, and the landing page's own section is a scroll away) and
+   tightens below 400 px, so Print, Guide and Studio fit beside the language switch down to 360 px */
 .site-nav nav a{flex:none}
+@media(max-width:640px){.site-nav nav a[href$="#play"]{display:none}}
+@media(max-width:400px){.site-nav nav a{padding:8px 5px;font-size:13.5px}.langs a{padding:6px 6px;min-width:26px}}
