@@ -3,7 +3,8 @@
     blender -b -P render/export_glb.py
 
 docs/models/<side>-<kind>.glb   one piece: body, side text, top disc, top glyph, underside saying
-docs/models/board.glb           two nodes, "halfA" and "halfB", each pivoting on the hinge axis (x axis at the
+docs/models/board.glb           two nodes, "halfA" and "halfB" (one mesh per printed part, named after its
+                                STL: board-river-A, ...), each pivoting on the hinge axis (x axis at the
                                 origin), so the site can fold the board by rotating halfA about x
 """
 
@@ -84,9 +85,10 @@ for side in ("red", "black") if ONLY in (None, "pieces") else ():
 if ONLY in (None, "board"):
     M = reset()
     halves = {"A": empty("halfA"), "B": empty("halfB")}
-    for part, m in (("body-A", "cream"), ("field-A", "brown"), ("lines-A", "line"), ("text-A", "line"),
-                    ("lineage", "brown"), ("body-B", "cream"), ("field-B", "brown"), ("lines-B", "line"),
-                    ("text-B", "line"), ("guide", "brown")):
+    # one mesh per printed part, named after its STL (board-river-A, ...): the studio shows or hides each feature
+    text = [("%s-%s" % (f, h), "line") for h in "AB" for f in ("numbers", "talk", "river", "palace")]
+    for part, m in [("body-A", "cream"), ("field-A", "brown"), ("lines-A", "line"), ("lineage", "brown"),
+                    ("body-B", "cream"), ("field-B", "brown"), ("lines-B", "line"), ("guide", "brown")] + text:
         h = "A" if part.endswith("A") or part == "lineage" else "B"
         load(os.path.join(B, "board-%s.stl" % part), M[m], halves[h])
     export(os.path.join(DST, "board.glb"))

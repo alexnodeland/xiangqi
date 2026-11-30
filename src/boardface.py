@@ -10,6 +10,9 @@ Writes out/board/face.json with:
   lines_a / lines_b   the grid (white), rebuilt from Josh-3D's measured board and checked against it
   river_a / river_b   楚河 (half A) and 漢界 汉界 (half B) with Mandarin pinyin and Cantonese Jyutping, each
                       upright for the player on that side
+  numbers_a/_b, talk_a/_b, river_a/_b, palace_a/_b
+                      the face's text by feature (white), so each prints as its own part and can be left out;
+                      text_a / text_b is their union, for the previews
   lineage_a           the storage-square artwork on half A's tray floor (brown), already mirrored so it
                       reads correctly looking into the open tray
   cells_a             which piece lives in which storage square
@@ -20,6 +23,7 @@ import os
 
 import numpy as np
 from PIL import Image, ImageDraw
+from scipy import ndimage
 from shapely import affinity
 from shapely.geometry import LineString, Polygon, box, mapping, shape
 from shapely.ops import unary_union
@@ -165,6 +169,14 @@ GAP_AFTER = {"en": 3.2, "sc": 1.0, "tc": 1.0, "rom": 3.2}
 SIDE_C = (92 + LINE_W / 2 + FX) / 2  # centre of the side margin strip
 STRIP = (RANKS[0] + 1.5, RANKS[-1] - 1.5)  # |y| span along the strip
 
+# The palace note: 九宮 in the left margin and 九宫 in the right, on each half, at the back end of the strip, level
+# with the palace (the three ranks nearest the player). The table talk moves toward the river to make room.
+PALACE_EM, NOTE_GAP = 5.0, 2.5
+PALACE_TEXT = {"left": ("九宮", FONT_TC), "right": ("九宫", FONT_SC)}
+note_len = max(b[2] - b[0] for b in (text_poly(t, f, PALACE_EM).bounds for t, f in PALACE_TEXT.values()))
+NOTE_C = STRIP[1] - note_len / 2  # |y| centre of the note
+TALK_C = (STRIP[0] + STRIP[1] - note_len - NOTE_GAP) / 2  # |y| centre of the talk, in what's left of the strip
+
 
 def talk_line(items):
     x, parts = 0.0, []
@@ -185,7 +197,17 @@ def strip(lines, side):
         placed.append(affinity.translate(g, -(b[0] + b[2]) / 2, (2.75 if k == 0 else -2.75) - (b[1] + b[3]) / 2))
     g = unary_union(placed)
     g = affinity.rotate(g, 90 if side == "left" else -90, origin=(0, 0))
-    return affinity.translate(g, -SIDE_C if side == "left" else SIDE_C, -sum(STRIP) / 2)
+    return affinity.translate(g, -SIDE_C if side == "left" else SIDE_C, -TALK_C)
+
+
+def palace_note(side):
+    """九宮 / 九宫 along a side margin of half A, at the back end, tops toward the edge like the talk."""
+    text, font = PALACE_TEXT[side]
+    g = text_poly(text, font, PALACE_EM)
+    b = g.bounds
+    g = affinity.translate(g, -(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2)
+    g = affinity.rotate(g, 90 if side == "left" else -90, origin=(0, 0))
+    return affinity.translate(g, -SIDE_C if side == "left" else SIDE_C, -NOTE_C)
 
 
 talk_a = unary_union([strip(TALK[("a", "left")], "left"), strip(TALK[("a", "right")], "right")])
@@ -202,8 +224,51 @@ for name, g, lines in (("a", nums_a, lines_a), ("b", nums_b, lines_b)):
     b = g.bounds
     check("file_numbers_behind_back_rank: " + name, RANKS[-1] + LINE_W / 2 + 0.6 <= min(abs(b[1]), abs(b[3])) and
           max(abs(b[1]), abs(b[3])) <= FY - 0.6 and g.distance(lines) >= 0.6, "y %.1f..%.1f" % (b[1], b[3]))
-text_a = unary_union([river_a, nums_a, talk_a])
-text_b = unary_union([river_b, nums_b, talk_b])
+palace_a = unary_union([palace_note("left"), palace_note("right")])
+palace_b = affinity.rotate(palace_a, 180, origin=(0, 0))
+for name, g, lines, talk, nums in (("a", palace_a, lines_a, talk_a, nums_a), ("b", palace_b, lines_b, talk_b, nums_b)):
+    b = g.bounds
+    level = min(abs(b[1]), abs(b[3])) >= RANKS[2] and max(abs(b[1]), abs(b[3])) <= RANKS[-1]
+    check("palace_note_level_with_palace: " + name, level and abs(b[0]) <= FX - 0.6 and abs(b[2]) <= FX - 0.6,
+          "x %.1f..%.1f, y %.1f..%.1f (palace |y| %.1f..%.1f)" % (b[0], b[2], b[1], b[3], RANKS[2], RANKS[-1]))
+    clear = g.distance(lines) >= 0.6 and g.distance(talk) >= 1.0 and g.distance(nums) >= 1.0
+    check("palace_note_clear: " + name, clear,
+          "%.2f mm from the grid, %.2f from the talk, %.2f from the numbers"
+          % (g.distance(lines), g.distance(talk), g.distance(nums)))
+
+
+# printability on a raster, as for the move guide (src/guide.py): ink narrower than 0.45 mm, gaps narrower than 0.3
+def rasterise(geom, res, pad=10):
+    x0, y0, x1, y1 = geom.bounds
+    W, H = int((x1 - x0) / res) + 2 * pad, int((y1 - y0) / res) + 2 * pad
+    im = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(im)
+    f = lambda x, y: ((x - x0) / res + pad, (y1 - y) / res + pad)  # noqa: E731
+    for poly in (geom.geoms if geom.geom_type == "MultiPolygon" else [geom]):
+        d.polygon([f(x, y) for x, y in poly.exterior.coords], fill=255)
+        for hole in poly.interiors:
+            d.polygon([f(x, y) for x, y in hole.coords], fill=0)
+    return np.asarray(im) > 127
+
+
+def opening(m, r):
+    er = ndimage.distance_transform_edt(m) > r
+    return ndimage.distance_transform_edt(~er) <= r
+
+
+RES = 0.02
+for side in ("left", "right"):
+    ink = rasterise(palace_note(side), RES)
+    thin = 100 * (1 - opening(ink, 0.45 / 2 / RES).sum() / ink.sum())
+    narrow = ~ink & ~opening(~ink, 0.3 / 2 / RES)
+    lab, n = ndimage.label(narrow)
+    sizes = ndimage.sum(narrow, lab, range(1, n + 1)) * RES ** 2 if n else np.array([0.0])
+    gaps = float(sizes[sizes > 0.05].sum())
+    check("palace_note_printable: " + PALACE_TEXT[side][0], thin < 12 and gaps < 5,
+          "%.1f%% of the ink narrower than 0.45 mm, %.1f mm2 of gaps narrower than 0.3 mm" % (thin, gaps))
+
+text_a = unary_union([river_a, nums_a, talk_a, palace_a])
+text_b = unary_union([river_b, nums_b, talk_b, palace_b])
 
 # --- storage squares (half A) ------------------------------------------------------------------------------
 # Tray view: looking into the open tray from half A's far edge (u right, v toward the fold). Rows by v.
@@ -238,7 +303,9 @@ def dump(g):
 
 
 json.dump({"fillet": FILLET, "lines_a": dump(lines_a), "lines_b": dump(lines_b), "text_a": dump(text_a),
-           "text_b": dump(text_b), "lineage_a": dump(lineage_a), "cells_a": cells, "checks": checks},
+           "text_b": dump(text_b), "numbers_a": dump(nums_a), "numbers_b": dump(nums_b), "talk_a": dump(talk_a),
+           "talk_b": dump(talk_b), "river_a": dump(river_a), "river_b": dump(river_b), "palace_a": dump(palace_a),
+           "palace_b": dump(palace_b), "lineage_a": dump(lineage_a), "cells_a": cells, "checks": checks},
           open(os.path.join(OUT, "face.json"), "w"), ensure_ascii=False)
 
 # preview of the open board's face and of half A's tray floor

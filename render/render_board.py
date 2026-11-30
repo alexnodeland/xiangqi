@@ -63,7 +63,9 @@ M = {"cream": mat("cream", (0.62, 0.47, 0.39), 0.6), "brown": mat("brown", (0.10
      "white": mat("white", (0.74, 0.72, 0.67), 0.6), "bronze": mat("bronze", (0.235, 0.175, 0.075), 0.45, 0.35),
      "black": mat("black", (0.018, 0.018, 0.02), 0.5), "table": mat("table", (0.16, 0.10, 0.06), 0.65)}
 BOARD_PARTS = {"body-A": "cream", "body-B": "cream", "field-A": "brown", "field-B": "brown", "lines-A": "white",
-               "lines-B": "white", "text-A": "white", "text-B": "white", "lineage": "brown", "guide": "brown"}
+               "lines-B": "white", **{"%s-%s" % (t, h): "white" for h in "AB"
+                  for t in ("numbers", "talk", "river", "palace")},
+               "lineage": "brown", "guide": "brown"}
 SIDE = {"red": {"text": "white", "disc": "white", "glyph": "black"},
         "black": {"text": "black", "disc": "black", "glyph": "white"}}
 

@@ -2,6 +2,7 @@
 out/
 render/*.log
 render/*.png
+render/anatomy/
 __pycache__/
 *.pyc
 .DS_Store

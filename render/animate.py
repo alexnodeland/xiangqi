@@ -33,7 +33,9 @@ FACE = json.load(open(os.path.join(B, "face.json")))
 SIDE = {"red": {"text": "white", "disc": "white", "glyph": "black"},
         "black": {"text": "black", "disc": "black", "glyph": "white"}}
 BOARD_PARTS = {"body-A": "cream", "body-B": "cream", "field-A": "brown", "field-B": "brown", "lines-A": "line",
-               "lines-B": "line", "text-A": "line", "text-B": "line", "lineage": "brown", "guide": "brown"}
+               "lines-B": "line", **{"%s-%s" % (t, h): "line" for h in "AB"
+                  for t in ("numbers", "talk", "river", "palace")},
+               "lineage": "brown", "guide": "brown"}
 
 
 def mat(name, color, rough=0.55, metal=0.0):

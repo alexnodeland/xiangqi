@@ -83,6 +83,7 @@ FEET = {"A": [103.0, -80.0], "B": [-103.0, 80.0]}  # x of each half's feet; it h
 CATCH_X, CATCH_Y = [-55.0, 55.0], 116.0
 # --- print ---------------------------------------------------------------------------------------------------
 BED, DUAL_X = 256.0, 235.5  # X2D bed and the width both nozzles reach
+TEXT_FEATURES = ("numbers", "talk", "river", "palace")  # the face's text parts (src/boardface.py), white
 F_BASE, F_FIELD, F_LINES = 1, 2, 3  # cream body, brown field + lineage, white lines + river text
 
 checks = []
@@ -279,8 +280,11 @@ parts = {}
 for which, s in (("A", -1), ("B", 1)):
     field = blk(-FX, FX, s * SEAM, s * FY, T - INLAY, T).cut(EDGE_CUT[which])
     lines = polys_to_prism(FACE["lines_" + which.lower()], T - INLAY, T).common(field)
-    river = polys_to_prism(FACE["text_" + which.lower()], T - INLAY, T).common(field)  # river, numbers, talk
-    brown = field.cut(lines).cut(river)
+    # the face's text, one part per feature so each can be left out (it then prints as the field around it)
+    texts = {f: polys_to_prism(FACE["%s_%s" % (f, which.lower())], T - INLAY, T).common(field) for f in TEXT_FEATURES}
+    brown = field.cut(lines)
+    for t in texts.values():
+        brown = brown.cut(t)
     body = (A_STRUCT if which == "A" else B_STRUCT).cut(field)
     if which == "A":
         lineage = polys_to_prism(FACE["lineage_a"], WELL_D, WELL_D + LINEAGE_T)
@@ -297,9 +301,14 @@ for which, s in (("A", -1), ("B", 1)):
     parts["body " + which] = (body, F_BASE)
     parts["field " + which] = (brown, F_FIELD)
     parts["lines " + which] = (lines, F_LINES)
-    parts["text " + which] = (river, F_LINES)
-    check("face_fills_inlay_layer: " + which, abs(lines.Volume + river.Volume + brown.Volume - field.Volume) < 0.05,
-          "lines %.0f + text %.0f + field %.0f = %.0f mm3" % (lines.Volume, river.Volume, brown.Volume, field.Volume))
+    for f, t in texts.items():
+        parts["%s %s" % (f, which)] = (t, F_LINES)
+    text_v = sum(t.Volume for t in texts.values())
+    check("face_fills_inlay_layer: " + which, abs(lines.Volume + text_v + brown.Volume - field.Volume) < 0.05,
+          "lines %.0f + text %.0f (%s) + field %.0f = %.0f mm3" % (lines.Volume, text_v, ", ".join(
+              "%s %.0f" % (f, t.Volume) for f, t in texts.items()), brown.Volume, field.Volume))
+    check("text_features_present: " + which, all(t.Volume > 1 for t in texts.values()),
+          ", ".join("%s %.1f mm3" % (f, t.Volume) for f, t in texts.items()))
 lin = parts["lineage"][0]
 wells_zone = fuse([cyl_z(x, y, WELL_R - 0.4, WELL_D - 0.01, WELL_D + LINEAGE_T + 0.01) for x, y in CELLS])
 outside = lin.cut(wells_zone).Volume
@@ -334,7 +343,7 @@ def placement(cx, cy):
 def write_obj(path, name, shapes, plate_name, cx=PLACE_X, cy=128.0):
     objparts = []
     for pname, (shp, ext) in shapes.items():
-        v, t, m = mesh_data(shp, fine=pname.startswith(("lines", "text", "lineage", "guide")))
+        v, t, m = mesh_data(shp, fine=pname.startswith(("lines", "lineage", "guide") + TEXT_FEATURES))
         m.write(os.path.join(OUT, "%s-%s.stl" % (name, pname.replace(" ", "-"))))
         objparts.append({"name": pname, "extruder": ext, "verts": v, "tris": t})
     bambu3mf.write(path, [{"name": name, "transform": placement(cx, cy), "parts": objparts}],

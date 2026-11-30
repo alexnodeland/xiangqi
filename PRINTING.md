@@ -285,7 +285,7 @@ The stories in brief, with disputes flagged:
 
 ```sh
 uv run --script src/glyphs.py          # tops + tray lineage from ref/glyphs (about 1 min)
-uv run --script src/boardface.py       # board face: grid (checked against the original), river text, squares
+uv run --script src/boardface.py       # board face: grid (checked against the original), river text, palace note, squares
 uv run --script src/guide.py           # the move guide for the lid
 /Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd src/pieces.py   # 14 piece variants (~4 min)
 /Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd src/board.py    # folding board (~15 min)

@@ -2,7 +2,9 @@
 //
 // docs/js/threemf.js writes each released file with every feature left out; Bambu Studio's command-line slicer slices
 // it and the released file on X2D presets. A left-out feature prints in the colour around it, so its slot loses
-// those layers: the file must slice, with fewer colour changes and less of each feature slot's filament.
+// those layers: the file must slice, its features' slot must use less filament, and the print must be shorter.
+// (Not the count of colour changes: on the X2D slot 1 has a nozzle of its own and the count is only of swaps between
+// slots 2 and 3, which a file of one side's pieces makes at its top layers whatever is left out.)
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { FEATURES, rewrite3mf } from "../docs/js/threemf.js";
@@ -37,7 +39,7 @@ for (const [name, group, nozzle, slot] of FILES) {
   const { bytes, moved } = await rewrite3mf(readFileSync(src), group, { 1: "#847D48", 2: "#FFFFFF", 3: "#000000" }, features);
   writeFileSync(off, bytes);
   const a = slice(src, nozzle, `${name}-released`), b = slice(off, nozzle, `${name}-all-off`);
-  const ok = b.changes < a.changes && (b.grams[slot] ?? 0) < a.grams[slot];
+  const ok = (b.grams[slot] ?? 0) < a.grams[slot] && b.hours < a.hours;
   failed ||= !ok;
   const g = x => Object.entries(x).map(([k, v]) => `${k}: ${v.toFixed(1)} g`).join(", ");
   console.log(`${ok ? "ok  " : "FAIL"} ${name}: ${moved} parts moved; colour changes ${a.changes} -> ${b.changes}; ` +

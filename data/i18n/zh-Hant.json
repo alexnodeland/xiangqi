@@ -79,7 +79,6 @@
   "Companion guide": "指南",
   "Source": "原始碼",
   "GitHub repository": "GitHub 儲存庫",
-  "Release v0.1.0": "版本 v0.1.0",
   "Print notes": "打印說明",
   "Report a print": "回報打印結果",
   "Made with": "製作素材",
@@ -111,7 +110,6 @@
   "Underside: a saying": "底面：一句古語",
   "Set like a Chinese cash coin round the centre: four characters, read clockwise from the top.": "排成中國古錢的樣子，圍繞中心：四個字，從頂部起順時針讀。",
   "Board: numbers and table talk": "棋盤：路數與對局用語",
-  "Files counted 一 to 九 from each player's right; check, capture, draw and more in the side margins.": "路數由每位棋手的右方起數一至九；將軍、吃子、和棋等用語印在兩側邊緣。",
   "The goal": "目標",
   "Your own general is the one piece you can't lose, so every plan has two halves: open a way into the enemy palace, and keep yours shut. Call out <span class=\"term\" data-term=\"check\">將軍</span>, \"check!\", each time you threaten him.": "自己的主帥是唯一不能失去的棋子，所以每個計劃都有兩面：打開攻入敵方九宮的通道，同時守緊自己的。每次威脅對方主帥時，喊一聲「<span class=\"term\" data-term=\"check\">將軍</span>！」",
   "The rules in a minute": "一分鐘看懂規則",
@@ -165,7 +163,12 @@
   "The <span class=\"term\" data-term=\"horse\">horse</span> moves along a <b>日</b>: one point straight, then one diagonally, from one corner of a 1 × 2 box to the far corner. A piece on that first point blocks the move, which players call hobbling the horse's leg.": "<span class=\"term\" data-term=\"horse\">馬</span>走「<b>日</b>」字：先直走一點，再斜走一點，從 1 × 2 方格的一角走到對角。直走的那一點若有棋子，馬便不能往這個方向走，俗稱「蹩馬腿」。",
   "The <span class=\"term\" data-term=\"elephant\">elephant</span> moves along a <b>田</b>: two points diagonally, from one corner of a 2 × 2 box to the far corner. A piece in the middle of the 田 blocks the move, and it can never cross the <span class=\"term\" data-term=\"river\">river</span>.": "<span class=\"term\" data-term=\"elephant\">象</span>走「<b>田</b>」字：斜走兩點，從 2 × 2 方格的一角走到對角。田字中心若有棋子便會擋住它，俗稱「塞象眼」；而且象永遠不能過<span class=\"term\" data-term=\"river\">河</span>。",
   "象棋 Xiangqi · print your own": "象棋 · 自己打印",
-  "Print the xiangqi set on a Bambu Lab printer: the files in print order, the magnets, steel discs and bumpers to buy, and the two pauses in each print.": "用 Bambu Lab 打印機打印這副象棋：按打印次序排列的檔案、需要購買的磁石、鋼片和腳墊，以及每次打印的兩次暫停。"
+  "Print the xiangqi set on a Bambu Lab printer: the files in print order, the magnets, steel discs and bumpers to buy, and the two pauses in each print.": "用 Bambu Lab 打印機打印這副象棋：按打印次序排列的檔案、需要購買的磁石、鋼片和腳墊，以及每次打印的兩次暫停。",
+  "Files counted 一 to 九 from each player's right; check, capture, draw and more in the side margins; 九宮 beside each palace.": "路數由每位棋手的右方起數一至九；將軍、吃子、和棋等用語印在兩側邊緣；九宮旁的邊緣印有「«九宮»」。",
+  "The black chariot turning: 车 jū and 車 geoi1 on its rim": "轉動中的黑«車»：側面印有«车» jū 和«車» geoi1",
+  "The underside of the black chariot: 前車之鑑": "黑«車»的底面：«前車之鑑»",
+  "A corner of the board: file numbers, table talk and 九宮": "棋盤一角：路數、對弈用語和«九宮»",
+  "Release": "版本"
  },
  "js": {
   "Top:": "頂面：",

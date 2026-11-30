@@ -178,6 +178,12 @@ def stamp(html, page=None):
             continue
         digest = hashlib.sha256(open(os.path.join(DOCS, asset), "rb").read()).hexdigest()[:10]
         html = re.sub(r"(%s)\?v=[^\"']*" % re.escape(asset), r"\1?v=" + digest, html)
+    # the release every download and release link names: pyproject.toml's version (a pre-release never answers
+    # /releases/latest, so links name the tag)
+    import tomllib
+    version = "v" + tomllib.load(open(os.path.join(ROOT, "pyproject.toml"), "rb"))["project"]["version"]
+    html = re.sub(r"(releases/(?:download|tag)/)v\d+\.\d+\.\d+", r"\g<1>" + version, html)
+    html = re.sub(r'(<span class="t">Release</span> )v\d+\.\d+\.\d+', r"\g<1>" + version, html)
     if page:
         here = "" if page == "index.html" else page
         alt = "\n".join('<link rel="alternate" hreflang="%s" href="%s%s%s">' % (tag, SITE, d, here)
