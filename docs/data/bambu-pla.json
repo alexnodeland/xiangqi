@@ -1,5 +1,5 @@
 {
- "source": "Bambu Studio 02.09.01.70, Resources/profiles/BBL/filament/filaments_color_codes.json",
+ "source": "Bambu Studio 02.09.02.62, Resources/profiles/BBL/filament/filaments_color_codes.json",
  "read": "2026-11-30",
  "lines": [
   "PLA Basic",
@@ -12,6 +12,86 @@
   "PLA Sparkle",
   "PLA Galaxy"
  ],
+ "line_info": {
+  "PLA Basic": {
+   "id": "GFA00",
+   "profile": "Bambu PLA Basic @BBL X1C",
+   "vendor": "Bambu Lab",
+   "x2d_nozzles": [
+    "0.2",
+    "0.4"
+   ]
+  },
+  "PLA Matte": {
+   "id": "GFA01",
+   "profile": "Bambu PLA Matte @BBL X1C",
+   "vendor": "Bambu Lab",
+   "x2d_nozzles": [
+    "0.2",
+    "0.4"
+   ]
+  },
+  "PLA Silk": {
+   "id": "GFA05",
+   "profile": "Bambu PLA Silk @BBL X1C",
+   "vendor": "Bambu Lab",
+   "x2d_nozzles": [
+    "0.2",
+    "0.4"
+   ]
+  },
+  "PLA Silk+": {
+   "id": "GFA06",
+   "profile": "Bambu PLA Silk+ @BBL X1C",
+   "vendor": "Bambu Lab",
+   "x2d_nozzles": [
+    "0.2",
+    "0.4"
+   ]
+  },
+  "PLA Marble": {
+   "id": "GFA07",
+   "profile": "Bambu PLA Marble @BBL X1C",
+   "vendor": "Bambu Lab",
+   "x2d_nozzles": [
+    "0.4"
+   ]
+  },
+  "PLA Sparkle": {
+   "id": "GFA08",
+   "profile": "Bambu PLA Sparkle @BBL X1C",
+   "vendor": "Bambu Lab",
+   "x2d_nozzles": [
+    "0.4"
+   ]
+  },
+  "PLA Galaxy": {
+   "id": "GFA15",
+   "profile": "Bambu PLA Galaxy @BBL X1C",
+   "vendor": "Bambu Lab",
+   "x2d_nozzles": [
+    "0.2",
+    "0.4"
+   ]
+  },
+  "PLA Wood": {
+   "id": "GFA16",
+   "profile": "Bambu PLA Wood @BBL X1C",
+   "vendor": "Bambu Lab",
+   "x2d_nozzles": [
+    "0.4"
+   ]
+  },
+  "PLA Metal": {
+   "id": "GFA02",
+   "profile": "Bambu PLA Metal @BBL X1C",
+   "vendor": "Bambu Lab",
+   "x2d_nozzles": [
+    "0.2",
+    "0.4"
+   ]
+  }
+ },
  "colours": [
   {
    "line": "PLA Basic",

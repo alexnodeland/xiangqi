@@ -45,13 +45,22 @@ export function leaveOut(xml, group, features) {
   return [out, moved];
 }
 
-/** project_settings.config: the three slots' colours, as Bambu Studio shows and matches them to the AMS. */
-export function recolour(json, colours) {
+/** project_settings.config: the three slots' colours, as Bambu Studio shows and matches them to the AMS, and, for a
+ * slot given one, its filament ({id, profile, vendor} of a Bambu line, data/bambu-pla.json line_info), so Bambu Studio
+ * uses that line's profile. A slot without one keeps the filament the block names. */
+export function recolour(json, colours, filaments = {}) {
   const d = JSON.parse(json);
   if (!Array.isArray(d.filament_colour) || d.filament_colour.length !== 3) {
     throw new Error("expected a project with three filaments");
   }
   d.filament_colour = [1, 2, 3].map(s => String(colours[s]).toUpperCase());
+  for (const s of [1, 2, 3]) {
+    const f = filaments[s];
+    if (!f) continue;
+    d.filament_ids[s - 1] = f.id;
+    d.filament_settings_id[s - 1] = f.profile;
+    if (Array.isArray(d.filament_vendor)) d.filament_vendor[s - 1] = f.vendor;
+  }
   return JSON.stringify(d, null, 4);
 }
 
@@ -126,10 +135,11 @@ export async function zip(entries) {
 
 /**
  * The released 3MF (with its three-filament project settings) made to a design.
- * group: "pieces" or "board"; colours: {1: "#rrggbb", 2: ..., 3: ...}; features: {side: false, ...} (absent = kept).
+ * group: "pieces" or "board"; colours: {1: "#rrggbb", 2: ..., 3: ...}; features: {side: false, ...} (absent = kept);
+ * filaments (optional): {1: {id, profile, vendor}, ...} for slots whose colour is a catalogue colour.
  * Returns {bytes, moved}: the new file and how many parts changed slot.
  */
-export async function rewrite3mf(buf, group, colours, features) {
+export async function rewrite3mf(buf, group, colours, features, filaments = {}) {
   const entries = await unzip(buf);
   let moved = 0, settings = false;
   for (const e of entries) {
@@ -138,7 +148,7 @@ export async function rewrite3mf(buf, group, colours, features) {
       e.data = enc.encode(xml);
       moved = n;
     } else if (e.name === "Metadata/project_settings.config") {
-      e.data = enc.encode(recolour(dec.decode(e.data), colours));
+      e.data = enc.encode(recolour(dec.decode(e.data), colours, filaments));
       settings = true;
     }
   }

@@ -76,3 +76,29 @@ for (const [which, file] of [["red", "xiangqi-pieces-red"], ["black", "xiangqi-p
     assert.equal(ps.filament_colour[map[2] - 1], which === "red" ? "#FFFFFF" : "#000000", `${which} top's colour`);
   });
 }
+
+test("a catalogue colour carries its line's filament; a custom colour keeps the block's", () => {
+  const block = JSON.stringify({ filament_colour: ["#000000", "#000000", "#000000"], filament_ids: ["GFA00", "GFL01", "GFA01"],
+    filament_settings_id: ["Bambu PLA Basic @BBL X1C", "PolyTerra PLA @BBL X1C", "Bambu PLA Matte @BBL X1C"],
+    filament_vendor: ["Bambu Lab", "Polymaker", "Bambu Lab"] });
+  const silk = { id: "GFA06", profile: "Bambu PLA Silk+ @BBL X1C", vendor: "Bambu Lab" };
+  const out = JSON.parse(recolour(block, { 1: "#111111", 2: "#222222", 3: "#333333" }, { 2: silk }));
+  assert.deepEqual(out.filament_ids, ["GFA00", "GFA06", "GFA01"]);
+  assert.deepEqual(out.filament_settings_id, ["Bambu PLA Basic @BBL X1C", "Bambu PLA Silk+ @BBL X1C", "Bambu PLA Matte @BBL X1C"]);
+  assert.deepEqual(out.filament_vendor, ["Bambu Lab", "Bambu Lab", "Bambu Lab"]);
+});
+
+const CAT = JSON.parse(readFileSync("data/bambu-pla.json", "utf8"));
+for (const file of ["xiangqi-board", "xiangqi-pieces-red", "xiangqi-pieces-black", "xiangqi-coupon", "xiangqi-hinge-coupon"]) {
+  const path = `out/fallback/${file}.3mf`;
+  test(`${file}: each slot names the Bambu line of its colour`, { skip: !existsSync(path) }, async () => {
+    const ps = JSON.parse(new TextDecoder().decode((await unzip(readFileSync(path))).find(e => e.name === "Metadata/project_settings.config").data));
+    ps.filament_colour.forEach((hex, i) => {
+      const lines = new Set(CAT.colours.filter(c => c.hex === hex).map(c => c.line));
+      const line = Object.keys(CAT.line_info).find(l => CAT.line_info[l].profile === ps.filament_settings_id[i]);
+      assert.ok(line && lines.has(line), `slot ${i + 1}: ${hex} is not a ${ps.filament_settings_id[i]} colour`);
+      assert.equal(ps.filament_ids[i], CAT.line_info[line].id);
+    });
+    assert.equal(ps.inherits_group.length, 5, "process, three filaments, printer");
+  });
+}

@@ -16,7 +16,8 @@ import zipfile
 
 ROOT = os.getcwd()
 SETTINGS = os.path.join(ROOT, "ref", "unz", "Metadata", "project_settings.config")
-COLOURS = json.load(open(os.path.join(ROOT, "data", "bambu-pla.json")))["colours"]
+CAT = json.load(open(os.path.join(ROOT, "data", "bambu-pla.json")))
+COLOURS, LINE_INFO = CAT["colours"], CAT["line_info"]
 CATALOGUE = {(c["line"], c["code"]): c for c in COLOURS}
 # each file's three slots, as (Bambu line, colour code): what the set is printed in
 BRONZE, WHITE, BLACK = ("PLA Basic", "10801"), ("PLA Basic", "10100"), ("PLA Basic", "10101")
@@ -44,6 +45,8 @@ def three_filaments(d):
             v = [v[r * n + c] for r in range(3) for c in range(3)]
         elif k == "flush_volumes_vector" and len(v) == 2 * n:
             v = v[:6]
+        elif k == "inherits_group" and len(v) == n + 2:  # the process, then each filament, then the printer
+            v = v[:4] + v[-1:]
         out[k] = v
     return out
 
@@ -52,7 +55,9 @@ def main():
     os.makedirs(DST, exist_ok=True)
     base = three_filaments(json.load(open(SETTINGS)))
     for rel, slots in FILES.items():
-        block = dict(base, filament_colour=[CATALOGUE[s]["hex"] for s in slots])
+        info = [LINE_INFO[CATALOGUE[s]["line"]] for s in slots]  # each slot names the Bambu line it prints in
+        block = dict(base, filament_colour=[CATALOGUE[s]["hex"] for s in slots], filament_ids=[i["id"] for i in info],
+                     filament_settings_id=[i["profile"] for i in info], filament_vendor=[i["vendor"] for i in info])
         out = os.path.join(DST, os.path.basename(rel))
         shutil.copyfile(os.path.join(ROOT, rel), out)
         with zipfile.ZipFile(out, "a", zipfile.ZIP_DEFLATED) as z:
