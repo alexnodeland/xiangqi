@@ -15,12 +15,8 @@ What's planned, in rough order. Open an issue if you'd like to help with one.
   geoi1, 將 as zoeng3). So: either a native Mandarin and a native Cantonese speaker record all 57 through Lingua
   Libre (about an hour each, open licence, and Wiktionary gains them too), or synthesised speech from the readings
   in `data/set.json`, labelled as synthetic and spot-checked by a native speaker.
-- **Try the moves.** A small board in the guide: pick a piece and see every point it can reach, with a hobbled
-  horse, a blocked elephant and the cannon's screen shown.
-- **Studio files name the filament, not just its colour.** A studio download opens in Bambu Studio with your colours,
-  but every slot says PLA Basic (or Matte), whatever line the colour belongs to. Writing each slot's Bambu filament
-  type too would let the slicer use the right profile; it needs a check in Bambu Studio that the types survive
-  "Adapt Settings".
+- **Check the studio's filament types in Bambu Studio.** A studio download now names each slot's Bambu line (Silk+,
+  Matte, …) as well as its colour. Still to check: that "Adapt Settings" (P1S to X2D) keeps them.
 - **Studio files for the X2D.** The studio's 3MFs carry a project block that opens on the original P1S and asks
   to switch to the X2D. An X2D project block would open directly; it needs a check in Bambu Studio itself, since
   the command-line slicer can't slice one.
