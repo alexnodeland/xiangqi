@@ -136,7 +136,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 .picker button[aria-pressed=true]{border-color:var(--bronze-lt);transform:translateY(-2px)}
 
 /* --- loops and sections ------------------------------------------------------------------------------------ */
-video.wide{width:100%;border-radius:0 0 22px 22px;background:#cdbfae;margin-top:-1px}
+/* a card of its own below the hero (it used to hang from the band with a flat top, which read as cut off) */
+video.wide{width:100%;border-radius:22px;background:#cdbfae;margin-top:clamp(20px,3vw,40px)}
 .layers{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
 .layers video,.media video{width:100%;border-radius:18px;background:#cdbfae}
 .facts{display:grid;gap:20px}
