@@ -32,7 +32,10 @@ from opencc import OpenCC
 
 ROOT = os.getcwd()
 DOCS = os.path.join(ROOT, "docs")
-PAGES = ["index.html", "guide.html"]
+# every hand-written English page except the 404 (which has no language twins)
+PAGES = sorted(f for f in os.listdir(DOCS) if f.endswith(".html") and f != "404.html")
+SITE = "https://xiangqi.alexnodeland.com/"
+DATA_LOCK = os.path.join(ROOT, "data", "i18n", "data-lock.json")
 LANGS = {"zh-hant": "zh-Hant", "zh-hans": "zh-Hans"}  # directory -> BCP 47 tag
 SOURCE = os.path.join(ROOT, "data", "i18n", "zh-Hant.json")
 BLOCKS = {"title", "h1", "h2", "h3", "h4", "p", "li", "figcaption", "th", "td", "label", "dt", "dd", "option"}
@@ -156,8 +159,8 @@ def rewrite_urls(soup):
             v = el.get(a)
             if not isinstance(v, str) or re.match(r"^(https?:|mailto:|#|/|data:)", v):
                 continue
-            if v in ("./", "index.html", "guide.html") or v.startswith(("./#", "index.html#", "guide.html#")):
-                continue
+            if v == "./" or v.startswith("./#") or v.split("#")[0] in PAGES:
+                continue  # a page of the site: the same page in this language
             el[a] = "../" + v
     el = soup.find("html")
     el["data-root"] = "../"
@@ -166,12 +169,21 @@ def rewrite_urls(soup):
 ASSETS = ["css/site.css", "css/guide.css", "js/viewer.js", "js/terms.js"]
 
 
-def stamp(html):
-    """Point every stylesheet and script at ?v=<hash of its contents>, so a changed file is never served stale."""
+def stamp(html, page=None):
+    """Point every stylesheet and script at ?v=<hash of its contents>, so a changed file is never served stale; and give
+    a page its hreflang alternates (the same page in each language), generated rather than written by hand."""
     import hashlib
     for asset in ASSETS:
+        if not os.path.exists(os.path.join(DOCS, asset)):
+            continue
         digest = hashlib.sha256(open(os.path.join(DOCS, asset), "rb").read()).hexdigest()[:10]
         html = re.sub(r"(%s)\?v=[^\"']*" % re.escape(asset), r"\1?v=" + digest, html)
+    if page:
+        here = "" if page == "index.html" else page
+        alt = "\n".join('<link rel="alternate" hreflang="%s" href="%s%s%s">' % (tag, SITE, d, here)
+                        for tag, d in (("en", ""), ("zh-Hans", "zh-hans/"), ("zh-Hant", "zh-hant/")))
+        html = re.sub(r'(<link rel="alternate" hreflang="[^"]+" href="[^"]*">\n?)+', "", html)
+        html = html.replace("</title>\n", "</title>\n" + alt + "\n", 1)
     return html
 
 
@@ -180,9 +192,9 @@ def build(check=False):
     tr = src.get("units", {})
     used, missing = set(), []
     outputs = {}
-    for page in PAGES + ["404.html"]:  # the English pages get fresh asset stamps too
+    for page in PAGES + ["404.html"]:  # the English pages get fresh asset stamps (and alternates) too
         path = os.path.join(DOCS, page)
-        outputs[path] = stamp(open(path, encoding="utf-8").read())
+        outputs[path] = stamp(open(path, encoding="utf-8").read(), page if page in PAGES else None)
     for page in PAGES:
         english = outputs[os.path.join(DOCS, page)]
         for d, tag in LANGS.items():
@@ -223,9 +235,52 @@ def build(check=False):
             soup.find("head").append(script)
             outputs[os.path.join(DOCS, d, page)] = str(soup)
     outputs[os.path.join(DOCS, "data", "set.json")] = site_data()
-    missing = list(dict.fromkeys(missing))
+    lock, stale = data_lock()
+    outputs[DATA_LOCK] = json.dumps(lock, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
+    missing = list(dict.fromkeys(missing)) + ["data: %s (the English changed, its Chinese didn't)" % s for s in stale]
     orphans = sorted(set(tr) - used)
     return outputs, missing, orphans
+
+
+def data_pairs(data):
+    """Every *_zh field in data/set.json beside the English it translates: {"pieces/horse/red/story": (en, zh)}."""
+    out = {}
+    def walk(o, path):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k.endswith("_zh") and isinstance(v, str) and isinstance(o.get(k[:-3]), str):
+                    out["/".join(path + [k[:-3]])] = (o[k[:-3]], v)
+                elif isinstance(v, (dict, list)):
+                    walk(v, path + [k])
+        elif isinstance(o, list):
+            for i, x in enumerate(o):
+                name = x.get("id") or x.get("name") or x.get("en") if isinstance(x, dict) else None
+                walk(x, path + [str(name or i)])
+    walk(data, [])
+    return out
+
+
+def stale_pairs(lock, pairs):
+    """The data's counterpart of a missing page translation: a field whose English changed while its Chinese stayed
+    the same. Returns the new lock (fingerprints of both sides) and the stale paths, which keep their old entries."""
+    import hashlib
+    fp = lambda t: hashlib.sha1(t.encode("utf-8")).hexdigest()[:12]
+    new, stale = {}, []
+    for path, (en, zh) in sorted(pairs.items()):
+        cur = {"en": fp(en), "zh": fp(zh)}
+        old = lock.get(path)
+        if old and old["en"] != cur["en"] and old["zh"] == cur["zh"]:
+            stale.append(path)
+            new[path] = old
+        else:
+            new[path] = cur
+    return new, stale
+
+
+def data_lock():
+    data = json.load(open(os.path.join(ROOT, "data", "set.json"), encoding="utf-8"))
+    lock = json.load(open(DATA_LOCK, encoding="utf-8")) if os.path.exists(DATA_LOCK) else {}
+    return stale_pairs(lock, data_pairs(data))
 
 
 def site_data():

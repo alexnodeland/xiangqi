@@ -208,11 +208,16 @@ def test_glossary_simplified_is_opencc():
 
 
 def test_pages_mark_only_known_terms():
-    """Every word the site marks for a popover has a glossary entry."""
-    for page in ("index.html", "guide.html"):
-        html = (ROOT / "docs" / page).read_text(encoding="utf-8")
+    """Every word the site marks for a popover has a glossary entry. The guide's board marks each piece as
+    bp:<side>/<piece> (terms.js opens that piece's card) from a template: the template's pieces must exist."""
+    for path in sorted((ROOT / "docs").glob("*.html")):
+        html = path.read_text(encoding="utf-8")
         used = set(re.findall(r'data-term="([^"]+)"', html))
-        assert used <= set(GLOSSARY), "%s marks unknown terms: %s" % (page, sorted(used - set(GLOSSARY)))
+        if "bp:${k}/${id}" in used:
+            used.discard("bp:${k}/${id}")
+            fed = set(re.findall(r'"(chariot|horse|elephant|advisor|general|cannon|soldier)"', html))
+            assert fed and fed <= {p["id"] for p in DATA["pieces"]}, fed
+        assert used <= set(GLOSSARY), "%s marks unknown terms: %s" % (path.name, sorted(used - set(GLOSSARY)))
 
 
 
@@ -229,3 +234,22 @@ def test_every_english_text_has_its_chinese():
     gaps += [o["name"] for o in DATA["openings"] if "en_zh" not in o]
     gaps += [g["id"] for g in DATA["glossary"] if "def" in g and "def_zh" not in g]
     assert not gaps, gaps
+
+
+def test_a_changed_english_field_marks_its_chinese_stale():
+    """src/i18n.py's data lock: an English field that changes while its *_zh twin doesn't is stale (the build fails),
+    and one whose Chinese changed with it is taken as translated again."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("i18n", ROOT / "src" / "i18n.py")
+    assert spec and spec.loader
+    i18n = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(i18n)
+    pairs = {"p/story": ("old English", "舊中文"), "p/rule": ("rule", "規則")}
+    lock, stale = i18n.stale_pairs({}, pairs)
+    assert stale == []
+    _, stale = i18n.stale_pairs(lock, {"p/story": ("new English", "舊中文"), "p/rule": ("rule", "規則")})
+    assert stale == ["p/story"]
+    _, stale = i18n.stale_pairs(lock, {"p/story": ("new English", "新中文"), "p/rule": ("rule", "規則")})
+    assert stale == []
+    paths = i18n.data_pairs(DATA)
+    assert "pieces/horse/red/story" in paths and "glossary/palace/def" in paths, sorted(paths)[:5]

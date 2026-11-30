@@ -56,7 +56,7 @@ lint:
 
 # pytest: data rules, build reports (where built), site links
 test:
-    uv run --with pytest --with opencc-python-reimplemented==0.1.7 pytest -q
+    uv run --with pytest --with opencc-python-reimplemented==0.1.7 --with beautifulsoup4==4.12.3 pytest -q
 
 # a character's readings from Unihan and CUHK, before it goes into data/set.json (needs the network)
 readings +chars:

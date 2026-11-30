@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>象棋 Xiangqi · the companion guide</title>
+<link rel="alternate" hreflang="en" href="https://xiangqi.alexnodeland.com/guide.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://xiangqi.alexnodeland.com/zh-hans/guide.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://xiangqi.alexnodeland.com/zh-hant/guide.html">
 <meta name="description" content="How to play xiangqi, Chinese chess, and the story of every piece: where its character came from, its Mandarin and Cantonese readings, and the saying on its underside.">
 <meta name="theme-color" content="#56351a">
 <meta property="og:title" content="象棋 Xiangqi · the companion guide">
 <meta property="og:image" content="https://xiangqi.alexnodeland.com/img/board-lid-guide.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script id="lang-redirect">/* a Chinese browser goes to the Chinese page once; a choice made on the switch sticks */try{if(!localStorage.getItem("xq-lang")){var l=((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();if(l.indexOf("zh")===0){var d=/hant|tw|hk|mo/.test(l)?"zh-hant/":"zh-hans/",f=location.pathname.split("/").pop();location.replace(d+(f==="index.html"?"":f)+location.hash)}}}catch(e){}</script>
-<link rel="alternate" hreflang="en" href="https://xiangqi.alexnodeland.com/guide.html">
-<link rel="alternate" hreflang="zh-Hans" href="https://xiangqi.alexnodeland.com/zh-hans/guide.html">
-<link rel="alternate" hreflang="zh-Hant" href="https://xiangqi.alexnodeland.com/zh-hant/guide.html">
 <link rel="icon" href="img/tops/black-chariot.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=f20f19d0af">
-<link rel="stylesheet" href="css/guide.css?v=8f2fd9128e">
+<link rel="stylesheet" href="css/site.css?v=b10c02d722">
+<link rel="stylesheet" href="css/guide.css?v=779a7e901d">
 </head>
 <body>
 
@@ -169,7 +169,8 @@ const board = () => {
     : `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(4)}"/><line x1="${X(i)}" y1="${Y(5)}" x2="${X(i)}" y2="${Y(9)}"/>`;
   for (const [a, b] of [[0, 2], [7, 9]]) g += `<line x1="${X(3)}" y1="${Y(a)}" x2="${X(5)}" y2="${Y(b)}"/><line x1="${X(5)}" y1="${Y(a)}" x2="${X(3)}" y2="${Y(b)}"/>`;
   const back = ["chariot", "horse", "elephant", "advisor", "general", "advisor", "elephant", "horse", "chariot"];
-  const pc = (k, id, i, j) => `<a href="#${id}"><image href="${R}img/tops/${k}-${KIND[id]}.png" x="${X(i) - 43}" y="${Y(j) - 43}" width="86" height="86" clip-path="url(#puck)"><title>${esc(t(k))} ${id}</title></image></a>`;
+  // each piece opens its card where it stands (terms.js); the card links on to the piece's full entry
+  const pc = (k, id, i, j) => `<g class="term bp" data-term="bp:${k}/${id}" aria-label="${esc(t(k))} ${esc(id)}"><circle class="ring" cx="${X(i)}" cy="${Y(j)}" r="47"/><image href="${R}img/tops/${k}-${KIND[id]}.png" x="${X(i) - 43}" y="${Y(j) - 43}" width="86" height="86" clip-path="url(#puck)"/></g>`;
   let ps = "";
   back.forEach((id, i) => { ps += pc("black", id, i, 0) + pc("red", id, i, 9); });
   [1, 7].forEach(i => { ps += pc("black", "cannon", i, 2) + pc("red", "cannon", i, 7); });
@@ -192,6 +193,6 @@ fetch(R + "data/set.json").then(r => r.json()).then(D => {
 }).catch(() => { document.getElementById("pieces").insertAdjacentHTML("beforeend", `<p>${esc(t("The pieces didn't load. Try reloading the page."))}</p>`); });
 }
 </script>
-<script src="js/terms.js?v=e1e829050a" defer></script>
+<script src="js/terms.js?v=3762798c9f" defer></script>
 </body>
 </html>

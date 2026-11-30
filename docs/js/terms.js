@@ -55,8 +55,6 @@
   const tr = t;
   // a data field in the page's language; the English word itself stays English, so each card is bilingual
   const zh = (o, f) => (LANG === "zh-Hans" && o[f + "_zh_hans"]) || (LANG === "zh-Hant" && o[f + "_zh"]) || o[f];
-  const terms = [...document.querySelectorAll(".term[data-term]")];
-  if (!terms.length) return;
   const card = document.createElement("div");
   card.className = "termcard";
   card.id = "termcard";
@@ -77,6 +75,15 @@
   const loaded = fetch(ROOT + "data/set.json").then(r => r.json()).then(d => { data = d; }).catch(() => {});
 
   function content(id) {
+    if (data && id.startsWith("bp:")) {  // a piece on the guide's board: that side's piece, how it moves, and on to its entry
+      const [side, pid] = id.slice(3).split("/");
+      const p = data.pieces.find(x => x.id === pid), d = p && p[side];
+      if (!d) return null;
+      const kind = { "chariot": "chariot", "horse": "horse", "elephant": "elephant", "advisor": "advisor", "general": "general", "cannon": "canon", "soldier": "soldier" }[pid];
+      return { en: p.en, kind: t(side === "red" ? "Red" : "Black"), def: zh(p, "rule"),
+               body: `<div class="tc-row"><img class="tc-top" src="${ROOT}img/tops/${side}-${kind}.png" alt="">${stack(big(d.trad, d.simp), [d.pinyin], [d.jyutping])}${alt(d.trad, d.simp)}</div>`,
+               more: { href: "#" + pid, label: t("Read its full entry"), back: t("Back to the board") } };
+    }
     const g = data && data.glossary.find(x => x.id === id);
     if (!g) return null;
     if (g.piece) {
@@ -130,7 +137,8 @@
     current = term;
     term.setAttribute("aria-expanded", "true");
     card.innerHTML = (c.en ? `<div class="tc-head"><b>${esc(c.en)}</b>${c.kind ? `<span>${esc(c.kind)}</span>` : ""}</div>` : "") +
-      c.body + (c.def ? `<p class="tc-def">${esc(c.def)}</p>` : "");
+      c.body + (c.def ? `<p class="tc-def">${esc(c.def)}</p>` : "") +
+      (c.more ? `<a class="tc-more" href="${esc(c.more.href)}" data-back="${esc(c.more.back)}">${esc(c.more.label)}</a>` : "");
     card.hidden = false;
     place(term);
   }
@@ -139,7 +147,10 @@
     current = null;
     card.hidden = true;
   }
-  for (const t of terms) {
+  // a word is wired up whenever it appears: the guide builds its board and piece entries from data after loading
+  function wire(t) {
+    if (t.dataset.wired) return;
+    t.dataset.wired = "1";
     t.tabIndex = 0;
     t.setAttribute("role", "button");
     t.setAttribute("aria-expanded", "false");
@@ -153,6 +164,39 @@
     t.addEventListener("click", e => { e.preventDefault(); clearTimeout(showT); current === t && !card.hidden ? hide() : show(t); });
     t.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); current === t ? hide() : show(t); } });
   }
+  const wireAll = root => root.querySelectorAll && root.querySelectorAll(".term[data-term]").forEach(wire);
+  wireAll(document);
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
+    if (n.nodeType !== 1) return;
+    if (n.matches(".term[data-term]")) wire(n);
+    wireAll(n);
+  }))).observe(document.body, { childList: true, subtree: true });
+  // a card's link that carries the reader away leaves a pill to bring them back to the exact spot
+  const pill = document.createElement("button");
+  pill.type = "button";
+  pill.className = "backpill";
+  pill.hidden = true;
+  document.body.appendChild(pill);
+  let from = null, armed = false;
+  card.addEventListener("click", e => {
+    const a = e.target.closest("a[data-back]");
+    if (!a) return;
+    from = { y: scrollY, term: current };
+    armed = false;
+    pill.innerHTML = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg>${esc(a.dataset.back)}`;
+    pill.hidden = false;
+    hide();
+    setTimeout(() => { armed = true; }, 1200);  // after the jump: from then on, scrolling back up by hand also dismisses it
+  });
+  pill.addEventListener("click", () => {
+    if (!from) return;
+    const { y, term } = from;
+    from = null;
+    pill.hidden = true;
+    window.scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    if (term) term.focus({ preventScroll: true });
+  });
+  addEventListener("scroll", () => { if (armed && from && scrollY <= from.y + innerHeight / 3) { from = null; pill.hidden = true; } }, { passive: true });
   let refocus = false;  // Escape hands focus back to the word without reopening its card
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && current) { const t = current; hide(); refocus = true; t.focus({ preventScroll: true }); refocus = false; }

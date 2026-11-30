@@ -1,0 +1,322 @@
+{
+ "glossary/bronze-script/def": {
+  "en": "34ba11851225",
+  "zh": "8256cd4ad3e5"
+ },
+ "glossary/cantonese/def": {
+  "en": "c2c398b639a7",
+  "zh": "6003fa29c317"
+ },
+ "glossary/capture/def": {
+  "en": "891acce2010e",
+  "zh": "72e7a7b9f2c8"
+ },
+ "glossary/check/def": {
+  "en": "12ad769e7961",
+  "zh": "6f5a2b02a515"
+ },
+ "glossary/checkmate/def": {
+  "en": "25396fbf8541",
+  "zh": "d7b086d3311d"
+ },
+ "glossary/draw/def": {
+  "en": "d514a3583131",
+  "zh": "cdb67e904664"
+ },
+ "glossary/face-off/def": {
+  "en": "160a1dacfc48",
+  "zh": "7780513cac7c"
+ },
+ "glossary/first-move/def": {
+  "en": "00c568504500",
+  "zh": "c3c2ce8d3b74"
+ },
+ "glossary/idiom/def": {
+  "en": "f7ff9ba33242",
+  "zh": "336811242f1d"
+ },
+ "glossary/jyutping/def": {
+  "en": "89025e185ae5",
+  "zh": "90fda610d957"
+ },
+ "glossary/ma-hou-pao/def": {
+  "en": "bee9dc817d08",
+  "zh": "0075adfee43e"
+ },
+ "glossary/ma-zou-ri/def": {
+  "en": "d2b25af9d39d",
+  "zh": "0d8c7e9d0ed6"
+ },
+ "glossary/mandarin/def": {
+  "en": "3c1680be0015",
+  "zh": "f3f2e4a75fa6"
+ },
+ "glossary/oracle-bone/def": {
+  "en": "e4080ad399fa",
+  "zh": "2762d8561480"
+ },
+ "glossary/palace/def": {
+  "en": "b70546769a3e",
+  "zh": "e40fe9deb664"
+ },
+ "glossary/perpetual-check/def": {
+  "en": "6542e3f7748b",
+  "zh": "86679d888de1"
+ },
+ "glossary/pinyin/def": {
+  "en": "0c11fb469771",
+  "zh": "2234eced8d91"
+ },
+ "glossary/play-chess/def": {
+  "en": "22f549d66061",
+  "zh": "8e2f77f49057"
+ },
+ "glossary/regular-script/def": {
+  "en": "8afb71dbb663",
+  "zh": "d662e47ee8e4"
+ },
+ "glossary/river/def": {
+  "en": "11d224cc4bbc",
+  "zh": "612d4fec692c"
+ },
+ "glossary/screen/def": {
+  "en": "2fc0f20db8dc",
+  "zh": "4066ac3546fa"
+ },
+ "glossary/seal-script/def": {
+  "en": "abe62f657ab2",
+  "zh": "a0fe22b866cb"
+ },
+ "glossary/simplified/def": {
+  "en": "9a04bc2890d8",
+  "zh": "9653dd3f6d6b"
+ },
+ "glossary/stalemate/def": {
+  "en": "c4dd1b09bc3b",
+  "zh": "bf38f44736d6"
+ },
+ "glossary/traditional/def": {
+  "en": "f1e5a1d674be",
+  "zh": "31ba89a4f1db"
+ },
+ "glossary/xiang-zou-tian/def": {
+  "en": "4fea21ef54fe",
+  "zh": "a96f7266aa3c"
+ },
+ "glossary/xiangqi/def": {
+  "en": "d25566292381",
+  "zh": "2217668e433c"
+ },
+ "openings/仙人指路/en": {
+  "en": "db5ee39b5c32",
+  "zh": "9ab3fac22b29"
+ },
+ "openings/屏风马/en": {
+  "en": "b58939f123e6",
+  "zh": "3db92ec13fa1"
+ },
+ "openings/当头炮/en": {
+  "en": "0a66ccae32c5",
+  "zh": "8220524d0fb1"
+ },
+ "openings/飞象局/en": {
+  "en": "996ab6c7793e",
+  "zh": "bc5b85a62665"
+ },
+ "pieces/advisor/black/saying/meaning": {
+  "en": "ee6ec15dc3e0",
+  "zh": "4a6f050edb15"
+ },
+ "pieces/advisor/black/story": {
+  "en": "f053ed8e97d0",
+  "zh": "0a4958e3474d"
+ },
+ "pieces/advisor/black/top": {
+  "en": "f9572d990082",
+  "zh": "55561b0bd1f3"
+ },
+ "pieces/advisor/red/saying/meaning": {
+  "en": "3b27108a91a5",
+  "zh": "74cc0ba2a7a9"
+ },
+ "pieces/advisor/red/story": {
+  "en": "88154f276d1f",
+  "zh": "ea0397a87f9d"
+ },
+ "pieces/advisor/red/top": {
+  "en": "f9572d990082",
+  "zh": "55561b0bd1f3"
+ },
+ "pieces/advisor/rule": {
+  "en": "a2ee893dc120",
+  "zh": "566f6ab1725a"
+ },
+ "pieces/cannon/black/saying/meaning": {
+  "en": "150883ba3863",
+  "zh": "a590be8bc787"
+ },
+ "pieces/cannon/black/story": {
+  "en": "2e64cdcd09ed",
+  "zh": "ba3b5657131b"
+ },
+ "pieces/cannon/black/top": {
+  "en": "413af53bf2e6",
+  "zh": "79ed9667af8d"
+ },
+ "pieces/cannon/red/saying/meaning": {
+  "en": "c5ad4c288a55",
+  "zh": "be44718b9037"
+ },
+ "pieces/cannon/red/story": {
+  "en": "086d17192794",
+  "zh": "5dfce7c20db4"
+ },
+ "pieces/cannon/red/top": {
+  "en": "72c9cd4b3dc1",
+  "zh": "5f98ffa5896c"
+ },
+ "pieces/cannon/rule": {
+  "en": "a8c1b2c8c454",
+  "zh": "75747314e942"
+ },
+ "pieces/chariot/black/saying/meaning": {
+  "en": "801c5a7479b3",
+  "zh": "569d381dd268"
+ },
+ "pieces/chariot/black/story": {
+  "en": "6f472eb7a7aa",
+  "zh": "3127dbd3ff69"
+ },
+ "pieces/chariot/black/top": {
+  "en": "9268a9d259fe",
+  "zh": "58d1bbcf47f2"
+ },
+ "pieces/chariot/red/saying/meaning": {
+  "en": "19eb62590b69",
+  "zh": "6c4af1d8965e"
+ },
+ "pieces/chariot/red/story": {
+  "en": "7c5be873a175",
+  "zh": "0cc8f41f17d8"
+ },
+ "pieces/chariot/red/top": {
+  "en": "b07738d15b63",
+  "zh": "a50f8b160188"
+ },
+ "pieces/chariot/rule": {
+  "en": "ded46a02dc8b",
+  "zh": "5a9a3367a870"
+ },
+ "pieces/elephant/black/saying/meaning": {
+  "en": "298b83af238a",
+  "zh": "d18808d32553"
+ },
+ "pieces/elephant/black/story": {
+  "en": "3ad6e3456c63",
+  "zh": "2b4263cdb148"
+ },
+ "pieces/elephant/black/top": {
+  "en": "fc254c255426",
+  "zh": "17a4d15a8975"
+ },
+ "pieces/elephant/red/saying/meaning": {
+  "en": "6f6502f2cfdb",
+  "zh": "9126615f5ccb"
+ },
+ "pieces/elephant/red/story": {
+  "en": "6b8973cb21f6",
+  "zh": "d38f423e8135"
+ },
+ "pieces/elephant/red/top": {
+  "en": "1b036daf5404",
+  "zh": "faee198b77b8"
+ },
+ "pieces/elephant/rule": {
+  "en": "fc9bbc76e37b",
+  "zh": "e4b620293bd4"
+ },
+ "pieces/general/black/saying/meaning": {
+  "en": "3558bf40d73b",
+  "zh": "c080a3f0612a"
+ },
+ "pieces/general/black/story": {
+  "en": "26dbe0632552",
+  "zh": "bedb4e7d0aa3"
+ },
+ "pieces/general/black/top": {
+  "en": "f5748ef7c27e",
+  "zh": "c564870e0a0c"
+ },
+ "pieces/general/red/saying/meaning": {
+  "en": "6e6804dbbebf",
+  "zh": "b9a4fcfc471f"
+ },
+ "pieces/general/red/story": {
+  "en": "ccecd2c74409",
+  "zh": "bc99899467a6"
+ },
+ "pieces/general/red/top": {
+  "en": "ed900cb72b17",
+  "zh": "00da8c34d523"
+ },
+ "pieces/general/rule": {
+  "en": "a4e86fd67be0",
+  "zh": "75cb521fec91"
+ },
+ "pieces/horse/black/saying/meaning": {
+  "en": "dc13dd9f769a",
+  "zh": "8db0931c6eab"
+ },
+ "pieces/horse/black/story": {
+  "en": "859b16a5c0dc",
+  "zh": "49317d1f24f0"
+ },
+ "pieces/horse/black/top": {
+  "en": "782998391df5",
+  "zh": "544b7e4e39bd"
+ },
+ "pieces/horse/red/saying/meaning": {
+  "en": "8e105dd0abdc",
+  "zh": "093fc60ca0a8"
+ },
+ "pieces/horse/red/story": {
+  "en": "6e4ee391cbab",
+  "zh": "f743284e7622"
+ },
+ "pieces/horse/red/top": {
+  "en": "2b1df49b42c3",
+  "zh": "5eb32f339a0c"
+ },
+ "pieces/horse/rule": {
+  "en": "0306fe9dcf91",
+  "zh": "02805280650c"
+ },
+ "pieces/soldier/black/saying/meaning": {
+  "en": "9d7e6890f5f6",
+  "zh": "9eab6c821ef1"
+ },
+ "pieces/soldier/black/story": {
+  "en": "72ac01503426",
+  "zh": "c59c619dd7b0"
+ },
+ "pieces/soldier/black/top": {
+  "en": "563999c405e9",
+  "zh": "74444ae1ef30"
+ },
+ "pieces/soldier/red/saying/meaning": {
+  "en": "6925c2107bc2",
+  "zh": "f3ad8e567d76"
+ },
+ "pieces/soldier/red/story": {
+  "en": "5350c46e1da8",
+  "zh": "95664822e1ad"
+ },
+ "pieces/soldier/red/top": {
+  "en": "5ce4bd825993",
+  "zh": "6973b25a88cc"
+ },
+ "pieces/soldier/rule": {
+  "en": "45be8decd926",
+  "zh": "074628e45b63"
+ }
+}

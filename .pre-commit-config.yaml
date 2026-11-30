@@ -20,7 +20,7 @@ repos:
     hooks:
       - id: data-and-site
         name: data rules and site links
-        entry: uv run --with pytest --with opencc-python-reimplemented==0.1.7 pytest -q tests/test_data.py tests/test_site.py
+        entry: uv run --with pytest --with opencc-python-reimplemented==0.1.7 --with beautifulsoup4==4.12.3 pytest -q tests/test_data.py tests/test_site.py
         language: system
         pass_filenames: false
         files: '^(data/|docs/|src/boardface\.py|src/glyphs\.py|tests/)'

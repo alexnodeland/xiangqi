@@ -5,6 +5,8 @@
 .gtitle h1{font:700 clamp(30px,3.5vw,46px)/1.1 var(--kai);color:var(--line);padding-bottom:.35em}
 .board{background:#6b4420;border-radius:14px;padding:10px;box-shadow:inset 0 0 0 1px rgba(242,233,216,.08)}
 .board svg{display:block;width:100%;height:auto}
+.board .bp{cursor:pointer;outline:none}.board .bp .ring{fill:none;stroke:transparent;stroke-width:6}
+.board .bp:focus-visible .ring,.board .bp[aria-expanded=true] .ring{stroke:var(--bronze,#c9a45c)}
 .anat{display:grid;gap:14px}
 .anat .row{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center;background:rgba(0,0,0,.18);border-radius:14px;padding:12px}
 .anat img,.anat .chip{width:88px;height:88px;border-radius:50%}
