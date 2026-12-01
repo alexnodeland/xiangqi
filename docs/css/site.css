@@ -53,12 +53,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 /* the language switch: one button showing this page's language, opening to all three (a <details>, so it works with
    a tap, a click or the keyboard without any script; terms.js closes it on Escape or a tap elsewhere) */
 .langs{position:relative;flex:none}
-.langs summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--line2);font-family:inherit;font-weight:400;font-size:15px;line-height:1;
-  border:1px solid rgba(242,233,216,.32);border-radius:999px;padding:8px 12px;min-height:36px;user-select:none}
+.langs summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--line2);
+  border-radius:8px;padding:8px;min-width:36px;min-height:36px;user-select:none}
+.langs summary .globe{width:19px;height:19px;display:block}
+.langs[open] summary{color:var(--line);background:rgba(242,233,216,.1)}
 .langs summary::-webkit-details-marker{display:none}
-.langs summary::after{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;
-  transform:translateY(-2px) rotate(45deg);transition:transform .15s}
-.langs[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .langmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:130;display:grid;min-width:9.5em;padding:6px;border-radius:12px;
   background:var(--board3);border:1px solid rgba(242,233,216,.18);box-shadow:0 10px 28px rgba(0,0,0,.35)}
 .langmenu a{color:var(--line);text-decoration:none;font:400 15px/1.2 var(--kai);padding:11px 12px;border-radius:8px;min-height:44px;display:flex;align-items:center}
@@ -289,7 +288,7 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
   .steps .btn{grid-column:1/-1;justify-self:stretch;justify-content:center}}
 @media(max-width:400px){.tools{gap:10px}.now{gap:10px}.now .what{font-size:15px}.tools button{padding:9px 13px}}
 @media(max-width:359px){.tools button{padding:9px 12px}.tools button .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
-@media(max-width:640px){.site-nav nav{gap:0;margin-right:-6px}.site-nav nav a{font-size:14px;padding:8px 7px}.langs summary{font-size:14px}
+@media(max-width:640px){.site-nav nav{gap:0;margin-right:-6px}.site-nav nav a{font-size:14px;padding:8px 7px}
   /* the talk table becomes a list on a phone: the English, then the two ways to say it side by side */
   table.talk thead{display:none}table.talk,table.talk tbody{display:block}
   table.talk tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--rule)}
@@ -313,6 +312,6 @@ a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent
 .site-nav nav a{flex:none}
 /* so Print, Guide, Play and Studio fit beside the brand and the language switch down to 320 px, in every language */
 @media(max-width:400px){.navbar{gap:8px}.site-nav nav a{padding:8px 5px}}
-@media(max-width:340px){.site-nav nav a{padding:8px 4px}.brand b{font-size:22px}.langs summary{padding:8px 9px;gap:4px}}
+@media(max-width:340px){.site-nav nav a{padding:8px 4px}.brand b{font-size:22px}.langs summary{padding:8px 6px}}
 @media(hover:hover){.langs summary:hover,.langmenu a:not([aria-current]):hover{background:rgba(242,233,216,.1)}}
 .langs summary:active,.langmenu a:not([aria-current]):active{background:rgba(242,233,216,.1)}
