@@ -99,3 +99,36 @@
   .gstatus{min-height:5.5em}
 }
 @media(max-width:359px){.controls .btn svg{display:none}.seg2{grid-template-columns:minmax(0,1fr)}}
+
+/* --- 2D or 3D (js/play3d.js) --------------------------------------------------------------------------------------
+   The switch sits at the top of the panel: above the choices before a game, right under the board during one on a
+   phone. The 3D board's canvas lies under the 2D drawing in the same box, so the board's size never changes; the
+   drawing fades out over it (and back in). In 3D the button grid stays for the keyboard and screen readers, but lets
+   taps through to the model and leaves its focus to the mark the model draws. */
+.style-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.style{display:inline-flex;align-items:center;gap:10px}
+.style .t{font:700 16px/1 var(--kai)}
+.seg-s{display:inline-flex;border:1.5px solid var(--rule);border-radius:999px;padding:3px;gap:2px;background:var(--bg)}
+.seg-s button{min-width:56px;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--ink);
+  font:700 16px/1 var(--sans);cursor:pointer;transition:background-color .15s,color .15s}
+.seg-s button[aria-pressed=true]{background:var(--board);color:var(--line)}
+@media(hover:hover){.seg-s button[aria-pressed=false]:hover{background:var(--tile)}}
+.seg-s button:active{background:var(--tile)}
+.seg-s button[aria-pressed=true]:active{background:var(--board2)}
+.style-note{margin:0;font-size:14.5px;color:var(--mute);flex-basis:100%}
+.play-field > svg{z-index:2}
+.play-field .play3d{position:absolute;inset:0;z-index:1;border-radius:6px;overflow:hidden}
+.play-field .play3d canvas{display:block;width:100%;height:100%}
+.play-field .play-hits{z-index:3}
+.play-field.is3d > svg{pointer-events:none}
+.play-field.is3d .play-hits{pointer-events:none}
+.play-field.is3d .play-hits button:focus-visible{outline:none;background:transparent}
+.load3d{position:absolute;z-index:4;left:50%;top:8px;transform:translateX(-50%);margin:0;padding:6px 12px;border-radius:999px;
+  background:rgba(30,18,8,.82);color:var(--line);font:700 13.5px/1.2 var(--kai);white-space:nowrap;pointer-events:none}
+.view-home{position:absolute;z-index:4;right:6px;top:6px;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(242,233,216,.5);
+  background:rgba(30,18,8,.6);color:var(--line);display:grid;place-items:center;cursor:pointer;padding:0}
+.play-field .view-home svg{position:static;width:18px;height:18px}
+@media(hover:hover){.view-home:hover{background:rgba(30,18,8,.85)}}
+.view-home:active{background:rgba(30,18,8,.85)}
+.view-home:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.view-home[hidden],.load3d[hidden]{display:none}

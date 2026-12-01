@@ -92,6 +92,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - The page checks every engine move against `moves.js` before playing it; Take back and New game stop the worker.
     After a clear mistake it names what was left to be taken only when the engine's best reply is a capture that
     explains most of the loss and `moves.js` `capture()` agrees (taken back or not); otherwise a plain sentence.
+  - **2D or 3D:** a switch (kept in localStorage `xq-play-style`) draws the same `marks()` on the studio's full set
+    instead (`docs/js/play3d.js`, in the reader's studio colours from `xq-studio`). play.js reaches it only by a
+    dynamic `import()`, so three.js, the Draco decoder and the models (about 5.7 MB) load when 3D is chosen and never
+    before (a test holds it). The pure part, `docs/js/board3d.js` (points to world, taps to points, the saved design,
+    mesh slots), is tested in `tests/board3d.test.mjs`, which also holds its finish tables to `studio.js`'s; the
+    studio itself is untouched. The switch crossfades over a top-down view that matches the SVG point for point (a
+    narrow lens), then flies the camera to the playing view; taps wait for it to finish.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.

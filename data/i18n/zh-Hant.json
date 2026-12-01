@@ -428,6 +428,11 @@
   "That move gave away more than it had to.": "剛才那一步損失太多。",
   "A better one was": "較好的一步是",
   "That left your {piece} to be taken on {pos}.": "這一步令你在{pos}的{piece}可以白白被吃掉。",
-  "That let the computer trade its {taker} for your {piece} on {pos}.": "這一步讓電腦可以用它的{taker}換掉你在{pos}的{piece}。"
+  "That let the computer trade its {taker} for your {piece} on {pos}.": "這一步讓電腦可以用它的{taker}換掉你在{pos}的{piece}。",
+  "Back to the starting view": "回到原來的視角",
+  "Loading the 3D board…": "正在載入 3D 棋盤……",
+  "Loading the 3D board: {p}%": "正在載入 3D 棋盤：{p}%",
+  "This browser can't draw the 3D board, so it stays 2D.": "這個瀏覽器無法顯示 3D 棋盤，所以保留 2D 棋盤。",
+  "The 3D board didn't load, so it stays 2D.": "3D 棋盤未能載入，所以保留 2D 棋盤。"
  }
 }

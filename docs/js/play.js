@@ -6,6 +6,11 @@
 //   it sends back is checked against moves.js before it is played. Take back and New game while it thinks stop the
 //   worker outright, so a late answer can never land on a changed board.
 // - The board is drawn with try-moves.js's grid, pieces and marks; with black, it turns round so black is at the bottom.
+// - Or in 3D (play3d.js, the studio's model in the reader's studio colours), chosen with the 2D / 3D switch and kept in
+//   localStorage "xq-play-style". Nothing of the 3D board loads until it's chosen. Both draw the same marks() and send
+//   taps to the same choose(); the hidden button grid stays the keyboard's and the screen reader's board in both. The
+//   switch is a short camera move between a top-down 3D view that matches the 2D board point for point and the
+//   playing view, with a crossfade at the 2D end; with reduced motion, only a short crossfade.
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
 import { analyse, capture, current, fromIccs, iccs, inCheck, legal, move, notation, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=b5fda53e1f";
@@ -16,6 +21,7 @@ const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
 const $ = id => document.getElementById(id);
 const field = $("field"), setup = $("setup"), playing = $("playing"), statusEl = $("status"), movesEl = $("moves");
 const hintBtn = $("hint"), backBtn = $("back"), newBtn = $("new"), who = $("who");
+const HOME_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L10 4l7 5.5"/><path d="M5 8.5V16h10V8.5"/></svg>';
 const THINK_MIN = 450;    // ms: the computer's move appears no sooner, so the reader sees it arrive
 const BLUNDER = 60;       // in the engine's units (a horse is about 90): a move that gives away this much gets a note
 
@@ -67,7 +73,9 @@ const at = (x, y) => `transform="translate(${X(vx(x))} ${Y(vy(y))})"`;
 
 function build() {
   field.innerHTML = `<svg viewBox="0 0 920 1136" aria-hidden="true" focusable="false">${grid("play-puck")}</svg>` +
-    `<div class="try-hits play-hits" role="group"></div>`;
+    `<div class="play3d" hidden></div><div class="try-hits play-hits" role="group"></div>` +
+    `<p class="load3d" hidden></p>` +
+    `<button type="button" class="view-home" hidden aria-label="${esc(t("Back to the starting view"))}">${HOME_ICON}</button>`;
   svg = field.querySelector("svg");
   [under, pcs, overEl] = ["g.under", "g.pcs", "g.over"].map(s => svg.querySelector(s));
   hits = field.querySelector(".play-hits");
@@ -76,6 +84,10 @@ function build() {
   hits.innerHTML = html;
   hits.addEventListener("click", onTap);
   hits.addEventListener("keydown", onKey);
+  // in 3D the buttons stay the keyboard's board, and the point it's on shows on the model
+  hits.addEventListener("focusin", e => { const b = e.target.closest("button"); if (view3d) view3d.focus(b ? { x: +b.dataset.x, y: +b.dataset.y } : null); });
+  hits.addEventListener("focusout", () => { if (view3d) view3d.focus(null); });
+  field.querySelector(".view-home").addEventListener("click", () => view3d && view3d.home());
 }
 
 const pieceEl = p => {
@@ -87,7 +99,22 @@ const pieceEl = p => {
 };
 const place = (g, p) => { g.style.transform = `translate(${X(vx(p.x))}px, ${Y(vy(p.y))}px)`; };
 
+// what the board shows besides the pieces, for the 3D board to draw as the 2D one does
+function marks() {
+  const pos = current(game), side = toMove(game), a = selected ? analyse(pos, selected.x, selected.y) : null;
+  const g = started && inCheck(pos, side) ? pos.find(p => p.side === side && p.kind === "general") : null;
+  return {
+    you, pieces: pos, selected,
+    moves: a ? a.moves.map(m => ({ x: m.x, y: m.y, capture: !!m.capture })) : [],
+    crosses: a ? a.blocked.filter(b => b.why === "check" || b.why === "face").map(b => ({ x: b.x, y: b.y, onPiece: !!pieceAt(pos, b.x, b.y) })) : [],
+    last: game.moves[game.moves.length - 1] || null,
+    check: g ? { x: g.x, y: g.y } : null,
+    arrow: shown ? { from: shown.m.from, x: shown.m.x, y: shown.m.y, why: shown.why } : null,
+  };
+}
+
 function draw() {
+  if (view3d) view3d.draw(marks());
   const pos = current(game), side = toMove(game);
   // the pieces: a moved one slides, a captured one fades, one taken back reappears
   const have = new Map([...pcs.querySelectorAll(".pc:not(.gone)")].map(g => [+g.dataset.uid, g]));
@@ -165,6 +192,7 @@ function onTap(e) {
 }
 
 function choose(x, y, keyboard) {
+  if (moving) return;  // the board is changing style: a tap waits for it to finish
   focusAt = { x, y };
   if (!yourTurn()) { draw(); return; }
   const pos = current(game), p = pieceAt(pos, x, y);
@@ -433,8 +461,115 @@ function again() {
   setup.querySelector("input:checked").focus({ preventScroll: true });
 }
 
+// --- 2D or 3D ----------------------------------------------------------------------------------------------------------
+const STYLE = "xq-play-style", FADE = 260, FLY = 560, PLAIN = 200;  // ms: the crossfade, the camera's move, both for reduced motion
+const styleBtns = [...document.querySelectorAll("[data-style]")], styleNote = $("style-note");
+let style = "2d", view3d = null, loading3d = null, moving = false;
+function remember(v) { try { localStorage.setItem(STYLE, v); } catch (e) { /* private mode: not kept */ } }
+function pressed(v) { styleBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.style === v))); }
+
+// one opacity animation, eased, resolved at its end
+const fadeTo = (el, to, ms) => new Promise(done => {
+  const from = +getComputedStyle(el).opacity, t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - t0) / ms);
+    el.style.opacity = String(from + (to - from) * (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2));
+    if (k < 1) requestAnimationFrame(step); else done();
+  };
+  if (ms <= 0) { el.style.opacity = String(to); done(); } else requestAnimationFrame(step);
+});
+
+// the 3D board's files arrive while the 2D board stays in play, with how far along they are on it
+function load3d() {
+  if (!loading3d) {
+    const note = field.querySelector(".load3d");
+    note.hidden = false;
+    note.textContent = t("Loading the 3D board…");
+    const box = field.querySelector(".play3d");
+    loading3d = import("./play3d.js?v=7e1e523ff0").then(m => m.start(box, {
+      root: ROOT, reduced: REDUCE.matches, onTap: (x, y) => choose(x, y, false),
+      onProgress: f => { note.textContent = fill(t("Loading the 3D board: {p}%"), { p: Math.round(f * 100) }); },
+    })).then(v => { view3d = v; v.draw(marks()); note.hidden = true; return v; }, e => { note.hidden = true; loading3d = null; throw e; });
+  }
+  return loading3d;
+}
+
+async function to3d() {
+  let v;
+  try { v = await load3d(); } catch (e) {
+    const noGL = e && e.message === "webgl";
+    styleNote.textContent = noGL ? t("This browser can't draw the 3D board, so it stays 2D.") : t("The 3D board didn't load, so it stays 2D.");
+    styleNote.hidden = false;
+    style = "2d";
+    pressed("2d");
+    remember("2d");
+    return;
+  }
+  if (style !== "3d") return;  // switched back while it loaded
+  const box = field.querySelector(".play3d"), svgEl = field.querySelector("svg");
+  moving = true;
+  box.hidden = false;
+  box.style.opacity = "0";
+  v.show(true);
+  field.classList.add("is3d");
+  if (REDUCE.matches) {
+    v.pose("play");
+    await fadeTo(box, 1, PLAIN);
+    svgEl.style.opacity = "0";
+  } else {
+    // the illustration lifts into the model: the 2D board fades from over the matching top-down view, then the camera
+    // tilts and comes down to the playing view
+    v.pose("top");
+    box.style.opacity = "1";
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));  // the top-down frame is drawn
+    await fadeTo(svgEl, 0, FADE);
+    await v.fly("play", FLY);
+  }
+  field.querySelector(".view-home").hidden = false;
+  moving = false;
+  settle();
+}
+
+async function to2d() {
+  if (!view3d || !field.classList.contains("is3d")) return;
+  const box = field.querySelector(".play3d"), svgEl = field.querySelector("svg");
+  moving = true;
+  field.querySelector(".view-home").hidden = true;
+  if (REDUCE.matches) {
+    svgEl.style.opacity = "1";
+    await fadeTo(box, 0, PLAIN);
+  } else {
+    await view3d.fly("top", FLY);
+    await fadeTo(svgEl, 1, FADE);
+    box.style.opacity = "0";
+  }
+  field.classList.remove("is3d");
+  box.hidden = true;
+  view3d.show(false);
+  moving = false;
+  settle();
+}
+
+// a switch pressed during a transition is applied once it ends
+function settle() {
+  const is3d = field.classList.contains("is3d");
+  if (style === "3d" && !is3d) to3d();
+  else if (style === "2d" && is3d) to2d();
+}
+
+function setStyle(v) {
+  if (v === style) return;
+  style = v;
+  pressed(v);  // the switch shows the choice at once
+  remember(v);
+  styleNote.hidden = true;
+  if (!moving) settle();
+}
+styleBtns.forEach(b => b.addEventListener("click", () => setStyle(b.dataset.style)));
+
 build();
 preview();
+try { if (localStorage.getItem(STYLE) === "3d") setStyle("3d"); } catch (e) { /* private mode: 2D */ }
 setup.addEventListener("change", preview);
 setup.addEventListener("submit", start);
 hintBtn.addEventListener("click", () => { if (yourTurn()) { say(`<p class="turn"><span class="spin" aria-hidden="true"></span>${esc(t("Looking for a good move…"))}</p>`); ask("hint"); } });

@@ -316,9 +316,11 @@ def test_play_page_modules_are_stamped():
     import hashlib
 
     play = (DOCS / "js" / "play.js").read_text(encoding="utf-8")
-    for name in ("moves.js", "try-moves.js", "play-worker.js"):
+    for name in ("moves.js", "try-moves.js", "play-worker.js", "play3d.js"):
         h = hashlib.sha256((DOCS / "js" / name).read_bytes()).hexdigest()[:10]
         assert '"./%s?v=%s"' % (name, h) in play, name
+    h = hashlib.sha256((DOCS / "js" / "board3d.js").read_bytes()).hexdigest()[:10]
+    assert '"./board3d.js?v=%s"' % h in (DOCS / "js" / "play3d.js").read_text(encoding="utf-8")
     own = hashlib.sha256(play.encode("utf-8")).hexdigest()[:10]
     for page in ("play.html", "zh-hant/play.html", "zh-hans/play.html"):
         assert 'js/play.js?v=%s"' % own in (DOCS / page).read_text(encoding="utf-8"), page
@@ -345,3 +347,21 @@ def test_vendored_engine_is_unmodified_and_loads_only_for_a_game():
     assert loads(r"importScripts\(") == ["js/play-worker.js"]
     assert loads(r"play-worker\.js\?v=") == ["js/play.js"]
     assert loads(r'<script[^>]+js/play\.js') == ["play.html", "zh-hans/play.html", "zh-hant/play.html"]
+
+
+def test_play_page_loads_nothing_3d_until_it_is_chosen():
+    """The play page's 3D board (js/play3d.js, with three.js, the Draco decoder and the .glb models) loads only when
+    the reader chooses 3D: no play page loads three.js or a model by itself (its import map only names three.js),
+    play.js reaches play3d.js only through a dynamic import(), and three.js is imported by play3d.js and by the
+    landing page's and the studio's own scripts, nothing else."""
+    for page in ("play.html", "zh-hant/play.html", "zh-hans/play.html"):
+        html = (DOCS / page).read_text(encoding="utf-8")
+        assert not re.search(r'<script[^>]+src="[^"]*three', html), page
+        assert "modulepreload" not in html and ".glb" not in html and "play3d" not in html, page
+        assert '<script type="importmap">' in html and '"three":' in html, page
+    play = (DOCS / "js" / "play.js").read_text(encoding="utf-8")
+    assert not re.search(r'^\s*import\b[^(]*?from\s*"(three|\./play3d|\./board3d)', play, re.M)
+    assert re.search(r'import\("\./play3d\.js\?v=[0-9a-f]+"\)', play)
+    importers = sorted(p.name for p in DOCS.glob("js/*.js")
+                       if re.search(r'from\s+"three', p.read_text(encoding="utf-8")))
+    assert importers == ["play3d.js", "studio.js", "viewer.js"], importers
