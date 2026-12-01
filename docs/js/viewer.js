@@ -26,9 +26,17 @@ const load = url => {
 // The reader's studio design (js/design.js), when one is saved: the models wear its colours, one material per filament
 // slot with the finish of its Bambu line, lit as the studio lights them, and leave off its inscriptions as the studio
 // does (each prints in the slot around it). Without one, or with "Show the original", they keep their own materials
-// and light. The module loads only when a design is saved.
-let saved = null;
-try { saved = localStorage.getItem("xq-studio"); } catch (e) { /* no storage: no design */ }
+// and light. The module loads only when a design of the reader's own is saved.
+// whether a saved design needs design.js: any but one whose cached look is the site's own (the studio saves its first
+// theme the moment it opens, so a reader who has only looked at the studio has that one saved, and loads nothing more)
+const wanted = storage => {
+  try {
+    const s = storage.getItem("xq-studio"), l = s && JSON.parse(storage.getItem("xq-look") || "null");
+    return !!s && !(l && l.v === 1 && !l.custom && l.key === s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&"));
+  } catch (e) { return false; }
+};
+let store = null;
+try { store = localStorage; } catch (e) { /* no storage: no design */ }
 let D = null, look = null;  // design.js, and its state once read
 const OWN = new WeakMap(), slotMats = {}, stages = [];
 function light(S) {
@@ -62,16 +70,16 @@ function dress(root) {
     } else o.material = own.get(r.group + r.slot) || OWN.get(o);
   }
 }
-const withDesign = () => import("./design.js?v=4d385ede3c").then(m => {
+const withDesign = () => import("./design.js?v=9e41906e66").then(m => {
   D = m;
   const restyle = () => { look = m.state; stages.forEach(light); dress(holder); dress(boardScene); };
   addEventListener("xqdesign:change", restyle);
   return m.start().then(restyle);
 }).catch(() => {});
-if (saved) withDesign();
-else {  // a design made in the studio in another tab, while this page is open
+if (store && wanted(store)) withDesign();
+else if (store) {  // a design made in the studio in another tab, while this page is open
   addEventListener("storage", function first(e) {
-    if (e.key === "xq-studio" && e.newValue) { removeEventListener("storage", first); withDesign(); }
+    if (e.key === "xq-studio" && wanted(store)) { removeEventListener("storage", first); withDesign(); }
   });
 }
 

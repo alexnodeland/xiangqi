@@ -25,7 +25,7 @@
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
 import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=5b13de99b0";
-import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, X, Y, arrow, cap, diagram, esc, fill, grid, t, top } from "./try-moves.js?v=ba04643d3e";
+import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, X, Y, arrow, cap, diagram, esc, fill, grid, t, top } from "./try-moves.js?v=f7dd3a4fb0";
 import { card as cardOf, hinted as hintedState, look, readings, tap, wordsFor } from "./play-state.js?v=8b7802d445";
 import { ideasOfChoice } from "./advise.js?v=9a46da5882";
 import * as advisor from "./advisor.js?v=b441f99b4b";

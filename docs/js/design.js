@@ -252,6 +252,7 @@ function refresh(dispatch = true) {
     state.design = parse(s, state.studio, state.catalogue);
     state.materials = state.design && look.colours ? materials(state.design, state.catalogue) : null;
   }
+  if (look && look.custom && !state.studio && !data) load().then(() => refresh(), () => {});  // the 3D models need the data
   state.look = look && look.custom ? look : null;
   state.applied = !!state.look && !state.original;
   paint(state.look, state.original);
@@ -273,6 +274,8 @@ export function start() {
     store.set(ORIGINAL, state.original ? null : "1");
     refresh();
   });
-  started = (store.get(STORE) ? load() : Promise.resolve(state)).then(() => { refresh(); return state; }, () => state);
+  // the data, to read the design afresh: not for no design, nor for one whose cached look is the site's own
+  const c = cachedLook();
+  started = (store.get(STORE) && !(c && !c.custom) ? load() : Promise.resolve(state)).then(() => { refresh(); return state; }, () => state);
   return started;
 }

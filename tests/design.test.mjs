@@ -174,6 +174,22 @@ test("each page's head applies the cached look before the first paint, and only 
   assert.equal(root.className, "");
 });
 
+test("a reader who has only opened the studio (its first theme saved) needs nothing more", async () => {
+  globalThis.window = globalThis;
+  globalThis.document ??= { documentElement: { dataset: {} } };
+  globalThis.matchMedia ??= () => ({ matches: false });
+  const { wanted } = await import("../docs/js/try-moves.js");
+  const look = s => JSON.stringify(D.resolve(s, STUDIO, CATALOGUE));
+  assert.equal(wanted(storage({})), false, "no design");
+  assert.equal(wanted(storage({ "xq-studio": DEFAULT, "xq-look": look(DEFAULT) })), false, "the first theme, its look cached");
+  assert.equal(wanted(storage({ "xq-studio": DEFAULT.replace("view=board", "view=set"), "xq-look": look(DEFAULT) })), false, "another view of it");
+  assert.equal(wanted(storage({ "xq-studio": DEFAULT })), true, "the first theme, not read yet");
+  assert.equal(wanted(storage({ "xq-studio": STRONG, "xq-look": look(STRONG) })), true, "a design of the reader's own");
+  assert.equal(wanted(storage({ "xq-studio": STRONG, "xq-look": look(DEFAULT) })), true, "a design whose look isn't cached yet");
+  assert.equal(wanted(storage({ "xq-studio": DEFAULT + "&off=river", "xq-look": look(DEFAULT) })), true);
+  assert.equal(wanted({ getItem() { throw new Error("blocked"); } }), false);
+});
+
 test("try-moves.js applies the same cached look for the play page, which has no script in its head", async () => {
   globalThis.window = globalThis;
   globalThis.document ??= { documentElement: { dataset: {} } };
@@ -197,14 +213,17 @@ test("a reader without a design loads nothing more: design.js only when one is s
   for (const f of ["docs/js/try-moves.js", "docs/js/viewer.js"]) {
     const src = read(f);
     assert.doesNotMatch(src, /^\s*import\b[^(]*from\s*"\.\/design\.js/m, f + " imports design.js statically");
-    assert.match(src, /saved = localStorage\.getItem\("xq-studio"\)/, f);
+    assert.match(src, /store = localStorage;/, f);
     // one dynamic import, run with a design saved, or once the studio saves one in another tab
     assert.equal(src.match(/import\("\.\/design\.js/g).length, 1, f);
     assert.match(src, /const withDesign = \(\) => import\("\.\/design\.js\?v=[0-9a-f]{10}"\)/, f);
     assert.deepEqual(src.match(/withDesign\(\)/g).length, 2, f);
-    assert.match(src, /if \(saved\) (\{[^}]*)?withDesign\(\)/, f);
-    assert.match(src, /if \(e\.key === "xq-studio" && e\.newValue\) \{ removeEventListener\("storage", first\); withDesign\(\); \}/, f);
+    assert.match(src, /if \(store && wanted\(store\)\) (\{[^}]*)?withDesign\(\)/, f);
+    assert.match(src, /if \(e\.key === "xq-studio" && wanted\(store\)\) \{ removeEventListener\("storage", first\); withDesign\(\); \}/, f);
   }
+  // the same rule in both: a design is wanted unless none is saved or its cached look is the site's own
+  const rule = f => read(f).match(/const wanted = storage => \{[\s\S]*?\n\};/)[0];
+  assert.equal(rule("docs/js/try-moves.js"), rule("docs/js/viewer.js"));
   // every importer names it by the same stamp, so a page never runs two copies
   const stamps = ["docs/js/try-moves.js", "docs/js/viewer.js", "docs/js/studio.js"].map(f => read(f).match(/\.\/design\.js\?v=([0-9a-f]{10})/)[1]);
   assert.equal(new Set(stamps).size, 1, stamps.join(" "));
