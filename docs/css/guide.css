@@ -3,14 +3,14 @@
 .gtitle{display:flex;align-items:flex-end;gap:clamp(16px,2.4vw,30px);flex-wrap:wrap}
 .gtitle .say{font-size:clamp(64px,8vw,96px);color:var(--line)}
 .gtitle h1{font:700 clamp(30px,3.5vw,46px)/1.1 var(--kai);color:var(--line);padding-bottom:.35em}
-.board{background:var(--xq-field,#6b4420);border-radius:14px;padding:10px;box-shadow:var(--xq-frame,inset 0 0 0 1px rgba(242,233,216,.08))}
+.board{background:var(--xq-field,#6F5034);border-radius:14px;padding:10px;box-shadow:var(--xq-frame,inset 0 0 0 4px #D3B7A7)}
 .board svg{display:block;width:100%;height:auto}
 .board .bp{cursor:pointer;outline:none}.board .bp .ring{fill:none;stroke:transparent;stroke-width:6}
 .board .bp:focus-visible .ring,.board .bp[aria-expanded=true] .ring{stroke:var(--xq-accent,var(--bronze,#c9a45c))}
 /* the board in its starting position (drawn by the guide's own script), in the colours of try-moves.js's boards */
-.board .grid{stroke:var(--xq-line,#efe4cf);stroke-width:4;stroke-linecap:square}
-.board .river{fill:var(--xq-line,#efe4cf);font-family:LXGW WenKai TC,serif;font-size:44px;font-weight:700;text-anchor:middle}
-.board .nums{fill:var(--xq-line,#efe4cf);font-family:LXGW WenKai TC,sans-serif;font-size:30px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.board .grid{stroke:var(--xq-line,#F7E6DE);stroke-width:4;stroke-linecap:square}
+.board .river{fill:var(--xq-line,#F7E6DE);font-family:LXGW WenKai TC,serif;font-size:44px;font-weight:700;text-anchor:middle}
+.board .nums{fill:var(--xq-line,#F7E6DE);font-family:LXGW WenKai TC,sans-serif;font-size:30px;font-weight:700;text-anchor:middle;dominant-baseline:central}
 .anat{display:grid;gap:14px}
 .anat .row{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;background:rgba(0,0,0,.18);border-radius:14px;padding:12px}
 /* the real piece (and board) seen the way each row describes it: render/anatomy.py */
@@ -80,16 +80,16 @@ td.zh{font:700 19px/1.4 var(--kai);white-space:nowrap}
 
 /* each card's board (js/try-moves.js). The marks are the lid guide's symbols in the board's own cream and bronze,
    told apart by shape. The field keeps the board's size before the board is drawn. */
-.try-board{grid-area:board;width:100%;background:var(--xq-field,#6b4420);border-radius:14px;padding:10px;box-shadow:var(--xq-frame,inset 0 0 0 1px rgba(242,233,216,.08))}
+.try-board{grid-area:board;width:100%;background:var(--xq-field,#6F5034);border-radius:14px;padding:10px;box-shadow:var(--xq-frame,inset 0 0 0 4px #D3B7A7)}
 .try-field{position:relative;aspect-ratio:920/1136}
 .try-field svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.try-field .grid{stroke:var(--xq-line,#efe4cf);stroke-width:4;stroke-linecap:square}
-.try-field .river{fill:var(--xq-line,#efe4cf);opacity:.6;font:700 44px "LXGW WenKai TC",serif;text-anchor:middle}
-.try-field .nums{fill:var(--xq-line,#efe4cf);font:700 30px "LXGW WenKai TC",sans-serif;text-anchor:middle;dominant-baseline:central}
+.try-field .grid{stroke:var(--xq-line,#F7E6DE);stroke-width:4;stroke-linecap:square}
+.try-field .river{fill:var(--xq-line,#F7E6DE);font:700 44px "LXGW WenKai TC",serif;text-anchor:middle}
+.try-field .nums{fill:var(--xq-line,#F7E6DE);font:700 30px "LXGW WenKai TC",sans-serif;text-anchor:middle;dominant-baseline:central}
 .try-field .pc{transition:transform .24s ease-out,opacity .24s}
 .try-field .pc.gone{opacity:0}
-.try-field .halo{fill:var(--xq-accent,#dcb873)}.try-field .gap{fill:var(--xq-back,#3c2410)}
-.try-field .mv{fill:var(--xq-field,#6b4420);stroke:var(--xq-accent,#dcb873);stroke-width:7}
+.try-field .halo{fill:var(--xq-accent,#dcb873)}.try-field .gap{fill:var(--xq-back,#2e1a0a)}
+.try-field .mv{fill:var(--xq-field,#6F5034);stroke:var(--xq-accent,#dcb873);stroke-width:7}
 .try-field .no path{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:6.5;stroke-linecap:round}
 .try-field .no .ko{fill:var(--xq-back,#2e1a0a);stroke:var(--xq-mark,#efe4cf);stroke-width:2}
 .try-field .way{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:6}
@@ -98,9 +98,9 @@ td.zh{font:700 19px/1.4 var(--kai);white-space:nowrap}
 .try-hits{position:absolute;inset:0}
 .try-hits button{position:absolute;width:max(44px,10.87%);aspect-ratio:1;transform:translate(-50%,-50%);margin:0;padding:0;border:0;
   border-radius:50%;background:transparent;cursor:pointer}
-@media(hover:hover){.try-hits button:hover{background:var(--xq-hit,rgba(242,233,216,.16))}}
-.try-hits button:active{background:var(--xq-hit2,rgba(242,233,216,.28))}
-.try-hits button:focus-visible{outline:3px solid var(--xq-focus,#fff);outline-offset:-2px;border-radius:50%}
+@media(hover:hover){.try-hits button:hover{background:var(--xq-hit,rgba(239,228,207,0.16))}}
+.try-hits button:active{background:var(--xq-hit2,rgba(239,228,207,0.28))}
+.try-hits button:focus-visible{outline:3px solid var(--xq-focus,#efe4cf);outline-offset:-2px;border-radius:50%}
 /* the line by the board: every line it can say is laid under the shown one, unseen, so its height never changes */
 .try-say{grid-area:say;display:grid;margin-top:22px}
 .try-say>.try-line{grid-area:1/1;margin:0;font-size:16px;color:var(--ink);border-left:3px solid var(--bronze);padding-left:12px;max-width:60ch}
@@ -112,29 +112,31 @@ td.zh{font:700 19px/1.4 var(--kai);white-space:nowrap}
 .try-key ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px 18px}
 .try-key li{display:flex;align-items:center;gap:10px;font-size:15px}
 .try-key svg{width:34px;height:34px;flex:none}
-:is(.try-key,.mg) .kb{fill:var(--xq-field,#6b4420)}.try-key .kl{stroke:var(--xq-line,#efe4cf);stroke-width:1.5;opacity:.55}
-:is(.try-key,.mg) .me{fill:var(--xq-accent,#dcb873)}:is(.try-key,.mg) .gap{fill:var(--xq-back,#3c2410)}
-:is(.try-key,.mg) .pr{fill:var(--xq-red-disc,#e1ded6);stroke:var(--xq-red-body,none);stroke-width:1.6}
-:is(.try-key,.mg) .pb{fill:var(--xq-black-disc,#282828);stroke:var(--xq-black-body,none);stroke-width:1.6}
-:is(.try-key,.mg) .mv{fill:var(--xq-field,#6b4420);stroke:var(--xq-accent,#dcb873);stroke-width:3.5}
+:is(.try-key,.mg) .kb{fill:var(--xq-field,#6F5034)}.try-key .kl{stroke:var(--xq-line,#F7E6DE);stroke-width:1.5;opacity:.55}
+:is(.try-key,.mg) .me{fill:var(--xq-accent,#dcb873)}:is(.try-key,.mg) .gap{fill:var(--xq-back,#2e1a0a)}
+:is(.try-key,.mg) .pr{fill:var(--xq-red-disc,#F7E6DE);stroke:var(--xq-red-body,#847D48);stroke-width:1.6}
+:is(.try-key,.mg) .pb{fill:var(--xq-black-disc,#1E1D1C);stroke:var(--xq-black-body,#847D48);stroke-width:1.6}
+:is(.try-key,.mg) .mv{fill:var(--xq-field,#6F5034);stroke:var(--xq-accent,#dcb873);stroke-width:3.5}
 :is(.try-key,.mg) :is(.way,.cap){fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:2.6}
 :is(.try-key,.mg) .ko{fill:var(--xq-back,#2e1a0a);stroke:var(--xq-mark,#efe4cf);stroke-width:1}:is(.try-key,.mg) .no{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:2.8;stroke-linecap:round}
-:is(.try-key,.mg) .rv{fill:none;stroke:var(--xq-line,#efe4cf);stroke-width:2;stroke-linecap:round}
-.mg .gl{fill:none;stroke:var(--xq-line,#efe4cf);stroke-width:2;opacity:.7;stroke-linecap:square}
+:is(.try-key,.mg) .rv{fill:none;stroke:var(--xq-line,#F7E6DE);stroke-width:2;stroke-linecap:round}
+.mg .gl{fill:none;stroke:var(--xq-line,#F7E6DE);stroke-width:2;opacity:.7;stroke-linecap:square}
 .mg .ar{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:3.2;stroke-linejoin:round}.mg .ah{fill:var(--xq-accent,#dcb873)}
 
-/* the reader's studio design (js/design.js): the colours above come from custom properties on the root, whose
-   fallbacks are the site's own. A piece on a board (the group round its top image alone) is recoloured by an SVG
-   filter, with its rim; site.css does the tops and tiles in cards. The inscriptions the design leaves off leave the
-   drawings too. */
-.xq-theme svg image[href*="img/tops/red-"]{filter:url(#xq-top-red)}
-.xq-theme svg image[href*="img/tops/black-"]{filter:url(#xq-top-black)}
+/* the reader's studio design (js/design.js): a 2D board is the 3D board seen from above. The colours above are custom
+   properties on the root, whose fallbacks are the studio's first theme as the 3D board shows it (design.js
+   defaultLook(), which a test holds them to); a piece's top image on a board is recoloured by an SVG filter (#xq-defs0
+   in the page without a design, #xq-defs with one) and ringed by its rim. site.css does the tops and tiles in cards.
+   The inscriptions the design leaves off leave the drawings too. */
+:is(.try-field,.board) image[href*="img/tops/red-"]{filter:url(#xq-top0-red)}
+:is(.try-field,.board) image[href*="img/tops/black-"]{filter:url(#xq-top0-black)}
+.xq-theme :is(.try-field,.board) image[href*="img/tops/red-"]{filter:url(#xq-top-red)}
+.xq-theme :is(.try-field,.board) image[href*="img/tops/black-"]{filter:url(#xq-top-black)}
 /* a piece's rim: its body's colour over the disc's outer band (r 38-43 of the 86 units the top is drawn across; the
    glyph stays inside r 36), as the printed piece's body rings its disc */
 :is(.try-field,.board) .rim{fill:none;stroke-width:5}
-:is(.try-field,.board) .rim.red{stroke:var(--xq-red-body,transparent)}
-:is(.try-field,.board) .rim.black{stroke:var(--xq-black-body,transparent)}
-.xq-theme .try-field .river{opacity:1}
+:is(.try-field,.board) .rim.red{stroke:var(--xq-red-body,#847D48)}
+:is(.try-field,.board) .rim.black{stroke:var(--xq-black-body,#847D48)}
 .xq-no-river :is(.try-field,.board) .river,.xq-no-numbers :is(.try-field,.board) .nums{display:none}
 
 @media(max-width:900px){.ghero,.gplay{grid-template-columns:minmax(0,1fr)}.strategy .cols3{grid-template-columns:minmax(0,1fr)}

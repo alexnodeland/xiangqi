@@ -70,7 +70,7 @@ function dress(root) {
     } else o.material = own.get(r.group + r.slot) || OWN.get(o);
   }
 }
-const withDesign = () => import("./design.js?v=e51a61aeed").then(m => {
+const withDesign = () => import("./design.js?v=992a8433d6").then(m => {
   D = m;
   const restyle = () => { look = m.state; stages.forEach(light); dress(holder); dress(boardScene); };
   addEventListener("xqdesign:change", restyle);

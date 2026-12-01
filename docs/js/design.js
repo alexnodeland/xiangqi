@@ -3,15 +3,17 @@
 // &off=<features left off>&view=…, each colour a Bambu product code or six hex digits. This module reads it, resolves
 // it into colours by role, and applies them:
 // - the 2D drawings (try-moves.js boards and diagrams, the guide's board, piece tops and lineage tiles) take CSS custom
-//   properties on the root (--xq-field, --xq-line, …) whose fallbacks in guide.css and site.css are the site's own
-//   colours, and SVG filters that recolour the rendered top and lineage images (their luminance mapped between the
-//   design's two colours, so the traced outlines and their edges stay exactly as rendered);
+//   properties on the root (--xq-field, --xq-line, …), and SVG filters that recolour the rendered top and lineage images
+//   (their luminance mapped between the design's two colours, so the traced outlines and their edges stay exactly as
+//   rendered). A 2D board is the 3D board seen from above: every role is a slot's colour as the 3D material has it.
+//   Without a design the boards show the studio's first theme, as the 3D board does: the fallbacks in guide.css and
+//   play.css, and the filters in the guide's and the play page's static #xq-defs0, are defaultLook() (a test holds it);
 // - the 3D models (viewer.js) take one material per filament slot, with the studio's finish per Bambu line.
-// A design that matches the studio's first theme with nothing left off is no design: the site keeps its own look, which
-// is not the first theme's catalogue colours drawn literally. Resolving needs data/studio.json and bambu-pla.json, so
+// A design that matches the studio's first theme with nothing left off is no design: no note, no root classes, no
+// custom properties (the fallbacks already draw it). Resolving needs data/studio.json and bambu-pla.json, so
 // the resolved look is cached in localStorage "xq-look" for the next page's first paint (the inline script in each
 // page's head, and try-moves.js lookNow() for the play page, apply it before anything is drawn). "xq-original" set means the
-// reader chose "Show the original": the design is kept, and the site shows its own look until they choose again.
+// reader chose "Show the original": the design is kept, and the site shows the first theme until they choose again.
 // Nothing here runs on import: the pure functions are tested in node (tests/design.test.mjs), and pages call start().
 
 export const STORE = "xq-studio", LOOK = "xq-look", ORIGINAL = "xq-original";
@@ -133,6 +135,29 @@ export function duotone(fromA, fromB, toA, toB) {
 
 // --- the look --------------------------------------------------------------------------------------------------------
 
+/** The 2D roles of a design's materials, as CSS custom properties: each a slot's colour as the 3D material has it, and
+ * the marks' set for its field. */
+export function roles(m) {
+  const field = m.board[1].hex, marks = marksFor(field);
+  return {
+    "--xq-field": field, "--xq-line": m.board[2].hex, "--xq-frame": `inset 0 0 0 4px ${m.board[0].hex}`,
+    "--xq-mark": marks.mark, "--xq-accent": marks.accent, "--xq-back": marks.back, "--xq-focus": marks.mark,
+    "--xq-hit": rgba(marks.mark, 0.16), "--xq-hit2": rgba(marks.mark, 0.28),
+    "--xq-red-disc": m.red[1].hex, "--xq-red-body": m.red[0].hex, "--xq-black-disc": m.black[1].hex, "--xq-black-body": m.black[0].hex,
+  };
+}
+
+/**
+ * The boards' look with no design (or the first theme, or "Show the original"): the studio's first theme, as the 3D
+ * board shows it. {vars, defs0}: the custom properties' values, which guide.css and play.css carry as their fallbacks,
+ * and #xq-defs0, the filters that recolour a board's tops, which the guide and the play page carry in their markup.
+ */
+export function defaultLook(studio, catalogue) {
+  const t = studio.themes[0], m = materials({ colours: { board: t.board, red: t.red, black: t.black }, off: new Set() }, catalogue);
+  return { vars: roles(m), defs0: `<svg id="xq-defs0" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>` +
+    filter("xq-top0-red", topMatrix(m, "red")) + filter("xq-top0-black", topMatrix(m, "black")) + "</defs></svg>" };
+}
+
 /**
  * Everything a page needs to show a design, from the store's text: {v, key, custom, colours, off, vars, cls, defs}.
  * custom: the design differs from the site's own look (the note shows). vars: CSS custom properties for the 2D roles,
@@ -147,14 +172,8 @@ export function resolve(stored, studio, catalogue) {
   if (!look.custom) return look;
   const cls = look.off.filter(id => id === "river" || id === "numbers").map(id => "xq-no-" + id);
   if (d.colours) {
-    const m = materials(design, catalogue), field = m.board[1].hex, marks = marksFor(field);
-    const [red, black] = [m.red, m.black];
-    look.vars = {
-      "--xq-field": field, "--xq-line": m.board[2].hex, "--xq-frame": `inset 0 0 0 4px ${m.board[0].hex}`,
-      "--xq-mark": marks.mark, "--xq-accent": marks.accent, "--xq-back": marks.back, "--xq-focus": marks.mark,
-      "--xq-hit": rgba(marks.mark, 0.16), "--xq-hit2": rgba(marks.mark, 0.28),
-      "--xq-red-disc": red[1].hex, "--xq-red-body": red[0].hex, "--xq-black-disc": black[1].hex, "--xq-black-body": black[0].hex,
-    };
+    const m = materials(design, catalogue);
+    look.vars = roles(m);
     // the guide's figures that teach (a top in a card, a lineage tile) follow the design only while their two colours
     // stay as legible as tests/test_studio.py holds a theme's inlays (3:1, on the catalogue's own colours); a design
     // that hides them keeps the original's

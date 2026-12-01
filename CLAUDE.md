@@ -177,10 +177,15 @@ site use the custom domain, and `tests/test_site.py` holds that.
 - **The reader's studio design, everywhere** (`docs/js/design.js`, tested in `tests/design.test.mjs`). The studio
   writes its design through `design.js` `save()`: localStorage `xq-studio` (its link's query string, unchanged) and
   `xq-look`, the design resolved into 2D roles, cached so the next page paints in it from its first frame.
-  - **No design is the site's own look, byte for byte.** A design equal to the studio's first theme with nothing left
-    off counts as none (the site's 2D colours are not that theme's catalogue colours). Every colour a design can set
-    is a `var(--xq-…, <the site's own>)` in `guide.css`/`site.css`, and the theme's rules sit under root classes only a
-    saved design sets. Pixel-compare a page against main without a design after any change to them.
+  - **A 2D board is the 3D board seen from above** (Alex, 2026-12-01): field, frame (the body), lines, river text, and
+    each side's disc, glyph and rim are a slot's colour exactly as the 3D material has it (`board3d.js` readDesign,
+    softened white and black included), under any design and without one. Without a design (or with the first theme,
+    or "Show the original") the boards show the studio's first theme, as the 3D board does: every board colour is a
+    `var(--xq-…, <the first theme's>)` in `guide.css`/`play.css`, and the guide and the play page carry its tops'
+    filters in a static `#xq-defs0`; both are `design.js` `defaultLook()`, which `tests/design.test.mjs` holds them to.
+    A design equal to the first theme with nothing left off counts as none: no note, no classes, no custom
+    properties. The parity is measured on the drawn boards against `play3d.js` `albedo()` (the live materials).
+    Cards' tops and lineage tiles, the picker and the rules card keep their images without a design.
   - **First paint:** the `<script id="xq-look">` in the heads of index.html, guide.html and play.html (the same script
     on each, a test holds it) applies the cached look (root classes, custom properties, the filters' markup);
     try-moves.js `lookNow()` does the same for a page without it. The play page's own marks (play.css), the HUD's turn
@@ -191,12 +196,12 @@ site use the custom domain, and `tests/test_site.py` holds that.
     viewer.js shows its models only once the design is read.
   - **Tops and lineage tiles are recoloured, never redrawn:** an SVG `feColorMatrix` maps each rendered image's
     luminance between its two tones (`TONES`, from `src/glyphs.py` preview()) onto the design's two colours. A piece
-    on a board is the group round its top image alone (`g:has(> image…:only-child)`); its filter also rings it in its
-    body's colour. Figures that teach (a top in a card, a lineage tile: class `xq-top`/`xq-lin`) follow the design
+    on a board is its top image (the filter on it) and its rim, a circle of its own in the body's colour over the
+    disc's outer band (try-moves.js `rim()`, also in play.js and the guide's board). Figures that teach (a top in a card, a lineage tile: class `xq-top`/`xq-lin`) follow the design
     only at 3:1 or better, as `test_studio.py` holds the themes' inlays.
   - **Marks** take the light or dark set by contrast against the field (`marksFor`; tested at 3:1 on every catalogue
     colour). Under the note (`.xq-note`, static and translated), "Show the original" sets `xq-original`: the design is
-    kept and every page shows the site's own look until it's turned back.
+    kept and every page shows the first theme until it's turned back.
   - Not themed on purpose: renders, photos and loops (`docs/img/*.jpg`, `docs/media/`), the studio (it is the design),
     the rules card (printed on paper), the favicon and the site's own UI.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in

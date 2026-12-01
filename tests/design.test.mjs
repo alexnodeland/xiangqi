@@ -231,33 +231,57 @@ test("a reader without a design loads nothing more: design.js only when one is s
   assert.doesNotMatch(src, /from\s+"three|^(start|refresh|paint|addEventListener|document|window)\b/m);
 });
 
-test("without a design the 2D drawings keep the site's own colours", () => {
-  // each colour a design can set falls back to the site's own; these are the drawings' colours before designs existed
-  const css = read("docs/css/guide.css") + read("docs/css/site.css");
-  const plain = css.replace(/var\(--xq-[a-z0-9-]+,((?:[^()]|\([^()]*\))*)\)/g, "$1");
-  for (const rule of [
-    ".try-board{grid-area:board;width:100%;background:#6b4420;border-radius:14px;padding:10px;box-shadow:inset 0 0 0 1px rgba(242,233,216,.08)}",
-    ".board{background:#6b4420;border-radius:14px;padding:10px;box-shadow:inset 0 0 0 1px rgba(242,233,216,.08)}",
-    ".try-field .grid{stroke:#efe4cf;stroke-width:4;stroke-linecap:square}",
-    ".try-field .river{fill:#efe4cf;opacity:.6;",
-    ".try-field .nums{fill:#efe4cf;",
-    ".try-field .halo{fill:#dcb873}.try-field .gap{fill:#3c2410}",
-    ".try-field .mv{fill:#6b4420;stroke:#dcb873;stroke-width:7}",
-    ".try-field .no path{fill:none;stroke:#efe4cf;", ".try-field .no .ko{fill:#2e1a0a;stroke:#efe4cf;",
-    ".try-field .way{fill:none;stroke:#efe4cf;", ".try-field .cap{fill:none;stroke:#efe4cf;",
-    ".try-hits button:hover{background:rgba(242,233,216,.16)}", ".try-hits button:active{background:rgba(242,233,216,.28)}",
-    ".try-hits button:focus-visible{outline:3px solid #fff;",
-    ":is(.try-key,.mg) .kb{fill:#6b4420}.try-key .kl{stroke:#efe4cf;",
-    ":is(.try-key,.mg) .pr{fill:#e1ded6;stroke:none;", ":is(.try-key,.mg) .pb{fill:#282828;stroke:none;",
-    ":is(.try-key,.mg) .mv{fill:#6b4420;stroke:#dcb873;", ".mg .gl{fill:none;stroke:#efe4cf;", ".mg .ah{fill:#dcb873}",
-    ".board .grid{stroke:#efe4cf;stroke-width:4;stroke-linecap:square}",
-  ]) assert.ok(plain.includes(rule), rule);
+test("without a design the boards are the studio's first theme, as the 3D board shows it", () => {
+  const L = D.defaultLook(STUDIO, CATALOGUE);
+  // every custom property a board's colour comes from falls back to the first theme's role
+  for (const f of ["docs/css/guide.css", "docs/css/play.css"]) {
+    for (const m of read(f).matchAll(/var\((--xq-[a-z0-9-]+),((?:[^()]|\([^()]*\))*)\)/g)) {
+      if (m[2].trim().startsWith("var(")) continue;  // a UI fallback of its own (the guide board's focus ring)
+      assert.equal(m[2].toLowerCase(), L.vars[m[1]].toLowerCase(), `${f}: ${m[0]}`);
+    }
+  }
+  // and the filters for its tops are in the markup of the pages that draw boards
+  for (const f of ["docs/guide.html", "docs/play.html"]) assert.ok(read(f).includes(L.defs0), f);
+  // (the Chinese pages are written by BeautifulSoup, which sorts attributes and lower-cases the SVG names, as HTML allows)
+  for (const f of ["docs/zh-hant/guide.html", "docs/zh-hans/guide.html", "docs/zh-hant/play.html", "docs/zh-hans/play.html"]) {
+    const html = read(f);
+    assert.match(html, /<svg [^>]*id="xq-defs0"/, f);
+    for (const m of L.defs0.matchAll(/<filter id="([^"]+)"[^>]*><feColorMatrix type="matrix" values="([^"]+)"/g)) {
+      assert.ok(html.includes(`id="${m[1]}"`) && html.includes(`values="${m[2]}"`), `${f}: ${m[1]}`);
+    }
+  }
   // the theme's own rules only ever apply under the root's classes, which only a saved design sets
-  for (const m of css.matchAll(/^([^{}]*(?:filter:url\(#xq-|xq-no-)[^{}]*)\{/gm)) assert.match(m[1], /^\.xq-(theme|no-river|tops-red|tops-black|tiles) /, m[1]);
+  const css = read("docs/css/guide.css") + read("docs/css/site.css") + read("docs/css/play.css");
+  for (const m of css.matchAll(/^([^{}]*(?:filter:url\(#xq-(?!top0-)|xq-no-)[^{}]*)\{/gm)) assert.match(m[1], /^\.xq-(theme|no-river|tops-red|tops-black|tiles) /, m[1]);
   // a piece on a board is its top image and its rim, on the play page and the guide's boards alike
   const tm = read("docs/js/try-moves.js"), play = read("docs/js/play.js"), guide = read("docs/guide.html");
   assert.match(tm, /export const rim = \(p, cx = 0, cy = 0\) => `<circle class="rim \$\{p\.side\}" cx="\$\{cx\}" cy="\$\{cy\}" r="40\.5"\/>`/);
   assert.match(tm, /clip-path="url\(#try-puck-\$\{uid\}\)"\/>\$\{rim\(p\)\}`/);
   assert.match(play, /clip-path="url\(#play-puck\)"\/>\$\{rim\(p\)\}`/);
   assert.match(guide, /clip-path="url\(#puck\)"\/><circle class="rim \$\{k\}" cx="\$\{X\(i\)\}" cy="\$\{Y\(j\)\}" r="40\.5"\/>/);
+});
+
+test("a 2D board's every role is the 3D board's material for the same slot, for every design", () => {
+  // the 3D board's colours are board3d.js readDesign()'s (play3d.js), the 2D board's are resolve()'s custom properties
+  // and filters, or defaultLook()'s without a design; the browser measures the same on the drawn boards
+  const apply = (matrix, [r, g, b]) => {
+    const m = matrix.split(" ").map(Number), v = [r / 255, g / 255, b / 255, 1];
+    return "#" + [0, 1, 2].map(i => Math.round(255 * Math.min(1, Math.max(0, m[i * 5] * v[0] + m[i * 5 + 1] * v[1] + m[i * 5 + 2] * v[2] + m[i * 5 + 4]))))
+      .map(x => x.toString(16).padStart(2, "0")).join("").toUpperCase();
+  };
+  const PALE = hash(["10104", "10100", "10101"], ["13405", "10401", "10205"], ["10604", "11602", "10100"]);
+  const DARK = hash(["10105", "10101", "13405"], ["10200", "11100", "10101"], ["10103", "10101", "13405"]);
+  for (const [name, s] of [["none", null], ["default", DEFAULT], ["default, numbers off", DEFAULT + "&off=numbers"], ["pale", PALE], ["dark", DARK]]) {
+    const three = readDesign(s, STUDIO, CATALOGUE).slots, look = D.resolve(s, STUDIO, CATALOGUE), L = D.defaultLook(STUDIO, CATALOGUE);
+    const v = look.colours ? look.vars : L.vars, defs = look.colours ? look.defs : L.defs0, id = look.colours ? "xq-top-" : "xq-top0-";
+    const matrix = side => defs.match(new RegExp(`<filter id="${id}${side}"[^>]*><feColorMatrix type="matrix" values="([^"]+)"`))[1];
+    const two = {
+      field: v["--xq-field"], frame: v["--xq-frame"].split(" ").pop(), lines: v["--xq-line"],
+      "red disc": apply(matrix("red"), D.TONES.red.disc), "red glyph": apply(matrix("red"), D.TONES.red.glyph), "red rim": v["--xq-red-body"],
+      "black disc": apply(matrix("black"), D.TONES.black.disc), "black glyph": apply(matrix("black"), D.TONES.black.glyph), "black rim": v["--xq-black-body"],
+    };
+    const want = { field: three.board[1].hex, frame: three.board[0].hex, lines: three.board[2].hex, "red disc": three.red[1].hex, "red glyph": three.red[2].hex,
+      "red rim": three.red[0].hex, "black disc": three.black[1].hex, "black glyph": three.black[2].hex, "black rim": three.black[0].hex };
+    for (const k of Object.keys(want)) assert.equal(two[k].toUpperCase(), want[k].toUpperCase(), `${name}: ${k}`);
+  }
 });

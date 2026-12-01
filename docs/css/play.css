@@ -32,7 +32,7 @@
 .play-field .hto.ring{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:9}
 .play-key .hto{fill:var(--xq-accent,#dcb873);stroke:var(--xq-back,#2e1a0a);stroke-width:1.5}
 .play-key .lk{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:2;stroke-dasharray:3.5 2.5}
-.play-key .pr{fill:var(--xq-red-disc,#e1ded6);stroke:var(--xq-red-body,none);stroke-width:1.6}
+.play-key .pr{fill:var(--xq-red-disc,#F7E6DE);stroke:var(--xq-red-body,#847D48);stroke-width:1.6}
 .play-key .sight{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:2.6;stroke-linecap:round}
 .play-field .num circle{fill:var(--xq-back,#2e1a0a);stroke:var(--xq-accent,#dcb873);stroke-width:5}
 .play-field .num text{fill:#f2e9d8;font:700 30px "Noto Sans",sans-serif;text-anchor:middle;dominant-baseline:central}
@@ -223,7 +223,7 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .adv button:focus-visible,.adv a:focus-visible,.adv .term:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .line-nums{position:absolute;inset:0;z-index:4;pointer-events:none}
 .line-nums span{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:var(--xq-back,#2e1a0a);border:2px solid var(--xq-accent,#dcb873);
-  color:var(--xq-mark,#f2e9d8);font:700 13px/20px var(--sans);text-align:center}
+  color:var(--xq-mark,#efe4cf);font:700 13px/20px var(--sans);text-align:center}
 
 /* the piece card: the same dark note as the advisor's, laid out as a card */
 .pcard .pc-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
@@ -392,8 +392,8 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .turn-who{display:flex;align-items:center;gap:9px;min-width:0;font:700 17px/1.2 var(--kai);color:var(--ink)}
 .turn-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .disc{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1.5px rgba(20,10,0,.6),0 1px 2px rgba(0,0,0,.25)}
-.disc.red{background:var(--xq-red-disc,#efe5d2)}
-.disc.black{background:var(--xq-black-disc,#2b2420)}
+.disc.red{background:var(--xq-red-disc,#F7E6DE)}
+.disc.black{background:var(--xq-black-disc,#1E1D1C)}
 .disc.none{background:none;box-shadow:inset 0 0 0 2px var(--mute)}
 .turn-who .spin{flex:none}
 button.nt.chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:36px;margin:0;padding:0 8px 0 12px;border:1.5px solid var(--rule);
