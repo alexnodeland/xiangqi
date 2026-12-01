@@ -147,11 +147,12 @@ test("a live loop takes over its still at the still's own frame, never with redu
   assert.deepEqual(JSON.parse(terms.match(/const LIVE = (\[[^\]]*\]);/)[1]), live, "the loader's list is renders.js's");
   const key = JSON.parse(PASSES.match(/^KEY = (\{[^}]*\})/m)[1]);
   for (const l of live) {
-    assert.ok(new RegExp(`^  ${l}: \\{`, "m").test(loops), `${l}: its scene in loops.js's SHOTS`);
-    assert.ok(key[l], `${l}: a key frame in render/passes.py`);
+    assert.ok(new RegExp(`^  "?${l}"?: \\{`, "m").test(loops), `${l}: its scene in loops.js's SHOTS`);
+    // its still is its key frame: animate.py's loops a frame passes.py names, the guide's turning piece its first
+    assert.ok(key[l] || JSON.parse(read(`docs/renders/${l}/manifest.json`)).key === null, `${l}: a key frame, or its first`);
   }
   // the still is the key frame; the loop is handed it, draws it first, and plays on from it
-  assert.match(renders, /m\.take\(el, \{ mats, off, studio: state\.studio, key: man\.key \}\)/);
+  assert.match(renders, /m\.take\(el, \{ mats, off, studio: state\.studio, key: man\.key \|\| 1 \}\)/);
   assert.match(loops, /l\.frame\(key\);  \/\/ the still's own frame/);
   assert.match(loops, /s\.t0 = t - \(\(s\.f \|\| s\.key\) - 1\) \/ FPS \* 1000;/);
   // reduced motion: renders.js never hands one over, and loops.js wouldn't take it
@@ -258,7 +259,7 @@ test("the designs the renders are made and scored in are design.js's: the first 
     assert.deepEqual(designs[name].map(([h, r, mt]) => [h.toUpperCase(), r, mt]), slots, `${name}: render/designs.json is design.js's materials`);
   }
   // and render/theme.py, which the render scripts take the originals' materials from, reads the first of them
-  assert.match(read("render/theme.py"), /def finish\(slot, design="default"\):/);
+  assert.match(read("render/theme.py"), /DESIGN = os\.environ\.get\("XQ_DESIGN", "default"\)/);
 });
 
 test("the live exploded piece is render/animate.py's explode(): its layers' travel, the steel inside, the turn and flip", () => {
@@ -290,4 +291,29 @@ test("the live exploded piece is render/animate.py's explode(): its layers' trav
   const glb = readFileSync(new URL("../docs/models/black-chariot.glb", import.meta.url));
   const names = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()).nodes.map(n => n.name);
   for (const p of ["glyph", "disc", "bottom", "body", "text"]) assert.ok(names.includes(`black-chariot-${p}`), p);
+});
+
+test("the guide's live turning piece is render/anatomy.py's, laid on the lineage tiles' cream as src/site_assets.py lays it", () => {
+  const an = read("render/anatomy.py"), assets = read("src/site_assets.py"), loops = read("docs/js/loops.js");
+  const shot = loops.slice(loops.indexOf('  "anatomy-side": {'), loops.indexOf("// the start position"));
+  // one turn about the piece's axis, linear, in anatomy.py's frames
+  assert.match(an, /FRAMES = int\(argv\[argv\.index\("--frames"\) \+ 1\]\) if "--frames" in argv else 72/);
+  assert.match(an, /root\.rotation_euler = \(0, 0, 2 \* math\.pi \* f \/ FRAMES\)/);
+  assert.match(shot, /frames: 72, exposure: -1\.3,/); assert.match(an, /scene\.view_settings\.exposure = -1\.3/);
+  assert.match(shot, /turn\.rotation\.z = 2 \* Math\.PI \* \(f - 1\) \/ n;/);
+  // the camera, the lights aimed at the piece's middle, the world
+  assert.ok(an.includes("aim((0, -0.080, 0.016), (0, 0, H * 0.42))") && an.includes("cam.data.lens = 85"));
+  assert.ok(shot.includes("camera: [[0, -0.080, 0.016], [0, 0, PIECE_H * 0.42 * S], 85]"));
+  for (const [loc, w, size] of [["0.06, -0.12, 0.16", "2.4", "0.2"], ["-0.14, -0.02, 0.08", "0.8", "0.25"], ["0.0, 0.12, 0.2", "0.8", "0.3"]]) {
+    assert.ok(an.includes(`area((${loc}), ${w}, ${size})`), loc);
+    assert.ok(shot.includes(`[[${loc}], ${w}, ${size}]`), loc);
+  }
+  assert.ok(an.includes("(Vector((0, 0, H / 2)) - light.location).to_track_quat(\"-Z\", \"Y\")")); assert.ok(shot.includes("lightsAt: [0, 0, PIECE_H / 2 * S]"));
+  assert.match(an, /TILE = \(0\.69, 0\.60, 0\.53\)/); assert.match(an, /inputs\["Strength"\]\.default_value = 0\.15/);
+  assert.ok(shot.includes("world: [[0.69, 0.60, 0.53], 0.15]"));
+  // a shadow catcher on film made transparent, laid on the tile cream: the site's frames and the live loop alike
+  assert.match(an, /is_shadow_catcher = True/); assert.match(an, /film_transparent = True/);
+  assert.ok(assets.includes('TILE = "0xd8c3b2"')); assert.ok(shot.includes('flat: "#d8c3b2"'));
+  // the piece stands on the table by its underside (the models are centred: half its height up)
+  assert.match(an, /root\.location = \(0, 0, -Z0\)/); assert.match(shot, /turn\.position\.z = PIECE_H \/ 2 \* S/);
 });

@@ -140,6 +140,26 @@ export const SHOTS = {
       };
     },
   },
+  "anatomy-side": {
+    // render/anatomy.py's turning piece, the guide's rim view: the black chariot standing on a shadow catcher (only its
+    // shadow reaches the picture), laid on the lineage tiles' cream as src/site_assets.py lays the frames; one turn
+    // fitted on the first theme against anatomy.py's frames (gain, the table's bounce, the catcher's shadow), checked
+    // on the strong design
+    frames: 72, exposure: -1.3, gain: 0.85, world: [[0.69, 0.60, 0.53], 0.15], plane: 4,
+    catcher: 0.7, flat: "#d8c3b2", ao: false, near: 0.001, ground: [[0.69, 0.60, 0.53], 4.5],
+    // its lights aimed at the piece's middle, as anatomy.py's area() aims them: [location, watts, size]
+    lightsAt: [0, 0, PIECE_H / 2 * S],
+    lights: [[[0.06, -0.12, 0.16], 2.4, 0.2], [[-0.14, -0.02, 0.08], 0.8, 0.25], [[0.0, 0.12, 0.2], 0.8, 0.3]],
+    camera: [[0, -0.080, 0.016], [0, 0, PIECE_H * 0.42 * S], 85],
+    shadow: { angle: 0.6, radius: 8, map: 512, near: 0.02, far: 0.6 },
+    /** The piece stands on the table by its underside and turns about its axis, a whole turn in 72 frames. */
+    async build({ root, dress, zUp }) {
+      const turn = new THREE.Group(); turn.position.z = PIECE_H / 2 * S; root.add(turn);
+      const piece = zUp(await model("black-chariot")); dress(piece); turn.add(piece);
+      const n = this.frames;
+      return { frame: f => { turn.rotation.z = 2 * Math.PI * (f - 1) / n; } };
+    },
+  },
 };
 // the start position, as animate.py lays it out: [side, kind, x, y (mm), turn (degrees)]
 const BACK = ["Chariot", "Horse", "Elephant", "Advisor", "General", "Advisor", "Elephant", "Horse", "Chariot"];
@@ -189,12 +209,20 @@ async function lutFor(shot) {
 }
 const LUT_FS = `precision highp float; precision highp sampler3D;
 uniform sampler2D tDiffuse; uniform sampler3D tLut; uniform float lutN, lutLo, lutHi, gain; varying vec2 vUv;
-void main() {
-  vec3 x = max(texture2D(tDiffuse, vUv).rgb, vec3(0.0)) * gain;
+uniform vec4 flatColour;  // a shot laid on a flat colour (display values; a = 1), or none (a = 0)
+vec3 view(vec3 x) {
   float x1 = exp2(lutLo + (lutHi - lutLo) / (lutN - 1.0));
   vec3 s = (log2(max(x, vec3(x1))) - lutLo) / (lutHi - lutLo) * (lutN - 1.0);
   s = clamp(mix(s, x / x1, vec3(lessThan(x, vec3(x1)))), 0.0, lutN - 1.0);
-  gl_FragColor = vec4(texture(tLut, (s + 0.5) / lutN).rgb, 1.0);
+  return texture(tLut, (s + 0.5) / lutN).rgb;
+}
+void main() {
+  vec4 c = texture2D(tDiffuse, vUv);
+  vec3 x = max(c.rgb, vec3(0.0)) * gain;
+  if (flatColour.a > 0.5) {  // its coverage (its light premultiplied by it) laid on the colour, as the site lays it
+    float a = clamp(c.a, 0.0, 1.0);
+    gl_FragColor = vec4(view(x / max(a, 1e-4)) * a + flatColour.rgb * (1.0 - a), 1.0);
+  } else gl_FragColor = vec4(view(x), 1.0);
 }`;
 
 /**
@@ -220,7 +248,8 @@ export async function loop(canvas, { shot, mats, off = new Set(), studio, cells,
     slotMat[g + (i + 1)] = new THREE.MeshStandardMaterial({ color: new THREE.Color(m.hex), roughness: m.roughness, metalness: m.metalness });
   });
   const table = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(0.16, 0.10, 0.06, THREE.LinearSRGBColorSpace), roughness: 0.65 });
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(D.plane, D.plane), table);
+  // the table, or for a shot rendered on a shadow catcher, only the shadows on it (the rest of the frame is clear)
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(D.plane, D.plane), D.catcher ? new THREE.ShadowMaterial({ opacity: D.catcher }) : table);
   plane.receiveShadow = true;
   root.add(plane);
   const dress = o => o.traverse(m => {
@@ -233,7 +262,7 @@ export async function loop(canvas, { shot, mats, off = new Set(), studio, cells,
   const motion = await D.build({ root, dress, zUp, cells });
   // the camera: Blender's lens is across the frame's width (a 36 mm sensor)
   const [loc, tgt, lens] = D.camera, three = v => new THREE.Vector3(v[0], v[2], -v[1]);
-  const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.01, 20);
+  const camera = new THREE.PerspectiveCamera(30, 16 / 9, D.near ?? 0.01, 20);
   // where the camera is at frame f: still, or on its pivot (about Blender's z at the origin), looking at its target
   const toThree = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);  // Blender's z up
   const cameraAt = f => {
@@ -251,17 +280,24 @@ export async function loop(canvas, { shot, mats, off = new Set(), studio, cells,
   const aim = aspect => { camera.aspect = aspect; camera.fov = 2 * Math.atan(Math.tan(Math.atan(18 / lens)) / aspect) * 180 / Math.PI; camera.updateProjectionMatrix(); };
   // the lights: the scene's area lights (Blender's P watts over a size x size square is a radiance of P / (pi A)), and
   // the key's shadow from a spot of its power
-  D.lights.forEach(([p, rot, P, size], i) => {
+  D.lights.forEach((light, i) => {
+    const [p, rot, P, size] = D.lightsAt ? [light[0], null, light[1], light[2]] : light;
     const l = new THREE.RectAreaLight(0xffffff, P / (Math.PI * size * size), size, size);
-    l.position.set(...p); l.rotation.set(...rot.map(d => d * Math.PI / 180), "ZYX");
+    l.position.set(...p);
+    if (rot) l.rotation.set(...rot.map(d => d * Math.PI / 180), "ZYX");
+    else {  // aimed at a point: Blender's to_track_quat("-Z", "Y"), in Blender's own frame
+      const c = new THREE.PerspectiveCamera(); c.up.set(0, 0, 1); c.position.set(...p); c.lookAt(...D.lightsAt);
+      l.quaternion.copy(c.quaternion);
+    }
     root.add(l);
     if (i === 0) {
       root.updateMatrixWorld(true);
       const spot = new THREE.SpotLight(0xffffff, P / Math.PI, 0, D.shadow?.angle ?? Math.PI / 2, 1, 2);
       l.getWorldPosition(spot.position);
       spot.target.position.copy(spot.position).add(new THREE.Vector3(0, 0, -1).applyQuaternion(l.getWorldQuaternion(new THREE.Quaternion())));
-      spot.castShadow = true; spot.shadow.mapSize.set(2048, 2048); spot.shadow.radius = D.shadow?.radius ?? 10; spot.shadow.blurSamples = 16;
-      spot.shadow.camera.near = 0.2; spot.shadow.camera.far = 2; spot.shadow.bias = -0.0004;
+      const map = D.shadow?.map ?? 2048;  // a coarser map blurs wider: the soft shadow of a large light close by
+      spot.castShadow = true; spot.shadow.mapSize.set(map, map); spot.shadow.radius = D.shadow?.radius ?? 10; spot.shadow.blurSamples = 16;
+      spot.shadow.camera.near = D.shadow?.near ?? 0.2; spot.shadow.camera.far = D.shadow?.far ?? 2; spot.shadow.bias = -0.0004;
       // the shadow alone: the same spot unshadowed and negative cancels it wherever it isn't shadowed, so the area
       // light itself does the shading and the spot only takes its light away where something stands in it
       const anti = spot.clone(); anti.intensity = -spot.intensity; anti.castShadow = false;
@@ -269,10 +305,13 @@ export async function loop(canvas, { shot, mats, off = new Set(), studio, cells,
       scene.add(spot, spot.target, anti, anti.target);
     }
   });
-  const [wc, ws] = D.world;
-  const env = new THREE.DataTexture(new Float32Array(Array(64 * 32).fill([wc[0] * ws, wc[1] * ws, wc[2] * ws, 1]).flat()), 64, 32, THREE.RGBAFormat, THREE.FloatType);
+  // the world's light all round; for a shot on a shadow catcher, the lower half the light its table bounces (Cycles'
+  // catcher, hidden from the camera, still lights what stands on it: the tile cream warms the piece from below)
+  const [wc, ws] = D.world, [gc, gs] = D.ground || [wc, ws];
+  const env = new THREE.DataTexture(new Float32Array(Array.from({ length: 64 * 32 }, (_, i) => i < 64 * 16
+    ? [gc[0] * gs, gc[1] * gs, gc[2] * gs, 1] : [wc[0] * ws, wc[1] * ws, wc[2] * ws, 1]).flat()), 64, 32, THREE.RGBAFormat, THREE.FloatType);
   env.mapping = THREE.EquirectangularReflectionMapping; env.colorSpace = THREE.LinearSRGBColorSpace; env.needsUpdate = true;
-  scene.environment = env; scene.background = env;
+  scene.environment = env; scene.background = D.catcher ? null : env;
 
   const lut = await lutFor(shot);
   let composer = null, W = 0, H = 0;
@@ -283,12 +322,17 @@ export async function loop(canvas, { shot, mats, off = new Set(), studio, cells,
     renderer.setPixelRatio(1); renderer.setSize(pw, ph, false);
     if (composer) composer.dispose();
     composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(pw, ph, { type: THREE.HalfFloatType, samples: 4 }));
-    composer.addPass(new RenderPass(scene, camera));
-    const ao = new GTAOPass(scene, camera, pw, ph);
-    ao.updateGtaoMaterial({ radius: 0.012, distanceExponent: 1, thickness: 0.004, scale: 1, samples: 16 });
-    composer.addPass(ao);
+    const pass = new RenderPass(scene, camera);
+    if (D.catcher) { pass.clearColor = new THREE.Color(0, 0, 0); pass.clearAlpha = 0; }  // its coverage, for the flat colour
+    composer.addPass(pass);
+    if (D.ao !== false) {
+      const ao = new GTAOPass(scene, camera, pw, ph);
+      ao.updateGtaoMaterial({ radius: 0.012, distanceExponent: 1, thickness: 0.004, scale: 1, samples: 16 });
+      composer.addPass(ao);
+    }
     composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, tLut: { value: lut.tex }, lutN: { value: lut.n }, lutLo: { value: lut.lo }, lutHi: { value: lut.hi },
-      gain: { value: gain ?? D.gain ?? 1 } },
+      gain: { value: gain ?? D.gain ?? 1 },
+      flatColour: { value: new THREE.Vector4(...(D.flat ? [1, 3, 5].map(i => parseInt(D.flat.slice(i, i + 2), 16) / 255) : [0, 0, 0]), D.flat ? 1 : 0) } },
       vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: LUT_FS }));
     composer.addPass(new SMAAPass(pw, ph));
     canvas.width = pw; canvas.height = ph;

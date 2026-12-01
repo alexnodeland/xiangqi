@@ -281,7 +281,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
 - **The site's originals are in the studio's first theme:** the render scripts take every part's material from
   `render/theme.py` (the first theme with each line's finish, `render/designs.json` "default", which a test holds to
   design.js), so `just render`, `anatomy.py` and `just animate` make stills and loops in the colours every board on the
-  site shows. The table, the tile cream and the steel keep the scripts' own.
+  site shows. The table, the tile cream and the steel keep the scripts' own. `XQ_DESIGN=strong` renders a script in
+  another of designs.json's designs instead (a truth to measure a live loop against; never for the site's originals).
 - **The renders in the reader's design:** every still of the set, and each loop's key frame, follows the reader's
   studio design (only for a reader with a design of their own).
   - **Marking:** a picture or a loop carries `data-render="<shot>"`, the shot named after its own image
@@ -313,11 +314,14 @@ site use the custom domain, and `tests/test_site.py` holds that.
     through the shot's LUT, with GTAO, the key's shadow, MSAA, SMAA and 2x supersampling. It fades in on the still's
     own key frame and plays on; one plays at a time (the most visible; loops as visible as each other, like the Build
     page's side-by-side flyover and settling set, take turns, a whole loop each), only on screen and in a visible
-    tab; reduced motion keeps the still. The guide's turning piece (anatomy-side) isn't live: a design shows its still. Each loop's `gain` (the light before the
+    tab; reduced motion keeps the still. The guide's turning piece (anatomy-side) is live too, on a shadow catcher
+    like anatomy.py's (three's ShadowMaterial over a clear frame, the table's bounce as the lighting's lower half) and
+    laid on the tile cream in the LUT pass, as src/site_assets.py lays the original frames. Each loop's `gain` (the light before the
     LUT) is fitted on the script's own colours against its EEVEE frames and checked on the other designs. Live so far,
     CIEDE2000 against the EEVEE frames: the fold 0.7, the flyover 1.3-1.5, the settling set (assemble) 0.9-1.0, the
     exploded piece 0.9 (its layers are the chariot model's own nodes, each holding the model's mm -> m scale; its steel
-    disc and magnet are cylinders, as the script makes them). Every loop on the site is live.
+    disc and magnet are cylinders, as the script makes them), the guide's turning piece 0.9 (against anatomy.py's
+    Cycles frames). Every loop on the site is live.
   - **Blender 5 keeps an action's F-curves in a channelbag per slot:** `render/animate.py`'s `fcurves()` reaches them
     through `bpy_extras.anim_utils`. Its old `getattr(action, "fcurves", [])` found nothing in Blender 5, so
     `smooth()` and the flyover's linear turn were skipped silently, and the flyover eased in and out until the

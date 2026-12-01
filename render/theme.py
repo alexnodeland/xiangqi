@@ -16,6 +16,9 @@ import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DESIGNS = json.load(open(os.path.join(HERE, "designs.json")))
+# the design the scripts render in: the first theme, or another of designs.json's for a truth to measure against
+# (XQ_DESIGN=strong blender -b -P render/anatomy.py); the site's originals are always the first theme's
+DESIGN = os.environ.get("XQ_DESIGN", "default")
 SLOTS = ["board1", "board2", "board3", "red1", "red2", "red3", "black1", "black2", "black3"]
 BOARD_SLOT = {"body": 1, "field": 2, "lineage": 2, "guide": 2, "lines": 3, "numbers": 3, "talk": 3, "river": 3,
               "palace": 3}
@@ -47,13 +50,13 @@ def lin(h):
     return tuple(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c)
 
 
-def finish(slot, design="default"):
+def finish(slot, design=None):
     """A slot's (linear colour, roughness, metalness) in a design (render/designs.json)."""
-    hexa, rough, metal = DESIGNS[design][SLOTS.index(slot)]
+    hexa, rough, metal = DESIGNS[design or DESIGN][SLOTS.index(slot)]
     return lin(hexa), rough, metal
 
 
-def material(name, design="default"):
+def material(name, design=None):
     """The material of a model part in the first theme (or another design), made once per scene and found again by
     its name (a script that starts a new scene, as animate.py does per loop, gets new ones); None for a part the
     studio doesn't colour."""
@@ -62,6 +65,7 @@ def material(name, design="default"):
     p = part_of(name)
     if not p:
         return None
+    design = design or DESIGN
     slot = "%s%d" % p[:2]
     key = "theme-%s-%s" % (design, slot)
     m = bpy.data.materials.get(key)
