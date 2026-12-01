@@ -1,0 +1,57 @@
+{
+ "shot": "pieces-undersides",
+ "w": 1200,
+ "h": 547,
+ "rough": [
+  0.26,
+  0.5,
+  0.88
+ ],
+ "encoding": "sqrt(x / (1 + x)), 8 bits",
+ "lut": {
+  "n": 33,
+  "lo": -12.0,
+  "hi": 6.0
+ },
+ "slots": [
+  "board1",
+  "board2",
+  "board3",
+  "red1",
+  "red2",
+  "red3",
+  "black1",
+  "black2",
+  "black3"
+ ],
+ "features": [
+  "side",
+  "saying",
+  "river",
+  "palace",
+  "numbers",
+  "talk",
+  "lineage",
+  "guide"
+ ],
+ "flat": null,
+ "key": null,
+ "bytes": {
+  "diff.webp": 9038,
+  "bg.webp": 47380,
+  "gloss-lo.webp": 28742,
+  "gcol-lo.webp": 13978,
+  "gloss-mid.webp": 21054,
+  "gcol-mid.webp": 10748,
+  "gloss-hi.webp": 13074,
+  "gcol-hi.webp": 7178,
+  "slots-board.webp": 70,
+  "slots-red.webp": 48860,
+  "slots-black.webp": 48810,
+  "feat-a.webp": 73924,
+  "feat-b.webp": 70,
+  "feat-c.webp": 70,
+  "lut.png": 21971,
+  "total": 344967
+ }
+}

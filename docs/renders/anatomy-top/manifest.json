@@ -1,0 +1,58 @@
+{
+ "shot": "anatomy-top",
+ "w": 480,
+ "h": 480,
+ "rough": [
+  0.26,
+  0.5,
+  0.88
+ ],
+ "encoding": "sqrt(x / (1 + x)), 8 bits",
+ "lut": {
+  "n": 33,
+  "lo": -12.0,
+  "hi": 6.0
+ },
+ "slots": [
+  "board1",
+  "board2",
+  "board3",
+  "red1",
+  "red2",
+  "red3",
+  "black1",
+  "black2",
+  "black3"
+ ],
+ "features": [
+  "side",
+  "saying",
+  "river",
+  "palace",
+  "numbers",
+  "talk",
+  "lineage",
+  "guide"
+ ],
+ "flat": "#d8c3b2",
+ "key": null,
+ "bytes": {
+  "diff.webp": 4032,
+  "bg.webp": 10122,
+  "alpha.webp": 25244,
+  "gloss-lo.webp": 6762,
+  "gcol-lo.webp": 3182,
+  "gloss-mid.webp": 4632,
+  "gcol-mid.webp": 2510,
+  "gloss-hi.webp": 3812,
+  "gcol-hi.webp": 1810,
+  "slots-board.webp": 52,
+  "slots-red.webp": 52,
+  "slots-black.webp": 16430,
+  "feat-a.webp": 1698,
+  "feat-b.webp": 52,
+  "feat-c.webp": 52,
+  "lut.png": 21633,
+  "total": 102075
+ }
+}

@@ -1,42 +1,72 @@
-// The set's renders in the reader's design (docs/js/renders.js, docs/js/loops.js): the shots' files, the loop's keys
-// against render/animate.py, the cache's key, and that a reader without a design loads none of it.
-// `node --test "tests/*.test.mjs"`.
+// The set's renders in the reader's design (docs/js/renders.js, docs/js/loops.js, the loader in docs/js/terms.js): the
+// shots' files, each shot's script, the loop's keys against render/animate.py, the cache's key, and that a reader
+// without a design loads none of it. `node --test "tests/*.test.mjs"`.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import test from "node:test";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const STUDIO = JSON.parse(read("data/studio.json"));
+const PAGES = ["index.html", "guide.html", "print.html"].flatMap(p => [p, `zh-hant/${p}`, `zh-hans/${p}`]);
+const PASSES = read("render/passes.py");
 
-test("every shot a page names has its passes, masks, LUT and manifest, the sizes the manifest says", () => {
-  const names = new Set();
-  for (const page of ["docs/index.html", "docs/zh-hant/index.html", "docs/zh-hans/index.html"]) {
-    for (const m of read(page).matchAll(/data-xq-render="([a-z]+)"/g)) names.add(m[1]);
+/** Every shot a page marks: data-render on its pictures and loops, and the download thumbnails print.html's script
+ * adds from its PIC table (data-render="${PIC[f].slice(4, -4)}": the image's own name). */
+function marked() {
+  const shots = new Set();
+  for (const page of PAGES) {
+    const html = read("docs/" + page);
+    for (const m of html.matchAll(/data-render="([a-z-]+)"/g)) shots.add(m[1]);
+    const pic = html.match(/const PIC = (\{[^}]*\})/);
+    if (pic) for (const f of Object.values(JSON.parse(pic[1]))) shots.add(f.slice(4, -4));
   }
-  assert.deepEqual([...names].sort(), ["play", "tops"]);
-  for (const shot of names) {
+  return shots;
+}
+
+test("the pages mark every still and loop the reader's design changes", () => {
+  const shots = marked();
+  for (const s of ["board-play", "board-open", "board-closed", "board-tray-lineage", "board-lid-guide", "pieces-tops",
+    "pieces-undersides", "pieces-coupon", "pieces-turn-red-horse", "pieces-turn-black-general", "anatomy-top",
+    "anatomy-bottom", "anatomy-board", "anatomy-side", "fold", "flyover", "assemble", "explode"]) assert.ok(shots.has(s), s);
+  // a picture's shot is its own image, so the attribute can't name another
+  for (const page of PAGES) {
+    for (const m of read("docs/" + page).matchAll(/<img [^>]*src="(?:\.\.\/)?img\/([a-z/-]+)\.jpg"[^>]*data-render="([a-z-]+)"/g)) {
+      assert.equal(m[1].replace("/", "-"), m[2], page);
+    }
+  }
+  assert.match(read("docs/print.html"), /<img class="thumb" src="\$\{ROOT\}\$\{PIC\[f\]\}"[^>]* data-render="\$\{PIC\[f\]\.slice\(4, -4\)\}">/);
+});
+
+test("every marked shot is rendered by its own script, and has its passes, masks, LUT and manifest", () => {
+  const tex = JSON.parse(read("docs/js/renders.js").match(/const TEX = (\[[^\]]+\])/)[1].replace(/\s+/g, " "));
+  const finishes = Object.values(JSON.parse(read("docs/js/design.js").match(/export const FINISH = (\{[\s\S]*?\});/)[1]));
+  for (const shot of marked()) {
+    assert.match(PASSES, new RegExp(`"${shot}": \\("(render_board|render_pieces|anatomy|animate)\\.py"`), `${shot} in passes.py's SHOTS`);
     const man = JSON.parse(read(`docs/renders/${shot}/manifest.json`));
+    assert.equal(man.shot, shot);
     assert.deepEqual(man.rough, [0.26, 0.5, 0.88], "the catalogue's extremes and PLA Basic's own roughness");
-    assert.deepEqual(man.features.sort(), STUDIO.features.map(f => f.id).sort(), "a mask for every inscription the studio leaves off");
+    assert.deepEqual([...man.features].sort(), STUDIO.features.map(f => f.id).sort(), "a mask for every inscription");
     for (const [f, n] of Object.entries(man.bytes)) {
       if (f === "total") continue;
       assert.equal(statSync(new URL(`../docs/renders/${shot}/${f}`, import.meta.url)).size, n, `${shot}/${f}`);
     }
-    // what renders.js reads, every one shipped
-    const src = read("docs/js/renders.js"), tex = JSON.parse(src.match(/const TEX = (\[[^\]]+\])/)[1].replace(/\s+/g, " "));
-    for (const t of tex) assert.ok(existsSync(new URL(`../docs/renders/${shot}/${t}.webp`, import.meta.url)), `${shot}/${t}`);
-    // the passes' finishes reach every line's: the passes span the catalogue's roughnesses
-    const lines = Object.values(JSON.parse(read("docs/js/design.js").match(/export const FINISH = (\{[\s\S]*?\});/)[1].replace(/"/g, '"')));
-    for (const [r] of lines) assert.ok(r >= man.rough[0] && r <= man.rough[2], `roughness ${r} inside the passes`);
+    for (const t of [...tex, ...(man.flat ? ["alpha"] : [])]) assert.ok(existsSync(new URL(`../docs/renders/${shot}/${t}.webp`, import.meta.url)), `${shot}/${t}`);
+    for (const [r] of finishes) assert.ok(r >= man.rough[0] && r <= man.rough[2], `roughness ${r} inside the passes`);
   }
 });
 
-test("the live fold is render/animate.py's: its frames, its keys and its camera", async () => {
-  globalThis.document ??= { documentElement: { dataset: {} } };
+test("a loop's still is its key frame, and the anatomy pictures lie on the lineage tiles' cream as the site lays them", () => {
+  const key = JSON.parse(PASSES.match(/^KEY = (\{[^}]*\})/m)[1].replace(/"/g, '"'));
+  for (const [loop, frame] of Object.entries(key)) assert.equal(JSON.parse(read(`docs/renders/${loop}/manifest.json`)).key, frame, loop);
+  assert.match(read("src/site_assets.py"), /"-background", "#d8c3b2"/);
+  for (const s of ["anatomy-top", "anatomy-bottom", "anatomy-side"]) assert.equal(JSON.parse(read(`docs/renders/${s}/manifest.json`)).flat, "#d8c3b2", s);
+  assert.equal(JSON.parse(read("docs/renders/anatomy-board/manifest.json")).flat, null, "the board view is rendered on its own table");
+});
+
+test("the live fold is render/animate.py's: its frames, its keys and its camera", () => {
   const anim = read("render/animate.py"), fold = anim.slice(anim.indexOf("def fold():"), anim.indexOf("def flyover():"));
   const n = 7 * 24;
   assert.match(fold, /n = 7 \* FPS/);
-  // the hinge's keys: (frame, degrees) as fractions of the loop
   const keys = [...fold.matchAll(/\((1|n|int\(([\d.]+) \* n\)), (-?\d+)\)/g)].map(m => [m[1] === "1" ? 1 : m[1] === "n" ? n : Math.floor(+m[2] * n), +m[3]]);
   const loopsSrc = read("docs/js/loops.js");
   const fn = new Function("n", "return " + loopsSrc.match(/keys: n => (\[\[1, 0\][^\n]*\]),\n/)[1]);
@@ -47,23 +77,61 @@ test("the live fold is render/animate.py's: its frames, its keys and its camera"
   assert.match(anim, /sc\.view_settings\.exposure = -0\.7/);
 });
 
-test("a render is cached by the design's own key, so another page or a later visit shows it at once", () => {
+test("a render is cached by the design's own key and the passes' version, one composite at a time", () => {
   const src = read("docs/js/renders.js");
   assert.match(src, /const key = custom \? state\.look\.key : "first-theme";/, "the look's key: the design without its view");
-  assert.match(src, /const name = `\$\{DIR\(shot\)\}__design\?\$\{encodeURIComponent\(key\)\}&v=\$\{v\}`;/, "and the passes' version");
-  assert.match(src, /blob = await serial\(\(\) => composite\(shot, mats, off\)\);/, "one composite at a time");
+  assert.match(src, /const name = `\$\{DIR\(shot\)\}__design\?\$\{encodeURIComponent\(key\)\}&v=\$\{v\}`;/);
+  assert.match(src, /blob = await serial\(\(\) => composite\(shot, mats, off\)\);/);
   assert.match(src, /caches\.open\(CACHE\)/);
 });
 
 test("a reader without a design loads none of it, and the switch for everyone is off", () => {
-  for (const page of ["docs/index.html", "docs/zh-hant/index.html"]) {
-    const html = read(page), loader = html.match(/<script type="module">\n\/\/ The set's renders[\s\S]*?<\/script>/)[0];
-    assert.match(loader, /const RENDERS_FOR_ALL = false,/);
-    assert.match(loader, /const want = \(\) => RENDERS_FOR_ALL \|\| \(cl\.contains\("xq-saved"\) && !cl\.contains\("xq-orig"\)\);/);
-    assert.match(loader, /if \(want\(\)\) go\(\); else addEventListener\("xqdesign:change"/);
-    assert.equal((loader.match(/import\(/g) || []).length, 1, "one import, inside go()");
+  const terms = read("docs/js/terms.js"), boot = terms.slice(terms.indexOf("// The set's renders in the reader's studio design"));
+  assert.match(boot, /const RENDERS_FOR_ALL = false;/);
+  assert.match(boot, /if \(!document\.querySelector\("\[data-render\]"\)\) return;/);
+  assert.match(boot, /const want = \(\) => RENDERS_FOR_ALL \|\| own\(\);/);
+  assert.match(boot, /if \(want\(\)\) go\(\);/);
+  assert.equal((boot.match(/import\(/g) || []).length, 1, "one import, inside go()");
+  // the test the look script in each page's head makes, so the two can't disagree about whose design is shown
+  assert.ok(read("docs/index.html").includes('l.key===d.replace(/^#/,"").split("&").filter(function(p){return p.indexOf("view=")}).join("&")'));
+  assert.ok(boot.includes('l.key === d.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&")'));
+  for (const page of PAGES) {
+    const html = read("docs/" + page);
+    assert.match(html, /<script[^>]* src="(\.\.\/)?js\/terms\.js\?v=[0-9a-f]+"[^>]*><\/script>/, `${page} loads the loader`);
     assert.doesNotMatch(html, /<script[^>]+src="[^"]*(renders|loops)\.js/, "never a static script");
   }
-  // three.js and the models reach the page only through loops.js, which renders.js imports only for a marked video
-  assert.match(read("docs/js/renders.js"), /if \(document\.querySelector\("video\[data-xq-loop\]"\)\) \{\n\s+loops = loops \|\| import\("\.\/loops\.js\?v=[0-9a-f]+"\);/);
+});
+
+test("no shader names a variable with a word GLSL ES 3.00 reserves (\"flat\" once failed to compile, in every browser)", () => {
+  // GLSL ES 3.00 section 3.7: its keywords that aren't types, and the words reserved for future use
+  const RESERVED = new Set(("attribute const uniform varying layout centroid flat smooth break continue do for while switch case " +
+    "default if else in out inout invariant discard return lowp mediump highp precision struct true false coherent volatile " +
+    "restrict readonly writeonly resource atomic_uint noperspective patch sample subroutine common partition active asm class " +
+    "union enum typedef template this goto inline noinline public static extern external interface long short double half " +
+    "fixed unsigned superp input output filter sizeof cast namespace using").split(" "));
+  const TYPES = "(?:float|int|uint|bool|vec[234]|ivec[234]|uvec[234]|bvec[234]|mat[234]|sampler2D|sampler3D|samplerCube)";
+  for (const file of ["docs/js/renders.js", "docs/js/loops.js"]) {
+    const src = read(file);
+    for (const glsl of src.matchAll(/`(#version 300 es[\s\S]*?|[^`]*gl_FragColor[^`]*|[^`]*void main\(\)[^`]*)`/g)) {
+      for (const d of glsl[1].matchAll(new RegExp(`\\b${TYPES}\\s+([\\w\\s,\\[\\]0-9=.()+*\\/-]+?);`, "g"))) {
+        for (const part of d[1].split(",")) {
+          const name = part.trim().match(/^(\w+)/);
+          if (name) assert.ok(!RESERVED.has(name[1]), `${file}: "${name[1]}" is reserved in GLSL ES 3.00`);
+        }
+      }
+    }
+  }
+  // and the one that did it, by name: the flat colour is flatColour
+  assert.match(read("docs/js/renders.js"), /uniform vec4 flatColour;/);
+});
+
+test("the note beside the renders is the guide's own, translated, and so are the loops' button's words", () => {
+  const src = read("docs/js/renders.js"), zh = JSON.parse(read("data/i18n/zh-Hant.json")).js;
+  const note = src.match(/^const NOTE = '([^']+)';$/m)[1];
+  assert.ok(read("docs/guide.html").includes(`<p class="xq-note">${note}</p>`), "the guide's note, word for word");
+  assert.ok(zh[note], "its translation, for the Chinese pages");
+  for (const s of ["The original colours", "Play it in the original colours", "Back to your colours"]) {
+    assert.ok(src.includes(`"${s}"`), s);
+    assert.ok(zh[s], `${s}: translated`);
+  }
 });

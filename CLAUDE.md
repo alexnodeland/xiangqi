@@ -241,18 +241,31 @@ site use the custom domain, and `tests/test_site.py` holds that.
     kept and every page shows the first theme until it's turned back.
   - Not themed on purpose: renders, photos and loops (`docs/img/*.jpg`, `docs/media/`), the studio (it is the design),
     the rules card (printed on paper), the favicon and the site's own UI.
-- **The renders in the reader's design** (phase 2 samples: board-play and pieces-tops, and the fold loop).
-  - **Stills, recoloured Blender passes:** `render/passes.py` re-renders a shot by its own script's scene with the
-    light passes (diffuse; glossy at 0.26, 0.5 and 0.88, the catalogue's extremes and PLA Basic) and AOV masks per
-    filament slot and per inscription; `src/passes_pack.py` packs them into `docs/renders/<shot>/` (WebP, a LUT of
-    Blender's own view transform, manifest.json) and scores them against Cycles' render of each design.
-    `docs/js/renders.js` rebuilds an `img[data-xq-render]` in one WebGL2 context, caches it in Cache Storage by the
-    design's key and crossfades it in place.
-  - **Loops, live:** `docs/js/loops.js` plays a `video[data-xq-loop]` as its motion over the site's models, scripted
-    from `render/animate.py` (a test holds the keys and camera to it), through the same LUT, with GTAO, a soft shadow,
-    MSAA, SMAA and 2x supersampling; one at a time, only while visible, a still with reduced motion.
-  - **Who sees them:** only a reader with a design of their own (the loader at the end of index.html); everyone else
-    keeps the Blender originals until `RENDERS_FOR_ALL` in that loader is set true. Both load nothing without a design.
+- **The renders in the reader's design:** every still of the set, and each loop's key frame, follows the reader's
+  studio design (only for a reader with a design of their own).
+  - **Marking:** a picture or a loop carries `data-render="<shot>"`, the shot named after its own image
+    (`img/board-open.jpg` is `board-open`, `img/anatomy/top.jpg` is `anatomy-top`, a loop is its video's name);
+    print.html's download thumbnails get theirs in the `PIC` template. Pages change by that attribute only.
+  - **Making a shot:** `render/passes.py -- --shots a,b --out DIR --root <checkout with out/>` runs the shot's own
+    script (render_board.py, render_pieces.py, anatomy.py, animate.py) with its render call caught, recolours the
+    models by their names (a slot and an inscription each) and renders: the light passes (diffuse; glossy at 0.26,
+    0.5 and 0.88) with AOV masks, Blender's view transform as a LUT, and Cycles' truth in the script's materials, the
+    studio's first theme and a strong design (`render/designs.json`). A loop is its key frame (`KEY`), in Cycles.
+    `src/passes_pack.py SHOT DIR/SHOT --original IMG` packs `docs/renders/<shot>/` and scores it (CIEDE2000 against
+    Cycles: about 0.9 in the first theme, 0.8-1.3 in the strong design). A test holds every marked shot to its files.
+  - **Showing it:** `docs/js/renders.js` rebuilds a shot in one WebGL2 context, caches it in Cache Storage by the
+    design's key and the passes' version, crossfades a picture in place, and gives a loop its key frame as the poster
+    with its video held back (nothing downloads or plays) and a small button to play the original colours.
+  - **Loading it:** the loader at the end of `docs/js/terms.js` (on index, guide, print): nothing without a
+    `data-render` on the page or a design of the reader's own; `RENDERS_FOR_ALL` there shows every reader the first
+    theme's renders once flipped.
+  - **The note:** the guide's "Shown in your studio colours · Show the original" note is put beside a page's first
+    renders by renders.js when they first show (in their figure, after the guide's grid of piece views), unless that
+    section has its own; design.js shows it and handles it, on print.html too.
+  - **Known limit:** the stills are rendered 1200 px wide (the originals 1600), and the Build page's picture viewer
+    shows the 1200 px render.
+  - **Live loops (next):** `docs/js/loops.js` plays the fold over the site's models, scripted from
+    `render/animate.py` (a test holds the keys and camera to it); not yet wired to the pages.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.

@@ -204,3 +204,44 @@ document.querySelectorAll("details.langs").forEach(d => {
   addEventListener("resize", () => { if (current) place(current); });
   if (window.visualViewport) visualViewport.addEventListener("resize", () => { if (current) place(current); });
 })();
+// The set's renders in the reader's studio design (js/renders.js): on a page that marks a picture or a loop
+// data-render="<shot>", for a reader with a design of their own (the test the look script in each page's head makes),
+// and for every reader once RENDERS_FOR_ALL is true. A marked loop gives up its video at once, before it can download
+// or play, for the still of its key frame; if the renders can't run, the video gets it back.
+(() => {
+  const RENDERS_FOR_ALL = false;
+  if (!document.querySelector("[data-render]")) return;
+  const own = () => {
+    try {
+      const s = localStorage, d = s.getItem("xq-studio"), l = d && JSON.parse(s.getItem("xq-look") || "null");
+      return !!(l && l.v === 1 && l.custom && !s.getItem("xq-original") &&
+        l.key === d.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&"));
+    } catch (e) { return false; }
+  };
+  const want = () => RENDERS_FOR_ALL || own();
+  const videos = () => document.querySelectorAll("video[data-render]");
+  const srcs = v => [v, ...v.querySelectorAll("source")];
+  const hold = v => {
+    let held = false;
+    for (const el of srcs(v)) if (el.hasAttribute("src")) { el.dataset.src = el.getAttribute("src"); el.removeAttribute("src"); held = true; }
+    if (held) v.load();
+  };
+  const release = v => {
+    let back = false;
+    for (const el of srcs(v)) if (el.dataset.src) { el.setAttribute("src", el.dataset.src); delete el.dataset.src; back = true; }
+    if (back) v.load();
+  };
+  let started = false;
+  const go = () => {
+    if (started) return;
+    started = true;
+    videos().forEach(hold);
+    import("./renders.js?v=2580e6cf32").then(m => m.start({ forAll: RENDERS_FOR_ALL })).catch(() => videos().forEach(release));
+  };
+  if (want()) go();
+  else {  // a design saved or shown later: on this page (design.js) or in another tab (the studio's)
+    const later = () => { if (want()) go(); };
+    addEventListener("xqdesign:change", later);
+    addEventListener("storage", e => { if (!e.key || e.key.startsWith("xq-")) later(); });
+  }
+})();

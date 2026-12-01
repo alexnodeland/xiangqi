@@ -4,13 +4,15 @@
 # ///
 """A shot's passes (render/passes.py) packed for the browser, and scored.
 
-    uv run --script src/passes_pack.py SHOT DIR [--original PNG] [--q 92]
+    uv run --script src/passes_pack.py SHOT DIR [--original IMAGE] [--q 92]
 
-Writes docs/renders/<shot>/: the light passes as 8-bit WebP (x -> sqrt(x / (1 + x)), so the bright end keeps its
-steps), the slot and inscription masks as lossless WebP, Blender's view transform as a LUT, and manifest.json; then
-rebuilds the shot offline the way docs/js/renders.js does, in the scripts' own materials, the studio's first theme
+DIR is render/passes.py's folder for the shot. Writes docs/renders/<shot>/: the light passes as 8-bit WebP
+(x -> sqrt(x / (1 + x)), so the bright end keeps its steps), the slot and inscription masks as lossless WebP (and the
+coverage, for a shot the site lays on a flat colour), Blender's view transform as a LUT, and manifest.json; then
+rebuilds the shot offline the way docs/js/renders.js does, in the script's own materials, the studio's first theme
 and a strongly different design (with and without inscriptions left off), and scores each against Blender's own render
-of it (CIEDE2000 mean and 95th percentile, SSIM), losslessly and from the shipped files.
+of it (CIEDE2000 mean and 95th percentile, SSIM), losslessly and from the shipped files; and the script's materials
+against the site's own image of the shot (--original).
 """
 
 import io
@@ -58,13 +60,15 @@ def read_exr(path):
                 bits = name.split(".")
                 key = bits[-2] if len(bits) >= 2 else bits[0]
                 out.setdefault(NAMES.get(key, key), {})[bits[-1]] = np.asarray(ch.pixels, dtype=np.float32)
-    return {k: np.stack([c[x] for x in "RGB" if x in c] or [c[x] for x in sorted(c)], -1) for k, c in out.items()}
+    return {k: np.stack([c[x] for x in "RGBA" if x in c] or [c[x] for x in sorted(c)], -1) for k, c in out.items()}
 
 
 def passes(path):
     p = read_exr(path)
     total = lambda *n: sum(p[k][..., :3] for k in n if k in p)  # noqa: E731
+    c = p["Combined"]
     return {
+        "alpha": c[..., 3:4] if c.shape[-1] == 4 else np.ones(c.shape[:2] + (1,), np.float32),
         "diff": total("DiffDir", "DiffInd"),
         "gloss": total("GlossDir", "GlossInd"),
         "gcol": p["GlossCol"][..., :3],
@@ -128,9 +132,14 @@ ORIG = {
 }
 
 
+SCRIPT = json.load(open(os.path.join(DIR, "slots.json")))  # the script's own material for each slot it uses
+FLAT = SCRIPT.get("flat")
+
+
 def slots_of(name):
     if name == "orig":
-        return [ORIG[n] for n in ("cream", "brown", "white", "bronze", "white", "black", "bronze", "black", "white")]
+        first = [ORIG[n] for n in ("cream", "brown", "white", "bronze", "white", "black", "bronze", "black", "white")]
+        return [tuple(SCRIPT["slots"][s]) if s in SCRIPT["slots"] else first[i] for i, s in enumerate(SLOTS)]
     return [(lin(h), r, m) for h, r, m in DESIGNS[name]]
 
 
@@ -199,8 +208,22 @@ def webp(arr, lossless=False):
 
 
 def load8(path, size=None):
-    im = Image.open(path).convert("RGB")
+    im = Image.open(path)
+    if im.mode == "RGBA" and FLAT:  # laid on the flat colour as src/site_assets.py lays it
+        bg = Image.new("RGBA", im.size, FLAT)
+        im = Image.alpha_composite(bg, im)
+    im = im.convert("RGB")
     return np.asarray(im.resize(size, Image.LANCZOS) if size and im.size != size else im)
+
+
+def view(lin, alpha):
+    """Blender's view transform; for a shot laid on a flat colour, the coverage unpremultiplied and laid on it, in
+    display values as src/site_assets.py does."""
+    if not FLAT:
+        return to8(lut(lin))
+    a = np.clip(alpha, 0, 1)
+    c = lut(lin / np.maximum(a, 1e-4))
+    return to8(c * a + np.array([int(FLAT[i : i + 2], 16) for i in (1, 3, 5)]) / 255.0 * (1 - a))
 
 
 # the passes at each glossy roughness; the diffuse light is their mean (it hardly moves with the gloss)
@@ -215,6 +238,8 @@ TAGS = ["lo", "mid", "hi"]
 # --- the files ---------------------------------------------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True)
 files = {"diff.webp": webp(enc(base["diff"])), "bg.webp": webp(enc(base["combined"]))}
+if FLAT:
+    files["alpha.webp"] = webp(to8(np.repeat(base["alpha"], 3, -1)), lossless=True)
 for tag, g in zip(TAGS, gl):
     files["gloss-%s.webp" % tag] = webp(enc(g["gloss"]))
     files["gcol-%s.webp" % tag] = webp(enc(g["gcol"]))
@@ -235,6 +260,8 @@ manifest = {
     "lut": {k: meta[k] for k in ("n", "lo", "hi")},
     "slots": SLOTS,
     "features": FEATURES,
+    "flat": FLAT,
+    "key": SCRIPT.get("key"),
     "bytes": {k: len(v) for k, v in files.items()},
 }
 manifest["bytes"]["total"] = sum(len(v) for v in files.values())
@@ -249,6 +276,7 @@ base2 = {
     "slots": np.concatenate([back["slots-%s.webp" % g] for g in ("board", "red", "black")], -1).astype(np.float32)
     / 255,
     "feat": np.concatenate([back["feat-%s.webp" % g] for g in "abc"], -1)[..., :8].astype(np.float32) / 255,
+    "alpha": back["alpha.webp"][..., :1].astype(np.float32) / 255 if FLAT else base["alpha"],
 }
 gl2 = [{"gloss": dec(back["gloss-%s.webp" % t]), "gcol": dec(back["gcol-%s.webp" % t])} for t in TAGS]
 res = {"shot": SHOT, "size": [w, h], "bytes": manifest["bytes"]}
@@ -256,9 +284,8 @@ truth = {
     d: load8(os.path.join(DIR, "%s-orig%s.png" % (SHOT, "" if d == "orig" else "-" + d)))
     for d in ("orig", "default", "strong")
 }
-res["closure (scripts' materials vs their render)"] = score(
-    to8(lut(composite(base, gl, slots_of("orig")))), truth["orig"]
-)
+A, A2 = base["alpha"], base2["alpha"]
+res["closure (script's materials vs its render)"] = score(view(composite(base, gl, slots_of("orig")), A), truth["orig"])
 # a roughness between the passes, against a pass rendered at it (if there is one: --rough 0.36 etc.)
 for r in (0.36, 0.7):
     p = os.path.join(DIR, "%s-passes-r%.2f.exr" % (SHOT, r))
@@ -266,20 +293,20 @@ for r in (0.36, 0.7):
         held = passes(p)
         flat = [(a, r, 0.0) for a, _, _ in slots_of("orig")]
         res["roughness %.2f from the blend vs its own pass" % r] = score(
-            to8(lut(composite(base, gl, flat))), to8(lut(composite(base, [held, held, held], flat)))
+            view(composite(base, gl, flat), A), view(composite(base, [held, held, held], flat), A)
         )
 for d in ("orig", "default", "strong"):
-    lossless = to8(lut(composite(base, gl, slots_of(d))))
-    shipped = to8(lut(composite(base2, gl2, slots_of(d))))
+    lossless = view(composite(base, gl, slots_of(d)), A)
+    shipped = view(composite(base2, gl2, slots_of(d)), A2)
     Image.fromarray(shipped).save(os.path.join(DIR, "a-%s.png" % d))
     res["%s vs Cycles, lossless" % d] = score(lossless, truth[d])
     res["%s vs Cycles, shipped" % d] = score(shipped, truth[d])
-if ORIGINAL:  # the site's own image of the shot (the scripts' materials, full size)
-    res["scripts' materials, shipped, vs the site's original"] = score(
-        to8(lut(composite(base2, gl2, slots_of("orig")))), load8(ORIGINAL, (w, h))
+if ORIGINAL:  # the site's own image of the shot (the script's materials)
+    res["script's materials, shipped, vs the site's original"] = score(
+        view(composite(base2, gl2, slots_of("orig")), A2), load8(ORIGINAL, (w, h))
     )
 # inscriptions left off: the strong design with all of them off, against Blender's render of exactly that
-off = to8(lut(composite(base2, gl2, slots_of("strong"), off=FEATURES)))
+off = view(composite(base2, gl2, slots_of("strong"), off=FEATURES), A2)
 Image.fromarray(off).save(os.path.join(DIR, "a-strong-off.png"))
 if os.path.exists(os.path.join(DIR, "%s-orig-strong-off.png" % SHOT)):
     res["strong, every inscription off, shipped, vs Cycles"] = score(
