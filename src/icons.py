@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pillow"]
+# dependencies = ["pillow==13.0.0"]  # pinned: the PNGs are committed, and another Pillow may encode them otherwise
 # ///
 """The site's icons: the black chariot's top, as the product shows it in the studio's first theme, rim and all.
 

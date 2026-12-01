@@ -12,7 +12,7 @@
 // Every sentence and name this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json
 // "js" (tests/moves.test.mjs checks every one).
 import { SCENARIOS, analyse, explain, pieceAt, play, reachable } from "./moves.js?v=5b13de99b0";
-import { MM, PIECE, TOPS, icon, piece, rim, topId } from "./piece.js?v=cc7e161f3d";
+import { MM, PIECE, TOPS, icon, piece, rim, topId } from "./piece.js?v=dc8c1fb9e9";
 
 export const ROOT = document.documentElement.dataset.root || "";
 export const LANG = window.XQ_LANG || "en", EN = LANG === "en";
@@ -184,7 +184,8 @@ export { MM, PIECE, TOPS, icon, piece, rim, topId };
  * (slot 3), then empty layers for marks under the pieces, the pieces and marks over them. The face is in the sheet's
  * millimetres, y up; `turned` turns it round for black at the bottom.
  */
-export const grid = (turned = false) => {
+export const grid = (...args) => {
+  const turned = args.includes(true);  // (a clip path's id first, as boards once took, is still accepted and ignored)
   const k = MM / 100, face = ["field", ...FACE].map(f => `<use class="${f}" href="${SHEET}#${f}"/>`).join("");
   return `<rect class="body" x="${VIEW.x}" y="${VIEW.y}" width="${VIEW.w}" height="${VIEW.h}" rx="${0.8 * MM}"/>
 <g class="face"${turned ? ' transform="rotate(180 460 568)"' : ""}><g transform="matrix(${k} 0 0 ${-k} 460 568)">${face}</g></g>

@@ -133,3 +133,11 @@ test("a piece on a board is the printed piece from above: its disc, its glyph as
   assert.match(TM.MARK.square(0, 0), /x="9" y="67" width="102"/);
   assert.ok(+TM.MARK.target(0, 0).match(/r="([\d.]+)"/)[1] - 3 > TM.PIECE.r);
 });
+
+test("boards and pieces drawn the old way, with a clip path's id first, still come out right", () => {
+  // pages written before the pieces were drawn as printed passed a clip path's id: it is ignored, never a turn or a place
+  assert.doesNotMatch(TM.grid("puck"), /rotate\(/);
+  assert.match(TM.grid("puck", true), /rotate\(180 460 568\)/);
+  assert.equal(TM.piece({ side: "red", kind: "horse" }, "clip", 60, 118), TM.piece({ side: "red", kind: "horse" }, 60, 118));
+  assert.equal(TM.piece({ side: "red", kind: "horse" }, "clip"), TM.piece({ side: "red", kind: "horse" }));
+});

@@ -47,7 +47,8 @@ test("a piece standing alone wears the first theme, or the design where its top 
     assert.equal(lit(`.rim.${side}`, "stroke").toUpperCase(), L[`--xq-${side}-body`].toUpperCase(), side);
     // the design's colours only under its legibility class, so a rim never wears a design round a first-theme disc
     for (const [part, prop, role] of [["disc", "fill", "disc"], ["glyph", "fill", "glyph"], ["rim", "stroke", "body"]]) {
-      assert.ok(css.includes(`.xq-tops-${side} .xq-pc .${part}.${side}{${prop}:var(--xq-${side}-${role})}`), `${side} ${part}`);
+      // (falling back to the first theme's, for a look cached before the role existed)
+      assert.ok(css.includes(`.xq-tops-${side} .xq-pc .${part}.${side}{${prop}:var(--xq-${side}-${role},${L[`--xq-${side}-${role}`]})}`), `${side} ${part}`);
     }
   }
   assert.match(css, /\.xq-pc \.rim\{fill:none;stroke-width:7\.77\}/);

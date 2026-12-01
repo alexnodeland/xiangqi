@@ -16,9 +16,15 @@ const FILE = { cannon: "canon" };
 export const topId = p => `${p.side}-${FILE[p.kind] || p.kind}`;
 /** A piece's rim: its body's band, from the top's disc to the piece's edge (stroke-width the band, 7.77 units). */
 export const rim = (p, cx = 0, cy = 0) => `<circle class="rim ${p.side}" cx="${cx}" cy="${cy}" r="${r2((PIECE.r + PIECE.disc) / 2)}"/>`;
-/** A piece at (cx, cy) in a board's units: its disc, its glyph and its rim. */
-export const piece = (p, cx = 0, cy = 0) => `<circle class="disc ${p.side}" cx="${cx}" cy="${cy}" r="${PIECE.disc}"/>` +
-  `<use class="glyph ${p.side}" href="${TOPS}#${topId(p)}" transform="matrix(${MM / 100} 0 0 ${-MM / 100} ${cx} ${cy})"/>${rim(p, cx, cy)}`;
+/**
+ * A piece at (cx, cy) in a board's units: its disc, its glyph and its rim. (A clip path's id before the coordinates,
+ * as pieces drawn from an image once needed, is still accepted and ignored.)
+ */
+export const piece = (p, cx = 0, cy = 0, ...rest) => {
+  if (typeof cx === "string") [cx = 0, cy = 0] = [cy, ...rest];
+  return `<circle class="disc ${p.side}" cx="${cx}" cy="${cy}" r="${PIECE.disc}"/>` +
+    `<use class="glyph ${p.side}" href="${TOPS}#${topId(p)}" transform="matrix(${MM / 100} 0 0 ${-MM / 100} ${cx} ${cy})"/>${rim(p, cx, cy)}`;
+};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 /**
  * A piece standing alone: piece() in an <svg> of its own, edge to edge, sized by its class's CSS. `label` names it for

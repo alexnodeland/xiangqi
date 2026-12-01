@@ -39,7 +39,7 @@ GLYPHS = os.path.join(ROOT, "out", "glyphs")
 TOPS_SHEET = os.path.join(ROOT, "docs", "data", "tops.svg")
 TOPS = ["%s-%s" % (s, k) for s in ("red", "black")
         for k in ("general", "advisor", "elephant", "horse", "chariot", "canon", "soldier")]
-TOPS_TOL_MM = 0.01  # with rounding, under 0.1 px on the largest top the site draws (a Learn card's, 6 px a mm)
+TOPS_TOL_MM = 0.01  # with rounding, under 0.1 px on the site's largest piece (the play page's card, 4.1 px a mm)
 
 
 def simplify(ring, tol):
