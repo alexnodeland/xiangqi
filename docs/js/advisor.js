@@ -38,7 +38,7 @@ export function show({ line, short = "", more = "", title = "", link = null, mar
   const side = C.you(), who = C.fill(t("Your advisor, {name}"), { name: C.advisor(side) });
   const el = document.createElement("div");
   el.className = "ctx-note";
-  el.innerHTML = `<img class="ctx-top" src="${C.top(side)}" alt="" width="30" height="30">` +
+  el.innerHTML = `<img class="ctx-top xq-top" src="${C.top(side)}" alt="" width="30" height="30">` +
     `<p class="ctx-text"><span class="sr">${C.esc(who)}: </span>${short ? C.esc(short) : title || C.esc(line)}</p>` +
     `<button type="button" class="ctx-more" data-k="why" aria-haspopup="dialog">${C.esc(more ? t("Why") : t("Read"))}${C.chev || ""}</button>`;
   C.open("note", el, () => { note = null; shows = null; expanded = false; C.close("why"); changed(); });  // whatever closes it, the marks go
@@ -59,7 +59,7 @@ export function full({ line, more = "", title = "", link = null }) {
   const el = document.createElement("aside");
   el.className = "adv";
   el.setAttribute("aria-label", who);
-  el.innerHTML = `<div class="adv-head"><img src="${C.top(side)}" alt="" width="36" height="36">` +
+  el.innerHTML = `<div class="adv-head"><img class="xq-top" src="${C.top(side)}" alt="" width="36" height="36">` +
     `<span class="adv-who">${C.esc(who)}</span>` +
     `<button type="button" class="adv-x" aria-label="${C.esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>` +
     (title ? `<p class="adv-title">${title}</p>` : "") +

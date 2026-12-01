@@ -9,31 +9,32 @@
 .play-board{width:100%;grid-area:auto}  /* not the guide card's "board" area */
 .play-field{cursor:default}
 
-/* the game's marks on the board */
-.play-field .lf{fill:#dcb873;opacity:.85}
-.play-field .lt{fill:none;stroke:#efe4cf;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
-.play-field .chk circle{fill:none;stroke:#efe4cf;stroke-width:7}
-.play-field .chk path{fill:none;stroke:#efe4cf;stroke-width:7;stroke-linecap:round}
-.play-field .hint .ar{fill:none;stroke:#dcb873;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}
-.play-field .hint .ah{fill:#dcb873}
+/* the game's marks on the board, in the light or dark mark set a studio design picks against its field (js/design.js
+   --xq-mark, --xq-accent, --xq-back; the fallbacks are the site's own) */
+.play-field .lf{fill:var(--xq-accent,#dcb873);opacity:.85}
+.play-field .lt{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.play-field .chk circle{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:7}
+.play-field .chk path{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:7;stroke-linecap:round}
+.play-field .hint .ar{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}
+.play-field .hint .ah{fill:var(--xq-accent,#dcb873)}
 .play-field .hint.better .ar{stroke-dasharray:5 4}
-.play-field .hd{fill:none;stroke:#dcb873;stroke-width:6}
-.play-field .hint.path .ar{stroke:#efe4cf;stroke-width:2.6;stroke-dasharray:0.1 3.6}  /* the advisor's paths: dotted cream */
-.play-field .hint.path .ah{fill:#efe4cf}
-.play-field .advring{fill:none;stroke:#efe4cf;stroke-width:6;stroke-dasharray:14 9}  /* a piece the advisor names */
+.play-field .hd{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:6}
+.play-field .hint.path .ar{stroke:var(--xq-mark,#efe4cf);stroke-width:2.6;stroke-dasharray:0.1 3.6}  /* the advisor's paths: dotted cream */
+.play-field .hint.path .ah{fill:var(--xq-mark,#efe4cf)}
+.play-field .advring{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:6;stroke-dasharray:14 9}  /* a piece the advisor names */
 /* a piece to look at (the computer's, or the reader's when it isn't their move): a dashed halo, hollow dashed rings
    where it can go, and sights (four ticks) on what it could take; the hint's point in the arrow's bronze */
-.play-field .look{fill:none;stroke:#dcb873;stroke-width:6;stroke-dasharray:16 10}
-.play-field .lk{fill:none;stroke:#efe4cf;stroke-width:5;stroke-dasharray:8 6}
-.play-field .sight .sd{fill:none;stroke:#2e1a0a;stroke-width:13;stroke-linecap:round}
-.play-field .sight .sc{fill:none;stroke:#efe4cf;stroke-width:7;stroke-linecap:round}
-.play-field .hto{fill:#dcb873;stroke:#2e1a0a;stroke-width:5}
-.play-field .hto.ring{fill:none;stroke:#dcb873;stroke-width:9}
-.play-key .hto{fill:#dcb873;stroke:#2e1a0a;stroke-width:1.5}
-.play-key .lk{fill:none;stroke:#efe4cf;stroke-width:2;stroke-dasharray:3.5 2.5}
-.play-key .pr{fill:#e1ded6}
-.play-key .sight{fill:none;stroke:#efe4cf;stroke-width:2.6;stroke-linecap:round}
-.play-field .num circle{fill:#2e1a0a;stroke:#dcb873;stroke-width:5}
+.play-field .look{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:6;stroke-dasharray:16 10}
+.play-field .lk{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:5;stroke-dasharray:8 6}
+.play-field .sight .sd{fill:none;stroke:var(--xq-back,#2e1a0a);stroke-width:13;stroke-linecap:round}
+.play-field .sight .sc{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:7;stroke-linecap:round}
+.play-field .hto{fill:var(--xq-accent,#dcb873);stroke:var(--xq-back,#2e1a0a);stroke-width:5}
+.play-field .hto.ring{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:9}
+.play-key .hto{fill:var(--xq-accent,#dcb873);stroke:var(--xq-back,#2e1a0a);stroke-width:1.5}
+.play-key .lk{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:2;stroke-dasharray:3.5 2.5}
+.play-key .pr{fill:var(--xq-red-disc,#e1ded6);stroke:var(--xq-red-body,none);stroke-width:1.6}
+.play-key .sight{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:2.6;stroke-linecap:round}
+.play-field .num circle{fill:var(--xq-back,#2e1a0a);stroke:var(--xq-accent,#dcb873);stroke-width:5}
 .play-field .num text{fill:#f2e9d8;font:700 30px "Noto Sans",sans-serif;text-anchor:middle;dominant-baseline:central}
 .play-hits[aria-disabled=true] button{cursor:default}
 .play-field[aria-busy=true] .pcs{opacity:.92}
@@ -127,14 +128,14 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .play-note{margin:22px 0 0;max-width:80ch}
 
 .play-key{margin-top:26px}
-.play-key .lf{fill:#dcb873}
-.play-key .lt{fill:none;stroke:#efe4cf;stroke-width:2.4;stroke-linecap:round}
-.play-key .ar{fill:none;stroke:#dcb873;stroke-width:3.2;stroke-linecap:round}
-.play-key .ah{fill:#dcb873}
-.play-key .dots{fill:none;stroke:#efe4cf;stroke-width:3;stroke-linecap:round;stroke-dasharray:0.1 5}
-.play-key .dh{fill:#efe4cf}
-.play-key .ring{fill:none;stroke:#efe4cf;stroke-width:2.2;stroke-dasharray:4.5 3}
-.play-key .kn{fill:#2e1a0a;stroke:#dcb873;stroke-width:1.6}
+.play-key .lf{fill:var(--xq-accent,#dcb873)}
+.play-key .lt{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:2.4;stroke-linecap:round}
+.play-key .ar{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:3.2;stroke-linecap:round}
+.play-key .ah{fill:var(--xq-accent,#dcb873)}
+.play-key .dots{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:3;stroke-linecap:round;stroke-dasharray:0.1 5}
+.play-key .dh{fill:var(--xq-mark,#efe4cf)}
+.play-key .ring{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:2.2;stroke-dasharray:4.5 3}
+.play-key .kn{fill:var(--xq-back,#2e1a0a);stroke:var(--xq-accent,#dcb873);stroke-width:1.6}
 .play-key .kt{fill:#f2e9d8;font:700 10px var(--sans);text-anchor:middle;dominant-baseline:central}
 .credit{margin:18px 0 0;max-width:80ch}
 
@@ -175,6 +176,8 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 @media(hover:hover){.seg-s button[aria-pressed=false]:hover{background:var(--tile)}}
 .seg-s button:active{background:var(--tile)}
 .seg-s button[aria-pressed=true]:active{background:var(--board2)}
+.style-row .xq-note{flex-basis:100%;margin:0}
+.menu .xq-note{margin:4px 0 0;padding:8px 12px 4px;border-top:1px solid var(--rule)}  /* and in the game's menu */  /* the studio design's note (site.css), under the board's switches */
 .style-note{margin:0;font-size:14.5px;color:var(--mute);flex-basis:100%}
 .play-field > svg{z-index:2}
 .play-field .play3d{position:absolute;inset:0;z-index:1;border-radius:6px;overflow:hidden}
@@ -219,8 +222,8 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .adv-link{display:inline-flex;align-items:center;min-height:40px;color:var(--bronze-lt);font-size:14.5px}
 .adv button:focus-visible,.adv a:focus-visible,.adv .term:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .line-nums{position:absolute;inset:0;z-index:4;pointer-events:none}
-.line-nums span{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#2e1a0a;border:2px solid #dcb873;
-  color:#f2e9d8;font:700 13px/20px var(--sans);text-align:center}
+.line-nums span{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:var(--xq-back,#2e1a0a);border:2px solid var(--xq-accent,#dcb873);
+  color:var(--xq-mark,#f2e9d8);font:700 13px/20px var(--sans);text-align:center}
 
 /* the piece card: the same dark note as the advisor's, laid out as a card */
 .pcard .pc-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
@@ -389,8 +392,8 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .turn-who{display:flex;align-items:center;gap:9px;min-width:0;font:700 17px/1.2 var(--kai);color:var(--ink)}
 .turn-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .disc{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1.5px rgba(20,10,0,.6),0 1px 2px rgba(0,0,0,.25)}
-.disc.red{background:#efe5d2}
-.disc.black{background:#2b2420}
+.disc.red{background:var(--xq-red-disc,#efe5d2)}
+.disc.black{background:var(--xq-black-disc,#2b2420)}
 .disc.none{background:none;box-shadow:inset 0 0 0 2px var(--mute)}
 .turn-who .spin{flex:none}
 button.nt.chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:36px;margin:0;padding:0 8px 0 12px;border:1.5px solid var(--rule);

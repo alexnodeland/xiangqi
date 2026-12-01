@@ -93,7 +93,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
     After a clear mistake it names what was left to be taken only when the engine's best reply is a capture that
     explains most of the loss and `moves.js` `capture()` agrees (taken back or not); otherwise a plain sentence.
   - **2D or 3D:** a switch (kept in localStorage `xq-play-style`) draws the same `marks()` on the studio's full set
-    instead (`docs/js/play3d.js`, in the reader's studio colours from `xq-studio`). play.js reaches it only by a
+    instead (`docs/js/play3d.js`, in the reader's studio colours as every page shows them: `xq-studio`, the studio's
+    first theme for none or for "Show the original", restyled live on `xqdesign:change`, its marks in the design's
+    light or dark set). play.js reaches it only by a
     dynamic `import()`, so three.js, the Draco decoder and the models (about 5.7 MB) load when 3D is chosen and never
     before (a test holds it). The pure part, `docs/js/board3d.js` (points to world, taps to points, the saved design,
     mesh slots, and `playView`, which fits the playing view to the box and tilts it by the box's shape), is tested in `tests/board3d.test.mjs`, which also holds its finish tables to `studio.js`'s (and
@@ -179,8 +181,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
     off counts as none (the site's 2D colours are not that theme's catalogue colours). Every colour a design can set
     is a `var(--xq-…, <the site's own>)` in `guide.css`/`site.css`, and the theme's rules sit under root classes only a
     saved design sets. Pixel-compare a page against main without a design after any change to them.
-  - **First paint:** the `<script id="xq-look">` in index.html's and guide.html's heads applies the cached look (root
-    classes, custom properties, the filters' markup); try-moves.js `lookNow()` does the same for the play page.
+  - **First paint:** the `<script id="xq-look">` in the heads of index.html, guide.html and play.html (the same script
+    on each, a test holds it) applies the cached look (root classes, custom properties, the filters' markup);
+    try-moves.js `lookNow()` does the same for a page without it. The play page's own marks (play.css), the HUD's turn
+    disc and its top images take the design too; its note sits under the 2D/3D switch.
     `design.js` itself loads (by a dynamic import from try-moves.js and viewer.js) only when a design of the reader's
     own is saved (`wanted()`: the studio saves its first theme the moment it opens, and that one, once its look is
     cached, needs nothing), or once the studio saves one in another tab: a reader without one loads nothing more.

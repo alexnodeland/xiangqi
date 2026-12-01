@@ -16,6 +16,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { FACE, GROUPS, PIECE_TOP, PIECE_Y, fill, meshSlot, playView, readDesign, tapPoint, toWorld } from "./board3d.js?v=296428378b";
+import { differs, marksFor, parse } from "./design.js?v=9e41906e66";
 
 // the same three.js and Draco decoder as the landing page and the studio (js/viewer.js, js/studio.js)
 const DRACO = "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/";
@@ -35,13 +36,16 @@ const BRONZE = 0xdcb873, CREAM = 0xefe4cf, DARK = 0x2e1a0a, WHITE = 0xffffff;
  */
 export async function start(el, { root = "", onTap, onProgress = () => {}, onFrame = () => {}, reduced = false }) {
   if (!webgl()) throw new Error("webgl");
-  let stored = null;
-  try { stored = localStorage.getItem("xq-studio"); } catch (e) { /* private mode: the studio's first theme */ }
+  // the reader's studio design, as every page shows it (js/design.js): none, or "Show the original", is the studio's
+  // first theme; read again whenever it changes (in the studio in another tab, or the note's switch)
+  const stored = () => {
+    try { return localStorage.getItem("xq-original") ? null : localStorage.getItem("xq-studio"); } catch (e) { return null; }
+  };
   const [studio, catalogue] = await Promise.all(["studio.json", "bambu-pla.json"].map(f => fetch(root + "data/" + f).then(r => {
     if (!r.ok) throw new Error(f);
     return r.json();
   })));
-  const design = readDesign(stored, studio, catalogue);
+  let design = readDesign(stored(), studio, catalogue);
 
   // --- the models ---------------------------------------------------------------------------------------------------
   const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath(DRACO));
@@ -241,6 +245,15 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, onFra
   for (const [k, c] of Object.entries({ bronze: BRONZE, cream: CREAM, dark: DARK, white: WHITE })) {
     mat[k] = new THREE.MeshBasicMaterial({ color: c, toneMapped: false, depthWrite: false, side: THREE.DoubleSide });
   }
+  // with a design's own colours, the marks take the light or dark set that stands out on its field, as on the 2D board
+  const markColours = () => {
+    const d = parse(stored(), studio, catalogue);
+    const m = d && differs(d, studio).colours ? marksFor(design.slots.board[1].hex) : null;
+    mat.bronze.color.set(m ? m.accent : BRONZE);
+    mat.cream.color.set(m ? m.mark : CREAM);
+    mat.dark.color.set(m ? m.back : DARK);
+  };
+  markColours();
   const geo = new Map();
   const shape = (keyName, make) => { if (!geo.has(keyName)) geo.set(keyName, make()); return geo.get(keyName); };
   const flat = g => g.rotateX(-Math.PI / 2);
@@ -458,6 +471,22 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, onFra
     /** Render a frame now (after the page changes what's shown). */
     render() { request(); },
   };
+  // a design changed while the board is up: its colours, finishes and inscriptions, and the marks' set
+  const restyle = () => {
+    design = readDesign(stored(), studio, catalogue);
+    for (const g of GROUPS) design.slots[g].forEach((sl, i) => {
+      const m = mats[g + (i + 1)];
+      m.color.set(sl.hex);
+      m.roughness = sl.roughness;
+      m.metalness = sl.metalness;
+    });
+    dress(scene);
+    for (const src of Object.values(source)) dress(src);  // the pieces still to be placed
+    markColours();
+    request();
+  };
+  addEventListener("xqdesign:change", restyle);
+  addEventListener("storage", e => { if (e.key === null || ["xq-studio", "xq-original"].includes(e.key)) restyle(); });
   el.view3d = api;  // the page's transitions and its checks reach the board through its element
   return api;
 }

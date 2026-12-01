@@ -153,7 +153,8 @@ function head(file, store) {
 
 test("each page's head applies the cached look before the first paint, and only the look of the design saved", () => {
   const look = D.resolve(STRONG, STUDIO, CATALOGUE), json = JSON.stringify(look);
-  const srcs = ["docs/index.html", "docs/guide.html", "docs/zh-hant/guide.html", "docs/zh-hans/index.html"]
+  const srcs = ["docs/index.html", "docs/guide.html", "docs/play.html", "docs/zh-hant/guide.html", "docs/zh-hans/index.html",
+    "docs/zh-hant/play.html", "docs/zh-hans/play.html"]
     .map(f => read(f).match(/<script id="xq-look">[\s\S]*?<\/script>/)[0]);
   assert.equal(new Set(srcs).size, 1, "the same script on every page that draws the set");
   const themed = head("docs/guide.html", { "xq-studio": STRONG.replace("red-horse", "board"), "xq-look": json });
@@ -190,7 +191,7 @@ test("a reader who has only opened the studio (its first theme saved) needs noth
   assert.equal(wanted({ getItem() { throw new Error("blocked"); } }), false);
 });
 
-test("try-moves.js applies the same cached look for the play page, which has no script in its head", async () => {
+test("try-moves.js applies the same cached look for a page without the head script", async () => {
   globalThis.window = globalThis;
   globalThis.document ??= { documentElement: { dataset: {} } };
   globalThis.matchMedia ??= () => ({ matches: false });
@@ -225,7 +226,7 @@ test("a reader without a design loads nothing more: design.js only when one is s
   const rule = f => read(f).match(/const wanted = storage => \{[\s\S]*?\n\};/)[0];
   assert.equal(rule("docs/js/try-moves.js"), rule("docs/js/viewer.js"));
   // every importer names it by the same stamp, so a page never runs two copies
-  const stamps = ["docs/js/try-moves.js", "docs/js/viewer.js", "docs/js/studio.js"].map(f => read(f).match(/\.\/design\.js\?v=([0-9a-f]{10})/)[1]);
+  const stamps = ["docs/js/try-moves.js", "docs/js/viewer.js", "docs/js/studio.js", "docs/js/play3d.js"].map(f => read(f).match(/\.\/design\.js\?v=([0-9a-f]{10})/)[1]);
   assert.equal(new Set(stamps).size, 1, stamps.join(" "));
   // design.js does nothing on import, and never reaches for three.js
   const src = read("docs/js/design.js");

@@ -181,7 +181,7 @@ ASSETS = ["css/site.css", "css/guide.css", "css/studio.css", "css/card.css", "cs
 # otherwise be served from a cache, old, beside the new module (try-moves.js needs moves.js's newest exports). In order:
 # a module stamped here is stamped into the ones after it as it will be served, so one run settles every hash. play.js
 # names its worker, play-worker.js, the same way.
-MODULE_IMPORTS = {"js/try-moves.js": ["js/moves.js", "js/design.js"], "js/play3d.js": ["js/board3d.js"],
+MODULE_IMPORTS = {"js/try-moves.js": ["js/moves.js", "js/design.js"], "js/play3d.js": ["js/board3d.js", "js/design.js"],
                   "js/advise.js": ["js/moves.js"], "js/advisor.js": ["js/advise.js", "js/moves.js"],
                   "js/play-state.js": ["js/moves.js"],
                   "js/review.js": ["js/moves.js", "js/advise.js"],

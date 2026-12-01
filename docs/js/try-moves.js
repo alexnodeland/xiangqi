@@ -25,7 +25,7 @@ export const REDUCE = matchMedia("(prefers-reduced-motion: reduce)");
 
 // The reader's studio design (js/design.js) colours every board this draws: custom properties on the root (guide.css
 // falls back to the site's own colours) and filters for the piece tops. Its cached look goes on now, before any board
-// is drawn: the guide's head has done it already, the play page has no script of its own in its head. The module
+// is drawn: the guide's and the play page's heads have done it already, and this does it for a page without. The module
 // itself, which reads the design afresh, follows the studio in another tab and runs the note's switch, loads only
 // when a design of the reader's own is saved, so a reader without one loads nothing more.
 /** The cached look of a saved design, applied to the root as the inline script in a page's head does. */

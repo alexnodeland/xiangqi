@@ -232,7 +232,7 @@ if (matchMedia("(prefers-reduced-motion: reduce)").matches) {  // the loop stays
 const json = f => fetch(R + "data/" + f).then(r => r.json());
 // the cards wait for the board's code as well as the data; without it they still show the rule and both sides
 // (import() needs "./": a plain "js/…" is a bare module name, and fails)
-Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/try-moves.js?v=f7dd3a4fb0").catch(() => null)]).then(([D, G, M]) => {
+Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/try-moves.js?v=0d32db480c").catch(() => null)]).then(([D, G, M]) => {
   // one card per piece, in the data's order (as on the landing page and the rules card): name, how it moves (the
   // lid's diagram for that piece), then its two sides
   const pieces = D.pieces.map(p => [p, G.pieces.find(g => g.id === p.id)]);
