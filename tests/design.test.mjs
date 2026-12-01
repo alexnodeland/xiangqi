@@ -218,7 +218,7 @@ test("a reader without a design loads nothing more: design.js only when one is s
     assert.equal(src.match(/import\("\.\/design\.js/g).length, 1, f);
     assert.match(src, /const withDesign = \(\) => import\("\.\/design\.js\?v=[0-9a-f]{10}"\)/, f);
     assert.deepEqual(src.match(/withDesign\(\)/g).length, 2, f);
-    assert.match(src, /if \(store && wanted\(store\)\) (\{[^}]*)?withDesign\(\)/, f);
+    assert.match(src, /if \(store && wanted\(store\)\) \{[^}]*?withDesign\(\)/, f);
     assert.match(src, /if \(e\.key === "xq-studio" && wanted\(store\)\) \{ removeEventListener\("storage", first\); withDesign\(\); \}/, f);
   }
   // the same rule in both: a design is wanted unless none is saved or its cached look is the site's own

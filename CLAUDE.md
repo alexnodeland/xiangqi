@@ -181,8 +181,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
     saved design sets. Pixel-compare a page against main without a design after any change to them.
   - **First paint:** the `<script id="xq-look">` in index.html's and guide.html's heads applies the cached look (root
     classes, custom properties, the filters' markup); try-moves.js `lookNow()` does the same for the play page.
-    `design.js` itself loads (by a dynamic import from try-moves.js and viewer.js) only when a design is saved, or once
-    the studio saves one in another tab: a reader without one loads nothing more.
+    `design.js` itself loads (by a dynamic import from try-moves.js and viewer.js) only when a design of the reader's
+    own is saved (`wanted()`: the studio saves its first theme the moment it opens, and that one, once its look is
+    cached, needs nothing), or once the studio saves one in another tab: a reader without one loads nothing more.
+    viewer.js shows its models only once the design is read.
   - **Tops and lineage tiles are recoloured, never redrawn:** an SVG `feColorMatrix` maps each rendered image's
     luminance between its two tones (`TONES`, from `src/glyphs.py` preview()) onto the design's two colours. A piece
     on a board is the group round its top image alone (`g:has(> image…:only-child)`); its filter also rings it in its

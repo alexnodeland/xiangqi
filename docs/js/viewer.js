@@ -76,8 +76,13 @@ const withDesign = () => import("./design.js?v=9e41906e66").then(m => {
   addEventListener("xqdesign:change", restyle);
   return m.start().then(restyle);
 }).catch(() => {});
-if (store && wanted(store)) withDesign();
-else if (store) {  // a design made in the studio in another tab, while this page is open
+// with a design saved, the models are shown only once it is read (their own materials never show first), and the
+// picker's tops get the design's filters from the head's script before they are drawn
+let designed = Promise.resolve();
+if (store && wanted(store)) {
+  designed = withDesign();
+  if (window.XQ_DEFS && !document.getElementById("xq-defs")) document.body.insertAdjacentHTML("afterbegin", window.XQ_DEFS);
+} else if (store) {  // a design made in the studio in another tab, while this page is open
   addEventListener("storage", function first(e) {
     if (e.key === "xq-studio" && wanted(store)) { removeEventListener("storage", first); withDesign(); }
   });
@@ -191,7 +196,7 @@ async function show(name) {
   current = name;
   document.querySelectorAll("#picker button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.name === name)));
   label(name);
-  const obj = await load(`${ROOT}models/${name}.glb`);
+  const [obj] = await Promise.all([load(`${ROOT}models/${name}.glb`), designed]);
   holder.clear();
   dress(obj);
   holder.add(obj);
@@ -244,7 +249,7 @@ new IntersectionObserver((entries, io) => {
   io.disconnect();
   B = stage(boardEl, { fov: 32, exposure: 1.0 });
   B.controls.addEventListener("start", () => { auto = false; });
-  loader.load(ROOT + "models/board.glb", g => {
+  loader.load(ROOT + "models/board.glb", g => designed.then(() => {
     const s = g.scene;
     halfA = s.getObjectByName("halfA");
     boardScene = s;
@@ -252,7 +257,7 @@ new IntersectionObserver((entries, io) => {
     B.scene.add(s);
     frame(B.camera, B.controls, s, 1.5, 0.75);
     document.getElementById("boardLoading")?.remove();
-  }, undefined, () => failed("boardLoading"));
+  }), undefined, () => failed("boardLoading"));
 }, { rootMargin: "200px" }).observe(boardEl);
 
 // --- one loop drives both -------------------------------------------------------------------------------
