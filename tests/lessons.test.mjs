@@ -92,3 +92,55 @@ test("Reading a move says what each character means in the play page's own words
   assert.ok(words.length >= 12, words.join(" | "));
   for (const w of words) assert.ok(play.includes(`t("${w}")`), `play.js no longer says: ${w}`);
 });
+
+// --- the strategy board -----------------------------------------------------------------------------------------------
+const LESSONS = JSON.parse(readFileSync(new URL("../data/lessons.json", import.meta.url), "utf8"));
+const GUIDE_HTML = readFileSync(new URL("../docs/guide.html", import.meta.url), "utf8");
+
+test("the strategy board: every tip's position is legal and every mark on it true", async () => {
+  const { tipBoard, VALUE } = await import("../docs/js/lessons.js");
+  // one board per tip, and the page lists exactly these tips
+  assert.deepEqual([...GUIDE_HTML.matchAll(/<li class="tip[^"]*" data-tip="([\w-]+)"/g)].map(m => m[1]), LESSONS.tips.map(t => t.id));
+  for (const t of LESSONS.tips) {
+    const b = tipBoard(t);  // throws on an illegal position or an untrue mark
+    assert.ok(b.arrows.length || b.points.length || b.labels.length || b.palace, `${t.id} shows something`);
+    for (const l of b.labels) {
+      const p = b.pos.find(q => q.x === l.x && q.y === l.y);
+      assert.equal(l.text, p.kind === "soldier" && p.y <= 4 ? "2" : VALUE[p.kind], t.id);
+    }
+  }
+  // the two mates are checkmates (tipBoard checks it), and only they claim one
+  assert.deepEqual(LESSONS.tips.filter(t => t.mate).map(t => t.id), ["mate", "ma-hou-pao"]);
+  // the values tip labels every kind but the general, and a soldier both sides of the river
+  const v = tipBoard(LESSONS.tips.find(t => t.id === "values"));
+  assert.deepEqual([...new Set(v.labels.map(l => l.text))].sort(), ["1", "2", "4", "4½", "9"]);
+});
+
+test("the strategy board's checks catch what can't be: a position no game reaches, a move the rules don't allow", async () => {
+  const { illegal, readFen, tipBoard } = await import("../docs/js/lessons.js");
+  const bad = f => illegal(...Object.values(readFen(f)));
+  assert.equal(bad("4k4/9/9/9/9/9/9/9/9/3K5 w"), null);
+  assert.match(bad("4k4/9/9/9/9/9/9/9/9/4K4 w"), /face/);                 // the generals facing
+  assert.match(bad("4k4/9/9/9/9/9/9/9/9/3KK4 w"), /generals/);            // two red generals
+  assert.match(bad("4k4/9/9/9/9/9/2B6/9/9/3K5 w"), /elephant/);           // an elephant on no point of its own
+  assert.match(bad("4k4/9/9/9/9/9/9/9/2P6/3K5 w"), /soldier/);            // a soldier behind where it starts
+  assert.equal(bad("4k4/9/9/9/9/9/9/9/9/3K1R3 b"), null);                 // red's chariot: black to move, no check on red
+  assert.match(bad("4k4/9/9/9/9/9/9/9/9/3KR4 w"), /check/);               // black, which has just moved, in check
+  assert.throws(() => tipBoard({ id: "x", line: [], marks: [{ move: "b0b2" }] }), /legal/);       // a horse going straight
+  assert.throws(() => tipBoard({ id: "x", line: [], marks: [{ jump: "h2h5" }] }), /capture/);     // a cannon's move, no capture
+  assert.throws(() => tipBoard({ id: "x", fen: "4k4/R8/9/9/8R/9/p8/9/9/3K5 w", marks: [], mate: "black" }), /checkmate/);
+});
+
+test("the four openings: each plays from the start, and its moves are the ones its line names", async () => {
+  const { opening, record } = await import("../docs/js/lessons.js");
+  assert.deepEqual(LESSONS.openings.map(o => o.name), DATA.openings.map(o => o.name));
+  for (const o of DATA.openings) {
+    const steps = opening(LESSONS.openings.find(x => x.name === o.name).moves);
+    const texts = steps.map(s => record(s.pos, s.m, DATA).text);
+    const named = [...o.en.matchAll(/[帥將仕士相象傌馬俥車炮砲兵卒][一二三四五六七八九][進退平][一二三四五六七八九]/g)].map(m => m[0]);
+    assert.ok(named.length, o.name);
+    // what the line names is played (of two alternatives, 兵三進一 or 兵七進一, one)
+    assert.ok(named.some(n => texts.includes(n)), `${o.name}: ${texts} against ${named}`);
+    if (!/ or /.test(o.en)) for (const n of named) assert.ok(texts.includes(n), `${o.name} plays ${n}`);
+  }
+});

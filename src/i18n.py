@@ -390,6 +390,9 @@ def build(check=False):
     # the lid's move diagrams, which each piece card in the guide draws (src/guide.py inlays the same file)
     outputs[os.path.join(DOCS, "data", "move-guide.json")] = open(os.path.join(ROOT, "data", "move-guide.json"),
                                                                   encoding="utf-8").read()
+    # the Learn page's strategy board: its positions and the openings' moves (js/lessons.js)
+    outputs[os.path.join(DOCS, "data", "lessons.json")] = open(os.path.join(ROOT, "data", "lessons.json"),
+                                                               encoding="utf-8").read()
     outputs.update(studio_data())
     set_fonts(outputs)
     lock, stale = data_lock()

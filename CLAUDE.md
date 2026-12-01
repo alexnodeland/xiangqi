@@ -121,6 +121,17 @@ site use the custom domain, and `tests/test_site.py` holds that.
   `MM`) and draws its own file numbers over the printed ones (their place is src/boardface.py's FAR_C, copied: try-moves
   doesn't export it), so a design that hides the board's still shows the count. What a character says is the play page's own wording (play.js `gloss()`), copied in one marked block
   with the reader at red; the test fails when play.js stops saying one of those words, so change both together.
+- **The strategy board** (the guide's `#strategy`, the same two modules, positions in `data/lessons.json`): the tips
+  (Opening, Attack, Defence: a heading and one line each) beside ONE board, sticky on the right on a wide screen and
+  compact above them on a phone. A tip shows while the mouse is on it and stays once tapped, clicked or reached by the
+  keyboard; the first shows until then. Each tip's board is a curated position (a FEN, or a line of moves from the
+  opening) with marks: numbered move arrows, dashed covers, a cannon's jump, squares, targets, everything a piece can
+  and can't do (`reach`, from moves.js), a palace, the generals' file, each piece's worth. The four openings' "Show it"
+  plays their moves on the same board, numbered, in the play page's line player's words, each move's notation a button
+  that opens its reading. Truth is tested, not drawn: `tipBoard()` throws on a position no game reaches (`illegal()`), a
+  move the rules don't allow, a mark that isn't so, or a claimed mate that isn't checkmate by `outcome()`;
+  `tests/lessons.test.mjs` runs every tip and opening and holds each opening's moves to the ones its line names. Add a
+  tip in the data and its `<li class="tip" data-tip>` together (the test checks they match).
 - **The play page** (`docs/play.html`, `docs/js/play.js`, `docs/css/play.css`): a whole game against the computer on
   the guide's board (try-moves.js exports its grid, pieces and marks). The rules, the end of a game, the engine's
   notation (FEN, ICCS) and the traditional notation (炮二平五) are pure functions in `moves.js`.

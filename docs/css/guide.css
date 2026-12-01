@@ -31,18 +31,60 @@
 .gplay h3{font-size:clamp(22px,2.2vw,26px);margin-bottom:.5em}
 .gplay p{color:var(--mute)}
 
-/* first strategy, after the pieces */
-.strategy .cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
-.strategy h4{font-size:20px;margin-bottom:.6em;display:flex;align-items:baseline;gap:10px}
-.strategy h4 span{font:400 15px/1 var(--sans);color:var(--mute)}
-.strategy ul{margin:0;padding:0;list-style:none;display:grid;gap:14px}
-.strategy li{font-size:16px;color:var(--mute)}
-.strategy li > b,.strategy li.named > div > b{display:block;color:var(--ink);font:700 17px/1.35 var(--kai);margin-bottom:.15em}
-.strategy .say{font-size:30px;color:var(--ink);margin:6px 0 4px}
-.values{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:15px}
-.values span{white-space:nowrap}
-.strategy li.named{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
-.strategy li.named .say{font-size:34px;margin:0;color:var(--ink)}
+/* first strategy (js/lessons-ui.js): the tips and the openings beside one board, which stays in view as they scroll
+   (on a phone, above them, compact); a tip shows on the board while pointed at, and stays once chosen */
+.sg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:clamp(28px,4vw,64px);align-items:start;margin-top:22px}
+.sg-tips{min-width:0}
+.sg-group + .sg-group{margin-top:clamp(20px,2.4vw,30px)}
+.strategy h3{font-size:20px;margin:0 0 .5em;display:flex;align-items:baseline;gap:10px}
+.strategy h3 span{font:400 15px/1 var(--sans);color:var(--mute)}
+.strategy ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.tip{font-size:15.5px;color:var(--mute);border-radius:12px;padding:8px 12px 9px;border:1.5px solid transparent;cursor:pointer;transition:background .15s,border-color .15s}
+.tip .tip-b{display:block;background:none;border:0;padding:0;margin:0 0 .1em;text-align:left;color:var(--ink);font:700 17px/1.35 var(--kai);cursor:pointer}
+.tip .tip-b:focus-visible{outline:3px solid var(--bronze);outline-offset:3px;border-radius:4px}
+@media(hover:hover){.tip:hover{background:var(--tile)}}
+.tip.on{background:var(--tile);border-color:var(--bronze)}
+.tip:has(.tip-b[aria-pressed=true]){box-shadow:inset 4px 0 0 var(--bronze)}  /* the one chosen, while another is pointed at */
+.tip.named{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:start}
+.tip.named > div{grid-row:span 2}
+.tip.named .say{font-size:34px;margin:0;color:var(--ink)}
+.sg-board{position:sticky;top:calc(var(--nav-h) + 22px);min-width:0}
+.sg-board .try-board{margin:0}
+.sb-cap{margin:12px 0 0;min-height:1.6em;font-size:16px;color:var(--mute)}
+.sb-cap b{color:var(--ink);font:700 17px/1.35 var(--kai)}
+.sb-line{margin-top:8px;display:grid;gap:8px}
+.sb-line[hidden]{display:none}
+.sb-move{margin:0;font-size:15.5px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.sb-nt{background:var(--bg);border:1.5px solid var(--rule);border-radius:12px;padding:4px 10px 5px;cursor:pointer;color:var(--ink)}
+.sb-nt .say{font-size:26px}
+.sb-nt[aria-expanded=true]{border-color:var(--bronze)}
+.sb-gloss{margin:0;font-size:14.5px;color:var(--mute)}.sb-gloss b{color:var(--ink);font:700 17px/1 var(--kai)}
+.sb-btns{display:flex;gap:8px;align-items:center}
+.sb-btns .sb-prev,.sb-btns .sb-next{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.sb-btns svg{width:18px;height:18px}.sb-btns button:disabled{opacity:.35;cursor:default}
+.sb-btns .sb-back{margin-left:auto}
+.op{text-align:right;white-space:nowrap}
+@media(max-width:640px){  /* each opening: its name and button on one line, what it is under them */
+  #open tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+  #open td{padding:0;border:0}#open td:nth-child(2){grid-column:1/-1;grid-row:2}#open td.op{grid-column:2;grid-row:1;align-self:center}}
+.op-show[aria-pressed=true]{border-color:var(--bronze);color:var(--bronze)}
+/* the board's marks: a line's arrows as the play page draws them, numbered; a cannon's jump; a palace; the generals'
+   file; each piece's worth */
+.sb-field .hint .ar{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}
+.sb-field .hint .ah{fill:var(--xq-accent,#dcb873)}
+.sb-field .hint.cover .ar{stroke-dasharray:5 4;stroke-width:2.6}
+.sb-field .hd{fill:var(--xq-accent,#dcb873);opacity:.3}
+.sb-field .num circle,.sb-field .val circle{fill:var(--xq-back,#2e1a0a);stroke:var(--xq-accent,#dcb873);stroke-width:4}
+.sb-field .num text,.sb-field .val text{fill:var(--xq-mark,#efe4cf);font:700 30px "LXGW WenKai TC",sans-serif;text-anchor:middle;dominant-baseline:central}
+.sb-field .val circle{fill:var(--xq-accent,#dcb873);stroke:var(--xq-back,#2e1a0a)}.sb-field .val text{fill:var(--xq-back,#2e1a0a);font-size:28px}
+.sb-field .sb-palace{fill:var(--xq-accent,#dcb873);opacity:.2}
+.sb-field .sb-face{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:7;stroke-dasharray:16 14;stroke-linecap:round}
+@media(max-width:900px){
+  .sg{grid-template-columns:minmax(0,1fr)}
+  .sg-board{order:-1;top:calc(var(--nav-h) + 52px);z-index:5;background:var(--bg);padding:6px 0 4px;margin-inline:-4px;padding-inline:4px}
+  .sg-board .try-board{width:min(100%,calc(36svh * .81));margin-inline:auto;padding:6px}
+  .sb-cap{margin-top:6px;text-align:center;font-size:14.5px}
+  .sb-line{justify-items:center}.sb-move{justify-content:center}}
 
 /* the pieces: a picker over one card (built from the data). The card's board sits first and at one height for every
    piece, so choosing another never moves it; how the piece moves and its two sides follow, the stories folded away. */
@@ -262,7 +304,7 @@ td.zh{font:700 19px/1.4 var(--kai);white-space:nowrap}
 .xq-no-river :is(.try-field,.board) .face .river,.xq-no-palace :is(.try-field,.board) .face .palace,
 .xq-no-numbers :is(.try-field,.board) .face .numbers,.xq-no-talk :is(.try-field,.board) .face .talk{display:none}
 
-@media(max-width:900px){.gplay,.anat{grid-template-columns:minmax(0,1fr)}.strategy .cols3{grid-template-columns:minmax(0,1fr)}
+@media(max-width:900px){.gplay,.anat{grid-template-columns:minmax(0,1fr)}
   .move{grid-template-columns:minmax(0,1fr);grid-template-areas:"how" "board" "say" "reset";grid-template-rows:none}
   .try-board{margin-top:22px;max-width:460px;justify-self:center}.mg{width:calc(var(--w) * .75px)}}
 @media(max-width:640px){

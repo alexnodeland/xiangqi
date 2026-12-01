@@ -1,0 +1,24 @@
+{
+ "_about": "The Learn page's strategy board (js/lessons-ui.js, through js/lessons.js): each tip's position and marks, and each opening's moves. A position is a FEN (black's back rank first, as moves.js fen() writes it, then w or b for the side to move) or a line of moves from the opening (ICCS, as moves.js iccs() writes them); a point is ICCS too (a0 is red's bottom left, i9 black's top right). Marks: move (an arrow, numbered, each a legal move of its piece in turn; with after, the board shows the position they lead to), show (the last moves of the line, numbered), cover (a dashed arrow: that piece reaches that point), jump (a cannon's capture over its screen), square (a piece in the way, or a screen), target (a piece to take), reach (everything moves.js says that piece can and can't do from there), palace, face (the line between the two generals) and values (each of a side's pieces with its rough worth). mate names the side checkmated once the moves are made. tests/lessons.test.mjs checks every position is legal, every move and mark true and every mate a checkmate.",
+ "tips": [
+  {"id": "chariots", "line": ["h2e2", "h9g7", "h0g2", "i9h9"], "marks": [{"move": "i0h0"}, {"move": "h0h6"}]},
+  {"id": "centre", "line": ["h2e2", "h9g7"], "show": 2, "marks": [{"target": "e6"}, {"cover": "g7e6"}]},
+  {"id": "horses", "line": [], "marks": [{"move": "h0g2"}, {"move": "b0c2"}]},
+  {"id": "palace", "fen": "4k4/4a4/6N2/9/9/9/3R5/9/9/4K4 w", "marks": [{"palace": "black"}, {"reach": "e9"}, {"cover": "d3d9"}, {"cover": "g7f9"}]},
+  {"id": "screen", "line": ["h2e2"], "marks": [{"square": "e3"}, {"jump": "e2e6"}]},
+  {"id": "mate", "fen": "4k4/R8/9/9/8R/9/p8/9/9/3K5 w", "marks": [{"move": "i5i9", "after": true}], "mate": "black"},
+  {"id": "ma-hou-pao", "fen": "4k4/9/4N4/9/9/1C7/8p/9/9/3K5 w", "marks": [{"move": "b4e4", "after": true}, {"square": "e7"}], "mate": "black"},
+  {"id": "soldiers", "fen": "5k3/9/9/9/4P4/9/2P6/9/9/3K5 w", "marks": [{"reach": "e5"}, {"reach": "c3"}]},
+  {"id": "guards", "line": [], "marks": [{"palace": "red"}, {"square": "c0"}, {"square": "d0"}, {"square": "f0"}, {"square": "g0"}]},
+  {"id": "screens", "fen": "3k5/9/9/4c4/9/9/9/9/4A4/4K4 w", "marks": [{"square": "e1"}, {"jump": "e6e0"}]},
+  {"id": "leg", "fen": "4k4/9/9/9/6n2/6P2/9/9/9/3K5 w", "marks": [{"reach": "g5"}]},
+  {"id": "face", "fen": "4k4/9/9/4n4/9/9/9/9/9/4K4 w", "marks": [{"face": true}, {"reach": "e6"}]},
+  {"id": "values", "fen": "3k5/9/9/9/4P4/9/P8/1C7/9/RNBAK4 w", "marks": [{"values": "red"}]}
+ ],
+ "openings": [
+  {"name": "当头炮", "moves": ["h2e2"]},
+  {"name": "屏风马", "moves": ["h2e2", "h9g7", "h0g2", "b9c7"]},
+  {"name": "仙人指路", "moves": ["c3c4"]},
+  {"name": "飞象局", "moves": ["g0e2"]}
+ ]
+}

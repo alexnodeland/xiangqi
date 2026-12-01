@@ -6,9 +6,9 @@
 // character says is the play page's own wording (play.js gloss()), word for word, with the reader sitting at red
 // (tests/lessons.test.mjs checks the words are still play.js's).
 import * as TM from "./try-moves.js?v=4f5953b1e9";
-import { EXAMPLES, example, track } from "./lessons.js?v=65b61480c0";
+import { EXAMPLES, VALUE, example, opening, record, tipBoard, track } from "./lessons.js?v=300dd9a652";
 
-const { ROOT, LANG, EN, NUM, NAME, REDUCE, t, fill, esc, X, Y, grid, top, rim, arrow, MARK } = TM;
+const { ROOT, LANG, EN, NUM, NAME, REDUCE, t, fill, esc, X, Y, grid, arrow, MARK } = TM;
 const HANS = LANG === "zh-Hans", ZH = HANS ? "zh-Hans" : "zh-Hant";
 
 // --- the play page's words (play.js gloss()), for a reader at red: red's files are "yours" ----------------------------
@@ -27,6 +27,9 @@ function say(np, q) {
   if (q.means === "steps") return q.n === 1 ? t("one point") : fill(t("{n} points"), { n: q.n });
   return mine ? fill(t("to file {n}"), { n: fn(q.n) }) : fill(SIDE_COUNT.to.black, { n: fn(q.n), m: yours(q.n) });
 }
+// the line player's (play.js lineStep()), for the openings on the strategy board, and a point as it names one
+const STEP = { n: t("Move {n} of {all}:"), to: t("{piece} to {pos}."), takes: t("{piece} takes the {taken} on {pos}.") };
+const where = (x, y) => fill(t("file {f}, rank {r}"), EN ? { f: 9 - x, r: 10 - y } : { f: NUM[8 - x], r: NUM[9 - y] });
 // --- end of the play page's words ---------------------------------------------------------------------------------
 
 // what each part is, under its character
@@ -47,8 +50,8 @@ const WAY = { forward: "進", back: "退", across: "平" };
 const VB = TM.VIEWBOX, FAR_C = 109.9;
 const edge = side => 568 + (side === "red" ? 1 : -1) * FAR_C * TM.MM;
 const CLIP = "rm-puck";
-const pieceAt = p => TM.piece ? TM.piece(p, CLIP) : `<image href="${top(p)}" x="-43" y="-43" width="86" height="86" clip-path="url(#${CLIP})"/>${rim(p)}`;
-const pc = (p, cls = "pc") => `<g class="${cls}" transform="translate(${X(p.x)} ${Y(p.y)})">${pieceAt(p)}</g>`;
+const pieceAt = (p, clip) => TM.piece(p, clip);
+const pc = (p, cls = "pc", clip = CLIP) => `<g class="${cls}" transform="translate(${X(p.x)} ${Y(p.y)})">${pieceAt(p, clip)}</g>`;
 const q4 = v => v / 4;  // the lid's arrow at a quarter of the board's scale, enlarged, so its head suits a board
 const moveArrow = pts => `<g class="mv-ar" transform="scale(4)">${arrow(pts.map(p => [q4(X(p.x)), q4(Y(p.y))]), q4(50), q4(30))}</g>`;
 
@@ -166,9 +169,131 @@ function wire() {
   });
 }
 
+// --- the strategy board (#strategy): the tips beside one board, and the openings played on it ------------------------
+const sb = document.getElementById("sb"), SB = "sb-puck";
+const cap = s => (EN ? s[0].toUpperCase() + s.slice(1) : s);
+
+// one position with its marks: arrows as the play page draws a line's (under the pieces, from the piece's centre, each
+// numbered partway along), and the lid's symbols
+function sbDraw(b, label) {
+  const field = sb.querySelector(".sb-field");
+  field.innerHTML = `<svg viewBox="${VB}" aria-hidden="true">${grid(SB)}</svg>`;
+  const s = field.querySelector("svg"), k = 2.5, A = p => [X(p.x) / k, Y(p.y) / k];
+  let lo = "", hi = "";
+  if (b.palace) {
+    const y0 = b.palace === "black" ? 0 : 7;
+    lo += `<rect class="sb-palace" x="${X(3) - 44}" y="${Y(y0) - 44}" width="${X(5) - X(3) + 88}" height="${Y(y0 + 2) - Y(y0) + 88}" rx="28"/>`;
+  }
+  if (b.face) hi += `<path class="sb-face" d="M${X(b.face[0].x)} ${Y(b.face[0].y) + 52}V${Y(b.face[1].y) - 52}"/>`;
+  for (const q of b.points || []) {
+    if (q.k === "ring") lo += MARK.ring(q.x, q.y);
+    else if (q.k === "cross") { if (q.on) hi += MARK.cross(q.x, q.y, true); else lo += MARK.cross(q.x, q.y, false); }
+    else if (q.k === "square") hi += MARK.square(q.x, q.y);
+    else if (q.k === "target") hi += MARK.target(q.x, q.y);
+  }
+  for (const a of b.arrows || []) {
+    const p0 = A(a.from), p1 = A(a.to);
+    let pts = [p0, p1];
+    if (a.kind === "jump") {  // a cannon's capture: an arc over its screen, bowing to its right
+      const dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.hypot(dx, dy), c = [(p0[0] + p1[0]) / 2 - dy / l * 22, (p0[1] + p1[1]) / 2 + dx / l * 22];
+      pts = Array.from({ length: 30 }, (_, i) => { const u = i / 29, v = 1 - u; return [v * v * p0[0] + 2 * u * v * c[0] + u * u * p1[0], v * v * p0[1] + 2 * u * v * c[1] + u * u * p1[1]]; });
+    }
+    lo += `<g class="hint ${a.kind}" transform="scale(${k})">${arrow(pts, a.kind === "jump" ? 18 : 0, 11)}</g>` +
+      (a.kind === "move" ? `<circle class="hd" cx="${X(a.to.x)}" cy="${Y(a.to.y)}" r="30"/>` : "");
+    if (a.n) {
+      const nx = (X(a.from.x) + X(a.to.x)) / 2, ny = (Y(a.from.y) + Y(a.to.y)) / 2;
+      hi += `<g class="num" transform="translate(${Math.round(nx)} ${Math.round(ny)})"><circle r="25"/><text>${a.n}</text></g>`;
+    }
+  }
+  for (const l of b.labels || []) hi += `<g class="val" transform="translate(${X(l.x) + 36} ${Y(l.y) - 36})"><circle r="25"/><text>${esc(l.text)}</text></g>`;
+  s.querySelector(".under").innerHTML = lo;
+  s.querySelector(".pcs").innerHTML = b.pos.map(p => pc(p, "pc", SB)).join("");
+  s.querySelector(".over").innerHTML = hi;
+  field.setAttribute("aria-label", label);
+}
+
+let lessons = null, held = null, showing = null, op = null;
+const tipsEl = document.querySelector(".sg-tips"), capEl = sb && sb.querySelector(".sb-cap"), lineEl = sb && sb.querySelector(".sb-line");
+const heading = id => tipsEl.querySelector(`[data-tip="${id}"] .tip-b`).textContent.trim();
+
+function showTip(id) {
+  if (!id || id === showing) return;
+  showing = id;
+  const b = tipBoard(lessons.tips.find(x => x.id === id)), h = heading(id);
+  // the board says in words what its marks show where words help: each piece's worth, a checkmate
+  const worth = b.labels.length ? " " + b.labels.map(l => { const p = b.pos.find(q => q.x === l.x && q.y === l.y); return `${NAME[p.side][p.kind]} ${l.text}`; }).join(EN ? ", " : "，") : "";
+  const mate = b.mate ? t("Checkmate: the other general has no way out.") : "";
+  sbDraw(b, `${h}${worth}${mate ? " " + mate : ""}`);
+  capEl.innerHTML = `<b>${esc(h)}</b>${mate ? ` <span>${esc(mate)}</span>` : ""}`;
+  tipsEl.querySelectorAll(".tip").forEach(li => {
+    li.classList.toggle("on", li.dataset.tip === id);
+    li.querySelector(".tip-b").setAttribute("aria-pressed", String(li.dataset.tip === held));
+  });
+}
+function pin(id) { closeOpening(); held = id; showing = null; showTip(id); }
+
+// an opening, move by move, as the play page's line player steps through a line
+function closeOpening() {
+  if (!op) return;
+  op = null;
+  lineEl.hidden = true;
+  lineEl.innerHTML = "";
+  document.querySelectorAll("#open .op-show").forEach(b => b.setAttribute("aria-pressed", "false"));
+}
+function openingStep() {
+  const { steps, step } = op, cur = steps[step - 1], r = record(cur.pos, cur.m, data, HANS);
+  const p = cur.pos.find(q => q.x === cur.m.from.x && q.y === cur.m.from.y), took = cur.pos.find(q => q.x === cur.m.x && q.y === cur.m.y);
+  const said = took ? fill(STEP.takes, { piece: NAME[p.side][p.kind], taken: NAME[took.side][took.kind], pos: where(cur.m.x, cur.m.y) })
+    : fill(STEP.to, { piece: NAME[p.side][p.kind], pos: where(cur.m.x, cur.m.y) });
+  sbDraw({ pos: cur.after, arrows: steps.slice(0, step).map(x => ({ kind: "move", from: x.m.from, to: { x: x.m.x, y: x.m.y }, n: x.n })) },
+    `${fill(STEP.n, { n: step, all: steps.length })} ${r.text}. ${cap(said)}`);
+  const stack = `<span class="say" lang="${ZH}">` + r.chars.map(c => `<span class="c"><span class="py">${esc(c.py)}</span><b>${esc(c.ch)}</b><span class="jp">${esc(c.jp)}</span></span>`).join("") + "</span>";
+  const gloss = r.np.parts.map(q => `<span class="gi"><b lang="${ZH}">${esc(q.text)}</b>${EN ? " " : "："}${esc(say(r.np, q))}</span>`).join(`<span aria-hidden="true"> · </span>`);
+  lineEl.innerHTML = `<p class="sb-move"><b>${esc(fill(STEP.n, { n: step, all: steps.length }))}</b> ` +
+    `<button type="button" class="sb-nt" aria-expanded="false" aria-controls="sb-gloss">${stack}<span class="sr">${esc(r.text)}</span></button> ${esc(cap(said))}</p>` +
+    `<p class="sb-gloss" id="sb-gloss" hidden>${gloss}</p>` +
+    `<div class="sb-btns"><button type="button" class="sb-prev" aria-label="${esc(t("Previous move"))}"${step <= 1 ? " disabled" : ""}>${ARROW(0)}</button>` +
+    `<button type="button" class="sb-next" aria-label="${esc(t("Next move"))}"${step >= steps.length ? " disabled" : ""}>${ARROW(1)}</button>` +
+    `<button type="button" class="btn line small sb-back">${esc(t("Back to the tips"))}</button></div>`;
+  capEl.innerHTML = `<b lang="${ZH}">${esc(HANS ? op.o.name : op.o.trad)}</b> <span class="rd">${esc(op.o.pinyin)}</span>`;
+}
+const ARROW = d => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d ? "M7.5 4.5L13 10l-5.5 5.5" : "M12.5 4.5L7 10l5.5 5.5"}"/></svg>`;
+function playOpening(i) {
+  const o = data.openings[i], moves = lessons.openings.find(x => x.name === o.name).moves;
+  op = { o, steps: opening(moves), step: 1 };
+  held = null; showing = null;
+  tipsEl.querySelectorAll(".tip").forEach(li => { li.classList.remove("on"); li.querySelector(".tip-b").setAttribute("aria-pressed", "false"); });
+  document.querySelectorAll("#open .op-show").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.o === i)));
+  lineEl.hidden = false;
+  openingStep();
+  // on a phone the board sits above the list: bring it into view
+  if (sb.getBoundingClientRect().top < 0 || sb.getBoundingClientRect().bottom > innerHeight) sb.scrollIntoView({ block: "nearest" });
+}
+
+function wireStrategy() {
+  // a tip shows while the mouse is on it (unless an opening is playing), and stays showing once tapped, clicked or
+  // reached by the keyboard; the first is showing until then
+  tipsEl.addEventListener("pointerover", e => { const li = e.target.closest(".tip"); if (li && e.pointerType === "mouse" && !op) showTip(li.dataset.tip); });
+  tipsEl.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !op) showTip(held || lessons.tips[0].id); });
+  tipsEl.addEventListener("click", e => { const li = e.target.closest(".tip"); if (li && !e.target.closest(".term")) pin(li.dataset.tip); });
+  tipsEl.addEventListener("focusin", e => { const b = e.target.closest(".tip-b"); if (b && b.matches(":focus-visible")) pin(b.closest(".tip").dataset.tip); });
+  document.getElementById("open").addEventListener("click", e => { const b = e.target.closest(".op-show"); if (b) playOpening(+b.dataset.o); });
+  lineEl.addEventListener("click", e => {
+    if (e.target.closest(".sb-prev") && op.step > 1) { op.step--; openingStep(); lineEl.querySelector(op.step > 1 ? ".sb-prev" : ".sb-next").focus(); }
+    else if (e.target.closest(".sb-next") && op.step < op.steps.length) { op.step++; openingStep(); lineEl.querySelector(op.step < op.steps.length ? ".sb-next" : ".sb-prev").focus(); }
+    else if (e.target.closest(".sb-back")) { const i = data.openings.indexOf(op.o); pin(lessons.tips[0].id); const b = document.querySelector(`#open .op-show[data-o="${i}"]`); if (b) b.focus(); }
+    else if (e.target.closest(".sb-nt")) {
+      const g = lineEl.querySelector(".sb-gloss"), b = lineEl.querySelector(".sb-nt");
+      g.hidden = !g.hidden;
+      b.setAttribute("aria-expanded", String(!g.hidden));
+    }
+  });
+}
+
 if (root) {
-  fetch(ROOT + "data/set.json").then(r => r.json()).then(d => {
+  Promise.all([fetch(ROOT + "data/set.json").then(r => r.json()), fetch(ROOT + "data/lessons.json").then(r => r.json())]).then(([d, l]) => {
     data = d;
+    lessons = l;
     root.querySelector(".rm-ex").innerHTML = EXAMPLES.map((_, i) => {
       const e = ex(i);
       return `<button type="button" role="tab" data-i="${i}" aria-selected="false" lang="${ZH}"><b>${esc(e.text)}</b></button>`;
@@ -182,5 +307,6 @@ if (root) {
       seen.observe(field);
     }
     root.classList.add("ready");
+    if (sb) { wireStrategy(); showTip(lessons.tips[0].id); }
   }).catch(() => { root.querySelector(".rm-say").textContent = t("The pieces didn't load. Try reloading the page."); });
 }
