@@ -49,9 +49,8 @@ const WAY = { forward: "進", back: "退", across: "平" };
 // (460, 568)); the lesson draws its own numbers there, so they show even when a design leaves the board's out
 const VB = TM.VIEWBOX, FAR_C = 109.9;
 const edge = side => 568 + (side === "red" ? 1 : -1) * FAR_C * TM.MM;
-const CLIP = "rm-puck";
-const pieceAt = (p, clip) => TM.piece(p, clip);
-const pc = (p, cls = "pc", clip = CLIP) => `<g class="${cls}" transform="translate(${X(p.x)} ${Y(p.y)})">${pieceAt(p, clip)}</g>`;
+// a piece as printed (piece.js, through try-moves.js): its disc, glyph and rim, at its point
+const pc = (p, cls = "pc") => `<g class="${cls}" transform="translate(${X(p.x)} ${Y(p.y)})">${TM.piece(p)}</g>`;
 const q4 = v => v / 4;  // the lid's arrow at a quarter of the board's scale, enlarged, so its head suits a board
 const moveArrow = pts => `<g class="mv-ar" transform="scale(4)">${arrow(pts.map(p => [q4(X(p.x)), q4(Y(p.y))]), q4(50), q4(30))}</g>`;
 
@@ -88,7 +87,7 @@ function board(e) {
   const over = roles.map(r => `<g class="hl" data-role="${r}">${e.marks[r].map(mk => draw(mk, e)).join("")}</g>`).join("");
   const others = e.pos.filter(p => !(p.x === e.m.from.x && p.y === e.m.from.y));
   const me = e.pos.find(p => p.x === e.m.from.x && p.y === e.m.from.y);
-  const svg = `<svg viewBox="${VB}" aria-hidden="true">${grid(CLIP)}</svg>`;
+  const svg = `<svg viewBox="${VB}" aria-hidden="true">${grid()}</svg>`;
   const field = root.querySelector(".rm-field");
   field.innerHTML = svg;
   const s = field.querySelector("svg");
@@ -170,14 +169,14 @@ function wire() {
 }
 
 // --- the strategy board (#strategy): the tips beside one board, and the openings played on it ------------------------
-const sb = document.getElementById("sb"), SB = "sb-puck";
+const sb = document.getElementById("sb");
 const cap = s => (EN ? s[0].toUpperCase() + s.slice(1) : s);
 
 // one position with its marks: arrows as the play page draws a line's (under the pieces, from the piece's centre, each
 // numbered partway along), and the lid's symbols
 function sbDraw(b, label) {
   const field = sb.querySelector(".sb-field");
-  field.innerHTML = `<svg viewBox="${VB}" aria-hidden="true">${grid(SB)}</svg>`;
+  field.innerHTML = `<svg viewBox="${VB}" aria-hidden="true">${grid()}</svg>`;
   const s = field.querySelector("svg"), k = 2.5, A = p => [X(p.x) / k, Y(p.y) / k];
   let lo = "", hi = "";
   if (b.palace) {
@@ -207,7 +206,7 @@ function sbDraw(b, label) {
   }
   for (const l of b.labels || []) hi += `<g class="val" transform="translate(${X(l.x) + 36} ${Y(l.y) - 36})"><circle r="25"/><text>${esc(l.text)}</text></g>`;
   s.querySelector(".under").innerHTML = lo;
-  s.querySelector(".pcs").innerHTML = b.pos.map(p => pc(p, "pc", SB)).join("");
+  s.querySelector(".pcs").innerHTML = b.pos.map(p => pc(p)).join("");
   s.querySelector(".over").innerHTML = hi;
   field.setAttribute("aria-label", label);
 }
