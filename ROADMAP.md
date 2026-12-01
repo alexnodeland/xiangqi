@@ -11,9 +11,25 @@ What's planned, in rough order. Open an issue if you'd like to help with one.
 
 ## On the website
 
-- **The play page, still to do.** The rule against perpetual chasing (only perpetual check is judged now), a game on
-  a real phone and in real Safari (it was checked in Chromium and Playwright's WebKit), and a native reader for its
-  Chinese lines.
+The site's V1 is tagged `site-v1`: Learn, Play, Design and Build, every board and picture drawn from the printed set
+in the reader's own colours, and one shared set of design tokens (`docs/css/site.css`).
+
+- **V2: a detailed design, UX and interaction pass.** Next. Points the V1 pass left open on purpose, as design
+  questions rather than fixes:
+  - **Page heads:** brown title bands on some pages, light heads with a mark on others; and the spacing after a
+    head.
+  - **Toggles:** four patterns, which could become one.
+  - **Dark-mode contrast:** primary buttons sit at 1.72:1 against the page, outline controls' borders at
+    1.3–1.5:1. Both are named by their text, but they're faint.
+  - **Piece pickers at 320 px:** the 7-across pickers can't reach 44 px targets.
+  - **Recoloured stills:** 1200 px wide, so the picture viewer shows them softer than the 1600 px originals.
+  - **Live loops on a slow phone:** about 30–40 s to arrive (the 3D models), with the recoloured still meanwhile.
+  - **Firefox:** untested; Chromium and WebKit are checked.
+- **Chinese lines since the sign-off.** The play page, its ratings and advisor, the landing page, the Learn page's
+  new sections and the bibliography added about two hundred lines in Traditional Chinese (Simplified follows by
+  OpenCC). They want a native reader, like the 2026-11-30 review.
+- **The play page, still to do.** The rule against perpetual chasing (only perpetual check is judged now), and a game
+  on a real phone and in real Safari (it was checked in Chromium and Playwright's WebKit).
 
 - **The mainland font, subset.** The Simplified pages still load LXGW WenKai from jsDelivr in slices (2.4–3.5 MB a
   page); a self-hosted subset built by a script, like the other pages' Google Fonts subsets, would cut that.
