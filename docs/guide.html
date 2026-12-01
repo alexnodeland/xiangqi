@@ -242,7 +242,7 @@ const startOf = (D, M) => head(t("Starting position")) +
 const json = f => fetch(R + "data/" + f).then(r => r.json());
 // the cards wait for the board's code as well as the data; without it they still show the rule and both sides
 // (import() needs "./": a plain "js/…" is a bare module name, and fails)
-Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/try-moves.js?v=7d9c9de360").catch(() => null)]).then(([D, G, M]) => {
+Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/try-moves.js?v=4f5953b1e9").catch(() => null)]).then(([D, G, M]) => {
   const pieces = D.pieces.map(p => [p, G.pieces.find(g => g.id === p.id)]), ids = [START, ...pieces.map(([p]) => p.id)];
   const pw = document.getElementById("pw");
   // the picker: the board, then each piece by its red top (the reader's design colours both, as everywhere)

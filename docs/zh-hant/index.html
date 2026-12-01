@@ -112,7 +112,7 @@
 // the Play chapter's board, drawn by js/try-moves.js as the guide's boards are (so the reader's design colours it):
 // the opening's two most common first moves, 炮二平五 and black's answer 馬八進七, each with its arrow
 const R = document.documentElement.dataset.root || "";
-import("./" + R + "js/try-moves.js?v=7d9c9de360").then(({ grid, piece, arrow, X, Y, VIEWBOX }) => {
+import("./" + R + "js/try-moves.js?v=4f5953b1e9").then(({ grid, piece, arrow, X, Y, VIEWBOX }) => {
   const back = ["chariot", "horse", "elephant", "advisor", "general", "advisor", "elephant", "horse", "chariot"], ps = [];
   back.forEach((kind, x) => { ps.push({ side: "black", kind, x, y: 0 }, { side: "red", kind, x, y: 9 }); });
   [1, 7].forEach(x => { ps.push({ side: "black", kind: "cannon", x, y: 2 }, { side: "red", kind: "cannon", x, y: 7 }); });

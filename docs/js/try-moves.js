@@ -176,7 +176,7 @@ export const pct = (x, y) => ({ left: (x - VIEW.x) / VIEW.w * 100, top: (y - VIE
 // the face's parts, each printed in slot 3 and each one the studio can leave out (data/studio.json features, by the
 // same ids), and the sheet that holds them; src/i18n.py stamps its address with its contents' hash
 export const FACE = ["lines", "river", "palace", "numbers", "talk"];
-export const SHEET = `${ROOT}data/board-face.svg?v=4ec8d6f90b`;
+export const SHEET = `${ROOT}data/board-face.svg?v=a104e233fb`;
 const FILE = { cannon: "canon" };
 export const top = p => `${ROOT}img/tops/${p.side}-${FILE[p.kind] || p.kind}.png`;
 // A piece seen from above, as printed (src/pieces.py): its top, the disc and glyph inlaid in a recess 17.84 mm across

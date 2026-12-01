@@ -22,7 +22,10 @@ SOURCE = ROOT / "out" / "board" / "face.json"
 def face():
     if not SOURCE.exists():
         pytest.skip("out/board/face.json not built")
-    return json.loads(SOURCE.read_text(encoding="utf-8"))
+    f = json.loads(SOURCE.read_text(encoding="utf-8"))
+    if fw.missing(f):
+        pytest.skip("out/board/face.json predates %s: run `just art`" % ", ".join(fw.missing(f)))
+    return f
 
 
 def test_sheet_is_the_built_face():
@@ -33,10 +36,10 @@ def test_sheet_is_the_built_face():
     if recorded == fw.source_hash(f):
         assert fresh == SHEET, "the same face made a different sheet: run `just i18n`"
     else:
-        # face.json was rebuilt (as CI does, on other hardware): its last bits may differ, but at the sheet's hundredth
-        # of a millimetre it must be the same face
-        strip = lambda s: re.sub(r'data-source="[^"]*"', "", s)  # noqa: E731
-        assert strip(fresh) == strip(SHEET), "out/board/face.json changed since the sheet was made: run `just i18n`"
+        # face.json was rebuilt (as CI does, on other hardware): its floats' last bits differ, which can change which of
+        # several equal vertices the simplification keeps (up to 0.03 mm apart), but not the face
+        gap = fw.difference(fresh, SHEET)
+        assert gap <= 0.05, "out/board/face.json changed since the sheet was made (%.3f mm): run `just i18n`" % gap
 
 
 def test_sheet_is_faithful_and_small():

@@ -19,6 +19,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -64,11 +65,18 @@ def rings(face, part, half):
             yield [tuple(p) for p in ring[:-1]]
 
 
+def snap(v):
+    """A coordinate to the nearest hundredth of a millimetre, a half always up: the text sits on a 1/80 mm grid, so
+    many coordinates are exact halves, and a plain round() would send them either way on the last bit of a float
+    (face.json made on another machine), changing the sheet for nothing."""
+    return math.floor(v * UNIT + 0.5 + 1e-7)
+
+
 def grid_ring(ring, tol):
     """A ring simplified and rounded to the sheet's units, with no point repeated."""
     out = []
     for x, y in simplify(ring, tol):
-        q = (round(x * UNIT), round(y * UNIT))
+        q = (snap(x), snap(y))
         if not out or q != out[-1]:
             out.append(q)
     if len(out) > 1 and out[0] == out[-1]:
@@ -88,6 +96,11 @@ def path(rs):
             px, py = x, y
         d.append("M%d %d" % r[0] + "l" + " ".join(steps).replace(" -", "-") + "z")
     return "".join(d)
+
+
+def missing(face):
+    """The parts a face.json made by an older src/boardface.py doesn't carry."""
+    return ["%s_%s" % (p, h) for p in PARTS for h in "ab" if "%s_%s" % (p, h) not in face]
 
 
 def source_hash(face):
@@ -114,6 +127,53 @@ def sheet(face, tol=TOL_MM):
             % (source_hash(face), tol, 1 / UNIT, "\n".join(groups)))
 
 
+def parse(text):
+    """A sheet's outlines: {(part, half): [rings of (x, y) in the sheet's units]}."""
+    out = {}
+    for part, body in re.findall(r'<g id="([a-z]+)">(.*?)</g>', text):
+        for half, d in re.findall(r'<path class="([ab])" fill-rule="evenodd" d="([^"]*)"/>', body):
+            rs = []
+            for sub in re.findall(r"M[^Mz]*z", d):
+                head, _, steps = sub[1:-1].partition("l")
+                x, y = map(int, re.findall(r"-?\d+", head))
+                ring, nums = [(x, y)], list(map(int, re.findall(r"-?\d+", steps)))
+                for dx, dy in zip(nums[::2], nums[1::2]):
+                    x, y = x + dx, y + dy
+                    ring.append((x, y))
+                rs.append(ring)
+            out[(part, half)] = rs
+    return out
+
+
+def _to_outline(p, ring):
+    """The distance from a point to a closed ring's outline."""
+    best = math.inf
+    for (ax, ay), (bx, by) in zip(ring, ring[1:] + ring[:1]):
+        dx, dy = bx - ax, by - ay
+        k = max(0.0, min(1.0, ((p[0] - ax) * dx + (p[1] - ay) * dy) / (dx * dx + dy * dy or 1)))
+        best = min(best, math.hypot(p[0] - ax - k * dx, p[1] - ay - k * dy))
+    return best
+
+
+def difference(a, b):
+    """How far apart two sheets' outlines are, in mm: the largest distance from a vertex of either to the other's
+    outline of the same ring (inf when their parts or rings don't pair up). Two sheets made from the same face on
+    different machines differ only in which of several equal vertices the simplification keeps."""
+    pa, pb = parse(a), parse(b)
+    if pa.keys() != pb.keys() or any(len(pa[k]) != len(pb[k]) for k in pa):
+        return math.inf
+    worst = 0.0
+    for k in pa:
+        for ra, rb in zip(pa[k], pb[k]):
+            if ra == rb:
+                continue
+            for p in ra:
+                worst = max(worst, _to_outline(p, rb))
+            for p in rb:
+                worst = max(worst, _to_outline(p, ra))
+    return worst / UNIT
+
+
 def deviation(face, tol=TOL_MM):
     """The largest distance, in mm, from any vertex of the print's outlines to the sheet's outline of its ring."""
     worst = 0.0
@@ -138,6 +198,10 @@ def main():
                                                                    os.path.relpath(SHEET, ROOT)))
         return 0
     face = json.load(open(SOURCE, encoding="utf-8"))
+    if missing(face):
+        print("face_web: %s predates %s (run just art); keeping %s"
+              % (os.path.relpath(SOURCE, ROOT), ", ".join(missing(face)), os.path.relpath(SHEET, ROOT)))
+        return 0
     text = sheet(face)
     old = open(SHEET, encoding="utf-8").read() if os.path.exists(SHEET) else None
     if text != old:
