@@ -147,6 +147,7 @@
     {"text": "楚河", "pinyin": ["Chǔ", "hé"], "jyutping": ["co2", "ho4"], "en": "the Chu river, where the board folds"},
     {"text": "開局", "pinyin": ["kāi", "jú"], "jyutping": ["hoi1", "guk6"], "en": "the opening"},
     {"text": "設計", "pinyin": ["shè", "jì"], "jyutping": ["cit3", "gai3"], "en": "design, as the bar names the studio"},
+    {"text": "製作", "pinyin": ["zhì", "zuò"], "jyutping": ["zai3", "zok3"], "en": "make, as the bar names the Build page"},
     {"text": "下棋", "pinyin": ["xià", "qí"], "jyutping": null, "en": "play chess, as Mandarin says it"},
     {"text": "捉棋", "pinyin": null, "jyutping": ["zuk1", "kei2"], "en": "play chess, as Cantonese says it"},
     {"text": "將軍", "pinyin": ["jiāng", "jūn"], "jyutping": ["zoeng1", "gwan1"], "en": "check! (literally 'command the army')"},
