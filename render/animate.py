@@ -1,7 +1,7 @@
 """Animated loops for the README and the website: the pieces settling onto the board, a piece's layers,
 the board folding shut, a flyover.
 
-    blender -b -P render/animate.py -- [--only explode|fold|flyover|assemble] [--preview]
+    blender -b -P render/animate.py -- [--only explode|fold|flyover|assemble] [--preview] [--keys FILE]
 
 Frames go to out/anim/<name>/####.png; src/encode_animations.py turns them into MP4 + GIF in docs/media/.
 Each loop starts and ends on the same frame so it repeats seamlessly.
@@ -16,12 +16,16 @@ import bpy
 from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import theme  # noqa: E402  (render/theme.py: the studio's first theme, which the site's renders show)
+
 ROOT = os.path.join(HERE, "..")
 VAR = os.path.join(ROOT, "out", "pieces", "variants")
 B = os.path.join(ROOT, "out", "board")
 ANIM = os.path.join(ROOT, "out", "anim")
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ONLY = argv[argv.index("--only") + 1] if "--only" in argv else None
+KEYS = argv[argv.index("--keys") + 1] if "--keys" in argv else None  # write the loops' keys there, render nothing
 PREVIEW = "--preview" in argv
 S = 0.001
 # the board's dimensions come from its own build report, so a design change can't leave the renders behind
@@ -98,7 +102,7 @@ def empty(name, parent=None):
 def load(path, material, parent):
     bpy.ops.wm.stl_import(filepath=path, global_scale=S)
     ob = bpy.context.selected_objects[0]
-    ob.data.materials.append(material)
+    ob.data.materials.append(theme.material(path) or material)
     ob.parent = parent
     return ob
 
@@ -144,15 +148,50 @@ def key(ob, attr, frame, value):
     ob.keyframe_insert(data_path=attr, frame=frame)
 
 
+def fcurves(ob):
+    """An object's F-curves. Blender 5's layered actions keep them in a channelbag for the object's action slot: the
+    action.fcurves this script used to read is gone, and reading it as getattr(..., "fcurves", []) found nothing, so
+    smooth() and the flyover's linear turn were skipped without a word (tests/test_animate.py runs the script to
+    check the keys are what it asks for)."""
+    ad = ob.animation_data
+    if not ad or not ad.action:
+        return []
+    from bpy_extras import anim_utils
+
+    bag = anim_utils.action_get_channelbag_for_slot(ad.action, ad.action_slot)
+    return list(bag.fcurves) if bag else []
+
+
 def smooth(ob):
-    if ob.animation_data and ob.animation_data.action:
-        for fc in getattr(ob.animation_data.action, "fcurves", []):
-            for kp in fc.keyframe_points:
-                kp.interpolation = "BEZIER"
-                kp.easing = "EASE_IN_OUT"
+    for fc in fcurves(ob):
+        for kp in fc.keyframe_points:
+            kp.interpolation = "BEZIER"
+            kp.easing = "EASE_IN_OUT"
+
+
+def keys(name):
+    """The loop's keys (each curve's frames, values, interpolation and easing) and where they put each keyed object,
+    every 12th frame, added to the JSON file --keys names."""
+    sc = bpy.context.scene
+    obs = [ob for ob in sc.objects if fcurves(ob)]
+    loop = {"frames": sc.frame_end, "objects": {ob.name: {"curves": [
+        {"path": fc.data_path, "index": fc.array_index,
+         "keys": [[k.co[0], k.co[1], k.interpolation, k.easing] for k in fc.keyframe_points]} for fc in fcurves(ob)],
+        "at": {}} for ob in obs}}
+    for f in range(1, sc.frame_end + 1, 12):
+        sc.frame_set(f)
+        for ob in obs:
+            loop["objects"][ob.name]["at"][f] = {"location": list(ob.location), "rotation": list(ob.rotation_euler),
+                                                 "scale": list(ob.scale)}
+    data = json.load(open(KEYS)) if os.path.exists(KEYS) else {}
+    data[name] = loop
+    json.dump(data, open(KEYS, "w"))
+    print("keys", name, len(obs), "objects")
 
 
 def render(name):
+    if KEYS:
+        return keys(name)
     out = os.path.join(ANIM, name)
     os.makedirs(out, exist_ok=True)
     bpy.context.scene.render.filepath = os.path.join(out, "")
@@ -252,7 +291,7 @@ def flyover():
     sc.camera = cam
     key(pivot, "rotation_euler", 1, (0, 0, 0))
     key(pivot, "rotation_euler", n + 1, (0, 0, math.radians(360)))
-    for fc in getattr(pivot.animation_data.action, "fcurves", []):
+    for fc in fcurves(pivot):
         for kp in fc.keyframe_points:
             kp.interpolation = "LINEAR"
     render("flyover")

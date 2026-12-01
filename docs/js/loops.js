@@ -58,11 +58,10 @@ export const SHOTS = {
         p.rotation.set(0, 0, rot * Math.PI / 180, "ZYX");
         lift.add(p);
       }));
-      // the pivot's turn at frame f: 0 at 1, a whole turn at n + 1. animate.py asks for it linear, through
-      // action.fcurves, which Blender 5's actions no longer have, so its keys kept Blender's ease in and out (a
-      // Bezier between two keys with flat handles: smoothstep), and the site's flyover.mp4 turns that way: so does this
-      const keys = [[1, 0], [this.frames + 1, 2 * Math.PI]];
-      return { orbit: f => keyed(keys, f) };
+      // the pivot's turn at frame f: 0 at 1, a whole turn at n + 1, linear, as animate.py keys it (a steady orbit,
+      // its seam without a stop; tests/test_animate.py checks Blender keeps it so)
+      const n = this.frames;
+      return { orbit: f => 2 * Math.PI * (f - 1) / n };
     },
   },
   assemble: {

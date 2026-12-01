@@ -177,7 +177,9 @@ test("the live flyover is render/animate.py's: its frames, its camera on its piv
   assert.ok(shot.includes(`camera: [[${cam.replace(/\s+/g, "").split(",").map(Number).join(", ")}], [0, 0, 0], ${lens}]`), "the camera");
   assert.match(fly, /key\(pivot, "rotation_euler", 1, \(0, 0, 0\)\)/);
   assert.match(fly, /key\(pivot, "rotation_euler", n \+ 1, \(0, 0, math\.radians\(360\)\)\)/);
-  assert.match(shot, /const keys = \[\[1, 0\], \[this\.frames \+ 1, 2 \* Math\.PI\]\];/);
+  // linear, as the script keys it (tests/test_animate.py holds Blender to that): a steady turn, (f - 1) / n of the way
+  assert.match(fly, /for fc in fcurves\(pivot\):\n\s+for kp in fc\.keyframe_points:\n\s+kp\.interpolation = "LINEAR"/);
+  assert.match(shot, /return \{ orbit: f => 2 \* Math\.PI \* \(f - 1\) \/ n \};/);
   // the start position: animate.py's files, ranks, turns and height, on the lift of the board's feet
   assert.match(fly, /lift\.location = \(0, 0, R_K \* S\)/); assert.match(shot, /lift\.position\.z = R_K \* S/);
   assert.match(fly, /z = T \+ 4\.5/); assert.match(shot, /\(T \+ 4\.5\) \* S/);
@@ -237,4 +239,19 @@ test("one loop plays at a time, and loops as visible as each other take turns, a
   assert.match(loops, /if \(round\) \{ s\.turns\+\+; choose\(\); return; \}/);
   // and only one draws: tick draws the playing loop alone
   assert.match(loops, /const s = live\.get\(playing\);/);
+});
+
+test("the designs the renders are made and scored in are design.js's: the first theme (the originals) and the strong one", async () => {
+  const D = await import("../docs/js/design.js");
+  const designs = JSON.parse(read("render/designs.json")), catalogue = JSON.parse(read("data/bambu-pla.json"));
+  const first = STUDIO.themes[0];
+  assert.equal(designs.default_hash, `d=1&board=${first.board.join(".")}&red=${first.red.join(".")}&black=${first.black.join(".")}`,
+    "the first theme's own filaments");
+  for (const name of ["default", "strong"]) {
+    const m = D.materials(D.parse(designs[name + "_hash"], STUDIO, catalogue), catalogue);
+    const slots = ["board", "red", "black"].flatMap(g => m[g]).map(s => [s.hex.toUpperCase(), s.roughness, s.metalness]);
+    assert.deepEqual(designs[name].map(([h, r, mt]) => [h.toUpperCase(), r, mt]), slots, `${name}: render/designs.json is design.js's materials`);
+  }
+  // and render/theme.py, which the render scripts take the originals' materials from, reads the first of them
+  assert.match(read("render/theme.py"), /def finish\(slot, design="default"\):/);
 });

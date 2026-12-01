@@ -21,6 +21,9 @@ import bpy
 from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import theme  # noqa: E402  (render/theme.py: the studio's first theme, which the site's renders show)
+
 ROOT = os.path.join(HERE, "..")
 VAR = os.path.join(ROOT, "out", "pieces", "variants")
 OUT = os.path.join(HERE, "anatomy")
@@ -80,7 +83,7 @@ bpy.context.object.is_shadow_catcher = True  # only the shadows reach the image
 def load(path, material, parent):
     bpy.ops.wm.stl_import(filepath=path, global_scale=S)
     ob = bpy.context.selected_objects[0]
-    ob.data.materials.append(M[material])
+    ob.data.materials.append(theme.material(path) or M[material])
     ob.parent = parent
     return ob
 
@@ -93,8 +96,9 @@ if "--board" in argv:  # the Board row: red's palace seen straight down (九宫 
     scene.view_settings.exposure = 0.2  # a flat face in sunlight: the pieces' darker exposure would muddy it
     for part, m in (("body-A", "cream"), ("field-A", "brown"), ("lines-A", "line"), ("numbers-A", "line"),
                     ("talk-A", "line"), ("river-A", "line"), ("palace-A", "line")):
-        bpy.ops.wm.stl_import(filepath=os.path.join(B, "board-%s.stl" % part), global_scale=S)
-        bpy.context.selected_objects[0].data.materials.append(BM[m])
+        path = os.path.join(B, "board-%s.stl" % part)
+        bpy.ops.wm.stl_import(filepath=path, global_scale=S)
+        bpy.context.selected_objects[0].data.materials.append(theme.material(path) or BM[m])
     bpy.ops.object.light_add(type="SUN", rotation=(math.radians(25), math.radians(-15), 0))
     bpy.context.object.data.energy = 3.0
     bpy.ops.object.camera_add(location=(0.0, -0.081, 0.3))  # red's palace, its name and readings, the numbers behind

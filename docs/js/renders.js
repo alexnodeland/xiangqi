@@ -211,7 +211,7 @@ const loopsShown = new Map();  // video -> {poster, dataPoster, controls, url, p
 export const LIVE = new Set(["fold", "flyover", "assemble"]);
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let loops = null;
-const liveLoops = () => loops || (loops = import("./loops.js?v=f3bca6162c").catch(e => { loops = null; throw e; }));  // not kept if it fails
+const liveLoops = () => loops || (loops = import("./loops.js?v=460b11d8b2").catch(e => { loops = null; throw e; }));  // not kept if it fails
 
 /** The button over a loop's still that plays the original video, in its original colours, and goes back. */
 function control(v, s) {

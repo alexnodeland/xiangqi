@@ -278,6 +278,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
     site's brown) are the black chariot's piece in the first theme, rim and all, made by `src/icons.py` (run by
     `just i18n`) from `docs/data/tops.svg`, `src/pieces.py`'s measures and `data/studio.json`; `tests/test_icons.py`
     holds them and every page's links.
+- **The site's originals are in the studio's first theme:** the render scripts take every part's material from
+  `render/theme.py` (the first theme with each line's finish, `render/designs.json` "default", which a test holds to
+  design.js), so `just render`, `anatomy.py` and `just animate` make stills and loops in the colours every board on the
+  site shows. The table, the tile cream and the steel keep the scripts' own.
 - **The renders in the reader's design:** every still of the set, and each loop's key frame, follows the reader's
   studio design (only for a reader with a design of their own).
   - **Marking:** a picture or a loop carries `data-render="<shot>"`, the shot named after its own image
@@ -312,10 +316,11 @@ site use the custom domain, and `tests/test_site.py` holds that.
     LUT) is fitted on the script's own colours against its EEVEE frames and checked on the other designs. Live so far,
     CIEDE2000 against the EEVEE frames: the fold 0.7, the flyover 1.3-1.5, the settling set (assemble) 0.9-1.0; next
     the exploded piece (which needs per-layer models).
-  - **Trap, render/animate.py under Blender 5:** its `smooth()` and the flyover's linear keys reach for
-    `action.fcurves`, which Blender 5's layered actions don't have, so both are silently skipped: every key keeps
-    Blender's default ease in and out (a Bezier between two flat-handled keys is smoothstep), and the site's videos
-    were rendered that way, the flyover's orbit included. loops.js eases as the videos do.
+  - **Blender 5 keeps an action's F-curves in a channelbag per slot:** `render/animate.py`'s `fcurves()` reaches them
+    through `bpy_extras.anim_utils`. Its old `getattr(action, "fcurves", [])` found nothing in Blender 5, so
+    `smooth()` and the flyover's linear turn were skipped silently, and the flyover eased in and out until the
+    re-render in the first theme. `tests/test_animate.py` runs the script for its keys (no render, about 7 s,
+    skipped without Blender and the built models) and forbids the old access everywhere.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.

@@ -14,6 +14,9 @@ import bpy
 from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import theme  # noqa: E402  (render/theme.py: the studio's first theme, which the site's renders show)
+
 ROOT = os.path.join(HERE, "..")
 VAR = os.path.join(ROOT, "out", "pieces", "variants")
 PARTS = os.path.join(ROOT, "ref", "parts")
@@ -62,7 +65,7 @@ SIDE = {"red": {"text": "white", "disc": "white", "icon": "black"},
 def load(path, material):
     bpy.ops.wm.stl_import(filepath=path, global_scale=S)
     ob = bpy.context.selected_objects[0]
-    ob.data.materials.append(M[material])
+    ob.data.materials.append(theme.material(path) or M[material])
     return ob
 
 

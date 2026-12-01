@@ -18,6 +18,9 @@ import bpy
 from mathutils import Euler, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import theme  # noqa: E402  (render/theme.py: the studio's first theme, which the site's renders show)
+
 ROOT = os.path.join(HERE, "..")
 B = os.path.join(ROOT, "out", "board")
 VAR = os.path.join(ROOT, "out", "pieces", "variants")
@@ -73,7 +76,7 @@ SIDE = {"red": {"text": "white", "disc": "white", "glyph": "black"},
 def load(path, material, parent):
     bpy.ops.wm.stl_import(filepath=path, global_scale=S)
     ob = bpy.context.selected_objects[0]
-    ob.data.materials.append(M[material])
+    ob.data.materials.append(theme.material(path) or M[material])
     ob.parent = parent
     return ob
 
