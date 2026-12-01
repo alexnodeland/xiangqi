@@ -35,6 +35,8 @@
   --fs-h3:clamp(20px,1.9vw,23px);--fs-h2:clamp(30px,3.4vw,40px);--fs-h1:clamp(30px,3.5vw,46px);
   /* space */
   --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--sp-7:48px;
+  /* a band's padding, and the first band's top under the bar (a page's title sits closer to it) */
+  --band-y:clamp(44px,6vw,92px);--band-top:clamp(32px,4.5vw,64px);
   /* radii: a control, a small panel, a card or popover, a picture, a stage; pills and discs */
   --r-xs:4px;--r-sm:8px;--r-md:12px;--r-lg:14px;--r-xl:18px;--r-2xl:22px;--r-pill:999px;
   /* shadows: a lift, a chip, a card, a popover or menu, a sheet from the bottom; the hairlines round a swatch or panel */
@@ -54,12 +56,13 @@ body{background:var(--bg);color:var(--ink);font:var(--fs-body)/1.65 var(--sans);
 a{color:var(--bronze);text-underline-offset:3px}
 img,video{max-width:100%;display:block}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.band{padding-block:clamp(44px,6vw,92px);padding-left:max(var(--pad),env(safe-area-inset-left,0px));padding-right:max(var(--pad),env(safe-area-inset-right,0px))}
+.band{padding-block:var(--band-y);padding-left:max(var(--pad),env(safe-area-inset-left,0px));padding-right:max(var(--pad),env(safe-area-inset-right,0px))}
 .band-x{padding-left:max(var(--pad),env(safe-area-inset-left,0px));padding-right:max(var(--pad),env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 .brown{background:var(--board);color:var(--line)}
 .brown a{color:var(--line)}
 .tile{background:var(--tile)}
+.band.top{padding-top:var(--band-top)}
 h1,h2,h3,h4{font-family:var(--kai);font-weight:700;margin:0;letter-spacing:0;text-wrap:balance}
 /* one size for a page's title wherever it sits, a brown title band or a light one */
 h1{font-size:var(--fs-h1);line-height:1.12}

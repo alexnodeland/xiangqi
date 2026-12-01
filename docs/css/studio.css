@@ -5,7 +5,7 @@
 html{overflow-anchor:none}  /* js/studio.js keeps a tapped slot in place itself */
 
 /* the title */
-.stband{padding-top:clamp(28px,4vw,52px);padding-bottom:clamp(26px,3.4vw,44px)}
+.stband{padding-top:var(--band-top);padding-bottom:clamp(26px,3.4vw,44px)}
 .stitle{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"say h1" "say lede";column-gap:clamp(16px,2.4vw,30px);align-items:end}
 .stitle .say{grid-area:say;font-size:clamp(60px,7vw,88px);color:var(--line)}
 .stitle h1{grid-area:h1;font:700 var(--fs-h1)/1.1 var(--kai);color:var(--line);margin-bottom:.3em}
