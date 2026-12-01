@@ -340,7 +340,7 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 }
 /* a phone on its side: the board at the left, the bar, tray, strip and buttons at the right */
 @media(orientation:landscape) and (max-height:520px) and (max-width:1100px){
-  .game.on{--slot-h:calc(var(--stage-h) - 16px);grid-template-columns:calc(var(--slot-h) * 225 / 246) minmax(0,1fr);
+  .game.on{--slot-h:calc(var(--stage-h) - 16px);grid-template-columns:min(calc(var(--slot-h) * 225 / 246),calc(100% - 310px)) minmax(0,1fr);
     grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"board bar" "board turn" "board tray" "board strip" "board act";column-gap:16px}
   .game.on .strip{grid-area:strip;display:flex}
   .game.on .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
