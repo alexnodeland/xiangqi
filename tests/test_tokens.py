@@ -80,3 +80,17 @@ def test_every_interactive_element_keeps_a_focus_ring():
                 base = one.strip().split(":")[0]
                 drawn = re.search(re.escape(base) + r"[^{,]*:focus-visible", css)
                 assert drawn, "%s: %s loses its ring" % (f, one.strip())
+
+
+def test_every_dismissible_panel_closes_the_same_way():
+    """The dictionary and footnote cards and the language menu: the site's one × (.xclose), Escape, a tap elsewhere,
+    and the keyboard's focus back where it was."""
+    terms = (DOCS / "js" / "terms.js").read_text(encoding="utf-8")
+    site = (CSS / "site.css").read_text(encoding="utf-8")
+    assert re.search(r"\.xclose\{width:44px;height:44px;", site), "a fingertip-sized close control"
+    assert 'class="xclose"' in terms.split("function hide")[0], "the card's ×"
+    back = r"\{ const t = current; hide\(\);[^}]*t\.focus"
+    assert re.search(r'e\.target\.closest\("\.xclose"\) && current\) ' + back, terms)
+    assert re.search(r'e\.key === "Escape" && current\) \{ const t = current; hide\(\);[^}]*t\.focus', terms)
+    assert "menu.insertAdjacentHTML(\"afterbegin\", '<button type=\"button\" class=\"xclose\">" in terms, "the menu's ×"
+    assert re.search(r'e\.key === "Escape" && d\.open\) shut\(\)', terms) and 'querySelector("summary").focus(' in terms

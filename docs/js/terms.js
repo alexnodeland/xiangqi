@@ -6,10 +6,20 @@
 // The language links remember a choice, so the English pages don't send a Chinese browser back to Chinese, and keep
 // the reader's place: the pages in the three languages are built from the same markup, block for block, so the block
 // at the top of the screen (and how far into it) is found again on the other page, whatever the length of its text.
-// the language dropdown closes on Escape or a tap anywhere else
+// the language dropdown closes as every panel on the site does: its ×, Escape, or a tap anywhere else; the keyboard's
+// focus goes back to its button
 document.querySelectorAll("details.langs").forEach(d => {
+  const shut = () => { d.open = false; d.querySelector("summary").focus({ preventScroll: true }); };
+  const menu = d.querySelector(".langmenu");
+  if (menu && !menu.querySelector(".xclose")) {
+    menu.insertAdjacentHTML("afterbegin", '<button type="button" class="xclose"><svg viewBox="0 0 20 20" aria-hidden="true">' +
+      '<path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button>');
+    const x = menu.querySelector(".xclose");
+    x.setAttribute("aria-label", (window.XQ_T || {}).Close || "Close");
+    x.addEventListener("click", shut);
+  }
   document.addEventListener("pointerdown", e => { if (d.open && !d.contains(e.target)) d.open = false; });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && d.open) { d.open = false; d.querySelector("summary").focus(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && d.open) shut(); });
 });
 (() => {
   const BLOCKS = "h1,h2,h3,h4,p,li,dt,dd,figure,figcaption,section,article,div,img,table,tr";
@@ -60,6 +70,8 @@ document.querySelectorAll("details.langs").forEach(d => {
   const tr = t;
   // a data field in the page's language; the English word itself stays English, so each card is bilingual
   const zh = (o, f) => (LANG === "zh-Hans" && o[f + "_zh_hans"]) || (LANG === "zh-Hant" && o[f + "_zh"]) || o[f];
+  // the site's one close mark, as the play page's panels draw it
+  const XICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>';
   const card = document.createElement("div");
   card.className = "termcard";
   card.id = "termcard";
@@ -150,7 +162,9 @@ document.querySelectorAll("details.langs").forEach(d => {
     if (current && current !== term) current.setAttribute("aria-expanded", "false");
     current = term;
     term.setAttribute("aria-expanded", "true");
-    card.innerHTML = (c.en ? `<div class="tc-head"><b>${esc(c.en)}</b>${c.kind ? `<span>${esc(c.kind)}</span>` : ""}</div>` : "") +
+    // every card closes the same way as the site's other panels: its ×, Escape or a tap elsewhere, focus back on its word
+    card.innerHTML = `<button type="button" class="xclose" aria-label="${esc(tr("Close"))}">${XICON}</button>` +
+      (c.en ? `<div class="tc-head"><b>${esc(c.en)}</b>${c.kind ? `<span>${esc(c.kind)}</span>` : ""}</div>` : "") +
       c.body + (c.def ? `<p class="tc-def">${esc(c.def)}</p>` : "");
     card.hidden = false;
     place(term);
@@ -195,7 +209,10 @@ document.querySelectorAll("details.langs").forEach(d => {
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && current) { const t = current; hide(); refocus = true; t.focus({ preventScroll: true }); refocus = false; }
   });
-  card.addEventListener("click", e => { if (e.target.closest('a[href^="#"]')) hide(); });  // to a place on this page
+  card.addEventListener("click", e => {
+    if (e.target.closest('a[href^="#"]')) hide();  // to a place on this page
+    if (e.target.closest(".xclose") && current) { const t = current; hide(); refocus = true; t.focus({ preventScroll: true }); refocus = false; }
+  });
   card.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") clearTimeout(hideT); });
   // the pointer leaving the card closes it, unless the keyboard is working inside it (a clicked link doesn't count)
   card.addEventListener("pointerleave", e => {
