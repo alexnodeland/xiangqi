@@ -135,3 +135,34 @@ test("the note beside the renders is the guide's own, translated, and so are the
     assert.ok(zh[s], `${s}: translated`);
   }
 });
+
+test("a live loop takes over its still at the still's own frame, never with reduced motion, with three.js's own map", () => {
+  const renders = read("docs/js/renders.js"), loops = read("docs/js/loops.js"), terms = read("docs/js/terms.js");
+  const live = JSON.parse(renders.match(/export const LIVE = new Set\((\[[^\]]*\])\);/)[1]);
+  assert.deepEqual(JSON.parse(terms.match(/const LIVE = (\[[^\]]*\]);/)[1]), live, "the loader's list is renders.js's");
+  const key = JSON.parse(PASSES.match(/^KEY = (\{[^}]*\})/m)[1]);
+  for (const l of live) {
+    assert.ok(new RegExp(`^  ${l}: \\{`, "m").test(loops), `${l}: its scene in loops.js's SHOTS`);
+    assert.ok(key[l], `${l}: a key frame in render/passes.py`);
+  }
+  // the still is the key frame; the loop is handed it, draws it first, and plays on from it
+  assert.match(renders, /m\.take\(el, \{ mats, off, studio: state\.studio, key: man\.key \}\)/);
+  assert.match(loops, /l\.frame\(key\);  \/\/ the still's own frame/);
+  assert.match(loops, /s\.t0 = t - \(\(s\.f \|\| s\.key\) - 1\) \/ FPS \* 1000;/);
+  // reduced motion: renders.js never hands one over, and loops.js wouldn't take it
+  assert.match(renders, /if \(LIVE\.has\(shot\) && !reduced\(\)\)/);
+  assert.match(loops, /if \(reduced \|\| live\.has\(v\)\) return;/);
+  // the map the loader gives a page without one is the home page's, so three.js is the same file everywhere
+  const map = JSON.parse(read("docs/index.html").match(/<script type="importmap">([^<]*)<\/script>/)[1]);
+  const given = new Function(`return ${terms.match(/const THREE_MAP = (\{[\s\S]*?\} \});/)[1]}`)();
+  assert.deepEqual(given, map);
+});
+
+test("a loop's fetch that fails is tried once more and never kept, so the next design or visit asks again", () => {
+  const loops = read("docs/js/loops.js"), renders = read("docs/js/renders.js");
+  assert.match(loops, /\.catch\(e => \{ models\.delete\(name\); throw e; \}\)/, "a model that failed isn't cached");
+  assert.match(loops, /\.catch\(e => \{ cells = null; throw e; \}\)/, "nor the fold's cells");
+  assert.doesNotMatch(loops.replace(/const get = url => again\(\(\) => fetch\(url\)/, ""), /[^.]fetch\(/, "every fetch goes through get()");
+  assert.match(renders, /\.catch\(e => \{ manifests\.delete\(shot\); throw e; \}\)/, "nor a shot's manifest");
+  assert.match(renders, /\.catch\(e => \{ loops = null; throw e; \}\)/, "nor loops.js (three.js from its CDN)");
+});

@@ -188,7 +188,8 @@ MODULE_IMPORTS = {"js/try-moves.js": ["js/moves.js", "js/design.js"], "js/play3d
                   "js/play.js": ["js/moves.js", "js/try-moves.js", "js/play-worker.js", "js/play3d.js", "js/advise.js",
                                  "js/advisor.js", "js/play-state.js", "js/review.js"],
                   "js/viewer.js": ["js/design.js"], "js/studio.js": ["js/design.js"],
-                  "js/loops.js": ["js/design.js"], "js/renders.js": ["js/design.js"], "js/terms.js": ["js/renders.js"]}
+                  "js/loops.js": ["js/design.js"], "js/renders.js": ["js/design.js", "js/loops.js"],
+                  "js/terms.js": ["js/renders.js"]}
 
 
 # data a module names by its address, stamped the same way: the printed board face every 2D board draws from

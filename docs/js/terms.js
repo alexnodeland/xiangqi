@@ -231,12 +231,23 @@ document.querySelectorAll("details.langs").forEach(d => {
     for (const el of srcs(v)) if (el.dataset.src) { el.setAttribute("src", el.dataset.src); delete el.dataset.src; back = true; }
     if (back) v.load();
   };
+  // three.js for the loops played live (js/renders.js's LIVE), by the import map index.html has: given to a page
+  // without one before its first module loads, which is the only time a browser takes one
+  const LIVE = ["fold"];
+  const THREE_MAP = { imports: { three: "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } };
   let started = false;
   const go = () => {
     if (started) return;
     started = true;
     videos().forEach(hold);
-    import("./renders.js?v=430a2a069b").then(m => m.start({ forAll: RENDERS_FOR_ALL })).catch(() => videos().forEach(release));
+    if (!document.querySelector('script[type="importmap"]') && LIVE.some(l => document.querySelector(`video[data-render="${l}"]`))) {
+      const map = document.createElement("script");
+      map.type = "importmap";
+      map.textContent = JSON.stringify(THREE_MAP);
+      document.head.append(map);
+    }
+    import("./renders.js?v=b559f4d4ab").then(m => m.start({ forAll: RENDERS_FOR_ALL })).catch(() => videos().forEach(release));
   };
   if (want()) go();
   else {  // a design saved or shown later: on this page (design.js) or in another tab (the studio's)

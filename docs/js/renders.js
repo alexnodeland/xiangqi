@@ -206,6 +206,12 @@ export function release(v) {
   if (back) v.load();
 }
 const loopsShown = new Map();  // video -> {poster, dataPoster, controls, url, playing, button, ro, hostStatic}
+// the loops played live over their still (js/loops.js, three.js and the set's models, loaded only as such a loop nears
+// the screen; js/terms.js gives the page three.js's import map for them); the others stay stills
+export const LIVE = new Set(["fold"]);
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+let loops = null;
+const liveLoops = () => loops || (loops = import("./loops.js?v=2eecf096db").catch(e => { loops = null; throw e; }));  // not kept if it fails
 
 /** The button over a loop's still that plays the original video, in its original colours, and goes back. */
 function control(v, s) {
@@ -238,6 +244,7 @@ function control(v, s) {
     label();
     if (s.playing) { release(v); v.poster = s.poster; v.controls = s.controls; v.play().catch(() => {}); }
     else { v.pause(); hold(v); v.controls = false; v.poster = s.url; }
+    if (loops) loops.then(m => m.hold(v, s.playing)).catch(() => {});  // a live loop holds, hidden, while it plays
   });
   label();
   v.after(b);
@@ -303,7 +310,7 @@ const manifest = shot => manifests.get(shot) || manifests.set(shot, get(DIR(shot
 async function one(el, key, mats, off) {
   const shot = el.dataset.render, my = seq;
   // cached by the design and by the passes' own version (their size), so passes made again are never served stale
-  const v = (await manifest(shot)).bytes.total;
+  const man = await manifest(shot), v = man.bytes.total;
   const name = `${DIR(shot)}__design?${encodeURIComponent(key)}&v=${v}`;
   let blob = null;
   const cache = "caches" in window ? await caches.open(CACHE).catch(() => null) : null;
@@ -315,7 +322,14 @@ async function one(el, key, mats, off) {
   if (my !== seq) return;
   const url = URL.createObjectURL(blob);
   note();
-  if (el.tagName === "VIDEO") { still(el, url); return; }
+  if (el.tagName === "VIDEO") {
+    still(el, url);
+    if (LIVE.has(shot) && !reduced()) {  // then live, from the still's own frame
+      liveLoops().then(m => { if (my === seq && !loopsShown.get(el).playing) return m.take(el, { mats, off, studio: state.studio, key: man.key }); })
+        .catch(e => console.warn("loop", shot, e));
+    }
+    return;
+  }
   const was = shown.get(el);
   shown.set(el, { original: was ? was.original : el.getAttribute("src"), url });
   crossfade(el, url);
@@ -325,6 +339,7 @@ async function one(el, key, mats, off) {
 let near = null;
 function restore() {
   seq++;
+  if (loops) loops.then(m => m.stop()).catch(() => {});
   if (near) near.disconnect();
   current = null;
   for (const [img, s] of shown) { crossfade(img, s.original); setTimeout(() => URL.revokeObjectURL(s.url), 2000); }
@@ -336,6 +351,7 @@ function restore() {
 
 function show(key, mats, off) {
   seq++;
+  if (loops) loops.then(m => m.stop()).catch(() => {});  // the live loops are built again, in the new design
   current = { key, mats, off };
   if (near) near.disconnect();
   near = new IntersectionObserver(es => es.forEach(e => {

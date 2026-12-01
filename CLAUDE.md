@@ -264,8 +264,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
     section has its own; design.js shows it and handles it, on print.html too.
   - **Known limit:** the stills are rendered 1200 px wide (the originals 1600), and the Build page's picture viewer
     shows the 1200 px render.
-  - **Live loops (next):** `docs/js/loops.js` plays the fold over the site's models, scripted from
-    `render/animate.py` (a test holds the keys and camera to it); not yet wired to the pages.
+  - **Live loops:** a loop in `LIVE` (renders.js; the loader in terms.js keeps the same list, for the import map it
+    gives a page without one) is handed to `docs/js/loops.js` as it nears the screen, after its still shows: three.js
+    and the set's models, scripted from `render/animate.py` (a test holds the keys and camera to it), lit as its scene,
+    through the shot's LUT, with GTAO, the key's shadow, MSAA, SMAA and 2x supersampling. It fades in on the still's
+    own key frame and plays on; one plays at a time, only on screen and in a visible tab; the original-colours button
+    holds it hidden while the video plays; reduced motion keeps the still. Live so far: the fold (CIEDE2000 against
+    the EEVEE frames about 1.5); next flyover, assemble, then the exploded piece (which needs per-layer models).
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.

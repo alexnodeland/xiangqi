@@ -1,10 +1,10 @@
-// The set's loops, live, in the reader's studio design: a video marked data-xq-loop="<shot>" is played instead as its
-// motion over the set's own models (docs/models, the studio's), scripted from render/animate.py's keys and camera, lit
-// as its scene, through Blender's own view transform for the shot (a LUT, docs/renders/<shot>/lut.png), with ground-
-// truth ambient occlusion, a soft-shadowed key light, multisampling and supersampling. One WebGL context for the page;
-// one loop plays at a time, only while it is on screen and the tab is visible; with reduced motion it holds a still.
-// The video keeps its box (hidden, its place in the layout unchanged) and the loop is drawn over it; without a design
-// (or with "Show the original") the video comes back.
+// The set's loops, live, in the reader's studio design. docs/js/renders.js gives a loop marked data-render="<loop>" the
+// still of its key frame at once; as the loop nears the screen it hands it here, and the loop is played over that
+// still as its motion over the set's own models (docs/models, the studio's), scripted from render/animate.py's keys and
+// camera, lit as its scene, through Blender's own view transform for the shot (a LUT, docs/renders/<loop>/lut.png),
+// with ambient occlusion, a soft-shadowed key light, multisampling and supersampling. It fades in on its key frame and
+// plays on from there. One renderer for the page; one loop plays at a time, only while it is on screen and the tab is
+// visible. With reduced motion renders.js never hands one over: the still stays.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
@@ -42,14 +42,21 @@ export function keyed(keys, f) {
 let renderer = null;
 const draco = new DRACOLoader().setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/");
 const loader = new GLTFLoader().setDRACOLoader(draco);
+// a dropped connection (a phone's network, a busy server) is tried once more, and a failure is never kept: the next
+// design, or the next visit to the loop, asks again rather than failing on the same broken promise
+const again = (fn, tries = 2) => fn().catch(e => tries > 1 ? new Promise(ok => setTimeout(ok, 500)).then(() => again(fn, tries - 1)) : Promise.reject(e));
+const get = url => again(() => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r; }));
 const models = new Map();
 const model = name => {
-  if (!models.has(name)) models.set(name, new Promise((ok, fail) => loader.load(`${ROOT}models/${name}.glb`, g => ok(g.scene), undefined, fail)));
+  if (!models.has(name)) {
+    models.set(name, again(() => new Promise((ok, fail) => loader.load(`${ROOT}models/${name}.glb`, g => ok(g.scene), undefined, fail)))
+      .catch(e => { models.delete(name); throw e; }));
+  }
   return models.get(name).then(s => s.clone(true));
 };
 async function lutFor(shot) {
-  const meta = await fetch(`${ROOT}renders/${shot}/lut.json`).then(r => r.json());
-  const bmp = await fetch(`${ROOT}renders/${shot}/lut.png`).then(r => r.blob()).then(b => createImageBitmap(b, { colorSpaceConversion: "none" }));
+  const meta = (await get(`${ROOT}renders/${shot}/manifest.json`).then(r => r.json())).lut;
+  const bmp = await get(`${ROOT}renders/${shot}/lut.png`).then(r => r.blob()).then(b => createImageBitmap(b, { colorSpaceConversion: "none" }));
   const c = new OffscreenCanvas(bmp.width, bmp.height), x = c.getContext("2d");
   x.drawImage(bmp, 0, 0);
   const px = x.getImageData(0, 0, bmp.width, bmp.height).data, n = meta.n, data = new Uint8Array(n * n * n * 4);
@@ -177,71 +184,72 @@ export async function loop(canvas, { shot, mats, off = new Set(), studio, cells,
 }
 
 // --- the page --------------------------------------------------------------------------------------------------------
-const live = new Map();  // video -> {canvas, loop, f, visible}
-let playing = null, raf = 0;
+const live = new Map();  // video -> {canvas, loop, f, visible, key, held, ro}
+let playing = null, raf = 0, generation = 0, seen = null, cells = null;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-function place(v, c) {
-  const p = v.offsetParent, r = v.getBoundingClientRect(), pr = p.getBoundingClientRect();
-  Object.assign(c.style, { position: "absolute", left: `${r.left - pr.left + p.scrollLeft - p.clientLeft}px`, top: `${r.top - pr.top + p.scrollTop - p.clientTop}px`,
-    width: `${r.width}px`, height: `${r.height}px`, borderRadius: getComputedStyle(v).borderRadius });
-}
 function tick(t) {
   raf = 0;
   if (!playing || document.hidden) return;
   const s = live.get(playing);
-  if (!s.t0) s.t0 = t;
+  if (s.t0 === undefined) s.t0 = t - ((s.f || s.key) - 1) / FPS * 1000;  // on from the frame it shows
   const f = 1 + Math.floor(((t - s.t0) / 1000) * FPS) % s.loop.frames;
   if (f !== s.f) { s.f = f; s.loop.frame(f); }
   raf = requestAnimationFrame(tick);
 }
 function choose() {  // the most visible loop plays; the others hold their frame
   let best = null, area = 0;
-  for (const [v, s] of live) if (s.visible > area) { area = s.visible; best = v; }
-  playing = reduced ? null : best;
+  for (const [v, s] of live) if (!s.held && s.visible > area) { area = s.visible; best = v; }
+  if (best !== playing) { if (playing && live.get(playing)) live.get(playing).t0 = undefined; playing = best; }
   if (playing && !raf) raf = requestAnimationFrame(tick);
 }
+addEventListener("visibilitychange", () => { if (!document.hidden) { for (const s of live.values()) s.t0 = undefined; choose(); } });
+const place = (v, c) => Object.assign(c.style, { left: `${v.offsetLeft}px`, top: `${v.offsetTop}px`, width: `${v.offsetWidth}px`,
+  height: `${v.offsetHeight}px`, borderRadius: getComputedStyle(v).borderRadius });
 
-/** Play the page's marked videos as live loops in these materials; stop() gives the videos back. */
-let generation = 0;
-export async function show({ mats, off, studio }) {
-  stop();
-  const my = generation;  // a newer design while this one is still loading wins: this one builds nothing
-  const cells = await fetch(`${ROOT}renders/fold/cells.json`).then(r => r.json());
-  if (my !== generation) return;
-  const seen = new IntersectionObserver(es => { for (const e of es) { const s = live.get(e.target); if (s) s.visible = e.isIntersecting ? e.intersectionRatio : 0; } choose(); },
+/** Play this loop (a video that renders.js shows as its key frame's still) live in these materials, from frame key. */
+export async function take(v, { mats, off, studio, key = 1 }) {
+  if (reduced || live.has(v)) return;
+  const my = generation;  // a newer design, or "Show the original", while this one loads: it builds nothing
+  if (v.dataset.render === "fold") cells = cells || get(`${ROOT}renders/fold/cells.json`).then(r => r.json()).catch(e => { cells = null; throw e; });
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", v.getAttribute("aria-label") || "");
+  Object.assign(canvas.style, { position: "absolute", zIndex: "1", margin: "0", opacity: "0", transition: "opacity .45s ease", pointerEvents: "none" });
+  const l = await loop(canvas, { shot: v.dataset.render, mats, off, studio, cells: await cells });
+  if (my !== generation || live.has(v)) { l.dispose(); return; }
+  const host = v.parentElement;
+  if (getComputedStyle(host).position === "static") host.style.position = "relative";
+  l.size(Math.max(1, v.offsetWidth), Math.max(1, v.offsetHeight));
+  place(v, canvas);
+  v.after(canvas);
+  const s = { canvas, loop: l, f: key, key, visible: 0, held: false };
+  s.ro = new ResizeObserver(() => { place(v, canvas); l.size(Math.max(1, v.offsetWidth), Math.max(1, v.offsetHeight)); l.frame(s.f); });
+  s.ro.observe(v);
+  live.set(v, s);
+  l.frame(key);  // the still's own frame, so the loop fades in over it without a jump
+  canvas.getBoundingClientRect();
+  canvas.style.opacity = "1";
+  // on screen now (as the observer will report), so it plays at once; the observer follows it from here
+  const r = v.getBoundingClientRect();
+  s.visible = r.bottom > 0 && r.top < innerHeight && r.width > 0 ? 0.01 : 0;
+  if (!seen) seen = new IntersectionObserver(es => { for (const e of es) { const t = live.get(e.target); if (t) t.visible = e.isIntersecting ? e.intersectionRatio : 0; } choose(); },
     { threshold: [0, 0.25, 0.5, 0.75, 1] });
-  for (const v of document.querySelectorAll("video[data-xq-loop]")) {
-    const canvas = document.createElement("canvas");
-    canvas.setAttribute("role", "img");
-    canvas.setAttribute("aria-label", v.getAttribute("aria-label") || "");
-    const l = await loop(canvas, { shot: v.dataset.xqLoop, mats, off, studio, cells });
-    if (my !== generation) { l.dispose(); return; }
-    const r = v.getBoundingClientRect();
-    l.size(Math.max(1, r.width), Math.max(1, r.height));
-    place(v, canvas);
-    v.after(canvas);
-    v.style.visibility = "hidden";
-    v.pause();
-    // nor downloads nor plays under the loop: the page's own observer would start it
-    v.dataset.xqSrc = v.getAttribute("src");
-    v.removeAttribute("src");
-    v.load();
-    const ro = new ResizeObserver(() => { const b = v.getBoundingClientRect(); place(v, canvas); l.size(Math.max(1, b.width), Math.max(1, b.height)); l.frame(live.get(v).f || 1); });
-    ro.observe(v);
-    live.set(v, { canvas, loop: l, f: 0, visible: 0, ro });
-    l.frame(reduced ? Math.floor(l.frames * 0.45) : 1);  // with reduced motion: the case shut, a still
-    seen.observe(v);
-  }
-  live.observer = seen;
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) choose(); });
+  seen.observe(v);
+  choose();
 }
+/** While the original plays (the loop's "The original colours" button), its live loop holds and hides. */
+export function hold(v, held) {
+  const s = live.get(v);
+  if (!s) return;
+  s.held = held;
+  s.canvas.style.visibility = held ? "hidden" : "";
+  s.t0 = undefined;
+  choose();
+}
+/** Every live loop goes; the stills under them stay (renders.js changes or removes those). */
 export function stop() {
   generation++;
-  if (live.observer) live.observer.disconnect();
-  for (const [v, s] of live) {
-    s.ro.disconnect(); s.canvas.remove(); s.loop.dispose(); v.style.visibility = "";
-    if (v.dataset.xqSrc) { v.setAttribute("src", v.dataset.xqSrc); delete v.dataset.xqSrc; }
-  }
+  for (const [v, s] of live) { if (seen) seen.unobserve(v); s.ro.disconnect(); s.canvas.remove(); s.loop.dispose(); }
   live.clear();
   playing = null;
 }
