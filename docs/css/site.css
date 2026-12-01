@@ -279,7 +279,7 @@ dialog.viewer button{background:var(--line-12);color:var(--line);border:1px soli
 .rules p{margin:.15em 0 0;color:var(--mute);font-size:var(--fs-md)}
 
 /* print it: the files in the order to print them */
-.intro{color:var(--mute);margin-bottom:26px}
+.intro{color:var(--mute);margin-bottom:26px;font-size:var(--fs-lede)}  /* a light band's lede */
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:step}
 .steps li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:18px;align-items:center;background:var(--bg);border:1px solid var(--rule);
   border-radius:var(--r-lg);padding:16px 18px;counter-increment:step}
