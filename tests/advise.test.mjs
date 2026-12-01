@@ -2,7 +2,7 @@
 // doesn't. `node --test "tests/*.test.mjs"`.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { answers, capturesOn, checkers, effects, emptyCannon, exchange, fork, horseCannonMate, ideasOfChoice, inDanger, mateThreat,
+import { answers, capturesOn, ideaMarks, checkers, effects, emptyCannon, exchange, fork, horseCannonMate, ideasOfChoice, inDanger, mateThreat,
   winningCaptures, worth } from "../docs/js/advise.js";
 import { analyse, fromIccs, opening, play } from "../docs/js/moves.js";
 
@@ -199,4 +199,26 @@ test("an empty-headed cannon, and the horse-and-cannon mate", () => {
   // the same check with an escape isn't mate
   assert.equal(horseCannonMate([...mate.slice(0, 2), R("horse", 4, 3), B("general", 4, 0)], "black"), null);
   assert.equal(analyse(mate, 4, 0).moves.length, 0);
+});
+
+test("where an idea shows on the board: the piece in the way, the move it stops, a cannon's screen", () => {
+  const o = opening();
+  // red's left horse: the elephant beside it stands on its leg, so the jump to (3, 8) is stopped
+  const leg = ideaMarks(o, "leg", 1, 9);
+  assert.deepEqual(leg.squares, [{ x: 2, y: 9 }]);
+  assert.deepEqual(leg.crosses, [{ x: 3, y: 8 }]);
+  assert.deepEqual(leg.arrows, [{ from: { x: 1, y: 9 }, x: 3, y: 8 }]);
+  // red's left cannon takes the black horse over black's cannon, its screen
+  const screen = ideaMarks(o, "screen", 1, 7);
+  assert.deepEqual(screen.squares, [{ x: 1, y: 2 }]);
+  assert.deepEqual(screen.targets, [{ x: 1, y: 0 }]);
+  // an elephant with a piece on one eye: that piece, and the one move it stops
+  const eye = ideaMarks([...kings, R("elephant", 2, 9), R("soldier", 3, 8)], "eye", 2, 9);
+  assert.deepEqual(eye.squares, [{ x: 3, y: 8 }]);
+  assert.deepEqual(eye.crosses, [{ x: 4, y: 7 }]);
+  // nothing marked for an empty point, and a horse with no leg blocked shows nothing
+  assert.deepEqual(ideaMarks(o, "leg", 4, 5), { rings: [], squares: [], targets: [], arrows: [], crosses: [] });
+  assert.deepEqual(ideaMarks([...kings, R("horse", 4, 5)], "leg", 4, 5).squares, []);
+  // the face-off names both generals
+  assert.deepEqual(ideaMarks(o, "face", 4, 9).rings.length, 2);
 });

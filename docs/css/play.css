@@ -18,6 +18,9 @@
 .play-field .hint .ah{fill:#dcb873}
 .play-field .hint.better .ar{stroke-dasharray:5 4}
 .play-field .hd{fill:none;stroke:#dcb873;stroke-width:6}
+.play-field .hint.path .ar{stroke:#efe4cf;stroke-width:2.6;stroke-dasharray:0.1 3.6}  /* the advisor's paths: dotted cream */
+.play-field .hint.path .ah{fill:#efe4cf}
+.play-field .advring{fill:none;stroke:#efe4cf;stroke-width:6;stroke-dasharray:14 9}  /* a piece the advisor names */
 .play-field .num circle{fill:#2e1a0a;stroke:#dcb873;stroke-width:5}
 .play-field .num text{fill:#f2e9d8;font:700 30px "Noto Sans",sans-serif;text-anchor:middle;dominant-baseline:central}
 .play-hits[aria-disabled=true] button{cursor:default}
@@ -79,6 +82,9 @@
 .play-key .lt{fill:none;stroke:#efe4cf;stroke-width:2.4;stroke-linecap:round}
 .play-key .ar{fill:none;stroke:#dcb873;stroke-width:3.2;stroke-linecap:round}
 .play-key .ah{fill:#dcb873}
+.play-key .dots{fill:none;stroke:#efe4cf;stroke-width:3;stroke-linecap:round;stroke-dasharray:0.1 5}
+.play-key .dh{fill:#efe4cf}
+.play-key .ring{fill:none;stroke:#efe4cf;stroke-width:2.2;stroke-dasharray:4.5 3}
 .play-key .kn{fill:#2e1a0a;stroke:#dcb873;stroke-width:1.6}
 .play-key .kt{fill:#f2e9d8;font:700 10px var(--sans);text-anchor:middle;dominant-baseline:central}
 .credit{margin:18px 0 0;max-width:80ch}
@@ -138,10 +144,12 @@
 .view-home[hidden],.load3d[hidden]{display:none}
 
 /* --- the advisor (js/advisor.js) ------------------------------------------------------------------------------------
-   The reader's own advisor speaks in a small dark note on the board, beside the point it's about. It's never modal:
-   the board around it still takes taps, Escape or its × closes it, and it sits above the board's layers. A hint's line
-   shows on the board as numbered arrows (in 3D the numbers are laid over the model), stepped with the buttons under it. */
-.play-field .adv{position:absolute;z-index:6;background:var(--board3);color:var(--line);border:1px solid rgba(242,233,216,.18);
+   The reader's own advisor speaks in a small dark note: under the board on one column, with a pointer up at its
+   piece's file; beside the board, floating over it near its point but never over a piece it names. While it's open
+   the board marks what it talks about: the guide's square (in the way), capture ring and cross, a dashed ring for other
+   pieces it names, and dotted cream arrows for its paths. It's never modal: the board still takes taps, Escape or its
+   × closes it. A hint's line shows as numbered arrows (in 3D the numbers lie over the model), stepped under the board. */
+.adv{position:relative;background:var(--board3);color:var(--line);border:1px solid rgba(242,233,216,.18);
   border-radius:14px;padding:8px 12px 10px;box-shadow:0 10px 28px rgba(20,10,0,.42);font:15px/1.45 var(--sans);animation:pop .12s ease-out}
 .adv p{margin:0;max-width:none}
 .adv-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
@@ -149,7 +157,14 @@
 .adv-who{flex:1;font:700 14px/1.2 var(--kai);color:var(--line2)}
 .adv-x{flex:none;width:44px;height:44px;margin:-6px -10px -6px 0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--line);
   display:grid;place-items:center;cursor:pointer}
-.play-field .adv svg{position:static;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.play-field > .adv{position:absolute;z-index:6}
+/* one column: under the board, in its frame, with a pointer up at its piece's file (--px) */
+.adv-dock:empty{display:none}
+.adv-dock{margin-top:12px}
+.adv.docked{width:auto;box-shadow:none;animation:none}
+.adv.docked::before{content:"";position:absolute;top:-9px;left:calc(var(--px, 50%) - 9px);border:9px solid transparent;border-top:0;
+  border-bottom-color:var(--board3)}
+.adv svg{position:static;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media(hover:hover){.adv-x:hover{background:rgba(242,233,216,.12)}}
 .adv-title{font:700 17px/1.3 var(--kai);margin-bottom:2px!important}
 .adv .term{color:inherit}

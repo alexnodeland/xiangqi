@@ -283,7 +283,9 @@
   "Next": "下一步",
   "Back to the game": "回到對局",
   "Show the ideas again": "再次說明各個要點",
-  "a hint's line, move by move": "提示之後的走法，按次序"
+  "a hint's line, move by move": "提示之後的走法，按次序",
+  "the advisor's arrow: what can take a piece, or a move a rule stops": "提點的箭頭：可以吃掉某枚棋子的路線，或被規則禁止的一步",
+  "a piece the advisor names": "提點所說的棋子"
  },
  "js": {
   "Loading the model": "正在載入模型",

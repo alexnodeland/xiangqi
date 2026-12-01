@@ -271,10 +271,26 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, onFra
       stroke(group, x + sx * r, z + sz * r, x + sx * r, z + sz * (r - len), w, m, { lay });
     }
   }
-  function arrowMark(from, to, dashed) {
+  // an arrow from one point to another: solid (a hint, a capture to make), dashed (the better move), or dotted cream
+  // (the advisor's paths: an attack, a move a rule stops), which ends at the piece's edge without the end ring
+  function arrowMark(from, to, style) {
     const a = toWorld(from.x, from.y), b = toWorld(to.x, to.y), len = Math.hypot(b.x - a.x, b.z - a.z);
-    const ux = (b.x - a.x) / len, uz = (b.z - a.z) / len, head = 0.008, stop = 0.008;
+    const ux = (b.x - a.x) / len, uz = (b.z - a.z) / len, head = 0.008, stop = style === "dots" ? 0.011 : 0.008;
     const ex = b.x - ux * (stop + head), ez = b.z - uz * (stop + head);
+    if (style === "dots") {
+      for (let d = 0.004; d < len - stop - head; d += 0.0045) {
+        put(marks, disc(1.9), "dark", a.x + ux * d, a.z + uz * d);
+        put(marks, disc(1.2), "cream", a.x + ux * d, a.z + uz * d, { lay: 1 });
+      }
+      for (const [m, grow, lay] of [["dark", 1.2, 0], ["cream", 0, 1]]) {
+        const hw = (0.0045 + grow / 1000), hl = head + grow / 1000;
+        const tri = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(ex - uz * hw, 0, ez + ux * hw), new THREE.Vector3(ex + ux * hl, 0, ez + uz * hl), new THREE.Vector3(ex + uz * hw, 0, ez - ux * hw)]);
+        put(marks, tri, m, 0, 0, { lay });
+      }
+      return;
+    }
+    const dashed = style === "dashed";
     const parts = dashed ? Math.max(1, Math.floor((len - stop - head) / 0.009)) : 1;
     for (let i = 0; i < parts; i++) {
       const s0 = dashed ? i * 0.009 : 0, s1 = dashed ? Math.min(i * 0.009 + 0.0055, len - stop - head) : len - stop - head;
@@ -312,7 +328,8 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, onFra
     if (s.selected) {
       at(s.selected, (x, z) => { put(marks, disc(15.2), "dark", x, z); put(marks, disc(14.0), "bronze", x, z, { lay: 1 }); });
     }
-    for (const r of s.arrows) arrowMark(r.from, r, r.why === "better");  // a hint, the better move, or a hint's line
+    for (const r of s.arrows) arrowMark(r.from, r, r.why === "better" ? "dashed" : "solid");  // a hint, the better move, a line
+    if (s.adv) advMarks(s.adv);
     for (const m of s.moves) {
       at(m, (x, z) => {
         if (m.capture) { put(marks, ring(11.8, 17.2), "dark", x, z); put(marks, ring(12.6, 16.4), "cream", x, z, { lay: 1 }); }
@@ -328,6 +345,36 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, onFra
         }
       });
     }
+  }
+
+  // the advisor's marks while its note is open: pieces in the way (a square, as the guide draws them), pieces that can
+  // be taken (the capture ring), points not allowed (a cross), other pieces it names (a dashed ring), and its paths
+  function advMarks(a) {
+    const sq = 0.0128;
+    for (const q of a.squares) at(q, (x, z) => {
+      for (const [m, w, lay] of [["dark", 3.0, 0], ["cream", 1.6, 1]]) {
+        for (const [x0, z0, x1, z1] of [[-sq, -sq, sq, -sq], [sq, -sq, sq, sq], [sq, sq, -sq, sq], [-sq, sq, -sq, -sq]]) stroke(marks, x + x0, z + z0, x + x1, z + z1, w, m, { lay });
+      }
+    });
+    for (const q of a.targets) at(q, (x, z) => { put(marks, ring(11.8, 17.2), "dark", x, z); put(marks, ring(12.6, 16.4), "cream", x, z, { lay: 1 }); });
+    for (const q of a.rings) at(q, (x, z) => {
+      for (let i = 0; i < 12; i++) {
+        const t0 = i * Math.PI / 6;
+        put(marks, shape(`ad${i}`, () => flat(new THREE.RingGeometry(0.0139, 0.0166, 8, 1, t0, Math.PI / 10))), "dark", x, z);
+        put(marks, shape(`ac${i}`, () => flat(new THREE.RingGeometry(0.0144, 0.0161, 8, 1, t0 + 0.02, Math.PI / 10 - 0.04))), "cream", x, z, { lay: 1 });
+      }
+    });
+    for (const c of a.crosses) {
+      const on = pieces.some(q => q.x === c.x && q.y === c.y);
+      at(c, (x, z) => {
+        const y = on ? PIECE_TOP : FACE, r = on ? 8 : 6.5, arm = r * 0.7 / 1000;
+        put(marks, disc(r), "dark", x, z, { y });
+        for (const turn of [Math.PI / 4, -Math.PI / 4]) {
+          stroke(marks, x - Math.cos(turn) * arm, z - Math.sin(turn) * arm, x + Math.cos(turn) * arm, z + Math.sin(turn) * arm, 1.8, "cream", { y, lay: 1 });
+        }
+      });
+    }
+    for (const r of a.arrows) arrowMark(r.from, r, r.why === "path" ? "dots" : "solid");
   }
 
   function setFocus(p) {

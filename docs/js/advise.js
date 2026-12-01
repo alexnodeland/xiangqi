@@ -253,3 +253,61 @@ export function horseCannonMate(pos, side) {
   }
   return null;
 }
+
+/**
+ * Where an idea shows on the board now, for the advisor to mark while it explains it, in the guide's marks:
+ * {rings, squares, targets, arrows, crosses}. squares: pieces in the way (on a horse's leg or an elephant's eye, a
+ * cannon's screen); rings: other pieces it names (the generals, a cannon); targets: pieces that can be taken; arrows:
+ * paths, {from, x, y} (the jump a leg stops, a cannon's line); crosses: points the rule forbids. For the piece on
+ * (x, y): a chosen piece's idea, or the cannon of a pattern on the board.
+ */
+export function ideaMarks(pos, id, x, y) {
+  const out = { rings: [], squares: [], targets: [], arrows: [], crosses: [] }, p = pieceAt(pos, x, y);
+  if (!p) return out;
+  const pt = q => ({ x: q.x, y: q.y }), once = list => q => { if (!list.some(r => r.x === q.x && r.y === q.y)) list.push(pt(q)); };
+  const ring = once(out.rings), square = once(out.squares);
+  const path = (to, cross) => { out.arrows.push({ from: pt(p), x: to.x, y: to.y }); if (cross) out.crosses.push(pt(to)); };
+  const a = () => analyse(pos, x, y);
+  switch (id) {
+    case "leg": case "eye":  // the piece in the way, and each move it stops
+      for (const b of a().blocked.filter(b => b.why === id)) { square(b.by); path(b, true); }
+      break;
+    case "river": case "palace":  // each move the rule forbids
+      for (const b of a().blocked.filter(b => b.why === id)) path(b, true);
+      break;
+    case "face": {  // the two generals
+      for (const g of pos.filter(q => q.kind === "general")) ring(g);
+      break;
+    }
+    case "screen":  // each capture, over its screen: the one piece between
+      for (const m of a().moves.filter(m => m.capture)) {
+        const between = pos.filter(q => (q.x === p.x && q.x === m.x && (q.y - p.y) * (q.y - m.y) < 0) ||
+          (q.y === p.y && q.y === m.y && (q.x - p.x) * (q.x - m.x) < 0));
+        if (between.length === 1) square(between[0]);
+        out.targets.push(pt(m.capture));
+        path(m, false);
+      }
+      break;
+    case "sideways":
+      for (const m of a().moves.filter(m => m.y === p.y)) path(m, false);
+      break;
+    case "empty": {  // the cannon and the general it faces with nothing between
+      const g = general(pos, other(p.side));
+      if (g) { ring(p); path(g, false); }
+      break;
+    }
+    case "ma-hou-pao": {  // the cannon's check over its own horse
+      const g = general(pos, other(p.side));
+      if (!g) break;
+      const h = pos.find(q => q.kind === "horse" && q.side === p.side && ((q.x === p.x && q.x === g.x && (q.y - p.y) * (q.y - g.y) < 0) ||
+        (q.y === p.y && q.y === g.y && (q.x - p.x) * (q.x - g.x) < 0)));
+      if (h) square(h);
+      out.targets.push(pt(g));
+      path(g, false);
+      break;
+    }
+    default:  // perpetual check, stalemate: the general it's about
+      ring(p);
+  }
+  return out;
+}

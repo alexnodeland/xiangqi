@@ -20,8 +20,8 @@
 // (tests/moves.test.mjs checks every one).
 import { analyse, capture, current, fromIccs, iccs, inCheck, legal, move, notation, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=b5fda53e1f";
 import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, X, Y, arrow, cap, esc, fill, grid, t, top } from "./try-moves.js?v=ddf135441f";
-import { ideasOfChoice } from "./advise.js?v=54e3b7c1ac";
-import * as advisor from "./advisor.js?v=b7abfe1fd2";
+import { ideasOfChoice } from "./advise.js?v=ce99ab5fdc";
+import * as advisor from "./advisor.js?v=fd8ccf7a50";
 
 const HANS = LANG === "zh-Hans";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
@@ -111,7 +111,7 @@ const place = (g, p) => { g.style.transform = `translate(${X(vx(p.x))}px, ${Y(vy
 // shows that line's position at its step, with its moves as numbered arrows, and nothing of the live game's marks.
 function marks() {
   if (line) {
-    return { you, pieces: line.positions[line.step], selected: null, moves: [], crosses: [], last: null, check: null,
+    return { you, pieces: line.positions[line.step], selected: null, moves: [], crosses: [], last: null, check: null, adv: null,
       arrows: line.moves.slice(0, line.step).map((m, i) => ({ from: m.from, x: m.x, y: m.y, why: "line", n: i + 1 })) };
   }
   const pos = current(game), side = toMove(game), a = selected ? analyse(pos, selected.x, selected.y) : null;
@@ -123,6 +123,7 @@ function marks() {
     last: game.moves[game.moves.length - 1] || null,
     check: g ? { x: g.x, y: g.y } : null,
     arrows: shown ? [{ from: shown.m.from, x: shown.m.x, y: shown.m.y, why: shown.why }] : [],
+    adv: advisor.marks(),  // while the advisor's note is open: the pieces it talks about
   };
 }
 
@@ -152,10 +153,21 @@ function draw() {
     for (const m of s.moves) if (m.capture) hi += MARK.target(vx(m.x), vy(m.y)); else lo += MARK.ring(vx(m.x), vy(m.y));
     for (const c of s.crosses) if (c.onPiece) hi += MARK.cross(vx(c.x), vy(c.y), true); else lo += MARK.cross(vx(c.x), vy(c.y), false);
   }
-  for (const r of s.arrows) {  // drawn under the pieces, from the piece's centre, so even a one-point move shows its arrow
+  // the advisor's marks: pieces in the way (the guide's square), pieces that can be taken, points not allowed, and the
+  // other pieces it names (a dashed ring); its paths are dotted arrows
+  const adv = s.adv;
+  if (adv) {
+    for (const r of adv.rings) lo += `<circle class="advring" cx="${X(vx(r.x))}" cy="${Y(vy(r.y))}" r="53"/>`;
+    for (const q of adv.squares) hi += MARK.square(vx(q.x), vy(q.y));
+    for (const q of adv.targets) hi += MARK.target(vx(q.x), vy(q.y));
+    for (const c of adv.crosses) {
+      if (pieceAt(s.pieces, c.x, c.y)) hi += MARK.cross(vx(c.x), vy(c.y), true); else lo += MARK.cross(vx(c.x), vy(c.y), false);
+    }
+  }
+  for (const r of [...s.arrows, ...(adv ? adv.arrows : [])]) {  // under the pieces, from the piece's centre, so even a one-point move shows
     const k = 2.5, a = [X(vx(r.from.x)) / k, Y(vy(r.from.y)) / k], b = [X(vx(r.x)) / k, Y(vy(r.y)) / k];
     lo += `<g class="hint ${r.why}" transform="scale(${k})">${arrow([a, b], 0, 11)}</g>` +
-      `<circle class="hd" cx="${X(vx(r.x))}" cy="${Y(vy(r.y))}" r="30"/>`;
+      (r.why === "path" ? "" : `<circle class="hd" cx="${X(vx(r.x))}" cy="${Y(vy(r.y))}" r="30"/>`);
     if (r.n) {  // its number, partway along, over the pieces
       const nx = a[0] * k + (b[0] - a[0]) * k * 0.5, ny = a[1] * k + (b[1] - a[1]) * k * 0.5;
       hi += `<g class="num" transform="translate(${Math.round(nx)} ${Math.round(ny)})"><circle r="25"/><text>${r.n}</text></g>`;
@@ -565,7 +577,9 @@ function advise() {
   const speak = ok => {
     if (n !== adviceN || !yourTurn() || line || !advOn() || toldAt === ply) return;
     const again = w => warned && warned.ply === ply - 2 && warned.line === w.line;
-    const w = ws.find(w => w.claims.filter(c => ok.get(c)).length >= w.need && !again(w));
+    // the status's mistake note may already name this piece and this danger ("That left your horse to be taken")
+    const named = better && better.cost, told = w => w.kind === "danger" && named && named.x === w.x && named.y === w.y;
+    const w = ws.find(w => w.claims.filter(c => ok.get(c)).length >= w.need && !again(w) && !told(w));
     if (w) { toldAt = ply; warned = { ply, line: w.line }; advisor.show(w); } else teachBoard();
   };
   if (!claims.length) return speak(new Map());
@@ -577,7 +591,7 @@ function teach(id, x, y, p, avoid) {
   const it = advisor.idea(id, p);
   if (!it) return;
   advisor.markSeen(id);
-  advisor.show({ x, y, avoid, title: it.title, line: it.line, link: it.link });
+  advisor.show({ x, y, avoid, title: it.title, line: it.line, link: it.link, marks: advisor.ideaOn(current(game), id, x, y) });
 }
 // a rule the chosen piece's moves show (a blocked leg, the palace, a cannon's screen...), the first time it does
 function teachChoice(p) {
@@ -686,7 +700,7 @@ function load3d() {
     note.hidden = false;
     note.textContent = t("Loading the 3D board…");
     const box = field.querySelector(".play3d");
-    loading3d = import("./play3d.js?v=92b319850e").then(m => m.start(box, {
+    loading3d = import("./play3d.js?v=70cf68cc45").then(m => m.start(box, {
       root: ROOT, reduced: REDUCE.matches, onTap: (x, y) => choose(x, y, false), onFrame: () => { numbers(); advisor.place(); },
       onProgress: f => { note.textContent = fill(t("Loading the 3D board: {p}%"), { p: Math.round(f * 100) }); },
     })).then(v => { view3d = v; v.draw(marks()); note.hidden = true; return v; }, e => { note.hidden = true; loading3d = null; throw e; });
@@ -768,12 +782,15 @@ function setStyle(v) {
 styleBtns.forEach(b => b.addEventListener("click", () => setStyle(b.dataset.style)));
 
 build();
+// one column (the board above the panel, as on a phone): the advisor's note sits under the board, not on it
+const ONE_COLUMN = matchMedia("(max-width: 900px)");
 advisor.init({
-  t, fill, esc, cap, en: EN, hans: HANS, name, where, you: () => you, at: pointAt,
+  t, fill, esc, cap, en: EN, hans: HANS, name, where, you: () => you, at: pointAt, docked: () => ONE_COLUMN.matches,
   advisor: side => (words() ? W.pieces[side].advisor : side === "red" ? "仕" : "士"),
   top: side => top({ side, kind: "advisor" }),
   spacing: () => { const a = pointAt(0, 4), b = pointAt(0, 5); return Math.hypot(a.x - b.x, a.y - b.y); },
-}, field);
+}, field, () => draw());
+ONE_COLUMN.addEventListener("change", () => advisor.place());
 advisor.closing(focusPoint);
 preview();
 try { if (localStorage.getItem(STYLE) === "3d") setStyle("3d"); } catch (e) { /* private mode: 2D */ }

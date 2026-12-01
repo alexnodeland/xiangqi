@@ -1,38 +1,48 @@
 // The advisor on the play page (play.html, js/play.js): the reader's own advisor piece (仕 for red, 士 for black)
-// speaks in a small note on the board, beside the point it's about, keeping clear of that piece and of where it can go
-// when there's room elsewhere. The note never blocks the board (taps around it still play), closes on Escape or its ×,
-// and its line goes to a polite live region. What it says comes from advise.js (the rules); a material claim is said
+// speaks in a small note, and while it's open the board marks the pieces it talks about (marks(): the piece in danger
+// and what attacks it, the capture to make, the piece on a horse's leg and the jump it stops), on both boards. Where
+// the page is one column (a phone), the note sits under the board, pointing up at its piece's file, so the board stays
+// whole; beside the board, it floats over the board near its point but never over a piece it names, and docks under
+// the board when there's no such place. It never blocks the board (taps around it still play), closes on Escape or its
+// ×, and its line goes to a polite live region. What it says comes from advise.js (the rules); a material claim is said
 // only when the engine agrees (play.js asks the worker). Every sentence goes through t() with a literal string,
 // translated in data/i18n/zh-Hant.json "js" (tests/moves.test.mjs checks every one).
-import { answers, checkers, effects, emptyCannon, fork, horseCannonMate, inDanger, mateThreat, winningCaptures, worth } from "./advise.js?v=54e3b7c1ac";
+import { answers, checkers, effects, emptyCannon, fork, horseCannonMate, ideaMarks, inDanger, mateThreat, winningCaptures, worth } from "./advise.js?v=ce99ab5fdc";
 import { allMoves, analyse, other, pieceAt } from "./moves.js?v=b5fda53e1f";
 
 // what play.js hands over: t, fill, esc, cap, en, hans, name(p), where(x, y), you(), advisor(side) (its character),
-// top(side) (its piece top), at(x, y) (a point's centre in the page's pixels), spacing() (px between two points)
+// top(side) (its piece top), at(x, y) (a point's centre in the page's pixels), spacing() (px between two points),
+// docked() (whether the page is one column, so the note goes under the board)
 let C = null;
-let box = null, live = null, note = null, anchor = null, keep = [];
+let box = null, dock = null, live = null, note = null, anchor = null, keep = [], shows = null;
+let changed = () => {};
 
-/** Set up: ctx from play.js; board: the element the note sits in (the board's field). */
-export function init(ctx, board) {
+/** Set up: ctx from play.js; board: the board's field; redraw(): draws the board again when its marks change. */
+export function init(ctx, board, redraw) {
   C = ctx;
   box = board;
+  changed = redraw;
+  dock = document.createElement("div");
+  dock.className = "adv-dock";
   live = document.createElement("p");
   live.className = "sr";
   live.setAttribute("aria-live", "polite");
-  box.after(live);
+  box.after(dock, live);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && note) close(); });
 }
 
 const t = s => C.t(s);
 const num = v => String(v).replace(".5", "½");
+const NONE = { rings: [], squares: [], targets: [], arrows: [], crosses: [] };
 
 // --- the note -----------------------------------------------------------------------------------------------------
 /**
- * Show a note about the point (x, y), keeping clear of the points in `avoid`: line (text), more (HTML behind "Why?"),
- * title (HTML, for an idea), link {href, text}. It replaces any note already up.
+ * Show a note about the point (x, y): line (text), more (HTML behind "Why?"), title (HTML, for an idea), link {href,
+ * text}; marks: what the board shows while it's open ({rings, targets, arrows, crosses}, with `more` for what shows
+ * once "Why?" is open); avoid: points to keep clear when it floats. It replaces any note already up.
  */
-export function show({ x, y, avoid = [], line, more = "", title = "", link = null }) {
-  hide();
+export function show({ x, y, avoid = [], line, more = "", title = "", link = null, marks = NONE }) {
+  drop();
   const side = C.you(), who = C.fill(t("Your advisor, {name}"), { name: C.advisor(side) });
   note = document.createElement("aside");
   note.className = "adv";
@@ -51,14 +61,28 @@ export function show({ x, y, avoid = [], line, more = "", title = "", link = nul
     const m = note.querySelector(".adv-more"), opening = m.hidden;
     m.hidden = !opening;
     why.setAttribute("aria-expanded", String(opening));
-    place();
+    changed();  // the board shows what "Why?" names, and the note finds its place again
   });
   anchor = { x, y };
   keep = avoid;
-  place();
+  shows = marks;
+  changed();
   const said = (title ? note.querySelector(".adv-title").textContent + (C.en ? ". " : "：") : "") + line;
   live.textContent = "";
   requestAnimationFrame(() => { live.textContent = said; });
+}
+
+/**
+ * What the board marks while a note is open, or null: {rings, squares, targets, arrows, crosses}, in the guide's marks
+ * plus one of the advisor's own: squares, pieces in the way; targets, pieces that can be taken; crosses, points not
+ * allowed; rings (dashed), other pieces the note names. arrows carry `why`: "path" (dotted: an attack, or a move a
+ * rule stops) or "capture" (the hint's arrow: a capture to make).
+ */
+export function marks() {
+  if (!note || !shows) return null;
+  const why = note.querySelector(".adv-why"), more = why && why.getAttribute("aria-expanded") === "true" && shows.more;
+  const pick = k => [...(shows[k] || []), ...((more && more[k]) || [])];
+  return { rings: pick("rings"), squares: pick("squares"), targets: pick("targets"), arrows: pick("arrows"), crosses: pick("crosses") };
 }
 
 let onClose = () => {};
@@ -69,35 +93,55 @@ function close() {
   hide();
   if (had) onClose();
 }
-export function hide() {
+function drop() {
   if (note) note.remove();
   note = null;
   anchor = null;
+  shows = null;
+}
+/** Close the note, and draw the board without its marks. */
+export function hide() {
+  const was = !!note;
+  drop();
+  if (was) changed();
 }
 export const open = () => !!note;
 
-// Put the note as near its point as it can sit without covering the point or the points to keep clear (the piece's
-// moves), inside the board's field; where every place covers something, the one that covers least. Called again
-// whenever the board is drawn (and, in 3D, at each frame).
+// Where the note goes. On one column it docks under the board, its pointer over its piece's file. Beside the board it
+// floats as near its point as it can without covering a piece it names (the point, the pieces it marks), and covering
+// as few of the points to keep clear as it can; where every place covers a piece it names, it docks under the board.
+// Called whenever the board is drawn (and, in 3D, at each frame).
 export function place() {
   if (!note || !anchor) return;
   const b = box.getBoundingClientRect(), p = C.at(anchor.x, anchor.y), gap = C.spacing() * 0.55, pad = 6;
+  const toDock = () => {
+    if (note.parentNode !== dock) { const f = note.contains(document.activeElement) && document.activeElement; dock.appendChild(note); if (f) f.focus({ preventScroll: true }); }
+    note.classList.add("docked");
+    note.style.left = note.style.top = note.style.width = "";
+    const d = dock.getBoundingClientRect();
+    note.style.setProperty("--px", `${Math.round(Math.max(18, Math.min(d.width - 18, p.x - d.left)))}px`);
+  };
+  if (C.docked()) return toDock();
   const w = Math.min(300, b.width - 2 * pad);
+  if (note.parentNode !== box) box.appendChild(note);
+  note.classList.remove("docked");
   note.style.width = `${w}px`;
   const h = note.offsetHeight, px = p.x - b.left, py = p.y - b.top;
-  const clear = [anchor, ...keep].map(q => { const c = C.at(q.x, q.y); return { x: c.x - b.left, y: c.y - b.top }; });
+  const m = marks() || NONE;
+  const named = [anchor, ...m.rings, ...m.squares, ...m.targets, ...m.arrows.map(a => a.from), ...m.arrows];
+  const local = q => { const c = C.at(q.x, q.y); return { x: c.x - b.left, y: c.y - b.top }; };
+  const must = named.map(local), clear = keep.map(local);
   const cx = x => Math.max(pad, Math.min(b.width - w - pad, x));
-  const covered = (x, y) => clear.reduce((n, k, i) => {
-    const dx = Math.max(x - k.x, 0, k.x - (x + w)), dy = Math.max(y - k.y, 0, k.y - (y + h));
-    return n + (Math.hypot(dx, dy) < gap ? (i === 0 ? 5 : 1) : 0);  // the point itself counts most
-  }, 0);
-  let best = [cx(px - w / 2), pad], least = Infinity;
+  const hits = (x, y, list) => list.filter(k => Math.hypot(Math.max(x - k.x, 0, k.x - (x + w)), Math.max(y - k.y, 0, k.y - (y + h))) < gap).length;
+  let best = null, least = Infinity;
   for (const x of new Set([px - w / 2, px + gap, px - gap - w, 0, b.width].map(cx))) {
     for (let y = pad; y <= b.height - h - pad; y += 4) {
-      const score = covered(x, y) * 1e5 + Math.hypot(x + w / 2 - px, y + h / 2 - py);
+      if (hits(x, y, must)) continue;
+      const score = hits(x, y, clear) * 1e5 + Math.hypot(x + w / 2 - px, y + h / 2 - py);
       if (score < least) { least = score; best = [x, y]; }
     }
   }
+  if (!best) return toDock();
   note.style.left = `${Math.round(best[0])}px`;
   note.style.top = `${Math.round(best[1])}px`;
 }
@@ -110,10 +154,13 @@ function and(items) {
   return items.length < 3 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
 }
 const pieces = list => and(list.map(p => C.fill(t("the {piece} on {pos}"), { piece: nm(p), pos: at(p) })));
+const pt = q => ({ x: q.x, y: q.y });
+const path = (from, to) => ({ from: pt(from), x: to.x, y: to.y, why: "path" });
 const values = () => `<p class="adv-small">${C.esc(t("Counting as the guide does: chariot 9, cannon 4½, horse 4, advisor and elephant 2, soldier 1, or 2 across the river."))}</p>`;
 
 /**
- * What the advisor could warn about on the reader's turn, most urgent first: [{x, y, avoid, line, more, claims, need}].
+ * What the advisor could warn about on the reader's turn, most urgent first: [{kind, x, y, avoid, line, more, marks,
+ * claims, need}]. kind: danger, capture, check, mate or fork; marks: what the board shows while it's open.
  * claims: the material claims the engine must confirm ({side, move, net}, for play-worker.js), of which `need` must be
  * confirmed before the warning is said; none for what the rules alone show (check, a mate threat).
  * 1. a piece of the reader's the other side can take at a profit; 2. a capture that wins; 3. what the computer's last
@@ -126,7 +173,7 @@ export function warnings(pos, last) {
   if (!chk.length) {
     for (const d of inDanger(pos, you).slice(0, 3)) {
       const a = d.attackers[0], p = d.piece, goes = analyse(pos, p.x, p.y).moves.map(m => ({ x: m.x, y: m.y }));
-      let line, more;
+      let line, more, guards = [];
       if (!d.defenders.length) {
         line = C.fill(t("Your {piece} on {pos} can be taken for nothing."), { piece: nm(p), pos: at(p) });
         more = C.fill(t("The {attacker} on {from} can take it, and none of your pieces could take back."), { attacker: nm(a), from: at(a) });
@@ -134,12 +181,16 @@ export function warnings(pos, last) {
         line = C.fill(t("Your {piece} on {pos} is attacked by a piece worth less."), { piece: nm(p), pos: at(p) });
         more = C.fill(t("If the {attacker} takes it and you take back with the {defender}, you give a piece worth about {a} for one worth about {b}."),
           { attacker: nm(a), defender: nm(d.defenders[0]), a: num(worth(p)), b: num(worth(a)) });
+        guards = [d.defenders[0]];
       } else {
         line = C.fill(t("Your {piece} on {pos} is attacked, and trading on that point would cost you."), { piece: nm(p), pos: at(p) });
         more = C.fill(t("{attackers} can take it, and {defenders} can take back. Counting the trades through, you come out about {n} behind."),
           { attackers: C.cap(pieces(d.attackers)), defenders: pieces(d.defenders), n: num(d.loss) });
+        guards = d.defenders;
       }
-      out.push({ x: p.x, y: p.y, avoid: [...goes, ...d.attackers.map(q => ({ x: q.x, y: q.y }))], line, more: `<p>${C.esc(more)}</p>${values()}`,
+      // the piece in danger, a path from each piece that can take it, and (once "Why?" names them) its guards
+      const marks = { ...NONE, targets: [pt(p)], arrows: d.attackers.map(q => path(q, p)), more: { rings: guards.map(pt) } };
+      out.push({ kind: "danger", x: p.x, y: p.y, avoid: goes, line, more: `<p>${C.esc(more)}</p>${values()}`, marks,
         claims: [{ side: opp, move: { from: { x: a.x, y: a.y }, x: p.x, y: p.y }, net: d.loss }], need: 1 });
     }
     for (const w of winningCaptures(pos, you).slice(0, 3)) {
@@ -147,7 +198,10 @@ export function warnings(pos, last) {
       const more = !w.recapturers.length
         ? t("Nothing of the computer's could take back, so it would be yours for nothing.")
         : C.fill(t("If the {recapturer} takes back, you still come out about {n} ahead."), { recapturer: nm(w.recapturers[0]), n: num(w.gain) });
-      out.push({ x: w.target.x, y: w.target.y, avoid: [w.piece, ...w.recapturers].map(q => ({ x: q.x, y: q.y })), line, more: `<p>${C.esc(more)}</p>${values()}`,
+      // the capturing piece, the capture, the target; and (once "Why?" names it) what could take back
+      const marks = { ...NONE, rings: [pt(w.piece)], targets: [pt(w.target)], arrows: [{ ...path(w.piece, w.target), why: "capture" }],
+        more: { rings: w.recapturers.slice(0, 1).map(pt) } };
+      out.push({ kind: "capture", x: w.target.x, y: w.target.y, avoid: [], line, more: `<p>${C.esc(more)}</p>${values()}`, marks,
         claims: [{ side: you, move: w.move, net: w.gain }], need: 1 });
     }
   }
@@ -157,13 +211,15 @@ export function warnings(pos, last) {
     if (can.take) ways.push(C.fill(t("take the {piece}"), { piece: nm(c) }));
     if (can.block) ways.push(t("put a piece in the way"));
     if (can.screen) ways.push(t("move the cannon's screen out of its line"));
-    out.push({ x: c.x, y: c.y, avoid: [{ x: g.x, y: g.y }], claims: [], need: 0,
+    out.push({ kind: "check", x: c.x, y: c.y, avoid: [], claims: [], need: 0, marks: { ...NONE, arrows: chk.map(q => path(q, g)) },
       line: C.fill(t("Check from the {piece} on {pos}."), { piece: nm(c), pos: at(c) }),
       more: ways.length ? `<p>${C.esc(C.fill(t("Your move must end the check. You can {ways}."), { ways: and(ways) }))}</p>` : "" });
   } else {
     const mt = mateThreat(pos, you);
     if (mt) {
-      out.push({ x: mt.from.x, y: mt.from.y, avoid: [{ x: mt.x, y: mt.y }], claims: [], need: 0,
+      const g = pos.find(p => p.side === you && p.kind === "general");
+      out.push({ kind: "mate", x: mt.from.x, y: mt.from.y, avoid: [], claims: [], need: 0,
+        marks: { ...NONE, rings: [pt(mt.piece), pt(g)], arrows: [path(mt.from, mt)] },
         line: C.fill(t("The {piece} on {pos} threatens checkmate next move."), { piece: nm(mt.piece), pos: at(mt.piece) }),
         more: `<p>${C.esc(C.fill(t("If nothing changes, it moves to {pos} and your general has no way out."), { pos: C.where(mt.x, mt.y) }))}</p>` });
     }
@@ -172,7 +228,8 @@ export function warnings(pos, last) {
     if (f && f.piece.side === opp) {
       const n = f.targets.length, line = n === 2 ? t("The {piece} on {pos} attacks two of your pieces at once.")
         : n === 3 ? t("The {piece} on {pos} attacks three of your pieces at once.") : t("The {piece} on {pos} attacks {n} of your pieces at once.");
-      out.push({ x: f.piece.x, y: f.piece.y, avoid: f.targets.map(q => ({ x: q.x, y: q.y })),
+      out.push({ kind: "fork", x: f.piece.x, y: f.piece.y, avoid: [],
+        marks: { ...NONE, targets: f.targets.map(pt), arrows: f.targets.map(q => path(f.piece, q)) },
         claims: f.targets.map((q, i) => ({ side: opp, move: { from: { x: f.piece.x, y: f.piece.y }, x: q.x, y: q.y }, net: f.nets[i] })), need: 2,
         line: C.fill(line, { piece: nm(f.piece), pos: at(f.piece), n }),
         more: `<p>${C.esc(C.fill(t("It can take {targets} next."), { targets: pieces(f.targets) }))}</p>` });
@@ -252,6 +309,12 @@ export function idea(id, p) {
       line: t("A side with no legal move on its turn loses, even when it isn't in check.") };
     default: return null;
   }
+}
+
+/** An idea's marks on the board now (advise.js ideaMarks), its paths dotted. */
+export function ideaOn(pos, id, x, y) {
+  const m = ideaMarks(pos, id, x, y);
+  return { ...m, arrows: m.arrows.map(a => ({ ...a, why: "path" })) };
 }
 
 /** Ideas the board shows now, for the once-only notes: [{id, x, y, piece}]. */
