@@ -76,7 +76,7 @@ p{max-width:66ch}
 .small{font-size:var(--fs-sm)}
 /* one focus ring for everything a hand or a key can reach: bronze on the light bands, white on the brown */
 :is(a,button,input,select,summary,[tabindex]):focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:var(--r-xs)}
-:is(.brown,.site-nav,.site-foot,.termcard,.langmenu) :is(a,button,input,select,summary,[tabindex]):focus-visible{outline-color:var(--focus-on-dark)}
+:is(.brown,.site-nav,.site-foot,.termcard,.langmenu,dialog.viewer) :is(a,button,input,select,summary,[tabindex]):focus-visible{outline-color:var(--focus-on-dark)}
 
 /* --- the sticky bar ---------------------------------------------------------------------------------------- */
 .site-nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--board) 94%,transparent);color:var(--line);
@@ -265,9 +265,7 @@ dialog.viewer::backdrop{background:var(--scrim);backdrop-filter:blur(4px)}
 dialog.viewer img{max-height:82vh;width:auto;margin:0 auto;border-radius:var(--r-lg)}
 dialog.viewer .bar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:12px}
 dialog.viewer p{margin:0;font:400 var(--fs-body)/1.4 var(--kai)}
-@media(hover:hover){dialog.viewer button:hover{background:var(--line-22)}}
-dialog.viewer button{background:var(--line-12);color:var(--line);border:1px solid var(--line-50);border-radius:var(--r-pill);
-  padding:8px 16px;font:700 var(--fs-ui)/1 var(--kai);cursor:pointer}
+dialog.viewer .xclose{margin-right:-10px}
 
 /* how to play */
 .play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,64px);align-items:start}

@@ -83,8 +83,9 @@ def test_every_interactive_element_keeps_a_focus_ring():
 
 
 def test_every_dismissible_panel_closes_the_same_way():
-    """The dictionary and footnote cards and the language menu: the site's one × (.xclose), Escape, a tap elsewhere,
-    and the keyboard's focus back where it was."""
+    """The dictionary and footnote cards, the language menu, the Build page's picture viewer and the play page's tray:
+    the site's one × (.xclose, .adv-x on the play page), Escape, a tap elsewhere, and the keyboard's focus back where
+    it was (the viewer is a modal <dialog>, which closes on Escape and gives focus back by itself)."""
     terms = (DOCS / "js" / "terms.js").read_text(encoding="utf-8")
     site = (CSS / "site.css").read_text(encoding="utf-8")
     assert re.search(r":is\(\.xclose,\.adv-x\)\{width:44px;height:44px;", site), "one fingertip-sized close control"
@@ -97,3 +98,11 @@ def test_every_dismissible_panel_closes_the_same_way():
     assert re.search(r'e\.key === "Escape" && current\) \{ const t = current; hide\(\);[^}]*t\.focus', terms)
     assert "menu.insertAdjacentHTML(\"afterbegin\", '<button type=\"button\" class=\"xclose\">" in terms, "the menu's ×"
     assert re.search(r'e\.key === "Escape" && d\.open\) shut\(\)', terms) and 'querySelector("summary").focus(' in terms
+    # one drawing of the ×, wherever it is written
+    x = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>'
+    for f in ("print.html", "play.html", "js/play.js", "js/advisor.js"):
+        src = (DOCS / f).read_text(encoding="utf-8")
+        for b in re.findall(r'<button[^>]*class="(?:xclose|adv-x)[^"]*"[^>]*>(.*?)</button>', src):
+            assert b in (x, "${CLOSE_X}"), "%s: a × drawn its own way: %s" % (f, b[:80])
+        assert "data-close>Close<" not in src, "%s: a close button in words" % f
+    assert 'class="xclose" data-close aria-label="Close"' in (DOCS / "print.html").read_text(encoding="utf-8")
