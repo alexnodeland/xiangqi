@@ -263,6 +263,12 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
 @media(hover:hover){.gallery button:hover img{transform:scale(1.03)}}
 .gallery button:active img{transform:scale(1.03)}
 .gallery figcaption{font:400 var(--fs-ui)/1.4 var(--kai);color:var(--mute);margin-top:var(--sp-2)}
+/* a piece, part by part, and the board's face (the Build page's Up close, render/anatomy.py): square views four across
+   (two on a phone), each with what it carries; small renders, so no viewer; the rim's turn a square loop */
+.gallery.parts{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:28px}
+.gallery.parts img,.gallery.parts video{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:var(--r-lg);background:var(--media)}
+.gallery.parts b{display:block;color:var(--ink);font:700 var(--fs-md)/1.3 var(--kai)}
+.gallery.parts figcaption p{margin:.2em 0 0}
 dialog.viewer{border:0;padding:0;background:transparent;max-width:min(1400px,94vw);max-height:92vh;color:var(--line)}
 dialog.viewer::backdrop{background:var(--scrim);backdrop-filter:blur(4px)}
 dialog.viewer img{max-height:82vh;width:auto;margin:0 auto;border-radius:var(--r-lg)}
@@ -371,7 +377,7 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
 .foot .legal{grid-column:1/-1;border-top:1px solid var(--line-18);padding-top:18px;font-size:var(--fs-xs);color:var(--foot-dim);max-width:none}
 .foot .legal a{font-size:var(--fs-xs);color:var(--foot-link);text-decoration:underline}
 
-@media(max-width:900px){.hero,.layers,.boardview,.play{grid-template-columns:minmax(0,1fr)}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:900px){.hero,.layers,.boardview,.play{grid-template-columns:minmax(0,1fr)}.gallery,.gallery.parts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .foot{grid-template-columns:repeat(2,minmax(0,1fr))}.foot .fbrand{grid-column:1/-1}}
 @media(max-width:640px){.cols,.gallery{grid-template-columns:minmax(0,1fr)}.picker{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
   .picker .side-label{grid-column:1/-1;margin-top:var(--sp-1)}.say.mark{font-size:38px}.brand span{display:none}

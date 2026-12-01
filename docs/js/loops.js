@@ -141,7 +141,7 @@ export const SHOTS = {
     },
   },
   "anatomy-side": {
-    // render/anatomy.py's turning piece, the guide's rim view: the black chariot standing on a shadow catcher (only its
+    // render/anatomy.py's turning piece, the Build page's rim view: the black chariot standing on a shadow catcher (only its
     // shadow reaches the picture), laid on the lineage tiles' cream as src/site_assets.py lays the frames; one turn
     // fitted on the first theme against anatomy.py's frames (gain, the table's bounce, the catcher's shadow), checked
     // on the strong design

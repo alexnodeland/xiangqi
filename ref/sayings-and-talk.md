@@ -130,7 +130,7 @@ no dictionary gives for the whole word is composed from CUHK's for each characte
 |---|---|---|---|---|
 | Reading a move | 棋譜 / 棋谱 | qí pǔ | kei4 pou2 (composed) | WT 棋譜 qípǔ; MOE 棋譜 ㄑㄧˊ ㄆㄨˇ. Not in WHK; no source gives it in Cantonese as a word: CUHK 棋 kei4, 譜 pou2. |
 | First strategy | 兵法 | bīng fǎ | bing1 faat3 | WT 兵法 bīngfǎ, bing1 faat3; WHK 兵法 bing1 faat3. |
-| The set itself | 棋盤 / 棋盘 | qí pán | kei4 pun4 | WT 棋盤 qípán, kei4 pun4; CD 棋盤 kei4 pun4. The board is the set's case. |
+| The set itself | 棋盤 / 棋盘 | qí pán | kei4 pun4 | WT 棋盤 qípán, kei4 pun4; CD 棋盤 kei4 pun4. The board is the set's case. Dropped 2026-12-01: the section's pictures moved to the Build page. |
 | Sources | 出處 / 出处 | chū chù | ceot1 cyu3 | WT 出處 chūchù, ceot1 cyu3; WHK 出處 ceot1 cyu3 (處 the noun, cyu3, not the verb's cyu2). |
 
 Looked for and not used: **棋具** (qí jù, "chess equipment"), first chosen for the set itself: not in WT, MOE or WHK.

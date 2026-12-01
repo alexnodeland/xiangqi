@@ -316,6 +316,22 @@ def test_old_try_links_reach_the_pieces():
         assert redirect < 0 or forward < redirect, page
 
 
+def test_old_set_links_reach_the_build_page():
+    """The Learn page's "The set itself" (#set) moved to the Build page's Up close (#parts): nothing links the old
+    anchor, and a link from elsewhere to guide.html#set is forwarded there, before the language redirect so a Chinese
+    browser lands there too."""
+    forward = 'else if(location.hash==="#set")location.replace("print.html#parts")'
+    for path in pages() + [DOCS / "404.html", ROOT / "README.md"]:
+        text = path.read_text(encoding="utf-8")
+        assert not re.search(r"#set(?![\w-])", text.replace(forward, "")), path.name
+    for d in ("", "zh-hant/", "zh-hans/"):
+        html = (DOCS / d / "guide.html").read_text(encoding="utf-8")
+        at, redirect = html.find(forward), html.find('id="lang-redirect"')
+        assert at > 0 and (redirect < 0 or at < redirect), d
+        assert 'id="set"' not in html, d
+        assert 'id="parts"' in (DOCS / d / "print.html").read_text(encoding="utf-8"), d
+
+
 def test_lid_and_site_share_the_move_diagrams():
     """data/move-guide.json is the one source of the move diagrams: src/guide.py builds every lid panel from it (no
     diagram is written in the script), and the website serves the same file to the guide's piece cards."""

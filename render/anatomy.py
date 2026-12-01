@@ -1,4 +1,5 @@
-"""The guide's "what's on each piece" views: one real piece, the black chariot, seen the ways the rows describe it.
+"""The Build page's "what's on each piece" views: one real piece, the black chariot, seen the ways the captions
+describe it.
 
     blender -b --python-exit-code 1 -P render/anatomy.py -- [--samples N] [--frames N]
     blender -b --python-exit-code 1 -P render/anatomy.py -- --board      (after the board is built)

@@ -69,7 +69,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
   script: `#board` to the Build page, `#play` to the guide, `#downloads` to Build).
 - **The Build page shows every step beside what it makes** (`.bstep`, above it on a phone): each file's render in the
   list (`PIC` in its script; the hinge test has none), the exploded piece by what to buy, the open case by the pauses,
-  and the finished case (`#board`: the board is the case, the fold loop, Up close, the flyover and assembly loops). Its
+  and the finished case (`#board`: the board is the case, the fold loop, Up close, the flyover and assembly loops). Up
+  close ends with a piece part by part and the board's face (`#parts`, `.gallery.parts`: render/anatomy.py's top, the
+  rim turning live, the underside and the palace, each with what it carries and its term links; square, four across,
+  two on a phone; small renders, so no viewer), which the Learn page's "The set itself" was until 2026-12-01. Its
   loops load as they near the screen (`data-poster`, an IntersectionObserver), so a phone doesn't download 3.4 MB of
   video on arrival.
 - **The bar** links Learn, Play, Design and Build, the landing page's story in order (象棋 is home; Play is 下棋 in both
@@ -78,12 +81,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
   `<details class="langs">` dropdown; `src/i18n.py` points its links at the same page in each language and stamps its
   button with the page's language. Keep the bar the same on every page (a test holds it).
 - **The Learn page** (`docs/guide.html`) runs: intro, how to play (`#play`), the pieces (`#pieces`), reading a move
-  (`#reading`), first strategy with the four openings (`#strategy`), table talk (`#table-talk`), the set itself
-  (`#set`: what a top, rim, underside and the board carry), sources (`#sources`). A section bar under the site's bar
+  (`#reading`), first strategy with the four openings (`#strategy`), table talk (`#table-talk`), sources (`#sources`).
+  What a top, rim, underside and the board carry is on the Build page (`print.html#parts`; the head script forwards
+  the old `#set` there, before the language redirect). A section bar under the site's bar
   links them and, on phones, stays at the top. Keep those ids: the play page, the advisor, Build and the home page
   link to them. Every section is built the same way: the one `.wrap` (one left edge, the page's full width for its
   tables, boards and grids), a `.head` with its mark (a reading stack from `data/set.json` site_marks: 將軍, 棋子,
-  棋譜, 兵法, 下棋/捉棋, 棋盤, 出處; each a dictionary word, recorded in `ref/sayings-and-talk.md`) over its h2, and prose at one measure (66ch; `.note` the same width at its smaller
+  棋譜, 兵法, 下棋/捉棋, 出處; each a dictionary word, recorded in `ref/sayings-and-talk.md`) over its h2, and prose at one measure (66ch; `.note` the same width at its smaller
   size). A mark never repeats its heading's Chinese.
 - **The pieces widget** (the guide's `#pieces`): a picker (the starting position, then the seven pieces) over one card,
   and ONE board on the page. The starting position's pieces choose themselves in the card; a piece's card holds its
@@ -326,13 +330,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
     through the shot's LUT, with GTAO, the key's shadow, MSAA, SMAA and 2x supersampling. It fades in on the still's
     own key frame and plays on; one plays at a time (the most visible; loops as visible as each other, like the Build
     page's side-by-side flyover and settling set, take turns, a whole loop each), only on screen and in a visible
-    tab; reduced motion keeps the still. The guide's turning piece (anatomy-side) is live too, on a shadow catcher
+    tab; reduced motion keeps the still. The Build page's turning piece (anatomy-side) is live too, on a shadow catcher
     like anatomy.py's (three's ShadowMaterial over a clear frame, the table's bounce as the lighting's lower half) and
     laid on the tile cream in the LUT pass, as src/site_assets.py lays the original frames. Each loop's `gain` (the light before the
     LUT) is fitted on the script's own colours against its EEVEE frames and checked on the other designs. Live so far,
     CIEDE2000 against the EEVEE frames: the fold 0.7, the flyover 1.3-1.5, the settling set (assemble) 0.9-1.0, the
     exploded piece 0.9 (its layers are the chariot model's own nodes, each holding the model's mm -> m scale; its steel
-    disc and magnet are cylinders, as the script makes them), the guide's turning piece 0.9 (against anatomy.py's
+    disc and magnet are cylinders, as the script makes them), the Build page's turning piece 0.9 (against anatomy.py's
     Cycles frames). Every loop on the site is live.
   - **Blender 5 keeps an action's F-curves in a channelbag per slot:** `render/animate.py`'s `fcurves()` reaches them
     through `bpy_extras.anim_utils`. Its old `getattr(action, "fcurves", [])` found nothing in Blender 5, so

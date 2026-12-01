@@ -293,7 +293,7 @@ test("the live exploded piece is render/animate.py's explode(): its layers' trav
   for (const p of ["glyph", "disc", "bottom", "body", "text"]) assert.ok(names.includes(`black-chariot-${p}`), p);
 });
 
-test("the guide's live turning piece is render/anatomy.py's, laid on the lineage tiles' cream as src/site_assets.py lays it", () => {
+test("the Build page's live turning piece is render/anatomy.py's, laid on the lineage tiles' cream as src/site_assets.py lays it", () => {
   const an = read("render/anatomy.py"), assets = read("src/site_assets.py"), loops = read("docs/js/loops.js");
   const shot = loops.slice(loops.indexOf('  "anatomy-side": {'), loops.indexOf("// the start position"));
   // one turn about the piece's axis, linear, in anatomy.py's frames

@@ -31,7 +31,7 @@ total = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(DOCS) 
 print("docs/ is %.1f MB" % (total / 1e6))
 
 
-# the guide's piece views (render/anatomy.py): laid on the lineage tiles' cream, the turn encoded as a short loop
+# the Build page's piece views (render/anatomy.py): laid on the lineage tiles' cream, the turn encoded as a short loop
 A = os.path.join(ROOT, "render", "anatomy")
 if os.path.isdir(A):
     TILE = "0xd8c3b2"
