@@ -240,6 +240,7 @@ dialog.viewer button{background:rgba(242,233,216,.12);color:var(--line);border:1
 .steps h3 small{font:400 14px/1 var(--sans);color:var(--mute)}
 .steps p{margin:0;color:var(--mute);font-size:15px}
 .steps .btn{font:700 14px/1.2 var(--sans);justify-self:end}
+.steps .btn .fname{min-width:0;overflow-wrap:anywhere}
 /* each file's picture beside it (on a phone above it); a file with no picture lets its words take the space */
 .steps li{grid-template-columns:52px 128px minmax(0,1fr) auto}
 .steps .thumb{grid-column:2;grid-row:1;width:128px;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:#cdbfae}
