@@ -313,7 +313,7 @@ const KIND_EN = { general: "general", advisor: "advisor", elephant: "elephant", 
 const plain = q => (EN || !words() ? KIND_EN[q.kind] : W.pieces[q.side][q.kind]);
 const list = items => (EN ? (items.length < 3 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`) : items.join("、"));
 const seenEl = $("seen");
-const seen = html => { seenEl.innerHTML = html; };
+const seen = html => { seenEl.innerHTML = html; fitHome(); };
 
 // --- the piece card -------------------------------------------------------------------------------------------------
 // what the piece is and how it moves: its top, its name and character with readings, what the top shows, the lid's
@@ -509,7 +509,7 @@ function plainly(pos, m) {
     : fill(t("{piece} to {pos}."), { piece: name(p), pos: where(m.x, m.y) }));
 }
 
-const say = html => { statusEl.innerHTML = html; };
+const say = html => { statusEl.innerHTML = html; fitHome(); };
 
 // the 將軍 stack, with its readings, from the site's marks
 function checkMark() {
@@ -609,7 +609,7 @@ try { if (localStorage.getItem(LIST) === "full") listMode = "full"; } catch (e) 
 function cell(i) {
   const m = game.moves[i];
   if (!m) return `<span class="mv"></span>`;
-  const pos = game.positions[i], now = i === game.moves.length - 1 ? " now" : "";
+  const pos = game.positions[i], now = i === game.moves.length - 1 ? " latest" : "";
   if (listMode !== "full" || !words()) return `<span class="mv${now}">${ntm(pos, m, i)}</span>`;
   const r = readings(notationParts(pos, m, W), DATA);
   return `<span class="mv full${now}"><button type="button" class="nt ruby" lang="${ZH_LANG}" data-mv="${(MOVES.set(++movesN, { pos, m, ply: i }), movesN)}">` +
@@ -621,9 +621,11 @@ function record() {
   for (let i = 0; i < game.moves.length; i += 2) html += `<li><span class="n">${i / 2 + 1}</span>${cell(i)}${cell(i + 1)}</li>`;
   movesEl.innerHTML = html;
   movesEl.classList.toggle("full", listMode === "full");
-  const now = movesEl.querySelector(".now");
+  const now = movesEl.querySelector(".latest");
   if (now) now.scrollIntoView({ block: "nearest" });
   movesEl.scrollTop = movesEl.scrollHeight;
+  strip();
+  keep();
 }
 function showList() { listBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.list === listMode))); }
 listBtns.forEach(b => b.addEventListener("click", () => {
@@ -653,7 +655,7 @@ function gloss(np, p) {
     else if (q.role === "act") say = ACT[q.act];
     else if (q.means === "steps") say = q.n === 1 ? t("one point") : fill(t("{n} points"), { n: q.n });
     else say = mine ? fill(t("to file {n}"), { n: q.n }) : fill(SIDE_COUNT.to[np.side], { n: q.n, m: yours(q.n) });
-    return `<span class="gi">${ch}${SP}${esc(say)}</span>`;
+    return `<span class="gi">${ch}${EN ? " " : "："}${esc(say)}</span>`;
   }).join(`<span class="dot" aria-hidden="true"> · </span>`);
 }
 function readout({ pos, m, ply }) {
@@ -722,22 +724,34 @@ function preview() {  // before a game: the opening, turned to the side the read
   showAdv();
 }
 
-function start(e) {
-  e.preventDefault();
+// A game on is the page's stage: one screen below the site's bar (see play.css), the setup's heading and words gone.
+function start(e, kept = null) {
+  if (e) e.preventDefault();
   you = setup.elements.side.value;
   level = setup.elements.level.value;
   started = true;
   $("game").classList.add("on");
+  $("play").classList.add("gamemode");
   setup.hidden = true;
   playing.hidden = false;
-  who.textContent = fill(t("You play {side}, against the computer at {level}."), { side: SIDE_NAME[you], level: LEVEL_NAME[level] });
+  who.textContent = fill(t("{side} · {level}"), { side: SIDE_NAME[you], level: LEVEL_NAME[level] });
+  who.title = fill(t("You play {side}, against the computer at {level}."), { side: SIDE_NAME[you], level: LEVEL_NAME[level] });
   preview();
+  // a game kept for this tab (a change of language reloads the page): its moves again, as far as they're legal
+  if (kept) for (const s of kept) { const m = fromIccs(s); if (!m || !legal(game, m.from.x, m.from.y, m.x, m.y)) break; game = move(game, m.from.x, m.from.y, m.x, m.y); }
+  draw();
   record();
   engine().postMessage({ warm: true });  // the worker and its opening book load now, behind the reader's first move
-  $("game").scrollIntoView({ block: "start", behavior: REDUCE.matches ? "auto" : "smooth" });
+  toStage();
   focusPoint();
+  if (kept && game.moves.length) { after(describe(game.moves.length - 1, game.moves[game.moves.length - 1]), toMove(game) !== you); return; }
   if (you === "red") { say(`<p class="turn">${esc(t("Your move. Red moves first: tap one of your pieces."))}</p>`); controls(); }
   else { say(`<p class="turn"><span class="spin" aria-hidden="true"></span>${esc(t("The computer is thinking…"))}</p>`); ask("move"); }
+}
+// the stage's top at the top of the window, under the site's bar
+function toStage() {
+  const bar = document.querySelector(".site-nav"), top = $("game").getBoundingClientRect().top + scrollY - (bar ? bar.offsetHeight : 0);
+  window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
 }
 
 function back() {
@@ -766,23 +780,125 @@ function back() {
 function again() {
   stop();
   started = false;
+  forget();
+  closeMenu();
+  closeList();
   $("game").classList.remove("on");
+  $("play").classList.remove("gamemode");
   setup.hidden = false;
   playing.hidden = true;
   preview();
+  window.scrollTo({ top: 0, behavior: "instant" });
   setup.querySelector("input:checked").focus({ preventScroll: true });
+}
+
+// --- the game kept for this tab: a change of language (the bar's switch) loads the other page, which picks it up ------
+const KEEP = "xq-play-game";
+function keep() {
+  if (!started) return;
+  try { sessionStorage.setItem(KEEP, JSON.stringify({ you, level, moves: game.moves.map(iccs) })); } catch (e) { /* not kept */ }
+}
+function forget() { try { sessionStorage.removeItem(KEEP); } catch (e) { /* nothing kept */ } }
+function kept() {
+  try {
+    const k = JSON.parse(sessionStorage.getItem(KEEP));
+    if (k && ["red", "black"].includes(k.you) && ["learning", "casual", "stronger"].includes(k.level) && Array.isArray(k.moves)) return k;
+  } catch (e) { /* nothing kept */ }
+  return null;
+}
+
+// --- the stage's menu (⋯), the strip of the last moves, and the list as a sheet on a phone -------------------------
+const menuBtn = $("menu-btn"), menuEl = $("menu"), recordEl = $("record"), stripEl = $("strip"), movesBtn = $("moves-btn");
+function closeMenu() { menuEl.hidden = true; menuBtn.setAttribute("aria-expanded", "false"); }
+menuBtn.addEventListener("click", () => {
+  const opening = menuEl.hidden;
+  menuEl.hidden = !opening;
+  menuBtn.setAttribute("aria-expanded", String(opening));
+  if (opening) { const f = menuEl.querySelector("button"); if (f) f.focus({ preventScroll: true }); }
+});
+document.addEventListener("pointerdown", e => { if (!menuEl.hidden && !e.target.closest(".gmenu")) closeMenu(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !menuEl.hidden) { closeMenu(); menuBtn.focus(); } });
+menuEl.addEventListener("click", e => { if (e.target.closest(".mi")) closeMenu(); });
+// "How to read a move" and "The board's marks" open in the tray, from the page's own words below the stage
+$("how-read").addEventListener("click", () => {
+  const el = document.createElement("div");
+  el.className = "helpview";
+  el.innerHTML = `<button type="button" class="adv-x" aria-label="${esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button>` +
+    `<p>${document.querySelector(".play-note").innerHTML}</p>`;
+  el.querySelector(".adv-x").addEventListener("click", () => trayClose());
+  trayOpen("help", el);
+});
+$("show-key").addEventListener("click", () => {
+  const el = document.createElement("div");
+  el.className = "helpview keyview";
+  el.innerHTML = `<button type="button" class="adv-x" aria-label="${esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button>` +
+    `<div class="try-key play-key">${document.querySelector(".play-key").innerHTML}</div>`;
+  el.querySelector(".adv-x").addEventListener("click", () => trayClose());
+  trayOpen("help", el);
+});
+// on a phone the list is a sheet from the bottom, opened from the strip or Moves
+const sheetMode = matchMedia("(max-width: 900px) and (orientation: portrait)");
+function openList() {
+  recordEl.classList.add("open");
+  [stripEl, movesBtn].forEach(b => b.setAttribute("aria-expanded", "true"));
+  const now = recordEl.querySelector(".latest");
+  if (now) now.scrollIntoView({ block: "nearest" });
+  $("record-x").focus({ preventScroll: true });
+}
+function closeList() {
+  if (!recordEl.classList.contains("open")) return;
+  recordEl.classList.remove("open");
+  [stripEl, movesBtn].forEach(b => b.setAttribute("aria-expanded", "false"));
+}
+[stripEl, movesBtn].forEach(b => b.addEventListener("click", () => (recordEl.classList.contains("open") ? closeList() : openList())));
+$("record-x").addEventListener("click", () => { closeList(); movesBtn.focus({ preventScroll: true }); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && recordEl.classList.contains("open")) closeList(); });
+document.addEventListener("pointerdown", e => {
+  if (recordEl.classList.contains("open") && !recordEl.contains(e.target) && !e.target.closest("#strip, #moves-btn")) closeList();
+});
+// the strip: the last two rows of the record, in one line; Moves carries the last move where the strip has no room
+function strip() {
+  if (!words()) return;
+  const from = Math.max(0, game.moves.length - (game.moves.length % 2 ? 3 : 4)), parts = [];
+  for (let i = from; i < game.moves.length; i++) {
+    parts.push((i % 2 === 0 ? `<span class="sn">${i / 2 + 1}.</span>` : "") + `<span class="sm${i === game.moves.length - 1 ? " latest" : ""}" lang="${ZH_LANG}">${esc(notation(game.positions[i], game.moves[i], W))}</span>`);
+  }
+  stripEl.innerHTML = parts.length ? parts.join(" ") : `<span class="sn">${esc(t("No moves yet"))}</span>`;
+  stripEl.setAttribute("aria-label", fill(t("Moves: {n}. Open the list."), { n: game.moves.length }));
+  const last = game.moves.length ? notation(game.positions[game.moves.length - 1], game.moves[game.moves.length - 1], W) : "";
+  $("mlast").textContent = last;
+  $("mlast").setAttribute("lang", ZH_LANG);
+}
+
+// --- the tray's home, when it holds more than its box shows (a short screen): a "more" opens it as a sheet --------
+const moreBtn = document.createElement("button");
+moreBtn.type = "button";
+moreBtn.className = "tray-more";
+moreBtn.hidden = true;
+moreBtn.textContent = t("More");
+moreBtn.addEventListener("click", () => {
+  const open = !trayHome.classList.contains("expanded");
+  trayHome.classList.toggle("expanded", open);
+  moreBtn.textContent = open ? t("Less") : t("More");
+  if (open) trayHome.style.maxHeight = `${Math.round(Math.max(trayEl.offsetHeight, innerHeight - trayEl.getBoundingClientRect().top - 8))}px`;
+});
+function fitHome() {
+  trayHome.classList.remove("expanded");
+  trayHome.style.maxHeight = "";
+  moreBtn.textContent = t("More");
+  moreBtn.hidden = trayHome.scrollHeight <= trayHome.clientHeight + 2;
 }
 
 // --- the advisor ---------------------------------------------------------------------------------------------------
 // On at Learning and off at the other levels until the reader sets the switch, which is then kept.
 const ADV = "xq-play-advisor";
-const advBtns = [...document.querySelectorAll("[data-adv]")], ideasRow = $("ideas-row"), ideasNote = $("ideas-note");
+const advBtns = [...document.querySelectorAll("[data-adv]")];
 let advChoice = null;
 try { advChoice = localStorage.getItem(ADV); } catch (e) { /* private mode: by level */ }
 const advOn = () => (advChoice ? advChoice === "on" : (started ? level : setup.elements.level.value) === "learning");
 function showAdv() {
   advBtns.forEach(b => b.setAttribute("aria-pressed", String((b.dataset.adv === "on") === advOn())));
-  ideasRow.hidden = !advOn();
+  $("ideas-again").hidden = !advOn();
 }
 function setAdv(v) {
   advChoice = v;
@@ -860,7 +976,7 @@ function teachEnd(end) {
 $("ideas-again").addEventListener("click", () => {
   advisor.resetSeen();
   ideaAt = -1;
-  ideasNote.textContent = t("Each idea will show again the next time it comes up.");
+  seen(esc(t("Each idea will show again the next time it comes up.")));
 });
 
 // --- a hint's line: the engine's expected next moves, stepped through on the board -----------------------------------
@@ -1031,5 +1147,17 @@ setup.addEventListener("submit", start);
 hintBtn.addEventListener("click", () => { if (yourTurn()) { say(`<p class="turn"><span class="spin" aria-hidden="true"></span>${esc(t("Looking for a good move…"))}</p>`); ask("hint"); } });
 backBtn.addEventListener("click", back);
 newBtn.addEventListener("click", again);
-fetch(ROOT + "data/set.json").then(r => r.json()).then(d => { DATA = d; words(); if (started) record(); }).catch(() => {});
+trayEl.appendChild(moreBtn);
+addEventListener("resize", fitHome);
+// a game this tab was playing (before a change of language) carries on, once the record's words are in
+fetch(ROOT + "data/set.json").then(r => r.json()).then(d => {
+  DATA = d;
+  words();
+  const k = !started && kept();
+  if (k) {
+    setup.elements.side.value = k.you;
+    setup.elements.level.value = k.level;
+    start(null, k.moves);
+  } else if (started) record();
+}).catch(() => {});
 fetch(ROOT + "data/move-guide.json").then(r => r.json()).then(g => { GUIDE = g; }).catch(() => {});

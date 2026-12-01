@@ -133,6 +133,15 @@ site use the custom domain, and `tests/test_site.py` holds that.
     set.json `notation` for 進 退 平 前 中 後 and the numerals (play-state.js `readings()`, tested over random games in both
     scripts). The list is number | red | black with its own scroll; its switch (localStorage `xq-play-list`) adds the
     readings and a plain line to every move.
+  - **The stage** (play.css, end): a game on fills one screen below the site's bar (`100svh`, so phone toolbars don't
+    resize the 3D canvas), the setup's heading and words hidden. On a phone held upright: a slim bar (who's who and the
+    level, 2D / 3D, the ⋯ menu with Advisor, Show the ideas again, How to read a move, the board's marks and New game),
+    the board as large as fits (a size container on `.board-slot`), the tray, a strip of the last moves opening the list
+    as a bottom sheet, then Hint, Take back and Moves; under 700 px tall the tray shows two lines and More, and the
+    strip folds into Moves. On its side, and on wide screens, the board sits at the left as tall as the stage and the
+    panel at its right (bar, tray, buttons, then the list filling the rest). The legend, notation help, the engine's
+    credit and the footer scroll below. A game in progress is kept in sessionStorage `xq-play-game` (side, level,
+    moves), so the bar's language switch carries it to the other page.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.

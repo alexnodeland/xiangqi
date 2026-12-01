@@ -291,7 +291,10 @@
   "a piece it could take": "它可以吃掉的棋子",
   "Show the moves": "顯示棋譜",
   "Chinese only": "只顯示中文",
-  "With readings": "附讀音與解釋"
+  "With readings": "附讀音與解釋",
+  "How to read a move": "怎樣讀一步棋",
+  "The board's marks": "棋盤上的標記",
+  "More": "更多"
  },
  "js": {
   "Loading the model": "正在載入模型",
@@ -549,6 +552,11 @@
   "across": "橫走",
   "one point": "一點",
   "{n} points": "{n} 點",
-  "See the board then": "看看當時的棋盤"
+  "See the board then": "看看當時的棋盤",
+  "{side} · {level}": "{side} · {level}",
+  "No moves yet": "還沒有走棋",
+  "Moves: {n}. Open the list.": "已走 {n} 步。打開棋譜。",
+  "More": "更多",
+  "Less": "收起"
  }
 }

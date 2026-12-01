@@ -350,6 +350,13 @@ def test_play_page_has_the_advisor():
         assert box and box.has_attr("hidden") and box.select_one("#linestep[aria-live=polite]"), page
         assert box.select_one("#line-end").get_text(strip=True) == back, page
         assert soup.select_one("#ideas-again"), page
+        # the stage's bar: 2D / 3D, and the menu with the advisor, the ideas, the notation help, the marks and New game
+        bar = soup.select_one("#gbar")
+        assert bar.select_one("[data-style=\"3d\"]") and bar.select_one("#menu-btn[aria-controls=menu]"), page
+        assert [b.get("id") for b in bar.select("#menu .mi")] == ["ideas-again", "how-read", "show-key", "new"], page
+        assert bar.select("#menu [data-adv]"), page
+        # the engine's credit stays in the page (GPL), below the stage
+        assert "xqwlight" in str(soup.select_one(".credit")).lower(), page
         # the tray: one view at a time over its home (the status and the line about a tapped piece)
         tray = soup.select_one("#tray")
         assert tray.select_one("#tray-home #status[aria-live=polite]") and tray.select_one("#tray-home #seen"), page
