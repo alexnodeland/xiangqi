@@ -11,7 +11,7 @@
 @media(hover:hover){.board .bp:hover .ring{stroke:var(--xq-accent,var(--bronze))}}
 /* the set itself: what a piece's top, rim and underside and the board's face carry, as the set shows them */
 .anat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
-.anat .row{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;background:var(--tile);border-radius:var(--r-lg);padding:12px}
+.anat .row{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;background:var(--tile);border-radius:var(--r-lg);padding:var(--sp-3)}
 /* the real piece (and board) seen the way each row describes it: render/anatomy.py */
 .anat .view{width:112px;height:112px;border-radius:var(--r-md);object-fit:cover;background:var(--media)}
 .chip{display:grid;place-items:center;background:var(--chip);color:var(--white);font:700 var(--fs-md)/1.2 var(--kai);text-align:center}
@@ -39,7 +39,7 @@
 .sg-group + .sg-group{margin-top:clamp(20px,2.4vw,30px)}
 .strategy h3{font-size:20px;margin:0 0 .5em;display:flex;align-items:baseline;gap:10px}
 .strategy h3 span{font:400 var(--fs-ui)/1 var(--sans);color:var(--mute)}
-.strategy ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.strategy ul{margin:0;padding:0;list-style:none;display:grid;gap:var(--sp-1)}
 .tip{font-size:15.5px;color:var(--mute);border-radius:var(--r-md);padding:8px 12px 9px;border:1.5px solid transparent;cursor:pointer;transition:background .15s,border-color .15s}
 .tip .tip-b{display:block;background:none;border:0;padding:0;margin:0 0 .1em;text-align:left;color:var(--ink);font:700 var(--fs-body)/1.35 var(--kai);cursor:pointer}
 @media(hover:hover){.tip:hover{background:var(--tile)}}
@@ -52,14 +52,14 @@
 .sg-board .try-board{margin:0}
 .sb-cap{margin:12px 0 0;min-height:1.6em;font-size:var(--fs-md);color:var(--mute)}
 .sb-cap b{color:var(--ink);font:700 var(--fs-body)/1.35 var(--kai)}
-.sb-line{margin-top:8px;display:grid;gap:8px}
+.sb-line{margin-top:var(--sp-2);display:grid;gap:var(--sp-2)}
 .sb-line[hidden]{display:none}
 .sb-move{margin:0;font-size:15.5px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .sb-nt{background:var(--bg);border:1.5px solid var(--rule);border-radius:var(--r-md);padding:4px 10px 5px;cursor:pointer;color:var(--ink)}
 .sb-nt .say{font-size:26px}
 .sb-nt[aria-expanded=true]{border-color:var(--bronze)}
 .sb-gloss{margin:0;font-size:14.5px;color:var(--mute)}.sb-gloss b{color:var(--ink);font:700 var(--fs-body)/1 var(--kai)}
-.sb-btns{display:flex;gap:8px;align-items:center}
+.sb-btns{display:flex;gap:var(--sp-2);align-items:center}
 .sb-btns .sb-prev,.sb-btns .sb-next{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
 .sb-btns svg{width:18px;height:18px}.sb-btns button:disabled{opacity:var(--disabled);cursor:default}
 .sb-btns .sb-back{margin-left:auto}
@@ -81,7 +81,7 @@
 .sb-field .sb-face{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:7;stroke-dasharray:16 14;stroke-linecap:round}
 @media(max-width:900px){
   .sg{grid-template-columns:minmax(0,1fr)}
-  .sg-board{order:-1;top:calc(var(--nav-h) + 52px);z-index:5;background:var(--bg);padding:6px 0 4px;margin-inline:-4px;padding-inline:4px}
+  .sg-board{order:-1;top:calc(var(--nav-h) + 52px);z-index:5;background:var(--bg);padding:6px 0 4px;margin-inline:-4px;padding-inline:var(--sp-1)}
   .sg-board .try-board{width:min(100%,calc(36svh * .81));margin-inline:auto;padding:6px}
   .sb-cap{margin-top:6px;text-align:center;font-size:14.5px}
   .sb-line{justify-items:center}.sb-move{justify-content:center}}
@@ -90,7 +90,7 @@
    piece, so choosing another never moves it; how the piece moves and its two sides follow, the stories folded away. */
 .pintro{margin:0 0 6px;color:var(--mute)}
 .pw{margin-top:18px}
-.pw-pick{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;max-width:600px}
+.pw-pick{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--sp-2);max-width:600px}
 .pw-pick button{aspect-ratio:1;border-radius:50%;border:2.5px solid transparent;padding:0;background:var(--tile);cursor:pointer;overflow:hidden;
   transition:transform .15s,border-color .15s;box-shadow:var(--sh-0)}
 .pw-pick button .xq-pc{width:100%;height:100%}
@@ -111,7 +111,7 @@
 .pw-nav button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
 .pw-nav button svg{width:18px;height:18px}
 @media(hover:hover){.pw-nav button:hover{border-color:var(--bronze)}}
-.pw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);grid-template-areas:"text slot";gap:clamp(20px,3vw,44px);margin-top:12px;align-items:start}
+.pw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);grid-template-areas:"text slot";gap:clamp(20px,3vw,44px);margin-top:var(--sp-3);align-items:start}
 .pw-slot{grid-area:slot;min-width:0}
 .pw-text{grid-area:text;display:grid;gap:20px;align-content:start;min-width:0}
 .pw-say{margin:0;color:var(--mute)}
@@ -122,22 +122,22 @@
 @media(hover:hover){.pw-toggle button:hover,.sb-btns :is(.sb-prev,.sb-next):not(:disabled):hover{border-color:var(--bronze)}}
 .pw-toggle button{flex:1;min-height:44px;border-radius:var(--r-pill);border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);font:700 var(--fs-ui)/1 var(--kai);cursor:pointer}
 .pw-toggle button[aria-pressed=true]{background:var(--board);border-color:var(--chosen-edge);color:var(--line)}
-.sd-head{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+.sd-head{display:grid;grid-template-columns:64px minmax(0,1fr);gap:var(--sp-3);align-items:center}
 .sd-head .topimg{width:64px;height:64px}
 .sd-top{margin:.25em 0 0;font-size:var(--fs-sm);color:var(--mute)}
 details.sd-more{border-top:1px solid var(--rule)}
-details.sd-more summary{cursor:pointer;padding:10px 0;font:700 15.5px/1.3 var(--kai);list-style:none;display:flex;align-items:center;gap:8px}
+details.sd-more summary{cursor:pointer;padding:10px 0;font:700 15.5px/1.3 var(--kai);list-style:none;display:flex;align-items:center;gap:var(--sp-2)}
 details.sd-more summary::-webkit-details-marker{display:none}
 details.sd-more summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--bronze);border-bottom:2px solid var(--bronze);transform:rotate(-45deg);transition:transform .15s;flex:none}
 details.sd-more[open] summary::before{transform:rotate(45deg)}
 details.sd-more summary .s{font:700 18px/1.2 var(--kai);letter-spacing:.1em}
-.sd-story{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start;padding-bottom:12px}
+.sd-story{display:grid;grid-template-columns:96px minmax(0,1fr);gap:var(--sp-3);align-items:start;padding-bottom:var(--sp-3)}
 .sd-story figure{margin:0}.sd-story .lin{width:96px;height:auto;border-radius:var(--r-md);display:block}
-.sd-story figcaption{font-size:12.5px;color:var(--mute);margin-top:4px}
-.side .saying{margin-bottom:12px}
+.sd-story figcaption{font-size:12.5px;color:var(--mute);margin-top:var(--sp-1)}
+.side .saying{margin-bottom:var(--sp-3)}
 details.pw-key{margin-top:18px;border-top:1px solid var(--rule)}
 details.pw-key summary{cursor:pointer;padding:12px 0;font:700 var(--fs-md)/1.3 var(--kai);color:var(--bronze)}
-details.pw-key[open] summary{margin-bottom:8px}
+details.pw-key[open] summary{margin-bottom:var(--sp-2)}
 @media(max-width:900px){
   .pw-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"slot" "text"}
   .pw-slot{width:100%;max-width:460px;justify-self:center}
@@ -163,7 +163,7 @@ details.pw-key[open] summary{margin-bottom:8px}
 .red .c{color:var(--red)}.black .c{color:var(--blk)}
 .rd{font-size:var(--fs-ui);color:var(--mute)}
 .story{margin:0;font-size:15.5px}
-.saying{border-left:3px solid var(--bronze);padding-left:12px}
+.saying{border-left:3px solid var(--bronze);padding-left:var(--sp-3)}
 .saying p{margin:.15em 0 0;font-size:var(--fs-ui)}
 .note{font-size:14.5px;color:var(--mute);max-width:calc(66ch * 17 / 14.5)}
 /* reading a move (js/lessons-ui.js): the move large, what its characters say and the examples on the left, the board
@@ -260,9 +260,9 @@ td.zh{font:700 20px/1.4 var(--kai);white-space:nowrap}
 .try-hits button:focus-visible{outline:3px solid var(--xq-focus,#efe4cf);outline-offset:-2px;border-radius:50%}
 /* the line by the board: every line it can say is laid under the shown one, unseen, so its height never changes */
 .try-say{grid-area:say;display:grid;margin-top:22px}
-.try-say>.try-line{grid-area:1/1;margin:0;font-size:var(--fs-md);color:var(--ink);border-left:3px solid var(--bronze);padding-left:12px;max-width:60ch}
+.try-say>.try-line{grid-area:1/1;margin:0;font-size:var(--fs-md);color:var(--ink);border-left:3px solid var(--bronze);padding-left:var(--sp-3);max-width:60ch}
 .try-say>.try-now{align-self:start}.try-say>.ghost{visibility:hidden}
-.try-reset{grid-area:reset;justify-self:start;margin-top:16px}
+.try-reset{grid-area:reset;justify-self:start;margin-top:var(--sp-4)}
 .try-reset svg{width:17px;height:17px}
 
 /* the symbols, in the key above the cards and in each card's diagram (the lid's, data/move-guide.json) */
@@ -307,7 +307,7 @@ td.zh{font:700 20px/1.4 var(--kai);white-space:nowrap}
   .move{grid-template-columns:minmax(0,1fr);grid-template-areas:"how" "board" "say" "reset";grid-template-rows:none}
   .try-board{margin-top:22px;max-width:460px;justify-self:center}.mg{width:calc(var(--w) * .75px)}}
 @media(max-width:640px){
-  .how{column-gap:16px}.msay + .rule{grid-column:1/-1}
+  .how{column-gap:var(--sp-4)}.msay + .rule{grid-column:1/-1}
   .anat .row{grid-template-columns:88px minmax(0,1fr)}.anat .view{width:88px;height:88px}
   .msay .say{font-size:34px}.mg{width:calc(var(--w) * .62px)}}
 @media(max-width:359px){.how{grid-template-columns:minmax(0,1fr)}.mg{grid-row:auto}}

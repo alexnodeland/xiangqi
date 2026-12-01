@@ -77,7 +77,7 @@
    bronze outline; the one being read, a tile fill and a bronze bar. A tapped row reads out under it in the phone's
    sheet. The headings stay put as the rows scroll beneath. */
 .record{position:relative}
-.rhead{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:4px}
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:var(--sp-1)}
 .rhead .rh{margin:0}
 .mtip{margin:0 0 6px;font-size:13.5px;color:var(--mute)}
 .mtip[hidden]{display:none}
@@ -86,9 +86,9 @@
 .moves li{display:grid;grid-template-columns:2.2em calc(var(--ch) * 4 + 10px) 2em calc(var(--ch) * 4 + 10px) 2em;gap:0 6px;
   align-items:center;font-size:var(--fs-body);padding:2px 4px}
 .moves .mrow:nth-child(even){background:var(--tile);border-radius:var(--r-sm)}
-.moves .mhead{position:sticky;top:0;z-index:1;background:var(--bg);font:700 var(--fs-xs)/1.6 var(--sans);color:var(--mute);padding-top:4px;
+.moves .mhead{position:sticky;top:0;z-index:1;background:var(--bg);font:700 var(--fs-xs)/1.6 var(--sans);color:var(--mute);padding-top:var(--sp-1);
   border-bottom:1px solid var(--rule)}
-.moves .mhead span{padding-left:4px}
+.moves .mhead span{padding-left:var(--sp-1)}
 .moves .n{color:var(--mute);font-size:var(--fs-sm);text-align:right}
 .moves .mv{min-width:0}
 .moves .sheet-nt{display:flex;text-decoration:none;padding:3px 4px;margin:0;border-radius:var(--r-sm);font:700 18px/1.2 var(--kai);color:var(--ink)}
@@ -113,7 +113,7 @@
 button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4px;border-radius:var(--r-sm);cursor:pointer;
   text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:4px}
 @media(hover:hover){button.nt:hover{background:color-mix(in srgb,var(--bronze) 14%,transparent)}}
-.readout .ro-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.readout .ro-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-2)}
 .readout .say{font-size:38px;color:var(--line)}
 .readout .say .py{color:var(--bronze-lt)}
 .readout .say .jp{color:var(--line2)}
@@ -121,7 +121,7 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .readout .ro-gloss b{font-family:var(--kai);font-size:1.15em}
 .readout .ro-gloss .dot{color:var(--line2)}
 .readout .ro-plain{margin:6px 0 0;font-size:14.5px;color:var(--line2)}
-.readout .ro-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.readout .ro-btns{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:10px}
 .readout .ro-comment{margin:10px 0 0;font-size:14.5px;line-height:1.55;border-left:3px solid var(--bronze-lt);padding-left:10px}
 .readout.inline .ro-comment{border-left-color:var(--bronze)}
 .moves:empty{display:none}
@@ -145,7 +145,7 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
   /* before a game the choices come first, so Start is on the first screen; during one the board leads */
   .game:not(.on) .panel{order:-1}
   /* the setup on a phone: the three levels side by side, so Start is on the first screen */
-  .seg3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .seg3{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
   .seg3 .face{align-items:flex-start;padding:8px 10px}
   .seg3 .face small{font-size:12.5px}
   /* during a game on a phone: Hint, Take back and New game sit right under the board, then what just happened */
@@ -154,7 +154,7 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 }
 @media(min-width:901px){.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}.seg3 .face{align-items:flex-start}}
 @media(max-width:640px){
-  .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
   .controls .btn{justify-content:center;padding:12px 6px;font-size:var(--fs-ui);gap:6px}
   .start{justify-self:stretch;justify-content:center}
 }
@@ -204,7 +204,7 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .adv{position:relative;background:var(--board3);color:var(--line);border:1px solid var(--line-18);
   border-radius:var(--r-lg);padding:8px 12px 10px;box-shadow:var(--sh-pop);font:var(--fs-ui)/1.45 var(--sans);animation:pop .12s ease-out}
 .adv p{margin:0;max-width:none}
-.adv-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.adv-head{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-1)}
 .adv-head .xq-pc{width:36px;height:36px;flex:none}
 .adv-who{flex:1;font:700 var(--fs-sm)/1.2 var(--kai);color:var(--line2)}
 .adv-x{margin:-6px -10px -6px 0;color:var(--line)}  /* the site's close control (site.css), placed in a note's head */
@@ -213,7 +213,7 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .adv .term{color:inherit}
 .adv-why{display:block;min-height:40px;padding:0;border:0;background:none;color:var(--bronze-lt);font:700 14.5px/1 var(--sans);cursor:pointer;
   text-decoration:underline;text-underline-offset:3px}
-.adv-more{display:grid;gap:4px;border-top:1px solid var(--line-18);padding-top:6px;font-size:14.5px}
+.adv-more{display:grid;gap:var(--sp-1);border-top:1px solid var(--line-18);padding-top:6px;font-size:14.5px}
 .adv-more[hidden]{display:none}
 .adv-small{font-size:var(--fs-xs);color:var(--line2)}
 .adv-link{display:inline-flex;align-items:center;min-height:40px;color:var(--bronze-lt);font-size:14.5px}
@@ -223,16 +223,16 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
   color:var(--xq-mark,#efe4cf);font:700 var(--fs-xs)/20px var(--sans);text-align:center}
 
 /* the piece card: the same dark note as the advisor's, laid out as a card */
-.pcard .pc-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+.pcard .pc-head{display:flex;align-items:flex-start;gap:var(--sp-3);margin-bottom:6px}
 .pcard .pc-top{width:88px;height:88px;border-radius:50%;flex:none;box-shadow:var(--sh-1)}
-.pcard .pc-name{flex:1;display:grid;gap:4px;align-content:start;padding-top:4px}
+.pcard .pc-name{flex:1;display:grid;gap:var(--sp-1);align-content:start;padding-top:var(--sp-1)}
 .pcard .pc-name b{font:700 18px/1.25 var(--kai)}
 .pcard .say{font-size:40px;color:var(--line)}
 .pcard .say .py{color:var(--bronze-lt)}
 .pcard .say .jp{color:var(--line2)}
 .pcard .pc-story{font-size:var(--fs-sm);color:var(--line2)}
 .pcard .pc-story b{color:var(--line);font-weight:700}
-.pcard .pc-move{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;margin-top:8px}
+.pcard .pc-move{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-3);align-items:start;margin-top:var(--sp-2)}
 .pcard .mg{width:min(120px,34vw);height:auto;display:block}
 .pcard .pc-how{display:grid;gap:6px}
 .pcard .pc-say{display:grid;gap:2px}
@@ -252,21 +252,21 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .tray-view > .adv{background:none;border:0;border-radius:0;box-shadow:none;padding:0;animation:none}
 .tray-view .hinttop{display:flex;align-items:flex-start;gap:10px}
 .tray-view .hinttop .btn{flex:none}
-.tray-view .hintline{border-left:3px dashed var(--bronze-lt);padding-left:12px;font-size:15.5px;margin:0;min-width:0}
+.tray-view .hintline{border-left:3px dashed var(--bronze-lt);padding-left:var(--sp-3);font-size:15.5px;margin:0;min-width:0}
 .tray-view .hintwhy{margin:8px 0 0;font-size:14.5px}
-.tray-view .hintbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tray-view .hintbtns{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:10px}
 .tray-view .hintnext{margin:8px 0 0;font-size:var(--fs-sm);color:var(--line2)}
 .tray-view .nt{color:var(--line)}
 /* the tray's one close: the same × at the top right of every view (play.js closeOne), its head row staying in view as
    the view scrolls; the line player's laid over its first row; the hint's row has one too, which puts the hint away */
-.tray-view :is(.hinttop,.ro-head,.pc-head,.adv-head){position:sticky;top:-8px;z-index:2;background:var(--board3);margin-top:-8px;padding-top:8px}
+.tray-view :is(.hinttop,.ro-head,.pc-head,.adv-head){position:sticky;top:-8px;z-index:2;background:var(--board3);margin-top:-8px;padding-top:var(--sp-2)}
 .linebox .line-x{position:sticky;top:-8px;z-index:3;justify-self:end;margin:-8px -10px -44px 0}
 .linebox > .linestep,.tray-view .linehead{padding-right:40px}
 .hud-ctx > .adv-x{color:var(--ink);margin:0 -8px 0 0}
-.linebox{display:grid;gap:8px;color:var(--line)}
+.linebox{display:grid;gap:var(--sp-2);color:var(--line)}
 .linebox[hidden]{display:none}
 .linestep{margin:0;font-size:15.5px;line-height:1.45}
-.linebtns{display:flex;flex-wrap:wrap;gap:8px}
+.linebtns{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
 .linebtns .btn{padding:10px 14px;font-size:var(--fs-ui);min-height:44px}
 .linebtns .btn:disabled{opacity:var(--disabled)}
 .ideas-row{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;font-size:14.5px;color:var(--mute)}
@@ -285,9 +285,9 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .menu-btn svg{width:20px;height:20px;fill:currentColor}
 @media(hover:hover){.menu-btn:hover{border-color:var(--bronze)}}
 .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:70;min-width:250px;background:var(--bg);border:1px solid var(--rule);
-  border-radius:var(--r-lg);box-shadow:var(--sh-pop);padding:8px;display:grid;gap:2px}
+  border-radius:var(--r-lg);box-shadow:var(--sh-pop);padding:var(--sp-2);display:grid;gap:2px}
 .menu[hidden],.mi[hidden]{display:none}
-.menu .style{display:flex;justify-content:space-between;padding:4px 6px 8px 12px;border-bottom:1px solid var(--rule);margin-bottom:4px}
+.menu .style{display:flex;justify-content:space-between;padding:4px 6px 8px 12px;border-bottom:1px solid var(--rule);margin-bottom:var(--sp-1)}
 .mi{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;border-radius:var(--r-md);background:none;color:var(--ink);
   font:700 var(--fs-md)/1.2 var(--kai);text-align:left;cursor:pointer}
 .mi svg{width:17px;height:17px;flex:none}
@@ -306,7 +306,7 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 
 .play-band.gamemode{padding-block:0}
 .play-band.gamemode .head,.play-band.gamemode .intro{display:none}
-.game.on{--stage-h:calc(100svh - var(--nav-h));height:var(--stage-h);display:grid;gap:8px;align-items:stretch;
+.game.on{--stage-h:calc(100svh - var(--nav-h));height:var(--stage-h);display:grid;gap:var(--sp-2);align-items:stretch;
   padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
 .game.on .panel,.game.on .playing{display:contents}
 .game.on .style-row,.game.on .setup{display:none}
@@ -325,7 +325,7 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
   .game.on{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto auto;
     grid-template-areas:"bar" "board" "turn" "tray" "strip" "act"}
   .game.on .strip{grid-area:strip;display:flex}
-  .game.on .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .game.on .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
   .game.on .controls .btn{justify-content:center;padding:12px 6px;font-size:var(--fs-ui);gap:6px}
   .game.on .moves-btn{display:inline-flex}
   /* the game reviewed at its end: the board gives the review room, and the buttons, with nothing to do, step aside */
@@ -345,9 +345,9 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 /* a phone on its side: the board at the left, the bar, tray, strip and buttons at the right */
 @media(orientation:landscape) and (max-height:520px) and (max-width:1100px){
   .game.on{--slot-h:calc(var(--stage-h) - 16px);grid-template-columns:min(calc(var(--slot-h) * 225 / 246),calc(100% - 310px)) minmax(0,1fr);
-    grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"board bar" "board turn" "board tray" "board strip" "board act";column-gap:16px}
+    grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"board bar" "board turn" "board tray" "board strip" "board act";column-gap:var(--sp-4)}
   .game.on .strip{grid-area:strip;display:flex}
-  .game.on .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .game.on .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
   .game.on .controls .btn{justify-content:center;padding:10px 6px;font-size:var(--fs-ui);gap:6px;min-height:44px}
   .game.on .moves-btn{display:inline-flex}
 }
@@ -412,12 +412,12 @@ button.nt.chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-heig
 .ctx-text{font-size:var(--fs-md);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ctx-text b{font-family:var(--kai)}
 .ctx-sub{font-size:14.5px;line-height:20px;color:var(--mute);display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
-.ctx-sub .tgt{display:inline-flex;align-items:center;gap:4px;color:var(--ink);font-family:var(--kai);font-weight:700}
+.ctx-sub .tgt{display:inline-flex;align-items:center;gap:var(--sp-1);color:var(--ink);font-family:var(--kai);font-weight:700}
 .ctx-why{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ctx-more{flex:none;display:inline-flex;align-items:center;gap:2px;padding:8px 4px 8px 8px;margin:-8px -4px -8px 0;border:0;background:none;color:var(--bronze);
   font:700 14.5px/1 var(--sans);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .ctx-flash{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:var(--fs-ui)}
-.ctx-hint{display:flex;align-items:center;gap:12px;height:36px;overflow:visible}
+.ctx-hint{display:flex;align-items:center;gap:var(--sp-3);height:36px;overflow:visible}
 .ctx-hint .ctx-more{margin-left:auto}
 .hud-ctx .btn.small{height:36px;min-height:0;padding:0 14px;font-size:var(--fs-ui);gap:6px}
 .hud-ctx .btn.small svg{width:13px;height:13px}
@@ -436,7 +436,7 @@ button.nt.chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-heig
 /* the review at a game's end, in the line player */
 .linehead[hidden]{display:none}
 .tray-view .linehead{position:sticky;top:-8px;z-index:1;background:var(--board3);margin:-8px -12px 0;padding:8px 12px 6px;
-  border-bottom:1px solid var(--line-18);display:grid;gap:4px}
+  border-bottom:1px solid var(--line-18);display:grid;gap:var(--sp-1)}
 .tray-view .linebtns{position:sticky;bottom:-10px;z-index:1;background:var(--board3);margin:0 -12px -10px;padding:8px 12px 10px}
 .linehead p{margin:0}
 .linehead .rv-sum{font-size:13.5px;line-height:1.4;color:var(--line2)}
@@ -444,12 +444,12 @@ button.nt.chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-heig
 .linestep p{margin:0}
 .linestep .rv-comment{font-size:14.5px;line-height:1.55}
 .linehead .rv-sym{color:var(--bronze-lt);font-family:var(--sans)}
-.linestep .rv-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.linestep .rv-btns{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-2)}
 .tray-view .hinttop .adv-x{margin-left:auto}
 .tray-view .hintwhy{margin:8px 0 0;font-size:14.5px}
 .turn-text .ts{display:none}
 @media(max-width:900px) and (orientation:portrait) and (max-height:700px){
-  .game.on .hud-turn{border-bottom:0;padding-bottom:0;gap:8px}
+  .game.on .hud-turn{border-bottom:0;padding-bottom:0;gap:var(--sp-2)}
   .game.on .turn-who{font-size:15.5px;gap:7px}
   .turn-text .tl{display:none}
   .turn-text .ts{display:inline}

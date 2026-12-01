@@ -40,6 +40,17 @@ def test_colours_come_from_the_tokens():
         assert not left, "%s: raw colours outside the tokens: %s" % (f, sorted(left))
 
 
+def test_every_token_is_used():
+    """A token in the block is drawn somewhere: a style sheet, a page or a script names it."""
+    site = (CSS / "site.css").read_text(encoding="utf-8")
+    i = site.index(":root{color-scheme")
+    names = re.findall(r"--([a-z0-9-]+):", site[i:site.index("}", i)])
+    files = [*CSS.glob("*.css"), *(DOCS / "js").glob("*.js"), *DOCS.glob("*.html")]
+    corpus = "".join(p.read_text(encoding="utf-8") for p in files)
+    unused = [n for n in names if not re.search(r"var\(--%s[,)]" % re.escape(n), corpus)]
+    assert not unused, "tokens nothing draws: %s" % unused
+
+
 def test_one_scale_of_radii_and_shadows():
     """Radii and shadows are the tokens' (a circle, 0, or a corner shape that names its own are the exceptions)."""
     for f in ("site.css", "guide.css", "play.css", "studio.css"):

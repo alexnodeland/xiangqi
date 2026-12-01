@@ -24,14 +24,14 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped slot in place itself 
   color:var(--stage-ink);pointer-events:none}
 .sstage .hint svg{width:15px;height:15px}
 .sstage .loading{color:var(--stage-ink)}
-.stools{display:flex;align-items:center;gap:14px;margin-top:12px;height:68px}  /* one height for every view: no jump below */
+.stools{display:flex;align-items:center;gap:14px;margin-top:var(--sp-3);height:68px}  /* one height for every view: no jump below */
 .stools .now{flex:1 1 auto}
 .stools .now .say{font-size:40px;color:var(--ink)}
 .stools .now .what{color:var(--mute);font-size:var(--fs-ui)}
 .stools .now .what.solo{font:700 var(--fs-body)/1.3 var(--kai);color:var(--ink);padding-bottom:0}
 .stools .fold{flex:1 1 auto;margin-top:0}
 /* turning over sits on the stage, out of the fold slider's way */
-.turn{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--edge-22);
+.turn{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:var(--sp-2);border:1.5px solid var(--edge-22);
   background:var(--glass);color:var(--ink);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   border-radius:var(--r-pill);padding:9px 16px;font:700 var(--fs-ui)/1 var(--kai);cursor:pointer;min-height:44px;white-space:nowrap;
   transition:background-color .15s,border-color .15s}
@@ -40,15 +40,15 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped slot in place itself 
 .turn:active{border-color:var(--bronze);background:var(--tile)}
 
 /* the panel */
-.psec{padding-block:24px;border-top:1px solid var(--rule)}
+.psec{padding-block:var(--sp-5);border-top:1px solid var(--rule)}
 .psec:first-child{border-top:0;padding-top:0}
 .psec h2{font-size:clamp(24px,2.3vw,29px);margin-bottom:.4em}
 .psec h3{font-size:var(--fs-body);line-height:1.3;margin:18px 0 6px}
 .pnote{color:var(--mute);font-size:var(--fs-ui);line-height:1.55;margin:0 0 14px}
 
 /* what to look at: the board, the full set, or a piece by its top */
-.views{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.views button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px 8px 12px;border-radius:var(--r-pill);
+.views{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-bottom:14px}
+.views button{display:inline-flex;align-items:center;gap:var(--sp-2);min-height:44px;padding:8px 16px 8px 12px;border-radius:var(--r-pill);
   border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);font:700 var(--fs-ui)/1 var(--kai);cursor:pointer;
   transition:background-color .15s,border-color .15s}
 .views button svg{width:20px;height:20px;flex:none}
@@ -64,7 +64,7 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped slot in place itself 
 .spicker .xq-pc .disc.black{fill:var(--xq-black-disc)}.spicker .xq-pc .glyph.black{fill:var(--xq-black-glyph)}.spicker .xq-pc .rim.black{stroke:var(--xq-black-body)}
 
 /* themes: a little board and two pieces in the theme's nine colours */
-.themes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.themes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-2);margin-bottom:var(--sp-2)}
 .theme{display:grid;justify-items:center;align-content:start;gap:6px;padding:10px 6px 9px;border-radius:var(--r-lg);border:0;background:var(--tile);
   color:var(--ink);cursor:pointer;font:400 var(--fs-sm)/1.25 var(--kai);text-align:center;box-shadow:inset 0 0 0 1.5px transparent;
   transition:box-shadow .15s,transform .1s}
@@ -77,8 +77,8 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped slot in place itself 
 .theme[aria-pressed=true] .tn{font-weight:700}
 
 /* the nine slots: tap one, then a colour */
-.sgroup h3{margin-top:16px}
-.slot{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-areas:"chip role" "chip name" "chip hint";column-gap:12px;
+.sgroup h3{margin-top:var(--sp-4)}
+.slot{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-areas:"chip role" "chip name" "chip hint";column-gap:var(--sp-3);
   align-items:center;width:100%;text-align:left;padding:8px 10px;margin:2px 0;border-radius:var(--r-md);border:1.5px solid transparent;
   background:none;color:var(--ink);cursor:pointer;min-height:56px;font:inherit;transition:background-color .15s,border-color .15s}
 .slot .chip{grid-area:chip;width:38px;height:38px;border-radius:50%;align-self:start;margin-top:2px;
@@ -87,7 +87,7 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped slot in place itself 
 .slot .st .t:first-child{grid-area:role;font:700 var(--fs-md)/1.3 var(--kai)}
 .slot .hint{grid-area:hint;font-size:var(--fs-xs);line-height:1.4;color:var(--mute)}
 .slot .name{grid-area:name;font-size:14.5px;line-height:1.4}
-.slot .nw{display:inline-block;font-size:12.5px;color:var(--warn-ink);border:1px solid currentColor;border-radius:var(--r-pill);padding:0 7px;margin-left:4px}
+.slot .nw{display:inline-block;font-size:12.5px;color:var(--warn-ink);border:1px solid currentColor;border-radius:var(--r-pill);padding:0 7px;margin-left:var(--sp-1)}
 @media(hover:hover){.slot:hover{background:var(--tile)}}
 .slot:active{background:var(--tile)}
 .slot{position:relative;padding-right:36px}
@@ -99,7 +99,7 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped slot in place itself 
 /* the palette for the chosen slot */
 .palette{margin:-2px 0 8px;padding:6px 14px 14px;border-radius:0 0 var(--r-md) var(--r-md);background:var(--tile);border:1.5px solid var(--bronze);border-top:0}
 .pfor{font:700 var(--fs-md)/1.3 var(--kai);margin:0 0 10px}
-.lines{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.lines{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--sp-3)}
 .lines button{min-height:36px;padding:6px 12px;border-radius:var(--r-pill);border:1px solid var(--rule);background:var(--bg);color:var(--ink);
   font:400 var(--fs-sm)/1.2 var(--sans);cursor:pointer;transition:background-color .15s,border-color .15s}
 @media(hover:hover){.lines button:hover{border-color:var(--bronze)}}
@@ -114,10 +114,10 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped slot in place itself 
 .sw[aria-checked=true]::after{content:"";position:absolute;inset:0;border-radius:50%;border:2.5px solid var(--ink)}
 .sw:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .caption{min-height:1.5em;margin:10px 0 0;font-size:var(--fs-sm);color:var(--mute);max-width:none}
-.warn{display:flex;gap:8px;align-items:flex-start;font-size:var(--fs-sm);line-height:1.45;margin:10px 0 0;padding:8px 10px;border-radius:var(--r-sm);max-width:none;
+.warn{display:flex;gap:var(--sp-2);align-items:flex-start;font-size:var(--fs-sm);line-height:1.45;margin:10px 0 0;padding:8px 10px;border-radius:var(--r-sm);max-width:none;
   background:var(--warn-bg);border-left:3px solid var(--warn-edge)}
 .warn svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--warn-ink)}
-.any{display:flex;align-items:center;gap:12px;margin-top:12px;cursor:pointer;min-height:48px;width:max-content;max-width:100%}
+.any{display:flex;align-items:center;gap:var(--sp-3);margin-top:var(--sp-3);cursor:pointer;min-height:48px;width:max-content;max-width:100%}
 .any input{width:48px;height:48px;padding:0;border:0;border-radius:50%;background:conic-gradient(from 90deg,#e05050,#e0c050,#50c070,#50a0e0,#9060d0,#e05050);
   cursor:pointer;flex:none}
 .any input::-webkit-color-swatch-wrapper{padding:5px}
@@ -160,7 +160,7 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped slot in place itself 
 @media(max-width:640px){.spicker{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
   /* on a phone the title stacks under its 象棋, as on the Learn page */
   .stitle{grid-template-columns:minmax(0,1fr);grid-template-areas:"say" "h1" "lede";row-gap:6px}.stitle .say{font-size:50px}
-  .stitle h1{margin:0 0 .1em}.stband{padding-bottom:24px}}
+  .stitle h1{margin:0 0 .1em}.stband{padding-bottom:var(--sp-5)}}
 @media(max-width:400px){.stools{gap:10px}.stools .now .what{font-size:var(--fs-sm)}}
 /* seven tops to a row would be smaller than a fingertip: four and three */
 @media(max-width:359px){.spicker{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px}}
@@ -171,6 +171,6 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped slot in place itself 
 /* the download: one button per print */
 .download{margin-top:22px}
 .download h3{font:700 var(--fs-body)/1.3 var(--kai);margin:0 0 6px}
-.dlbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.dlbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:var(--sp-3)}
 
 .dlstatus:empty{display:none}

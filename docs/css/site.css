@@ -23,7 +23,7 @@
   --line-22:rgba(242,233,216,.22);--line-50:rgba(242,233,216,.5);--line-80:rgba(242,233,216,.8);
   --foot-dim:#bba98f;--foot-link:#d9c7a8;--mark:light-dark(var(--board),#e8d9bd);--chip:#8a6a2f;
   /* a picture's frame while it loads, the 3D stages, a slider's track, the dim behind a dialog or an overlay */
-  --media:light-dark(#cdbfae,#2c2620);--media-hi:#efe7da;--media-ink:#6b5a48;--stage-hi:#7a522a;--stage-lo:#45290f;
+  --media:light-dark(#cdbfae,#2c2620);--stage-hi:#7a522a;--stage-lo:#45290f;
   --stage-ink:light-dark(#6b5a48,#d8ccbb);--sstage-hi:light-dark(#f4efe7,#5b5248);--sstage-lo:light-dark(#cfc4b4,#2c2620);
   --puck:radial-gradient(circle at 40% 35%,#e7c98d,#a07c3a 62%,#6d5222);
   --track:light-dark(#d8ccbb,#3a3128);--scrim:rgba(20,12,4,.82);--veil:rgba(30,18,8,.6);--veil-strong:rgba(30,18,8,.85);
@@ -34,7 +34,7 @@
   --fs-xs:13px;--fs-sm:14px;--fs-ui:15px;--fs-md:16px;--fs-body:17px;--fs-lede:clamp(17px,1.5vw,19px);
   --fs-h3:clamp(20px,1.9vw,23px);--fs-h2:clamp(30px,3.4vw,40px);--fs-h1:clamp(30px,3.5vw,46px);
   /* space */
-  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--sp-7:48px;
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
   /* a band's padding, and the first band's top under the bar (a page's title sits closer to it) */
   --band-y:clamp(44px,6vw,92px);--band-top:clamp(32px,4.5vw,64px);
   /* radii: a control, a small panel, a card or popover, a picture, a stage; pills and discs */
@@ -86,7 +86,7 @@ p{max-width:66ch}
 .brand{display:inline-flex;align-items:baseline;gap:9px;text-decoration:none;color:var(--line);flex:none}
 .brand b{font:700 25px/1 var(--kai)}
 .brand span{font:400 var(--fs-sm)/1 var(--sans);color:var(--line2);letter-spacing:.02em}
-.site-nav nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-right:-8px}
+.site-nav nav{display:flex;gap:var(--sp-1);overflow-x:auto;scrollbar-width:none;margin-right:-8px}
 .site-nav nav::-webkit-scrollbar{display:none}
 .site-nav nav a{color:var(--line2);text-decoration:none;font-size:var(--fs-ui);padding:8px 10px;border-radius:var(--r-sm);white-space:nowrap}
 @media(hover:hover){.site-nav nav a:hover{color:var(--white);background:var(--line-08)}}
@@ -95,7 +95,7 @@ p{max-width:66ch}
    a tap, a click or the keyboard without any script; terms.js closes it on Escape or a tap elsewhere) */
 .langs{position:relative;flex:none}
 .langs summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--line2);
-  border-radius:var(--r-sm);padding:8px;min-width:44px;min-height:44px;user-select:none}
+  border-radius:var(--r-sm);padding:var(--sp-2);min-width:44px;min-height:44px;user-select:none}
 .langs summary .globe{width:19px;height:19px;display:block}
 .langs[open] summary{color:var(--line);background:var(--line-12)}
 .langs summary::-webkit-details-marker{display:none}
@@ -132,8 +132,8 @@ p{max-width:66ch}
 .hero h1 .tag{font:700 clamp(30px,3.5vw,46px)/1.12 var(--kai);color:var(--line)}
 .key{margin:12px 0 0;font:400 var(--fs-ui)/1.5 var(--kai);color:var(--line2)}
 .hero .lede{margin-top:18px}
-.status{margin:18px 0 0;font-size:var(--fs-ui);color:var(--line2);border-left:3px solid var(--bronze-lt);padding-left:12px}
-.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.status{margin:18px 0 0;font-size:var(--fs-ui);color:var(--line2);border-left:3px solid var(--bronze-lt);padding-left:var(--sp-3)}
+.btns{display:flex;gap:var(--sp-3);flex-wrap:wrap;margin-top:26px}
 .btn{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border-radius:var(--r-pill);font:700 var(--fs-md)/1 var(--kai);text-decoration:none;
   border:1.5px solid transparent;min-height:46px;cursor:pointer;transition:background-color .15s,border-color .15s,transform .1s}
 .btn:active{transform:translateY(1px)}
@@ -170,7 +170,7 @@ p{max-width:66ch}
 /* one row always: the name wraps inside its own column, the button keeps its size (a long name used to push it
    onto a line of its own) */
 .tools{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:14px}
-.tools button{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1.5px solid var(--line-50);color:var(--line);
+.tools button{display:inline-flex;align-items:center;gap:var(--sp-2);background:transparent;border:1.5px solid var(--line-50);color:var(--line);
   border-radius:var(--r-pill);padding:9px 16px;font:700 var(--fs-ui)/1 var(--kai);cursor:pointer;min-height:46px;transition:background-color .15s,border-color .15s;
   flex:none;white-space:nowrap}
 @media(hover:hover){.tools button:hover{background:var(--line-12);border-color:var(--line-80)}}
@@ -195,7 +195,7 @@ video.wide{width:100%;border-radius:var(--r-2xl);background:var(--media);margin-
 .layers{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
 .layers video,.media video{width:100%;border-radius:var(--r-xl);background:var(--media)}
 .facts{display:grid;gap:20px}
-.fact{display:grid;grid-template-columns:58px minmax(0,1fr);gap:16px;align-items:start}
+.fact{display:grid;grid-template-columns:58px minmax(0,1fr);gap:var(--sp-4);align-items:start}
 .fact .ic{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:700 28px/1 var(--kai);background:var(--board);color:var(--line)}
 .fact b{font:700 19px/1.3 var(--kai)}
 .fact p{margin:.2em 0 0;color:var(--mute)}
@@ -229,7 +229,7 @@ video.wide{width:100%;border-radius:var(--r-2xl);background:var(--media);margin-
 .bstep.flip{grid-template-columns:minmax(0,.9fr) minmax(0,1fr)}
 .bvis{margin:0}
 .bvis img,.bvis video{width:100%;height:auto;border-radius:var(--r-xl);background:var(--media)}
-.bvis figcaption{font:400 var(--fs-ui)/1.4 var(--kai);color:var(--mute);margin-top:8px}
+.bvis figcaption{font:400 var(--fs-ui)/1.4 var(--kai);color:var(--mute);margin-top:var(--sp-2)}
 @media(max-width:900px){.bstep,.bstep.flip{grid-template-columns:minmax(0,1fr)}.bstep .bvis{order:-1}}
 /* the gallery's first picture across two columns: five fill two rows of three, or of two */
 .gallery.lead figure:first-child{grid-column:span 2}
@@ -240,7 +240,7 @@ video.wide{width:100%;border-radius:var(--r-2xl);background:var(--media);margin-
 .list li::before{content:"";position:absolute;left:4px;top:.62em;width:9px;height:9px;border-radius:50%;background:var(--bronze)}
 
 /* the fold control: a bronze puck on a brown track, with the three positions named */
-.fold{margin-top:16px;display:grid;grid-template-columns:auto minmax(0,1fr) 4ch;align-items:center;gap:6px 14px}
+.fold{margin-top:var(--sp-4);display:grid;grid-template-columns:auto minmax(0,1fr) 4ch;align-items:center;gap:6px 14px}
 .fold label{font:700 var(--fs-ui)/1 var(--kai)}
 .fold output{font-variant-numeric:tabular-nums;text-align:right;color:var(--mute);font-size:var(--fs-sm)}
 .fold .ticks{grid-column:2;display:flex;justify-content:space-between;font:400 var(--fs-xs)/1 var(--kai);color:var(--mute)}
@@ -260,11 +260,11 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bor
 .gallery img{width:100%;aspect-ratio:16/10;object-fit:cover;transition:transform .35s}
 @media(hover:hover){.gallery button:hover img{transform:scale(1.03)}}
 .gallery button:active img{transform:scale(1.03)}
-.gallery figcaption{font:400 var(--fs-ui)/1.4 var(--kai);color:var(--mute);margin-top:8px}
+.gallery figcaption{font:400 var(--fs-ui)/1.4 var(--kai);color:var(--mute);margin-top:var(--sp-2)}
 dialog.viewer{border:0;padding:0;background:transparent;max-width:min(1400px,94vw);max-height:92vh;color:var(--line)}
 dialog.viewer::backdrop{background:var(--scrim);backdrop-filter:blur(4px)}
 dialog.viewer img{max-height:82vh;width:auto;margin:0 auto;border-radius:var(--r-lg)}
-dialog.viewer .bar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:12px}
+dialog.viewer .bar{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-4);margin-top:var(--sp-3)}
 dialog.viewer p{margin:0;font:400 var(--fs-body)/1.4 var(--kai)}
 dialog.viewer .xclose{margin-right:-10px}
 
@@ -272,14 +272,14 @@ dialog.viewer .xclose{margin-right:-10px}
 .play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,64px);align-items:start}
 .play .lede{color:var(--mute)}
 .rules{margin:0;padding:0;list-style:none;display:grid;gap:14px}
-.rules li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+.rules li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:var(--sp-3);align-items:start}
 .rules .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--board);color:var(--line);font:700 var(--fs-body)/1 var(--kai)}
 .rules b{font:700 18px/1.35 var(--kai)}
 .rules p{margin:.15em 0 0;color:var(--mute);font-size:var(--fs-md)}
 
 /* print it: the files in the order to print them */
 .intro{color:var(--mute);margin-bottom:26px;font-size:var(--fs-lede)}  /* a light band's lede */
-.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:step}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-3);counter-reset:step}
 .steps li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:18px;align-items:center;background:var(--bg);border:1px solid var(--rule);
   border-radius:var(--r-lg);padding:16px 18px;counter-increment:step}
 .steps li::before{content:counter(step);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--board);color:var(--line);font:700 20px/1 var(--kai)}
@@ -295,7 +295,7 @@ dialog.viewer .xclose{margin-right:-10px}
 .steps li > .btn{grid-column:4;grid-row:1}
 .steps li:not(:has(.thumb)) > div{grid-column:2/4}
 .also{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:18px}
-.also span{font:700 var(--fs-ui)/1 var(--kai);margin-right:4px}
+.also span{font:700 var(--fs-ui)/1 var(--kai);margin-right:var(--sp-1)}
 .also .btn{font:700 var(--fs-sm)/1.2 var(--sans);padding:10px 16px}  /* file names, set in the body's face */
 
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
@@ -340,24 +340,24 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
 .tc-src{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:var(--fs-sm)}
 .tc-src a{color:var(--line);text-decoration:underline;text-underline-offset:3px}
 .tc-src .w{color:var(--white);font-weight:700;margin-right:6px}
-.tc-bib{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line-22);font-size:13.5px;color:var(--line2)}
+.tc-bib{margin:10px 0 0;padding-top:var(--sp-2);border-top:1px solid var(--line-22);font-size:13.5px;color:var(--line2)}
 .tc-bib a{color:var(--line);text-decoration:underline;text-underline-offset:3px}
-.tc-head{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.tc-head{display:flex;align-items:baseline;gap:var(--sp-2);margin-bottom:var(--sp-2)}
 .tc-head b{font:700 18px/1.2 var(--kai);color:var(--white)}
 .tc-head span{font-size:var(--fs-xs);color:var(--line2)}
-.tc-row{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
-.tc-row + .tc-row{margin-top:8px}
+.tc-row{display:flex;align-items:flex-end;gap:var(--sp-3);flex-wrap:wrap}
+.tc-row + .tc-row{margin-top:var(--sp-2)}
 .tc-row .say{font-size:34px;color:var(--white)}
 .tc-row .say .py{color:var(--bronze-lt)}.tc-row .say .jp{color:var(--line2)}
 .tc-label{font:400 var(--fs-xs)/1 var(--kai);color:var(--line2);min-width:4.6em;align-self:center}
 .tc-word{font:700 22px/1.2 var(--kai);color:var(--white)}
 .tc-rd{color:var(--line2);align-self:center}
-.tc-alt{font:400 var(--fs-sm)/1.2 var(--kai);color:var(--line2);align-self:center;display:inline-flex;gap:8px}
+.tc-alt{font:400 var(--fs-sm)/1.2 var(--kai);color:var(--line2);align-self:center;display:inline-flex;gap:var(--sp-2)}
 .tc-def{margin:10px 0 0;color:var(--line2);font-size:14.5px;max-width:none}
 
 /* --- footer ------------------------------------------------------------------------------------------------ */
 .site-foot{background:var(--board3);color:var(--line2);padding-top:56px;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
-.foot{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:32px}
+.foot{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:var(--sp-6)}
 .foot .say{font-size:40px;color:var(--line)}
 .foot .say .py{color:var(--bronze-lt)}.foot .say .jp{color:var(--line2)}
 .foot p{font-size:var(--fs-sm);margin:14px 0 0}
@@ -372,8 +372,8 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
 @media(max-width:900px){.hero,.layers,.boardview,.play{grid-template-columns:minmax(0,1fr)}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
   .foot{grid-template-columns:repeat(2,minmax(0,1fr))}.foot .fbrand{grid-column:1/-1}}
 @media(max-width:640px){.cols,.gallery{grid-template-columns:minmax(0,1fr)}.picker{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-  .picker .side-label{grid-column:1/-1;margin-top:4px}.say.mark{font-size:38px}.brand span{display:none}
-  .steps li{grid-template-columns:40px minmax(0,1fr);gap:12px}.steps li::before{width:36px;height:36px;font-size:var(--fs-body);grid-row:2}
+  .picker .side-label{grid-column:1/-1;margin-top:var(--sp-1)}.say.mark{font-size:38px}.brand span{display:none}
+  .steps li{grid-template-columns:40px minmax(0,1fr);gap:var(--sp-3)}.steps li::before{width:36px;height:36px;font-size:var(--fs-body);grid-row:2}
   .steps .thumb{grid-column:1/-1;grid-row:1;width:100%;aspect-ratio:16/7}
   .steps li > div,.steps li:not(:has(.thumb)) > div{grid-column:2;grid-row:2}
   .steps li:not(:has(.thumb))::before{grid-row:1}.steps li:not(:has(.thumb)) > div{grid-row:1}
@@ -406,7 +406,7 @@ a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent
 /* the bar's links keep their width: on a narrow phone the row would scroll sideways rather than squeeze words together */
 .site-nav nav a{flex:none}
 /* so Print, Guide, Play and Studio fit beside the brand and the language switch down to 320 px, in every language */
-@media(max-width:400px){.navbar{gap:8px}.site-nav nav a{padding:8px 5px}}
+@media(max-width:400px){.navbar{gap:var(--sp-2)}.site-nav nav a{padding:8px 5px}}
 @media(max-width:340px){.site-nav nav a{padding:8px 4px}.brand b{font-size:22px}.langs summary{padding:8px 6px}}
 @media(hover:hover){.langs summary:hover,.langmenu a:not([aria-current]):hover{background:var(--line-12)}}
 .langs summary:active,.langmenu a:not([aria-current]):active{background:var(--line-12)}
