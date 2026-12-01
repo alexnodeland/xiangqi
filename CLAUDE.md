@@ -142,6 +142,14 @@ site use the custom domain, and `tests/test_site.py` holds that.
     panel at its right (bar, tray, buttons, then the list filling the rest). The legend, notation help, the engine's
     credit and the footer scroll below. A game in progress is kept in sessionStorage `xq-play-game` (side, level,
     moves), so the bar's language switch carries it to the other page.
+  - **The review** (`docs/js/review.js`, pure, MIT; the engine's side is the worker's `review` message): what a move is
+    for (`purpose()`: mate, defence, capture, a named opening from `set.json` "openings" at its moment, attack,
+    development or position, each fact read off the rules; one about material is said only when `confirm` finds it at
+    depths 3 to 6) and how it compares with the engine's choice (`verdict()`: best, good, inaccuracy, mistake, blunder
+    from a deterministic search at depth 5, `MARGINS` set above the noise between depth 5 and 7), with the line that
+    punishes a weaker move said only when its material matches the loss. `tests/review.test.mjs` holds every fact to
+    true and false positions; `tests/review-engine.test.mjs` holds the margins and audits every fact said, across random
+    and self-play games, one search deeper (depth 7).
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.

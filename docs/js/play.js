@@ -443,7 +443,7 @@ function yours(fx, fy, x, y, keyboard) {
 // --- the computer's turn --------------------------------------------------------------------------------------------
 function engine() {
   if (!worker) {
-    worker = new Worker(new URL("./play-worker.js?v=eabbb9587f", import.meta.url));
+    worker = new Worker(new URL("./play-worker.js?v=f2869827a7", import.meta.url));
     worker.onmessage = e => (typeof e.data.id === "string" ? aside(e.data) : answered(e.data));
     worker.onerror = () => failed();
   }

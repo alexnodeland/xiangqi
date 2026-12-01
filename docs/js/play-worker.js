@@ -6,10 +6,17 @@
 //   ask    {id, moves: ["h2e2", …], level: "learning" | "casual" | "stronger" | "hint", review}
 //   answer {id, move: "h7e7" | null, review: {loss, best, cost} | null}   or   {id, error}
 //   warm   {warm: true}: load the opening book ahead of the first question (no answer)
-//   confirm {id, type: "confirm", moves, claims: [{side, move, net}]} -> {id, confirmed: [true | false]}: whether the
-//          engine agrees each capture wins about what the advisor says it does (advise.js; see xqConfirm)
+//   confirm {id, type: "confirm", moves, claims: [{side, move, net}], depths?} -> {id, confirmed: [true | false]}: whether
+//          the engine agrees each capture wins about what the advisor says it does (advise.js; see xqConfirm), at
+//          depths 3, 4 and 5, or at `depths` when given (the review's claims ask for [3, 4, 5, 6])
 //   line   {id, type: "line", moves, first, plies} -> {id, line: ["h2e2", …]}: the hint and the replies the engine
 //          expects after it, each found by its own search
+//   review {id, type: "review", moves, ply?, depth?} -> {id, review: {ply, move, best, legal, depth, score, bestScore,
+//          end: {played, best}, line, bestLine, ms}}: how moves[ply] (the last move by default) compares with the
+//          engine's own choice there, by a deterministic search `depth` plies deep (XQ_REVIEW, 5): both scores for the
+//          side that played it, in the engine's units; end: null, or {win, mate} when a score is a forced end; line:
+//          the replies the played move's score rests on (bestLine, the best move's); ms: the search's time. review.js
+//          turns it into a verdict, and asks "confirm" for what it says about the move's purpose (see xqReviewMove)
 // Moves are ICCS coordinates (files a–i from red's left, ranks 0–9 from red's side), as moves.js iccs() writes them.
 // The game always starts from the opening and every move is played again, so the engine sees repetitions. review asks
 // how much the last move gave away: the score of the best move there, less the score of the one played; and, when the
@@ -202,6 +209,8 @@ const XQ_CONFIRM = { depths: [3, 4, 5], per: 20 };
 function xqConfirm(moves, claims, depths = XQ_CONFIRM.depths, per = XQ_CONFIRM.per) {
   return claims.map(c => depths.every(d => xqGain(moves, c, d) >= c.net * per));
 }
+// a confirm message's own depths (the review asks for 3 to 6), or the advisor's; never deeper than 8
+const xqDepths = d => (Array.isArray(d) && d.length && d.every(n => Number.isInteger(n) && n >= 1 && n <= 8) ? d : XQ_CONFIRM.depths);
 
 /** The hint's move and the next plies the engine expects, each the engine's own choice at XQ_LINE_DEPTH. */
 function xqLine(moves, first, plies) {
@@ -217,10 +226,97 @@ function xqLine(moves, first, plies) {
   return line;
 }
 
+// --- the review: how each move compares with the engine's own choice --------------------------------------------------
+// This only measures; review.js (MIT, on the page) turns the numbers into a verdict. The search is deterministic: a fixed
+// depth, no clock, no book and none of searchRoot's random ±8, so the same moves always get the same numbers, and the
+// best and the played move are scored by the same code path. XQ_REVIEW.depth was chosen by comparing each move's loss
+// at that depth with its loss two plies deeper (tests/review-engine.test.mjs; the numbers are in review.js).
+const XQ_REVIEW = { depth: 5, line: 4 };
+
+/** One ply of iterative deepening at the root, as Search.searchRoot does it but without its random ±8. */
+function xqRoot(search, depth) {
+  const pos = search.pos, sort = new MoveSort(search.mvResult, pos, search.killerTable, search.historyTable);
+  let best = -MATE_VALUE, bestMv = 0, mv;
+  while ((mv = sort.next()) > 0) {
+    if (!pos.makeMove(mv)) continue;
+    const d = pos.inCheck() ? depth : depth - 1;
+    let vl;
+    if (best === -MATE_VALUE) vl = -search.searchFull(-MATE_VALUE, MATE_VALUE, d, true);
+    else {
+      vl = -search.searchFull(-best - 1, -best, d, false);
+      if (vl > best) vl = -search.searchFull(-MATE_VALUE, -best, d, true);
+    }
+    pos.undoMakeMove();
+    if (vl > best) { best = vl; bestMv = mv; }
+  }
+  search.mvResult = bestMv;
+  if (bestMv) search.setBestMove(bestMv, depth);
+  return best;
+}
+
+/** The engine's choice at `depth`, the same every time: {search, mv} (mv 0 when there is no legal move). */
+function xqDeep(pos, depth) {
+  const search = new Search(pos, 14);
+  xqPrepare(search);
+  for (let d = 1; d <= depth; d++) {
+    const vl = xqRoot(search, d);
+    if (vl > WIN_VALUE || vl < -WIN_VALUE) break;  // a mate either way: deeper adds nothing (as searchMain stops)
+  }
+  return { search, mv: search.mvResult };
+}
+
+/**
+ * One move scored for the side to move, `depth` plies deep as the root scores each of its moves, with `search` (and its
+ * hash) as the root search left it: {vl, line}. line: the replies the score rests on, read from that same search's
+ * hash (each proved legal by the engine), up to `plies` long.
+ */
+function xqMoveScore(search, mv, depth, plies) {
+  const pos = search.pos;
+  pos.makeMove(mv);
+  const vl = -search.searchFull(-MATE_VALUE, MATE_VALUE, pos.inCheck() ? depth : depth - 1, true);
+  const line = [];
+  for (let i = 0; i < plies; i++) {
+    const h = search.getHashItem(), next = h.zobristLock === pos.zobristLock ? h.mv : 0;
+    if (!(next > 0) || !pos.legalMove(next) || !pos.makeMove(next)) break;
+    line.push(next);
+  }
+  for (let i = line.length; i >= 0; i--) pos.undoMakeMove();
+  return { vl, line: line.map(xqIccs) };
+}
+
+/** How a score ends the game, when it does: null, or {win, mate} (mate: plies to checkmate; null for a banned repetition). */
+function xqEnd(vl) {
+  if (vl > -WIN_VALUE && vl < WIN_VALUE) return null;
+  return { win: vl > 0, mate: Math.abs(vl) > BAN_VALUE ? MATE_VALUE - Math.abs(vl) : null };
+}
+
+/**
+ * The review of moves[ply]: the engine's best move there and both scores, for the side that played it, `depth` plies
+ * deep. {ply, move, best, legal, depth, score, bestScore, end: {played, best}, line, bestLine, ms}: scores in the
+ * engine's units (a soldier 10 to 20, a horse about 90, a chariot 200); end: xqEnd of each; line: the other side's
+ * reply to the played move and the moves after it that the score rests on (bestLine, the same after the best); legal:
+ * how many legal moves there were; ms: how long the search took.
+ */
+function xqReviewMove(moves, ply = moves.length - 1, depth = XQ_REVIEW.depth) {
+  const t0 = Date.now();
+  if (!(ply >= 0 && ply < moves.length)) throw new Error("no move " + ply);
+  const pos = xqReplay(moves.slice(0, ply)), played = xqMove(moves[ply]);
+  if (!played || !pos.legalMove(played)) throw new Error("illegal move " + moves[ply]);
+  const legal = xqLegal(pos).length, deep = xqDeep(pos, depth);
+  const best = xqMoveScore(deep.search, deep.mv, depth, XQ_REVIEW.line);
+  const mine = played === deep.mv ? best : xqMoveScore(deep.search, played, depth, XQ_REVIEW.line);
+  return { ply, move: moves[ply], best: xqIccs(deep.mv), legal, depth, score: mine.vl, bestScore: best.vl,
+    end: { played: xqEnd(mine.vl), best: xqEnd(best.vl) }, line: mine.line, bestLine: best.line, ms: Date.now() - t0 };
+}
+
 function xqAnswer(ask, rnd = Math.random) {
   try {
-    if (ask.type === "confirm") return { id: ask.id, confirmed: xqConfirm(ask.moves, ask.claims) };
+    if (ask.type === "confirm") return { id: ask.id, confirmed: xqConfirm(ask.moves, ask.claims, xqDepths(ask.depths)) };
     if (ask.type === "line") return { id: ask.id, line: xqLine(ask.moves, ask.first, ask.plies || 4) };
+    if (ask.type === "review") {
+      const depth = Number.isInteger(ask.depth) && ask.depth >= 1 && ask.depth <= 9 ? ask.depth : XQ_REVIEW.depth;
+      return { id: ask.id, review: xqReviewMove(ask.moves, ask.ply ?? ask.moves.length - 1, depth) };
+    }
     const review = ask.review ? xqReview(ask.moves) : null;
     const pos = xqReplay(ask.moves);
     const mv = xqChoose(pos, ask.level, rnd);

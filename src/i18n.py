@@ -184,8 +184,9 @@ ASSETS = ["css/site.css", "css/guide.css", "css/studio.css", "css/card.css", "cs
 MODULE_IMPORTS = {"js/try-moves.js": ["js/moves.js"], "js/play3d.js": ["js/board3d.js"],
                   "js/advise.js": ["js/moves.js"], "js/advisor.js": ["js/advise.js", "js/moves.js"],
                   "js/play-state.js": ["js/moves.js"],
+                  "js/review.js": ["js/moves.js", "js/advise.js"],
                   "js/play.js": ["js/moves.js", "js/try-moves.js", "js/play-worker.js", "js/play3d.js", "js/advise.js",
-                                 "js/advisor.js", "js/play-state.js"]}
+                                 "js/advisor.js", "js/play-state.js", "js/review.js"]}
 
 
 def digest(text):
