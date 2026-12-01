@@ -73,7 +73,7 @@
     {
       "id": "horse", "kind": "Horse", "en": "Horse", "core": ["马", "馬", "傌"],
       "rule": "One point straight, then one diagonally outward. A piece on the first point blocks it: that's hobbling the horse's leg.",
-      "rule_zh": "先直走一點，再向外斜走一點。第一點有子便不能這樣走（蹩馬腿）。",
+      "rule_zh": "先直走一點，再向外斜走一點。第一點有子，馬腿便被擋住，不能這樣走。",
       "move_saying": "ma-zou-ri",
       "red": {"simp": "马", "trad": "傌", "pinyin": "mǎ", "jyutping": "maa5", "top": "bronze 馬", "top_zh": "金文«馬»",
         "story": "傌 is an old character meaning 'to scold', borrowed for the red horse because it contains 馬. 傌 has no ancient forms, so its top shows 馬.",
@@ -91,7 +91,7 @@
     {
       "id": "cannon", "kind": "Canon", "en": "Cannon", "core": ["炮", "砲"],
       "rule": "Moves like the chariot. Captures by jumping exactly one piece, the screen.",
-      "rule_zh": "走法與車相同。吃子時必須恰好隔着一子（炮架）跳過去吃。",
+      "rule_zh": "走法與車相同。吃子時必須恰好隔着一子跳過去吃。",
       "red": {"simp": "炮", "trad": "炮", "pinyin": "pào", "jyutping": "paau3", "top": "oracle-bone 火", "top_zh": "甲骨文«火»",
         "story": "Fire (火) and 包 for the sound. An early dictionary, 說文, gives 'to roast meat'; 'cannon' came after gunpowder. The top is oracle-bone 火, flames, easily confused with 山.",
         "story_zh": "火表意，包表音。早期字典《說文》解作「烤肉」；「火炮」之義要到有了火藥以後才出現。頂面是甲骨文的火，像火焰，容易與山字混淆。",
@@ -176,7 +176,6 @@
     {"id": "palace", "en": "palace", "trad": "九宮", "simp": "九宫", "pinyin": ["jiǔ", "gōng"], "jyutping": ["gau2", "gung1"], "def": "The box of 3 × 3 points marked with an X on each side. The general and his advisors never leave it.", "def_zh": "雙方各一個畫有交叉斜線、由 3 × 3 個點組成的方框。主帥和士永不離開。"},
     {"id": "stalemate", "en": "stalemate", "trad": "困斃", "simp": "困毙", "pinyin": ["kùn", "bì"], "jyutping": ["kwan3", "bai6"], "def": "Having no legal move on your turn. In xiangqi it loses the game; in Western chess it would be a draw.", "def_zh": "輪到自己走時無子可動。在象棋中算輸；在國際象棋中則是和局。"},
     {"id": "perpetual-check", "en": "perpetual check", "trad": "長將", "simp": "长将", "pinyin": ["cháng", "jiāng"], "jyutping": ["coeng4", "zoeng1"], "def": "Checking over and over without end. It's forbidden: the side giving the checks must change course or lose.", "def_zh": "無休止地反覆將軍。這是禁止的：將軍的一方必須變着，否則判負。"},
-    {"id": "screen", "en": "screen", "trad": "炮架", "simp": "炮架", "pinyin": ["pào", "jià"], "jyutping": ["paau3", "gaa3"], "def": "The one piece a cannon has to jump over to capture or to give check, the cannon's 'mount'.", "def_zh": "炮吃子或將軍時必須隔着的那一枚棋子，即「炮架」。"},
     {"id": "face-off", "en": "the generals facing", "trad": "將帥照面", "simp": "将帅照面", "pinyin": ["jiàng", "shuài", "zhào", "miàn"], "jyutping": ["zoeng3", "seoi3", "ziu3", "min6"], "def": "The two generals on one open file with nothing between them. No move may leave them like that.", "def_zh": "兩帥在同一直線上，中間沒有棋子相隔。任何走法都不能造成這種局面。"},
     {"id": "oracle-bone", "en": "oracle bone script", "trad": "甲骨文", "simp": "甲骨文", "pinyin": ["jiǎ", "gǔ", "wén"], "jyutping": ["gaap3", "gwat1", "man4"], "def": "The oldest Chinese writing, carved on turtle shells and ox bones for divination in the late Shang dynasty, about 1250–1050 BC.", "def_zh": "最古老的漢字，商代晚期（約公元前 1250 至前 1050 年）刻在龜甲和獸骨上，用於占卜。"},
     {"id": "bronze-script", "en": "bronze script", "trad": "金文", "simp": "金文", "pinyin": ["jīn", "wén"], "jyutping": ["gam1", "man4"], "def": "Inscriptions cast into ritual bronze vessels, mostly of the Western Zhou dynasty (about 1046–771 BC).", "def_zh": "鑄在青銅禮器上的銘文，主要屬西周（約公元前 1046 至前 771 年）。"},

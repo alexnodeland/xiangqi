@@ -79,10 +79,6 @@
   "en": "11d224cc4bbc",
   "zh": "612d4fec692c"
  },
- "glossary/screen/def": {
-  "en": "2fc0f20db8dc",
-  "zh": "4066ac3546fa"
- },
  "glossary/seal-script/def": {
   "en": "abe62f657ab2",
   "zh": "a0fe22b866cb"
@@ -177,7 +173,7 @@
  },
  "pieces/cannon/rule": {
   "en": "a8c1b2c8c454",
-  "zh": "75747314e942"
+  "zh": "ebeb1993f390"
  },
  "pieces/chariot/black/saying/meaning": {
   "en": "801c5a7479b3",
@@ -289,7 +285,7 @@
  },
  "pieces/horse/rule": {
   "en": "6fde608b57e5",
-  "zh": "02805280650c"
+  "zh": "0a3ec66e128f"
  },
  "pieces/soldier/black/saying/meaning": {
   "en": "f38f29cb130a",

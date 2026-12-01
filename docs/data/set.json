@@ -781,8 +781,8 @@
     "傌"
    ],
    "rule": "One point straight, then one diagonally outward. A piece on the first point blocks it: that's hobbling the horse's leg.",
-   "rule_zh": "先直走一點，再向外斜走一點。第一點有子便不能這樣走（蹩馬腿）。",
-   "rule_zh_hans": "先直走一点，再向外斜走一点。第一点有子便不能这样走（蹩马腿）。",
+   "rule_zh": "先直走一點，再向外斜走一點。第一點有子，馬腿便被擋住，不能這樣走。",
+   "rule_zh_hans": "先直走一点，再向外斜走一点。第一点有子，马腿便被挡住，不能这样走。",
    "move_saying": "ma-zou-ri",
    "red": {
     "simp": "马",
@@ -992,8 +992,8 @@
     "砲"
    ],
    "rule": "Moves like the chariot. Captures by jumping exactly one piece, the screen.",
-   "rule_zh": "走法與車相同。吃子時必須恰好隔着一子（炮架）跳過去吃。",
-   "rule_zh_hans": "走法与车相同。吃子时必须恰好隔着一子（炮架）跳过去吃。",
+   "rule_zh": "走法與車相同。吃子時必須恰好隔着一子跳過去吃。",
+   "rule_zh_hans": "走法与车相同。吃子时必须恰好隔着一子跳过去吃。",
    "red": {
     "simp": "炮",
     "trad": "炮",
@@ -1834,23 +1834,6 @@
    "def": "Checking over and over without end. It's forbidden: the side giving the checks must change course or lose.",
    "def_zh": "無休止地反覆將軍。這是禁止的：將軍的一方必須變着，否則判負。",
    "def_zh_hans": "无休止地反复将军。这是禁止的：将军的一方必须变着，否则判负。"
-  },
-  {
-   "id": "screen",
-   "en": "screen",
-   "trad": "炮架",
-   "simp": "炮架",
-   "pinyin": [
-    "pào",
-    "jià"
-   ],
-   "jyutping": [
-    "paau3",
-    "gaa3"
-   ],
-   "def": "The one piece a cannon has to jump over to capture or to give check, the cannon's 'mount'.",
-   "def_zh": "炮吃子或將軍時必須隔着的那一枚棋子，即「炮架」。",
-   "def_zh_hans": "炮吃子或将军时必须隔着的那一枚棋子，即“炮架”。"
   },
   {
    "id": "face-off",
