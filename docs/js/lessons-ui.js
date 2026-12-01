@@ -256,7 +256,7 @@ function openingStep() {
     `<button type="button" class="btn line small sb-back">${esc(t("Back to the tips"))}</button></div>`;
   capEl.innerHTML = `<b lang="${ZH}">${esc(HANS ? op.o.name : op.o.trad)}</b> <span class="rd">${esc(op.o.pinyin)}</span>`;
 }
-const ARROW = d => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d ? "M7.5 4.5L13 10l-5.5 5.5" : "M12.5 4.5L7 10l5.5 5.5"}"/></svg>`;
+const ARROW = d => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d ? "M7.5 4.5L13 10l-5.5 5.5" : "M12.5 4.5L7 10l5.5 5.5"}"/></svg>`;
 function playOpening(i) {
   const o = data.openings[i], moves = lessons.openings.find(x => x.name === o.name).moves;
   op = { o, steps: opening(moves), step: 1 };

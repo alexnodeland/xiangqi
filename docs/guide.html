@@ -278,7 +278,7 @@ if (matchMedia("(prefers-reduced-motion: reduce)").matches) {  // the loop stays
 // one; the address follows, so #pieces and a piece's own name land on it (the head's script turns the old anchors
 // into #pieces).
 const START = "start";
-const ARROW = d => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d ? "M7.5 4.5L13 10l-5.5 5.5" : "M12.5 4.5L7 10l5.5 5.5"}"/></svg>`;
+const ARROW = d => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d ? "M7.5 4.5L13 10l-5.5 5.5" : "M12.5 4.5L7 10l5.5 5.5"}"/></svg>`;
 // one card, as a string (tests/guide-cards.test.mjs builds all seven): name, the board's place, how it moves, the sides
 const head = (title, sub) => `<div class="pw-head"><div class="pw-title"><h3>${esc(title)}</h3>${sub ? `<span class="en">${esc(sub)}</span>` : ""}</div>` +
   `<span class="pw-nav"><button type="button" class="pw-prev" aria-label="${esc(t("Previous piece"))}">${ARROW(0)}</button><button type="button" class="pw-next" aria-label="${esc(t("Next piece"))}">${ARROW(1)}</button></span></div>`;
