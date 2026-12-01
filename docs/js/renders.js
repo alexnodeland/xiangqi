@@ -81,7 +81,10 @@ function context() {
   const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   return gl;
 }
-const bitmap = url => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.blob(); })
+// a dropped connection (a phone's network, a busy server) is tried once more before the original stays
+const get = (url, tries = 2) => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r; })
+  .catch(e => tries > 1 ? new Promise(ok => setTimeout(ok, 500)).then(() => get(url, tries - 1)) : Promise.reject(e));
+const bitmap = url => get(url).then(r => r.blob())
   .then(b => createImageBitmap(b, { premultiplyAlpha: "none", colorSpaceConversion: "none" }));
 
 /** The shot in these materials (by slot) with these inscriptions off, as a PNG blob. */
@@ -165,7 +168,8 @@ function crossfade(img, url) {
 let gate = Promise.resolve();
 const serial = fn => (gate = gate.then(fn, fn));
 const manifests = new Map();
-const manifest = shot => manifests.get(shot) || manifests.set(shot, fetch(DIR(shot) + "manifest.json").then(r => r.json())).get(shot);
+const manifest = shot => manifests.get(shot) || manifests.set(shot, get(DIR(shot) + "manifest.json").then(r => r.json())
+  .catch(e => { manifests.delete(shot); throw e; })).get(shot);  // a failure isn't kept: the next design tries again
 
 async function one(img, key, mats, off) {
   const shot = img.dataset.xqRender, my = seq;
