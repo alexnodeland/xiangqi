@@ -5,8 +5,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { MARGINS, OPENING_PLIES, SYMBOLS, comment, fact, openingOf, punish, purpose, purposeOf, settle, summary, summaryLine, told,
-  verdict, why } from "../docs/js/review.js";
+import { MARGINS, OPENING_PLIES, SYMBOLS, asPlayed, comment, fact, openingOf, punish, purpose, purposeOf, settle, summary, summaryLine,
+  told, verdict, why } from "../docs/js/review.js";
 import { analyse, fromIccs, move, newGame, notation, pieceAt, play } from "../docs/js/moves.js";
 
 const R = (kind, x, y) => ({ side: "red", kind, x, y }), B = (kind, x, y) => ({ side: "black", kind, x, y });
@@ -389,6 +389,40 @@ test("the sentences: plain, kind, no exclamation marks, every one translated", (
   assert.match(c, /yours gives up about 6 points/);
   assert.match(c, /After 砲八進七 傌三退二, you have given your red chariot on file 2, rank 1 for the black cannon\./);
   assert.ok(comment(r, g, ZH).length > 10);
+});
+
+// The hint once played 炮八平五 and explained it with the gloss's 炮二平五 (UX audit P2): a named opening's sentence
+// names the move on the board, in every script, and never the mirror its gloss was written for.
+test("a named opening's sentence names the move played, never its mirror", () => {
+  const HANS_WORDS = { ...WORDS, pieces: { red: {}, black: {} }, forward: "进", rear: "后" };
+  for (const p of DATA.pieces) for (const s of ["red", "black"]) HANS_WORDS.pieces[s][p.id] = p[s].simp;
+  const HANS = { ...ZH, hans: true, written: (pos, m) => notation(pos, m, HANS_WORDS) };
+  const SCRIPTS = [["English", EN, WORDS], ["Traditional", ZH, WORDS], ["Simplified", HANS, HANS_WORDS]];
+  // the openings as the pages read them (docs/data/set.json: src/i18n.py adds each gloss's Simplified twin)
+  const SERVED = JSON.parse(readFileSync(new URL("../docs/data/set.json", import.meta.url), "utf8")).openings;
+  // each of red's named first moves, from both sides, and black's screen horses named on the second, in either order
+  const cases = [["h2e2"], ["b2e2"], ["g3g4"], ["c3c4"], ["g0e2"], ["c0e2"], ["h2e2", "h9g7", "h0g2", "b9c7"], ["h2e2", "b9c7", "h0g2", "h9g7"]];
+  for (const list of cases) {
+    const g = fromList(list), ply = list.length - 1, f = purpose(g, ply, SERVED).facts.find(q => q.type === "opening");
+    assert.ok(f, `${list.join(" ")} is a named opening`);
+    for (const [script, C, w] of SCRIPTS) {
+      const said = fact(f, C), played = notation(g.positions[ply], g.moves[ply], w);
+      assert.ok(said.includes(played), `${script}, ${list.join(" ")}: "${said}" doesn't name ${played}`);
+    }
+  }
+  // 當頭炮's gloss writes out one move only: from the other side its mirror never shows, as a hint or as a review
+  for (const [script, C, w] of SCRIPTS) {
+    const start = newGame(), left = fromIccs("b2e2"), right = fromIccs("h2e2");
+    const l = why(purposeOf(start, left, SERVED), C), r = why(purposeOf(start, right, SERVED), C);
+    const L = notation(start.positions[0], left, w), Rn = notation(start.positions[0], right, w);
+    assert.ok(l.includes(L) && !l.includes(Rn), `${script}: ${l}`);
+    assert.ok(r.includes(Rn) && !r.includes(L), `${script}: ${r}`);
+  }
+  // a gloss with no move in it, or one that names the move played, is the data's own words
+  assert.equal(asPlayed("A quiet start.", "三進五"), "A quiet start.");
+  assert.equal(asPlayed("相三進五或相七進五", "七進五"), "相三進五或相七進五");
+  assert.equal(asPlayed("炮二平五，炮在中路", "八平五"), "炮八平五，炮在中路");
+  assert.equal(asPlayed("兵三進一", "七進一"), "兵七進一", "a soldier's count of steps doesn't mirror, its file does");
 });
 
 test("the end of a game in one line", () => {

@@ -12,7 +12,7 @@
 //   said only when the line's material roughly matches the engine's loss.
 // - reviewMove() and reviewGame() put the three together; why(), comment(), better() and summaryLine() say them. Every
 //   sentence goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js".
-import { allMoves, analyse, fromIccs, iccs, inCheck, legal, move, opening, other, outcome, pieceAt, toMove } from "./moves.js?v=5b13de99b0";
+import { allMoves, analyse, fromIccs, iccs, inCheck, legal, move, notationParts, opening, other, outcome, pieceAt, toMove } from "./moves.js?v=5b13de99b0";
 import { capturesOn, checkers, effects, exchange, fork, inDanger, mateThreat, worth } from "./advise.js?v=9a46da5882";
 
 // --- what a move is for ---------------------------------------------------------------------------------------------
@@ -51,6 +51,33 @@ export function openingOf(game, ply, openings = []) {
     if (data) return data;
   }
   return null;
+}
+
+// A move's file, act and file-or-count as the record writes them, in Chinese numerals and the traditional acts
+// (炮八平五 → 八平五): what a named opening's gloss is checked against, whatever the script and the piece's character.
+const NUMERALS = [..."一二三四五六七八九"];
+const TAIL_WORDS = { pieces: { red: {}, black: {} }, files: { red: NUMERALS, black: NUMERALS }, count: NUMERALS.slice(0, 5),
+  forward: "進", back: "退", across: "平", front: "前", middle: "中", rear: "後" };
+export const tailOf = (pos, m) => notationParts(pos, m, TAIL_WORDS).parts.filter(q => q.role !== "piece" && q.role !== "which").map(q => q.text).join("");
+// a move as a gloss writes it: a piece's character, its file, 進 退 or 平 (进 in Simplified) and a file or a count
+const WRITTEN = /([^\s，、,（(：:；;。.])([一二三四五六七八九])([進进退平])([一二三四五六七八九])/g;
+const DIAGONAL = new Set([..."相象仕士馬马傌"]);
+/**
+ * A named opening's gloss (data/set.json, which the Learn page shows too), as it reads for the move actually played,
+ * `tail` (tailOf()). A gloss that writes out only the book's move (當頭炮's 炮二平五) would name another move than the
+ * one on the board when the same opening is played from the other side (炮八平五): its mirror is written in its place.
+ * A gloss that already names the move played, or names no move, is left as it is.
+ */
+export function asPlayed(gloss, tail) {
+  if (!tail || !gloss) return gloss;
+  const norm = s => s.replace("进", "進");
+  const found = [...gloss.matchAll(WRITTEN)];
+  if (!found.length || found.some(w => norm(w[2] + w[3] + w[4]) === tail)) return gloss;
+  const flip = n => NUMERALS[8 - NUMERALS.indexOf(n)];  // file n from one side's right is file 10 - n from its left
+  return gloss.replace(WRITTEN, (all, pc, f, act, to) => {
+    const across = norm(act) === "平" || DIAGONAL.has(pc), mirror = flip(f) + norm(act) + (across ? flip(to) : to);
+    return mirror === tail ? pc + tail[0] + act + tail[2] : all;
+  });
 }
 
 // the pieces between (x0, y0) and (x1, y1) on one file or rank
@@ -95,7 +122,8 @@ const onStart = p => opening().some(q => q.side === p.side && q.kind === p.kind 
  * - attack (a threat that wasn't there before): check {by, discovered}; mate-threat {piece, to}; fork {piece, targets,
  *   nets} (confirmed); attack {target, attacker, loss, free, cheaper, discovered} (confirmed; discovered: the attacker is
  *   another piece the move lets attack); cannon-line {cannon, general, between}.
- * - opening {opening}: a named opening from data/set.json at its moment.
+ * - opening {opening, as}: a named opening from data/set.json at its moment; `as`, the move played (tailOf()), so its
+ *   gloss names that move and not its mirror (asPlayed()).
  * - development (the first OPENING_PLIES plies): develops {piece, before, after}: off its starting point, reaching more
  *   points (a quarter more, at least one: a cannon that reached 12 and reaches 13 isn't brought out); connects {}: the
  *   two chariots now guard each other.
@@ -197,7 +225,7 @@ export function purpose(game, ply, openings = []) {
 
   // --- a named opening, development, the position
   const o = openingOf(game, ply, openings);
-  if (o) add({ type: "opening", opening: o });
+  if (o) add({ type: "opening", opening: o, as: tailOf(pos, m) });
   const reach = (where, q) => analyse(where, q.x, q.y).moves.length;
   const was = reach(pos, p), now = reach(after, moved);
   if (ply < OPENING_PLIES && ["horse", "chariot", "cannon"].includes(p.kind) && onStart(p) && now - was >= Math.max(1, was / 4)) {
@@ -474,7 +502,8 @@ export function fact(f, C) {
     case "cannon-line": return fill(f.between ? t("The cannon now stands on the {piece}'s file, with two pieces between them.")
       : t("The cannon now faces the {piece} with nothing between them."), { piece: nm(f.general) });
     case "opening": {
-      const o = f.opening, name = C.hans ? o.name : o.trad, gloss = C.en ? o.en : (C.hans && o.en_zh_hans) || o.en_zh;
+      // the gloss as it reads for the move played (asPlayed): never the book's move when its mirror is on the board
+      const o = f.opening, name = C.hans ? o.name : o.trad, gloss = asPlayed(C.en ? o.en : (C.hans && o.en_zh_hans) || o.en_zh, f.as);
       return fill(t("It opens with {name} ({reading}). {gloss}"), { name, reading: o.pinyin, gloss });
     }
     case "develops": return fill(t("It brings the {piece} out: from its starting point it could reach {before}; now it reaches {after}."),
