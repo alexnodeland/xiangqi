@@ -1503,9 +1503,9 @@
    "name": "屏风马",
    "trad": "屏風馬",
    "pinyin": "píng fēng mǎ",
-   "en": "Screen horses: both horses out (馬8進7, 馬2進3), the usual reply.",
-   "en_zh": "兩馬齊出（馬8進7、馬2進3），是最常見的應法。",
-   "en_zh_hans": "两马齐出（马8进7、马2进3），是最常见的应法。"
+   "en": "Screen horses: both horses out (馬八進七, 馬二進三), the usual reply.",
+   "en_zh": "兩馬齊出（馬八進七、馬二進三），是最常見的應法。",
+   "en_zh_hans": "两马齐出（马八进七、马二进三），是最常见的应法。"
   },
   {
    "name": "仙人指路",
@@ -2053,7 +2053,7 @@
   }
  ],
  "notation": {
-  "_about": "The words of the traditional move record (the play page): 進 forward, 退 back and 平 across; 前, 中 and 後 for the front, middle and rear of like pieces on one file; and the numbers, written 一 to 九 by red and 1 to 9 by black, read alike. Readings: Unihan, checked against CUHK 粵語審音配詞字庫 (src/readings.py; ref/sayings-and-talk.md). A piece's own character reads as its side's entry in pieces.",
+  "_about": "The words of the traditional move record (the play page): 進 forward, 退 back and 平 across; 前, 中 and 後 for the front, middle and rear of like pieces on one file; and the numbers, 一 to 九, written so by both sides here (many books write black's as figures, 1 to 9: figure, read alike). Readings: Unihan, checked against CUHK 粵語審音配詞字庫 (src/readings.py; ref/sayings-and-talk.md). A piece's own character reads as its side's entry in pieces.",
   "words": [
    {
     "text": "進",

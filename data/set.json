@@ -135,7 +135,7 @@
   ],
   "openings": [
     {"name": "当头炮", "trad": "當頭炮", "pinyin": "dāng tóu pào", "en": "Central cannon: 炮二平五, the cannon on the middle file facing the general. Also 'a head-on attack'.", "en_zh": "炮二平五，炮在中路直指對方主帥。也比喻迎頭痛擊。"},
-    {"name": "屏风马", "trad": "屏風馬", "pinyin": "píng fēng mǎ", "en": "Screen horses: both horses out (馬8進7, 馬2進3), the usual reply.", "en_zh": "兩馬齊出（馬8進7、馬2進3），是最常見的應法。"},
+    {"name": "屏风马", "trad": "屏風馬", "pinyin": "píng fēng mǎ", "en": "Screen horses: both horses out (馬八進七, 馬二進三), the usual reply.", "en_zh": "兩馬齊出（馬八進七、馬二進三），是最常見的應法。"},
     {"name": "仙人指路", "trad": "仙人指路", "pinyin": "xiān rén zhǐ lù", "en": "The immortal points the way: open with a soldier, 兵三進一 or 兵七進一.", "en_zh": "以兵開局：兵三進一或兵七進一。"},
     {"name": "飞象局", "trad": "飛象局", "pinyin": "fēi xiàng jú", "en": "Flying elephant: 相三進五 or 相七進五, a quiet, solid start.", "en_zh": "相三進五或相七進五，穩健的開局。"}
   ],
@@ -190,7 +190,7 @@
     {"id": "idiom", "en": "set phrase", "trad": "成語", "simp": "成语", "pinyin": ["chéng", "yǔ"], "jyutping": ["sing4", "jyu5"], "def": "A fixed phrase, usually four characters, often drawn from a classical story. The sayings under the pieces are idioms and proverbs like these.", "def_zh": "固定詞組，通常四個字，多出自古代故事。棋子底面的四字句，就是這類成語和俗語。"}
   ],
   "notation": {
-    "_about": "The words of the traditional move record (the play page): 進 forward, 退 back and 平 across; 前, 中 and 後 for the front, middle and rear of like pieces on one file; and the numbers, written 一 to 九 by red and 1 to 9 by black, read alike. Readings: Unihan, checked against CUHK 粵語審音配詞字庫 (src/readings.py; ref/sayings-and-talk.md). A piece's own character reads as its side's entry in pieces.",
+    "_about": "The words of the traditional move record (the play page): 進 forward, 退 back and 平 across; 前, 中 and 後 for the front, middle and rear of like pieces on one file; and the numbers, 一 to 九, written so by both sides here (many books write black's as figures, 1 to 9: figure, read alike). Readings: Unihan, checked against CUHK 粵語審音配詞字庫 (src/readings.py; ref/sayings-and-talk.md). A piece's own character reads as its side's entry in pieces.",
     "words": [
       {"text": "進", "simp": "进", "pinyin": "jìn", "jyutping": "zeon3", "role": "forward"},
       {"text": "退", "simp": "退", "pinyin": "tuì", "jyutping": "teoi3", "role": "back"},

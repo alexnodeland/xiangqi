@@ -24,7 +24,7 @@ const ask = async m => answer({ ...m, id: 1 });
 const seeded = seed => () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 const DATA = JSON.parse(readFileSync(new URL("../data/set.json", import.meta.url), "utf8"));
 const fromList = list => list.reduce((g, s) => { const m = fromIccs(s); return move(g, m.from.x, m.from.y, m.x, m.y); }, newGame());
-const WORDS = { pieces: { red: {}, black: {} }, files: { red: [..."一二三四五六七八九"], black: [..."123456789"] }, count: [..."一二三四五"],
+const WORDS = { pieces: { red: {}, black: {} }, files: { red: [..."一二三四五六七八九"], black: [..."一二三四五六七八九"] }, count: [..."一二三四五"],
   forward: "進", back: "退", across: "平", front: "前", middle: "中", rear: "後" };
 for (const p of DATA.pieces) for (const s of ["red", "black"]) WORDS.pieces[s][p.id] = p[s].trad;
 const EN = { t: s => s, fill: (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]), en: true, hans: false, name: p => `${p.side} ${p.kind}`,
@@ -54,7 +54,7 @@ test("the worker's review: the same numbers every time, the engine's own choice 
   // the whole review: the line explains the loss, and the sentence says what it costs
   const g3 = fromList(list), r = await reviewMove(g3, 2, ask, { openings: DATA.openings });
   assert.ok(r.punish && r.punish.piece.piece.kind === "chariot", JSON.stringify(r.punish));
-  assert.match(comment(r, g3, EN), /The computer, looking 5 moves ahead, prefers .*After 砲8進7 傌三退二, you have given your red chariot on file 2, rank 1 for the black cannon\./);
+  assert.match(comment(r, g3, EN), /The computer, looking 5 moves ahead, prefers .*After 砲八進七 傌三退二, you have given your red chariot on file 2, rank 1 for the black cannon\./);
   // a horse left to black's cannon: lost for nothing
   const h = fromList(["a0a1"]), rh = await reviewMove(h, 0, ask, { openings: DATA.openings });
   assert.ok(["mistake", "blunder"].includes(rh.verdict), rh.verdict);

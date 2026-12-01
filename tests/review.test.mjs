@@ -348,7 +348,7 @@ test("the punishing line: said only when its material matches the engine's loss,
 });
 
 // --- the sentences ----------------------------------------------------------------------------------------------------
-const WORDS = { pieces: { red: {}, black: {} }, files: { red: [..."一二三四五六七八九"], black: [..."123456789"] }, count: [..."一二三四五"],
+const WORDS = { pieces: { red: {}, black: {} }, files: { red: [..."一二三四五六七八九"], black: [..."一二三四五六七八九"] }, count: [..."一二三四五"],
   forward: "進", back: "退", across: "平", front: "前", middle: "中", rear: "後" };
 for (const p of DATA.pieces) for (const s of ["red", "black"]) WORDS.pieces[s][p.id] = p[s].trad;
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
@@ -387,7 +387,7 @@ test("the sentences: plain, kind, no exclamation marks, every one translated", (
   assert.match(c, /prefers 俥一進一\. It brings the red chariot out/, "the alternative's facts follow the sentence that names it");
   assert.match(c, /The computer, looking 5 moves ahead, prefers 俥一進一\./);
   assert.match(c, /yours gives up about 6 points/);
-  assert.match(c, /After 砲8進7 傌三退二, you have given your red chariot on file 2, rank 1 for the black cannon\./);
+  assert.match(c, /After 砲八進七 傌三退二, you have given your red chariot on file 2, rank 1 for the black cannon\./);
   assert.ok(comment(r, g, ZH).length > 10);
 });
 

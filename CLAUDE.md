@@ -128,7 +128,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     `ctxState()`: the advisor's note, a hint (Play it, the move, its purpose in a line, Why), the piece looked at (its
     top, name, moves, what it attacks), a passing word, check (將軍 with readings, Answer the check, How), the review's
     verdict on the reader's last move, the result (將死 / 困斃 / 長將 / 和棋 with readings, Review the game). A warning
-    takes the row from a verdict, which comes back when it's closed; an idea waits while a verdict is up. **The board
+    takes the row from a verdict, which comes back when it's closed; an idea waits while a verdict or check is up. **The board
     does the pointing:** squares in words and the long sentences go only to the visually hidden live region
     (`#tray-live`, `announce()` joins a frame's sentences), which still says every sentence it did. A card, a read-out,
     a line, the whole of a hint or a note lie over the context row; a taller one opens as a sheet below, never over the
@@ -140,7 +140,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
     `notationParts()` (piece, from or which, act, to with `means`: a file for any 平 and the diagonal movers, else
     steps), never by parsing the string; readings come from each side's entry in set.json for the piece and from
     set.json `notation` for 進 退 平 前 中 後 and the numerals (play-state.js `readings()`, tested over random games in both
-    scripts). The list is a score sheet: number | red | black, each move's four characters in columns of one width, a
+    scripts). **Both sides write their files in Chinese numerals** (馬八進七, never 馬8進7: play-state.js
+    `wordsFor()`), and on the Chinese pages the gloss names files in numerals too (黑方數法的第二路); in Simplified,
+    where 车 马 炮 are alike, the list's columns and the gloss say the side. The guide's numbering paragraph and How to
+    read a move each say once that many books write black's files as 1–9. The list is a score sheet: number | red | black, each move's four characters in columns of one width, a
     column for the review's verdict symbol, the newest move outlined; a tapped row reads out under it in the phone's
     sheet (one at a time), in the tray beside the board.
   - **The stage** (play.css, end): a game on fills one screen below the site's bar (`100svh`, so phone toolbars don't

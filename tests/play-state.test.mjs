@@ -69,7 +69,7 @@ test("taps on the computer's pieces: shown at any time, never played", () => {
 
 test("a hint is one tap away: its point plays it, and nothing stale stands in the way", () => {
   let g = move(newGame(), 7, 7, 4, 7);  // 炮二平五
-  g = move(g, 7, 0, 6, 2);              // 馬8進7
+  g = move(g, 7, 0, 6, 2);              // 馬八進七
   const m = { from: { x: 1, y: 9 }, x: 2, y: 7 };  // 傌八進七, as a hint
   assert.ok(legal(g, 1, 9, 2, 7), "the hint is legal, so Play it can play it");
   // hint, then its point: played
@@ -126,6 +126,7 @@ test("every move reads out: one pinyin and one Jyutping a character, in both scr
         const r = readings(np, DATA);
         assert.equal(r.map(c => c.ch).join(""), text, "every character, in order");
         assert.equal(text.length, 4, text);
+        assert.ok(!/[0-9]/.test(text), `both sides write their files in Chinese numerals: ${text}`);
         for (const c of r) { assert.ok(syll.test(c.py), `${c.ch} ${c.py}`); assert.ok(jyut.test(c.jp), `${c.ch} ${c.jp}`); }
         const piece = r.find(c => c.role === "piece"), side = DATA.pieces.find(p => p.id === np.kind)[np.side];
         assert.deepEqual([piece.py, piece.jp], [side.pinyin, side.jyutping], "a piece reads as its side's entry");
@@ -146,5 +147,7 @@ test("every move reads out: one pinyin and one Jyutping a character, in both scr
   // 車 and 將 read as the piece, not as a dictionary's first reading (chē, jiāng)
   const W = wordsFor(DATA, false), chariot = readings(notationParts(opening(), { from: { x: 0, y: 0 }, x: 0, y: 1 }, W), DATA);
   assert.deepEqual([chariot[0].ch, chariot[0].py, chariot[0].jp], ["車", "jū", "geoi1"]);
-  assert.equal(readings(notationParts(opening(), { from: { x: 0, y: 0 }, x: 0, y: 1 }, W), DATA)[1].py, "yī", "black's 1 reads as 一");
+  assert.deepEqual([chariot[1].ch, chariot[1].py], ["一", "yī"], "black's files in Chinese numerals, as red's: 車一進一");
+  // a figure, as many books write black's files, still reads as its number
+  assert.deepEqual(readings({ side: "black", kind: "chariot", parts: [{ role: "from", text: "9" }] }, DATA).map(c => c.py), ["jiǔ"]);
 });

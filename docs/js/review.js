@@ -12,8 +12,8 @@
 //   said only when the line's material roughly matches the engine's loss.
 // - reviewMove() and reviewGame() put the three together; why(), comment(), better() and summaryLine() say them. Every
 //   sentence goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js".
-import { allMoves, analyse, fromIccs, iccs, inCheck, legal, move, opening, other, outcome, pieceAt, toMove } from "./moves.js?v=38ec2cebbd";
-import { capturesOn, checkers, effects, exchange, fork, inDanger, mateThreat, worth } from "./advise.js?v=07d6167c33";
+import { allMoves, analyse, fromIccs, iccs, inCheck, legal, move, opening, other, outcome, pieceAt, toMove } from "./moves.js?v=5b13de99b0";
+import { capturesOn, checkers, effects, exchange, fork, inDanger, mateThreat, worth } from "./advise.js?v=9a46da5882";
 
 // --- what a move is for ---------------------------------------------------------------------------------------------
 
@@ -21,7 +21,7 @@ import { capturesOn, checkers, effects, exchange, fork, inDanger, mateThreat, wo
 export const OPENING_PLIES = 20;
 
 // The named openings in data/set.json "openings", by their traditional name: the move that makes each, and when.
-// 當頭炮 炮二平五 or 炮八平五, 仙人指路 兵三進一 or 兵七進一, 飛象局 相三進五 or 相七進五: red's first move. 屏風馬 馬8進7 and 馬2進3:
+// 當頭炮 炮二平五 or 炮八平五, 仙人指路 兵三進一 or 兵七進一, 飛象局 相三進五 or 相七進五: red's first move. 屏風馬 馬八進七 and 馬二進三:
 // black's two horses out to those points, named on the move that brings out the second, within black's first six moves.
 export const OPENINGS = {
   當頭炮: { side: "red", ply: [0], moves: ["h2e2", "b2e2"] },
@@ -517,7 +517,7 @@ export function verdictWord(v, C) {
     blunder: t("A blunder (??)."), only: t("The only legal move.") }[v] || "";
 }
 
-/** What the engine's line after a weaker move does: "After 砲8進4 俥九平八, your chariot on file 9, rank 1 is lost." */
+/** What the engine's line after a weaker move does: "After 砲八進四 俥九平八, your chariot on file 9, rank 1 is lost." */
 export function punishLine(r, game, C) {
   const pu = r.punish;
   if (!pu) return "";

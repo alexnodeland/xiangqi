@@ -332,7 +332,8 @@ export function fromIccs(s) {
 // --- the traditional notation ---------------------------------------------------------------------------------------
 // 炮二平五: the piece, the file it stands on, which way it goes (進 forward, 退 back, 平 along the rank), and then the
 // file it lands on, or for a piece moving straight forward or back, how many ranks. Each side numbers the files from
-// its own right: red in Chinese numerals, black in figures (the guide's 馬8進7). Two of a kind on one file are told apart as 前 (the one
+// its own right, both in Chinese numerals as the site writes them (many books write black's in figures, 馬8進7; the
+// words come from the caller, w.files). Two of a kind on one file are told apart as 前 (the one
 // further forward) and 後 (behind), and soldiers by the rules in xqbase.com's 中国象棋电脑应用规范(二): three on a
 // file are 前, 中, 後; more, 一 to 五 from the front; and when two files each hold more than one, every soldier on
 // those two files is counted 一 to 五, file by file from the mover's right, front to back. Advisors and elephants
@@ -386,7 +387,7 @@ export function notationParts(pos, m, w) {
   return which(at === 0 ? "front" : "rear");
 }
 
-/** A move in the traditional notation (notationParts, written out): 炮二平五, 前俥進二, 卒3進1. */
+/** A move in the traditional notation (notationParts, written out): 炮二平五, 前俥進二, 卒三進一. */
 export function notation(pos, m, w) {
   return notationParts(pos, m, w).parts.map(q => q.text).join("");
 }

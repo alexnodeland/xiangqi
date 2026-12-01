@@ -51,7 +51,7 @@ Red's are printed in simplified and black's in traditional.
 
 - **Files** are numbered 1–9 from each player's own right (en and zh Wikipedia).
   - zh.wikipedia: red writes 一 to 九, black writes 1 to 9. **This board prints 一…九 for both sides, by Alex's
-    choice.**
+    choice, and the site writes every move so too (Alex, 2026-12-01): 馬八進七, never 馬8進7.**
   - Red's 一 is black's 9.
 - **Verbs:** 進 / 进 jìn advance, 退 tuì retreat, 平 píng sideways.
   - After 平 the number is the destination file.
@@ -59,13 +59,13 @@ Red's are printed in simplified and black's in traditional.
     for 馬, 相 and 仕.
 - **Examples:**
   - 炮二平五: red's cannon moves from file 2 to the central file 5 (zh.wikipedia).
-  - 馬8進7: black's horse moves forward to file 7.
+  - 馬八進七 (in many books 馬8進7): black's horse moves forward to file 7.
 
 ## Openings (companion page)
 
 - 當頭炮 / 当头炮 dāng tóu pào, "central cannon": 炮二平五. Figuratively, a head-on attack (MOE, WT, en.wikipedia).
-- 屏風馬 / 屏风马 píng fēng mǎ, "screen horses": the usual reply, 馬8進7 then 馬2進3 (en and zh Wikipedia). Reading
-  composed.
+- 屏風馬 / 屏风马 píng fēng mǎ, "screen horses": the usual reply, 馬八進七 then 馬二進三 (馬8進7, 馬2進3 in en and zh
+  Wikipedia). Reading composed.
 - 仙人指路 xiān rén zhǐ lù, "the immortal points the way": opening with a soldier, 兵三進一 or 兵七進一
   (zh.wikipedia). Reading composed.
 - 飛象局 fēi xiàng jú, "flying elephant": 相三進五 or 相七進五 (zh.wikipedia names it 飛象局). Reading composed.
@@ -161,4 +161,5 @@ dictionary's first reading). The other characters are `notation` in `data/set.js
 | 後 后 | the rear one | hòu | hau6 | hau6 |
 | 一 二 三 四 五 六 七 八 九 | file or step numbers | yī èr sān sì wǔ liù qī bā jiǔ | jat1 ji6 saam1 sei3 ng5 luk6 cat1 baat3 gau2 | the same; CUHK also lists saam3 for 三 and si3 for 四, rare readings |
 
-Black writes the numbers as figures (1 to 9), read as the same numbers.
+Many books write black's numbers as figures (1 to 9), read as the same numbers; the site writes 一 to 九 for both
+sides.

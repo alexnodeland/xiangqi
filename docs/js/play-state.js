@@ -8,7 +8,7 @@
 // - card(): what the piece card says, every word from data/set.json and data/move-guide.json.
 // - wordsFor() and readings(): the move record's words in the page's script, and each character of a move's record
 //   with its one pinyin and one Jyutping (a piece from its side's entry, the rest from set.json notation).
-import { analyse, pieceAt } from "./moves.js?v=38ec2cebbd";
+import { analyse, pieceAt } from "./moves.js?v=5b13de99b0";
 
 /** The piece on (x, y), its legal moves now and the pieces it could take: {piece, moves, threats}, or null. */
 export function look(pos, x, y) {
@@ -65,21 +65,25 @@ export function card(data, guide, side, kind, lang) {
   };
 }
 
-/** The move record's words (moves.js notation()) from data/set.json, in Traditional or (hans) Simplified. */
+/**
+ * The move record's words (moves.js notation()) from data/set.json, in Traditional or (hans) Simplified. Both sides
+ * write their files in Chinese numerals, 一 to 九 (many books write black's as figures, 1 to 9: set.json keeps them as
+ * `figure`, and readings() still reads one).
+ */
 export function wordsFor(data, hans) {
   const pieces = { red: {}, black: {} }, word = r => data.notation.words.find(w => w.role === r)[hans ? "simp" : "text"];
   for (const p of data.pieces) for (const side of ["red", "black"]) pieces[side][p.id] = hans ? p[side].simp : p[side].trad;
   const n = data.notation.numerals;
   return {
-    pieces, files: { red: n.map(x => x.text), black: n.map(x => x.figure) }, count: n.slice(0, 5).map(x => x.text),
+    pieces, files: { red: n.map(x => x.text), black: n.map(x => x.text) }, count: n.slice(0, 5).map(x => x.text),
     forward: word("forward"), back: word("back"), across: word("across"), front: word("front"), middle: word("middle"), rear: word("rear"),
   };
 }
 
 /**
  * Each character of a move's record (moves.js notationParts) with its readings: [{ch, py, jp, role}]. The piece reads
- * as its side's entry in set.json (車 jū, 將 jiàng), the record's words and numbers as set.json notation (black's
- * figures as the numbers they stand for).
+ * as its side's entry in set.json (車 jū, 將 jiàng), the record's words and numbers as set.json notation (a figure,
+ * as in a book's record, as the number it stands for).
  */
 export function readings(np, data) {
   const out = [];

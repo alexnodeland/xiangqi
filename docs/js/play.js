@@ -24,12 +24,12 @@
 //   computer's own choice, its symbol in the list and its comment in the move's read-out; at the end, Review the game.
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
-import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=38ec2cebbd";
-import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, X, Y, arrow, cap, diagram, esc, fill, grid, t, top } from "./try-moves.js?v=ad6fed33c7";
-import { card as cardOf, hinted as hintedState, look, readings, tap, wordsFor } from "./play-state.js?v=0f32963716";
-import { ideasOfChoice } from "./advise.js?v=07d6167c33";
-import * as advisor from "./advisor.js?v=37700e1237";
-import * as review from "./review.js?v=dad303eec7";
+import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=5b13de99b0";
+import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, X, Y, arrow, cap, diagram, esc, fill, grid, t, top } from "./try-moves.js?v=216bf66f73";
+import { card as cardOf, hinted as hintedState, look, readings, tap, wordsFor } from "./play-state.js?v=8b7802d445";
+import { ideasOfChoice } from "./advise.js?v=9a46da5882";
+import * as advisor from "./advisor.js?v=b441f99b4b";
+import * as review from "./review.js?v=aa376c63af";
 
 const HANS = LANG === "zh-Hans";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
@@ -711,17 +711,19 @@ const SIDE_COUNT = {
 const WHICH = { front: t("the front one on that file"), middle: t("the middle one on that file"), rear: t("the rear one on that file") };
 const ACT = { forward: t("forward"), back: t("back"), across: t("across") };
 function gloss(np, p) {
-  // a file the mover counts from its own right, as the reader counts it from theirs
-  const mine = np.side === you, yours = n => { const x = np.side === "red" ? 9 - n : n - 1; return flip() ? x + 1 : 9 - x; };
+  // a file the mover counts from its own right, as the reader counts it from theirs; in Chinese a file is named in
+  // Chinese numerals (二路), as where() names it and as the record writes it
+  const fn = n => (EN ? n : NUM[n - 1]);
+  const mine = np.side === you, yours = n => { const x = np.side === "red" ? 9 - n : n - 1; return fn(flip() ? x + 1 : 9 - x); };
   return np.parts.map(q => {
     const ch = `<b lang="${ZH_LANG}">${esc(q.text)}</b>`;
     let say;
     if (q.role === "piece") say = name(p);
-    else if (q.role === "from") say = mine ? fill(t("file {n} (counted from your right)"), { n: q.n }) : fill(SIDE_COUNT.from[np.side], { n: q.n, m: yours(q.n) });
+    else if (q.role === "from") say = mine ? fill(t("file {n} (counted from your right)"), { n: fn(q.n) }) : fill(SIDE_COUNT.from[np.side], { n: fn(q.n), m: yours(q.n) });
     else if (q.role === "which") say = q.word ? WHICH[q.word] : fill(t("soldier number {n}, counting front to back along the shared files from the mover's right"), { n: q.n });
     else if (q.role === "act") say = ACT[q.act];
     else if (q.means === "steps") say = q.n === 1 ? t("one point") : fill(t("{n} points"), { n: q.n });
-    else say = mine ? fill(t("to file {n}"), { n: q.n }) : fill(SIDE_COUNT.to[np.side], { n: q.n, m: yours(q.n) });
+    else say = mine ? fill(t("to file {n}"), { n: fn(q.n) }) : fill(SIDE_COUNT.to[np.side], { n: fn(q.n), m: yours(q.n) });
     return `<span class="gi">${ch}${EN ? " " : "："}${esc(say)}</span>`;
   }).join(`<span class="dot" aria-hidden="true"> · </span>`);
 }

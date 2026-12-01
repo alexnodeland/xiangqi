@@ -354,7 +354,7 @@ const W = {
     red: { general: "帥", advisor: "仕", elephant: "相", horse: "傌", chariot: "俥", cannon: "炮", soldier: "兵" },
     black: { general: "將", advisor: "士", elephant: "象", horse: "馬", chariot: "車", cannon: "砲", soldier: "卒" },
   },
-  files: { red: [..."一二三四五六七八九"], black: [..."123456789"] },
+  files: { red: [..."一二三四五六七八九"], black: [..."一二三四五六七八九"] },
   forward: "進", back: "退", across: "平", front: "前", middle: "中", rear: "後", count: [..."一二三四五"],
 };
 const written = (start, list) => {
@@ -362,10 +362,10 @@ const written = (start, list) => {
   return list.map(s => { const m = fromIccs(s), out = notation(current(g), m, W); g = move(g, m.from.x, m.from.y, m.x, m.y); return out; });
 };
 
-test("the traditional notation: xqbase.com's example game, black's files in figures, and 前 for the front cannon (the guide writes black's 馬8進7 in plain figures, and so does the page)", () => {
-  // 中国象棋电脑应用规范(二) section 3, move for move
+test("the traditional notation: xqbase.com's example game, and 前 for the front cannon (the spec writes black's files in figures, 砲8平5; the site writes both sides in Chinese numerals, 砲八平五)", () => {
+  // 中国象棋电脑应用规范(二) section 3, move for move, black's figures as numerals
   assert.deepEqual(written(opening(), ["h2e2", "h7e7", "e2e6", "d9e8", "h0g2", "h9g7", "b2e2", "b9c7", "e6e4", "i9h9"]),
-    ["炮二平五", "砲8平5", "炮五進四", "士4進5", "傌二進三", "馬8進7", "炮八平五", "馬2進3", "前炮退二", "車9平8"]);
+    ["炮二平五", "砲八平五", "炮五進四", "士四進五", "傌二進三", "馬八進七", "炮八平五", "馬二進三", "前炮退二", "車九平八"]);
 });
 
 test("the traditional notation tells pieces on one file apart", () => {
@@ -373,8 +373,8 @@ test("the traditional notation tells pieces on one file apart", () => {
   // two chariots: 前 and 後, the front one being further up the board for red and further down for black
   assert.equal(notation([...g, R("chariot", 0, 5), R("chariot", 0, 8)], fromIccs("a4a6"), W), "前俥進二");
   assert.equal(notation([...g, R("chariot", 0, 5), R("chariot", 0, 8)], fromIccs("a1b1"), W), "後俥平八");
-  assert.equal(notation([...g, B("chariot", 8, 2), B("chariot", 8, 6)], fromIccs("i3i2"), W), "前車進1");
-  assert.equal(notation([...g, B("chariot", 8, 2), B("chariot", 8, 6)], fromIccs("i7h7"), W), "後車平8");
+  assert.equal(notation([...g, B("chariot", 8, 2), B("chariot", 8, 6)], fromIccs("i3i2"), W), "前車進一");
+  assert.equal(notation([...g, B("chariot", 8, 2), B("chariot", 8, 6)], fromIccs("i7h7"), W), "後車平八");
   // two horses: 前 and 後, then the file it lands on
   assert.equal(notation([...g, R("horse", 2, 5), R("horse", 2, 7)], fromIccs("c2d4"), W), "後傌進六");
   // advisors and elephants never need it: only one of the two can go each way
@@ -392,10 +392,10 @@ test("the traditional notation tells pieces on one file apart", () => {
   const four = [...g.slice(0, 1), B("general", 5, 0), ...sol([[5, 1], [5, 3], [4, 2], [3, 1], [3, 3]])];
   assert.deepEqual(["f8e8", "f6e6", "e7e8", "d8e8", "d6e6"].map(s => notation(four, fromIccs(s), W)),
     ["一兵平五", "二兵平五", "兵五進一", "三兵平五", "四兵平五"]);
-  // the same for black, whose files are counted from its own right, in figures (the count stays 一 to 五)
+  // the same for black, whose files are counted from its own right
   const mirror = four.map(p => ({ ...p, side: p.side === "red" ? "black" : "red", x: 8 - p.x, y: 9 - p.y }));
   assert.deepEqual(["d1e1", "d3e3", "e2e1", "f1e1", "f3e3"].map(s => notation(mirror, fromIccs(s), W)),
-    ["一卒平5", "二卒平5", "卒5進1", "三卒平5", "四卒平5"]);
+    ["一卒平五", "二卒平五", "卒五進一", "三卒平五", "四卒平五"]);
 });
 
 test("what a capture takes, and whether the taker can be taken back", () => {

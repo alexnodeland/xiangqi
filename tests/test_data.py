@@ -172,7 +172,8 @@ def test_site_stacks_come_from_the_data():
 
 def test_notation_words_read_once_each():
     """The move record's words and numbers, which the play page reads out (data/set.json notation): one valid pinyin
-    and Jyutping each, black's figures 1-9 read as the numbers 一 to 九. A piece's own character reads as its side's
+    and Jyutping each; the figures 1-9 (as many books write black's files; the site writes 一 to 九 for both) read as
+    the same numbers. A piece's own character reads as its side's
     entry in pieces, never from here, so 車 and 將 aren't in this list."""
     n = DATA["notation"]
     assert [w["text"] for w in n["words"]] == list("進退平前中後")
