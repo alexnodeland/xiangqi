@@ -296,7 +296,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
     Cycles: about 0.9 in the first theme, 0.8-1.3 in the strong design). A test holds every marked shot to its files.
   - **Showing it:** `docs/js/renders.js` rebuilds a shot in one WebGL2 context, caches it in Cache Storage by the
     design's key and the passes' version, crossfades a picture in place, and gives a loop its key frame as the poster
-    with its video held back (nothing downloads or plays) and a small button to play the original colours.
+    with its video held back (nothing downloads or plays), for its live loop to take over. There is no button on a
+    loop: the note's "Show the original" is the one way back to the originals, the videos with them (a per-loop
+    "original colours" button read as a status, and played the old colours: Alex, 2026-12-01).
   - **Loading it:** the loader at the end of `docs/js/terms.js` (on index, guide, print): nothing without a
     `data-render` on the page or a design of the reader's own; `RENDERS_FOR_ALL` there shows every reader the first
     theme's renders once flipped.
@@ -311,8 +313,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     through the shot's LUT, with GTAO, the key's shadow, MSAA, SMAA and 2x supersampling. It fades in on the still's
     own key frame and plays on; one plays at a time (the most visible; loops as visible as each other, like the Build
     page's side-by-side flyover and settling set, take turns, a whole loop each), only on screen and in a visible
-    tab; the original-colours button
-    holds it hidden while the video plays; reduced motion keeps the still. Each loop's `gain` (the light before the
+    tab; reduced motion keeps the still. The guide's turning piece (anatomy-side) isn't live: a design shows its still. Each loop's `gain` (the light before the
     LUT) is fitted on the script's own colours against its EEVEE frames and checked on the other designs. Live so far,
     CIEDE2000 against the EEVEE frames: the fold 0.7, the flyover 1.3-1.5, the settling set (assemble) 0.9-1.0, the
     exploded piece 0.9 (its layers are the chariot model's own nodes, each holding the model's mm -> m scale; its steel

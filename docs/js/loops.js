@@ -4,7 +4,7 @@
 // camera, lit as its scene, through Blender's own view transform for the shot (a LUT, docs/renders/<loop>/lut.png),
 // with ambient occlusion, a soft-shadowed key light, multisampling and supersampling. It fades in on its key frame and
 // plays on from there. One renderer for the page; one loop plays at a time, only while it is on screen and the tab is
-// visible. With reduced motion renders.js never hands one over: the still stays.
+// visible. With reduced motion renders.js never hands one over: the still stays. "Show the original" stops them all.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
@@ -309,7 +309,7 @@ export async function loop(canvas, { shot, mats, off = new Set(), studio, cells,
 }
 
 // --- the page --------------------------------------------------------------------------------------------------------
-const live = new Map();  // video -> {canvas, loop, f, visible, key, held, ro}
+const live = new Map();  // video -> {canvas, loop, f, visible, key, turns, ro}
 let playing = null, raf = 0, generation = 0, seen = null, cells = null;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function tick(t) {
@@ -329,7 +329,7 @@ function tick(t) {
 // Build page's flyover and settling set are on a wide screen) take turns, a whole loop each: the one that has played
 // fewer turns, then the one nearer the screen's middle.
 function choose() {
-  const shown = [...live].filter(([, s]) => !s.held && s.visible);
+  const shown = [...live].filter(([, s]) => s.visible);
   const most = Math.max(0, ...shown.map(([, s]) => s.visible));
   let best = null, rank = null;
   for (const [v, s] of shown) {
@@ -368,7 +368,7 @@ export async function take(v, { mats, off, studio, key = 1 }) {
   l.size(Math.max(1, v.offsetWidth), Math.max(1, v.offsetHeight));
   place(v, canvas);
   v.after(canvas);
-  const s = { canvas, loop: l, f: key, key, visible: 0, held: false, turns: 0 };
+  const s = { canvas, loop: l, f: key, key, visible: 0, turns: 0 };
   s.ro = new ResizeObserver(() => { place(v, canvas); l.size(Math.max(1, v.offsetWidth), Math.max(1, v.offsetHeight)); l.frame(s.f); });
   s.ro.observe(v);
   live.set(v, s);
@@ -381,15 +381,6 @@ export async function take(v, { mats, off, studio, key = 1 }) {
   if (!seen) seen = new IntersectionObserver(es => { for (const e of es) { const t = live.get(e.target); if (t) t.visible = e.isIntersecting ? e.intersectionRatio : 0; } choose(); },
     { threshold: [0, 0.25, 0.5, 0.75, 1] });
   seen.observe(v);
-  choose();
-}
-/** While the original plays (the loop's "The original colours" button), its live loop holds and hides. */
-export function hold(v, held) {
-  const s = live.get(v);
-  if (!s) return;
-  s.held = held;
-  s.canvas.style.visibility = held ? "hidden" : "";
-  s.t0 = undefined;
   choose();
 }
 /** Every live loop goes; the stills under them stay (renders.js changes or removes those). */

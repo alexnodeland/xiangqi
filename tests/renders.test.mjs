@@ -125,15 +125,20 @@ test("no shader names a variable with a word GLSL ES 3.00 reserves (\"flat\" onc
   assert.match(read("docs/js/renders.js"), /uniform vec4 flatColour;/);
 });
 
-test("the note beside the renders is the guide's own, translated, and so are the loops' button's words", () => {
-  const src = read("docs/js/renders.js"), zh = JSON.parse(read("data/i18n/zh-Hant.json")).js;
+test("the note beside the renders is the guide's own, translated, and the one way back to the originals", () => {
+  const src = read("docs/js/renders.js"), loops = read("docs/js/loops.js"), zh = JSON.parse(read("data/i18n/zh-Hant.json")).js;
   const note = src.match(/^const NOTE = '([^']+)';$/m)[1];
   assert.ok(read("docs/guide.html").includes(`<p class="xq-note">${note}</p>`), "the guide's note, word for word");
   assert.ok(zh[note], "its translation, for the Chinese pages");
+  // no button on a loop (it read as a status, and played the old colours): the note's "Show the original" is the way
   for (const s of ["The original colours", "Play it in the original colours", "Back to your colours"]) {
-    assert.ok(src.includes(`"${s}"`), s);
-    assert.ok(zh[s], `${s}: translated`);
+    assert.ok(!src.includes(s) && !loops.includes(s) && !(s in zh), `"${s}" is gone`);
   }
+  assert.doesNotMatch(src, /createElement\("button"\)/, "renders.js makes no button");
+  assert.doesNotMatch(loops, /export function hold\(/, "nor does a live loop hold for one");
+  // and "Show the original" (no design: restore) stops the live loops and gives every video back
+  assert.match(src, /function restore\(\) \{\n  seq\+\+;\n  if \(loops\) loops\.then\(m => m\.stop\(\)\)/);
+  assert.match(src, /document\.querySelectorAll\("video\[data-render\]"\)\.forEach\(release\);/);
 });
 
 test("a live loop takes over its still at the still's own frame, never with reduced motion, with three.js's own map", () => {

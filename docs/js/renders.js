@@ -8,8 +8,8 @@
 // Storage by design and shot, so another page or a later visit shows it at once.
 // A picture crossfades in place (an overlay for the fade, removed after): its box, alt text and place in the layout
 // never change. A loop marked data-render="<loop>" shows the still of its key frame as its poster, its video held back
-// (nothing downloads or plays), with a small button to play the original, in the original colours.
-// "Show the original", or no design, puts every original back. Loaded by js/terms.js, only with a design of the
+// (nothing downloads or plays), and a live loop (js/loops.js) takes over from it in the reader's colours.
+// "Show the original" (the note beside the pictures), or no design, puts every original back, the videos with them. Loaded by js/terms.js, only with a design of the
 // reader's own, or for every visitor once RENDERS_FOR_ALL there is true.
 import { load, materials, parse, start as designStart, state } from "./design.js?v=ee6ea18431";
 
@@ -205,70 +205,26 @@ export function release(v) {
   for (const el of SRC(v)) if (el.dataset.src) { el.setAttribute("src", el.dataset.src); delete el.dataset.src; back = true; }
   if (back) v.load();
 }
-const loopsShown = new Map();  // video -> {poster, dataPoster, controls, url, playing, button, ro, hostStatic}
+const loopsShown = new Map();  // video -> {poster, dataPoster, controls, url}
 // the loops played live over their still (js/loops.js, three.js and the set's models, loaded only as such a loop nears
 // the screen; js/terms.js gives the page three.js's import map for them); the others stay stills
 export const LIVE = new Set(["fold", "flyover", "assemble", "explode"]);
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let loops = null;
-const liveLoops = () => loops || (loops = import("./loops.js?v=533ecacd95").catch(e => { loops = null; throw e; }));  // not kept if it fails
-
-/** The button over a loop's still that plays the original video, in its original colours, and goes back. */
-function control(v, s) {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "xq-original";
-  Object.assign(b.style, { position: "absolute", zIndex: "2", margin: "0", border: "0", borderRadius: "999px",
-    padding: "6px 11px", font: "600 12px/1.2 system-ui, sans-serif", color: "#fff", background: "rgba(24, 21, 18, .66)",
-    cursor: "pointer" });
-  const host = v.parentElement;
-  if (getComputedStyle(host).position === "static") { s.hostStatic = true; host.style.position = "relative"; }
-  // on a small loop (the guide's turning piece) the button is its mark alone, the words in its name and tooltip
-  let small = false;
-  const label = () => {
-    const mark = s.playing ? "■" : "▶", words = t(s.playing ? "Back to your colours" : "Play it in the original colours");
-    b.textContent = small ? mark : `${mark} ${t("The original colours")}`;
-    b.setAttribute("aria-label", words);
-    b.title = words;
-    b.style.padding = small ? "5px 8px" : "6px 11px";
-  };
-  const place = () => {
-    const was = small, inset = v.offsetWidth < 240 ? 6 : 10;
-    small = v.offsetWidth < 240;
-    if (small !== was) label();
-    b.style.left = `${v.offsetLeft + inset}px`;
-    b.style.top = `${v.offsetTop + v.offsetHeight - b.offsetHeight - inset}px`;
-  };
-  b.addEventListener("click", () => {
-    s.playing = !s.playing;
-    label();
-    if (s.playing) { release(v); v.poster = s.poster; v.controls = s.controls; v.play().catch(() => {}); }
-    else { v.pause(); hold(v); v.controls = false; v.poster = s.url; }
-    if (loops) loops.then(m => m.hold(v, s.playing)).catch(() => {});  // a live loop holds, hidden, while it plays
-  });
-  label();
-  v.after(b);
-  s.ro = new ResizeObserver(place);
-  s.ro.observe(v); s.ro.observe(host);
-  requestAnimationFrame(place);
-  return b;
-}
+const liveLoops = () => loops || (loops = import("./loops.js?v=3ed3394382").catch(e => { loops = null; throw e; }));  // not kept if it fails
 
 function still(v, url) {
   let s = loopsShown.get(v);
   if (!s) {
-    s = { poster: v.dataset.poster || v.getAttribute("poster") || "", dataPoster: v.dataset.poster, controls: v.controls, playing: false };
+    s = { poster: v.dataset.poster || v.getAttribute("poster") || "", dataPoster: v.dataset.poster, controls: v.controls };
     loopsShown.set(v, s);
-    s.button = control(v, s);
   } else if (s.url) setTimeout(() => URL.revokeObjectURL(s.url), 2000);
   s.url = url;
   if (v.dataset.poster) v.dataset.poster = url;  // the page's own loader sets the poster from it as the loop nears
-  if (!s.playing) { hold(v); v.controls = false; v.poster = url; }
+  hold(v); v.controls = false; v.poster = url;  // no controls on a video held back: there is nothing to play
 }
 
 function unstill(v, s) {
-  s.ro.disconnect(); s.button.remove();
-  if (s.hostStatic) v.parentElement.style.position = "";
   if (s.dataPoster !== undefined) v.dataset.poster = s.dataPoster;
   v.poster = s.poster; v.controls = s.controls;
   release(v);
@@ -325,7 +281,7 @@ async function one(el, key, mats, off) {
   if (el.tagName === "VIDEO") {
     still(el, url);
     if (LIVE.has(shot) && !reduced()) {  // then live, from the still's own frame
-      liveLoops().then(m => { if (my === seq && !loopsShown.get(el).playing) return m.take(el, { mats, off, studio: state.studio, key: man.key }); })
+      liveLoops().then(m => { if (my === seq) return m.take(el, { mats, off, studio: state.studio, key: man.key }); })
         .catch(e => console.warn("loop", shot, e));
     }
     return;
