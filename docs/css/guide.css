@@ -36,21 +36,16 @@
 .strategy ul{margin:0;padding:0;list-style:none;display:grid;gap:var(--sp-1)}
 .strategy ul + ul{margin-top:var(--sp-1)}
 .tip,.opening{font-size:15.5px;color:var(--mute);border-radius:var(--r-md);padding:8px 12px 9px;border:1.5px solid transparent;cursor:pointer;transition:background .15s,border-color .15s}
-.tip .tip-b{display:block;background:none;border:0;padding:0;margin:0 0 .1em;text-align:left;color:var(--ink);font:700 var(--fs-body)/1.35 var(--kai);cursor:pointer}
+.tip-b{display:block;background:none;border:0;padding:0;margin:0 0 .1em;text-align:left;color:var(--ink);font:700 var(--fs-body)/1.35 var(--kai);cursor:pointer}
 @media(hover:hover){.tip:hover,.opening:hover{background:var(--tile)}}
 .tip.on,.opening.on{background:var(--tile);border-color:var(--bronze)}
-.tip:has(.tip-b[aria-pressed=true]){box-shadow:inset 4px 0 0 var(--bronze)}  /* the one chosen, while another is pointed at */
+:is(.tip,.opening):has(.tip-b[aria-pressed=true]){box-shadow:inset 4px 0 0 var(--bronze)}  /* the one chosen, while another is pointed at */
 .tip.named{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:start}
 .tip.named > div{grid-row:span 2}
 .tip.named .say{font-size:34px;margin:0;color:var(--ink)}
-/* an opening: its name and readings as a tip's heading, what it is under them, and its button at the side (on a phone,
-   beside the name, with what it is across the whole row under them) */
-.opening{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h btn" "en btn";column-gap:14px;align-items:center}
-.opening .op-h{grid-area:h;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 .1em}
-.opening .op-h b{color:var(--ink);font:700 20px/1.35 var(--kai)}
-.opening .op-en{grid-area:en}
-.opening .op-show{grid-area:btn}
-@media(max-width:640px){.opening{grid-template-areas:"h btn" "en en";row-gap:2px}}
+/* an opening is a tip whose heading is its name, with its pinyin beside it */
+.opening .tip-b b{font-size:20px}
+.opening .tip-b .rd{font:400 var(--fs-ui)/1 var(--sans);margin-left:6px}
 .sg-board{position:sticky;top:calc(var(--nav-h) + 22px);min-width:0}
 .sg-board .try-board{margin:0}
 .sb-cap{margin:12px 0 0;min-height:1.6em;font-size:var(--fs-md);color:var(--mute)}
@@ -66,7 +61,6 @@
 .sb-btns .sb-prev,.sb-btns .sb-next{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
 .sb-btns svg{width:18px;height:18px}.sb-btns button:disabled{opacity:var(--disabled);cursor:default}
 .sb-btns .sb-back{margin-left:auto}
-.op-show[aria-pressed=true]{background:var(--board);border-color:var(--chosen-edge);color:var(--line)}
 /* the board's marks: a line's arrows as the play page draws them, numbered; a cannon's jump; a palace; the generals'
    file; each piece's worth */
 .sb-field .hint .ar{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}

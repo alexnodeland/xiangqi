@@ -131,12 +131,17 @@ site use the custom domain, and `tests/test_site.py` holds that.
   compact above them on a phone. A tip shows while the mouse is on it and stays once tapped, clicked or reached by the
   keyboard; the first shows until then. Each tip's board is a curated position (a FEN, or a line of moves from the
   opening) with marks: numbered move arrows, dashed covers, a cannon's jump, squares, targets, everything a piece can
-  and can't do (`reach`, from moves.js), a palace, the generals' file, each piece's worth. The four openings are listed
-  in the Opening group after its tips (`#open`, built from `set.json` "openings": the name in the page's script as the
-  board's caption names it, pinyin, what it is, "Show it"), looking like tips but showing nothing on hover; "Show it", or
-  a tap anywhere on one, plays its moves on the same board, numbered, in the play page's line player's words, each
-  move's notation a button that opens its reading. The keyboard goes on to the line's buttons (a tip reached by the
-  keyboard while a line plays doesn't close it; one pressed does), and Back to the tips returns it to "Show it". Truth is tested, not drawn: `tipBoard()` throws on a position no game reaches (`illegal()`), a
+  and can't do (`reach`, from moves.js), a palace, the generals' file, each piece's worth. The four openings are items
+  of the Opening group after its tips (`li.opening` in `#open`, built from `set.json` "openings"), and work as a tip
+  does: the heading is the item's `.tip-b` button (the name in the page's script as the board's caption names it, with
+  its pinyin), what it is under it; the mouse on one shows its whole line on the board at once (`showOpening()`), and
+  choosing one (a tap, a click, Enter or Space) plays its moves there, numbered, in the play page's line player's words,
+  each move's notation a button that opens its reading, with prev/next and Back to the tips under the board. The one
+  difference: the keyboard reaching an opening doesn't play it (Back and Escape return the keyboard to its button, and
+  Tab would switch lines), and while a line plays neither the mouse nor the keyboard passing over an item changes the
+  board; choosing another item leaves the line, as do Back and Escape (`leaveOpening()`). On a phone, the line under
+  the sticky board makes it taller, and the browser's scroll anchoring would slide the chosen row under it: playOpening
+  brings the row back out. Truth is tested, not drawn: `tipBoard()` throws on a position no game reaches (`illegal()`), a
   move the rules don't allow, a mark that isn't so, or a claimed mate that isn't checkmate by `outcome()`;
   `tests/lessons.test.mjs` runs every tip and opening and holds each opening's moves to the ones its line names. Add a
   tip in the data and its `<li class="tip" data-tip>` together (the test checks they match).

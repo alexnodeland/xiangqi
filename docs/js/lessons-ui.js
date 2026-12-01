@@ -214,6 +214,20 @@ function sbDraw(b, label) {
 let lessons = null, held = null, showing = null, op = null;
 const tipsEl = document.querySelector(".sg-tips"), capEl = sb && sb.querySelector(".sb-cap"), lineEl = sb && sb.querySelector(".sb-line");
 const heading = id => tipsEl.querySelector(`[data-tip="${id}"] .tip-b`).textContent.trim();
+// the list's items, the tips and the four openings after the Opening group's: each named by a key, a tip by its id and
+// an opening by "op:" and its place in data/set.json "openings"
+const OP = "op:", keyOf = li => li.classList.contains("opening") ? OP + li.dataset.o : li.dataset.tip;
+const itemOf = el => el.closest(".tip, .opening");
+// the item the board shows is outlined (.on); the one chosen (a tip pinned, or the opening playing) is pressed
+function mark(shown) {
+  const chosen = op ? OP + data.openings.indexOf(op.o) : held;
+  tipsEl.querySelectorAll(".tip, .opening").forEach(li => {
+    li.classList.toggle("on", keyOf(li) === shown);
+    li.querySelector(".tip-b").setAttribute("aria-pressed", String(keyOf(li) === chosen));
+  });
+}
+// show what an item shows: a tip its board, an opening its whole line at once
+const showItem = k => (k.startsWith(OP) ? showOpening(+k.slice(OP.length)) : showTip(k));
 
 function showTip(id) {
   if (!id || id === showing) return;
@@ -224,29 +238,39 @@ function showTip(id) {
   const mate = b.mate ? t("Checkmate: the other general has no way out.") : "";
   sbDraw(b, `${h}${worth}${mate ? " " + mate : ""}`);
   capEl.innerHTML = `<b>${esc(h)}</b>${mate ? ` <span>${esc(mate)}</span>` : ""}`;
-  tipsEl.querySelectorAll(".tip").forEach(li => {
-    li.classList.toggle("on", li.dataset.tip === id);
-    li.querySelector(".tip-b").setAttribute("aria-pressed", String(li.dataset.tip === held));
-  });
+  mark(id);
 }
 function pin(id) { closeOpening(); held = id; showing = null; showTip(id); }
 
-// an opening, move by move, as the play page's line player steps through a line
+// an opening's name in the page's script and its pinyin, as the caption under the board
+const opCap = o => `<b lang="${ZH}">${esc(HANS ? o.name : o.trad)}</b> <span class="rd">${esc(o.pinyin)}</span>`;
+const stepsOf = o => opening(lessons.openings.find(x => x.name === o.name).moves);
+const arrowsOf = steps => steps.map(x => ({ kind: "move", from: x.m.from, to: { x: x.m.x, y: x.m.y }, n: x.n }));
+// an opening pointed at, as a tip is: its moves all at once, numbered, on the position they reach
+function showOpening(i) {
+  const k = OP + i;
+  if (k === showing) return;
+  showing = k;
+  const o = data.openings[i], steps = stepsOf(o), last = steps[steps.length - 1];
+  const moves = steps.map(x => record(x.pos, x.m, data, HANS).text).join(EN ? ", " : "，");
+  sbDraw({ pos: last.after, arrows: arrowsOf(steps) }, `${HANS ? o.name : o.trad} ${o.pinyin}: ${moves}`);
+  capEl.innerHTML = opCap(o);
+  mark(k);
+}
+
+// an opening chosen, move by move, as the play page's line player steps through a line
 function closeOpening() {
   if (!op) return;
   op = null;
   lineEl.hidden = true;
   lineEl.innerHTML = "";
-  document.querySelectorAll("#open .opening").forEach(li => li.classList.remove("on"));
-  document.querySelectorAll("#open .op-show").forEach(b => b.setAttribute("aria-pressed", "false"));
 }
 function openingStep() {
   const { steps, step } = op, cur = steps[step - 1], r = record(cur.pos, cur.m, data, HANS);
   const p = cur.pos.find(q => q.x === cur.m.from.x && q.y === cur.m.from.y), took = cur.pos.find(q => q.x === cur.m.x && q.y === cur.m.y);
   const said = took ? fill(STEP.takes, { piece: NAME[p.side][p.kind], taken: NAME[took.side][took.kind], pos: where(cur.m.x, cur.m.y) })
     : fill(STEP.to, { piece: NAME[p.side][p.kind], pos: where(cur.m.x, cur.m.y) });
-  sbDraw({ pos: cur.after, arrows: steps.slice(0, step).map(x => ({ kind: "move", from: x.m.from, to: { x: x.m.x, y: x.m.y }, n: x.n })) },
-    `${fill(STEP.n, { n: step, all: steps.length })} ${r.text}. ${cap(said)}`);
+  sbDraw({ pos: cur.after, arrows: arrowsOf(steps.slice(0, step)) }, `${fill(STEP.n, { n: step, all: steps.length })} ${r.text}. ${cap(said)}`);
   const stack = `<span class="say" lang="${ZH}">` + r.chars.map(c => `<span class="c"><span class="py">${esc(c.py)}</span><b>${esc(c.ch)}</b><span class="jp">${esc(c.jp)}</span></span>`).join("") + "</span>";
   const gloss = r.np.parts.map(q => `<span class="gi"><b lang="${ZH}">${esc(q.text)}</b>${EN ? " " : "："}${esc(say(r.np, q))}</span>`).join(`<span aria-hidden="true"> · </span>`);
   lineEl.innerHTML = `<p class="sb-move"><b>${esc(fill(STEP.n, { n: step, all: steps.length }))}</b> ` +
@@ -255,45 +279,54 @@ function openingStep() {
     `<div class="sb-btns"><button type="button" class="sb-prev" aria-label="${esc(t("Previous move"))}"${step <= 1 ? " disabled" : ""}>${ARROW(0)}</button>` +
     `<button type="button" class="sb-next" aria-label="${esc(t("Next move"))}"${step >= steps.length ? " disabled" : ""}>${ARROW(1)}</button>` +
     `<button type="button" class="btn line small sb-back">${esc(t("Back to the tips"))}</button></div>`;
-  capEl.innerHTML = `<b lang="${ZH}">${esc(HANS ? op.o.name : op.o.trad)}</b> <span class="rd">${esc(op.o.pinyin)}</span>`;
+  capEl.innerHTML = opCap(op.o);
 }
 const ARROW = d => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d ? "M7.5 4.5L13 10l-5.5 5.5" : "M12.5 4.5L7 10l5.5 5.5"}"/></svg>`;
 function playOpening(i) {
-  const o = data.openings[i], moves = lessons.openings.find(x => x.name === o.name).moves;
-  op = { o, steps: opening(moves), step: 1 };
-  held = null; showing = null;
-  tipsEl.querySelectorAll(".tip").forEach(li => { li.classList.remove("on"); li.querySelector(".tip-b").setAttribute("aria-pressed", "false"); });
-  document.querySelectorAll("#open .opening").forEach(li => li.classList.toggle("on", +li.dataset.o === i));
-  document.querySelectorAll("#open .op-show").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.o === i)));
+  const o = data.openings[i], row = tipsEl.querySelector(`.opening[data-o="${i}"]`);
+  op = { o, steps: stepsOf(o), step: 1 };
+  held = null; showing = OP + i;
   lineEl.hidden = false;
   openingStep();
-  // the keyboard goes on to the line's own buttons: the tips after the openings in the list would otherwise come first,
-  // and reaching one would choose it, closing the line
-  const go = [...lineEl.querySelectorAll(".sb-next, .sb-back")].find(b => !b.disabled);
-  if (go) go.focus({ preventScroll: true });
+  mark(OP + i);
   // on a phone the board sits above the list: bring it into view
   if (sb.getBoundingClientRect().top < 0 || sb.getBoundingClientRect().bottom > innerHeight) sb.scrollIntoView({ block: "nearest" });
+  // and the line under it makes it taller, which the browser's scroll anchoring answers by scrolling the list up under
+  // it: once that has happened, bring the opening chosen back out from under the board
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const r = row.getBoundingClientRect(), s = sb.getBoundingClientRect();
+    if (s.left < r.right && r.left < s.right && r.top < s.bottom + 8) scrollBy({ top: r.top - s.bottom - 8, behavior: "instant" });
+  }));
+}
+// back to the tips, the first showing, and the keyboard back on the opening's own button
+function leaveOpening() {
+  const i = data.openings.indexOf(op.o);
+  pin(lessons.tips[0].id);
+  tipsEl.querySelector(`.opening[data-o="${i}"] .tip-b`).focus();
 }
 
 function wireStrategy() {
-  // a tip shows while the mouse is on it (unless an opening is playing), and stays showing once tapped, clicked or
-  // reached by the keyboard; the first is showing until then. An opening (listed after the Opening group's tips) shows
-  // nothing until it is played: the mouse on one shows the tip chosen, as off the list. While an opening plays, the
-  // keyboard passing over a tip leaves it playing; a tip pressed closes it.
-  tipsEl.addEventListener("pointerover", e => {
-    if (e.pointerType !== "mouse" || op) return;
-    const li = e.target.closest(".tip");
-    if (li) showTip(li.dataset.tip); else if (e.target.closest(".opening")) showTip(held || lessons.tips[0].id);
-  });
+  // every item, a tip or an opening, shows on the board while the mouse is on it (unless an opening is playing), and
+  // stays once tapped, clicked, or pressed with Enter or Space: a tip pinned, an opening played move by move under the
+  // board; the first tip is showing until then. A tip also stays once the keyboard reaches it, unless an opening is
+  // playing; an opening plays only when pressed (reached, it would replay as Back returns the keyboard to it, and Tab
+  // from one would switch to the next). Choosing another item leaves the line; so do Back and Escape.
+  tipsEl.addEventListener("pointerover", e => { const li = itemOf(e.target); if (li && e.pointerType === "mouse" && !op) showItem(keyOf(li)); });
   tipsEl.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !op) showTip(held || lessons.tips[0].id); });
-  tipsEl.addEventListener("click", e => { const li = e.target.closest(".tip"); if (li && !e.target.closest(".term")) pin(li.dataset.tip); });
-  tipsEl.addEventListener("focusin", e => { const b = e.target.closest(".tip-b"); if (b && b.matches(":focus-visible") && !op) pin(b.closest(".tip").dataset.tip); });
-  // an opening plays from its button, or a tap anywhere on it, as a tip is chosen
-  document.getElementById("open").addEventListener("click", e => { const li = e.target.closest(".opening"); if (li && !e.target.closest(".term")) playOpening(+li.dataset.o); });
+  tipsEl.addEventListener("click", e => {
+    const li = itemOf(e.target);
+    if (!li || e.target.closest(".term")) return;
+    if (li.classList.contains("opening")) playOpening(+li.dataset.o); else pin(li.dataset.tip);
+  });
+  tipsEl.addEventListener("focusin", e => {
+    const li = e.target.closest(".tip-b") && e.target.closest(".tip");
+    if (li && e.target.matches(":focus-visible") && !op) pin(li.dataset.tip);
+  });
+  sb.parentElement.addEventListener("keydown", e => { if (e.key === "Escape" && op) { e.preventDefault(); leaveOpening(); } });
   lineEl.addEventListener("click", e => {
     if (e.target.closest(".sb-prev") && op.step > 1) { op.step--; openingStep(); lineEl.querySelector(op.step > 1 ? ".sb-prev" : ".sb-next").focus(); }
     else if (e.target.closest(".sb-next") && op.step < op.steps.length) { op.step++; openingStep(); lineEl.querySelector(op.step < op.steps.length ? ".sb-next" : ".sb-prev").focus(); }
-    else if (e.target.closest(".sb-back")) { const i = data.openings.indexOf(op.o); pin(lessons.tips[0].id); const b = document.querySelector(`#open .op-show[data-o="${i}"]`); if (b) b.focus(); }
+    else if (e.target.closest(".sb-back")) leaveOpening();
     else if (e.target.closest(".sb-nt")) {
       const g = lineEl.querySelector(".sb-gloss"), b = lineEl.querySelector(".sb-nt");
       g.hidden = !g.hidden;
