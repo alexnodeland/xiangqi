@@ -80,7 +80,7 @@ readings +chars:
 
 # install the pre-commit hooks
 hooks:
-    uv tool run pre-commit install
+    uv tool run pre-commit install --hook-type pre-commit --hook-type pre-push
 
 # GIF and MP4 loops: exploded piece, board fold, flyover (Blender + ffmpeg)
 animate:

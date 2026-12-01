@@ -11,7 +11,7 @@
 // (nothing downloads or plays), with a small button to play the original, in the original colours.
 // "Show the original", or no design, puts every original back. Loaded by js/terms.js, only with a design of the
 // reader's own, or for every visitor once RENDERS_FOR_ALL there is true.
-import { load, materials, parse, start as designStart, state } from "./design.js?v=992a8433d6";
+import { load, materials, parse, start as designStart, state } from "./design.js?v=3f0e851049";
 
 const ROOT = document.documentElement.dataset.root || "";
 const CACHE = "xq-renders-1";

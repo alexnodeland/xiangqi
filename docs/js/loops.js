@@ -14,7 +14,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
-import { meshSlot } from "./design.js?v=992a8433d6";
+import { meshSlot } from "./design.js?v=3f0e851049";
 
 const ROOT = document.documentElement.dataset.root || "";
 const S = 0.001, T = 8.0, WELL_D = 4.8, PIECE_H = 9.0;  // out/board/report.json

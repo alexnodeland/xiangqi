@@ -236,7 +236,7 @@ document.querySelectorAll("details.langs").forEach(d => {
     if (started) return;
     started = true;
     videos().forEach(hold);
-    import("./renders.js?v=2580e6cf32").then(m => m.start({ forAll: RENDERS_FOR_ALL })).catch(() => videos().forEach(release));
+    import("./renders.js?v=430a2a069b").then(m => m.start({ forAll: RENDERS_FOR_ALL })).catch(() => videos().forEach(release));
   };
   if (want()) go();
   else {  // a design saved or shown later: on this page (design.js) or in another tab (the studio's)

@@ -1,4 +1,5 @@
 # `just hooks` installs these. The heavy builds are not hooked; `just all` runs them.
+default_stages: [pre-commit]  # each hook runs at commit unless it names its own stage
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.8.6
@@ -24,3 +25,13 @@ repos:
         language: system
         pass_filenames: false
         files: '^(data/|docs/|src/boardface\.py|src/glyphs\.py|tests/)'
+      # a rebase or merge can leave the generated pages and the ?v= stamps behind their sources without any commit
+      # hook running; refuse to push a tree `just i18n` would change (2026-12-01: main briefly served a stale
+      # loops.js stamp and Chinese pages missing their render attributes)
+      - id: generated-pages-current
+        name: generated pages and stamps current (just i18n-check)
+        entry: uv run --script src/i18n.py --check
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
