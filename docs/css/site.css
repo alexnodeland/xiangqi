@@ -289,7 +289,7 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
   .steps .btn{grid-column:1/-1;justify-self:stretch;justify-content:center}}
 @media(max-width:400px){.tools{gap:10px}.now{gap:10px}.now .what{font-size:15px}.tools button{padding:9px 13px}}
 @media(max-width:359px){.tools button{padding:9px 12px}.tools button .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
-@media(max-width:640px){.site-nav nav{gap:0;margin-right:-6px}.site-nav nav a{font-size:14px;padding:8px 7px}.site-nav nav a.gh{display:none}
+@media(max-width:640px){.site-nav nav{gap:0;margin-right:-6px}.site-nav nav a{font-size:14px;padding:8px 7px}
   /* the talk table becomes a list on a phone: the English, then the two ways to say it side by side */
   table.talk thead{display:none}table.talk,table.talk tbody{display:block}
   table.talk tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--rule)}

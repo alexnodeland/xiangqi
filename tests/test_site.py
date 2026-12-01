@@ -196,8 +196,8 @@ def test_footnotes_cite_what_was_used():
                 assert s["url"].startswith("https://") and s["name"], s
 
 
-BAR = {"": ["Print", "Guide", "Play", "Studio", "GitHub"], "zh-hant": ["打印", "指南", "下棋", "工作室", "GitHub"],
-       "zh-hans": ["打印", "指南", "下棋", "工作室", "GitHub"]}
+BAR = {"": ["Studio", "Build", "Guide", "Play"], "zh-hant": ["工作室", "製作", "指南", "下棋"],
+       "zh-hans": ["工作室", "制作", "指南", "下棋"]}
 
 
 def test_every_page_has_the_same_bar():
