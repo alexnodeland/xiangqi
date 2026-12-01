@@ -325,17 +325,32 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, onFra
         }
       });
     }
-    if (s.selected) {
+    if (s.selected && s.inspect) dashedRing(s.selected, 13.9, 16.6);  // a piece to look at: a dashed halo
+    else if (s.selected) {
       at(s.selected, (x, z) => { put(marks, disc(15.2), "dark", x, z); put(marks, disc(14.0), "bronze", x, z, { lay: 1 }); });
     }
     for (const r of s.arrows) arrowMark(r.from, r, r.why === "better" ? "dashed" : "solid");  // a hint, the better move, a line
     if (s.adv) advMarks(s.adv);
     for (const m of s.moves) {
+      if (s.inspect) {  // where a piece to look at could go: hollow dashed rings, and sights on what it could take
+        if (m.capture) at(m, (x, z) => {
+          for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+            stroke(marks, x + sx * 0.0142, z + sz * 0.0142, x + sx * 0.0098, z + sz * 0.0098, 3.2, "dark", { lay: 0 });
+            stroke(marks, x + sx * 0.014, z + sz * 0.014, x + sx * 0.01, z + sz * 0.01, 1.7, "cream", { lay: 1 });
+          }
+        });
+        else dashedRing(m, 4.2, 6.6, 8);
+        continue;
+      }
       at(m, (x, z) => {
         if (m.capture) { put(marks, ring(11.8, 17.2), "dark", x, z); put(marks, ring(12.6, 16.4), "cream", x, z, { lay: 1 }); }
         else { put(marks, ring(2.6, 7.0), "dark", x, z); put(marks, ring(3.4, 6.2), "bronze", x, z, { lay: 1 }); }
       });
     }
+    if (s.hintTo) at(s.hintTo, (x, z) => {  // the hint's point in the arrow's bronze: one tap plays it
+      if (s.hintTo.onPiece) { put(marks, ring(13.4, 18.6), "dark", x, z); put(marks, ring(14.2, 17.8), "bronze", x, z, { lay: 1 }); }
+      else { put(marks, disc(6.4), "dark", x, z); put(marks, disc(5.2), "bronze", x, z, { lay: 1 }); }
+    });
     for (const c of s.crosses) {
       at(c, (x, z) => {
         const y = c.onPiece ? PIECE_TOP : FACE, r = c.onPiece ? 8 : 6.5, arm = r * 0.7 / 1000;
@@ -345,6 +360,17 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, onFra
         }
       });
     }
+  }
+
+  // a dashed ring round a point, from `inner` to `outer` mm, in `n` dashes, cream on dark
+  function dashedRing(p, inner, outer, n = 12) {
+    at(p, (x, z) => {
+      for (let i = 0; i < n; i++) {
+        const t0 = i * 2 * Math.PI / n, len = Math.PI / n;
+        put(marks, shape(`dd${inner},${n},${i}`, () => flat(new THREE.RingGeometry((inner - 0.5) / 1000, (outer + 0.5) / 1000, 6, 1, t0, len))), "dark", x, z);
+        put(marks, shape(`dc${inner},${n},${i}`, () => flat(new THREE.RingGeometry(inner / 1000, outer / 1000, 6, 1, t0 + 0.03, len - 0.06))), "cream", x, z, { lay: 1 });
+      }
+    });
   }
 
   // the advisor's marks while its note is open: pieces in the way (a square, as the guide draws them), pieces that can
@@ -357,13 +383,7 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, onFra
       }
     });
     for (const q of a.targets) at(q, (x, z) => { put(marks, ring(11.8, 17.2), "dark", x, z); put(marks, ring(12.6, 16.4), "cream", x, z, { lay: 1 }); });
-    for (const q of a.rings) at(q, (x, z) => {
-      for (let i = 0; i < 12; i++) {
-        const t0 = i * Math.PI / 6;
-        put(marks, shape(`ad${i}`, () => flat(new THREE.RingGeometry(0.0139, 0.0166, 8, 1, t0, Math.PI / 10))), "dark", x, z);
-        put(marks, shape(`ac${i}`, () => flat(new THREE.RingGeometry(0.0144, 0.0161, 8, 1, t0 + 0.02, Math.PI / 10 - 0.04))), "cream", x, z, { lay: 1 });
-      }
-    });
+    for (const q of a.rings) dashedRing(q, 14.4, 16.1);
     for (const c of a.crosses) {
       const on = pieces.some(q => q.x === c.x && q.y === c.y);
       at(c, (x, z) => {

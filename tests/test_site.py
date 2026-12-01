@@ -316,7 +316,7 @@ def test_play_page_modules_are_stamped():
     import hashlib
 
     play = (DOCS / "js" / "play.js").read_text(encoding="utf-8")
-    for name in ("moves.js", "try-moves.js", "play-worker.js", "play3d.js", "advise.js", "advisor.js"):
+    for name in ("moves.js", "try-moves.js", "play-worker.js", "play3d.js", "advise.js", "advisor.js", "play-state.js"):
         h = hashlib.sha256((DOCS / "js" / name).read_bytes()).hexdigest()[:10]
         assert '"./%s?v=%s"' % (name, h) in play, name
     def stamped(mod, dep):
@@ -326,13 +326,14 @@ def test_play_page_modules_are_stamped():
     stamped("advise.js", "moves.js")  # the advisor's modules share play.js's moves.js, not a second copy
     stamped("advisor.js", "advise.js")
     stamped("advisor.js", "moves.js")
+    stamped("play-state.js", "moves.js")
     own = hashlib.sha256(play.encode("utf-8")).hexdigest()[:10]
     for page in ("play.html", "zh-hant/play.html", "zh-hans/play.html"):
         assert 'js/play.js?v=%s"' % own in (DOCS / page).read_text(encoding="utf-8"), page
 
 
 def test_play_page_has_the_advisor():
-    """The play pages carry the Advisor switch beside the 2D / 3D one, the line player under the board and the reset for
+    """The play pages carry the Advisor switch beside the 2D / 3D one, the line player in the tray and the reset for
     the ideas, each translated on the Chinese pages; the advisor's own words are play.js's and advisor.js's t() strings,
     which tests/moves.test.mjs holds to their translations."""
     from bs4 import BeautifulSoup
@@ -345,10 +346,14 @@ def test_play_page_has_the_advisor():
         assert [b["data-adv"] for b in row.select("[data-adv]")] == ["on", "off"], page
         assert [b.get_text(strip=True) for b in row.select("[data-adv]")] == [on, off], page
         assert row.select_one("[data-style]") and row.select_one("#adv-label"), page
-        box = soup.select_one(".play-board #linebox")
+        box = soup.select_one("#tray #linebox")  # the line player is one of the tray's views
         assert box and box.has_attr("hidden") and box.select_one("#linestep[aria-live=polite]"), page
         assert box.select_one("#line-end").get_text(strip=True) == back, page
         assert soup.select_one("#ideas-again"), page
+        # the tray: one view at a time over its home (the status and the line about a tapped piece)
+        tray = soup.select_one("#tray")
+        assert tray.select_one("#tray-home #status[aria-live=polite]") and tray.select_one("#tray-home #seen"), page
+        assert tray.select_one("#tray-view").has_attr("hidden"), page
 
 
 def test_vendored_engine_is_unmodified_and_loads_only_for_a_game():

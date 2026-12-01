@@ -1,34 +1,24 @@
 // The advisor on the play page (play.html, js/play.js): the reader's own advisor piece (仕 for red, 士 for black)
-// speaks in a small note, and while it's open the board marks the pieces it talks about (marks(): the piece in danger
-// and what attacks it, the capture to make, the piece on a horse's leg and the jump it stops), on both boards. Where
-// the page is one column (a phone), the note sits under the board, pointing up at its piece's file, so the board stays
-// whole; beside the board, it floats over the board near its point but never over a piece it names, and docks under
-// the board when there's no such place. It never blocks the board (taps around it still play), closes on Escape or its
-// ×, and its line goes to a polite live region. What it says comes from advise.js (the rules); a material claim is said
-// only when the engine agrees (play.js asks the worker). Every sentence goes through t() with a literal string,
-// translated in data/i18n/zh-Hant.json "js" (tests/moves.test.mjs checks every one).
+// speaks in a small note, shown in the page's tray (play.js: one thing at a time, under the board on a phone, beside it
+// on a wide screen), and while it's open the board marks the pieces it talks about (marks(): the piece in danger and
+// what attacks it, the capture to make, the piece on a horse's leg and the jump it stops), on both boards. It never
+// blocks the board, closes on Escape or its ×, and its line goes to a polite live region. What it says comes from
+// advise.js (the rules); a material claim is said only when the engine agrees (play.js asks the worker). Every sentence
+// goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js" (tests/moves.test.mjs checks every
+// one).
 import { answers, checkers, effects, emptyCannon, fork, horseCannonMate, ideaMarks, inDanger, mateThreat, winningCaptures, worth } from "./advise.js?v=ce99ab5fdc";
 import { allMoves, analyse, other, pieceAt } from "./moves.js?v=b5fda53e1f";
 
 // what play.js hands over: t, fill, esc, cap, en, hans, name(p), where(x, y), you(), advisor(side) (its character),
-// top(side) (its piece top), at(x, y) (a point's centre in the page's pixels), spacing() (px between two points),
-// docked() (whether the page is one column, so the note goes under the board)
+// top(side) (its piece top), open(kind, el, onClose) and close(kind) (the tray), announce(text) (a polite live region)
 let C = null;
-let box = null, dock = null, live = null, note = null, anchor = null, keep = [], shows = null;
+let note = null, shows = null;
 let changed = () => {};
 
-/** Set up: ctx from play.js; board: the board's field; redraw(): draws the board again when its marks change. */
-export function init(ctx, board, redraw) {
+/** Set up: ctx from play.js; redraw(): draws the board again when its marks change. */
+export function init(ctx, redraw) {
   C = ctx;
-  box = board;
   changed = redraw;
-  dock = document.createElement("div");
-  dock.className = "adv-dock";
-  live = document.createElement("p");
-  live.className = "sr";
-  live.setAttribute("aria-live", "polite");
-  box.after(dock, live);
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && note) close(); });
 }
 
 const t = s => C.t(s);
@@ -37,39 +27,35 @@ const NONE = { rings: [], squares: [], targets: [], arrows: [], crosses: [] };
 
 // --- the note -----------------------------------------------------------------------------------------------------
 /**
- * Show a note about the point (x, y): line (text), more (HTML behind "Why?"), title (HTML, for an idea), link {href,
- * text}; marks: what the board shows while it's open ({rings, targets, arrows, crosses}, with `more` for what shows
- * once "Why?" is open); avoid: points to keep clear when it floats. It replaces any note already up.
+ * Show a note in the tray: line (text), more (HTML behind "Why?"), title (HTML, for an idea), link {href, text}; marks:
+ * what the board shows while it's open ({rings, squares, targets, arrows, crosses}, with `more` for what shows once
+ * "Why?" is open). x, y: the point it's about. It replaces whatever the tray showed.
  */
-export function show({ x, y, avoid = [], line, more = "", title = "", link = null, marks = NONE }) {
-  drop();
+export function show({ line, more = "", title = "", link = null, marks = NONE }) {
   const side = C.you(), who = C.fill(t("Your advisor, {name}"), { name: C.advisor(side) });
-  note = document.createElement("aside");
-  note.className = "adv";
-  note.setAttribute("aria-label", who);
-  note.innerHTML = `<div class="adv-head"><img src="${C.top(side)}" alt="" width="36" height="36">` +
+  const el = document.createElement("aside");
+  el.className = "adv";
+  el.setAttribute("aria-label", who);
+  el.innerHTML = `<div class="adv-head"><img src="${C.top(side)}" alt="" width="36" height="36">` +
     `<span class="adv-who">${C.esc(who)}</span>` +
     `<button type="button" class="adv-x" aria-label="${C.esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>` +
     (title ? `<p class="adv-title">${title}</p>` : "") +
     `<p class="adv-line">${C.esc(line)}</p>` +
     (more ? `<button type="button" class="adv-why" aria-expanded="false">${C.esc(t("Why?"))}</button><div class="adv-more" hidden>${more}</div>` : "") +
     (link ? `<a class="adv-link" href="${link.href}">${C.esc(link.text)}</a>` : "");
-  box.appendChild(note);
-  note.querySelector(".adv-x").addEventListener("click", close);
-  const why = note.querySelector(".adv-why");
+  C.open("note", el, () => { note = null; shows = null; changed(); });  // whatever closes it, the marks go with it
+  note = el;
+  shows = marks;
+  el.querySelector(".adv-x").addEventListener("click", () => C.close("note"));
+  const why = el.querySelector(".adv-why");
   if (why) why.addEventListener("click", () => {
-    const m = note.querySelector(".adv-more"), opening = m.hidden;
+    const m = el.querySelector(".adv-more"), opening = m.hidden;
     m.hidden = !opening;
     why.setAttribute("aria-expanded", String(opening));
-    changed();  // the board shows what "Why?" names, and the note finds its place again
+    changed();  // the board shows what "Why?" names
   });
-  anchor = { x, y };
-  keep = avoid;
-  shows = marks;
   changed();
-  const said = (title ? note.querySelector(".adv-title").textContent + (C.en ? ". " : "：") : "") + line;
-  live.textContent = "";
-  requestAnimationFrame(() => { live.textContent = said; });
+  C.announce((title ? el.querySelector(".adv-title").textContent + (C.en ? ". " : "：") : "") + line);
 }
 
 /**
@@ -85,66 +71,9 @@ export function marks() {
   return { rings: pick("rings"), squares: pick("squares"), targets: pick("targets"), arrows: pick("arrows"), crosses: pick("crosses") };
 }
 
-let onClose = () => {};
-/** f(): called when the reader closes a note that had the focus, to put the focus back on the board. */
-export function closing(f) { onClose = f; }
-function close() {
-  const had = note && note.contains(document.activeElement);
-  hide();
-  if (had) onClose();
-}
-function drop() {
-  if (note) note.remove();
-  note = null;
-  anchor = null;
-  shows = null;
-}
-/** Close the note, and draw the board without its marks. */
-export function hide() {
-  const was = !!note;
-  drop();
-  if (was) changed();
-}
+/** Close the note (if it's up), and draw the board without its marks. */
+export function hide() { if (note) C.close("note"); }
 export const open = () => !!note;
-
-// Where the note goes. On one column it docks under the board, its pointer over its piece's file. Beside the board it
-// floats as near its point as it can without covering a piece it names (the point, the pieces it marks), and covering
-// as few of the points to keep clear as it can; where every place covers a piece it names, it docks under the board.
-// Called whenever the board is drawn (and, in 3D, at each frame).
-export function place() {
-  if (!note || !anchor) return;
-  const b = box.getBoundingClientRect(), p = C.at(anchor.x, anchor.y), gap = C.spacing() * 0.55, pad = 6;
-  const toDock = () => {
-    if (note.parentNode !== dock) { const f = note.contains(document.activeElement) && document.activeElement; dock.appendChild(note); if (f) f.focus({ preventScroll: true }); }
-    note.classList.add("docked");
-    note.style.left = note.style.top = note.style.width = "";
-    const d = dock.getBoundingClientRect();
-    note.style.setProperty("--px", `${Math.round(Math.max(18, Math.min(d.width - 18, p.x - d.left)))}px`);
-  };
-  if (C.docked()) return toDock();
-  const w = Math.min(300, b.width - 2 * pad);
-  if (note.parentNode !== box) box.appendChild(note);
-  note.classList.remove("docked");
-  note.style.width = `${w}px`;
-  const h = note.offsetHeight, px = p.x - b.left, py = p.y - b.top;
-  const m = marks() || NONE;
-  const named = [anchor, ...m.rings, ...m.squares, ...m.targets, ...m.arrows.map(a => a.from), ...m.arrows];
-  const local = q => { const c = C.at(q.x, q.y); return { x: c.x - b.left, y: c.y - b.top }; };
-  const must = named.map(local), clear = keep.map(local);
-  const cx = x => Math.max(pad, Math.min(b.width - w - pad, x));
-  const hits = (x, y, list) => list.filter(k => Math.hypot(Math.max(x - k.x, 0, k.x - (x + w)), Math.max(y - k.y, 0, k.y - (y + h))) < gap).length;
-  let best = null, least = Infinity;
-  for (const x of new Set([px - w / 2, px + gap, px - gap - w, 0, b.width].map(cx))) {
-    for (let y = pad; y <= b.height - h - pad; y += 4) {
-      if (hits(x, y, must)) continue;
-      const score = hits(x, y, clear) * 1e5 + Math.hypot(x + w / 2 - px, y + h / 2 - py);
-      if (score < least) { least = score; best = [x, y]; }
-    }
-  }
-  if (!best) return toDock();
-  note.style.left = `${Math.round(best[0])}px`;
-  note.style.top = `${Math.round(best[1])}px`;
-}
 
 // --- what it says ---------------------------------------------------------------------------------------------------
 const nm = p => C.name(p);

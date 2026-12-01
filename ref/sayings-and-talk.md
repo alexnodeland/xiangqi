@@ -133,10 +133,13 @@ Looked for and not used (the idea is told in plain words instead):
 
 - **蹩馬腿** (bié mǎ tuǐ), a piece on the horse's leg. MOE revised has it as a xiangqi entry (若有其他棋子阻塞在日字格內與馬
   同側的長邊中點上時，即不能任意跳躍，稱為「蹩馬腿」). WT lists it only as a red link among 蹩's compounds, with no reading or
-  definition; not in WHK, CD or CUHK. One dictionary. No source gives its Cantonese reading as a word (蹩 is bit6 in CUHK
-  and CD; WT adds pit3).
+  definition; not in WHK, CD or CUHK. One dictionary (a later, deeper search found it only in MOE and the community
+  HanDeDict). No source gives its Cantonese reading as a word (蹩 is bit6 in CUHK and CD; WT adds pit3); every source
+  reads 蹩 as bié, not biē.
 - **塞象眼**, a piece on the elephant's eye. In none of the five (WT has it only as a red "see also" link on 絆馬腳).
 - **空頭炮**, a cannon on the general's file with nothing between. In none of the five, nor as 空頭砲.
-- **炮架** in the sense of the cannon's screen. WT has 炮架 only as the simplified form of 砲架, "gun carriage", and none of
-  MOE, WHK, CD or CUHK has it. (The glossary's `screen` entry, 炮架, predates this check; the advisor doesn't add to it.)
+- **炮架** in the sense of the cannon's screen. WT has 炮架 only as the simplified form of 砲架, "gun carriage", and a
+  later search found MOE with only the gun carriage too: no dictionary has it in the chess sense. words.hk has 炮台 in
+  the screen sense, its one source. (The glossary's `screen` entry used 炮架 before this check; the site now says it in
+  plain words.)
 - **絆馬腳** (bàn mǎ jiǎo, bun6 maa5 goek3), WT's own xiangqi entry for blocking a horse: WT only.

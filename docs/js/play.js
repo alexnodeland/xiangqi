@@ -19,15 +19,17 @@
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
 import { analyse, capture, current, fromIccs, iccs, inCheck, legal, move, notation, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=b5fda53e1f";
-import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, X, Y, arrow, cap, esc, fill, grid, t, top } from "./try-moves.js?v=ddf135441f";
+import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, X, Y, arrow, cap, diagram, esc, fill, grid, t, top } from "./try-moves.js?v=ddf135441f";
+import { card as cardOf, hinted as hintedState, look, tap } from "./play-state.js?v=62ff96a605";
 import { ideasOfChoice } from "./advise.js?v=ce99ab5fdc";
-import * as advisor from "./advisor.js?v=fd8ccf7a50";
+import * as advisor from "./advisor.js?v=b4c70e0b6c";
 
 const HANS = LANG === "zh-Hans";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
 const $ = id => document.getElementById(id);
 const field = $("field"), setup = $("setup"), playing = $("playing"), statusEl = $("status"), movesEl = $("moves");
 const hintBtn = $("hint"), backBtn = $("back"), newBtn = $("new"), who = $("who");
+const SIGHT = "M-62 -62l20 20M62 -62l-20 20M62 62l-20 -20M-62 62l20 -20";  // four ticks round a piece the shown one could take
 const HOME_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L10 4l7 5.5"/><path d="M5 8.5V16h10V8.5"/></svg>';
 const THINK_MIN = 450;    // ms: the computer's move appears no sooner, so the reader sees it arrive
 const BLUNDER = 60;       // in the engine's units (a horse is about 90): a move that gives away this much gets a note
@@ -36,13 +38,13 @@ const BLUNDER = 60;       // in the engine's units (a horse is about 90): a move
 const WORDS = HANS
   ? { forward: "进", back: "退", across: "平", front: "前", middle: "中", rear: "后" }
   : { forward: "進", back: "退", across: "平", front: "前", middle: "中", rear: "後" };
-let W = null, DATA = null;
+let W = null, DATA = null, GUIDE = null;  // data/set.json and data/move-guide.json, for the record's words and the cards
 
 // --- the game's state ---------------------------------------------------------------------------------------------
 // every piece carries a uid through the game (moves.js keeps whatever else a piece holds), so a moved piece slides
 const fresh = () => ({ positions: [opening().map((p, i) => ({ ...p, uid: i }))], moves: [] });
 let game = fresh(), you = "red", level = "learning", started = false;
-let selected = null;     // {x, y} of the reader's piece whose moves are shown
+let selected = null;     // {x, y} of the piece whose moves are shown: the reader's, or the computer's to look at
 let shown = null;        // an arrow on the board: {m, why: "hint" | "better"}
 let line = null;         // a hint's line on show, instead of the game: {ply, positions, moves, step}
 let better = null;       // after a move that gave too much away: {ply, m, cost} for the position before it
@@ -114,12 +116,18 @@ function marks() {
     return { you, pieces: line.positions[line.step], selected: null, moves: [], crosses: [], last: null, check: null, adv: null,
       arrows: line.moves.slice(0, line.step).map((m, i) => ({ from: m.from, x: m.x, y: m.y, why: "line", n: i + 1 })) };
   }
-  const pos = current(game), side = toMove(game), a = selected ? analyse(pos, selected.x, selected.y) : null;
+  const pos = current(game), side = toMove(game), l = selected ? look(pos, selected.x, selected.y) : null;
+  // a piece to look at: the computer's, or the reader's own when it isn't their move (its moves drawn hollow and dashed)
+  const inspect = !!l && (l.piece.side !== you || !yourTurn());
+  const a = l && !inspect ? analyse(pos, selected.x, selected.y) : null;
   const g = started && inCheck(pos, side) ? pos.find(p => p.side === side && p.kind === "general") : null;
+  const ready = l && shown && shown.why === "hint" && selected.x === shown.m.from.x && selected.y === shown.m.from.y;
   return {
-    you, pieces: pos, selected,
-    moves: a ? a.moves.map(m => ({ x: m.x, y: m.y, capture: !!m.capture })) : [],
+    you, pieces: pos, selected: l ? selected : null, inspect,
+    moves: l ? l.moves.map(m => ({ x: m.x, y: m.y, capture: !!m.capture })) : [],
     crosses: a ? a.blocked.filter(b => b.why === "check" || b.why === "face").map(b => ({ x: b.x, y: b.y, onPiece: !!pieceAt(pos, b.x, b.y) })) : [],
+    // the hint's point while its piece is shown: one tap plays it
+    hintTo: ready ? { x: shown.m.x, y: shown.m.y, onPiece: !!pieceAt(pos, shown.m.x, shown.m.y) } : null,
     last: game.moves[game.moves.length - 1] || null,
     check: g ? { x: g.x, y: g.y } : null,
     arrows: shown ? [{ from: shown.m.from, x: shown.m.x, y: shown.m.y, why: shown.why }] : [],
@@ -148,10 +156,20 @@ function draw() {
   if (s.check) {
     hi += `<g class="chk" ${at(s.check.x, s.check.y)}><circle r="58"/><path d="M0 -58v-14M0 58v14M-58 0h-14M58 0h14M-41 -41l-10 -10M41 -41l10 -10M41 41l10 10M-41 41l-10 10"/></g>`;
   }
-  if (s.selected) {
+  if (s.selected && s.inspect) {  // a piece to look at: a dashed halo, hollow dashed rings, and sights on what it could take
+    lo += `<circle class="look" cx="${X(vx(s.selected.x))}" cy="${Y(vy(s.selected.y))}" r="53"/>`;
+    for (const m of s.moves) {
+      if (m.capture) hi += `<g class="sight" ${at(m.x, m.y)}><path class="sd" d="${SIGHT}"/><path class="sc" d="${SIGHT}"/></g>`;
+      else lo += `<circle class="lk" cx="${X(vx(m.x))}" cy="${Y(vy(m.y))}" r="17"/>`;
+    }
+  } else if (s.selected) {
     lo += `<g class="sel" ${at(s.selected.x, s.selected.y)}><circle class="halo" r="54"/><circle class="gap" r="47"/></g>`;
     for (const m of s.moves) if (m.capture) hi += MARK.target(vx(m.x), vy(m.y)); else lo += MARK.ring(vx(m.x), vy(m.y));
     for (const c of s.crosses) if (c.onPiece) hi += MARK.cross(vx(c.x), vy(c.y), true); else lo += MARK.cross(vx(c.x), vy(c.y), false);
+  }
+  if (s.hintTo) {  // the hint's point, in the arrow's bronze: a filled disc, or a wide ring round a piece to take
+    if (s.hintTo.onPiece) hi += `<circle class="hto ring" cx="${X(vx(s.hintTo.x))}" cy="${Y(vy(s.hintTo.y))}" r="60"/>`;
+    else lo += `<circle class="hto" cx="${X(vx(s.hintTo.x))}" cy="${Y(vy(s.hintTo.y))}" r="21"/>`;
   }
   // the advisor's marks: pieces in the way (the guide's square), pieces that can be taken, points not allowed, and the
   // other pieces it names (a dashed ring); its paths are dotted arrows
@@ -177,7 +195,6 @@ function draw() {
   overEl.innerHTML = hi;
   label();
   numbers();
-  advisor.place();
 }
 
 // a line's numbers in 3D, laid over the model halfway along each arrow (in 2D the drawing carries them)
@@ -200,14 +217,16 @@ function pointAt(x, y) {
 
 // what each point says to a screen reader and the keyboard: the piece on it, or what the chosen piece can do there
 function label() {
-  const pos = current(game), a = selected ? analyse(pos, selected.x, selected.y) : null;
+  const pos = current(game), l = selected ? look(pos, selected.x, selected.y) : null;
+  const inspect = !!l && (l.piece.side !== you || !yourTurn()), a = l && { moves: l.moves };
   hits.setAttribute("aria-label", flip()
     ? t("The board, black at the bottom. Files count from black's right, ranks from black's side.")
     : t("The board, red at the bottom. Files count from red's right, ranks from red's side."));
   for (const b of hits.children) {
     const x = +b.dataset.x, y = +b.dataset.y, p = pieceAt(pos, x, y), here = where(x, y);
     const m = a && a.moves.find(q => q.x === x && q.y === y);
-    let s = m ? (m.capture ? fill(t("Capture the {piece} on {pos}"), { piece: name(m.capture), pos: here }) : fill(t("Move to {pos}"), { pos: here }))
+    let s = m && inspect ? (m.capture ? cap(fill(t("{piece} on {pos}, which it could take"), { piece: name(m.capture), pos: here })) : cap(fill(t("{pos}, where it could move"), { pos: here })))
+      : m ? (m.capture ? fill(t("Capture the {piece} on {pos}"), { piece: name(m.capture), pos: here }) : fill(t("Move to {pos}"), { pos: here }))
       : p ? cap(fill(t("{piece} on {pos}"), { piece: name(p), pos: here })) : cap(here);
     if (selected && selected.x === x && selected.y === y) s += t(", chosen");
     b.setAttribute("aria-label", s);
@@ -215,7 +234,7 @@ function label() {
     b.style.top = `${Y(vy(y)) / 11.36}%`;
     b.tabIndex = focusAt.x === x && focusAt.y === y ? 0 : -1;
   }
-  hits.setAttribute("aria-disabled", String(!yourTurn()));
+  hits.setAttribute("aria-disabled", String(!started));  // any piece can be looked at once a game is on
 }
 
 // --- the reader's turn ----------------------------------------------------------------------------------------------
@@ -234,34 +253,143 @@ function onTap(e) {
   choose(+b.dataset.x, +b.dataset.y, e.detail === 0);
 }
 
+// A tap (play-state.js tap()): on any piece, its moves; on the same piece again, its card (the moves stay); on one of the
+// reader's own points, the move, when it's their turn; anywhere else, nothing shown.
 function choose(x, y, keyboard) {
   if (moving) return;  // the board is changing style: a tap waits for it to finish
   if (line) { endLine(); return; }  // a tap on the board brings the game back
   focusAt = { x, y };
-  if (!yourTurn()) { draw(); return; }
-  const pos = current(game), p = pieceAt(pos, x, y);
-  if (selected && legal(game, selected.x, selected.y, x, y)) return yours(selected.x, selected.y, x, y, keyboard);
-  if (p && p.side === you && !(selected && selected.x === x && selected.y === y)) {
-    selected = { x, y };
-    draw();
+  if (!started) { draw(); return; }
+  const pos = current(game), was = selected;
+  const r = tap({ sel: selected && pieceAt(pos, selected.x, selected.y) ? selected : null, card: trayKind() === "card" }, x, y,
+    { pos, you, canMove: yourTurn(), legal: (a, b, c, d) => !!legal(game, a, b, c, d) });
+  if (r.play) return yours(r.play.from.x, r.play.from.y, r.play.x, r.play.y, keyboard);
+  selected = r.sel;
+  if (!r.card) trayClose(null, true);  // the most recent wins: a tap on the board closes what the tray showed
+  draw();
+  const p = selected && pieceAt(pos, selected.x, selected.y);
+  if (r.card) openCard(p);
+  else if (p && !(was && was.x === p.x && was.y === p.y)) {
     tellChoice(p);
-    teachChoice(p);
-  } else {
-    selected = null;
-    draw();
-  }
+    if (p.side === you && yourTurn()) teachChoice(p);
+  } else if (!p) seen("");
   if (keyboard) focusPoint();
 }
 
+// what a shown piece can do, in words, on the line under the status: its points, and what it could take
 function tellChoice(p) {
-  const a = analyse(current(game), p.x, p.y), n = a.moves.length;
-  const crosses = a.blocked.filter(b => b.why === "check" || b.why === "face");
-  let s = cap(fill(t("{piece} on {pos}"), { piece: name(p), pos: where(p.x, p.y) })) + (EN ? ": " : "：") +
-    (n === 0 ? t("it has no legal move.") : n === 1 ? t("one point it can move to.") : fill(t("{n} points it can move to."), { n }));
-  if (crosses.some(b => b.why === "face")) s += " " + t("A cross: there the two generals would face each other.");
-  else if (crosses.length) s += " " + t("A cross: moving there would leave your general in check.");
-  say(esc(s));
+  const l = look(current(game), p.x, p.y), n = l.moves.length, mine = p.side === you;
+  let s = cap(fill(t("{piece} on {pos}"), { piece: name(p), pos: where(p.x, p.y) })) + (EN ? ": " : "：");
+  if (!mine && l.threats.length) {
+    const targets = list(l.threats.map(q => fill(t("your {piece} on {pos}"), { piece: plain(q), pos: where(q.x, q.y) })));
+    s += n === 1 ? fill(t("one point it can move to, and it attacks {targets}."), { targets }) : fill(t("{n} points it can move to, and it attacks {targets}."), { n, targets });
+  } else {
+    s += n === 0 ? t("it has no legal move.") : n === 1 ? t("one point it can move to.") : fill(t("{n} points it can move to."), { n });
+  }
+  if (mine && yourTurn()) {
+    const crosses = analyse(current(game), p.x, p.y).blocked.filter(b => b.why === "check" || b.why === "face");
+    if (crosses.some(b => b.why === "face")) s += " " + t("A cross: there the two generals would face each other.");
+    else if (crosses.length) s += " " + t("A cross: moving there would leave your general in check.");
+  } else if (mine && !over()) s += " " + t("You can move it on your turn.");
+  // the first few times, a cue for the card (one cue at a time, and none once the reader has opened a card)
+  if (!cues.card && (cues.chose || 0) < 3) { s += " " + t("Tap it again to see what this piece is."); cues.chose = (cues.chose || 0) + 1; keepCues(); }
+  if (!mine && !cues.enemy) { cues.enemy = true; keepCues(); }
+  seen(esc(s));
 }
+// a piece's plain name for the reader's own pieces: "horse" in English, its own character (傌, 馬) in Chinese
+const KIND_EN = { general: "general", advisor: "advisor", elephant: "elephant", horse: "horse", chariot: "chariot", cannon: "cannon", soldier: "soldier" };
+const plain = q => (EN || !words() ? KIND_EN[q.kind] : W.pieces[q.side][q.kind]);
+const list = items => (EN ? (items.length < 3 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`) : items.join("、"));
+const seenEl = $("seen");
+const seen = html => { seenEl.innerHTML = html; };
+
+// --- the piece card -------------------------------------------------------------------------------------------------
+// what the piece is and how it moves: its top, its name and character with readings, what the top shows, the lid's
+// move diagram, the saying where the guide has one, the rule, and a link to its card in the guide. Every word comes
+// from data/set.json and data/move-guide.json (play-state.js card()).
+const GUIDE_LINK = { general: t("The general in the guide"), advisor: t("The advisor in the guide"), elephant: t("The elephant in the guide"),
+  horse: t("The horse in the guide"), chariot: t("The chariot in the guide"), cannon: t("The cannon in the guide"), soldier: t("The soldier in the guide") };
+const PAGE_LANG = EN ? "en" : HANS ? "zh-Hans" : "zh-Hant";
+const stackOf = (text, py, jp) => `<span class="say" lang="${ZH_LANG}" aria-hidden="true">` + [...text].map((c, i) =>
+  `<span class="c"><span class="py">${esc(py[i] || "")}</span><b>${esc(c)}</b><span class="jp">${esc(jp[i] || "")}</span></span>`).join("") + "</span>";
+function openCard(p) {
+  if (!p) return;
+  if (!DATA || !GUIDE) { seen(esc(t("The pieces didn't load. Try reloading the page."))); return; }
+  const c = cardOf(DATA, GUIDE, p.side, p.kind, PAGE_LANG), title = cap(name(p)), end = EN ? "." : "。";
+  const html = `<div class="pc-head"><img class="pc-top" src="${top(p)}" alt="${esc(c.top)}" width="88" height="88">` +
+    `<div class="pc-name"><b>${esc(title)}</b><span class="sr">${esc(c.char)}</span>${stackOf(c.char, [c.pinyin], [c.jyutping])}</div>` +
+    `<button type="button" class="adv-x" aria-label="${esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>` +
+    `<p class="pc-story"><b>${esc(t("Top:"))}${SP}${esc(c.top)}${end}</b>${SP}${esc(c.story)}</p>` +
+    `<div class="pc-move">${c.guide ? diagram(c.guide) : ""}<div class="pc-how">` +
+    (c.saying ? `<p class="pc-say"><span class="sr">${esc(c.saying.text)}</span>${stackOf(c.saying.text, c.saying.pinyin, c.saying.jyutping)}<span class="pc-gloss">${esc(c.saying.def)}</span></p>` : "") +
+    `<p class="pc-rule">${esc(c.rule)}</p></div></div>` +
+    `<a class="adv-link" href="guide.html#${c.id}">${esc(GUIDE_LINK[c.id])}</a>`;
+  const el = document.createElement("aside");
+  el.className = "adv pcard";
+  el.setAttribute("aria-label", title);
+  el.innerHTML = html;
+  el.querySelector(".adv-x").addEventListener("click", () => trayClose("card"));
+  trayOpen("card", el);
+  announce(`${title}, ${c.char}${end} ${c.rule}`);
+  if (!cues.card) { cues.card = true; keepCues(); }
+  seen("");
+}
+// a tap anywhere off the board and off the tray closes the card
+document.addEventListener("pointerdown", e => {
+  if (trayKind() === "card" && !trayEl.contains(e.target) && !field.contains(e.target)) trayClose("card");
+});
+
+// --- the tray: under the board on a phone, beside it on a wide screen; one thing at a time, in a box of a fixed
+// height, so the board never moves. The status (with what a tapped piece can do) is its home; a hint, an advisor's
+// note, a piece's card or a hint's line takes its place, the most recent winning, and closing one goes home (to the
+// hint, while one is up and its piece shown). One taller than the box opens as a sheet over what's below the board,
+// never over the board, and scrolls. -----------------------------------------------------------------------------------
+const trayEl = $("tray"), trayHome = $("tray-home"), trayView = $("tray-view");
+let view = null;  // {kind, el, onClose} on show over the home view
+const trayKind = () => (view ? view.kind : "home");
+const hintUp = () => shown && shown.why === "hint" && selected && selected.x === shown.m.from.x && selected.y === shown.m.from.y && yourTurn();
+function trayOpen(kind, el, onClose = null) {
+  trayClose(null, false);
+  view = { kind, el, onClose };
+  trayView.replaceChildren(el);
+  trayView.hidden = false;
+  trayHome.setAttribute("aria-hidden", "true");
+  fitTray();
+}
+/** Close the view of `kind` (any, if null); back home, or to the hint when `back` and one is up. */
+function trayClose(kind = null, back = true) {
+  if (!view || (kind && view.kind !== kind)) return;
+  const v = view, had = trayView.contains(document.activeElement);
+  view = null;
+  trayView.replaceChildren();
+  trayView.hidden = true;
+  trayView.classList.remove("sheet");
+  trayHome.removeAttribute("aria-hidden");
+  if (v.onClose) v.onClose();
+  if (back && v.kind !== "hint" && hintUp()) hintView();
+  if (had) { const b = trayView.querySelector("button"); if (b) b.focus({ preventScroll: true }); else focusPoint(); }
+}
+// a view taller than the tray opens over what's below it, as far as the window's bottom, and scrolls
+function fitTray() {
+  if (!view) return;
+  const room = Math.max(trayEl.offsetHeight, innerHeight - trayEl.getBoundingClientRect().top - 8);
+  trayView.style.maxHeight = `${Math.round(room)}px`;
+  trayView.classList.toggle("sheet", trayView.scrollHeight > trayEl.offsetHeight + 1);
+}
+addEventListener("resize", fitTray);
+addEventListener("scroll", fitTray, { passive: true });
+// Escape closes what's over the home view (the line player has its own: back to the game)
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || !view || view.kind === "hint") return;
+  if (view.kind === "line") endLine(); else trayClose();
+});
+const liveEl = $("tray-live");
+function announce(text) { liveEl.textContent = ""; requestAnimationFrame(() => { liveEl.textContent = text; }); }
+
+// --- first-time cues: a few, once each, kept in localStorage "xq-play-cues" --------------------------------------
+const CUES = "xq-play-cues";
+const cues = (() => { try { return JSON.parse(localStorage.getItem(CUES)) || {}; } catch (e) { return {}; } })();
+function keepCues() { try { localStorage.setItem(CUES, JSON.stringify(cues)); } catch (e) { /* not kept */ } }
 
 function yours(fx, fy, x, y, keyboard) {
   const m = { from: { x: fx, y: fy }, x, y }, ply = game.moves.length, text = describe(ply, m);
@@ -270,6 +398,7 @@ function yours(fx, fy, x, y, keyboard) {
   selected = null;
   shown = null;
   better = null;
+  seen("");
   focusAt = { x, y };
   draw();
   if (keyboard) focusPoint();
@@ -334,6 +463,7 @@ function answered(a) {
     quiet();
     game = move(game, m.from.x, m.from.y, m.x, m.y);
     shown = null;
+    if (selected) { selected = null; seen(""); }  // the board has changed under whatever was being looked at
     draw();
     record();
     after(text, false);
@@ -395,6 +525,8 @@ function after(text, byYou) {
   }
   if (!end) html += `<p class="turn">${side === you ? esc(t("Your move.")) : `<span class="spin" aria-hidden="true"></span>${esc(t("The computer is thinking…"))}`}</p>`;
   say(html);
+  // once, near the start of a first game: the computer's pieces can be looked at too
+  if (!end && side === you && !cues.enemy && !cues.told && !selected) { cues.told = true; keepCues(); seen(esc(t("Tap one of the computer's pieces to see how it moves."))); }
   controls();
   if (!end && side !== you) ask("move");
   if (end) teachEnd(end);
@@ -418,20 +550,38 @@ function result(end) {
     `<p>${esc(why)}</p></div>`;
 }
 
+// A hint arrives with its piece already shown and its point marked in the arrow's bronze: one tap on the point, or
+// Play it, plays it. Whatever was shown before (another piece, a card, a note) gives way. Before this, a hint showed
+// the piece chosen but said nothing of it, and a tap on the piece itself (the natural way to pick it up) put it down
+// again, so taking a hint cost three taps.
 function hinted(m) {
-  selected = { x: m.from.x, y: m.from.y };
+  selected = hintedState({ sel: selected, card: trayKind() === "card" }, m).sel;
   shown = { m, why: "hint" };
-  advisor.hide();
-  if (line) { line = null; lineBox.hidden = true; }  // a new hint replaces a line on show
+  if (line) { line = null; }  // a new hint replaces a line on show
+  trayClose(null, false);
+  seen("");
   draw();
-  const why = advOn() ? advisor.explain(current(game), m) : [];
-  say(`<p class="hintline">${esc(t("Hint:"))}${SP}${describe(game.moves.length, m)}` +
-    (why.length ? `<span class="hintwhy">${why.map(esc).join(SP)}</span>` : "") + "</p>" +
-    (advOn() ? `<button type="button" class="btn line small" id="show-line"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l4-4 3 3 7-7"/><path d="M12.5 7H17v4.5"/></svg>${esc(t("Show the line"))}</button>` : "") +
-    `<p class="turn">${esc(t("Your move."))}</p>`);
-  const b = $("show-line");
-  if (b) b.addEventListener("click", () => showLine(m, b));
+  say(`<p class="turn">${esc(t("Your move."))}</p>`);
+  hintView();
   controls();
+}
+// the hint in the tray: what it is and does, Play it, and (with the advisor) Show the line
+function hintView() {
+  const m = shown.m, why = advOn() ? advisor.explain(current(game), m) : [];
+  const el = document.createElement("div");
+  el.className = "hintview";
+  el.innerHTML = `<p class="hintline">${esc(t("Hint:"))}${SP}${describe(game.moves.length, m)}` +
+    (why.length ? `<span class="hintwhy">${why.map(esc).join(SP)}</span>` : "") + "</p>" +
+    `<div class="hintbtns"><button type="button" class="btn solid small" id="play-hint"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>${esc(t("Play it"))}</button>` +
+    (advOn() ? `<button type="button" class="btn ghost small" id="show-line"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l4-4 3 3 7-7"/><path d="M12.5 7H17v4.5"/></svg>${esc(t("Show the line"))}</button>` : "") +
+    `</div><p class="hintnext">${esc(t("Tap the marked point, or Play it."))}</p>`;
+  trayOpen("hint", el);
+  el.querySelector("#play-hint").addEventListener("click", e => {
+    if (yourTurn() && shown && shown.m === m && legal(game, m.from.x, m.from.y, m.x, m.y)) yours(m.from.x, m.from.y, m.x, m.y, e.detail === 0);
+  });
+  const b = el.querySelector("#show-line");
+  if (b) b.addEventListener("click", () => showLine(m, b));
+  announce(el.querySelector(".hintline").textContent);
 }
 
 // the moves so far, a numbered row per pair
@@ -451,7 +601,7 @@ const floor = () => (you === "black" ? 1 : 0);
 function controls() {
   hintBtn.disabled = !yourTurn();
   backBtn.disabled = game.moves.length <= floor();
-  hits.setAttribute("aria-disabled", String(!yourTurn()));
+  hits.setAttribute("aria-disabled", String(!started));
 }
 
 // --- the keyboard ---------------------------------------------------------------------------------------------------
@@ -461,7 +611,7 @@ function focusPoint() {
 }
 
 function onKey(e) {
-  if (e.key === "Escape" && (advisor.open() || line)) { if (!advisor.open()) endLine(); return; }  // the note closes first
+  if (e.key === "Escape" && view && view.kind !== "hint") return;  // the tray's view closes first (its own listener)
   const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (step) {
     e.preventDefault();
@@ -470,6 +620,7 @@ function onKey(e) {
     focusPoint();
   } else if (e.key === "Escape" && selected) {
     selected = null;
+    seen("");
     draw();
     focusPoint();
   }
@@ -481,6 +632,7 @@ function preview() {  // before a game: the opening, turned to the side the read
   game = fresh();
   selected = shown = better = null;
   quiet();
+  seen("");
   focusAt = { x: 4, y: flip() ? 0 : 9 };
   draw();
   showAdv();
@@ -512,6 +664,7 @@ function back() {
   quiet();
   game = takeBack(game, Math.min(n, game.moves.length - floor()));
   selected = shown = null;
+  seen("");
   if (better && better.ply === game.moves.length && toMove(game) === you) {
     shown = { m: better.m, why: "better" };
     selected = { x: better.m.from.x, y: better.m.from.y };
@@ -551,7 +704,7 @@ function setAdv(v) {
   advChoice = v;
   try { localStorage.setItem(ADV, v); } catch (e) { /* private mode: not kept */ }
   showAdv();
-  if (!advOn()) { advisor.hide(); return; }
+  if (!advOn()) { advisor.hide(); if (trayKind() === "hint") hintView(); return; }
   if (yourTurn()) advise();
 }
 advBtns.forEach(b => b.addEventListener("click", () => setAdv(b.dataset.adv)));
@@ -564,8 +717,8 @@ let warned = null;       // the last warning said, {ply, line}: the same one isn
 // before the board changes: the note goes, a line on show goes, and answers still on their way are dropped
 function quiet() {
   adviceN++;
-  advisor.hide();
-  if (line) { line = null; lineBox.hidden = true; }
+  line = null;
+  trayClose(null, false);  // the note, card, hint or line goes, and the board's marks with it
 }
 
 // the reader's turn: the most urgent warning the engine bears out, else an idea the board shows, else nothing
@@ -576,6 +729,7 @@ function advise() {
   // the first warning whose claims the engine bears out (as many as it needs), unless it was said at the last turn
   const speak = ok => {
     if (n !== adviceN || !yourTurn() || line || !advOn() || toldAt === ply) return;
+    if (view && view.kind !== "note") return;  // the reader opened something (a card, a hint) meanwhile: it stays
     const again = w => warned && warned.ply === ply - 2 && warned.line === w.line;
     // the status's mistake note may already name this piece and this danger ("That left your horse to be taken")
     const named = better && better.cost, told = w => w.kind === "danger" && named && named.x === w.x && named.y === w.y;
@@ -644,8 +798,8 @@ function showLine(m, btn) {
       if (outcome(g)) break;
     }
     if (ms.length < 3 && !outcome(g)) { btn.hidden = true; return; }
-    advisor.hide();
     line = { ply, positions: g.positions.slice(ply), moves: ms, step: 1 };
+    trayOpen("line", lineBox, () => { if (line) { line = null; draw(); } });
     lineBox.hidden = false;
     lineStep();
     linePrev.focus({ preventScroll: true });
@@ -664,16 +818,14 @@ function lineStep() {
 }
 function endLine() {
   if (!line) return;
-  const had = lineBox.contains(document.activeElement);
   line = null;
-  lineBox.hidden = true;
   draw();
-  if (had) { const b = $("show-line"); if (b) b.focus({ preventScroll: true }); else focusPoint(); }
+  trayClose("line");  // back to the hint, one tap from playing it
 }
 linePrev.addEventListener("click", () => { if (line && line.step > 1) { line.step--; lineStep(); if (linePrev.disabled) lineNext.focus(); } });
 lineNext.addEventListener("click", () => { if (line && line.step < line.moves.length) { line.step++; lineStep(); if (lineNext.disabled) linePrev.focus(); } });
 $("line-end").addEventListener("click", endLine);
-lineBox.addEventListener("keydown", e => { if (e.key === "Escape") endLine(); });
+
 
 // --- 2D or 3D ----------------------------------------------------------------------------------------------------------
 const STYLE = "xq-play-style", FADE = 260, FLY = 560, PLAIN = 200;  // ms: the crossfade, the camera's move, both for reduced motion
@@ -700,8 +852,8 @@ function load3d() {
     note.hidden = false;
     note.textContent = t("Loading the 3D board…");
     const box = field.querySelector(".play3d");
-    loading3d = import("./play3d.js?v=70cf68cc45").then(m => m.start(box, {
-      root: ROOT, reduced: REDUCE.matches, onTap: (x, y) => choose(x, y, false), onFrame: () => { numbers(); advisor.place(); },
+    loading3d = import("./play3d.js?v=c803cf4ee7").then(m => m.start(box, {
+      root: ROOT, reduced: REDUCE.matches, onTap: (x, y) => choose(x, y, false), onFrame: numbers,
       onProgress: f => { note.textContent = fill(t("Loading the 3D board: {p}%"), { p: Math.round(f * 100) }); },
     })).then(v => { view3d = v; v.draw(marks()); note.hidden = true; return v; }, e => { note.hidden = true; loading3d = null; throw e; });
   }
@@ -782,16 +934,12 @@ function setStyle(v) {
 styleBtns.forEach(b => b.addEventListener("click", () => setStyle(b.dataset.style)));
 
 build();
-// one column (the board above the panel, as on a phone): the advisor's note sits under the board, not on it
-const ONE_COLUMN = matchMedia("(max-width: 900px)");
 advisor.init({
-  t, fill, esc, cap, en: EN, hans: HANS, name, where, you: () => you, at: pointAt, docked: () => ONE_COLUMN.matches,
+  t, fill, esc, cap, en: EN, hans: HANS, name, where, you: () => you, announce,
   advisor: side => (words() ? W.pieces[side].advisor : side === "red" ? "仕" : "士"),
   top: side => top({ side, kind: "advisor" }),
-  spacing: () => { const a = pointAt(0, 4), b = pointAt(0, 5); return Math.hypot(a.x - b.x, a.y - b.y); },
-}, field, () => draw());
-ONE_COLUMN.addEventListener("change", () => advisor.place());
-advisor.closing(focusPoint);
+  open: (kind, el, onClose) => trayOpen(kind, el, onClose), close: kind => trayClose(kind),
+}, () => draw());
 preview();
 try { if (localStorage.getItem(STYLE) === "3d") setStyle("3d"); } catch (e) { /* private mode: 2D */ }
 setup.addEventListener("change", preview);
@@ -800,3 +948,4 @@ hintBtn.addEventListener("click", () => { if (yourTurn()) { say(`<p class="turn"
 backBtn.addEventListener("click", back);
 newBtn.addEventListener("click", again);
 fetch(ROOT + "data/set.json").then(r => r.json()).then(d => { DATA = d; words(); if (started) record(); }).catch(() => {});
+fetch(ROOT + "data/move-guide.json").then(r => r.json()).then(g => { GUIDE = g; }).catch(() => {});

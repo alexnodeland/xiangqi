@@ -103,19 +103,27 @@ site use the custom domain, and `tests/test_site.py` holds that.
     most one unasked note a turn: a piece the other side can take at a profit, a capture that wins, then check, a mate
     threat or a fork from the computer's last move; never a danger the status's mistake note already names. While a note
     is open the board marks what it names, on both boards (`advisor.marks()`: the guide's square, capture ring and
-    cross, a dashed ring, dotted arrows; `advise.js` `ideaMarks()` for an idea's instance). On one column (≤ 900 px) the
-    note docks under the board with a pointer to its piece's file; beside the board it floats but never over a piece it
-    names, else it docks too. A hint says what its move does (from `effects()`), with "Show the line": the engine's next
-    moves, each proved legal by `moves.js`, as numbered arrows. Each rule or pattern is told once (localStorage
-    `xq-advisor-seen`); the switch is `xq-play-advisor`, on at Learning until set. `advise.js` is pure and
-    `tests/advise.test.mjs` holds every claim to true and false positions. **Material claims (a piece to be lost, a
-    capture that wins, the two captures of a fork) are said only when the worker's `confirm` finds the whole gain at
-    depths 3, 4 and 5** (`XQ_CONFIRM`, 20 engine units a claimed point); `tests/advise-engine.test.mjs` replays random
-    and self-play games and fails on any said claim the search at depth 6 doesn't bear out (on three other seeds, 1 in
-    309 wasn't). Where the rules and the engine disagree, the advisor says nothing. What a hint's explanation says is
-    rule facts only (attacked, guarded, nothing attacks it), with no engine claim. Tactic names in Chinese need two
-    dictionaries (`ref/sayings-and-talk.md`): of 蹩馬腿, 塞象眼, 空頭炮, 馬後炮 and 炮架 only 馬後炮 passed, so the rest are told in
-    plain words.
+    cross, a dashed ring, dotted arrows; `advise.js` `ideaMarks()` for an idea's instance). The note shows in the tray
+    (below). A hint says what its move does (from `effects()`), with "Show the line": the engine's next moves, each
+    proved legal by `moves.js`, as numbered arrows. Each rule or pattern is told once (localStorage `xq-advisor-seen`);
+    the switch is `xq-play-advisor`, on at Learning until set. `advise.js` is pure and `tests/advise.test.mjs` holds
+    every claim to true and false positions. **Material claims (a piece to be lost, a capture that wins, the two
+    captures of a fork) are said only when the worker's `confirm` finds the whole gain at depths 3, 4 and 5**
+    (`XQ_CONFIRM`, 20 engine units a claimed point); `tests/advise-engine.test.mjs` replays random and self-play games
+    and fails on any said claim the search at depth 6 doesn't bear out (on three other seeds, 1 in 309 wasn't). Where
+    the rules and the engine disagree, the advisor says nothing. What a hint's explanation says is rule facts only
+    (attacked, guarded, nothing attacks it), with no engine claim. Tactic names in Chinese need two dictionaries
+    (`ref/sayings-and-talk.md`): of 蹩馬腿, 塞象眼, 空頭炮, 馬後炮 and 炮架 only 馬後炮 passed, so the rest are told in plain words.
+  - **Taps, the piece card and the tray** (`docs/js/play-state.js`, pure, `tests/play-state.test.mjs`): a tap on any
+    piece, the computer's too, shows where it can go (moves.js analyse, as if it were its side's turn; a looked-at piece
+    is drawn with a dashed halo, hollow dashed rings and four-tick sights on what it could take); a second tap opens its
+    card (top, name, character with readings, the top's story, the lid's diagram, the saying, the rule, a guide link;
+    every word from set.json and move-guide.json) with the moves still shown; a tap on one of the reader's points plays.
+    A hint arrives with its piece shown and its point in bronze, one tap or Play it away. The **tray** (`#tray`) shows
+    one thing at a time in a box of a fixed height, so the board never moves: home is the status and the line about a
+    tapped piece; a hint, an advisor's note, a card or a hint's line lies over it, the most recent winning, closing back
+    home (or to the hint while one is up); a taller one opens as a sheet below, never over the board. First-time cues
+    are kept in localStorage `xq-play-cues`.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.

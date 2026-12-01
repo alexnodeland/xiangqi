@@ -275,7 +275,6 @@
   "To try the rules in a whole game, <a href=\"play.html\">play the computer</a>: the board shows every legal move, and you can ask for a hint or take a move back.": "想在一整盤棋中試試這些規則，可以<a href=\"play.html\">與電腦對弈</a>：棋盤會標示每一步合法的走法，你也可以看提示或悔棋。",
   "The computer is <a href=\"https://github.com/xqbase/xqwlight\">XQWLight</a> by Morning Yellow (xqbase.com), free software under the <a href=\"vendor/xqwlight-6221733/LICENSE\">GNU GPL, version 2 or later</a>, as is the short script that runs it here. It runs in your browser, unchanged from <a href=\"vendor/xqwlight-6221733/README.md\">its published source</a>, and only once you start a game.": "電腦對手是 Morning Yellow（xqbase.com）編寫的 <a href=\"https://github.com/xqbase/xqwlight\">XQWLight</a>，屬自由軟件，以 <a href=\"vendor/xqwlight-6221733/LICENSE\">GNU GPL 第 2 版或其後版本</a>授權；在本站運行它的那段簡短程式碼也以同一許可證授權。它在你的瀏覽器中運行，與<a href=\"vendor/xqwlight-6221733/README.md\">公開的原始碼</a>完全相同，而且要在你開始對局後才會載入。",
   "The Chinese pages are translated from the English; corrections are welcome on <a href=\"https://github.com/alexnodeland/xiangqi/issues\">GitHub</a>. A remix of <a href=\"https://makerworld.com/models/153096\">“Chinese Chess w/magnets!” by Josh-3D</a>. Models, renders and guide text: <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/\">CC BY-NC-SA 4.0</a>. Code: MIT, except the play page's engine and the script that runs it (GPL). Fonts: LXGW WenKai and Noto (OFL). Glyph tracings: public domain.": "中文版譯自英文版，繁體依香港用語；如有錯漏，歡迎在 <a href=\"https://github.com/alexnodeland/xiangqi/issues\">GitHub</a> 指正。本作改編自 <a href=\"https://makerworld.com/models/153096\">Josh-3D 的「Chinese Chess w/magnets!」</a>。模型、渲染圖和指南文字：<a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/\">CC BY-NC-SA 4.0</a>。程式碼：MIT，下棋頁的電腦對手及運行它的程式碼除外（GPL）。字型：霞鶩文楷及 Noto（OFL）。古文字描摹：公有領域。",
-  "A whole game against a computer opponent. Tap one of your pieces to see where it can go, then tap a ring to move it there. Stuck? Ask for a hint, or take your move back. With the advisor on, your own advisor piece points out what's in danger and explains each rule as it comes up.": "與電腦下一整盤棋。點按你的一枚棋子，看看它可以走到哪裏，再點按一個圓圈，把它走過去。想不出怎樣走？可以看提示，也可以悔棋。開啟提點後，你自己的仕（士）會指出哪些棋子有危險，並在每條規則出現時加以說明。",
   "Advisor": "提點",
   "On": "開",
   "Off": "關",
@@ -285,7 +284,11 @@
   "Show the ideas again": "再次說明各個要點",
   "a hint's line, move by move": "提示之後的走法，按次序",
   "the advisor's arrow: what can take a piece, or a move a rule stops": "提點的箭頭：可以吃掉某枚棋子的路線，或被規則禁止的一步",
-  "a piece the advisor names": "提點所說的棋子"
+  "a piece the advisor names": "提點所說的棋子",
+  "A whole game against a computer opponent. Tap one of your pieces to see where it can go, then tap a ring to move it there. Tap any piece, the computer's too, to see how it moves, and tap it again to see what it is. Stuck? Ask for a hint, or take your move back. With the advisor on, your own advisor piece points out what's in danger and explains each rule as it comes up.": "與電腦下一整盤棋。點按你的一枚棋子，看看它可以走到哪裏，再點按一個圓圈，把它走過去。點按任何一枚棋子，包括電腦的，看看它怎樣走；再點按一次，看看它是甚麼棋子。想不出怎樣走？可以看提示，也可以悔棋。開啟提點後，你自己的仕（士）會指出哪些棋子有危險，並在每條規則出現時加以說明。",
+  "the hint's point: tap it to play the hint": "提示的落點：點按便走這一步",
+  "where a piece you're looking at can go": "你正在查看的棋子可以走到的點",
+  "a piece it could take": "它可以吃掉的棋子"
  },
  "js": {
   "Loading the model": "正在載入模型",
@@ -516,6 +519,17 @@
   "After it, nothing attacks your {piece}.": "走了這一步，再沒有棋子攻擊你的{piece}。",
   "move the cannon's screen out of its line": "把炮與主帥之間的那枚棋子移開",
   "The {piece} on {pos} attacks three of your pieces at once.": "{pos}的{piece}同時攻擊你的三枚棋子。",
-  "The {piece} on {pos} attacks {n} of your pieces at once.": "{pos}的{piece}同時攻擊你的 {n} 枚棋子。"
+  "The {piece} on {pos} attacks {n} of your pieces at once.": "{pos}的{piece}同時攻擊你的 {n} 枚棋子。",
+  "{piece} on {pos}, which it could take": "{pos}的{piece}，它可以吃掉",
+  "{pos}, where it could move": "{pos}，它可以走到這裏",
+  "your {piece} on {pos}": "你在{pos}的{piece}",
+  "one point it can move to, and it attacks {targets}.": "有一個點可以走，而且它正攻擊{targets}。",
+  "{n} points it can move to, and it attacks {targets}.": "有 {n} 個點可以走，而且它正攻擊{targets}。",
+  "You can move it on your turn.": "輪到你時便可以走它。",
+  "Tap it again to see what this piece is.": "再點按一次，看看這是甚麼棋子。",
+  "Tap one of the computer's pieces to see how it moves.": "點按電腦的一枚棋子，看看它怎樣走。",
+  "The chariot in the guide": "指南中的俥和車",
+  "Play it": "走這一步",
+  "Tap the marked point, or Play it.": "點按標出的點，或按「走這一步」。"
  }
 }

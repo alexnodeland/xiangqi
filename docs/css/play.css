@@ -21,6 +21,18 @@
 .play-field .hint.path .ar{stroke:#efe4cf;stroke-width:2.6;stroke-dasharray:0.1 3.6}  /* the advisor's paths: dotted cream */
 .play-field .hint.path .ah{fill:#efe4cf}
 .play-field .advring{fill:none;stroke:#efe4cf;stroke-width:6;stroke-dasharray:14 9}  /* a piece the advisor names */
+/* a piece to look at (the computer's, or the reader's when it isn't their move): a dashed halo, hollow dashed rings
+   where it can go, and sights (four ticks) on what it could take; the hint's point in the arrow's bronze */
+.play-field .look{fill:none;stroke:#dcb873;stroke-width:6;stroke-dasharray:16 10}
+.play-field .lk{fill:none;stroke:#efe4cf;stroke-width:5;stroke-dasharray:8 6}
+.play-field .sight .sd{fill:none;stroke:#2e1a0a;stroke-width:13;stroke-linecap:round}
+.play-field .sight .sc{fill:none;stroke:#efe4cf;stroke-width:7;stroke-linecap:round}
+.play-field .hto{fill:#dcb873;stroke:#2e1a0a;stroke-width:5}
+.play-field .hto.ring{fill:none;stroke:#dcb873;stroke-width:9}
+.play-key .hto{fill:#dcb873;stroke:#2e1a0a;stroke-width:1.5}
+.play-key .lk{fill:none;stroke:#efe4cf;stroke-width:2;stroke-dasharray:3.5 2.5}
+.play-key .pr{fill:#e1ded6}
+.play-key .sight{fill:none;stroke:#efe4cf;stroke-width:2.6;stroke-linecap:round}
 .play-field .num circle{fill:#2e1a0a;stroke:#dcb873;stroke-width:5}
 .play-field .num text{fill:#f2e9d8;font:700 30px "Noto Sans",sans-serif;text-anchor:middle;dominant-baseline:central}
 .play-hits[aria-disabled=true] button{cursor:default}
@@ -52,7 +64,7 @@
 .start svg{width:15px;height:15px}
 
 .who{margin:0;font-size:15px;color:var(--mute)}
-.gstatus{min-height:7.5em;display:grid;align-content:start;gap:8px}
+.gstatus{display:grid;align-content:start;gap:8px}
 .gstatus p{margin:0}
 .gstatus .last{font-size:16px}
 .gstatus .turn{font:700 17px/1.4 var(--kai);display:flex;align-items:center;gap:10px}
@@ -97,8 +109,8 @@
   .seg3{grid-template-columns:minmax(0,1fr)}
   .moves{max-height:none;overflow:visible}
   /* during a game on a phone: Hint, Take back and New game sit right under the board, then what just happened */
+  .playing .tray{order:-3}
   .playing .controls{order:-2}
-  .playing .gstatus{order:-1}
 }
 @media(min-width:901px){.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}.seg3 .face{align-items:flex-start}}
 @media(max-width:640px){
@@ -106,7 +118,7 @@
   .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .controls .btn{justify-content:center;padding:12px 6px;font-size:15px;gap:6px}
   .start{justify-self:stretch;justify-content:center}
-  .gstatus{min-height:5.5em}
+  .tray{--tray-h:9.5em}
 }
 @media(max-width:359px){.controls .btn svg{display:none}.seg2{grid-template-columns:minmax(0,1fr)}}
 
@@ -157,13 +169,6 @@
 .adv-who{flex:1;font:700 14px/1.2 var(--kai);color:var(--line2)}
 .adv-x{flex:none;width:44px;height:44px;margin:-6px -10px -6px 0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--line);
   display:grid;place-items:center;cursor:pointer}
-.play-field > .adv{position:absolute;z-index:6}
-/* one column: under the board, in its frame, with a pointer up at its piece's file (--px) */
-.adv-dock:empty{display:none}
-.adv-dock{margin-top:12px}
-.adv.docked{width:auto;box-shadow:none;animation:none}
-.adv.docked::before{content:"";position:absolute;top:-9px;left:calc(var(--px, 50%) - 9px);border:9px solid transparent;border-top:0;
-  border-bottom-color:var(--board3)}
 .adv svg{position:static;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media(hover:hover){.adv-x:hover{background:rgba(242,233,216,.12)}}
 .adv-title{font:700 17px/1.3 var(--kai);margin-bottom:2px!important}
@@ -179,9 +184,45 @@
 .line-nums span{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#2e1a0a;border:2px solid #dcb873;
   color:#f2e9d8;font:700 13px/20px var(--sans);text-align:center}
 .gstatus .hintwhy{display:block;margin-top:4px}
+.gstatus .hintbtns{display:flex;flex-wrap:wrap;gap:8px}
+.gstatus .hintbtns .btn svg{width:14px;height:14px}
+.seen{margin:0;font-size:15.5px;max-width:none;border-left:3px solid var(--rule);padding-left:12px}
+.seen:empty{display:none}
+
+/* the piece card: the same dark note as the advisor's, laid out as a card */
+.pcard .pc-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+.pcard .pc-top{width:88px;height:88px;border-radius:50%;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.pcard .pc-name{flex:1;display:grid;gap:4px;align-content:start;padding-top:4px}
+.pcard .pc-name b{font:700 18px/1.25 var(--kai)}
+.pcard .say{font-size:40px;color:var(--line)}
+.pcard .say .py{color:var(--bronze-lt)}
+.pcard .say .jp{color:var(--line2)}
+.pcard .pc-story{font-size:14px;color:var(--line2)}
+.pcard .pc-story b{color:var(--line);font-weight:700}
+.pcard .pc-move{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;margin-top:8px}
+.pcard .mg{width:min(120px,34vw);height:auto;display:block}
+.pcard .pc-how{display:grid;gap:6px}
+.pcard .pc-say{display:grid;gap:2px}
+.pcard .pc-say .say{font-size:26px}
+.pcard .pc-gloss{font-size:13.5px;color:var(--line2)}
+.pcard .pc-rule{font-size:14.5px}
 .gstatus .btn.small{justify-self:start;min-height:44px;padding:10px 16px;font-size:15px}
-/* the line's player sits under the board, in its frame, so the board and its buttons are seen together on a phone */
-.linebox{display:grid;gap:8px;margin-top:10px;padding:2px 4px 4px;color:var(--line)}
+/* the tray: one thing at a time in a box of a fixed height, so the board never moves. Home is the status; a hint, an
+   advisor's note, a piece's card or a hint's line lies over it on the board's dark brown, and one taller than the box
+   opens as a sheet over what's below (never over the board), scrolling inside. */
+.tray{position:relative;height:var(--tray-h,10.5em)}
+.tray-home{position:absolute;inset:0;overflow:auto;display:grid;align-content:start;gap:8px;overscroll-behavior:contain}
+.tray-home[aria-hidden=true]{visibility:hidden}
+.tray-view{position:absolute;left:0;right:0;top:0;min-height:100%;overflow:auto;z-index:8;background:var(--board3);color:var(--line);
+  border:1px solid rgba(242,233,216,.18);border-radius:14px;padding:8px 12px 10px;overscroll-behavior:contain}
+.tray-view[hidden]{display:none}
+.tray-view.sheet{box-shadow:0 14px 32px rgba(20,10,0,.42)}
+.tray-view > .adv{background:none;border:0;border-radius:0;box-shadow:none;padding:0;animation:none}
+.tray-view .hintline{border-left:3px dashed var(--bronze-lt);padding-left:12px;font-size:15.5px;margin:0}
+.tray-view .hintbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tray-view .hintnext{margin:8px 0 0;font-size:14px;color:var(--line2)}
+.tray-view .nt{color:var(--line)}
+.linebox{display:grid;gap:8px;color:var(--line)}
 .linebox[hidden]{display:none}
 .linestep{margin:0;font-size:15.5px;line-height:1.45}
 .linebtns{display:flex;flex-wrap:wrap;gap:8px}

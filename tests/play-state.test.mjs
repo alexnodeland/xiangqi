@@ -1,0 +1,113 @@
+// docs/js/play-state.js: what a tap on the play page's board does, where any piece can go, and what a piece's card
+// says. `node --test "tests/*.test.mjs"`.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { card, hinted, look, tap } from "../docs/js/play-state.js";
+import { allMoves, current, legal, move, newGame, opening, outcome, pieceAt, takeBack, toMove } from "../docs/js/moves.js";
+
+const DATA = JSON.parse(readFileSync(new URL("../docs/data/set.json", import.meta.url), "utf8"));
+const GUIDE = JSON.parse(readFileSync(new URL("../docs/data/move-guide.json", import.meta.url), "utf8"));
+const seeded = seed => () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+const key = m => `${m.x},${m.y}`;
+
+test("any piece's moves are the ones moves.js allows its side, as if it were that side's turn", () => {
+  const rnd = seeded(7);
+  let checked = 0;
+  for (let n = 0; n < 12; n++) {
+    let g = newGame();
+    for (let ply = 0; ply < 60 && !outcome(g); ply++) {
+      const pos = current(g);
+      for (const p of pos) {
+        const l = look(pos, p.x, p.y);
+        const legalNow = allMoves(pos, p.side).filter(m => m.from.x === p.x && m.from.y === p.y);
+        assert.deepEqual(l.moves.map(key).sort(), legalNow.map(key).sort(), `${p.side} ${p.kind} at ${p.x},${p.y}`);
+        assert.deepEqual(l.threats.map(key).sort(), legalNow.filter(m => m.capture).map(m => key(m.capture)).sort());
+        assert.ok(l.threats.every(q => q.side !== p.side));
+        checked++;
+      }
+      const ms = allMoves(pos, toMove(g)), m = ms[Math.floor(rnd() * ms.length)];
+      g = move(g, m.from.x, m.from.y, m.x, m.y);
+    }
+  }
+  assert.ok(checked > 10000, String(checked));
+  assert.equal(look(opening(), 4, 5), null, "an empty point shows nothing");
+});
+
+// the state machine, on the opening: red's left chariot (0, 9), its point (0, 8), black's left chariot (0, 0)
+const env = (g, canMove = true) => ({ pos: current(g), you: "red", canMove, legal: (a, b, c, d) => !!legal(g, a, b, c, d) });
+const none = { sel: null, card: false };
+
+test("taps: show, then the card, then close it; a tap elsewhere clears; a move plays, card open or not", () => {
+  const g = newGame(), e = env(g);
+  const one = tap(none, 0, 9, e);
+  assert.deepEqual(one, { sel: { x: 0, y: 9 }, card: false, play: null }, "the first tap shows the piece's moves");
+  const two = tap(one, 0, 9, e);
+  assert.deepEqual(two, { sel: { x: 0, y: 9 }, card: true, play: null }, "the second opens its card, and the moves stay");
+  assert.deepEqual(tap(two, 0, 9, e), { sel: { x: 0, y: 9 }, card: false, play: null }, "a third closes the card");
+  assert.deepEqual(tap(two, 4, 5, e), { sel: null, card: false, play: null }, "an empty point clears both");
+  assert.deepEqual(tap(two, 0, 8, e).play, { from: { x: 0, y: 9 }, x: 0, y: 8 }, "with the card open, a point of the piece plays");
+  assert.deepEqual(tap(one, 0, 8, e).play, { from: { x: 0, y: 9 }, x: 0, y: 8 });
+  assert.deepEqual(tap(one, 1, 9, e), { sel: { x: 1, y: 9 }, card: false, play: null }, "another of yours shows that one");
+});
+
+test("taps on the computer's pieces: shown at any time, never played", () => {
+  const g = newGame();
+  for (const canMove of [true, false]) {
+    const e = env(g, canMove), black = tap(none, 0, 0, e);
+    assert.deepEqual(black, { sel: { x: 0, y: 0 }, card: false, play: null }, "black's chariot shows its moves");
+    assert.equal(tap(black, 0, 0, e).card, true, "and its card");
+    // one of its points: (0, 1) is empty, so the view clears; nothing is played for it
+    assert.deepEqual(tap(black, 0, 1, e), { sel: null, card: false, play: null });
+    // a point where one of yours stands selects yours
+    assert.deepEqual(tap(black, 0, 6, e), { sel: { x: 0, y: 6 }, card: false, play: null });
+  }
+  // the reader's own piece when it isn't their turn: shown, but a tap on its point plays nothing
+  const own = tap(none, 0, 9, env(g, false));
+  assert.equal(tap(own, 0, 8, env(g, false)).play, null);
+});
+
+test("a hint is one tap away: its point plays it, and nothing stale stands in the way", () => {
+  let g = move(newGame(), 7, 7, 4, 7);  // 炮二平五
+  g = move(g, 7, 0, 6, 2);              // 馬8進7
+  const m = { from: { x: 1, y: 9 }, x: 2, y: 7 };  // 傌八進七, as a hint
+  assert.ok(legal(g, 1, 9, 2, 7), "the hint is legal, so Play it can play it");
+  // hint, then its point: played
+  const h = hinted(none, m);
+  assert.deepEqual(tap(h, 2, 7, env(g)).play, { from: m.from, x: 2, y: 7 });
+  // hint during another selection: the hint's piece replaces it
+  const before = tap(none, 0, 6, env(g));
+  assert.deepEqual(hinted(before, m).sel, m.from);
+  // hint, then another piece, then the hinted point: not playable from that piece, so the view clears
+  const other = tap(h, 0, 6, env(g));
+  assert.deepEqual(other.sel, { x: 0, y: 6 });
+  assert.deepEqual(tap(other, 2, 7, env(g)), { sel: null, card: false, play: null });
+  // hint, then the hinted piece again: its card, the hint still one tap away
+  const c = tap(h, 1, 9, env(g));
+  assert.equal(c.card, true);
+  assert.deepEqual(tap(c, 2, 7, env(g)).play, { from: m.from, x: 2, y: 7 });
+  // hint, then Take back: the view starts again empty, so the old point plays nothing
+  const back = takeBack(g, 2);
+  assert.equal(pieceAt(current(back), 1, 9).kind, "horse");
+  assert.equal(tap(none, 2, 7, env(back)).play, null);
+});
+
+test("each card says what data/set.json says of that piece and side, in each language", () => {
+  const zh = (o, f, l) => (l === "zh-Hans" && o[f + "_zh_hans"]) || (l === "zh-Hant" && o[f + "_zh"]) || o[f];
+  for (const p of DATA.pieces) for (const side of ["red", "black"]) for (const lang of ["en", "zh-Hant", "zh-Hans"]) {
+    const c = card(DATA, GUIDE, side, p.id, lang), d = p[side], what = `${side} ${p.id} ${lang}`;
+    assert.equal(c.char, lang === "zh-Hans" ? d.simp : d.trad, what);
+    assert.equal(c.pinyin, d.pinyin, what);
+    assert.equal(c.jyutping, d.jyutping, what);
+    assert.equal(c.top, zh(d, "top", lang), what);
+    assert.ok(zh(d, "story", lang).startsWith(c.story) && c.story.length > 10, what);
+    assert.equal(c.rule, zh(p, "rule", lang), what);
+    assert.equal(c.guide.id, p.id, what);
+    assert.equal(!!c.saying, p.id === "horse" || p.id === "elephant", what);
+  }
+  // the sides differ where the set does: 俥 and 車, 帥 and 將, 兵 and 卒
+  assert.deepEqual(["chariot", "general", "soldier"].map(k => [card(DATA, GUIDE, "red", k, "en").char, card(DATA, GUIDE, "black", k, "en").char]),
+    [["俥", "車"], ["帥", "將"], ["兵", "卒"]]);
+  assert.equal(card(DATA, GUIDE, "black", "horse", "en").saying.text, "馬走日");
+  assert.equal(card(DATA, GUIDE, "red", "elephant", "zh-Hans").saying.text, "象走田");
+});
