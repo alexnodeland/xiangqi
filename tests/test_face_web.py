@@ -1,0 +1,64 @@
+"""docs/data/board-face.svg, the printed board face every 2D board on the site draws (src/face_web.py). It is made from
+out/board/face.json, which the site's build can't make, so it is checked in and held to face.json wherever the art
+pipeline has run (CI runs it; skipped where it hasn't)."""
+
+import gzip
+import hashlib
+import importlib.util
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+_spec = importlib.util.spec_from_file_location("face_web", ROOT / "src" / "face_web.py")
+fw = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(fw)
+SHEET = (ROOT / "docs" / "data" / "board-face.svg").read_text(encoding="utf-8")
+SOURCE = ROOT / "out" / "board" / "face.json"
+
+
+def face():
+    if not SOURCE.exists():
+        pytest.skip("out/board/face.json not built")
+    return json.loads(SOURCE.read_text(encoding="utf-8"))
+
+
+def test_sheet_is_the_built_face():
+    """The committed sheet is the one face.json makes: a stale sheet (the face changed, `just i18n` not run) fails."""
+    f = face()
+    fresh = fw.sheet(f)
+    recorded = re.search(r'data-source="sha256:([0-9a-f]{64})"', SHEET).group(1)
+    if recorded == fw.source_hash(f):
+        assert fresh == SHEET, "the same face made a different sheet: run `just i18n`"
+    else:
+        # face.json was rebuilt (as CI does, on other hardware): its last bits may differ, but at the sheet's hundredth
+        # of a millimetre it must be the same face
+        strip = lambda s: re.sub(r'data-source="[^"]*"', "", s)  # noqa: E731
+        assert strip(fresh) == strip(SHEET), "out/board/face.json changed since the sheet was made: run `just i18n`"
+
+
+def test_sheet_is_faithful_and_small():
+    """Within a few hundredths of a millimetre of the print (well under a pixel on the largest board the site draws),
+    and light enough for a phone."""
+    f = face()
+    assert fw.deviation(f) <= fw.TOL_MM + 0.0072  # the tolerance, and rounding to the hundredth (half of its diagonal)
+    assert len(gzip.compress(SHEET.encode("utf-8"), 9)) < 150_000
+
+
+def test_sheet_parts_are_the_studios():
+    """Every part is one the studio prints, in the slot the page colours it by: the field in slot 2, the lines and the
+    inscriptions in slot 3, and the inscriptions are exactly the features the studio can leave off the face."""
+    studio = json.loads((ROOT / "data" / "studio.json").read_text(encoding="utf-8"))
+    ids = re.findall(r'<g id="([a-z]+)">', SHEET)
+    assert ids == fw.PARTS
+    assert sorted(set(ids) - {"field", "lines"}) == sorted(f["id"] for f in studio["features"] if f["where"] == "face")
+    for part in ids:
+        for half in "AB":
+            assert "board-%s-%s" % (part, half) in studio["slots"]["board"]["2" if part == "field" else "3"], part
+    # try-moves.js draws them all, from this sheet, by its hash as served
+    tm = (ROOT / "docs" / "js" / "try-moves.js").read_text(encoding="utf-8")
+    assert json.loads(re.search(r"export const FACE = (\[[^\]]*\]);", tm).group(1)) == fw.PARTS[1:]
+    own = hashlib.sha256(SHEET.encode("utf-8")).hexdigest()[:10]
+    assert "data/board-face.svg?v=%s`" % own in tm, "run `just i18n`"

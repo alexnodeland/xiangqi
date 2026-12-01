@@ -15,7 +15,7 @@ const SET = JSON.parse(read("docs/data/set.json"));
 globalThis.window = globalThis;
 globalThis.document = { documentElement: { dataset: {} } };
 globalThis.matchMedia = () => ({ matches: false });
-const { diagram } = await import("../docs/js/try-moves.js");
+const { diagram, grid, X, Y, VIEWBOX } = await import("../docs/js/try-moves.js");
 
 test("the move guide's data covers the seven pieces, in the lid's order, on their own grids", () => {
   assert.deepEqual(GUIDE.pieces.map(d => d.id), ["general", "advisor", "elephant", "horse", "chariot", "cannon", "soldier"]);
@@ -61,7 +61,7 @@ test("the Learn page's widget: one card per piece, built from the data, each wit
     querySelector: () => node(), querySelectorAll: () => [] };
   const files = { "data/set.json": SET, "data/move-guide.json": GUIDE };
   const fetchStub = async url => ({ json: async () => files[url] });
-  const M = { diagram, mount: (target, kind) => mounted.push(kind) };
+  const M = { diagram, grid, X, Y, VIEWBOX, mount: (target, kind) => mounted.push(kind) };
   // the cards are strings built apart from the page's wiring: the script hands its builders back to the test
   const run = new Function("document", "window", "fetch", "matchMedia", "location", "history", "addEventListener", "__M",
     script.replace(/import\("\.\/" \+ R \+ "js\/try-moves\.js\?v=[0-9a-f]+"\)/, "Promise.resolve(__M)") + "\n;return { cardOf, startOf };");
@@ -74,8 +74,11 @@ test("the Learn page's widget: one card per piece, built from the data, each wit
     ["start", ...SET.pieces.map(p => p.id)]);
   assert.deepEqual([...els.pw.innerHTML.matchAll(/role="tab" id="([\w-]+)"/g)].slice(1).map(m => m[1]), SET.pieces.map(p => p.id));
   assert.deepEqual(mounted, [], "no piece's board until one is chosen");
-  assert.match(startOf(SET), /<div class="board" id="board"[^>]*><svg viewBox="0 0 920 1136"/);
-  assert.equal((startOf(SET).match(/class="bp"/g) || []).length, 32, "the starting position: 32 pieces, each choosing itself");
+  // the starting position is try-moves.js's board, the printed face and all, with the 32 pieces on it
+  const start = startOf(SET, M);
+  assert.ok(start.includes(`<div class="board" id="board" aria-label="The board in its starting position"><svg viewBox="${VIEWBOX}" role="img">`), start.slice(0, 300));
+  for (const f of ["field", "lines", "river", "palace", "numbers", "talk"]) assert.match(start, new RegExp(`<use class="${f}"`));
+  assert.equal((start.match(/class="bp"/g) || []).length, 32, "the starting position: 32 pieces, each choosing itself");
 
   for (const p of SET.pieces) {
     const g = GUIDE.pieces.find(x => x.id === p.id), body = cardOf(SET, p, g, M), at = s => body.indexOf(s), id = p.id;

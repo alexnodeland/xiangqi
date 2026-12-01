@@ -7,7 +7,7 @@ source. Read `README.md` for what it is and `PRINTING.md` for the print and tech
 
 | Step | Tool | In → out |
 |---|---|---|
-| `just art` | uv scripts | `ref/glyphs/*.svg` (public-domain tracings) → `out/glyphs/` (tops, icons, lineage); `data/set.json` + glyphs → `out/board/face.json` (grid, river, numbers, table talk) and `guide.json` (lid move guide) |
+| `just art` | uv scripts | `ref/glyphs/*.svg` (public-domain tracings) → `out/glyphs/` (tops, icons, lineage); `data/set.json` + glyphs → `out/board/face.json` (field, grid, river, palace, numbers, table talk) and `guide.json` (lid move guide); `just i18n` then makes the site's `docs/data/board-face.svg` from face.json |
 | `just pieces` | FreeCAD (`freecadcmd`) | 14 piece variants + plates → `out/pieces/` (3MF with per-part filament, STEP/STL) |
 | `just board` | FreeCAD | the folding board + hinge coupon → `out/board/`; ~15 min (fold sweep, booleans) |
 | `just render` / `animate` / `site` | Blender + ffmpeg | renders, loops (MP4/GIF) and glTF models → `render/`, `docs/` |
@@ -208,7 +208,14 @@ site use the custom domain, and `tests/test_site.py` holds that.
   `xq-look`, the design resolved into 2D roles, cached so the next page paints in it from its first frame.
   - **A 2D board is the 3D board seen from above** (Alex, 2026-12-01): field, frame (the body), lines, river text, and
     each side's disc, glyph and rim are a slot's colour exactly as the 3D material has it (`board3d.js` readDesign,
-    softened white and black included), under any design and without one. Without a design (or with the first theme,
+    softened white and black included), under any design and without one.
+  - **Every 2D board draws the printed board** (try-moves.js `grid()`): its box is the whole open board, body and all
+    (`VIEW`, 225 × 246 mm, `board3d.js` `BOARD`; 100 units a point, `X()`/`Y()` unchanged, `pct()` for anything laid
+    over it), and its face is `docs/data/board-face.svg`: the print's own outlines (field, lines, river, palace,
+    numbers, talk) from `out/board/face.json`, made by `src/face_web.py` (run by `just i18n`; checked in, since CI
+    can't run the CAD build, and `tests/test_face_web.py` holds it to face.json where `just art` has run), drawn once
+    per page and `<use>`d by every board. Each face feature the design leaves out leaves the 2D boards too
+    (`xq-no-<id>`, from studio.json's features printed on the face). Black at the bottom turns the face round. Without a design (or with the first theme,
     or "Show the original") the boards show the studio's first theme, as the 3D board does: every board colour is a
     `var(--xq-…, <the first theme's>)` in `guide.css`/`play.css`, and the guide and the play page carry its tops'
     filters in a static `#xq-defs0`; both are `design.js` `defaultLook()`, which `tests/design.test.mjs` holds them to.

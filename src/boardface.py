@@ -7,6 +7,7 @@
     uv run --script src/boardface.py        (after src/glyphs.py)
 
 Writes out/board/face.json with:
+  field_a / field_b   the brown field each half's face prints on (its outline; the body rings it)
   lines_a / lines_b   the grid (white), rebuilt from Josh-3D's measured board and checked against it
   river_a / river_b   楚河 (half A) and 漢界 汉界 (half B) with Mandarin pinyin and Cantonese Jyutping, each
                       upright for the player on that side
@@ -330,7 +331,8 @@ def dump(g):
     return [mapping(p) for p in polys]
 
 
-json.dump({"fillet": FILLET, "lines_a": dump(lines_a), "lines_b": dump(lines_b), "text_a": dump(text_a),
+json.dump({"fillet": FILLET, "field_a": dump(box(-FX, -FY, FX, -SEAM)), "field_b": dump(box(-FX, SEAM, FX, FY)),
+           "lines_a": dump(lines_a), "lines_b": dump(lines_b), "text_a": dump(text_a),
            "text_b": dump(text_b), "numbers_a": dump(nums_a), "numbers_b": dump(nums_b), "talk_a": dump(talk_a),
            "talk_b": dump(talk_b), "river_a": dump(river_a), "river_b": dump(river_b), "palace_a": dump(palace_a),
            "palace_b": dump(palace_b), "lineage_a": dump(lineage_a), "cells_a": cells, "checks": checks},

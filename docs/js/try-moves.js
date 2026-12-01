@@ -50,7 +50,7 @@ const wanted = storage => {
 };
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: no design */ }
-const withDesign = () => import("./design.js?v=992a8433d6").then(m => m.start()).catch(() => {});
+const withDesign = () => import("./design.js?v=3f0e851049").then(m => m.start()).catch(() => {});
 if (store && wanted(store)) {
   lookNow(store, document.documentElement, window);
   withDesign();
@@ -161,24 +161,37 @@ export function diagram(spec) {
 }
 
 // --- the board -------------------------------------------------------------------------------------------------
-// drawn like the guide's: 100 units between points, file numbers behind each back rank
+// The board seen from above, edge to edge, as the 3D board is: 100 units between points (the printed pitch, 23 mm),
+// the face's centre at (460, 568), red at the bottom, and the box the whole open board, body and all (src/board.py
+// BX, BY; board3d.js BOARD), so the play page's 3D board seen from straight above in the same box matches it point
+// for point. Inside it the body, the field and the printed face: the face is data/board-face.svg, the print's own
+// outlines (src/face_web.py, from src/boardface.py's out/board/face.json), drawn once and used by every board.
 export const X = i => 60 + 100 * i, Y = j => 118 + 100 * j;
+export const MM = 100 / 23;  // units a millimetre
+export const BODY = { x: 112.5, y: 123 };  // the open board's half-extents, mm
+export const VIEW = { x: 460 - BODY.x * MM, y: 568 - BODY.y * MM, w: 2 * BODY.x * MM, h: 2 * BODY.y * MM };
+export const VIEWBOX = `${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`;
+/** Where a place in the drawing's units lies in its box, as percentages of the box's width and height. */
+export const pct = (x, y) => ({ left: (x - VIEW.x) / VIEW.w * 100, top: (y - VIEW.y) / VIEW.h * 100 });
+// the face's parts, each printed in slot 3 and each one the studio can leave out (data/studio.json features, by the
+// same ids), and the sheet that holds them; src/i18n.py stamps its address with its contents' hash
+export const FACE = ["lines", "river", "palace", "numbers", "talk"];
+export const SHEET = `${ROOT}data/board-face.svg?v=4ec8d6f90b`;
 const FILE = { cannon: "canon" };
 export const top = p => `${ROOT}img/tops/${p.side}-${FILE[p.kind] || p.kind}.png`;
 /** A piece's rim, drawn over its top's outer band in its body's colour (guide.css .rim; none without a design). */
 export const rim = (p, cx = 0, cy = 0) => `<circle class="rim ${p.side}" cx="${cx}" cy="${cy}" r="40.5"/>`;
-export const grid = clip => {
-  let g = "";
-  for (let j = 0; j < 10; j++) g += `<line x1="${X(0)}" y1="${Y(j)}" x2="${X(8)}" y2="${Y(j)}"/>`;
-  for (let i = 0; i < 9; i++) g += i === 0 || i === 8 ? `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(9)}"/>`
-    : `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(4)}"/><line x1="${X(i)}" y1="${Y(5)}" x2="${X(i)}" y2="${Y(9)}"/>`;
-  for (const [a, b] of [[0, 2], [7, 9]]) g += `<line x1="${X(3)}" y1="${Y(a)}" x2="${X(5)}" y2="${Y(b)}"/><line x1="${X(5)}" y1="${Y(a)}" x2="${X(3)}" y2="${Y(b)}"/>`;
-  let nums = "";
-  for (let i = 0; i < 9; i++) nums += `<text x="${X(i)}" y="${Y(9) + 74}">${NUM[8 - i]}</text><text x="${X(i)}" y="${Y(0) - 74}" transform="rotate(180 ${X(i)} ${Y(0) - 74})">${NUM[i]}</text>`;
+/**
+ * The board, as the inside of an <svg viewBox="VIEWBOX">: a clip path for the pieces' tops (its id `clip`), the body
+ * (slot 1), the field (slot 2) and the printed face (slot 3), then empty layers for marks under the pieces, the pieces
+ * and marks over them. The face is in the sheet's millimetres, y up; `turned` turns it round for black at the bottom.
+ */
+export const grid = (clip, turned = false) => {
+  const k = MM / 100, face = ["field", ...FACE].map(f => `<use class="${f}" href="${SHEET}#${f}"/>`).join("");
   return `<defs><clipPath id="${clip}" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>
-<g class="grid">${g}</g>
-<g class="river"><text x="${X(2)}" y="${Y(4) + 66}">楚 河</text><text x="${X(6)}" y="${Y(4) + 66}">${LANG === "zh-Hans" ? "汉 界" : "漢 界"}</text></g>
-<g class="nums">${nums}</g><g class="under"></g><g class="pcs"></g><g class="over"></g>`;
+<rect class="body" x="${VIEW.x}" y="${VIEW.y}" width="${VIEW.w}" height="${VIEW.h}" rx="${0.8 * MM}"/>
+<g class="face"${turned ? ' transform="rotate(180 460 568)"' : ""}><g transform="matrix(${k} 0 0 ${-k} 460 568)">${face}</g></g>
+<g class="under"></g><g class="pcs"></g><g class="over"></g>`;
 };
 // the lid's symbols: a ring where it can go, a cross where it can't, a square round a piece in the way, a ring round
 // a piece it can capture, and the piece itself on a bronze disc
@@ -248,7 +261,8 @@ export function mount(el, kind) {
       pos.map(p => cap(fill(t("{piece} on {pos}"), { piece: NAME[p.side][p.kind], pos: where(p.x, p.y) }))).join(EN ? "; " : "；") + (EN ? "." : "。"));
     // one button per destination, in reading order: a fingertip wide even where the points are closer than that
     const order = [...a.moves].sort((m, n) => m.y - n.y || m.x - n.x);
-    hits.innerHTML = order.map(m => `<button type="button" data-x="${m.x}" data-y="${m.y}" style="left:${X(m.x) / 9.2}%;top:${Y(m.y) / 11.36}%" aria-label="${esc(m.capture
+    const spot = m => { const q = pct(X(m.x), Y(m.y)); return `left:${q.left}%;top:${q.top}%`; };
+    hits.innerHTML = order.map(m => `<button type="button" data-x="${m.x}" data-y="${m.y}" style="${spot(m)}" aria-label="${esc(m.capture
       ? fill(t("Capture the {piece} on {pos}"), { piece: NAME[m.capture.side][m.capture.kind], pos: where(m.x, m.y) })
       : fill(t("Move to {pos}"), { pos: where(m.x, m.y) }))}"></button>`).join("");
     if (focusFirst) (hits.querySelector("button") || reset).focus({ preventScroll: true });
@@ -266,7 +280,7 @@ export function mount(el, kind) {
     waiting.delete(field);
     if (near) near.unobserve(field);
     for (const a of ["tabindex", "role", "aria-label"]) field.removeAttribute(a);
-    field.innerHTML = `<svg viewBox="0 0 920 1136" role="img">${grid(`try-puck-${uid}`)}</svg><div class="try-hits"></div>`;
+    field.innerHTML = `<svg viewBox="${VIEWBOX}" role="img">${grid(`try-puck-${uid}`)}</svg><div class="try-hits"></div>`;
     svg = field.querySelector("svg");
     hits = field.querySelector(".try-hits");
     [under, over, pcs] = ["g.under", "g.over", "g.pcs"].map(s => svg.querySelector(s));

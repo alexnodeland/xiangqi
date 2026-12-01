@@ -2,16 +2,12 @@
 .gtitle{display:flex;align-items:flex-end;gap:clamp(16px,2.4vw,30px);flex-wrap:wrap}
 .gtitle .say{font-size:clamp(64px,8vw,96px);color:var(--line)}
 .gtitle h1{font:700 clamp(30px,3.5vw,46px)/1.1 var(--kai);color:var(--line);padding-bottom:.35em}
-.board{background:var(--xq-field,#6F5034);border-radius:14px;padding:10px;box-shadow:var(--xq-frame,inset 0 0 0 4px #D3B7A7)}
+.board{aspect-ratio:225/246}  /* keeps the board's place until its code draws it */
 .board svg{display:block;width:100%;height:auto}
 /* the starting position's pieces each choose themselves in the card: a ring shows the one under the pointer or the focus */
 .board .bp{cursor:pointer;outline:none}.board .bp .ring{fill:none;stroke:transparent;stroke-width:6}
 .board .bp:focus-visible .ring{stroke:var(--xq-accent,var(--bronze,#c9a45c))}
 @media(hover:hover){.board .bp:hover .ring{stroke:var(--xq-accent,var(--bronze,#c9a45c))}}
-/* the board in its starting position (drawn by the guide's own script), in the colours of try-moves.js's boards */
-.board .grid{stroke:var(--xq-line,#F7E6DE);stroke-width:4;stroke-linecap:square}
-.board .river{fill:var(--xq-line,#F7E6DE);font-family:LXGW WenKai TC,serif;font-size:44px;font-weight:700;text-anchor:middle}
-.board .nums{fill:var(--xq-line,#F7E6DE);font-family:LXGW WenKai TC,sans-serif;font-size:30px;font-weight:700;text-anchor:middle;dominant-baseline:central}
 /* the set itself: what a piece's top, rim and underside and the board's face carry, as the set shows them */
 .anat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
 .anat .row{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;background:var(--tile);border-radius:14px;padding:12px}
@@ -134,12 +130,9 @@ td.zh{font:700 19px/1.4 var(--kai);white-space:nowrap}
 
 /* each card's board (js/try-moves.js). The marks are the lid guide's symbols in the board's own cream and bronze,
    told apart by shape. The field keeps the board's size before the board is drawn. */
-.try-board{grid-area:board;width:100%;background:var(--xq-field,#6F5034);border-radius:14px;padding:10px;box-shadow:var(--xq-frame,inset 0 0 0 4px #D3B7A7)}
-.try-field{position:relative;aspect-ratio:920/1136}
+.try-board{grid-area:board;width:100%}
+.try-field{position:relative;aspect-ratio:225/246}  /* the whole board, body and all (try-moves.js VIEW) */
 .try-field svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.try-field .grid{stroke:var(--xq-line,#F7E6DE);stroke-width:4;stroke-linecap:square}
-.try-field .river{fill:var(--xq-line,#F7E6DE);font:700 44px "LXGW WenKai TC",serif;text-anchor:middle}
-.try-field .nums{fill:var(--xq-line,#F7E6DE);font:700 30px "LXGW WenKai TC",sans-serif;text-anchor:middle;dominant-baseline:central}
 .try-field .pc{transition:transform .24s ease-out,opacity .24s}
 .try-field .pc.gone{opacity:0}
 .try-field .halo{fill:var(--xq-accent,#dcb873)}.try-field .gap{fill:var(--xq-back,#2e1a0a)}
@@ -150,7 +143,7 @@ td.zh{font:700 19px/1.4 var(--kai);white-space:nowrap}
 .try-field .cap{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:6}
 /* the tap targets: one button per point it can move to, at least a fingertip wide */
 .try-hits{position:absolute;inset:0}
-.try-hits button{position:absolute;width:max(44px,10.87%);aspect-ratio:1;transform:translate(-50%,-50%);margin:0;padding:0;border:0;
+.try-hits button{position:absolute;width:max(44px,10.22%);aspect-ratio:1;transform:translate(-50%,-50%);margin:0;padding:0;border:0;
   border-radius:50%;background:transparent;cursor:pointer}
 @media(hover:hover){.try-hits button:hover{background:var(--xq-hit,rgba(239,228,207,0.16))}}
 .try-hits button:active{background:var(--xq-hit2,rgba(239,228,207,0.28))}
@@ -177,6 +170,12 @@ td.zh{font:700 19px/1.4 var(--kai);white-space:nowrap}
 .mg .gl{fill:none;stroke:var(--xq-line,#F7E6DE);stroke-width:2;opacity:.7;stroke-linecap:square}
 .mg .ar{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:3.2;stroke-linejoin:round}.mg .ah{fill:var(--xq-accent,#dcb873)}
 
+/* every board (js/try-moves.js grid()) is the printed board seen from above: the body, the field, and the face's lines
+   and inscriptions (data/board-face.svg, the print's own outlines), each in its filament slot's colour */
+:is(.try-field,.board) .body{fill:var(--xq-body,#D3B7A7)}
+:is(.try-field,.board) .face .field{fill:var(--xq-field,#6F5034)}
+:is(.try-field,.board) .face use:not(.field){fill:var(--xq-line,#F7E6DE)}
+
 /* the reader's studio design (js/design.js): a 2D board is the 3D board seen from above. The colours above are custom
    properties on the root, whose fallbacks are the studio's first theme as the 3D board shows it (design.js
    defaultLook(), which a test holds them to); a piece's top image on a board is recoloured by an SVG filter (#xq-defs0
@@ -191,7 +190,8 @@ td.zh{font:700 19px/1.4 var(--kai);white-space:nowrap}
 :is(.try-field,.board) .rim{fill:none;stroke-width:5}
 :is(.try-field,.board) .rim.red{stroke:var(--xq-red-body,#847D48)}
 :is(.try-field,.board) .rim.black{stroke:var(--xq-black-body,#847D48)}
-.xq-no-river :is(.try-field,.board) .river,.xq-no-numbers :is(.try-field,.board) .nums{display:none}
+.xq-no-river :is(.try-field,.board) .face .river,.xq-no-palace :is(.try-field,.board) .face .palace,
+.xq-no-numbers :is(.try-field,.board) .face .numbers,.xq-no-talk :is(.try-field,.board) .face .talk{display:none}
 
 @media(max-width:900px){.gplay,.anat{grid-template-columns:minmax(0,1fr)}.strategy .cols3{grid-template-columns:minmax(0,1fr)}
   .move{grid-template-columns:minmax(0,1fr);grid-template-areas:"how" "board" "say" "reset";grid-template-rows:none}
@@ -199,5 +199,5 @@ td.zh{font:700 19px/1.4 var(--kai);white-space:nowrap}
 @media(max-width:640px){
   .how{column-gap:16px}.msay + .rule{grid-column:1/-1}
   .anat .row{grid-template-columns:88px minmax(0,1fr)}.anat .view{width:88px;height:88px}
-  .try-board{padding:6px;border-radius:12px}.msay .say{font-size:34px}.mg{width:calc(var(--w) * .62px)}}
+  .msay .say{font-size:34px}.mg{width:calc(var(--w) * .62px)}}
 @media(max-width:359px){.how{grid-template-columns:minmax(0,1fr)}.mg{grid-row:auto}}

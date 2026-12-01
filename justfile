@@ -13,8 +13,10 @@ art:
     uv run --script src/boardface.py
     uv run --script src/guide.py
 
-# the Chinese pages (docs/zh-hant/, docs/zh-hans/) and the site's data, from the English pages and the translations
+# the Chinese pages (docs/zh-hant/, docs/zh-hans/) and the site's data, from the English pages and the translations;
+# first the printed board face every 2D board draws (docs/data/board-face.svg, from out/board/face.json when built)
 i18n:
+    python3 -I src/face_web.py
     uv run --script src/i18n.py
 
 # the 14 piece variants and their plates (about 5 min)
@@ -38,6 +40,7 @@ render:
 site:
     {{blender}} -b --python-exit-code 1 -P render/export_glb.py
     python3 -I src/site_assets.py
+    python3 -I src/face_web.py
     uv run --script src/i18n.py
 
 # everything, in order

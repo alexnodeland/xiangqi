@@ -83,7 +83,7 @@ test("a design's colours become the 2D drawings' roles", () => {
   assert.equal(l.cls, "xq-theme xq-tops-red xq-tops-black");
   assert.equal(l.vars["--xq-field"], softHex("10100"), "the field is the board's slot 2");
   assert.equal(l.vars["--xq-line"], softHex("10101"), "lines, river and numbers are slot 3");
-  assert.equal(l.vars["--xq-frame"], `inset 0 0 0 4px ${softHex("10104")}`, "the body frames the field");
+  assert.equal(l.vars["--xq-body"], softHex("10104"), "the body rings the field: slot 1");
   assert.equal(l.vars["--xq-red-disc"], softHex("10401"));
   assert.equal(l.vars["--xq-red-body"], softHex("13405"));
   assert.equal(l.vars["--xq-black-disc"], softHex("11602"));
@@ -92,8 +92,9 @@ test("a design's colours become the 2D drawings' roles", () => {
   for (const id of ["xq-top-red", "xq-top-black", "xq-lin"]) assert.match(l.defs, new RegExp(`<filter id="${id}"`));
   assert.match(l.defs, /^<svg id="xq-defs"[^>]*>[\s\S]*<\/svg>$/);
   assert.doesNotMatch(l.defs, /NaN|undefined/);
-  // the river and the file numbers leave the 2D drawings when the design leaves them off
-  assert.equal(D.resolve(STRONG + "&off=river.numbers.talk", STUDIO, CATALOGUE).cls, "xq-theme xq-tops-red xq-tops-black xq-no-river xq-no-numbers");
+  // the face's inscriptions leave the 2D boards when the design leaves them off; the tray's and lid's stay theirs
+  assert.equal(D.resolve(STRONG + "&off=river.numbers.talk.lineage", STUDIO, CATALOGUE).cls,
+    "xq-theme xq-tops-red xq-tops-black xq-no-river xq-no-numbers xq-no-talk");
   // every theme of the studio's keeps every figure in its colours (test_studio.py holds their inlays to 3:1)
   for (const th of STUDIO.themes.slice(1)) {
     const c = D.resolve(hash(th.board, th.red, th.black), STUDIO, CATALOGUE).cls;
@@ -276,7 +277,7 @@ test("a 2D board's every role is the 3D board's material for the same slot, for 
     const v = look.colours ? look.vars : L.vars, defs = look.colours ? look.defs : L.defs0, id = look.colours ? "xq-top-" : "xq-top0-";
     const matrix = side => defs.match(new RegExp(`<filter id="${id}${side}"[^>]*><feColorMatrix type="matrix" values="([^"]+)"`))[1];
     const two = {
-      field: v["--xq-field"], frame: v["--xq-frame"].split(" ").pop(), lines: v["--xq-line"],
+      field: v["--xq-field"], frame: v["--xq-body"], lines: v["--xq-line"],
       "red disc": apply(matrix("red"), D.TONES.red.disc), "red glyph": apply(matrix("red"), D.TONES.red.glyph), "red rim": v["--xq-red-body"],
       "black disc": apply(matrix("black"), D.TONES.black.disc), "black glyph": apply(matrix("black"), D.TONES.black.glyph), "black rim": v["--xq-black-body"],
     };

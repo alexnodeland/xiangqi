@@ -190,6 +190,11 @@ MODULE_IMPORTS = {"js/try-moves.js": ["js/moves.js", "js/design.js"], "js/play3d
                   "js/viewer.js": ["js/design.js"], "js/studio.js": ["js/design.js"]}
 
 
+# data a module names by its address, stamped the same way: the printed board face every 2D board draws from
+# (src/face_web.py), which try-moves.js names for every page's <use> elements
+MODULE_DATA = {"js/try-moves.js": ["data/board-face.svg"]}
+
+
 def digest(text):
     import hashlib
     return hashlib.sha256(text.encode("utf-8") if isinstance(text, str) else text).hexdigest()[:10]
@@ -204,6 +209,9 @@ def stamped_modules():
             v = digest(out[dep] if dep in out else open(os.path.join(DOCS, dep), "rb").read())
             name = re.escape(os.path.basename(dep))
             text = re.sub(r"""(["']\./%s)(\?v=[^"']*)?(["'])""" % name, r"\1?v=%s\3" % v, text)
+        for dep in MODULE_DATA.get(mod, []):
+            v = digest(open(os.path.join(DOCS, dep), "rb").read())
+            text = re.sub(r"(%s)\?v=[0-9a-f]*" % re.escape(dep), r"\g<1>?v=" + v, text)
         out[mod] = text
     return out
 

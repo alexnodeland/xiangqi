@@ -25,7 +25,7 @@
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
 import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=5b13de99b0";
-import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, X, Y, arrow, cap, diagram, esc, fill, grid, t, rim, top } from "./try-moves.js?v=5c60d1cd93";
+import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, pct, t, rim, top } from "./try-moves.js?v=1a9bb6c933";
 import { card as cardOf, hinted as hintedState, look, readings, tap, wordsFor } from "./play-state.js?v=8b7802d445";
 import { ideasOfChoice } from "./advise.js?v=9a46da5882";
 import * as advisor from "./advisor.js?v=ffe0a76544";
@@ -99,7 +99,7 @@ let svg, under, pcs, overEl, hits;
 const at = (x, y) => `transform="translate(${X(vx(x))} ${Y(vy(y))})"`;
 
 function build() {
-  field.innerHTML = `<svg viewBox="0 0 920 1136" aria-hidden="true" focusable="false">${grid("play-puck")}</svg>` +
+  field.innerHTML = `<svg viewBox="${VIEWBOX}" aria-hidden="true" focusable="false">${grid("play-puck")}</svg>` +
     `<div class="play3d" hidden></div><div class="try-hits play-hits" role="group"></div>` +
     `<p class="load3d" hidden></p><div class="line-nums" aria-hidden="true"></div>` +
     `<button type="button" class="view-home" hidden aria-label="${esc(t("Back to the starting view"))}">${HOME_ICON}</button>`;
@@ -156,6 +156,9 @@ function marks() {
 function draw() {
   const s = marks();
   if (view3d) view3d.draw(s);
+  // black at the bottom: the printed face turns round with the points, as the board does for a player on its far side
+  const face = svg.querySelector(".face");
+  if (flip()) face.setAttribute("transform", "rotate(180 460 568)"); else face.removeAttribute("transform");
   // the pieces: a moved one slides, a captured one fades, one taken back reappears
   const have = new Map([...pcs.querySelectorAll(".pc:not(.gone)")].map(g => [+g.dataset.uid, g]));
   for (const p of s.pieces) {
@@ -230,7 +233,8 @@ function numbers() {
 function pointAt(x, y) {
   if (view3d && field.classList.contains("is3d")) return view3d.project(x, y);
   const r = field.getBoundingClientRect();
-  return { x: r.left + r.width * X(vx(x)) / 920, y: r.top + r.height * Y(vy(y)) / 1136 };
+  const q = pct(X(vx(x)), Y(vy(y)));
+  return { x: r.left + r.width * q.left / 100, y: r.top + r.height * q.top / 100 };
 }
 
 // what each point says to a screen reader and the keyboard: the piece on it, or what the chosen piece can do there
@@ -248,8 +252,9 @@ function label() {
       : p ? cap(fill(t("{piece} on {pos}"), { piece: name(p), pos: here })) : cap(here);
     if (selected && selected.x === x && selected.y === y) s += t(", chosen");
     b.setAttribute("aria-label", s);
-    b.style.left = `${X(vx(x)) / 9.2}%`;
-    b.style.top = `${Y(vy(y)) / 11.36}%`;
+    const q = pct(X(vx(x)), Y(vy(y)));
+    b.style.left = `${q.left}%`;
+    b.style.top = `${q.top}%`;
     b.tabIndex = focusAt.x === x && focusAt.y === y ? 0 : -1;
   }
   hits.setAttribute("aria-disabled", String(!started));  // any piece can be looked at once a game is on
@@ -1450,7 +1455,7 @@ function load3d() {
     note.hidden = false;
     note.textContent = t("Loading the 3D board…");
     const box = field.querySelector(".play3d");
-    loading3d = import("./play3d.js?v=97bd6d784f").then(m => m.start(box, {
+    loading3d = import("./play3d.js?v=19bdc8d81b").then(m => m.start(box, {
       root: ROOT, reduced: REDUCE.matches, onTap: (x, y) => choose(x, y, false), onFrame: numbers,
       onProgress: f => { note.textContent = fill(t("Loading the 3D board: {p}%"), { p: Math.round(f * 100) }); },
     })).then(v => { view3d = v; v.draw(marks()); note.hidden = true; return v; }, e => { note.hidden = true; loading3d = null; throw e; });

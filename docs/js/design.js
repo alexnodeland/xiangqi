@@ -140,7 +140,7 @@ export function duotone(fromA, fromB, toA, toB) {
 export function roles(m) {
   const field = m.board[1].hex, marks = marksFor(field);
   return {
-    "--xq-field": field, "--xq-line": m.board[2].hex, "--xq-frame": `inset 0 0 0 4px ${m.board[0].hex}`,
+    "--xq-body": m.board[0].hex, "--xq-field": field, "--xq-line": m.board[2].hex,
     "--xq-mark": marks.mark, "--xq-accent": marks.accent, "--xq-back": marks.back, "--xq-focus": marks.mark,
     "--xq-hit": rgba(marks.mark, 0.16), "--xq-hit2": rgba(marks.mark, 0.28),
     "--xq-red-disc": m.red[1].hex, "--xq-red-body": m.red[0].hex, "--xq-black-disc": m.black[1].hex, "--xq-black-body": m.black[0].hex,
@@ -162,15 +162,17 @@ export function defaultLook(studio, catalogue) {
  * Everything a page needs to show a design, from the store's text: {v, key, custom, colours, off, vars, cls, defs}.
  * custom: the design differs from the site's own look (the note shows). vars: CSS custom properties for the 2D roles,
  * only when its colours differ. cls: the root's classes (xq-theme when the colours differ; xq-tops-red, xq-tops-black
- * and xq-tiles where the guide's figures stay legible in them; xq-no-<feature> for the inscriptions the 2D drawings
- * show). defs: the SVG filters for the tops (on a board and in a card) and the lineage tiles.
+ * and xq-tiles where the guide's figures stay legible in them; xq-no-<feature> for each of the face's inscriptions,
+ * which every 2D board shows). defs: the SVG filters for the tops (on a board and in a card) and the lineage tiles.
  */
 export function resolve(stored, studio, catalogue) {
   const design = parse(stored, studio, catalogue), d = differs(design, studio);
   const look = { v: VERSION, key: keyOf(stored), custom: d.colours || d.off, colours: d.colours, off: design ? [...design.off] : [],
     vars: {}, cls: "", defs: "" };
   if (!look.custom) return look;
-  const cls = look.off.filter(id => id === "river" || id === "numbers").map(id => "xq-no-" + id);
+  // the face's inscriptions left off leave every 2D board too (the studio's features printed on the face)
+  const face = new Set(studio.features.filter(f => f.where === "face").map(f => f.id));
+  const cls = look.off.filter(id => face.has(id)).map(id => "xq-no-" + id);
   if (d.colours) {
     const m = materials(design, catalogue);
     look.vars = roles(m);

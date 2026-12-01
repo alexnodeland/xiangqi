@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { FACE, FINISH, PIECE_TOP, PITCH, SOFT, VIEW, camera, cameraAt, fill, meshSlot, playView, project, readDesign, reader, tapPoint, toPoint, toWorld } from "../docs/js/board3d.js";
+import { BOARD, FACE, FINISH, PIECE_TOP, PITCH, SOFT, VIEW, camera, cameraAt, fill, meshSlot, playView, project, readDesign, reader, tapPoint, toPoint, toWorld } from "../docs/js/board3d.js";
 import { opening } from "../docs/js/moves.js";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
@@ -127,16 +127,18 @@ test("the 3D board's finishes and softened colours are the studio's own", () => 
 });
 
 test("the playing view fills its box: the near edge at 92–96% of the width, centred, tilted by the box's shape", () => {
-  const BOX = 920 / 1136;  // the play page's board box, the same in 2D and 3D
+  const BOX = 2 * BOARD.x / (2 * BOARD.z);  // the play page's board box, the same in 2D and 3D: the whole open board
   for (const side of ["red", "black"]) {
     const v = playView(BOX, side), f = v.fill;
     assert.ok(f.w >= 0.92 && f.w <= 0.96, `${side}: width ${f.w}`);
     assert.ok(Math.abs(f.cy) < 0.005, `${side}: centred top to bottom (${f.cy})`);
-    // a tall box can't be filled to 85% of its height with the whole board in view (the board is squarer than the box:
-    // even straight down it would fill 83%), so the view tilts as steeply as allowed, about 70°
-    assert.ok(Math.abs(v.elev - VIEW.high) < 0.011, `${side}: steepest (${v.elev})`);
-    assert.ok(f.h > 0.76, `${side}: height ${f.h}`);
+    // the box is the board's own shape, so the view fills 85% of its height before the steepest tilt, at about 66°
+    assert.ok(f.h >= VIEW.height && v.elev < VIEW.high - 0.05 && v.elev > 1.1, `${side}: ${v.elev}, height ${f.h}`);
   }
+  // a taller box can't be filled to 85% of its height with the whole board in view, so the view tilts as steeply as
+  // allowed, about 70°
+  const tall = playView(920 / 1136, "red");
+  assert.ok(Math.abs(tall.elev - VIEW.high) < 0.011 && tall.fill.h > 0.76, JSON.stringify(tall));
   assert.ok(Math.abs(playView(BOX, "red").tz + playView(BOX, "black").tz) < 1e-6, "black's view is red's turned round");
   // a squarer box reaches 85% of its height before the steepest tilt; a wide one tilts as flat as allowed
   const square = playView(1, "red"), wide = playView(1.6, "red");

@@ -15,8 +15,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { FACE, GROUPS, PIECE_TOP, PIECE_Y, fill, meshSlot, playView, readDesign, tapPoint, toWorld } from "./board3d.js?v=296428378b";
-import { differs, marksFor, parse } from "./design.js?v=992a8433d6";
+import { BOARD, FACE, GROUPS, PIECE_TOP, PIECE_Y, fill, meshSlot, playView, readDesign, tapPoint, toWorld } from "./board3d.js?v=296428378b";
+import { differs, marksFor, parse } from "./design.js?v=3f0e851049";
 
 // the same three.js and Draco decoder as the landing page and the studio (js/viewer.js, js/studio.js)
 const DRACO = "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/";
@@ -97,9 +97,9 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, onFra
   // times tan(fov / 2), which sets how big the board looks whatever the lens, and tz, where on the board it looks.
   const size = () => { const r = el.getBoundingClientRect(); return { w: Math.max(1, r.width), h: Math.max(1, r.height) }; };
   const azimuth = () => (side === "black" ? Math.PI : 0);
-  // straight down, the face's points exactly on the 2D board's: the SVG draws 100 units a point in a 920 × 1136 view
+  // straight down, the face's points exactly on the 2D board's: the SVG draws the whole board (BOARD) in this same box
   function topPose() {
-    const { w, h } = size(), perMetre = 100 * Math.min(w / 920, h / 1136) / 0.023;
+    const { w, h } = size(), perMetre = Math.min(w / (2 * BOARD.x), h / (2 * BOARD.z));
     return { theta: 1e-3, phi: azimuth(), fov: TOP_FOV, P: h / (2 * perMetre), tz: 0 };
   }
   // the playing view: its tilt chosen from the box's shape, the whole board filling it (board3d.js playView)
