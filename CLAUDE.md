@@ -126,9 +126,12 @@ site use the custom domain, and `tests/test_site.py` holds that.
   compact above them on a phone. A tip shows while the mouse is on it and stays once tapped, clicked or reached by the
   keyboard; the first shows until then. Each tip's board is a curated position (a FEN, or a line of moves from the
   opening) with marks: numbered move arrows, dashed covers, a cannon's jump, squares, targets, everything a piece can
-  and can't do (`reach`, from moves.js), a palace, the generals' file, each piece's worth. The four openings' "Show it"
-  plays their moves on the same board, numbered, in the play page's line player's words, each move's notation a button
-  that opens its reading. Truth is tested, not drawn: `tipBoard()` throws on a position no game reaches (`illegal()`), a
+  and can't do (`reach`, from moves.js), a palace, the generals' file, each piece's worth. The four openings are listed
+  in the Opening group after its tips (`#open`, built from `set.json` "openings": the name in the page's script as the
+  board's caption names it, pinyin, what it is, "Show it"), looking like tips but showing nothing on hover; "Show it", or
+  a tap anywhere on one, plays its moves on the same board, numbered, in the play page's line player's words, each
+  move's notation a button that opens its reading. The keyboard goes on to the line's buttons (a tip reached by the
+  keyboard while a line plays doesn't close it; one pressed does), and Back to the tips returns it to "Show it". Truth is tested, not drawn: `tipBoard()` throws on a position no game reaches (`illegal()`), a
   move the rules don't allow, a mark that isn't so, or a claimed mate that isn't checkmate by `outcome()`;
   `tests/lessons.test.mjs` runs every tip and opening and holds each opening's moves to the ones its line names. Add a
   tip in the data and its `<li class="tip" data-tip>` together (the test checks they match).

@@ -237,6 +237,7 @@ function closeOpening() {
   op = null;
   lineEl.hidden = true;
   lineEl.innerHTML = "";
+  document.querySelectorAll("#open .opening").forEach(li => li.classList.remove("on"));
   document.querySelectorAll("#open .op-show").forEach(b => b.setAttribute("aria-pressed", "false"));
 }
 function openingStep() {
@@ -262,21 +263,33 @@ function playOpening(i) {
   op = { o, steps: opening(moves), step: 1 };
   held = null; showing = null;
   tipsEl.querySelectorAll(".tip").forEach(li => { li.classList.remove("on"); li.querySelector(".tip-b").setAttribute("aria-pressed", "false"); });
+  document.querySelectorAll("#open .opening").forEach(li => li.classList.toggle("on", +li.dataset.o === i));
   document.querySelectorAll("#open .op-show").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.o === i)));
   lineEl.hidden = false;
   openingStep();
+  // the keyboard goes on to the line's own buttons: the tips after the openings in the list would otherwise come first,
+  // and reaching one would choose it, closing the line
+  const go = [...lineEl.querySelectorAll(".sb-next, .sb-back")].find(b => !b.disabled);
+  if (go) go.focus({ preventScroll: true });
   // on a phone the board sits above the list: bring it into view
   if (sb.getBoundingClientRect().top < 0 || sb.getBoundingClientRect().bottom > innerHeight) sb.scrollIntoView({ block: "nearest" });
 }
 
 function wireStrategy() {
   // a tip shows while the mouse is on it (unless an opening is playing), and stays showing once tapped, clicked or
-  // reached by the keyboard; the first is showing until then
-  tipsEl.addEventListener("pointerover", e => { const li = e.target.closest(".tip"); if (li && e.pointerType === "mouse" && !op) showTip(li.dataset.tip); });
+  // reached by the keyboard; the first is showing until then. An opening (listed after the Opening group's tips) shows
+  // nothing until it is played: the mouse on one shows the tip chosen, as off the list. While an opening plays, the
+  // keyboard passing over a tip leaves it playing; a tip pressed closes it.
+  tipsEl.addEventListener("pointerover", e => {
+    if (e.pointerType !== "mouse" || op) return;
+    const li = e.target.closest(".tip");
+    if (li) showTip(li.dataset.tip); else if (e.target.closest(".opening")) showTip(held || lessons.tips[0].id);
+  });
   tipsEl.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !op) showTip(held || lessons.tips[0].id); });
   tipsEl.addEventListener("click", e => { const li = e.target.closest(".tip"); if (li && !e.target.closest(".term")) pin(li.dataset.tip); });
-  tipsEl.addEventListener("focusin", e => { const b = e.target.closest(".tip-b"); if (b && b.matches(":focus-visible")) pin(b.closest(".tip").dataset.tip); });
-  document.getElementById("open").addEventListener("click", e => { const b = e.target.closest(".op-show"); if (b) playOpening(+b.dataset.o); });
+  tipsEl.addEventListener("focusin", e => { const b = e.target.closest(".tip-b"); if (b && b.matches(":focus-visible") && !op) pin(b.closest(".tip").dataset.tip); });
+  // an opening plays from its button, or a tap anywhere on it, as a tip is chosen
+  document.getElementById("open").addEventListener("click", e => { const li = e.target.closest(".opening"); if (li && !e.target.closest(".term")) playOpening(+li.dataset.o); });
   lineEl.addEventListener("click", e => {
     if (e.target.closest(".sb-prev") && op.step > 1) { op.step--; openingStep(); lineEl.querySelector(op.step > 1 ? ".sb-prev" : ".sb-next").focus(); }
     else if (e.target.closest(".sb-next") && op.step < op.steps.length) { op.step++; openingStep(); lineEl.querySelector(op.step < op.steps.length ? ".sb-next" : ".sb-prev").focus(); }

@@ -32,22 +32,32 @@
 .gplay h3{font-size:clamp(22px,2.2vw,26px);margin-bottom:.5em}
 .gplay p{color:var(--mute)}
 
-/* first strategy (js/lessons-ui.js): the tips and the openings beside one board, which stays in view as they scroll
-   (on a phone, above them, compact); a tip shows on the board while pointed at, and stays once chosen */
+/* first strategy (js/lessons-ui.js): the tips, with the four openings after the Opening group's, beside one board,
+   which stays in view as they scroll (on a phone, above them, compact); a tip shows on the board while pointed at, and
+   stays once chosen; an opening plays on it */
 .sg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:clamp(28px,4vw,64px);align-items:start;margin-top:22px}
 .sg-tips{min-width:0}
 .sg-group + .sg-group{margin-top:clamp(20px,2.4vw,30px)}
 .strategy h3{font-size:20px;margin:0 0 .5em;display:flex;align-items:baseline;gap:10px}
 .strategy h3 span{font:400 var(--fs-ui)/1 var(--sans);color:var(--mute)}
 .strategy ul{margin:0;padding:0;list-style:none;display:grid;gap:var(--sp-1)}
-.tip{font-size:15.5px;color:var(--mute);border-radius:var(--r-md);padding:8px 12px 9px;border:1.5px solid transparent;cursor:pointer;transition:background .15s,border-color .15s}
+.strategy ul + ul{margin-top:var(--sp-1)}
+.tip,.opening{font-size:15.5px;color:var(--mute);border-radius:var(--r-md);padding:8px 12px 9px;border:1.5px solid transparent;cursor:pointer;transition:background .15s,border-color .15s}
 .tip .tip-b{display:block;background:none;border:0;padding:0;margin:0 0 .1em;text-align:left;color:var(--ink);font:700 var(--fs-body)/1.35 var(--kai);cursor:pointer}
-@media(hover:hover){.tip:hover{background:var(--tile)}}
-.tip.on{background:var(--tile);border-color:var(--bronze)}
+@media(hover:hover){.tip:hover,.opening:hover{background:var(--tile)}}
+.tip.on,.opening.on{background:var(--tile);border-color:var(--bronze)}
 .tip:has(.tip-b[aria-pressed=true]){box-shadow:inset 4px 0 0 var(--bronze)}  /* the one chosen, while another is pointed at */
 .tip.named{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:start}
 .tip.named > div{grid-row:span 2}
 .tip.named .say{font-size:34px;margin:0;color:var(--ink)}
+/* an opening: its name and readings as a tip's heading, what it is under them, and its button at the side (on a phone,
+   beside the name, with what it is across the whole row under them) */
+.opening{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h btn" "en btn";column-gap:14px;align-items:center}
+.opening .op-h{grid-area:h;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 .1em}
+.opening .op-h b{color:var(--ink);font:700 20px/1.35 var(--kai)}
+.opening .op-en{grid-area:en}
+.opening .op-show{grid-area:btn}
+@media(max-width:640px){.opening{grid-template-areas:"h btn" "en en";row-gap:2px}}
 .sg-board{position:sticky;top:calc(var(--nav-h) + 22px);min-width:0}
 .sg-board .try-board{margin:0}
 .sb-cap{margin:12px 0 0;min-height:1.6em;font-size:var(--fs-md);color:var(--mute)}
@@ -63,10 +73,6 @@
 .sb-btns .sb-prev,.sb-btns .sb-next{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
 .sb-btns svg{width:18px;height:18px}.sb-btns button:disabled{opacity:var(--disabled);cursor:default}
 .sb-btns .sb-back{margin-left:auto}
-.op{text-align:right;white-space:nowrap}
-@media(max-width:640px){  /* each opening: its name and button on one line, what it is under them */
-  #open tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 0;border-bottom:1px solid var(--rule)}
-  #open td{padding:0;border:0}#open td:nth-child(2){grid-column:1/-1;grid-row:2}#open td.op{grid-column:2;grid-row:1;align-self:center}}
 .op-show[aria-pressed=true]{background:var(--board);border-color:var(--chosen-edge);color:var(--line)}
 /* the board's marks: a line's arrows as the play page draws them, numbered; a cannon's jump; a palace; the generals'
    file; each piece's worth */
@@ -234,8 +240,7 @@ details.pw-key[open] summary{margin-bottom:var(--sp-2)}
 .bib-lic{justify-self:start;font-size:12.5px;line-height:1;padding:4px 9px;border-radius:var(--r-pill);border:1px solid var(--rule);color:var(--mute);margin:3px 0 1px}
 .bib-use{font-size:var(--fs-ui);color:var(--ink)}
 
-/* the openings, under first strategy */
-.strategy h3.openings{margin-top:clamp(32px,4vw,48px)}
+/* the table talk's Chinese */
 td.zh{font:700 20px/1.4 var(--kai);white-space:nowrap}
 
 /* each card's board (js/try-moves.js). The marks are the lid guide's symbols in the board's own cream and bronze,
