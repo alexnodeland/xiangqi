@@ -25,7 +25,7 @@
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
 import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=5b13de99b0";
-import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, pct, piece, t, top } from "./try-moves.js?v=4f5953b1e9";
+import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, pct, piece, t, top } from "./try-moves.js?v=3196dfcff6";
 import { card as cardOf, hinted as hintedState, look, readings, tap, wordsFor } from "./play-state.js?v=8b7802d445";
 import { ideasOfChoice } from "./advise.js?v=9a46da5882";
 import * as advisor from "./advisor.js?v=ffe0a76544";
@@ -99,7 +99,7 @@ let svg, under, pcs, overEl, hits;
 const at = (x, y) => `transform="translate(${X(vx(x))} ${Y(vy(y))})"`;
 
 function build() {
-  field.innerHTML = `<svg viewBox="${VIEWBOX}" aria-hidden="true" focusable="false">${grid("play-puck")}</svg>` +
+  field.innerHTML = `<svg viewBox="${VIEWBOX}" aria-hidden="true" focusable="false">${grid()}</svg>` +
     `<div class="play3d" hidden></div><div class="try-hits play-hits" role="group"></div>` +
     `<p class="load3d" hidden></p><div class="line-nums" aria-hidden="true"></div>` +
     `<button type="button" class="view-home" hidden aria-label="${esc(t("Back to the starting view"))}">${HOME_ICON}</button>`;
@@ -121,7 +121,7 @@ const pieceEl = p => {
   const g = document.createElementNS(SVG, "g");
   g.setAttribute("class", "pc");
   g.dataset.uid = p.uid;
-  g.innerHTML = piece(p, "play-puck");
+  g.innerHTML = piece(p);
   return g;
 };
 const place = (g, p) => { g.style.transform = `translate(${X(vx(p.x))}px, ${Y(vy(p.y))}px)`; };
@@ -1455,7 +1455,7 @@ function load3d() {
     note.hidden = false;
     note.textContent = t("Loading the 3D board…");
     const box = field.querySelector(".play3d");
-    loading3d = import("./play3d.js?v=19bdc8d81b").then(m => m.start(box, {
+    loading3d = import("./play3d.js?v=41c169007f").then(m => m.start(box, {
       root: ROOT, reduced: REDUCE.matches, onTap: (x, y) => choose(x, y, false), onFrame: numbers,
       onProgress: f => { note.textContent = fill(t("Loading the 3D board: {p}%"), { p: Math.round(f * 100) }); },
     })).then(v => { view3d = v; v.draw(marks()); note.hidden = true; return v; }, e => { note.hidden = true; loading3d = null; throw e; });

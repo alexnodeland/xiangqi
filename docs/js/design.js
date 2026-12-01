@@ -144,6 +144,7 @@ export function roles(m) {
     "--xq-mark": marks.mark, "--xq-accent": marks.accent, "--xq-back": marks.back, "--xq-focus": marks.mark,
     "--xq-hit": rgba(marks.mark, 0.16), "--xq-hit2": rgba(marks.mark, 0.28),
     "--xq-red-disc": m.red[1].hex, "--xq-red-body": m.red[0].hex, "--xq-black-disc": m.black[1].hex, "--xq-black-body": m.black[0].hex,
+    "--xq-red-glyph": m.red[2].hex, "--xq-black-glyph": m.black[2].hex,
   };
 }
 

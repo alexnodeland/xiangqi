@@ -12,7 +12,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { save as keep } from "./design.js?v=3f0e851049";
+import { save as keep } from "./design.js?v=8c2b629210";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // the Chinese pages live one directory down and carry their strings (src/i18n.py), as for js/viewer.js

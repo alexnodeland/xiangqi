@@ -255,33 +255,28 @@ test("without a design the boards are the studio's first theme, as the 3D board 
   // the theme's own rules only ever apply under the root's classes, which only a saved design sets
   const css = read("docs/css/guide.css") + read("docs/css/site.css") + read("docs/css/play.css");
   for (const m of css.matchAll(/^([^{}]*(?:filter:url\(#xq-(?!top0-)|xq-no-)[^{}]*)\{/gm)) assert.match(m[1], /^\.xq-(theme|no-river|tops-red|tops-black|tiles) /, m[1]);
-  // a piece on a board is its top image and its rim, on the play page and the guide's boards alike
+  // a piece on a board is its disc, its glyph (data/tops.svg) and its rim, on every board alike
   const tm = read("docs/js/try-moves.js"), play = read("docs/js/play.js"), guide = read("docs/guide.html");
-  assert.match(tm, /export const piece = \(p, clip, cx = 0, cy = 0\) => `<image href="\$\{top\(p\)\}"[\s\S]*?clip-path="url\(#\$\{clip\}\)"\/>\$\{rim\(p, cx, cy\)\}`;/);
-  assert.match(tm, /const img = piece\(p, `try-puck-\$\{uid\}`\);/);
-  assert.match(play, /g\.innerHTML = piece\(p, "play-puck"\);/);
-  assert.match(guide, /\$\{M\.piece\(\{ side: k, kind: id \}, "puck", X\(i\), Y\(j\)\)\}/);
-  assert.match(read("docs/index.html"), /\$\{piece\(p, "ch-puck"\)\}/);
+  assert.match(tm, /export const piece = \(p, cx = 0, cy = 0\) => `<circle class="disc \$\{p\.side\}"[\s\S]*?<use class="glyph \$\{p\.side\}" href="\$\{TOPS\}#\$\{topId\(p\)\}"[\s\S]*?\$\{rim\(p, cx, cy\)\}`;/);
+  assert.match(tm, /const img = piece\(p\);/);
+  assert.match(play, /g\.innerHTML = piece\(p\);/);
+  assert.match(guide, /\$\{M\.piece\(\{ side: k, kind: id \}, X\(i\), Y\(j\)\)\}/);
+  assert.match(read("docs/index.html"), /\$\{piece\(p\)\}/);
+  assert.doesNotMatch(tm + play + guide + read("docs/index.html"), /<image href/, "no board draws a top as an image");
 });
 
 test("a 2D board's every role is the 3D board's material for the same slot, for every design", () => {
-  // the 3D board's colours are board3d.js readDesign()'s (play3d.js), the 2D board's are resolve()'s custom properties
-  // and filters, or defaultLook()'s without a design; the browser measures the same on the drawn boards
-  const apply = (matrix, [r, g, b]) => {
-    const m = matrix.split(" ").map(Number), v = [r / 255, g / 255, b / 255, 1];
-    return "#" + [0, 1, 2].map(i => Math.round(255 * Math.min(1, Math.max(0, m[i * 5] * v[0] + m[i * 5 + 1] * v[1] + m[i * 5 + 2] * v[2] + m[i * 5 + 4]))))
-      .map(x => x.toString(16).padStart(2, "0")).join("").toUpperCase();
-  };
+  // the 3D board's colours are board3d.js readDesign()'s (play3d.js), the 2D board's are resolve()'s custom properties,
+  // or defaultLook()'s without a design (a piece's disc, glyph and rim among them); the browser measures the same
   const PALE = hash(["10104", "10100", "10101"], ["13405", "10401", "10205"], ["10604", "11602", "10100"]);
   const DARK = hash(["10105", "10101", "13405"], ["10200", "11100", "10101"], ["10103", "10101", "13405"]);
   for (const [name, s] of [["none", null], ["default", DEFAULT], ["default, numbers off", DEFAULT + "&off=numbers"], ["pale", PALE], ["dark", DARK]]) {
     const three = readDesign(s, STUDIO, CATALOGUE).slots, look = D.resolve(s, STUDIO, CATALOGUE), L = D.defaultLook(STUDIO, CATALOGUE);
-    const v = look.colours ? look.vars : L.vars, defs = look.colours ? look.defs : L.defs0, id = look.colours ? "xq-top-" : "xq-top0-";
-    const matrix = side => defs.match(new RegExp(`<filter id="${id}${side}"[^>]*><feColorMatrix type="matrix" values="([^"]+)"`))[1];
+    const v = look.colours ? look.vars : L.vars;
     const two = {
       field: v["--xq-field"], frame: v["--xq-body"], lines: v["--xq-line"],
-      "red disc": apply(matrix("red"), D.TONES.red.disc), "red glyph": apply(matrix("red"), D.TONES.red.glyph), "red rim": v["--xq-red-body"],
-      "black disc": apply(matrix("black"), D.TONES.black.disc), "black glyph": apply(matrix("black"), D.TONES.black.glyph), "black rim": v["--xq-black-body"],
+      "red disc": v["--xq-red-disc"], "red glyph": v["--xq-red-glyph"], "red rim": v["--xq-red-body"],
+      "black disc": v["--xq-black-disc"], "black glyph": v["--xq-black-glyph"], "black rim": v["--xq-black-body"],
     };
     const want = { field: three.board[1].hex, frame: three.board[0].hex, lines: three.board[2].hex, "red disc": three.red[1].hex, "red glyph": three.red[2].hex,
       "red rim": three.red[0].hex, "black disc": three.black[1].hex, "black glyph": three.black[2].hex, "black rim": three.black[0].hex };

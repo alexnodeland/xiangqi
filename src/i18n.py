@@ -197,7 +197,7 @@ MODULE_IMPORTS = {"js/try-moves.js": ["js/moves.js", "js/design.js"], "js/play3d
 
 # data a module names by its address, stamped the same way: the printed board face every 2D board draws from
 # (src/face_web.py), which try-moves.js names for every page's <use> elements
-MODULE_DATA = {"js/try-moves.js": ["data/board-face.svg"]}
+MODULE_DATA = {"js/try-moves.js": ["data/board-face.svg", "data/tops.svg"]}
 
 
 def digest(text):

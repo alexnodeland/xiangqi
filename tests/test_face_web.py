@@ -65,3 +65,33 @@ def test_sheet_parts_are_the_studios():
     assert json.loads(re.search(r"export const FACE = (\[[^\]]*\]);", tm).group(1)) == fw.PARTS[1:]
     own = hashlib.sha256(SHEET.encode("utf-8")).hexdigest()[:10]
     assert "data/board-face.svg?v=%s`" % own in tm, "run `just i18n`"
+
+
+TOPS = (ROOT / "docs" / "data" / "tops.svg").read_text(encoding="utf-8")
+
+
+def glyphs():
+    g = fw.load_glyphs()
+    if g is None:
+        pytest.skip("out/glyphs not built")
+    return g
+
+
+def test_tops_are_the_built_glyphs():
+    """docs/data/tops.svg is the one out/glyphs makes, every piece's glyph as inlaid (a stale sheet fails)."""
+    g = glyphs()
+    fresh = fw.tops_sheet(g)
+    if re.search(r'data-source="sha256:([0-9a-f]{64})"', TOPS).group(1) == fw.tops_hash(g):
+        assert fresh == TOPS, "the same glyphs made a different sheet: run `just i18n`"
+    else:  # rebuilt on other hardware: the same glyphs, up to which of several equal vertices is kept
+        gap = fw.difference(fresh, TOPS)
+        assert gap <= 0.03, "out/glyphs changed since the tops' sheet was made (%.3f mm): run `just i18n`" % gap
+    assert fw.tops_deviation(g) <= fw.TOPS_TOL_MM + 0.0072
+    assert len(gzip.compress(TOPS.encode("utf-8"), 9)) < 30_000
+
+
+def test_tops_sheet_holds_every_top():
+    assert re.findall(r'<g id="([a-z-]+)">', TOPS) == fw.TOPS
+    tm = (ROOT / "docs" / "js" / "try-moves.js").read_text(encoding="utf-8")
+    own = hashlib.sha256(TOPS.encode("utf-8")).hexdigest()[:10]
+    assert "data/tops.svg?v=%s`" % own in tm, "run `just i18n`"

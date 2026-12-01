@@ -5,7 +5,7 @@
 // Every word goes through t() with a literal string (tests/moves.test.mjs checks each has its translation); what a
 // character says is the play page's own wording (play.js gloss()), word for word, with the reader sitting at red
 // (tests/lessons.test.mjs checks the words are still play.js's).
-import * as TM from "./try-moves.js?v=4f5953b1e9";
+import * as TM from "./try-moves.js?v=3196dfcff6";
 import { EXAMPLES, VALUE, example, opening, record, tipBoard, track } from "./lessons.js?v=300dd9a652";
 
 const { ROOT, LANG, EN, NUM, NAME, REDUCE, t, fill, esc, X, Y, grid, arrow, MARK } = TM;

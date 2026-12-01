@@ -50,7 +50,7 @@ const wanted = storage => {
 };
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: no design */ }
-const withDesign = () => import("./design.js?v=3f0e851049").then(m => m.start()).catch(() => {});
+const withDesign = () => import("./design.js?v=8c2b629210").then(m => m.start()).catch(() => {});
 if (store && wanted(store)) {
   lookNow(store, document.documentElement, window);
   withDesign();
@@ -179,25 +179,28 @@ export const FACE = ["lines", "river", "palace", "numbers", "talk"];
 export const SHEET = `${ROOT}data/board-face.svg?v=a104e233fb`;
 const FILE = { cannon: "canon" };
 export const top = p => `${ROOT}img/tops/${p.side}-${FILE[p.kind] || p.kind}.png`;
-// A piece seen from above, as printed (src/pieces.py): its top, the disc and glyph inlaid in a recess 17.84 mm across
-// (the top image, src/glyphs.py's render of exactly that disc), and its rim, the body's band out to the piece's edge,
-// 21.4 mm across; the 3D board's pieces from straight above
+// A piece seen from above, as printed (src/pieces.py): its top's disc, the recess 17.84 mm across; the glyph inlaid
+// in it, drawn from the print's own outlines (data/tops.svg, src/face_web.py); and its rim, the body's band out to the
+// piece's edge, 21.4 mm across. Each is its slot's colour (guide.css, site.css): the 3D board's pieces from straight
+// above, and the same in every browser (an image recoloured by a filter drew washed out in WebKit below its own size).
 const r2 = v => Math.round(v * 100) / 100;
 export const PIECE = { r: r2(10.704 * MM), disc: r2(8.918 * MM) };
+export const TOPS = `${ROOT}data/tops.svg?v=301083f295`;
+/** A top's id in data/tops.svg (and its image's name in img/tops/): red-chariot, black-canon, … */
+export const topId = p => `${p.side}-${FILE[p.kind] || p.kind}`;
 /** A piece's rim: its body's band, from the top's disc to the piece's edge (guide.css .rim, stroke-width the band). */
 export const rim = (p, cx = 0, cy = 0) => `<circle class="rim ${p.side}" cx="${cx}" cy="${cy}" r="${r2((PIECE.r + PIECE.disc) / 2)}"/>`;
-/** A piece at (cx, cy): its top image, clipped round by the clip path `clip` (grid()'s), and its rim. */
-export const piece = (p, clip, cx = 0, cy = 0) => `<image href="${top(p)}" x="${r2(cx - PIECE.disc)}" y="${r2(cy - PIECE.disc)}" ` +
-  `width="${r2(2 * PIECE.disc)}" height="${r2(2 * PIECE.disc)}" clip-path="url(#${clip})"/>${rim(p, cx, cy)}`;
+/** A piece at (cx, cy) in a board's units: its disc, its glyph and its rim. */
+export const piece = (p, cx = 0, cy = 0) => `<circle class="disc ${p.side}" cx="${cx}" cy="${cy}" r="${PIECE.disc}"/>` +
+  `<use class="glyph ${p.side}" href="${TOPS}#${topId(p)}" transform="matrix(${MM / 100} 0 0 ${-MM / 100} ${cx} ${cy})"/>${rim(p, cx, cy)}`;
 /**
- * The board, as the inside of an <svg viewBox="VIEWBOX">: a clip path for the pieces' tops (its id `clip`), the body
- * (slot 1), the field (slot 2) and the printed face (slot 3), then empty layers for marks under the pieces, the pieces
- * and marks over them. The face is in the sheet's millimetres, y up; `turned` turns it round for black at the bottom.
+ * The board, as the inside of an <svg viewBox="VIEWBOX">: the body (slot 1), the field (slot 2) and the printed face
+ * (slot 3), then empty layers for marks under the pieces, the pieces and marks over them. The face is in the sheet's
+ * millimetres, y up; `turned` turns it round for black at the bottom.
  */
-export const grid = (clip, turned = false) => {
+export const grid = (turned = false) => {
   const k = MM / 100, face = ["field", ...FACE].map(f => `<use class="${f}" href="${SHEET}#${f}"/>`).join("");
-  return `<defs><clipPath id="${clip}" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>
-<rect class="body" x="${VIEW.x}" y="${VIEW.y}" width="${VIEW.w}" height="${VIEW.h}" rx="${0.8 * MM}"/>
+  return `<rect class="body" x="${VIEW.x}" y="${VIEW.y}" width="${VIEW.w}" height="${VIEW.h}" rx="${0.8 * MM}"/>
 <g class="face"${turned ? ' transform="rotate(180 460 568)"' : ""}><g transform="matrix(${k} 0 0 ${-k} 460 568)">${face}</g></g>
 <g class="under"></g><g class="pcs"></g><g class="over"></g>`;
 };
@@ -244,8 +247,8 @@ export function mount(el, kind) {
     const g = document.createElementNS(SVG, "g");
     g.setAttribute("class", p.uid === 0 ? "pc me" : "pc");
     g.dataset.uid = p.uid;
-    // the top, which a studio design's filter recolours, and its rim in the body's colour (guide.css)
-    const img = piece(p, `try-puck-${uid}`);
+    // the piece as printed, in the design's colours (guide.css)
+    const img = piece(p);
     g.innerHTML = p.uid === 0 ? `<circle class="halo" r="57.5"/><circle class="gap" r="50.5"/>${img}` : img;
     place(g, p);
     return g;
@@ -288,7 +291,7 @@ export function mount(el, kind) {
     waiting.delete(field);
     if (near) near.unobserve(field);
     for (const a of ["tabindex", "role", "aria-label"]) field.removeAttribute(a);
-    field.innerHTML = `<svg viewBox="${VIEWBOX}" role="img">${grid(`try-puck-${uid}`)}</svg><div class="try-hits"></div>`;
+    field.innerHTML = `<svg viewBox="${VIEWBOX}" role="img">${grid()}</svg><div class="try-hits"></div>`;
     svg = field.querySelector("svg");
     hits = field.querySelector(".try-hits");
     [under, over, pcs] = ["g.under", "g.over", "g.pcs"].map(s => svg.querySelector(s));

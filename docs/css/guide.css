@@ -289,15 +289,15 @@ td.zh{font:700 19px/1.4 var(--kai);white-space:nowrap}
 
 /* the reader's studio design (js/design.js): a 2D board is the 3D board seen from above. The colours above are custom
    properties on the root, whose fallbacks are the studio's first theme as the 3D board shows it (design.js
-   defaultLook(), which a test holds them to); a piece's top image on a board is recoloured by an SVG filter (#xq-defs0
-   in the page without a design, #xq-defs with one) and ringed by its rim. site.css does the tops and tiles in cards.
-   The inscriptions the design leaves off leave the drawings too. */
-:is(.try-field,.board) image[href*="img/tops/red-"]{filter:url(#xq-top0-red)}
-:is(.try-field,.board) image[href*="img/tops/black-"]{filter:url(#xq-top0-black)}
-.xq-theme :is(.try-field,.board) image[href*="img/tops/red-"]{filter:url(#xq-top-red)}
-.xq-theme :is(.try-field,.board) image[href*="img/tops/black-"]{filter:url(#xq-top-black)}
-/* a piece's rim: its body's colour from the top's disc to the piece's edge (r 38.77-46.54, 8.918 and 10.704 mm; the
-   top image is the disc, 17.84 mm across), as the printed piece's body rings its disc (try-moves.js PIECE) */
+   defaultLook(), which a test holds them to). A piece is its disc, its glyph (data/tops.svg) and its rim, each its
+   side's slot. site.css does the pieces and tiles that stand alone. The inscriptions the design leaves off leave the
+   drawings too. */
+:is(.try-field,.board) .disc.red{fill:var(--xq-red-disc,#F7E6DE)}
+:is(.try-field,.board) .glyph.red{fill:var(--xq-red-glyph,#1E1D1C)}
+:is(.try-field,.board) .disc.black{fill:var(--xq-black-disc,#1E1D1C)}
+:is(.try-field,.board) .glyph.black{fill:var(--xq-black-glyph,#F7E6DE)}
+/* a piece's rim: its body's colour from the top's disc to the piece's edge (r 38.77-46.54, 8.918 and 10.704 mm), as
+   the printed piece's body rings its disc (try-moves.js PIECE) */
 :is(.try-field,.board) .rim{fill:none;stroke-width:7.77}
 :is(.try-field,.board) .rim.red{stroke:var(--xq-red-body,#847D48)}
 :is(.try-field,.board) .rim.black{stroke:var(--xq-black-body,#847D48)}

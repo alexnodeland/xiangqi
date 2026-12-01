@@ -1,7 +1,14 @@
-"""The printed board face, for the website: out/board/face.json (src/boardface.py) -> docs/data/board-face.svg.
+"""The printed board face and the pieces' tops, for the website, as vector sheets:
+out/board/face.json (src/boardface.py) -> docs/data/board-face.svg, and out/glyphs/<side>-<kind>.json (src/glyphs.py)
+-> docs/data/tops.svg.
 
-    python3 -I src/face_web.py          (after `just art`; `just i18n` runs it, and keeps the sheet when face.json
-                                         isn't built, as on a machine without the art pipeline)
+    python3 -I src/face_web.py          (after `just art`; `just i18n` runs it, and keeps a sheet whose source isn't
+                                         built, as on a machine without the art pipeline)
+
+docs/data/tops.svg holds each of the fourteen tops' glyphs as inlaid (a group per top, id red-chariot …, one path in
+hundredths of a millimetre, y up, centred on the piece, simplified to within TOPS_TOL_MM). Every piece the site draws
+is a disc, that glyph and the rim (try-moves.js piece()), each in its slot's colour: no filter on an image, which
+WebKit draws washed out below the image's own size.
 
 One SVG sheet that every 2D board on the site draws from (docs/js/try-moves.js grid(), by <use>), so the board on a
 page is the board that prints. A group per part of the face, each in its own filament slot's colour on the page:
@@ -28,6 +35,11 @@ SHEET = os.path.join(ROOT, "docs", "data", "board-face.svg")
 PARTS = ["field", "lines", "river", "palace", "numbers", "talk"]  # drawn in this order
 TOL_MM = 0.02  # with rounding, under 0.1 px on the largest board the site draws (918 px tall, 3.7 px a mm)
 UNIT = 100  # the sheet's units a millimetre
+GLYPHS = os.path.join(ROOT, "out", "glyphs")
+TOPS_SHEET = os.path.join(ROOT, "docs", "data", "tops.svg")
+TOPS = ["%s-%s" % (s, k) for s in ("red", "black")
+        for k in ("general", "advisor", "elephant", "horse", "chariot", "canon", "soldier")]
+TOPS_TOL_MM = 0.01  # with rounding, under 0.1 px on the largest top the site draws (a Learn card's, 6 px a mm)
 
 
 def simplify(ring, tol):
@@ -130,7 +142,7 @@ def sheet(face, tol=TOL_MM):
 def parse(text):
     """A sheet's outlines: {(part, half): [rings of (x, y) in the sheet's units]}."""
     out = {}
-    for part, body in re.findall(r'<g id="([a-z]+)">(.*?)</g>', text):
+    for part, body in re.findall(r'<g id="([a-z-]+)">(.*?)</g>', text):
         for half, d in re.findall(r'<path class="([ab])" fill-rule="evenodd" d="([^"]*)"/>', body):
             rs = []
             for sub in re.findall(r"M[^Mz]*z", d):
@@ -174,46 +186,96 @@ def difference(a, b):
     return worst / UNIT
 
 
-def deviation(face, tol=TOL_MM):
-    """The largest distance, in mm, from any vertex of the print's outlines to the sheet's outline of its ring."""
+def _deviation(rs, tol):
+    """The largest distance, in mm, from any vertex of these rings to the sheet's outline of its ring."""
     worst = 0.0
-    for part in PARTS:
-        for half in "ab":
-            for r in rings(face, part, half):
-                s = [(x / UNIT, y / UNIT) for x, y in grid_ring(r, tol)]
-                segs = list(zip(s, s[1:] + s[:1]))
-                for px, py in r:
-                    best = math.inf
-                    for (ax, ay), (bx, by) in segs:
-                        dx, dy = bx - ax, by - ay
-                        k = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy or 1)))
-                        best = min(best, math.hypot(px - ax - k * dx, py - ay - k * dy))
-                    worst = max(worst, best)
+    for r in rs:
+        s = [(x / UNIT, y / UNIT) for x, y in grid_ring(r, tol)]
+        for p in r:
+            worst = max(worst, _to_outline(p, s))
     return worst
 
 
-def main():
-    if not os.path.exists(SOURCE):
-        print("face_web: %s isn't built (just art); keeping %s" % (os.path.relpath(SOURCE, ROOT),
-                                                                   os.path.relpath(SHEET, ROOT)))
-        return 0
-    face = json.load(open(SOURCE, encoding="utf-8"))
-    if missing(face):
-        print("face_web: %s predates %s (run just art); keeping %s"
-              % (os.path.relpath(SOURCE, ROOT), ", ".join(missing(face)), os.path.relpath(SHEET, ROOT)))
-        return 0
-    text = sheet(face)
-    old = open(SHEET, encoding="utf-8").read() if os.path.exists(SHEET) else None
+def deviation(face, tol=TOL_MM):
+    """The largest distance, in mm, from any vertex of the print's face to the sheet's outline of its ring."""
+    return _deviation((r for part in PARTS for half in "ab" for r in rings(face, part, half)), tol)
+
+
+# --- the tops --------------------------------------------------------------------------------------------------------
+
+def glyph_rings(glyph):
+    """Every ring of a top's glyph (src/glyphs.py's polygons: mm, y up, centred on the piece)."""
+    for poly in glyph["polygons"]:
+        for ring in poly["coordinates"]:
+            yield [tuple(p) for p in ring[:-1]]
+
+
+def load_glyphs():
+    """The fourteen tops' glyphs from out/glyphs, or None while any isn't built."""
+    paths = [os.path.join(GLYPHS, t + ".json") for t in TOPS]
+    if not all(os.path.exists(f) for f in paths):
+        return None
+    return {t: json.load(open(f, encoding="utf-8")) for t, f in zip(TOPS, paths)}
+
+
+def tops_hash(glyphs):
+    h = hashlib.sha256()
+    for t in TOPS:
+        h.update(json.dumps(glyphs[t]["polygons"], separators=(",", ":"), sort_keys=True).encode())
+    return h.hexdigest()
+
+
+def tops_sheet(glyphs, tol=TOPS_TOL_MM):
+    """The tops' sheet's text."""
+    groups = ['<g id="%s"><path class="a" fill-rule="evenodd" d="%s"/></g>'
+              % (t, path(grid_ring(r, tol) for r in glyph_rings(glyphs[t]))) for t in TOPS]
+    return ('<svg xmlns="http://www.w3.org/2000/svg" data-source="sha256:%s" data-tolerance-mm="%s" '
+            'data-unit-mm="%s">\n'
+            "<!-- The pieces' tops as inlaid, generated by src/face_web.py from out/glyphs: never edit by hand. "
+            "Hundredths of a millimetre, y up, centred on the piece. -->\n<defs>\n%s\n</defs>\n</svg>\n"
+            % (tops_hash(glyphs), tol, 1 / UNIT, "\n".join(groups)))
+
+
+def tops_deviation(glyphs, tol=TOPS_TOL_MM):
+    return _deviation((r for t in TOPS for r in glyph_rings(glyphs[t])), tol)
+
+
+def write(path_, text):
+    old = open(path_, encoding="utf-8").read() if os.path.exists(path_) else None
     if text != old:
-        with open(SHEET, "w", encoding="utf-8") as fh:
+        with open(path_, "w", encoding="utf-8") as fh:
             fh.write(text)
-    if "--report" in sys.argv:
-        before = sum(len(r) for p in PARTS for h in "ab" for r in rings(face, p, h))
-        after = sum(len(grid_ring(r, TOL_MM)) for p in PARTS for h in "ab" for r in rings(face, p, h))
-        import gzip
-        print("face_web: %d vertices -> %d at %.3f mm; %d bytes, %d gzipped; worst deviation %.4f mm"
-              % (before, after, TOL_MM, len(text.encode()), len(gzip.compress(text.encode(), 9)), deviation(face)))
-    print("face_web: %s %s" % (os.path.relpath(SHEET, ROOT), "written" if text != old else "unchanged"))
+    print("face_web: %s %s" % (os.path.relpath(path_, ROOT), "written" if text != old else "unchanged"))
+
+
+def main():
+    import gzip
+    report = "--report" in sys.argv
+    face = json.load(open(SOURCE, encoding="utf-8")) if os.path.exists(SOURCE) else None
+    if face is None or missing(face):
+        why = "isn't built" if face is None else "predates " + ", ".join(missing(face))
+        print("face_web: %s %s (run just art); keeping %s" % (os.path.relpath(SOURCE, ROOT), why,
+                                                              os.path.relpath(SHEET, ROOT)))
+    else:
+        text = sheet(face)
+        write(SHEET, text)
+        if report:
+            before = sum(len(r) for p in PARTS for h in "ab" for r in rings(face, p, h))
+            after = sum(len(grid_ring(r, TOL_MM)) for p in PARTS for h in "ab" for r in rings(face, p, h))
+            print("  face: %d vertices -> %d at %.3f mm; %d bytes, %d gzipped; worst deviation %.4f mm"
+                  % (before, after, TOL_MM, len(text.encode()), len(gzip.compress(text.encode(), 9)), deviation(face)))
+    glyphs = load_glyphs()
+    if glyphs is None:
+        print("face_web: out/glyphs isn't built (run just art); keeping %s" % os.path.relpath(TOPS_SHEET, ROOT))
+    else:
+        text = tops_sheet(glyphs)
+        write(TOPS_SHEET, text)
+        if report:
+            before = sum(len(r) for t in TOPS for r in glyph_rings(glyphs[t]))
+            after = sum(len(grid_ring(r, TOPS_TOL_MM)) for t in TOPS for r in glyph_rings(glyphs[t]))
+            print("  tops: %d vertices -> %d at %.3f mm; %d bytes, %d gzipped; worst deviation %.4f mm"
+                  % (before, after, TOPS_TOL_MM, len(text.encode()), len(gzip.compress(text.encode(), 9)),
+                     tops_deviation(glyphs)))
     return 0
 
 

@@ -255,11 +255,14 @@ site use the custom domain, and `tests/test_site.py` holds that.
     own is saved (`wanted()`: the studio saves its first theme the moment it opens, and that one, once its look is
     cached, needs nothing), or once the studio saves one in another tab: a reader without one loads nothing more.
     viewer.js shows its models only once the design is read.
-  - **Tops and lineage tiles are recoloured, never redrawn:** an SVG `feColorMatrix` maps each rendered image's
-    luminance between its two tones (`TONES`, from `src/glyphs.py` preview()) onto the design's two colours. A piece
-    on a board is the printed piece from above (try-moves.js `piece()`, on every board): its top image (the filter on
-    it) at the disc's size, 17.84 mm, and its rim, the body's band out to the piece's edge, 21.4 mm (`PIECE`, from
-    `src/pieces.py`). Figures that teach (a top in a card, a lineage tile: class `xq-top`/`xq-lin`) follow the design
+  - **A piece is drawn as printed, never as a recoloured image:** try-moves.js `piece()` (on every board) is its disc
+    (17.84 mm), its glyph as inlaid (`docs/data/tops.svg`, the fourteen glyphs' own outlines from `out/glyphs/`, made
+    by `src/face_web.py` like the face, held by `tests/test_face_web.py`) and its rim, the body's band out to the
+    piece's edge, 21.4 mm (`PIECE`, from `src/pieces.py`), each its side's slot (`--xq-red-disc`, `--xq-red-glyph`,
+    `--xq-red-body`, …). A filter on an SVG `<image>` drew the tops washed out in WebKit below the image's own size
+    (an HTML `<img>` under the same filter is fine). **Lineage tiles are recoloured, never redrawn:** an SVG
+    `feColorMatrix` maps the image's luminance between its two tones (`TONES`, from `src/glyphs.py` preview()) onto
+    the design's two colours. Figures that teach (a top in a card, a lineage tile: class `xq-top`/`xq-lin`) follow the design
     only at 3:1 or better, as `test_studio.py` holds the themes' inlays.
   - **Marks** take the light or dark set by contrast against the field (`marksFor`; tested at 3:1 on every catalogue
     colour). Under the note (`.xq-note`, static and translated), "Show the original" sets `xq-original`: the design is
