@@ -382,9 +382,13 @@ function trayClose(kind = null, back = true) {
   if (had) { const b = trayView.querySelector("button"); if (b) b.focus({ preventScroll: true }); else focusPoint(); }
 }
 // a view taller than the tray opens over what's below it, as far as the window's bottom, and scrolls
+// (never over Hint, Take back and Moves while a hint or a hint's line is up: those stay in reach; the rest, which close
+// with their ×, may open over them, as far as the window's bottom)
 function fitTray() {
   if (!view) return;
-  const room = Math.max(trayEl.offsetHeight, innerHeight - trayEl.getBoundingClientRect().top - 8);
+  const top = trayEl.getBoundingClientRect().top, act = document.querySelector(".controls").getBoundingClientRect();
+  const floor = (view.kind === "hint" || view.kind === "line") && act.top > top ? act.top - 6 : innerHeight - 8;
+  const room = Math.max(trayEl.offsetHeight, floor - top);
   trayView.style.maxHeight = `${Math.round(room)}px`;
   trayView.classList.toggle("sheet", trayView.scrollHeight > trayEl.offsetHeight + 1);
 }
@@ -586,11 +590,12 @@ function hintView() {
   const m = shown.m, why = advOn() ? advisor.explain(current(game), m) : [];
   const el = document.createElement("div");
   el.className = "hintview";
-  el.innerHTML = `<p class="hintline">${esc(t("Hint:"))}${SP}${describe(game.moves.length, m, false)}` +
-    (why.length ? `<span class="hintwhy">${why.map(esc).join(SP)}</span>` : "") + "</p>" +
-    `<div class="hintbtns"><button type="button" class="btn solid small" id="play-hint"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>${esc(t("Play it"))}</button>` +
-    (advOn() ? `<button type="button" class="btn ghost small" id="show-line"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l4-4 3 3 7-7"/><path d="M12.5 7H17v4.5"/></svg>${esc(t("Show the line"))}</button>` : "") +
-    `</div><p class="hintnext">${esc(t("Tap the marked point, or Play it."))}</p>`;
+  // Play it first, so it shows in the smallest tray without scrolling
+  el.innerHTML = `<div class="hinttop"><button type="button" class="btn solid small" id="play-hint"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>${esc(t("Play it"))}</button>` +
+    `<p class="hintline">${esc(t("Hint:"))}${SP}${describe(game.moves.length, m, false)}</p></div>` +
+    (why.length ? `<p class="hintwhy">${why.map(esc).join(SP)}</p>` : "") +
+    (advOn() ? `<div class="hintbtns"><button type="button" class="btn ghost small" id="show-line"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l4-4 3 3 7-7"/><path d="M12.5 7H17v4.5"/></svg>${esc(t("Show the line"))}</button></div>` : "") +
+    `<p class="hintnext">${esc(t("Tap the marked point, or Play it."))}</p>`;
   trayOpen("hint", el);
   el.querySelector("#play-hint").addEventListener("click", e => {
     if (yourTurn() && shown && shown.m === m && legal(game, m.from.x, m.from.y, m.x, m.y)) yours(m.from.x, m.from.y, m.x, m.y, e.detail === 0);
@@ -660,6 +665,7 @@ function gloss(np, p) {
 }
 function readout({ pos, m, ply }) {
   if (!words()) return;
+  closeList();  // a move tapped in the list's sheet (a phone): the sheet goes, so the tray and the board show
   const np = notationParts(pos, m, W), r = readings(np, DATA), p = pieceAt(pos, m.from.x, m.from.y), text = notation(pos, m, W);
   const el = document.createElement("div");
   el.className = "readout";

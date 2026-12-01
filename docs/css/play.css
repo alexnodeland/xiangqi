@@ -245,7 +245,10 @@ button.nt.ruby{text-decoration:none;padding:2px 6px}
 .tray-view[hidden]{display:none}
 .tray-view.sheet{box-shadow:0 14px 32px rgba(20,10,0,.42)}
 .tray-view > .adv{background:none;border:0;border-radius:0;box-shadow:none;padding:0;animation:none}
-.tray-view .hintline{border-left:3px dashed var(--bronze-lt);padding-left:12px;font-size:15.5px;margin:0}
+.tray-view .hinttop{display:flex;align-items:flex-start;gap:10px}
+.tray-view .hinttop .btn{flex:none}
+.tray-view .hintline{border-left:3px dashed var(--bronze-lt);padding-left:12px;font-size:15.5px;margin:0;min-width:0}
+.tray-view .hintwhy{margin:8px 0 0;font-size:14.5px}
 .tray-view .hintbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .tray-view .hintnext{margin:8px 0 0;font-size:14px;color:var(--line2)}
 .tray-view .nt{color:var(--line)}
@@ -352,9 +355,23 @@ button.nt.ruby{text-decoration:none;padding:2px 6px}
 @media(min-width:901px) and (min-height:521px),(min-width:1101px){
   .game.on{--slot-h:calc(var(--stage-h) - 16px);--tray-h:11.5em;justify-content:center;column-gap:clamp(20px,3vw,40px);
     grid-template-columns:min(calc((var(--slot-h) - 20px) * .809859 + 20px),calc(100% - 400px)) minmax(360px,440px);
-    grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"board bar" "board tray" "board act" "board list"}
+    grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"board bar" "board act" "board tray" "board list"}
   .game.on .controls .btn{flex:1;justify-content:center}
   .game.on .record{display:flex;flex-direction:column;min-height:0}
   .game.on .record .moves{max-height:none;flex:1;min-height:0}
 }
 @media(prefers-reduced-motion:reduce){.game.on .record{transition:none}}
+/* the setup on a phone: the choices and Start come first, under the heading, then the words, then the board */
+@media(max-width:900px){
+  .play-band:not(.gamemode) .wrap{display:flex;flex-direction:column}
+  .play-band:not(.gamemode) .game{display:contents}
+  .play-band:not(.gamemode) .panel{order:1;margin:4px 0 22px}
+  .play-band:not(.gamemode) .intro{order:2}
+  .play-band:not(.gamemode) .play-board{order:3;align-self:center}
+  .play-band:not(.gamemode) .play-note{order:4}
+  .play-band:not(.gamemode) .play-key{order:5}
+  .play-band:not(.gamemode) .credit{order:6}
+  .play-band:not(.gamemode) .style-row{gap:6px 10px}
+  .play-band:not(.gamemode) .style-row .seg-s button{min-width:48px;padding:0 10px}
+}
+@media(max-width:900px) and (max-height:700px){.play-band:not(.gamemode) .head .marks{display:none}}

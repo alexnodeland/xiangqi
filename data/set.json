@@ -38,7 +38,7 @@
     {
       "id": "elephant", "kind": "Elephant", "en": "Elephant / minister", "core": ["相", "象"],
       "rule": "Exactly two points diagonally, blocked by a piece on the point between, the elephant's eye. Never crosses the river.",
-      "rule_zh": "斜走恰好兩點，中間那一點有子便不能這樣走（塞象眼）。不能過河。",
+      "rule_zh": "斜走恰好兩點，中間那一點（象眼）有子便不能這樣走。不能過河。",
       "move_saying": "xiang-zou-tian",
       "red": {"simp": "相", "trad": "相", "pinyin": "xiàng", "jyutping": "soeng3", "top": "oracle-bone 相, composed from 木 and 目", "top_zh": "甲骨文«相»，由«木»和«目»組合而成",
         "story": "An eye (目) beside a tree (木): to look closely. 'Minister' and 'mutual' are later senses; on the red side it stands in for 象, which sounds the same in Mandarin. The top is composed from traced oracle-bone 木 and 目, arranged after one inscription (CUHK E357), though that arrangement is not yet confirmed.",
