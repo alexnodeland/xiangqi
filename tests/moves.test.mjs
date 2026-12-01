@@ -242,14 +242,15 @@ test("every string the cards and the play page write has a Traditional Chinese t
   // src/i18n.py hands data/i18n/zh-Hant.json's "js" to the Chinese pages, and nothing else would notice one missing
   const html = readFileSync(new URL("../docs/guide.html", import.meta.url), "utf8");
   const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join("\n");
-  // and the play page's script (play.js), which builds every line of its game
-  const PLAY = readFileSync(new URL("../docs/js/play.js", import.meta.url), "utf8");
+  // and the play page's scripts (play.js and its advisor, advisor.js), which build every line of its game
+  const PLAY = ["play.js", "advisor.js"].map(f => readFileSync(new URL(`../docs/js/${f}`, import.meta.url), "utf8")).join("\n");
   const src = TRY + "\n" + inline + "\n" + PLAY;
   const js = JSON.parse(readFileSync(new URL("../data/i18n/zh-Hant.json", import.meta.url), "utf8")).js;
   const keys = [...src.matchAll(/\bt\("((?:[^"\\]|\\.)*)"\)/g)].map(m => JSON.parse(`"${m[1]}"`));
   assert.ok(keys.length > 20, `only ${keys.length} strings found`);
   assert.ok(keys.includes("Start again") && keys.includes("The pieces didn't load. Try reloading the page."), keys.join(" | "));
   assert.ok(keys.includes("Your move.") && keys.includes("Check!"), "play.js's strings are read too");
+  assert.ok(keys.includes("Why?") && keys.includes("Show the line"), "and the advisor's");
   const missing = keys.filter(k => !(k in js));
   assert.deepEqual(missing, []);
   // and every placeholder in an English template survives in its translation

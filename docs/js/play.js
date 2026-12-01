@@ -11,10 +11,17 @@
 //   taps to the same choose(); the hidden button grid stays the keyboard's and the screen reader's board in both. The
 //   switch is a short camera move between a top-down 3D view that matches the 2D board point for point and the
 //   playing view, with a crossfade at the 2D end; with reduced motion, only a short crossfade.
+// - The advisor (advisor.js, on with the Advisor switch: at Learning unless the reader has chosen, kept in localStorage
+//   "xq-play-advisor"): on the reader's turn at most one note on the board, about a piece in danger, a capture that
+//   wins, or what the computer's last move threatens; a hint that says what its move does, with the engine's line to
+//   step through; and each rule or pattern explained once, the first time it comes up. A material claim is said only
+//   when the engine confirms it (play-worker.js "confirm"); where the two disagree, it says nothing.
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
 import { analyse, capture, current, fromIccs, iccs, inCheck, legal, move, notation, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=b5fda53e1f";
 import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, X, Y, arrow, cap, esc, fill, grid, t, top } from "./try-moves.js?v=ddf135441f";
+import { ideasOfChoice } from "./advise.js?v=ed712e01f7";
+import * as advisor from "./advisor.js?v=4cf7086026";
 
 const HANS = LANG === "zh-Hans";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
@@ -37,6 +44,7 @@ const fresh = () => ({ positions: [opening().map((p, i) => ({ ...p, uid: i }))],
 let game = fresh(), you = "red", level = "learning", started = false;
 let selected = null;     // {x, y} of the reader's piece whose moves are shown
 let shown = null;        // an arrow on the board: {m, why: "hint" | "better"}
+let line = null;         // a hint's line on show, instead of the game: {ply, positions, moves, step}
 let better = null;       // after a move that gave too much away: {ply, m, cost} for the position before it
 let worker = null, pending = null, asked = 0;
 let focusAt = { x: 4, y: 9 };  // the point the keyboard is on
@@ -74,7 +82,7 @@ const at = (x, y) => `transform="translate(${X(vx(x))} ${Y(vy(y))})"`;
 function build() {
   field.innerHTML = `<svg viewBox="0 0 920 1136" aria-hidden="true" focusable="false">${grid("play-puck")}</svg>` +
     `<div class="play3d" hidden></div><div class="try-hits play-hits" role="group"></div>` +
-    `<p class="load3d" hidden></p>` +
+    `<p class="load3d" hidden></p><div class="line-nums" aria-hidden="true"></div>` +
     `<button type="button" class="view-home" hidden aria-label="${esc(t("Back to the starting view"))}">${HOME_ICON}</button>`;
   svg = field.querySelector("svg");
   [under, pcs, overEl] = ["g.under", "g.pcs", "g.over"].map(s => svg.querySelector(s));
@@ -99,8 +107,13 @@ const pieceEl = p => {
 };
 const place = (g, p) => { g.style.transform = `translate(${X(vx(p.x))}px, ${Y(vy(p.y))}px)`; };
 
-// what the board shows besides the pieces, for the 3D board to draw as the 2D one does
+// What the board shows, for both boards to draw: the pieces and every mark. During a hint's line (showLine) the board
+// shows that line's position at its step, with its moves as numbered arrows, and nothing of the live game's marks.
 function marks() {
+  if (line) {
+    return { you, pieces: line.positions[line.step], selected: null, moves: [], crosses: [], last: null, check: null,
+      arrows: line.moves.slice(0, line.step).map((m, i) => ({ from: m.from, x: m.x, y: m.y, why: "line", n: i + 1 })) };
+  }
   const pos = current(game), side = toMove(game), a = selected ? analyse(pos, selected.x, selected.y) : null;
   const g = started && inCheck(pos, side) ? pos.find(p => p.side === side && p.kind === "general") : null;
   return {
@@ -109,50 +122,68 @@ function marks() {
     crosses: a ? a.blocked.filter(b => b.why === "check" || b.why === "face").map(b => ({ x: b.x, y: b.y, onPiece: !!pieceAt(pos, b.x, b.y) })) : [],
     last: game.moves[game.moves.length - 1] || null,
     check: g ? { x: g.x, y: g.y } : null,
-    arrow: shown ? { from: shown.m.from, x: shown.m.x, y: shown.m.y, why: shown.why } : null,
+    arrows: shown ? [{ from: shown.m.from, x: shown.m.x, y: shown.m.y, why: shown.why }] : [],
   };
 }
 
 function draw() {
-  if (view3d) view3d.draw(marks());
-  const pos = current(game), side = toMove(game);
+  const s = marks();
+  if (view3d) view3d.draw(s);
   // the pieces: a moved one slides, a captured one fades, one taken back reappears
   const have = new Map([...pcs.querySelectorAll(".pc:not(.gone)")].map(g => [+g.dataset.uid, g]));
-  for (const p of pos) {
+  for (const p of s.pieces) {
     let g = have.get(p.uid);
     if (!g) { g = pieceEl(p); place(g, p); pcs.appendChild(g); }
     place(g, p);
     have.delete(p.uid);
   }
   for (const g of have.values()) { g.classList.add("gone"); setTimeout(() => g.remove(), REDUCE.matches ? 0 : 260); }
-  // the marks: the lid guide's symbols for the chosen piece, the last move, check, and an arrow for a hint
+  // the marks: the lid guide's symbols for the chosen piece, the last move, check, and arrows for a hint or its line
   let lo = "", hi = "";
-  const last = game.moves[game.moves.length - 1];
-  if (last) {
-    lo += `<circle class="lf" cx="${X(vx(last.from.x))}" cy="${Y(vy(last.from.y))}" r="11"/>`;
-    hi += `<path class="lt" ${at(last.x, last.y)} d="M-56 -30v-26h26M30 -56h26v26M56 30v26h-26M-30 56h-26v-26"/>`;
+  if (s.last) {
+    lo += `<circle class="lf" cx="${X(vx(s.last.from.x))}" cy="${Y(vy(s.last.from.y))}" r="11"/>`;
+    hi += `<path class="lt" ${at(s.last.x, s.last.y)} d="M-56 -30v-26h26M30 -56h26v26M56 30v26h-26M-30 56h-26v-26"/>`;
   }
-  if (started && inCheck(pos, side)) {
-    const g = pos.find(p => p.side === side && p.kind === "general");
-    if (g) hi += `<g class="chk" ${at(g.x, g.y)}><circle r="58"/><path d="M0 -58v-14M0 58v14M-58 0h-14M58 0h14M-41 -41l-10 -10M41 -41l10 -10M41 41l10 10M-41 41l-10 10"/></g>`;
+  if (s.check) {
+    hi += `<g class="chk" ${at(s.check.x, s.check.y)}><circle r="58"/><path d="M0 -58v-14M0 58v14M-58 0h-14M58 0h14M-41 -41l-10 -10M41 -41l10 -10M41 41l10 10M-41 41l-10 10"/></g>`;
   }
-  if (selected) {
-    const a = analyse(pos, selected.x, selected.y);
-    lo += `<g class="sel" ${at(selected.x, selected.y)}><circle class="halo" r="54"/><circle class="gap" r="47"/></g>`;
-    for (const m of a.moves) if (m.capture) hi += MARK.target(vx(m.x), vy(m.y)); else lo += MARK.ring(vx(m.x), vy(m.y));
-    for (const b of a.blocked) {
-      if (b.why !== "check" && b.why !== "face") continue;  // the shape allows it; only the generals forbid it
-      if (pieceAt(pos, b.x, b.y)) hi += MARK.cross(vx(b.x), vy(b.y), true); else lo += MARK.cross(vx(b.x), vy(b.y), false);
+  if (s.selected) {
+    lo += `<g class="sel" ${at(s.selected.x, s.selected.y)}><circle class="halo" r="54"/><circle class="gap" r="47"/></g>`;
+    for (const m of s.moves) if (m.capture) hi += MARK.target(vx(m.x), vy(m.y)); else lo += MARK.ring(vx(m.x), vy(m.y));
+    for (const c of s.crosses) if (c.onPiece) hi += MARK.cross(vx(c.x), vy(c.y), true); else lo += MARK.cross(vx(c.x), vy(c.y), false);
+  }
+  for (const r of s.arrows) {  // drawn under the pieces, from the piece's centre, so even a one-point move shows its arrow
+    const k = 2.5, a = [X(vx(r.from.x)) / k, Y(vy(r.from.y)) / k], b = [X(vx(r.x)) / k, Y(vy(r.y)) / k];
+    lo += `<g class="hint ${r.why}" transform="scale(${k})">${arrow([a, b], 0, 11)}</g>` +
+      `<circle class="hd" cx="${X(vx(r.x))}" cy="${Y(vy(r.y))}" r="30"/>`;
+    if (r.n) {  // its number, partway along, over the pieces
+      const nx = a[0] * k + (b[0] - a[0]) * k * 0.5, ny = a[1] * k + (b[1] - a[1]) * k * 0.5;
+      hi += `<g class="num" transform="translate(${Math.round(nx)} ${Math.round(ny)})"><circle r="25"/><text>${r.n}</text></g>`;
     }
-  }
-  if (shown) {  // drawn under the pieces, from the piece's centre, so even a one-point move shows its arrow
-    const s = 2.5, a = [X(vx(shown.m.from.x)) / s, Y(vy(shown.m.from.y)) / s], b = [X(vx(shown.m.x)) / s, Y(vy(shown.m.y)) / s];
-    lo += `<g class="hint ${shown.why}" transform="scale(${s})">${arrow([a, b], 0, 11)}</g>` +
-      `<circle class="hd" cx="${X(vx(shown.m.x))}" cy="${Y(vy(shown.m.y))}" r="30"/>`;
   }
   under.innerHTML = lo;
   overEl.innerHTML = hi;
   label();
+  numbers();
+  advisor.place();
+}
+
+// a line's numbers in 3D, laid over the model halfway along each arrow (in 2D the drawing carries them)
+function numbers() {
+  const box = field.querySelector(".line-nums");
+  if (!line || !view3d || !field.classList.contains("is3d")) { if (box.firstChild) box.innerHTML = ""; return; }
+  const r = field.getBoundingClientRect();
+  box.innerHTML = line.moves.slice(0, line.step).map((m, i) => {
+    const a = view3d.project(m.from.x, m.from.y), b = view3d.project(m.x, m.y);
+    return `<span style="left:${Math.round((a.x + b.x) / 2 - r.left)}px;top:${Math.round((a.y + b.y) / 2 - r.top)}px">${i + 1}</span>`;
+  }).join("");
+}
+
+// a point's centre in the page's pixels, on whichever board is showing
+function pointAt(x, y) {
+  if (view3d && field.classList.contains("is3d")) return view3d.project(x, y);
+  const r = field.getBoundingClientRect();
+  return { x: r.left + r.width * X(vx(x)) / 920, y: r.top + r.height * Y(vy(y)) / 1136 };
 }
 
 // what each point says to a screen reader and the keyboard: the piece on it, or what the chosen piece can do there
@@ -193,6 +224,7 @@ function onTap(e) {
 
 function choose(x, y, keyboard) {
   if (moving) return;  // the board is changing style: a tap waits for it to finish
+  if (line) { endLine(); return; }  // a tap on the board brings the game back
   focusAt = { x, y };
   if (!yourTurn()) { draw(); return; }
   const pos = current(game), p = pieceAt(pos, x, y);
@@ -201,6 +233,7 @@ function choose(x, y, keyboard) {
     selected = { x, y };
     draw();
     tellChoice(p);
+    teachChoice(p);
   } else {
     selected = null;
     draw();
@@ -220,6 +253,7 @@ function tellChoice(p) {
 
 function yours(fx, fy, x, y, keyboard) {
   const m = { from: { x: fx, y: fy }, x, y }, ply = game.moves.length, text = describe(ply, m);
+  quiet();
   game = move(game, fx, fy, x, y);
   selected = null;
   shown = null;
@@ -234,8 +268,8 @@ function yours(fx, fy, x, y, keyboard) {
 // --- the computer's turn --------------------------------------------------------------------------------------------
 function engine() {
   if (!worker) {
-    worker = new Worker(new URL("./play-worker.js?v=3974462e14", import.meta.url));
-    worker.onmessage = e => answered(e.data);
+    worker = new Worker(new URL("./play-worker.js?v=eb5dd91557", import.meta.url));
+    worker.onmessage = e => (typeof e.data.id === "string" ? aside(e.data) : answered(e.data));
     worker.onerror = () => failed();
   }
   return worker;
@@ -251,9 +285,23 @@ function ask(kind) {
 
 // stop whatever the computer is thinking about: its answer would belong to another board
 function stop() {
-  if (worker && pending) { worker.terminate(); worker = null; }
+  if (worker && pending) { worker.terminate(); worker = null; asides.clear(); }
   pending = null;
   field.removeAttribute("aria-busy");
+}
+
+// the advisor's questions to the engine ("confirm", "line"), beside the game's: string ids, answered in order
+const asides = new Map();
+let asideN = 0;
+function askAside(q, done) {
+  const id = `a${++asideN}`;
+  asides.set(id, done);
+  engine().postMessage({ ...q, id });
+}
+function aside(a) {
+  const done = asides.get(a.id);
+  asides.delete(a.id);
+  if (done) done(a);
 }
 
 function answered(a) {
@@ -271,6 +319,7 @@ function answered(a) {
       const b = fromIccs(a.review.best);
       if (b && legal(takeBack(game, 1), b.from.x, b.from.y, b.x, b.y)) better = { ply: mine, m: b, cost: costOf(a.review.cost) };
     }
+    quiet();
     game = move(game, m.from.x, m.from.y, m.x, m.y);
     shown = null;
     draw();
@@ -336,6 +385,8 @@ function after(text, byYou) {
   say(html);
   controls();
   if (!end && side !== you) ask("move");
+  if (end) teachEnd(end);
+  else if (side === you) advise();
 }
 
 function result(end) {
@@ -358,9 +409,15 @@ function result(end) {
 function hinted(m) {
   selected = { x: m.from.x, y: m.from.y };
   shown = { m, why: "hint" };
+  advisor.hide();
   draw();
-  say(`<p class="hintline">${esc(t("Hint:"))}${SP}${describe(game.moves.length, m)}</p>` +
+  const why = advOn() ? advisor.explain(current(game), m) : [];
+  say(`<p class="hintline">${esc(t("Hint:"))}${SP}${describe(game.moves.length, m)}` +
+    (why.length ? `<span class="hintwhy">${why.map(esc).join(SP)}</span>` : "") + "</p>" +
+    (advOn() ? `<button type="button" class="btn line small" id="show-line"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l4-4 3 3 7-7"/><path d="M12.5 7H17v4.5"/></svg>${esc(t("Show the line"))}</button>` : "") +
     `<p class="turn">${esc(t("Your move."))}</p>`);
+  const b = $("show-line");
+  if (b) b.addEventListener("click", () => showLine(m, b));
   controls();
 }
 
@@ -391,6 +448,7 @@ function focusPoint() {
 }
 
 function onKey(e) {
+  if (e.key === "Escape" && (advisor.open() || line)) { if (!advisor.open()) endLine(); return; }  // the note closes first
   const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (step) {
     e.preventDefault();
@@ -409,8 +467,10 @@ function preview() {  // before a game: the opening, turned to the side the read
   you = setup.elements.side.value;
   game = fresh();
   selected = shown = better = null;
+  quiet();
   focusAt = { x: 4, y: flip() ? 0 : 9 };
   draw();
+  showAdv();
 }
 
 function start(e) {
@@ -436,6 +496,7 @@ function back() {
   // while the computer thinks, the last move is the reader's; otherwise their move and the computer's answer
   const n = pending && pending.kind === "move" ? 1 : toMove(game) === you ? 2 : 1;
   stop();
+  quiet();
   game = takeBack(game, Math.min(n, game.moves.length - floor()));
   selected = shown = null;
   if (better && better.ply === game.moves.length && toMove(game) === you) {
@@ -449,6 +510,7 @@ function back() {
   better = null;
   controls();
   if (!over() && toMove(game) !== you) after("", false);  // never left waiting with the computer to move
+  else advise();
 }
 
 function again() {
@@ -460,6 +522,142 @@ function again() {
   preview();
   setup.querySelector("input:checked").focus({ preventScroll: true });
 }
+
+// --- the advisor ---------------------------------------------------------------------------------------------------
+// On at Learning and off at the other levels until the reader sets the switch, which is then kept.
+const ADV = "xq-play-advisor";
+const advBtns = [...document.querySelectorAll("[data-adv]")], ideasRow = $("ideas-row"), ideasNote = $("ideas-note");
+let advChoice = null;
+try { advChoice = localStorage.getItem(ADV); } catch (e) { /* private mode: by level */ }
+const advOn = () => (advChoice ? advChoice === "on" : (started ? level : setup.elements.level.value) === "learning");
+function showAdv() {
+  advBtns.forEach(b => b.setAttribute("aria-pressed", String((b.dataset.adv === "on") === advOn())));
+  ideasRow.hidden = !advOn();
+}
+function setAdv(v) {
+  advChoice = v;
+  try { localStorage.setItem(ADV, v); } catch (e) { /* private mode: not kept */ }
+  showAdv();
+  if (!advOn()) { advisor.hide(); return; }
+  if (yourTurn()) advise();
+}
+advBtns.forEach(b => b.addEventListener("click", () => setAdv(b.dataset.adv)));
+
+let adviceN = 0;         // which turn's advice an answer from the engine belongs to
+let toldAt = -1;         // the ply at whose turn the advisor last spoke unasked: once a turn at most
+let ideaAt = -1;         // the ply at whose turn an idea was last told on choosing a piece
+let warned = null;       // the last warning said, {ply, line}: the same one isn't said again at the next turn
+
+// before the board changes: the note goes, a line on show goes, and answers still on their way are dropped
+function quiet() {
+  adviceN++;
+  advisor.hide();
+  if (line) { line = null; lineBox.hidden = true; }
+}
+
+// the reader's turn: the most urgent warning the engine bears out, else an idea the board shows, else nothing
+function advise() {
+  const n = ++adviceN, ply = game.moves.length;
+  if (!advOn() || !yourTurn() || toldAt === ply) return;
+  const ws = advisor.warnings(current(game), game.moves[ply - 1] || null), claims = ws.filter(w => w.claim);
+  const speak = ok => {
+    if (n !== adviceN || !yourTurn() || line || !advOn() || toldAt === ply) return;
+    const again = w => warned && warned.ply === ply - 2 && warned.line === w.line;
+    const w = ws.find(w => (!w.claim || ok.get(w)) && !again(w));
+    if (w) { toldAt = ply; warned = { ply, line: w.line }; advisor.show(w); } else teachBoard();
+  };
+  if (!claims.length) return speak(new Map());
+  askAside({ type: "confirm", moves: game.moves.map(iccs), claims: claims.map(w => ({ side: w.claim.side, move: iccs(w.claim.move), net: w.claim.net })) },
+    a => speak(new Map(claims.map((w, i) => [w, !!(a.confirmed && a.confirmed[i])]))));
+}
+
+function teach(id, x, y, p, avoid) {
+  const it = advisor.idea(id, p);
+  if (!it) return;
+  advisor.markSeen(id);
+  advisor.show({ x, y, avoid, title: it.title, line: it.line, link: it.link });
+}
+// a rule the chosen piece's moves show (a blocked leg, the palace, a cannon's screen...), the first time it does
+function teachChoice(p) {
+  const ply = game.moves.length;
+  if (!advOn() || advisor.open() || ideaAt === ply) return;
+  const pos = current(game), id = ideasOfChoice(pos, p.x, p.y).find(i => !advisor.seen(i));
+  if (!id) return;
+  ideaAt = ply;
+  teach(id, p.x, p.y, p, analyse(pos, p.x, p.y).moves.map(m => ({ x: m.x, y: m.y })));
+}
+// a pattern on the board (a cannon with nothing before the general, the horse-and-cannon mate)
+function teachBoard() {
+  const ply = game.moves.length;
+  if (!advOn() || advisor.open() || toldAt === ply) return;
+  const i = advisor.ideasOnBoard(current(game), you).find(q => !advisor.seen(q.id));
+  if (i) { toldAt = ply; teach(i.id, i.x, i.y, i.piece, []); }
+}
+// how the game ended, when it ended by a rule a beginner may not know
+function teachEnd(end) {
+  if (!advOn()) return;
+  const id = { stalemate: "stalemate", perpetual: "perpetual" }[end.why];
+  if (id && !advisor.seen(id)) {
+    const loser = end.winner === you ? other(you) : you, g = current(game).find(p => p.side === loser && p.kind === "general");
+    if (g) teach(id, g.x, g.y, null, []);
+  } else teachBoard();
+}
+
+$("ideas-again").addEventListener("click", () => {
+  advisor.resetSeen();
+  ideaAt = -1;
+  ideasNote.textContent = t("Each idea will show again the next time it comes up.");
+});
+
+// --- a hint's line: the engine's expected next moves, stepped through on the board -----------------------------------
+const lineBox = $("linebox"), lineText = $("linestep"), linePrev = $("line-prev"), lineNext = $("line-next");
+function showLine(m, btn) {
+  const ply = game.moves.length;
+  btn.disabled = true;
+  askAside({ type: "line", moves: game.moves.map(iccs), first: iccs(m), plies: 5 }, a => {
+    btn.disabled = false;
+    if (game.moves.length !== ply || !yourTurn()) return;
+    // every move is proved legal here before it's shown; the line stops at the first that isn't
+    let g = game;
+    const ms = [];
+    for (const s of a.line || []) {
+      const q = fromIccs(s);
+      if (!q || !legal(g, q.from.x, q.from.y, q.x, q.y)) break;
+      g = move(g, q.from.x, q.from.y, q.x, q.y);
+      ms.push(q);
+      if (outcome(g)) break;
+    }
+    if (ms.length < 3 && !outcome(g)) { btn.hidden = true; return; }
+    advisor.hide();
+    line = { ply, positions: g.positions.slice(ply), moves: ms, step: 1 };
+    lineBox.hidden = false;
+    lineStep();
+    linePrev.focus({ preventScroll: true });
+    if (linePrev.disabled) lineNext.focus({ preventScroll: true });
+  });
+}
+function lineStep() {
+  const i = line.step - 1, m = line.moves[i], pos = line.positions[i];
+  const p = pieceAt(pos, m.from.x, m.from.y), q = pieceAt(pos, m.x, m.y), here = where(m.x, m.y);
+  const s = q ? fill(t("{piece} takes the {taken} on {pos}."), { piece: name(p), taken: name(q), pos: here }) : fill(t("{piece} to {pos}."), { piece: name(p), pos: here });
+  lineText.innerHTML = `<b>${esc(fill(t("Move {n} of {all}:"), { n: line.step, all: line.moves.length }))}</b>${SP}` +
+    `${nt(words() ? notation(pos, m, W) : iccs(m))} ${esc(cap(s))}`;
+  linePrev.disabled = line.step <= 1;
+  lineNext.disabled = line.step >= line.moves.length;
+  draw();
+}
+function endLine() {
+  if (!line) return;
+  const had = lineBox.contains(document.activeElement);
+  line = null;
+  lineBox.hidden = true;
+  draw();
+  if (had) { const b = $("show-line"); if (b) b.focus({ preventScroll: true }); else focusPoint(); }
+}
+linePrev.addEventListener("click", () => { if (line && line.step > 1) { line.step--; lineStep(); if (linePrev.disabled) lineNext.focus(); } });
+lineNext.addEventListener("click", () => { if (line && line.step < line.moves.length) { line.step++; lineStep(); if (lineNext.disabled) linePrev.focus(); } });
+$("line-end").addEventListener("click", endLine);
+lineBox.addEventListener("keydown", e => { if (e.key === "Escape") endLine(); });
 
 // --- 2D or 3D ----------------------------------------------------------------------------------------------------------
 const STYLE = "xq-play-style", FADE = 260, FLY = 560, PLAIN = 200;  // ms: the crossfade, the camera's move, both for reduced motion
@@ -486,8 +684,8 @@ function load3d() {
     note.hidden = false;
     note.textContent = t("Loading the 3D board…");
     const box = field.querySelector(".play3d");
-    loading3d = import("./play3d.js?v=4a77d86a2d").then(m => m.start(box, {
-      root: ROOT, reduced: REDUCE.matches, onTap: (x, y) => choose(x, y, false),
+    loading3d = import("./play3d.js?v=92b319850e").then(m => m.start(box, {
+      root: ROOT, reduced: REDUCE.matches, onTap: (x, y) => choose(x, y, false), onFrame: () => { numbers(); advisor.place(); },
       onProgress: f => { note.textContent = fill(t("Loading the 3D board: {p}%"), { p: Math.round(f * 100) }); },
     })).then(v => { view3d = v; v.draw(marks()); note.hidden = true; return v; }, e => { note.hidden = true; loading3d = null; throw e; });
   }
@@ -568,6 +766,13 @@ function setStyle(v) {
 styleBtns.forEach(b => b.addEventListener("click", () => setStyle(b.dataset.style)));
 
 build();
+advisor.init({
+  t, fill, esc, cap, en: EN, hans: HANS, name, where, you: () => you, at: pointAt,
+  advisor: side => (words() ? W.pieces[side].advisor : side === "red" ? "仕" : "士"),
+  top: side => top({ side, kind: "advisor" }),
+  spacing: () => { const a = pointAt(0, 4), b = pointAt(0, 5); return Math.hypot(a.x - b.x, a.y - b.y); },
+}, field);
+advisor.closing(focusPoint);
 preview();
 try { if (localStorage.getItem(STYLE) === "3d") setStyle("3d"); } catch (e) { /* private mode: 2D */ }
 setup.addEventListener("change", preview);

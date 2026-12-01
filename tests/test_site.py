@@ -316,14 +316,39 @@ def test_play_page_modules_are_stamped():
     import hashlib
 
     play = (DOCS / "js" / "play.js").read_text(encoding="utf-8")
-    for name in ("moves.js", "try-moves.js", "play-worker.js", "play3d.js"):
+    for name in ("moves.js", "try-moves.js", "play-worker.js", "play3d.js", "advise.js", "advisor.js"):
         h = hashlib.sha256((DOCS / "js" / name).read_bytes()).hexdigest()[:10]
         assert '"./%s?v=%s"' % (name, h) in play, name
-    h = hashlib.sha256((DOCS / "js" / "board3d.js").read_bytes()).hexdigest()[:10]
-    assert '"./board3d.js?v=%s"' % h in (DOCS / "js" / "play3d.js").read_text(encoding="utf-8")
+    def stamped(mod, dep):
+        h = hashlib.sha256((DOCS / "js" / dep).read_bytes()).hexdigest()[:10]
+        assert '"./%s?v=%s"' % (dep, h) in (DOCS / "js" / mod).read_text(encoding="utf-8"), (mod, dep)
+    stamped("play3d.js", "board3d.js")
+    stamped("advise.js", "moves.js")  # the advisor's modules share play.js's moves.js, not a second copy
+    stamped("advisor.js", "advise.js")
+    stamped("advisor.js", "moves.js")
     own = hashlib.sha256(play.encode("utf-8")).hexdigest()[:10]
     for page in ("play.html", "zh-hant/play.html", "zh-hans/play.html"):
         assert 'js/play.js?v=%s"' % own in (DOCS / page).read_text(encoding="utf-8"), page
+
+
+def test_play_page_has_the_advisor():
+    """The play pages carry the Advisor switch beside the 2D / 3D one, the line player under the board and the reset for
+    the ideas, each translated on the Chinese pages; the advisor's own words are play.js's and advisor.js's t() strings,
+    which tests/moves.test.mjs holds to their translations."""
+    from bs4 import BeautifulSoup
+
+    pages = (("play.html", "On", "Off", "Back to the game"), ("zh-hant/play.html", "開", "關", "回到對局"),
+             ("zh-hans/play.html", "开", "关", "回到对局"))
+    for page, on, off, back in pages:
+        soup = BeautifulSoup((DOCS / page).read_text(encoding="utf-8"), "html.parser")
+        row = soup.select_one(".style-row")
+        assert [b["data-adv"] for b in row.select("[data-adv]")] == ["on", "off"], page
+        assert [b.get_text(strip=True) for b in row.select("[data-adv]")] == [on, off], page
+        assert row.select_one("[data-style]") and row.select_one("#adv-label"), page
+        box = soup.select_one(".play-board #linebox")
+        assert box and box.has_attr("hidden") and box.select_one("#linestep[aria-live=polite]"), page
+        assert box.select_one("#line-end").get_text(strip=True) == back, page
+        assert soup.select_one("#ideas-again"), page
 
 
 def test_vendored_engine_is_unmodified_and_loads_only_for_a_game():

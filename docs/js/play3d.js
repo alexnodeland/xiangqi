@@ -29,8 +29,11 @@ const MOVE_MS = 300, LIFT = 0.008, CHOSEN_LIFT = 0.003;
 // kind of mark is its own shape, never a colour against another
 const BRONZE = 0xdcb873, CREAM = 0xefe4cf, DARK = 0x2e1a0a, WHITE = 0xffffff;
 
-/** The 3D board in `el`; resolves once the models are in. root: the site's root path. onTap(x, y): a tap's point. */
-export async function start(el, { root = "", onTap, onProgress = () => {}, reduced = false }) {
+/**
+ * The 3D board in `el`; resolves once the models are in. root: the site's root path. onTap(x, y): a tap's point.
+ * onFrame(): after each frame drawn, for what the page lays over the board (the advisor's note, a line's numbers).
+ */
+export async function start(el, { root = "", onTap, onProgress = () => {}, onFrame = () => {}, reduced = false }) {
   if (!webgl()) throw new Error("webgl");
   let stored = null;
   try { stored = localStorage.getItem("xq-studio"); } catch (e) { /* private mode: the studio's first theme */ }
@@ -165,6 +168,7 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, reduc
     raf = 0;
     for (let i = anims.length - 1; i >= 0; i--) if (anims[i](now)) anims.splice(i, 1);
     renderer.render(scene, camera);
+    onFrame();
     if (anims.length) request();
   }
   controls.addEventListener("change", () => { if (press) press.turned = true; if (!flying) turned = true; request(); });
@@ -308,7 +312,7 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, reduc
     if (s.selected) {
       at(s.selected, (x, z) => { put(marks, disc(15.2), "dark", x, z); put(marks, disc(14.0), "bronze", x, z, { lay: 1 }); });
     }
-    if (s.arrow) arrowMark(s.arrow.from, s.arrow, s.arrow.why === "better");
+    for (const r of s.arrows) arrowMark(r.from, r, r.why === "better");  // a hint, the better move, or a hint's line
     for (const m of s.moves) {
       at(m, (x, z) => {
         if (m.capture) { put(marks, ring(11.8, 17.2), "dark", x, z); put(marks, ring(12.6, 16.4), "cream", x, z, { lay: 1 }); }

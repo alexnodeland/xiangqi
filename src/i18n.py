@@ -182,7 +182,9 @@ ASSETS = ["css/site.css", "css/guide.css", "css/studio.css", "css/card.css", "cs
 # a module stamped here is stamped into the ones after it as it will be served, so one run settles every hash. play.js
 # names its worker, play-worker.js, the same way.
 MODULE_IMPORTS = {"js/try-moves.js": ["js/moves.js"], "js/play3d.js": ["js/board3d.js"],
-                  "js/play.js": ["js/moves.js", "js/try-moves.js", "js/play-worker.js", "js/play3d.js"]}
+                  "js/advise.js": ["js/moves.js"], "js/advisor.js": ["js/advise.js", "js/moves.js"],
+                  "js/play.js": ["js/moves.js", "js/try-moves.js", "js/play-worker.js", "js/play3d.js", "js/advise.js",
+                                 "js/advisor.js"]}
 
 
 def digest(text):

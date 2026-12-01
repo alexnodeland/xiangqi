@@ -6,6 +6,10 @@
 //   ask    {id, moves: ["h2e2", …], level: "learning" | "casual" | "stronger" | "hint", review}
 //   answer {id, move: "h7e7" | null, review: {loss, best, cost} | null}   or   {id, error}
 //   warm   {warm: true}: load the opening book ahead of the first question (no answer)
+//   confirm {id, type: "confirm", moves, claims: [{side, move, net}]} -> {id, confirmed: [true | false]}: whether the
+//          engine agrees each capture wins about what the advisor says it does (advise.js; see xqConfirm)
+//   line   {id, type: "line", moves, first, plies} -> {id, line: ["h2e2", …]}: the hint and the replies the engine
+//          expects after it, each found by its own search
 // Moves are ICCS coordinates (files a–i from red's left, ranks 0–9 from red's side), as moves.js iccs() writes them.
 // The game always starts from the opening and every move is played again, so the engine sees repetitions. review asks
 // how much the last move gave away: the score of the best move there, less the score of the one played; and, when the
@@ -35,6 +39,7 @@ const XQ_LEVELS = {
   hint: { book: true, depth: 6, ms: 2500 },  // the hint: the same whatever level the game is at
 };
 const XQ_REVIEW_DEPTH = 2;  // enough to see a piece left hanging or a simple fork
+const XQ_LINE_DEPTH = 5;     // each move of a hint's line
 
 let xqBook = false;
 function xqLoadBook() {
@@ -158,8 +163,63 @@ function xqReview(moves) {
   return { loss, best: xqIccs(scored[0].mv), score: mine.vl, bestScore: scored[0].vl, cost: loss > 0 ? xqCost(moves, loss) : null };
 }
 
+/** The position after the moves with `side` to move (the side the moves leave to move, or the other one). */
+function xqAs(moves, side) {
+  const pos = xqReplay(moves), sd = side === "black" ? 1 : 0;
+  if (pos.sdPlayer === sd) return pos;
+  const turned = new Position();
+  turned.fromFen(pos.toFen().replace(/ [wb]$/, sd ? " b" : " w"));
+  turned.distance = 0;
+  return turned;
+}
+
+/**
+ * How much `side` gains by taking with `move`, by the engine: the capture searched `depth` plies deep (and on through the
+ * captures after it), less the position as it stands, in the engine's units (a horse is about 90, a chariot 200).
+ */
+function xqGain(moves, c, depth) {
+  const pos = xqAs(moves, c.side), mv = xqMove(c.move);
+  if (!mv || !pos.legalMove(mv)) return -Infinity;
+  const now = pos.evaluate(), search = new Search(pos, 14);
+  xqPrepare(search);
+  if (!pos.makeMove(mv)) return -Infinity;
+  const vl = -search.searchFull(-MATE_VALUE, MATE_VALUE, depth - 1, true);
+  pos.undoMakeMove();
+  return vl - now;
+}
+
+/**
+ * Whether the engine agrees with each of the advisor's material claims: that `side`, taking with `move`, comes out
+ * about `net` points ahead (advise.js counts a chariot 9, a horse 4). It must gain at least `per` engine units a claimed
+ * point (about three quarters of the claim, at some 20 units a point) at every depth in `depths`, so a claim the search
+ * changes its mind about between one depth and the next is dropped. A capture that walks into a mate, or that has a
+ * better answer than the advisor's count sees, isn't confirmed, and the page says nothing. Over 16 games of claims
+ * (tests/advise-engine.test.mjs), every claim confirmed at depths 3, 4 and 5 still gained at least half its points at
+ * depth 6; with depths 3 and 4 alone, 4 in 210 didn't.
+ */
+const XQ_CONFIRM = { depths: [3, 4, 5], per: 15 };
+function xqConfirm(moves, claims, depths = XQ_CONFIRM.depths, per = XQ_CONFIRM.per) {
+  return claims.map(c => depths.every(d => xqGain(moves, c, d) >= c.net * per));
+}
+
+/** The hint's move and the next plies the engine expects, each the engine's own choice at XQ_LINE_DEPTH. */
+function xqLine(moves, first, plies) {
+  const pos = xqReplay(moves), line = [first];
+  let mv = xqMove(first);
+  if (!mv || !pos.legalMove(mv) || !pos.makeMove(mv)) throw new Error("illegal move " + first);
+  for (let i = 1; i < plies; i++) {
+    pos.distance = 0;
+    mv = new Search(pos, 16).searchMain(XQ_LINE_DEPTH, 2500);
+    if (!(mv > 0) || !pos.legalMove(mv) || !pos.makeMove(mv)) break;
+    line.push(xqIccs(mv));
+  }
+  return line;
+}
+
 function xqAnswer(ask, rnd = Math.random) {
   try {
+    if (ask.type === "confirm") return { id: ask.id, confirmed: xqConfirm(ask.moves, ask.claims) };
+    if (ask.type === "line") return { id: ask.id, line: xqLine(ask.moves, ask.first, ask.plies || 4) };
     const review = ask.review ? xqReview(ask.moves) : null;
     const pos = xqReplay(ask.moves);
     const mv = xqChoose(pos, ask.level, rnd);

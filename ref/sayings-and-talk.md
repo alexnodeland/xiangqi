@@ -119,3 +119,24 @@ Looked for and not used:
 - **象棋的士子——專走斜路** (zh.wikipedia 象棋, a 歇後語): one source, and a pun on 邪路 ("crooked ways").
 
 So the advisor, chariot, cannon and soldier cards show the diagram and the rule without a saying.
+
+## Tactic names for the play page's advisor (2026-11-30)
+
+The advisor on the play page names a tactic in Chinese, with its readings and a dictionary popover, only where the
+name is a dictionary word in two of WT, MOE, WHK, CD and CUHK. Checked 2026-11-30.
+
+| Name | Pinyin | Jyutping | Found in | Verdict |
+|---|---|---|---|---|
+| 馬後炮 / 马后炮 | mǎ hòu pào | maa5 hau6 paau3 | WT 馬後炮 (xiangqi: checkmate by horse and cannon; idiom: belated help); MOE revised 馬後炮 and 馬後砲, MOE concise 馬後炮 (象棋術語); CD 馬後炮 (maa5 hau6 paau3, "can also refer to a check-mate position Xiangqi") | used: already the glossary's `ma-hou-pao` |
+
+Looked for and not used (the idea is told in plain words instead):
+
+- **蹩馬腿** (bié mǎ tuǐ), a piece on the horse's leg. MOE revised has it as a xiangqi entry (若有其他棋子阻塞在日字格內與馬
+  同側的長邊中點上時，即不能任意跳躍，稱為「蹩馬腿」). WT lists it only as a red link among 蹩's compounds, with no reading or
+  definition; not in WHK, CD or CUHK. One dictionary. No source gives its Cantonese reading as a word (蹩 is bit6 in CUHK
+  and CD; WT adds pit3).
+- **塞象眼**, a piece on the elephant's eye. In none of the five (WT has it only as a red "see also" link on 絆馬腳).
+- **空頭炮**, a cannon on the general's file with nothing between. In none of the five, nor as 空頭砲.
+- **炮架** in the sense of the cannon's screen. WT has 炮架 only as the simplified form of 砲架, "gun carriage", and none of
+  MOE, WHK, CD or CUHK has it. (The glossary's `screen` entry, 炮架, predates this check; the advisor doesn't add to it.)
+- **絆馬腳** (bàn mǎ jiǎo, bun6 maa5 goek3), WT's own xiangqi entry for blocking a horse: WT only.

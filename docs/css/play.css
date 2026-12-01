@@ -18,6 +18,8 @@
 .play-field .hint .ah{fill:#dcb873}
 .play-field .hint.better .ar{stroke-dasharray:5 4}
 .play-field .hd{fill:none;stroke:#dcb873;stroke-width:6}
+.play-field .num circle{fill:#2e1a0a;stroke:#dcb873;stroke-width:5}
+.play-field .num text{fill:#f2e9d8;font:700 30px "Noto Sans",sans-serif;text-anchor:middle;dominant-baseline:central}
 .play-hits[aria-disabled=true] button{cursor:default}
 .play-field[aria-busy=true] .pcs{opacity:.92}
 
@@ -77,6 +79,8 @@
 .play-key .lt{fill:none;stroke:#efe4cf;stroke-width:2.4;stroke-linecap:round}
 .play-key .ar{fill:none;stroke:#dcb873;stroke-width:3.2;stroke-linecap:round}
 .play-key .ah{fill:#dcb873}
+.play-key .kn{fill:#2e1a0a;stroke:#dcb873;stroke-width:1.6}
+.play-key .kt{fill:#f2e9d8;font:700 10px var(--sans);text-anchor:middle;dominant-baseline:central}
 .credit{margin:18px 0 0;max-width:80ch}
 
 @media(max-width:900px){
@@ -132,3 +136,41 @@
 .view-home:active{background:rgba(30,18,8,.85)}
 .view-home:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .view-home[hidden],.load3d[hidden]{display:none}
+
+/* --- the advisor (js/advisor.js) ------------------------------------------------------------------------------------
+   The reader's own advisor speaks in a small dark note on the board, beside the point it's about. It's never modal:
+   the board around it still takes taps, Escape or its × closes it, and it sits above the board's layers. A hint's line
+   shows on the board as numbered arrows (in 3D the numbers are laid over the model), stepped with the buttons under it. */
+.play-field .adv{position:absolute;z-index:6;background:var(--board3);color:var(--line);border:1px solid rgba(242,233,216,.18);
+  border-radius:14px;padding:8px 12px 10px;box-shadow:0 10px 28px rgba(20,10,0,.42);font:15px/1.45 var(--sans);animation:pop .12s ease-out}
+.adv p{margin:0;max-width:none}
+.adv-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.adv-head img{width:36px;height:36px;border-radius:50%;flex:none}
+.adv-who{flex:1;font:700 14px/1.2 var(--kai);color:var(--line2)}
+.adv-x{flex:none;width:44px;height:44px;margin:-6px -10px -6px 0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--line);
+  display:grid;place-items:center;cursor:pointer}
+.play-field .adv svg{position:static;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media(hover:hover){.adv-x:hover{background:rgba(242,233,216,.12)}}
+.adv-title{font:700 17px/1.3 var(--kai);margin-bottom:2px!important}
+.adv .term{color:inherit}
+.adv-why{display:block;min-height:40px;padding:0;border:0;background:none;color:var(--bronze-lt);font:700 14.5px/1 var(--sans);cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px}
+.adv-more{display:grid;gap:4px;border-top:1px solid rgba(242,233,216,.18);padding-top:6px;font-size:14.5px}
+.adv-more[hidden]{display:none}
+.adv-small{font-size:13px;color:var(--line2)}
+.adv-link{display:inline-flex;align-items:center;min-height:40px;color:var(--bronze-lt);font-size:14.5px}
+.adv button:focus-visible,.adv a:focus-visible,.adv .term:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.line-nums{position:absolute;inset:0;z-index:4;pointer-events:none}
+.line-nums span{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#2e1a0a;border:2px solid #dcb873;
+  color:#f2e9d8;font:700 13px/20px var(--sans);text-align:center}
+.gstatus .hintwhy{display:block;margin-top:4px}
+.gstatus .btn.small{justify-self:start;min-height:44px;padding:10px 16px;font-size:15px}
+/* the line's player sits under the board, in its frame, so the board and its buttons are seen together on a phone */
+.linebox{display:grid;gap:8px;margin-top:10px;padding:2px 4px 4px;color:var(--line)}
+.linebox[hidden]{display:none}
+.linestep{margin:0;font-size:15.5px;line-height:1.45}
+.linebtns{display:flex;flex-wrap:wrap;gap:8px}
+.linebtns .btn{padding:10px 14px;font-size:15px;min-height:44px}
+.linebtns .btn:disabled{opacity:.4}
+.ideas-row{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;font-size:14.5px;color:var(--mute)}
+.linkbtn{min-height:44px;padding:0;border:0;background:none;color:var(--bronze);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
