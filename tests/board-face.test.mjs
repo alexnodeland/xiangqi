@@ -111,3 +111,20 @@ test("each inscription leaves every 2D board when the design leaves it out, as o
   const v = D.roles(m);
   assert.deepEqual([v["--xq-body"], v["--xq-field"], v["--xq-line"]], m.board.map(s => s.hex));
 });
+
+test("a piece on a board is the printed piece from above: its top's disc, and its rim out to its edge", () => {
+  // src/pieces.py: 10.704 mm to the edge, the top's recess (disc and glyph) 8.918 mm; src/glyphs.py renders the top
+  // image as that disc, 17.84 mm across
+  const [, edge] = read("src/pieces.py").match(/^R_EQ = ([\d.]+)/m), [, recess] = read("src/pieces.py").match(/^RECESS_R, RECESS_Z = ([\d.]+),/m);
+  assert.ok(Math.abs(TM.PIECE.r - edge * TM.MM) < 0.01 && Math.abs(TM.PIECE.disc - recess * TM.MM) < 0.01);
+  assert.match(read("src/glyphs.py"), /preview\(os\.path\.join\(OUT, tid \+ "\.png"\), polys, 17\.84,/);
+  const svg = TM.piece({ side: "red", kind: "cannon" }, "c", 160, 218);
+  const [, x, w] = svg.match(/<image href="[^"]*red-canon\.png" x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/);
+  assert.ok(Math.abs(+x - (160 - TM.PIECE.disc)) < 0.01 && Math.abs(+w / TM.MM - 17.84) < 0.02, svg);
+  const [, r] = svg.match(/<circle class="rim red" cx="160" cy="218" r="([\d.]+)"\/>/);
+  const band = +read("docs/css/guide.css").match(/:is\(\.try-field,\.board\) \.rim\{fill:none;stroke-width:([\d.]+)\}/)[1];
+  assert.ok(Math.abs(+r - band / 2 - TM.PIECE.disc) < 0.01 && Math.abs(+r + band / 2 - TM.PIECE.r) < 0.01, `${r} ± ${band / 2}`);
+  // the marks that ring a piece stay clear of its edge: the chosen piece's halo, a piece in the way, one to capture
+  assert.match(TM.MARK.square(0, 0), /x="9" y="67" width="102"/);
+  assert.ok(+TM.MARK.target(0, 0).match(/r="([\d.]+)"/)[1] - 3 > TM.PIECE.r);
+});

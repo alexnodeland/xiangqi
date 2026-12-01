@@ -256,10 +256,11 @@ test("without a design the boards are the studio's first theme, as the 3D board 
   for (const m of css.matchAll(/^([^{}]*(?:filter:url\(#xq-(?!top0-)|xq-no-)[^{}]*)\{/gm)) assert.match(m[1], /^\.xq-(theme|no-river|tops-red|tops-black|tiles) /, m[1]);
   // a piece on a board is its top image and its rim, on the play page and the guide's boards alike
   const tm = read("docs/js/try-moves.js"), play = read("docs/js/play.js"), guide = read("docs/guide.html");
-  assert.match(tm, /export const rim = \(p, cx = 0, cy = 0\) => `<circle class="rim \$\{p\.side\}" cx="\$\{cx\}" cy="\$\{cy\}" r="40\.5"\/>`/);
-  assert.match(tm, /clip-path="url\(#try-puck-\$\{uid\}\)"\/>\$\{rim\(p\)\}`/);
-  assert.match(play, /clip-path="url\(#play-puck\)"\/>\$\{rim\(p\)\}`/);
-  assert.match(guide, /clip-path="url\(#puck\)"\/><circle class="rim \$\{k\}" cx="\$\{X\(i\)\}" cy="\$\{Y\(j\)\}" r="40\.5"\/>/);
+  assert.match(tm, /export const piece = \(p, clip, cx = 0, cy = 0\) => `<image href="\$\{top\(p\)\}"[\s\S]*?clip-path="url\(#\$\{clip\}\)"\/>\$\{rim\(p, cx, cy\)\}`;/);
+  assert.match(tm, /const img = piece\(p, `try-puck-\$\{uid\}`\);/);
+  assert.match(play, /g\.innerHTML = piece\(p, "play-puck"\);/);
+  assert.match(guide, /\$\{M\.piece\(\{ side: k, kind: id \}, "puck", X\(i\), Y\(j\)\)\}/);
+  assert.match(read("docs/index.html"), /\$\{piece\(p, "ch-puck"\)\}/);
 });
 
 test("a 2D board's every role is the 3D board's material for the same slot, for every design", () => {

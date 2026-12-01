@@ -25,7 +25,7 @@
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
 import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=5b13de99b0";
-import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, pct, t, rim, top } from "./try-moves.js?v=1a9bb6c933";
+import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, pct, piece, t, top } from "./try-moves.js?v=7d9c9de360";
 import { card as cardOf, hinted as hintedState, look, readings, tap, wordsFor } from "./play-state.js?v=8b7802d445";
 import { ideasOfChoice } from "./advise.js?v=9a46da5882";
 import * as advisor from "./advisor.js?v=ffe0a76544";
@@ -121,7 +121,7 @@ const pieceEl = p => {
   const g = document.createElementNS(SVG, "g");
   g.setAttribute("class", "pc");
   g.dataset.uid = p.uid;
-  g.innerHTML = `<image href="${top(p)}" x="-43" y="-43" width="86" height="86" clip-path="url(#play-puck)"/>${rim(p)}`;
+  g.innerHTML = piece(p, "play-puck");
   return g;
 };
 const place = (g, p) => { g.style.transform = `translate(${X(vx(p.x))}px, ${Y(vy(p.y))}px)`; };
@@ -184,7 +184,7 @@ function draw() {
       else lo += `<circle class="lk" cx="${X(vx(m.x))}" cy="${Y(vy(m.y))}" r="17"/>`;
     }
   } else if (s.selected) {
-    lo += `<g class="sel" ${at(s.selected.x, s.selected.y)}><circle class="halo" r="54"/><circle class="gap" r="47"/></g>`;
+    lo += `<g class="sel" ${at(s.selected.x, s.selected.y)}><circle class="halo" r="57.5"/><circle class="gap" r="50.5"/></g>`;
     for (const m of s.moves) if (m.capture) hi += MARK.target(vx(m.x), vy(m.y)); else lo += MARK.ring(vx(m.x), vy(m.y));
     for (const c of s.crosses) if (c.onPiece) hi += MARK.cross(vx(c.x), vy(c.y), true); else lo += MARK.cross(vx(c.x), vy(c.y), false);
   }

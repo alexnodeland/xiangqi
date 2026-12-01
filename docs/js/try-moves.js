@@ -179,8 +179,16 @@ export const FACE = ["lines", "river", "palace", "numbers", "talk"];
 export const SHEET = `${ROOT}data/board-face.svg?v=4ec8d6f90b`;
 const FILE = { cannon: "canon" };
 export const top = p => `${ROOT}img/tops/${p.side}-${FILE[p.kind] || p.kind}.png`;
-/** A piece's rim, drawn over its top's outer band in its body's colour (guide.css .rim; none without a design). */
-export const rim = (p, cx = 0, cy = 0) => `<circle class="rim ${p.side}" cx="${cx}" cy="${cy}" r="40.5"/>`;
+// A piece seen from above, as printed (src/pieces.py): its top, the disc and glyph inlaid in a recess 17.84 mm across
+// (the top image, src/glyphs.py's render of exactly that disc), and its rim, the body's band out to the piece's edge,
+// 21.4 mm across; the 3D board's pieces from straight above
+const r2 = v => Math.round(v * 100) / 100;
+export const PIECE = { r: r2(10.704 * MM), disc: r2(8.918 * MM) };
+/** A piece's rim: its body's band, from the top's disc to the piece's edge (guide.css .rim, stroke-width the band). */
+export const rim = (p, cx = 0, cy = 0) => `<circle class="rim ${p.side}" cx="${cx}" cy="${cy}" r="${r2((PIECE.r + PIECE.disc) / 2)}"/>`;
+/** A piece at (cx, cy): its top image, clipped round by the clip path `clip` (grid()'s), and its rim. */
+export const piece = (p, clip, cx = 0, cy = 0) => `<image href="${top(p)}" x="${r2(cx - PIECE.disc)}" y="${r2(cy - PIECE.disc)}" ` +
+  `width="${r2(2 * PIECE.disc)}" height="${r2(2 * PIECE.disc)}" clip-path="url(#${clip})"/>${rim(p, cx, cy)}`;
 /**
  * The board, as the inside of an <svg viewBox="VIEWBOX">: a clip path for the pieces' tops (its id `clip`), the body
  * (slot 1), the field (slot 2) and the printed face (slot 3), then empty layers for marks under the pieces, the pieces
@@ -200,7 +208,7 @@ export const MARK = {
   ring: (x, y) => `<circle class="mv" cx="${X(x)}" cy="${Y(y)}" r="17"/>`,
   // on a dark disc, so it never reads as a crossing of the board's lines (the palace's diagonals cross in an X)
   cross: (x, y, onPiece) => `<g class="no${onPiece ? " on" : ""}" ${at(x, y)}><circle class="ko" r="${onPiece ? 25 : 23}"/><path d="M-11 -11L11 11M11 -11L-11 11"/></g>`,
-  square: (x, y) => `<rect class="way" x="${X(x) - 49}" y="${Y(y) - 49}" width="98" height="98" rx="12"/>`,
+  square: (x, y) => `<rect class="way" x="${X(x) - 51}" y="${Y(y) - 51}" width="102" height="102" rx="12"/>`,
   target: (x, y) => `<circle class="cap" cx="${X(x)}" cy="${Y(y)}" r="52"/>`,
 };
 export const RESET = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8.5A6 6 0 1 1 5 13.5"/><path d="M4 4v4.5h4.5"/></svg>';
@@ -237,8 +245,8 @@ export function mount(el, kind) {
     g.setAttribute("class", p.uid === 0 ? "pc me" : "pc");
     g.dataset.uid = p.uid;
     // the top, which a studio design's filter recolours, and its rim in the body's colour (guide.css)
-    const img = `<image href="${top(p)}" x="-43" y="-43" width="86" height="86" clip-path="url(#try-puck-${uid})"/>${rim(p)}`;
-    g.innerHTML = p.uid === 0 ? `<circle class="halo" r="54"/><circle class="gap" r="47"/>${img}` : img;
+    const img = piece(p, `try-puck-${uid}`);
+    g.innerHTML = p.uid === 0 ? `<circle class="halo" r="57.5"/><circle class="gap" r="50.5"/>${img}` : img;
     place(g, p);
     return g;
   };

@@ -185,9 +185,9 @@ td.zh{font:700 19px/1.4 var(--kai);white-space:nowrap}
 :is(.try-field,.board) image[href*="img/tops/black-"]{filter:url(#xq-top0-black)}
 .xq-theme :is(.try-field,.board) image[href*="img/tops/red-"]{filter:url(#xq-top-red)}
 .xq-theme :is(.try-field,.board) image[href*="img/tops/black-"]{filter:url(#xq-top-black)}
-/* a piece's rim: its body's colour over the disc's outer band (r 38-43 of the 86 units the top is drawn across; the
-   glyph stays inside r 36), as the printed piece's body rings its disc */
-:is(.try-field,.board) .rim{fill:none;stroke-width:5}
+/* a piece's rim: its body's colour from the top's disc to the piece's edge (r 38.77-46.54, 8.918 and 10.704 mm; the
+   top image is the disc, 17.84 mm across), as the printed piece's body rings its disc (try-moves.js PIECE) */
+:is(.try-field,.board) .rim{fill:none;stroke-width:7.77}
 :is(.try-field,.board) .rim.red{stroke:var(--xq-red-body,#847D48)}
 :is(.try-field,.board) .rim.black{stroke:var(--xq-black-body,#847D48)}
 .xq-no-river :is(.try-field,.board) .face .river,.xq-no-palace :is(.try-field,.board) .face .palace,

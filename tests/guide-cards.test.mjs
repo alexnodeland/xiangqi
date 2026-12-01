@@ -15,7 +15,7 @@ const SET = JSON.parse(read("docs/data/set.json"));
 globalThis.window = globalThis;
 globalThis.document = { documentElement: { dataset: {} } };
 globalThis.matchMedia = () => ({ matches: false });
-const { diagram, grid, X, Y, VIEWBOX } = await import("../docs/js/try-moves.js");
+const { diagram, grid, piece, X, Y, VIEWBOX } = await import("../docs/js/try-moves.js");
 
 test("the move guide's data covers the seven pieces, in the lid's order, on their own grids", () => {
   assert.deepEqual(GUIDE.pieces.map(d => d.id), ["general", "advisor", "elephant", "horse", "chariot", "cannon", "soldier"]);
@@ -61,7 +61,7 @@ test("the Learn page's widget: one card per piece, built from the data, each wit
     querySelector: () => node(), querySelectorAll: () => [] };
   const files = { "data/set.json": SET, "data/move-guide.json": GUIDE };
   const fetchStub = async url => ({ json: async () => files[url] });
-  const M = { diagram, grid, X, Y, VIEWBOX, mount: (target, kind) => mounted.push(kind) };
+  const M = { diagram, grid, piece, X, Y, VIEWBOX, mount: (target, kind) => mounted.push(kind) };
   // the cards are strings built apart from the page's wiring: the script hands its builders back to the test
   const run = new Function("document", "window", "fetch", "matchMedia", "location", "history", "addEventListener", "__M",
     script.replace(/import\("\.\/" \+ R \+ "js\/try-moves\.js\?v=[0-9a-f]+"\)/, "Promise.resolve(__M)") + "\n;return { cardOf, startOf };");
