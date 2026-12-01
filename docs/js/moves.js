@@ -282,6 +282,19 @@ export function outcome(game) {
   return null;
 }
 
+/**
+ * What the move m takes from side, by the rules: {piece, by, x, y, back}, back saying whether side can then take the
+ * taker; null when m isn't a legal capture of one of side's pieces. The play page checks the engine's account of a
+ * mistake against this before it says what the mistake cost.
+ */
+export function capture(pos, m, side) {
+  const taker = pieceAt(pos, m.from.x, m.from.y), taken = pieceAt(pos, m.x, m.y);
+  if (!taker || !taken || taker.side === side || taken.side !== side) return null;
+  if (!analyse(pos, m.from.x, m.from.y).moves.some(q => q.x === m.x && q.y === m.y)) return null;
+  const back = allMoves(play(pos, taker, m.x, m.y), side).some(q => q.x === m.x && q.y === m.y);
+  return { piece: taken.kind, by: taker.kind, x: m.x, y: m.y, back };
+}
+
 // --- talking to the engine -----------------------------------------------------------------------------------------
 // The engine (XQWLight, in play-worker.js) reads positions in FEN and moves in ICCS coordinates, as UCCI engines do:
 // files a–i from red's left, ranks 0–9 from red's side, so red's back rank is rank 0. Our x is the file (a = 0) and

@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { KINDS, SCENARIOS, allMoves, analyse, current, explain, facing, fen, fromIccs, iccs, inCheck, legal, move, newGame, notation,
+import { KINDS, SCENARIOS, allMoves, analyse, capture, current, explain, facing, fen, fromIccs, iccs, inCheck, legal, move, newGame, notation,
   opening, outcome, play, reachable, takeBack, toMove } from "../docs/js/moves.js";
 
 const R = (kind, x, y) => ({ side: "red", kind, x, y }), B = (kind, x, y) => ({ side: "black", kind, x, y });
@@ -393,4 +393,16 @@ test("the traditional notation tells pieces on one file apart", () => {
   const mirror = four.map(p => ({ ...p, side: p.side === "red" ? "black" : "red", x: 8 - p.x, y: 9 - p.y }));
   assert.deepEqual(["d1e1", "d3e3", "e2e1", "f1e1", "f3e3"].map(s => notation(mirror, fromIccs(s), W)),
     ["一卒平5", "二卒平5", "卒5進1", "三卒平5", "四卒平5"]);
+});
+
+test("what a capture takes, and whether the taker can be taken back", () => {
+  const pos = [R("general", 4, 9), R("chariot", 7, 9), R("horse", 6, 7), B("general", 3, 0), B("cannon", 7, 2), R("cannon", 7, 7)];
+  // the black cannon jumps the red cannon to take the chariot; the horse can take it back
+  assert.deepEqual(capture(pos, fromIccs("h7h0"), "red"), { piece: "chariot", by: "cannon", x: 7, y: 9, back: true });
+  // without the horse, nothing can
+  assert.equal(capture(pos.filter(p => p.kind !== "horse"), fromIccs("h7h0"), "red").back, false);
+  // not a capture, not a legal move, or the mover's own piece: nothing to say
+  assert.equal(capture(pos, fromIccs("h7h6"), "red"), null);
+  assert.equal(capture(pos, fromIccs("h7h1"), "red"), null);
+  assert.equal(capture(pos, fromIccs("h2h7"), "black"), null);
 });

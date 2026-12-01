@@ -22,7 +22,8 @@ the commit, so a new version gets a new folder and no browser keeps an old file 
 Each file's git blob hash matches the one GitHub reports for it at that commit, and `tests/test_site.py` checks the
 SHA-256 sums above, so an edit fails the build.
 
-**How the site uses it.** `docs/js/play-worker.js` (the site's own code, MIT) loads these files into a Web Worker
-with `importScripts`, and the page talks to that worker in messages. The engine runs only when a reader starts a game
+**How the site uses it.** `docs/js/play-worker.js` loads these files into a Web Worker with `importScripts` and
+calls their functions directly, so it is licensed like them, GPL-2.0-or-later. The page's own script (MIT, like the
+rest of the site's code) talks to that worker only in messages. The engine runs only when a reader starts a game
 on the play page; no other page loads it. The complete source of everything the play page runs is in this repository,
 unminified.

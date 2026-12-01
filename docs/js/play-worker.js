@@ -1,13 +1,16 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // The computer opponent on the play page (play.html, js/play.js), in a Web Worker so its search never holds up the
-// page. The engine is XQWLight (docs/vendor/xqwlight-6221733/: GPL-2.0-or-later, served exactly as published); this
-// file is the site's own code (MIT), and it talks to the page in messages:
+// page. The engine is XQWLight (docs/vendor/xqwlight-6221733/: GPL-2.0-or-later, served exactly as published). This
+// file calls the engine's own functions directly, in the same worker, so it is a work based on the engine and is
+// licensed like it, GPL-2.0-or-later; the rest of the site's code stays MIT, and talks to this file only in messages:
 //   ask    {id, moves: ["h2e2", …], level: "learning" | "casual" | "stronger" | "hint", review}
-//   answer {id, move: "h7e7" | null, review: {loss, best} | null}   or   {id, error}
+//   answer {id, move: "h7e7" | null, review: {loss, best, cost} | null}   or   {id, error}
 //   warm   {warm: true}: load the opening book ahead of the first question (no answer)
 // Moves are ICCS coordinates (files a–i from red's left, ranks 0–9 from red's side), as moves.js iccs() writes them.
 // The game always starts from the opening and every move is played again, so the engine sees repetitions. review asks
-// how much the last move gave away: the score of the best move there, less the score of the one played.
-// The page checks every move this returns against moves.js before playing it.
+// how much the last move gave away: the score of the best move there, less the score of the one played; and, when the
+// other side's best answer is a capture that accounts for most of that, what it takes (cost).
+// The page checks every move this returns against moves.js before playing it, and every cost before saying it.
 "use strict";
 
 const XQW = "../vendor/xqwlight-6221733/";
@@ -123,13 +126,36 @@ function xqChoose(pos, level, rnd) {
   return scored[0].mv;
 }
 
-/** How much the last of the moves gave away, against the best move in its place. */
+// a piece's worth where it stands, in the engine's own table (black's squares read upside down, as addPiece does)
+const xqWorth = (pc, sq) => (pc < 16 ? PIECE_VALUE[pc - 8][sq] : PIECE_VALUE[pc - 16][SQUARE_FLIP(sq)]);
+
+/**
+ * What the move just played (the last of the moves) cost, when one capture explains it: the other side's best answer
+ * takes a piece, and that piece's worth (less the taker's, when the piece can be taken back) is within a half and one
+ * and a half times the loss. {kind: "hanging" | "trade", reply} or null; anything else (a fork, a threat further on, a
+ * small capture beside a large loss) is left unexplained.
+ */
+function xqCost(moves, loss) {
+  const pos = xqReplay(moves), replies = xqScore(pos, XQ_REVIEW_DEPTH);
+  if (!replies.length) return null;
+  const r = replies[0].mv, sq = DST(r), taken = pos.squares[sq], taker = pos.squares[SRC(r)];
+  if (!taken) return null;
+  pos.makeMove(r);
+  const back = xqLegal(pos).some(mv => DST(mv) === sq);
+  pos.undoMakeMove();
+  const net = xqWorth(taken, sq) - (back ? xqWorth(taker, sq) : 0);
+  if (net < 0.5 * loss || net > 1.5 * loss) return null;
+  return { kind: back ? "trade" : "hanging", reply: xqIccs(r) };
+}
+
+/** How much the last of the moves gave away, against the best move in its place, and what it cost. */
 function xqReview(moves) {
   if (!moves.length) return null;
   const pos = xqReplay(moves.slice(0, -1)), played = xqMove(moves[moves.length - 1]);
   const scored = xqScore(pos, XQ_REVIEW_DEPTH), mine = scored.find(s => s.mv === played);
   if (!mine) return null;
-  return { loss: scored[0].vl - mine.vl, best: xqIccs(scored[0].mv), score: mine.vl, bestScore: scored[0].vl };
+  const loss = scored[0].vl - mine.vl;
+  return { loss, best: xqIccs(scored[0].mv), score: mine.vl, bestScore: scored[0].vl, cost: loss > 0 ? xqCost(moves, loss) : null };
 }
 
 function xqAnswer(ask, rnd = Math.random) {

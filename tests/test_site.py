@@ -194,14 +194,23 @@ def test_footnotes_cite_what_was_used():
                 assert s["url"].startswith("https://") and s["name"], s
 
 
+BAR = {"": ["Print", "Guide", "Play", "Studio", "GitHub"], "zh-hant": ["打印", "指南", "下棋", "工作室", "GitHub"],
+       "zh-hans": ["打印", "指南", "下棋", "工作室", "GitHub"]}
+
+
 def test_every_page_has_the_same_bar():
-    """Every page's bar lists the same pages in the same order (only which one is current differs)."""
-    import re as _re
-    bars = {}
-    for path in sorted(DOCS.glob("*.html")):
-        nav = _re.search(r'<nav aria-label="Site">(.*?)</nav>', path.read_text(encoding="utf-8"), _re.S).group(1)
-        bars[path.name] = _re.findall(r">([^<]+)</a>", nav)
-    assert len({tuple(b) for b in bars.values()}) == 1, bars
+    """Every page's bar lists the same pages in the same order, in its own language (only which one is current
+    differs), and marks the page it is on."""
+    for path in [*sorted(DOCS.glob("*.html")), *sorted(DOCS.glob("zh-*/*.html"))]:
+        lang = path.parent.name if path.parent.name.startswith("zh-") else ""
+        name = path.relative_to(DOCS).as_posix()
+        html = path.read_text(encoding="utf-8")
+        nav = re.search(r'<header class="site-nav.*?<nav[^>]*>(.*?)</nav>', html, re.S).group(1)
+        assert re.findall(r">([^<]+)</a>", nav) == BAR[lang], name
+        marked = re.findall(r'<a [^>]*aria-current="page"[^>]*>', nav)
+        current = [re.search(r'href="([^"]+)"', a).group(1) for a in marked]
+        if path.name in ("print.html", "guide.html", "play.html", "studio.html"):
+            assert current == [path.name], (name, current)
 
 
 def test_no_protection_marks_reach_a_reader():

@@ -186,7 +186,7 @@ flowchart LR
 | | Licence |
 |---|---|
 | 🧊 Models, renders, artwork, guide text | [CC BY-NC-SA 4.0](LICENSE-MODELS.md) |
-| 💻 Code | [MIT](LICENSE) |
-| ♟️ XQWLight, the play page's engine (`docs/vendor/`) | [GPL-2.0-or-later](docs/vendor/xqwlight-6221733/LICENSE), unmodified; the site's code that runs it stays MIT |
+| 💻 Code | [MIT](LICENSE), except `docs/js/play-worker.js` |
+| ♟️ XQWLight, the play page's engine (`docs/vendor/`), and `docs/js/play-worker.js`, which calls it directly | [GPL-2.0-or-later](docs/vendor/xqwlight-6221733/LICENSE); the engine is unmodified |
 | 🔤 Fonts | [OFL 1.1](fonts/LICENSE-Noto-CJK.txt) |
 | 🏺 Glyph tracings | Public domain, [sources](ref/glyphs/SOURCES.md) |

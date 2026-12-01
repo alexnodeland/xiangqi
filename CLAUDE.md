@@ -59,9 +59,11 @@ site use the custom domain, and `tests/test_site.py` holds that.
   `page.pdf()` in all three languages: each side must fit its card.
 - **The landing page's loops** load as they near the screen (`data-poster`, played by an IntersectionObserver), so a
   phone doesn't download 3.4 MB of video on arrival.
-- **The bar** links Print, Guide and Studio (象棋 is home; the footer keeps the home page's sections). The language
-  switch is a `<details class="langs">` dropdown; `src/i18n.py` points its links at the same page in each language
-  and stamps its button with the page's language. Keep the bar the same on every page (a test holds it).
+- **The bar** links Print, Guide, Play and Studio (象棋 is home; the footer keeps the home page's sections; Play is 下棋 in
+  both Chinese bars). Down to 320 px they fit beside the brand and the language switch only because `site.css` tightens
+  their spacing below 400 px: check that width again when adding a link. The language switch is a
+  `<details class="langs">` dropdown; `src/i18n.py` points its links at the same page in each language and stamps its
+  button with the page's language. Keep the bar the same on every page (a test holds it).
 - **The piece cards** (the guide's `#pieces`, one per piece: name, how it moves, its two sides). The guide's inline
   script builds them only after `data/set.json`, `data/move-guide.json` and `docs/js/try-moves.js` have all loaded,
   then calls `mount(el, kind)` on each card; nothing waits on static markup or script order.
@@ -83,10 +85,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
     licence and a README of SHA-256 sums that `tests/test_site.py` checks; `.gitattributes` and the whitespace hooks
     leave those files alone (CRLF, no final newline). Fairy-Stockfish's browser builds need SharedArrayBuffer: GitHub
     Pages can't send the headers, and a service worker scoped to the play page alone broke the engine's threads.
-  - **`docs/js/play-worker.js`** (ours, MIT) loads it in a Web Worker with `importScripts`, only when a game starts,
+  - **`docs/js/play-worker.js`** (ours, but GPL-2.0-or-later: it calls the engine directly; the rest of the site's
+    code is MIT and talks to it only in messages) loads it in a Web Worker with `importScripts` when a game starts,
     and sets the levels (by depth, never time). `tests/play.test.mjs` runs that worker against `moves.js` (every
     legal move, check and the end through random games) and holds the levels to their calibration by self-play.
   - The page checks every engine move against `moves.js` before playing it; Take back and New game stop the worker.
+    After a clear mistake it names what was left to be taken only when the engine's best reply is a capture that
+    explains most of the loss and `moves.js` `capture()` agrees (taken back or not); otherwise a plain sentence.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.

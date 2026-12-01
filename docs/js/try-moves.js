@@ -11,7 +11,7 @@
 // The play page (play.js) draws its board with the same grid, pieces and symbols, so this exports them.
 // Every sentence and name this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json
 // "js" (tests/moves.test.mjs checks every one).
-import { SCENARIOS, analyse, explain, pieceAt, play, reachable } from "./moves.js?v=291eb886c5";
+import { SCENARIOS, analyse, explain, pieceAt, play, reachable } from "./moves.js?v=b5fda53e1f";
 
 export const ROOT = document.documentElement.dataset.root || "";
 export const LANG = window.XQ_LANG || "en", EN = LANG === "en";

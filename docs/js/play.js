@@ -8,8 +8,8 @@
 // - The board is drawn with try-moves.js's grid, pieces and marks; with black, it turns round so black is at the bottom.
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
-import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, opening, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=291eb886c5";
-import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, X, Y, arrow, cap, esc, fill, grid, t, top } from "./try-moves.js?v=cb411cba46";
+import { analyse, capture, current, fromIccs, iccs, inCheck, legal, move, notation, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=b5fda53e1f";
+import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, X, Y, arrow, cap, esc, fill, grid, t, top } from "./try-moves.js?v=ddf135441f";
 
 const HANS = LANG === "zh-Hans";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
@@ -31,7 +31,7 @@ const fresh = () => ({ positions: [opening().map((p, i) => ({ ...p, uid: i }))],
 let game = fresh(), you = "red", level = "learning", started = false;
 let selected = null;     // {x, y} of the reader's piece whose moves are shown
 let shown = null;        // an arrow on the board: {m, why: "hint" | "better"}
-let better = null;       // after a move that gave too much away: {ply, m} for the position before it
+let better = null;       // after a move that gave too much away: {ply, m, cost} for the position before it
 let worker = null, pending = null, asked = 0;
 let focusAt = { x: 4, y: 9 };  // the point the keyboard is on
 
@@ -206,7 +206,7 @@ function yours(fx, fy, x, y, keyboard) {
 // --- the computer's turn --------------------------------------------------------------------------------------------
 function engine() {
   if (!worker) {
-    worker = new Worker(new URL("./play-worker.js?v=3a0fd3135c", import.meta.url));
+    worker = new Worker(new URL("./play-worker.js?v=3974462e14", import.meta.url));
     worker.onmessage = e => answered(e.data);
     worker.onerror = () => failed();
   }
@@ -241,7 +241,7 @@ function answered(a) {
     const ply = game.moves.length, text = describe(ply, m), mine = game.moves.length - 1;
     if (a.review && a.review.loss >= BLUNDER && mine >= 0) {
       const b = fromIccs(a.review.best);
-      if (b && legal(takeBack(game, 1), b.from.x, b.from.y, b.x, b.y)) better = { ply: mine, m: b };
+      if (b && legal(takeBack(game, 1), b.from.x, b.from.y, b.x, b.y)) better = { ply: mine, m: b, cost: costOf(a.review.cost) };
     }
     game = move(game, m.from.x, m.from.y, m.x, m.y);
     shown = null;
@@ -249,6 +249,14 @@ function answered(a) {
     record();
     after(text, false);
   }, wait);
+}
+
+// what a mistake cost, as the engine tells it ({kind: "hanging" | "trade", reply}), said only when the rules bear it out:
+// the reply must take one of the reader's pieces, and the reader must be able to take the taker back exactly when the
+// engine calls it a trade. Anything else gets the plain sentence.
+function costOf(c) {
+  const r = c && fromIccs(c.reply), cap = r && capture(current(game), r, you);
+  return cap && cap.back === (c.kind === "trade") ? cap : null;
 }
 
 function failed() {
@@ -288,7 +296,11 @@ function after(text, byYou) {
   }
   if (!end && better && !byYou) {
     const pre = game.positions[better.ply], p = pieceAt(pre, better.m.from.x, better.m.from.y);
-    html += `<p class="better">${esc(t("That move gave away more than it had to. A better one was"))}${SP}${nt(written(better.ply, better.m))}` +
+    const c = better.cost, at = c && { pos: where(c.x, c.y), piece: NAME[you][c.piece], taker: NAME[other(you)][c.by] };
+    const cost = !c ? t("That move gave away more than it had to.")
+      : c.back ? fill(t("That let the computer trade its {taker} for your {piece} on {pos}."), at)
+      : fill(t("That left your {piece} to be taken on {pos}."), at);
+    html += `<p class="better">${esc(cost)}${SP}${esc(t("A better one was"))}${SP}${nt(written(better.ply, better.m))}` +
       `${EN ? " (" : "（"}${esc(fill(t("{piece} to {pos}"), { piece: name(p), pos: where(better.m.x, better.m.y) }))}${EN ? ")" : "）"}${EN ? ". " : "。"}` +
       `${esc(t("Take back to try it."))}</p>`;
   }

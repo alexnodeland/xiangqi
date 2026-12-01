@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
-import { allMoves, current, fen, fromIccs, iccs, inCheck, legal, move, newGame, outcome, toMove } from "../docs/js/moves.js";
+import { allMoves, capture, current, fen, fromIccs, iccs, inCheck, legal, move, newGame, outcome, toMove } from "../docs/js/moves.js";
 
 // the worker's world: importScripts reads files beside it, and its globals land on this one
 const WORKER = new URL("../docs/js/play-worker.js", import.meta.url);
@@ -105,6 +105,35 @@ test("the review finds a piece given away, and names a better move; Casual takes
   const calm = answer({ id: 2, moves: ["h2e2"], level: "casual", review: true });
   assert.ok(calm.review.loss < 30, JSON.stringify(calm.review));
   assert.equal(answer({ id: 3, moves: [], level: "casual", review: true }).review, null, "nothing to review yet");
+});
+
+// the position after a list of moves, by moves.js
+const after = list => current(list.reduce((g, s) => { const m = fromIccs(s); return move(g, m.from.x, m.from.y, m.x, m.y); }, newGame()));
+
+test("after a mistake, the note names what it left to be taken only when one capture explains it, and the rules agree", () => {
+  // a piece left hanging: red's chariot steps up and leaves the horse on b0 to black's cannon, jumping red's own
+  const hang = answer({ id: 1, moves: ["a0a1"], level: "casual", review: true }).review;
+  assert.ok(hang.loss >= 60, JSON.stringify(hang));
+  assert.deepEqual(hang.cost, { kind: "hanging", reply: "b7b0" });
+  assert.deepEqual(capture(after(["a0a1"]), fromIccs("b7b0"), "red"), { piece: "horse", by: "cannon", x: 1, y: 9, back: false });
+  // a bad exchange: the chariot on h0 is covered (the horse on g2 can take back), but a chariot for a cannon loses
+  const line = ["h0g2", "h9g7", "i0h0"], trade = answer({ id: 2, moves: line, level: "casual", review: true }).review;
+  assert.ok(trade.loss >= 60, JSON.stringify(trade));
+  assert.deepEqual(trade.cost, { kind: "trade", reply: "h7h0" });
+  assert.deepEqual(capture(after(line), fromIccs("h7h0"), "red"), { piece: "chariot", by: "cannon", x: 7, y: 9, back: true });
+  // the cost lies further on, so the plain sentence: a quiet chariot move that threatens more (from self-play), and a
+  // checkmate next move
+  const quiet = ("h0i2 c6c5 h2d2 b9c7 f0e1 a9a7 d2h2 c7e8 h2h6 h9g7 b0c2 e8d6 e1d2 b7b8 h6h0 b8f8 b2a2 a7d7 c0e2 h7h3 " +
+    "a0b0 h3e3 e2g4 f8e8 e0f0").split(" ");
+  const mate = ("b2d2 h7e7 b0a2 a9a8 h2e2 a8d8 a0b0 b9c7 d0e1 d8d6 d2c2 d6d4 e1f2 b7b4 c2c6 i9i8 c3c4 i8b8 h0i2 e7e3 " +
+    "f0e1 c7a8 c4c5 b8d8 c5d5 d8d5 b0a0").split(" ");
+  for (const [what, list] of [["quiet threat", quiet], ["mate", mate]]) {
+    const r = answer({ id: 3, moves: list, level: "casual", review: true }).review;
+    assert.ok(r.loss >= 60, what + " " + JSON.stringify(r));
+    assert.equal(r.cost, null, what);
+  }
+  // nothing to say after a sound move
+  assert.equal(answer({ id: 4, moves: ["h2e2"], level: "casual", review: true }).review.cost, null);
 });
 
 // a game between two levels, every move checked against moves.js; the result, or null if it went too long

@@ -11,6 +11,10 @@ What's planned, in rough order. Open an issue if you'd like to help with one.
 
 ## On the website
 
+- **The play page, still to do.** The rule against perpetual chasing (only perpetual check is judged now), a game on
+  a real phone and in real Safari (it was checked in Chromium and Playwright's WebKit), and a native reader for its
+  Chinese lines.
+
 - **The mainland font, subset.** The Simplified pages still load LXGW WenKai from jsDelivr in slices (2.4–3.5 MB a
   page); a self-hosted subset built by a script, like the other pages' Google Fonts subsets, would cut that.
 

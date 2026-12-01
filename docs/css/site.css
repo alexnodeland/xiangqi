@@ -309,6 +309,8 @@ a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent
 
 /* the bar's links keep their width: on a narrow phone the row would scroll sideways rather than squeeze words together */
 .site-nav nav a{flex:none}
-@media(max-width:340px){.site-nav nav a{padding:8px 5px}}  /* so Print, Guide and Studio fit at 320 px */
+/* so Print, Guide, Play and Studio fit beside the brand and the language switch down to 320 px, in every language */
+@media(max-width:400px){.navbar{gap:8px}.site-nav nav a{padding:8px 5px}}
+@media(max-width:340px){.site-nav nav a{padding:8px 4px}.brand b{font-size:22px}.langs summary{padding:8px 9px;gap:4px}}
 @media(hover:hover){.langs summary:hover,.langmenu a:not([aria-current]):hover{background:rgba(242,233,216,.1)}}
 .langs summary:active,.langmenu a:not([aria-current]):active{background:rgba(242,233,216,.1)}

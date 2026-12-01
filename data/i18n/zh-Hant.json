@@ -126,7 +126,6 @@
   "Josh-3D's original": "Josh-3D 原作",
   "Ancient Chinese Characters": "古代漢字計劃",
   "LXGW WenKai": "霞鶩文楷",
-  "The Chinese pages are translated from the English; corrections are welcome on <a href=\"https://github.com/alexnodeland/xiangqi/issues\">GitHub</a>. A remix of <a href=\"https://makerworld.com/models/153096\">“Chinese Chess w/magnets!” by Josh-3D</a>. Models, renders and guide text: <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/\">CC BY-NC-SA 4.0</a>. Code: MIT. Fonts: LXGW WenKai and Noto (OFL). Glyph tracings: public domain.": "中文版譯自英文版，繁體依香港用語；如有錯漏，歡迎在 <a href=\"https://github.com/alexnodeland/xiangqi/issues\">GitHub</a> 指正。本作改編自 <a href=\"https://makerworld.com/models/153096\">Josh-3D 的「Chinese Chess w/magnets!」</a>。模型、渲染圖和指南文字：<a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/\">CC BY-NC-SA 4.0</a>。程式碼：MIT。字型：霞鶩文楷及 Noto（OFL）。古文字描摹：公有領域。",
   "Close": "關閉",
   "Site": "網站",
   "Choose a piece": "選擇棋子",
@@ -271,8 +270,12 @@
   "not allowed: your general would be in check": "不可走：會令自己的主帥被將軍",
   "the last move: where it left, where it went": "上一步：從哪裏走、走到哪裏",
   "the hint": "提示",
-  "The computer is <a href=\"https://github.com/xqbase/xqwlight\">XQWLight</a> by Morning Yellow (xqbase.com), free software under the <a href=\"vendor/xqwlight-6221733/LICENSE\">GNU GPL, version 2 or later</a>. It runs in your browser, unchanged from <a href=\"vendor/xqwlight-6221733/README.md\">its published source</a>, and only once you start a game.": "電腦對手是 Morning Yellow（xqbase.com）編寫的 <a href=\"https://github.com/xqbase/xqwlight\">XQWLight</a>，屬自由軟件，以 <a href=\"vendor/xqwlight-6221733/LICENSE\">GNU GPL 第 2 版或其後版本</a>授權。它在你的瀏覽器中運行，與<a href=\"vendor/xqwlight-6221733/README.md\">公開的原始碼</a>完全相同，而且要在你開始對局後才會載入。",
-  "Play a whole game of xiangqi against the computer in your browser, at three levels, with hints, take-backs and every legal move shown on the board.": "在瀏覽器中與電腦下一整盤象棋：有三個難度，可以看提示、可以悔棋，每一步合法的走法都標示在棋盤上。"
+  "Play a whole game of xiangqi against the computer in your browser, at three levels, with hints, take-backs and every legal move shown on the board.": "在瀏覽器中與電腦下一整盤象棋：有三個難度，可以看提示、可以悔棋，每一步合法的走法都標示在棋盤上。",
+  "Play": "下棋",
+  "Play the computer": "與電腦對弈",
+  "To try the rules in a whole game, <a href=\"play.html\">play the computer</a>: the board shows every legal move, and you can ask for a hint or take a move back.": "想在一整盤棋中試試這些規則，可以<a href=\"play.html\">與電腦對弈</a>：棋盤會標示每一步合法的走法，你也可以看提示或悔棋。",
+  "The computer is <a href=\"https://github.com/xqbase/xqwlight\">XQWLight</a> by Morning Yellow (xqbase.com), free software under the <a href=\"vendor/xqwlight-6221733/LICENSE\">GNU GPL, version 2 or later</a>, as is the short script that runs it here. It runs in your browser, unchanged from <a href=\"vendor/xqwlight-6221733/README.md\">its published source</a>, and only once you start a game.": "電腦對手是 Morning Yellow（xqbase.com）編寫的 <a href=\"https://github.com/xqbase/xqwlight\">XQWLight</a>，屬自由軟件，以 <a href=\"vendor/xqwlight-6221733/LICENSE\">GNU GPL 第 2 版或其後版本</a>授權；在本站運行它的那段簡短程式碼也以同一許可證授權。它在你的瀏覽器中運行，與<a href=\"vendor/xqwlight-6221733/README.md\">公開的原始碼</a>完全相同，而且要在你開始對局後才會載入。",
+  "The Chinese pages are translated from the English; corrections are welcome on <a href=\"https://github.com/alexnodeland/xiangqi/issues\">GitHub</a>. A remix of <a href=\"https://makerworld.com/models/153096\">“Chinese Chess w/magnets!” by Josh-3D</a>. Models, renders and guide text: <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/\">CC BY-NC-SA 4.0</a>. Code: MIT, except the play page's engine and the script that runs it (GPL). Fonts: LXGW WenKai and Noto (OFL). Glyph tracings: public domain.": "中文版譯自英文版，繁體依香港用語；如有錯漏，歡迎在 <a href=\"https://github.com/alexnodeland/xiangqi/issues\">GitHub</a> 指正。本作改編自 <a href=\"https://makerworld.com/models/153096\">Josh-3D 的「Chinese Chess w/magnets!」</a>。模型、渲染圖和指南文字：<a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/\">CC BY-NC-SA 4.0</a>。程式碼：MIT，下棋頁的電腦對手及運行它的程式碼除外（GPL）。字型：霞鶩文楷及 Noto（OFL）。古文字描摹：公有領域。"
  },
  "js": {
   "Loading the model": "正在載入模型",
@@ -401,7 +404,6 @@
   "Check!": "將軍！",
   "Your general is under attack: your move must get it out of check.": "你的主帥受到攻擊：這一步必須應將。",
   "You're attacking the computer's general.": "你正在攻擊電腦的主帥。",
-  "That move gave away more than it had to. A better one was": "剛才那一步損失太多。較好的一步是",
   "{piece} to {pos}": "{piece}走到{pos}",
   "Take back to try it.": "可以悔棋試試。",
   "Your move.": "輪到你。",
@@ -422,6 +424,10 @@
   "Looking for a good move…": "正在找一步好棋……",
   "Learning": "學習",
   "Casual": "輕鬆",
-  "Stronger": "較強"
+  "Stronger": "較強",
+  "That move gave away more than it had to.": "剛才那一步損失太多。",
+  "A better one was": "較好的一步是",
+  "That left your {piece} to be taken on {pos}.": "這一步令你在{pos}的{piece}可以白白被吃掉。",
+  "That let the computer trade its {taker} for your {piece} on {pos}.": "這一步讓電腦可以用它的{taker}換掉你在{pos}的{piece}。"
  }
 }
