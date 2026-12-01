@@ -8,6 +8,10 @@
 // - card(): what the piece card says, every word from data/set.json and data/move-guide.json.
 // - wordsFor() and readings(): the move record's words in the page's script, and each character of a move's record
 //   with its one pinyin and one Jyutping (a piece from its side's entry, the rest from set.json notation).
+// - trayOpen(), trayClose() and closing(): the tray's views as a stack, and what one close (its ×, Escape, a tap on an
+//   empty point or off the panel) does. A move read out from a notation inside a view opens over it, and closing it
+//   brings that view back; the hint's whole view closes to the hint's own row, Play it still one tap away; a close
+//   there puts the hint away, and the status shows.
 import { analyse, pieceAt } from "./moves.js?v=5b13de99b0";
 
 /** The piece on (x, y), its legal moves now and the pieces it could take: {piece, moves, threats}, or null. */
@@ -96,4 +100,36 @@ export function readings(np, data) {
     }
   }
   return out;
+}
+
+// --- the tray's views ---------------------------------------------------------------------------------------------------
+/**
+ * Open view `v` in the tray, as a stack of views (the one on show last): `over` the one on show (a move read out from a
+ * notation inside it), or in place of all of them. {stack, dropped}: dropped, the views that go (each told it was
+ * replaced, not closed by the reader).
+ */
+export function trayOpen(stack, v, over = false) {
+  if (over && stack.length) return { stack: [...stack, v], dropped: [] };
+  return { stack: [v], dropped: [...stack].reverse() };
+}
+/**
+ * Close the view on show. byReader: the reader closed it (its ×, Escape, a tap off it), and the view under it, if any,
+ * comes back; otherwise (another view takes the tray, the board changes) every view goes. {stack, closed, back}:
+ * closed, the views that go, the one on show first; back, the view on show now, or null for the tray's home row.
+ */
+export function trayClose(stack, byReader = true) {
+  if (!stack.length) return { stack, closed: [], back: null };
+  if (byReader) { const rest = stack.slice(0, -1); return { stack: rest, closed: [stack[stack.length - 1]], back: rest[rest.length - 1] || null }; }
+  return { stack: [], closed: [...stack].reverse(), back: null };
+}
+/**
+ * What one close does now: "line" (a line or the review on show goes back where it came from), "view" (the view on
+ * show closes), "note" (the advisor's note in the home row goes), "hint" (the hint's own row: the hint goes, and the
+ * status shows), or null (nothing is open). top: the kind of the view on show, or null.
+ */
+export function closing({ top = null, note = false, hint = false }) {
+  if (top) return top === "line" || top === "review" ? "line" : "view";
+  if (note) return "note";
+  if (hint) return "hint";
+  return null;
 }

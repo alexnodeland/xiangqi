@@ -259,6 +259,13 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .tray-view .hintbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .tray-view .hintnext{margin:8px 0 0;font-size:14px;color:var(--line2)}
 .tray-view .nt{color:var(--line)}
+/* the tray's one close: the same × at the top right of every view (play.js closeOne), its head row staying in view as
+   the view scrolls; the line player's laid over its first row; the hint's row has one too, which puts the hint away */
+.adv-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.tray-view :is(.hinttop,.ro-head,.pc-head,.adv-head){position:sticky;top:-8px;z-index:2;background:var(--board3);margin-top:-8px;padding-top:8px}
+.linebox .line-x{position:sticky;top:-8px;z-index:3;justify-self:end;margin:-8px -10px -44px 0}
+.linebox > .linestep,.tray-view .linehead{padding-right:40px}
+.hud-ctx > .adv-x{color:var(--ink);margin:0 -8px 0 0}
 .linebox{display:grid;gap:8px;color:var(--line)}
 .linebox[hidden]{display:none}
 .linestep{margin:0;font-size:15.5px;line-height:1.45}

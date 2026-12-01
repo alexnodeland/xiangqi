@@ -188,7 +188,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
     does the pointing:** squares in words and the long sentences go only to the visually hidden live region
     (`#tray-live`, `announce()` joins a frame's sentences), which still says every sentence it did. A card, a read-out,
     a line, the whole of a hint or a note lie over the context row; a taller one opens as a sheet below, never over the
-    board. First-time cues are kept in localStorage `xq-play-cues`.
+    board and never past the stage's bottom (it scrolls inside). **One close for the tray** (play.js `closeOne()`,
+    play-state.js `trayOpen`/`trayClose`/`closing`, tested): every view has the same × at its top right (44 px, a
+    `.adv-x` with an aria-label; the tray's own listener handles them all, so a view adds none), and Escape, a tap on an
+    empty point or a tap off the panel do the same. The views are a stack: a move read out from a notation inside a view
+    opens over it and closing it brings that view back; the hint's whole view closes to the hint's row (Play it still
+    one tap), whose own × puts the hint away and shows the status. First-time cues are kept in localStorage
+    `xq-play-cues`.
   - **Every move readable:** the record's notation is one tappable unit wherever it shows (`ntm()` in play.js: the turn
     row's chip, the hint, the review's sentences, the line player, the list); a tap reads it out in the tray: each character with pinyin above and
     Jyutping below, a word-by-word gloss in the mover's own numbering (with the reader's file beside it), the plain

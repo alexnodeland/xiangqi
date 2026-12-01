@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { card, hinted, look, readings, tap, wordsFor } from "../docs/js/play-state.js";
+import { card, closing, hinted, look, readings, tap, trayClose, trayOpen, wordsFor } from "../docs/js/play-state.js";
 import { allMoves, current, legal, move, newGame, notation, notationParts, opening, outcome, pieceAt, takeBack, toMove } from "../docs/js/moves.js";
 
 const DATA = JSON.parse(readFileSync(new URL("../docs/data/set.json", import.meta.url), "utf8"));
@@ -150,4 +150,47 @@ test("every move reads out: one pinyin and one Jyutping a character, in both scr
   assert.deepEqual([chariot[1].ch, chariot[1].py], ["一", "yī"], "black's files in Chinese numerals, as red's: 車一進一");
   // a figure, as many books write black's files, still reads as its number
   assert.deepEqual(readings({ side: "black", kind: "chariot", parts: [{ role: "from", text: "9" }] }, DATA).map(c => c.py), ["jiǔ"]);
+});
+
+test("the tray closes one step at a time: a read-out to the view it came from, the hint's view to its row, the row to the status", () => {
+  // a small model of the play page's tray: its stack of views, the hint up or not, and what one close (×, Escape, a
+  // tap off the panel) does, as play.js closeOne() does it
+  const page = { stack: [], hint: false, note: false, said: [] };
+  const top = () => (page.stack.length ? page.stack[page.stack.length - 1].kind : null);
+  const open = (kind, over = false) => { const r = trayOpen(page.stack, { kind }, over); r.dropped.forEach(v => page.said.push(`${v.kind} replaced`)); page.stack = r.stack; };
+  const close = () => {
+    const what = closing({ top: top(), note: page.note, hint: page.hint });
+    if (what === "view" || what === "line") { const r = trayClose(page.stack, true); page.stack = r.stack; r.closed.forEach(v => page.said.push(`${v.kind} closed`)); }
+    else if (what === "note") page.note = false;
+    else if (what === "hint") page.hint = false;
+    return what;
+  };
+  const shows = () => top() || (page.note ? "note" : page.hint ? "hint" : "status");
+  // a hint: its row; Why opens its whole view; its move, read out from the notation inside it, opens over it
+  page.hint = true;
+  assert.equal(shows(), "hint");
+  open("hintwhy");
+  open("readout", true);
+  assert.deepEqual(page.stack.map(v => v.kind), ["hintwhy", "readout"]);
+  // close: back to the hint's whole view, Play it still there; close: the hint's row; close: the status
+  assert.equal(close(), "view"); assert.equal(shows(), "hintwhy");
+  assert.equal(close(), "view"); assert.equal(shows(), "hint");
+  assert.equal(close(), "hint"); assert.equal(shows(), "status");
+  assert.equal(close(), null, "nothing left to close");
+  // a read-out opened from the status (or the hint's row, or the list) closes to it
+  open("readout"); assert.equal(close(), "view"); assert.equal(shows(), "status");
+  // a line: its read-out goes back to it, and its own close is the line's (back where it came from)
+  open("line"); open("readout", true);
+  assert.equal(close(), "view"); assert.equal(shows(), "line");
+  assert.equal(closing({ top: "line" }), "line");
+  assert.equal(closing({ top: "review" }), "line");
+  // another view taking the tray (or the board changing) replaces the whole stack, each told it was replaced
+  open("readout", true); page.said = [];
+  open("card");
+  assert.deepEqual(page.stack.map(v => v.kind), ["card"]);
+  assert.deepEqual(page.said, ["readout replaced", "line replaced"]);
+  const all = trayClose([{ kind: "a" }, { kind: "b" }], false);
+  assert.deepEqual([all.stack, all.closed.map(v => v.kind), all.back], [[], ["b", "a"], null]);
+  // with nothing open over it, a close takes the advisor's note before the hint
+  assert.equal(closing({ note: true, hint: true }), "note");
 });

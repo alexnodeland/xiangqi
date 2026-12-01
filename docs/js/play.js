@@ -26,9 +26,9 @@
 // (tests/moves.test.mjs checks every one).
 import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=5b13de99b0";
 import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=8ae97cb576";
-import { card as cardOf, hinted as hintedState, look, readings, tap, wordsFor } from "./play-state.js?v=8b7802d445";
+import { card as cardOf, closing, hinted as hintedState, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=604aaf79ab";
 import { ideasOfChoice } from "./advise.js?v=9a46da5882";
-import * as advisor from "./advisor.js?v=b577cc4156";
+import * as advisor from "./advisor.js?v=ae6896f32a";
 import * as review from "./review.js?v=aa376c63af";
 
 const HANS = LANG === "zh-Hans";
@@ -280,7 +280,11 @@ function onTap(e) {
 // reader's own points, the move, when it's their turn; anywhere else, nothing shown.
 function choose(x, y, keyboard) {
   if (moving) return;  // the board is changing style: a tap waits for it to finish
-  if (line) { endLine(); return; }  // a tap on the board brings the game back
+  if (line) { if (view && view.kind === "readout") closeOne(); else endLine(); return; }  // a tap brings the line, or the game, back
+  // a tap on an empty point, not one the shown piece can move to, closes the view on show (a move's read-out back to
+  // what it was opened from, the hint's whole view to its row); the piece shown stays, and its point is still one tap
+  if (view && view.kind !== "card" && started && !pieceAt(current(game), x, y) &&
+      !(selected && legal(game, selected.x, selected.y, x, y))) { closeOne(); return; }
   focusAt = { x, y };
   if (!started) { draw(); return; }
   const pos = current(game), was = selected;
@@ -353,32 +357,37 @@ function openCard(p) {
   el.className = "adv pcard";
   el.setAttribute("aria-label", title);
   el.innerHTML = html;
-  el.querySelector(".adv-x").addEventListener("click", () => trayClose("card"));
   trayOpen("card", el, null, { x: p.x, y: p.y });
   announce(`${title}, ${c.char}${end} ${c.rule}`);
   if (!cues.card) { cues.card = true; keepCues(); }
   render();
 }
-// a tap anywhere off the board and off the tray closes the card
-document.addEventListener("pointerdown", e => {
-  if (trayKind() === "card" && !trayEl.contains(e.target) && !field.contains(e.target)) trayClose("card");
-});
 
 // --- the tray: under the board on a phone, beside it on a wide screen, in a box of a fixed height, so the board never
 // moves. Its home is the context row (the HUD, below); a piece's card, a move's read-out, a line, the whole of a hint
 // or a note lie over it, the most recent winning, and closing one goes home. One taller than the box opens as a sheet
 // over what's below the board, never over the board, and scrolls. ---------------------------------------------------
 const trayEl = $("tray"), trayHome = $("tray-home"), trayView = $("tray-view");
-let view = null;  // {kind, el, onClose} on show over the home view
+let view = null;  // {kind, el, onClose, at} on show over the home view
+let views = [];   // the stack it tops (play-state.js trayOpen): a view a move was read out over comes back when it closes
 const trayKind = () => (view ? view.kind : "home");
 const hintUp = () => shown && shown.why === "hint" && selected && selected.x === shown.m.from.x && selected.y === shown.m.from.y && yourTurn();
 // onClose(byReader): byReader is false when another view takes its place or the board changes
 // at: the point a view is about (a card's piece, a read-out move's destination), for the short-phone sheet below
-function trayOpen(kind, el, onClose = null, at = null) {
-  trayClose(null, false);
-  view = { kind, el, onClose, at };
-  trayView.replaceChildren(el);
+// over: open over the view on show (a move read out from a notation inside it), which comes back when this one closes
+function trayOpen(kind, el, onClose = null, at = null, over = false) {
+  const v = { kind, el, onClose, at }, r = stackOpen(views, v, over);
+  for (const d of r.dropped) if (d.onClose) d.onClose(false);
+  views = r.stack;
+  show(v);
+}
+function show(v) {
+  view = v;
+  trayView.classList.remove("sheet", "over-board", "on-top");
+  trayView.removeAttribute("style");
+  trayView.replaceChildren(v.el);
   trayView.hidden = false;
+  trayView.scrollTop = 0;
   trayHome.setAttribute("aria-hidden", "true");
   roomForReview();
   fitTray();
@@ -389,21 +398,51 @@ function roomForReview() {
   const on = !!view && (view.kind === "review" || ((view.kind === "line" || view.kind === "readout") && !!reviewing && reviewing.g === game && !!over()));
   $("game").classList.toggle("reviewing", on);
 }
-/** Close the view of `kind` (any, if null) and go home; `back`: the reader closed it (onClose is told). */
+/**
+ * Close the view of `kind` (any, if null). `back`: the reader closed it (onClose is told), and the view it was opened
+ * over comes back, or home; otherwise every view goes (another takes the tray, or the board changed).
+ */
 function trayClose(kind = null, back = true) {
   if (!view || (kind && view.kind !== kind)) return;
-  const v = view, had = trayView.contains(document.activeElement);
+  const had = trayView.contains(document.activeElement), r = stackClose(views, back);
+  views = r.stack;
   view = null;
+  for (const c of r.closed) if (c.onClose) c.onClose(back);
+  if (r.back) {
+    show(r.back);
+    if (had) { const b = trayView.querySelector("button:not([disabled])"); if (b) b.focus({ preventScroll: true }); }
+    return;
+  }
   trayView.replaceChildren();
   trayView.hidden = true;
-  trayView.classList.remove("sheet", "over-board");
+  trayView.classList.remove("sheet", "over-board", "on-top");
   trayView.removeAttribute("style");
   trayHome.removeAttribute("aria-hidden");
   roomForReview();
-  if (v.onClose) v.onClose(back);
   if (had && !view) { const b = hudCtx.querySelector("button"); if (b) b.focus({ preventScroll: true }); else focusPoint(); }
 }
-// a view taller than the tray opens over what's below it, as far as the window's bottom, and scrolls
+// One close, whatever asks for it (a view's ×, Escape, a tap on an empty point or off the panel): the view on show
+// goes, back to the one under it or home (a line, back where it came from); at home, the advisor's note goes, or the
+// hint's own row (the hint goes, and the status shows). True when something closed.
+function closeOne() {
+  const what = closing({ top: view && view.kind, note: advisor.open(), hint: hintUp() });
+  if (what === "line") endLine();
+  else if (what === "view") trayClose();
+  else if (what === "note") advisor.hide();
+  else if (what === "hint") { shown = null; selected = null; draw(); render(); }
+  return !!what;
+}
+// every view's × is the tray's one close
+trayView.addEventListener("click", e => { if (e.target.closest(".adv-x")) closeOne(); });
+// a tap off the panel (and off the board, which has its own) closes the view on show; not a tap on a word's card, the
+// menu, or on what the tap itself took away
+document.addEventListener("click", e => {
+  if (!view || !document.contains(e.target) || trayEl.contains(e.target) || field.contains(e.target)) return;
+  if (e.target.closest("#termcard, .gmenu, #menu-btn, .nt[data-mv], #hint, #line-prev, #line-next")) return;
+  closeOne();
+});
+// a view taller than the tray opens over what's below it in the stage, as far as the stage's bottom (or the window's,
+// whichever comes first: never over the page below the stage), and scrolls
 // (never over Hint, Take back and Moves while a hint or a hint's line is up: those stay in reach; the rest, which close
 // with their ×, may open over them, as far as the window's bottom)
 // On a short phone the tray has room for a line or two, so a piece's card and a move's read-out open as a sheet over
@@ -424,21 +463,24 @@ function fitTray() {
   trayView.classList.remove("over-board", "on-top");
   trayView.removeAttribute("style");
   trayHome.setAttribute("aria-hidden", "true");
-  // a view runs as far as the window's bottom, over Hint and Take back if it must: the context row is too small to
+  // a view runs as far as the stage's bottom, over Hint and Take back if it must: the context row is too small to
   // hold one, and each has its own way back (×, Play it, Back)
-  const top = trayEl.getBoundingClientRect().top, floor = innerHeight - 8;
+  const top = trayEl.getBoundingClientRect().top, floor = Math.min(innerHeight, $("game").getBoundingClientRect().bottom) - 8;
   const room = Math.max(trayEl.offsetHeight, floor - top);
   trayView.style.maxHeight = `${Math.round(room)}px`;
   trayView.classList.toggle("sheet", trayView.scrollHeight > trayEl.offsetHeight + 1);
 }
 addEventListener("resize", fitTray);
 addEventListener("scroll", fitTray, { passive: true });
-// Escape closes what's over the home view (a line goes back where it came from), else the advisor's note
+// Escape is the same one close: the view on show, else the note, else the hint (a word's open card, the menu and the
+// list's sheet take their own Escape first)
+// (so this listens first, before they have closed theirs)
 document.addEventListener("keydown", e => {
-  if (e.key !== "Escape") return;
-  if (view) { if (view.kind === "line" || view.kind === "review") endLine(); else trayClose(); }
-  else if (advisor.open()) advisor.hide();
-});
+  if (e.key !== "Escape" || e.defaultPrevented) return;
+  const tc = document.getElementById("termcard");
+  if ((tc && !tc.hidden) || !$("menu").hidden || $("record").classList.contains("open")) return;
+  closeOne();
+}, true);
 // the live region: everything said in one frame goes as one announcement, so none is cut off by the next
 const liveEl = $("tray-live");
 let saying = [];
@@ -664,7 +706,6 @@ function hintFull() {
     (advOn() ? `<div class="hintbtns"><button type="button" class="btn ghost small" id="show-line"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l4-4 3 3 7-7"/><path d="M12.5 7H17v4.5"/></svg>${esc(t("Show the line"))}</button></div>` : "");
   trayOpen("hintwhy", el);
   el.querySelector("#play-hint").addEventListener("click", e => playHint(e.detail === 0));
-  el.querySelector(".adv-x").addEventListener("click", () => trayClose("hintwhy"));
   const b = el.querySelector("#show-line");
   if (b) b.addEventListener("click", () => showLine(m, b));
   announce(`${t("Hint:")} ${spoken(game.moves.length, m)} ${el.querySelector(".hintwhy") ? el.querySelector(".hintwhy").textContent : ""}`);
@@ -773,10 +814,9 @@ function readout({ pos, m, ply }, from = null) {
     li.scrollIntoView({ block: "nearest", behavior: REDUCE.matches ? "auto" : "smooth" });
     return;
   }
-  // read out from a line (a move in it tapped): closing it goes back to the line
-  const was = view && (view.kind === "line" || view.kind === "review") && line ? line : null;
-  el.querySelector(".adv-x").addEventListener("click", () => trayClose("readout"));
-  trayOpen("readout", el, byReader => { reading(null); if (byReader && was) openLine(was); }, { x: m.x, y: m.y });
+  // read out from a notation inside the view on show (the hint's, a note's, a line's, the review's): it opens over that
+  // view, which comes back when it closes; from the status, the hint's row or the list, it closes to them
+  trayOpen("readout", el, () => reading(null), { x: m.x, y: m.y }, !!from && trayView.contains(from));
   if (inList) reading(ply);
 }
 // the game as it stood after move `ply`, with the line player's buttons to step through it
@@ -930,7 +970,6 @@ $("how-read").addEventListener("click", () => {
   el.className = "helpview";
   el.innerHTML = `<button type="button" class="adv-x" aria-label="${esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button>` +
     `<p>${document.querySelector(".play-note").innerHTML}</p>`;
-  el.querySelector(".adv-x").addEventListener("click", () => trayClose());
   trayOpen("help", el);
 });
 $("show-key").addEventListener("click", () => {
@@ -938,7 +977,6 @@ $("show-key").addEventListener("click", () => {
   el.className = "helpview keyview";
   el.innerHTML = `<button type="button" class="adv-x" aria-label="${esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button>` +
     `<div class="try-key play-key">${document.querySelector(".play-key").innerHTML}</div>`;
-  el.querySelector(".adv-x").addEventListener("click", () => trayClose());
   trayOpen("help", el);
 });
 // on a phone the list is a sheet from the bottom, opened from the strip or Moves
@@ -1355,6 +1393,7 @@ function renderCtx() {
   else hudCtx.innerHTML = st ? CTX[st.kind](st) : "";
   if (k) { const b = hudCtx.querySelector(`[data-k="${k}"]`); if (b) b.focus({ preventScroll: true }); }
 }
+const CLOSE_X = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>';
 const VERDICT_WORD = { inaccuracy: t("Inaccuracy"), mistake: t("Mistake"), blunder: t("Blunder") };
 const CTX = {
   flash: () => `<p class="ctx-text ctx-flash">${flash}</p>`,
@@ -1381,7 +1420,8 @@ const CTX = {
     const m = shown.m, why = advOn() && shown.purpose ? review.why(shown.purpose, sayer(false), 1) : "";
     return `<div class="ctx-body"><p class="ctx-text ctx-hint"><button type="button" class="btn dark small play-hint" data-k="play">${PLAY_ICON}${esc(t("Play it"))}</button>` +
       `${ntm(current(game), m)}${advOn() ? `<button type="button" class="ctx-more" data-k="hintwhy">${esc(t("Why"))}${CHEV}</button>` : ""}</p>` +
-      `<p class="ctx-sub"><span class="ctx-why">${why || esc(t("Tap the marked point, or Play it."))}</span></p></div>`;
+      `<p class="ctx-sub"><span class="ctx-why">${why || esc(t("Tap the marked point, or Play it."))}</span></p></div>` +
+      `<button type="button" class="adv-x" data-k="close" aria-label="${esc(t("Close the hint"))}">${CLOSE_X}</button>`;
   },
   // 將軍 (with its readings) / Answer the check · How ▸
   check: ({ side }) => {
@@ -1410,6 +1450,7 @@ hudCtx.addEventListener("click", e => {
   const k = b.dataset.k;
   if (k === "play") playHint(e.detail === 0);
   else if (k === "hintwhy") hintFull();
+  else if (k === "close") closeOne();
   else if (k === "review") reviewTheGame();
   else if (k === "verdict") { const r = verdictNow(); if (r) readout({ pos: game.positions[r.ply], m: r.move, ply: r.ply }); }
   else if (k === "checkwhy") {

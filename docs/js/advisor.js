@@ -69,7 +69,7 @@ export function full({ line, more = "", title = "", link = null }) {
   const mine = !!note;
   C.open("why", el, () => { if (mine) { expanded = false; changed(); } });
   if (mine) { expanded = true; changed(); }  // the board shows what the reasons name
-  el.querySelector(".adv-x").addEventListener("click", () => C.close("why"));
+  // its × is the tray's one close (play.js closeOne)
   C.announce(el.textContent);
 }
 
