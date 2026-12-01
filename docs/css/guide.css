@@ -61,7 +61,7 @@
 .sb-gloss{margin:0;font-size:14.5px;color:var(--mute)}.sb-gloss b{color:var(--ink);font:700 var(--fs-body)/1 var(--kai)}
 .sb-btns{display:flex;gap:8px;align-items:center}
 .sb-btns .sb-prev,.sb-btns .sb-next{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
-.sb-btns svg{width:18px;height:18px}.sb-btns button:disabled{opacity:.35;cursor:default}
+.sb-btns svg{width:18px;height:18px}.sb-btns button:disabled{opacity:var(--disabled);cursor:default}
 .sb-btns .sb-back{margin-left:auto}
 .op{text-align:right;white-space:nowrap}
 @media(max-width:640px){  /* each opening: its name and button on one line, what it is under them */
@@ -224,7 +224,7 @@ details.pw-key[open] summary{margin-bottom:8px}
    link), who publishes it, its licence where the site reuses its material, and what the site used it for */
 .bib{columns:3 300px;column-gap:clamp(28px,4vw,60px);margin-top:26px}
 .bib-g{break-inside:avoid;margin-bottom:clamp(24px,3vw,36px)}
-.bib-g h3{font-size:clamp(20px,1.9vw,23px);margin:0}
+.bib-g h3{font-size:var(--fs-h3);margin:0}
 .bib-how{margin:.3em 0 10px;font-size:var(--fs-ui);color:var(--mute)}
 .bib-list{list-style:none;margin:0;padding:0}
 .bib-e{display:grid;gap:2px;padding:10px 0 11px;border-top:1px solid var(--rule);scroll-margin-top:90px}

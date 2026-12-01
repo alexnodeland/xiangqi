@@ -44,6 +44,8 @@
   --edge-22:light-dark(rgba(60,40,20,.22),var(--line-22));--glass:light-dark(rgba(255,255,255,.78),rgba(21,17,12,.62));
   /* focus: one ring everywhere, bronze on light, white on brown */
   --focus:var(--bronze);--focus-on-dark:var(--white);
+  /* a control that can't be used now */
+  --disabled:.45;
   --pad:max(5vw,16px);--nav-h:58px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -139,6 +141,9 @@ p{max-width:66ch}
 .btn.line{background:transparent;color:var(--ink);border-color:var(--rule)}
 @media(hover:hover){.btn.line:hover{border-color:var(--bronze)}}
 .btn.line:active{border-color:var(--bronze)}
+/* every button the same when it can't be used: faded, still, with no hover */
+.btn:disabled,.btn[aria-disabled=true]{opacity:var(--disabled);cursor:default;transform:none}
+@media(hover:hover){.btn.line:disabled:hover{border-color:var(--rule)}}
 
 /* the live piece */
 .stage{position:relative;aspect-ratio:1/1;border-radius:var(--r-2xl);background:radial-gradient(120% 90% at 50% 40%,var(--stage-hi) 0%,var(--stage-lo) 72%);overflow:hidden;
