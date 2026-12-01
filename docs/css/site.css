@@ -23,7 +23,7 @@
   --line-22:rgba(242,233,216,.22);--line-50:rgba(242,233,216,.5);--line-80:rgba(242,233,216,.8);
   --foot-dim:#bba98f;--foot-link:#d9c7a8;--mark:light-dark(var(--board),#e8d9bd);--chip:#8a6a2f;
   /* a picture's frame while it loads, the 3D stages, a slider's track, the dim behind a dialog or an overlay */
-  --media:#cdbfae;--media-hi:#efe7da;--media-ink:#6b5a48;--stage-hi:#7a522a;--stage-lo:#45290f;
+  --media:light-dark(#cdbfae,#2c2620);--media-hi:#efe7da;--media-ink:#6b5a48;--stage-hi:#7a522a;--stage-lo:#45290f;
   --stage-ink:light-dark(#6b5a48,#d8ccbb);--sstage-hi:light-dark(#f4efe7,#5b5248);--sstage-lo:light-dark(#cfc4b4,#2c2620);
   --puck:radial-gradient(circle at 40% 35%,#e7c98d,#a07c3a 62%,#6d5222);
   --track:light-dark(#d8ccbb,#3a3128);--scrim:rgba(20,12,4,.82);--veil:rgba(30,18,8,.6);--veil-strong:rgba(30,18,8,.85);
@@ -94,11 +94,11 @@ p{max-width:66ch}
    a tap, a click or the keyboard without any script; terms.js closes it on Escape or a tap elsewhere) */
 .langs{position:relative;flex:none}
 .langs summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--line2);
-  border-radius:var(--r-sm);padding:8px;min-width:36px;min-height:36px;user-select:none}
+  border-radius:var(--r-sm);padding:8px;min-width:44px;min-height:44px;user-select:none}
 .langs summary .globe{width:19px;height:19px;display:block}
 .langs[open] summary{color:var(--line);background:var(--line-12)}
 .langs summary::-webkit-details-marker{display:none}
-.langmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:130;display:grid;min-width:9.5em;padding:6px;border-radius:var(--r-md);
+.langmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:130;display:grid;min-width:9.5em;padding:6px;border-radius:var(--r-lg);
   background:var(--board3);border:1px solid var(--line-18);box-shadow:var(--sh-pop)}
 .langmenu a{color:var(--line);text-decoration:none;font:400 var(--fs-ui)/1.2 var(--kai);padding:11px 12px;border-radius:var(--r-sm);min-height:44px;display:flex;align-items:center}
 .langmenu a[aria-current]{background:var(--line);color:var(--board);font-weight:700}
@@ -170,7 +170,7 @@ p{max-width:66ch}
    onto a line of its own) */
 .tools{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:14px}
 .tools button{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1.5px solid var(--line-50);color:var(--line);
-  border-radius:var(--r-pill);padding:9px 16px;font:700 var(--fs-ui)/1 var(--kai);cursor:pointer;min-height:42px;transition:background-color .15s,border-color .15s;
+  border-radius:var(--r-pill);padding:9px 16px;font:700 var(--fs-ui)/1 var(--kai);cursor:pointer;min-height:46px;transition:background-color .15s,border-color .15s;
   flex:none;white-space:nowrap}
 @media(hover:hover){.tools button:hover{background:var(--line-12);border-color:var(--line-80)}}
 .tools button:active{background:var(--line-12);border-color:var(--line-80)}
@@ -199,7 +199,8 @@ video.wide{width:100%;border-radius:var(--r-2xl);background:var(--media);margin-
 .fact b{font:700 19px/1.3 var(--kai)}
 .fact p{margin:.2em 0 0;color:var(--mute)}
 .boardview{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
-.boardstage{position:relative;aspect-ratio:4/3;border-radius:var(--r-2xl);background:radial-gradient(120% 90% at 50% 35%,var(--media-hi) 0%,var(--media) 80%);overflow:hidden;color:var(--media-ink)}
+.boardstage{position:relative;aspect-ratio:4/3;border-radius:var(--r-2xl);background:radial-gradient(120% 90% at 50% 35%,var(--sstage-hi) 0%,var(--sstage-lo) 80%);overflow:hidden;color:var(--stage-ink)}
+.boardstage .loading{color:var(--stage-ink)}
 .boardstage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
 .boardstage canvas:active{cursor:grabbing}
 /* --- the landing page's story: four chapters, each a heading, a few sentences, one picture and one button; on a wide
@@ -264,6 +265,7 @@ dialog.viewer::backdrop{background:var(--scrim);backdrop-filter:blur(4px)}
 dialog.viewer img{max-height:82vh;width:auto;margin:0 auto;border-radius:var(--r-lg)}
 dialog.viewer .bar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:12px}
 dialog.viewer p{margin:0;font:400 var(--fs-body)/1.4 var(--kai)}
+@media(hover:hover){dialog.viewer button:hover{background:var(--line-22)}}
 dialog.viewer button{background:var(--line-12);color:var(--line);border:1px solid var(--line-50);border-radius:var(--r-pill);
   padding:8px 16px;font:700 var(--fs-ui)/1 var(--kai);cursor:pointer}
 
@@ -295,7 +297,7 @@ dialog.viewer button{background:var(--line-12);color:var(--line);border:1px soli
 .steps li:not(:has(.thumb)) > div{grid-column:2/4}
 .also{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:18px}
 .also span{font:700 var(--fs-ui)/1 var(--kai);margin-right:4px}
-.also .btn{font:700 var(--fs-sm)/1.2 var(--sans);min-height:40px;padding:10px 16px}
+.also .btn{font:700 var(--fs-sm)/1.2 var(--sans);padding:10px 16px}  /* file names, set in the body's face */
 
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
 .cols.loops{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -395,6 +397,9 @@ a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent
   .site-nav nav a,.langs summary{position:relative}
   .site-nav nav a::after,.langs summary::before{content:"";position:absolute;inset:-8px -1px}
   input[type=range]{height:44px}
+  /* the Learn page's section pills and the footer's links: a fingertip tall */
+  .secnav a{position:relative}.secnav a::after{content:"";position:absolute;inset:-6px -2px}
+  .foot nav{gap:0}.foot nav a{padding-block:9px}
   input[type=range]::-webkit-slider-thumb{width:30px;height:30px;margin-top:-12px}
   input[type=range]::-moz-range-thumb{width:30px;height:30px}
 }
@@ -429,4 +434,5 @@ img.xq-lin{clip-path:circle(47.83%);filter:url(#xq-lin0)}
 .xq-note .xq-was,.xq-orig .xq-note .xq-now{display:none}
 .xq-orig .xq-note .xq-was{display:inline}
 .xq-note button{font:inherit;color:var(--bronze);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(hover:hover){.xq-note button:hover{text-decoration-thickness:2px}}
 .brown .xq-note{color:var(--line2)}.brown .xq-note :is(a,button){color:var(--line)}

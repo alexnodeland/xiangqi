@@ -42,7 +42,6 @@
 .strategy ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
 .tip{font-size:15.5px;color:var(--mute);border-radius:var(--r-md);padding:8px 12px 9px;border:1.5px solid transparent;cursor:pointer;transition:background .15s,border-color .15s}
 .tip .tip-b{display:block;background:none;border:0;padding:0;margin:0 0 .1em;text-align:left;color:var(--ink);font:700 var(--fs-body)/1.35 var(--kai);cursor:pointer}
-.tip .tip-b:focus-visible{outline:3px solid var(--bronze);outline-offset:3px;border-radius:var(--r-xs)}
 @media(hover:hover){.tip:hover{background:var(--tile)}}
 .tip.on{background:var(--tile);border-color:var(--bronze)}
 .tip:has(.tip-b[aria-pressed=true]){box-shadow:inset 4px 0 0 var(--bronze)}  /* the one chosen, while another is pointed at */
@@ -109,7 +108,7 @@
 .pw-head h3{font-size:clamp(22px,2.6vw,30px);margin:0;overflow:hidden;text-overflow:ellipsis}
 .pw-head .en{font:400 var(--fs-body)/1 var(--kai);color:var(--mute)}
 .pw-nav{display:flex;gap:6px}
-.pw-nav button{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.pw-nav button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
 .pw-nav button svg{width:18px;height:18px}
 @media(hover:hover){.pw-nav button:hover{border-color:var(--bronze)}}
 .pw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);grid-template-areas:"text slot";gap:clamp(20px,3vw,44px);margin-top:12px;align-items:start}
@@ -120,7 +119,8 @@
 .pw .try-board{margin-top:0}
 .pw-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .pw-toggle{display:none;gap:6px}
-.pw-toggle button{flex:1;min-height:40px;border-radius:var(--r-pill);border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);font:700 var(--fs-ui)/1 var(--kai);cursor:pointer}
+@media(hover:hover){.pw-toggle button:hover,.sb-btns :is(.sb-prev,.sb-next):not(:disabled):hover{border-color:var(--bronze)}}
+.pw-toggle button{flex:1;min-height:44px;border-radius:var(--r-pill);border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);font:700 var(--fs-ui)/1 var(--kai);cursor:pointer}
 .pw-toggle button[aria-pressed=true]{background:var(--board);border-color:var(--board);color:var(--line)}
 .sd-head{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
 .sd-head .topimg{width:64px;height:64px}
@@ -145,7 +145,7 @@ details.pw-key[open] summary{margin-bottom:8px}
   .pw-sides{grid-template-columns:minmax(0,1fr)}
   .pw-sides[data-show=red] .side.black,.pw-sides[data-show=black] .side.red{display:none}}
 @media(max-width:480px){.pw-head .en{display:none}}
-@media(max-width:400px){.pw-pick{gap:5px}.pw-nav button{width:38px;height:38px}}
+@media(max-width:400px){.pw-pick{gap:5px}}
 @media(prefers-reduced-motion:reduce){.pw-card.in-r,.pw-card.in-l{animation:none}}
 /* how it moves (js/try-moves.js): the lid's diagram with the saying and rule beside it, then the line and Start again,
    and the board to the right; on a phone the board follows the rule, and the line follows the board */
@@ -181,7 +181,6 @@ details.pw-key[open] summary{margin-bottom:8px}
 @media(hover:hover){.rm-ch:hover{background:var(--bg);border-color:var(--rule)}}
 .rm-ch.on{background:var(--bg);border-color:var(--bronze)}
 .rm-ch[aria-pressed=true]{box-shadow:inset 0 -4px 0 var(--bronze)}
-.rm-ch:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}
 .rm-ch.on .rl{color:var(--bronze);font-weight:700}
 .rm-say{grid-area:say;margin:0;min-height:3.4em;font-size:var(--fs-body);line-height:1.55;max-width:66ch;color:var(--ink)}
 .rm-say > b{font:700 24px/1 var(--kai);margin-right:.2em}.rm-say .rd{color:var(--mute)}
@@ -191,7 +190,6 @@ details.pw-key[open] summary{margin-bottom:8px}
   font:700 20px/1 var(--kai);letter-spacing:.06em;cursor:pointer}
 .rm-ex button[aria-selected=true]{background:var(--board);border-color:var(--board);color:var(--line)}
 @media(hover:hover){.rm-ex button:hover{border-color:var(--bronze)}}
-.rm-ex button:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}
 .rm-note{grid-area:note;margin:clamp(6px,1.5vw,18px) 0 0}
 /* the board's marks: the move's arrow always; what a character says only while it is lit */
 .rm-field .mv-ar .ar{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;transition:stroke-width .15s}
