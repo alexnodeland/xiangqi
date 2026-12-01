@@ -4,7 +4,7 @@
 // and its line goes to a polite live region. What it says comes from advise.js (the rules); a material claim is said
 // only when the engine agrees (play.js asks the worker). Every sentence goes through t() with a literal string,
 // translated in data/i18n/zh-Hant.json "js" (tests/moves.test.mjs checks every one).
-import { checkers, effects, emptyCannon, fork, horseCannonMate, inDanger, mateThreat, winningCaptures, worth } from "./advise.js?v=ed712e01f7";
+import { answers, checkers, effects, emptyCannon, fork, horseCannonMate, inDanger, mateThreat, winningCaptures, worth } from "./advise.js?v=54e3b7c1ac";
 import { allMoves, analyse, other, pieceAt } from "./moves.js?v=b5fda53e1f";
 
 // what play.js hands over: t, fill, esc, cap, en, hans, name(p), where(x, y), you(), advisor(side) (its character),
@@ -113,8 +113,9 @@ const pieces = list => and(list.map(p => C.fill(t("the {piece} on {pos}"), { pie
 const values = () => `<p class="adv-small">${C.esc(t("Counting as the guide does: chariot 9, cannon 4½, horse 4, advisor and elephant 2, soldier 1, or 2 across the river."))}</p>`;
 
 /**
- * What the advisor could warn about on the reader's turn, most urgent first: [{x, y, avoid, line, more, claim}].
- * claim: a material claim the engine must confirm before it's said ({side, move, net}, for play-worker.js), or null.
+ * What the advisor could warn about on the reader's turn, most urgent first: [{x, y, avoid, line, more, claims, need}].
+ * claims: the material claims the engine must confirm ({side, move, net}, for play-worker.js), of which `need` must be
+ * confirmed before the warning is said; none for what the rules alone show (check, a mate threat).
  * 1. a piece of the reader's the other side can take at a profit; 2. a capture that wins; 3. what the computer's last
  * move threatens: check, checkmate next move, or two pieces at once. A few of each of the first two, so one the engine
  * doesn't confirm can give way to the next.
@@ -139,7 +140,7 @@ export function warnings(pos, last) {
           { attackers: C.cap(pieces(d.attackers)), defenders: pieces(d.defenders), n: num(d.loss) });
       }
       out.push({ x: p.x, y: p.y, avoid: [...goes, ...d.attackers.map(q => ({ x: q.x, y: q.y }))], line, more: `<p>${C.esc(more)}</p>${values()}`,
-        claim: { side: opp, move: { from: { x: a.x, y: a.y }, x: p.x, y: p.y }, net: d.loss } });
+        claims: [{ side: opp, move: { from: { x: a.x, y: a.y }, x: p.x, y: p.y }, net: d.loss }], need: 1 });
     }
     for (const w of winningCaptures(pos, you).slice(0, 3)) {
       const line = C.fill(t("Your {piece} can take the {target} on {pos}."), { piece: nm(w.piece), target: nm(w.target), pos: at(w.target) });
@@ -147,36 +148,40 @@ export function warnings(pos, last) {
         ? t("Nothing of the computer's could take back, so it would be yours for nothing.")
         : C.fill(t("If the {recapturer} takes back, you still come out about {n} ahead."), { recapturer: nm(w.recapturers[0]), n: num(w.gain) });
       out.push({ x: w.target.x, y: w.target.y, avoid: [w.piece, ...w.recapturers].map(q => ({ x: q.x, y: q.y })), line, more: `<p>${C.esc(more)}</p>${values()}`,
-        claim: { side: you, move: w.move, net: w.gain } });
+        claims: [{ side: you, move: w.move, net: w.gain }], need: 1 });
     }
   }
   if (chk.length) {
-    const g = pos.find(p => p.side === you && p.kind === "general"), c = chk[0], ways = [];
-    const all = allMoves(pos, you), onChecker = m => chk.some(k => k.x === m.x && k.y === m.y);
-    if (all.some(m => m.from.kind === "general")) ways.push(t("move your general"));
-    if (chk.length === 1 && all.some(m => m.from.kind !== "general" && onChecker(m))) ways.push(C.fill(t("take the {piece}"), { piece: nm(c) }));
-    if (all.some(m => m.from.kind !== "general" && !onChecker(m))) ways.push(t("put a piece in the way"));
-    out.push({ x: c.x, y: c.y, avoid: [{ x: g.x, y: g.y }], claim: null,
+    const g = pos.find(p => p.side === you && p.kind === "general"), c = chk[0], can = answers(pos, you), ways = [];
+    if (can.general) ways.push(t("move your general"));
+    if (can.take) ways.push(C.fill(t("take the {piece}"), { piece: nm(c) }));
+    if (can.block) ways.push(t("put a piece in the way"));
+    if (can.screen) ways.push(t("move the cannon's screen out of its line"));
+    out.push({ x: c.x, y: c.y, avoid: [{ x: g.x, y: g.y }], claims: [], need: 0,
       line: C.fill(t("Check from the {piece} on {pos}."), { piece: nm(c), pos: at(c) }),
       more: ways.length ? `<p>${C.esc(C.fill(t("Your move must end the check. You can {ways}."), { ways: and(ways) }))}</p>` : "" });
   } else {
     const mt = mateThreat(pos, you);
     if (mt) {
-      out.push({ x: mt.from.x, y: mt.from.y, avoid: [{ x: mt.x, y: mt.y }], claim: null,
+      out.push({ x: mt.from.x, y: mt.from.y, avoid: [{ x: mt.x, y: mt.y }], claims: [], need: 0,
         line: C.fill(t("The {piece} on {pos} threatens checkmate next move."), { piece: nm(mt.piece), pos: at(mt.piece) }),
         more: `<p>${C.esc(C.fill(t("If nothing changes, it moves to {pos} and your general has no way out."), { pos: C.where(mt.x, mt.y) }))}</p>` });
     }
+    // a fork: said only when the engine bears out taking at least two of the pieces it attacks
     const f = last && fork(pos, last.x, last.y);
     if (f && f.piece.side === opp) {
-      out.push({ x: f.piece.x, y: f.piece.y, avoid: f.targets.map(q => ({ x: q.x, y: q.y })), claim: null,
-        line: C.fill(t("The {piece} on {pos} attacks two of your pieces at once."), { piece: nm(f.piece), pos: at(f.piece) }),
+      const n = f.targets.length, line = n === 2 ? t("The {piece} on {pos} attacks two of your pieces at once.")
+        : n === 3 ? t("The {piece} on {pos} attacks three of your pieces at once.") : t("The {piece} on {pos} attacks {n} of your pieces at once.");
+      out.push({ x: f.piece.x, y: f.piece.y, avoid: f.targets.map(q => ({ x: q.x, y: q.y })),
+        claims: f.targets.map((q, i) => ({ side: opp, move: { from: { x: f.piece.x, y: f.piece.y }, x: q.x, y: q.y }, net: f.nets[i] })), need: 2,
+        line: C.fill(line, { piece: nm(f.piece), pos: at(f.piece), n }),
         more: `<p>${C.esc(C.fill(t("It can take {targets} next."), { targets: pieces(f.targets) }))}</p>` });
     }
   }
   return out;
 }
 
-/** What a hinted move does, as sentences, each true of the move (advise.js effects). */
+/** What a hinted move does, as sentences, each a rule fact about the move (advise.js effects). */
 export function explain(pos, m) {
   const e = effects(pos, m), p = pieceAt(pos, m.from.x, m.from.y), out = [];
   if (e.escapes) out.push(t("It gets your general out of check."));
@@ -184,9 +189,9 @@ export function explain(pos, m) {
   if (freed) out.push(C.fill(t("It takes the {piece}, which was attacking your {target}."), { piece: nm(e.captures), target: nm(freed.piece) }));
   else if (e.captures) out.push(C.fill(t("It takes the {piece}."), { piece: nm(e.captures) }));
   if (e.check) out.push(t("It gives check."));
-  if (e.rescues) out.push(C.fill(t("It moves your {piece} out of danger."), { piece: nm(p) }));
+  if (e.rescues) out.push(C.fill(t("It moves your {piece}, which was attacked, where nothing can take it."), { piece: nm(p) }));
   for (const d of e.saves.filter(q => q !== freed).slice(0, 2)) {
-    out.push(C.fill(d.how === "guards" ? t("It guards your {piece}, which was in danger.") : t("After it, your {piece} is no longer in danger."), { piece: nm(d.piece) }));
+    out.push(C.fill(d.how === "guards" ? t("It guards your {piece}, which was attacked.") : t("After it, nothing attacks your {piece}."), { piece: nm(d.piece) }));
   }
   if (e.attacks.length) out.push(C.fill(t("It attacks {targets}."), { targets: and(e.attacks.slice(0, 2).map(q => C.fill(t("the {piece}"), { piece: nm(q) }))) }));
   for (const b of e.blocks.slice(0, 2)) {

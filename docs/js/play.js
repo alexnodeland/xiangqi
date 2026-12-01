@@ -20,8 +20,8 @@
 // (tests/moves.test.mjs checks every one).
 import { analyse, capture, current, fromIccs, iccs, inCheck, legal, move, notation, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=b5fda53e1f";
 import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, X, Y, arrow, cap, esc, fill, grid, t, top } from "./try-moves.js?v=ddf135441f";
-import { ideasOfChoice } from "./advise.js?v=ed712e01f7";
-import * as advisor from "./advisor.js?v=4cf7086026";
+import { ideasOfChoice } from "./advise.js?v=54e3b7c1ac";
+import * as advisor from "./advisor.js?v=b7abfe1fd2";
 
 const HANS = LANG === "zh-Hans";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
@@ -268,7 +268,7 @@ function yours(fx, fy, x, y, keyboard) {
 // --- the computer's turn --------------------------------------------------------------------------------------------
 function engine() {
   if (!worker) {
-    worker = new Worker(new URL("./play-worker.js?v=eb5dd91557", import.meta.url));
+    worker = new Worker(new URL("./play-worker.js?v=eabbb9587f", import.meta.url));
     worker.onmessage = e => (typeof e.data.id === "string" ? aside(e.data) : answered(e.data));
     worker.onerror = () => failed();
   }
@@ -410,6 +410,7 @@ function hinted(m) {
   selected = { x: m.from.x, y: m.from.y };
   shown = { m, why: "hint" };
   advisor.hide();
+  if (line) { line = null; lineBox.hidden = true; }  // a new hint replaces a line on show
   draw();
   const why = advOn() ? advisor.explain(current(game), m) : [];
   say(`<p class="hintline">${esc(t("Hint:"))}${SP}${describe(game.moves.length, m)}` +
@@ -559,16 +560,17 @@ function quiet() {
 function advise() {
   const n = ++adviceN, ply = game.moves.length;
   if (!advOn() || !yourTurn() || toldAt === ply) return;
-  const ws = advisor.warnings(current(game), game.moves[ply - 1] || null), claims = ws.filter(w => w.claim);
+  const ws = advisor.warnings(current(game), game.moves[ply - 1] || null), claims = ws.flatMap(w => w.claims);
+  // the first warning whose claims the engine bears out (as many as it needs), unless it was said at the last turn
   const speak = ok => {
     if (n !== adviceN || !yourTurn() || line || !advOn() || toldAt === ply) return;
     const again = w => warned && warned.ply === ply - 2 && warned.line === w.line;
-    const w = ws.find(w => (!w.claim || ok.get(w)) && !again(w));
+    const w = ws.find(w => w.claims.filter(c => ok.get(c)).length >= w.need && !again(w));
     if (w) { toldAt = ply; warned = { ply, line: w.line }; advisor.show(w); } else teachBoard();
   };
   if (!claims.length) return speak(new Map());
-  askAside({ type: "confirm", moves: game.moves.map(iccs), claims: claims.map(w => ({ side: w.claim.side, move: iccs(w.claim.move), net: w.claim.net })) },
-    a => speak(new Map(claims.map((w, i) => [w, !!(a.confirmed && a.confirmed[i])]))));
+  askAside({ type: "confirm", moves: game.moves.map(iccs), claims: claims.map(c => ({ side: c.side, move: iccs(c.move), net: c.net })) },
+    a => speak(new Map(claims.map((c, i) => [c, !!(a.confirmed && a.confirmed[i])]))));
 }
 
 function teach(id, x, y, p, avoid) {

@@ -99,16 +99,18 @@ site use the custom domain, and `tests/test_site.py` holds that.
     mesh slots, and `playView`, which fits the playing view to the box and tilts it by the box's shape), is tested in `tests/board3d.test.mjs`, which also holds its finish tables to `studio.js`'s; the
     studio itself is untouched. The switch crossfades over a top-down view that matches the SVG point for point (a
     narrow lens), then flies the camera to the playing view; taps wait for it to finish.
-  - **The advisor** (`docs/js/advisor.js` speaks, `docs/js/advise.js` sees): the reader's own advisor (仕 or 士)
-    gives at most one unasked note a turn, on the board beside the point it's about: a piece the other side can take
-    at a profit, a capture that wins, then check, a mate threat or a fork from the computer's last move. A hint says
-    what its move does (from `effects()`), with "Show the line": the engine's next moves, each proved legal by
-    `moves.js`, as numbered arrows. Each rule or pattern is told once (localStorage `xq-advisor-seen`); the switch is
-    `xq-play-advisor`, on at Learning until set. `advise.js` is pure and `tests/advise.test.mjs` holds every claim to
-    true and false positions. **Material claims are said only when the worker's `confirm` agrees at depths 3, 4 and 5**
-    (`XQ_CONFIRM`); `tests/advise-engine.test.mjs` replays random and self-play games and fails on any said claim the
-    search at depth 6 doesn't bear out. Where the rules and the engine disagree, the advisor says nothing. Tactic
-    names in Chinese need two dictionaries (`ref/sayings-and-talk.md`): of 蹩馬腿, 塞象眼, 空頭炮, 馬後炮 and 炮架 only
+  - **The advisor** (`docs/js/advisor.js` speaks, `docs/js/advise.js` sees): the reader's own advisor (仕 or 士) gives at
+    most one unasked note a turn, on the board beside the point it's about: a piece the other side can take at a profit,
+    a capture that wins, then check, a mate threat or a fork from the computer's last move. A hint says what its move
+    does (from `effects()`), with "Show the line": the engine's next moves, each proved legal by `moves.js`, as numbered
+    arrows. Each rule or pattern is told once (localStorage `xq-advisor-seen`); the switch is `xq-play-advisor`, on at
+    Learning until set. `advise.js` is pure and `tests/advise.test.mjs` holds every claim to true and false positions.
+    **Material claims (a piece to be lost, a capture that wins, the two captures of a fork) are said only when the
+    worker's `confirm` finds the whole gain at depths 3, 4 and 5** (`XQ_CONFIRM`, 20 engine units a claimed point);
+    `tests/advise-engine.test.mjs` replays random and self-play games and fails on any said claim the search at depth 6
+    doesn't bear out (on three other seeds, 1 in 309 wasn't). Where the rules and the engine disagree, the advisor says
+    nothing. What a hint's explanation says is rule facts only (attacked, guarded, nothing attacks it), with no engine
+    claim. Tactic names in Chinese need two dictionaries (`ref/sayings-and-talk.md`): of 蹩馬腿, 塞象眼, 空頭炮, 馬後炮 and 炮架 only
     馬後炮 passed, so the rest are told in plain words.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with

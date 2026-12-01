@@ -100,23 +100,52 @@ export function mateThreat(pos, side) {
 
 /**
  * A fork by the piece on (x, y): it attacks two or more of the other side's pieces at once, and taking at least two of
- * them would pay (or one is the general, in check). {piece, targets} or null.
+ * them would pay (or one is the general, in check). {piece, targets, nets} or null; nets[i]: what taking targets[i]
+ * gains, in points, once the other side has traded back on that point (null for the general).
  */
 export function fork(pos, x, y) {
   const p = pieceAt(pos, x, y);
   if (!p) return null;
-  const targets = analyse(pos, x, y).moves.filter(m => m.capture).map(m => m.capture);
-  const worthIt = targets.filter(t => t.kind === "general" ||
-    worth(t) - exchange(play(pos, p, t.x, t.y), t.x, t.y, t.side) > 0);
-  return worthIt.length >= 2 ? { piece: p, targets: worthIt } : null;
+  const targets = [], nets = [];
+  for (const m of analyse(pos, x, y).moves) {
+    const t = m.capture;
+    if (!t) continue;
+    const net = t.kind === "general" ? null : worth(t) - exchange(play(pos, p, t.x, t.y), t.x, t.y, t.side);
+    if (net === null || net > 0) { targets.push(t); nets.push(net); }
+  }
+  return targets.length >= 2 ? { piece: p, targets, nets } : null;
+}
+
+/**
+ * How `side` can answer check, by the rules: {general} (a move of the general), {take} (another piece takes the one
+ * checker), {block} (a piece steps onto a checking line or a checking horse's leg), {screen} (a piece of its own that
+ * was a checking cannon's screen steps off the line). Each true only when some legal move does it.
+ */
+export function answers(pos, side) {
+  const g = general(pos, side), chk = checkers(pos, side), out = { general: false, take: false, block: false, screen: false };
+  if (!g || !chk.length) return out;
+  const on = (c, x, y) => {  // (x, y) strictly between the checker and the general, or on a checking horse's leg
+    if (c.kind === "horse") return Math.abs(g.x - c.x) === 2 ? x === c.x + Math.sign(g.x - c.x) && y === c.y : y === c.y + Math.sign(g.y - c.y) && x === c.x;
+    if (c.x === g.x) return x === g.x && y > Math.min(c.y, g.y) && y < Math.max(c.y, g.y);
+    if (c.y === g.y) return y === g.y && x > Math.min(c.x, g.x) && x < Math.max(c.x, g.x);
+    return false;
+  };
+  for (const m of allMoves(pos, side)) {
+    if (m.from.kind === "general") { out.general = true; continue; }
+    if (chk.length === 1 && m.x === chk[0].x && m.y === chk[0].y) out.take = true;
+    else if (chk.some(c => on(c, m.x, m.y))) out.block = true;
+    else if (chk.some(c => c.kind === "cannon" && on(c, m.from.x, m.from.y))) out.screen = true;
+  }
+  return out;
 }
 
 /**
  * What a move does, read off the position before and after it: everything here is true of the move.
  * {captures, check, escapes, rescues, saves, attacks, blocks, openFile, crosses}
  * saves: the side's other pieces that were in danger and aren't after it, each with how: "takes" (the move took one
- * of its attackers), "guards" (the moved piece could take back on its point), or "safe" (some other way: a line
- * blocked, a screen moved).
+ * of its attackers), "safe" (nothing attacks it now: a line blocked, a screen moved), or "guards" (the moved piece could
+ * take back on its point, and couldn't before). rescues: the moved piece was in danger and nothing attacks it where it
+ * lands. Which pieces count as in danger is the exchange count's (inDanger); what is said of each is a rule fact.
  */
 export function effects(pos, m) {
   const p = pieceAt(pos, m.from.x, m.from.y), side = p.side, opp = other(side);
@@ -128,8 +157,8 @@ export function effects(pos, m) {
     captures: pieceAt(pos, m.x, m.y),
     check: inCheck(after, opp),
     escapes: inCheck(pos, side),
-    // the moved piece was in danger and isn't where it lands
-    rescues: before.has(`${p.x},${p.y}`) && !still.has(`${m.x},${m.y}`),
+    // the moved piece was in danger, and nothing can take it where it lands
+    rescues: before.has(`${p.x},${p.y}`) && !capturesOn(after, m.x, m.y, opp).length,
     saves: [],
     // the other side's pieces it can take next, which it couldn't before (not the general: that's check)
     attacks: analyse(after, m.x, m.y).moves.filter(mm => mm.capture && mm.capture.kind !== "general" && !could.includes(mm.capture))
@@ -138,13 +167,20 @@ export function effects(pos, m) {
     openFile: false,
     crosses: ownHalf(side, p.y) && !ownHalf(side, m.y),
   };
+  // the side's other pieces that were in danger, and what the move did about it, by the rules alone: took one of its
+  // attackers, left nothing attacking it, or guards it now (the moved piece could take back on its point)
+  const guards = (where, at, x, y) => {
+    const first = capturesOn(where, x, y, opp)[0];
+    return !!first && capturesOn(play(where, first.from, x, y), x, y, side).some(c => c.from.x === at.x && c.from.y === at.y);
+  };
   for (const q of pos) {
     if (q.side !== side || q === p || !before.has(`${q.x},${q.y}`) || still.has(`${q.x},${q.y}`)) continue;
-    const was = capturesOn(pos, q.x, q.y, opp).map(c => c.from), first = capturesOn(after, q.x, q.y, opp)[0];
+    const was = capturesOn(pos, q.x, q.y, opp).map(c => c.from);
     const how = out.captures && was.includes(out.captures) ? "takes"
-      : first && capturesOn(play(after, first.from, q.x, q.y), q.x, q.y, side).some(c => c.from.x === m.x && c.from.y === m.y) ? "guards"
-      : "safe";
-    out.saves.push({ piece: q, how });
+      : !capturesOn(after, q.x, q.y, opp).length ? "safe"
+      : guards(after, m, q.x, q.y) && !guards(pos, p, q.x, q.y) ? "guards"
+      : null;
+    if (how) out.saves.push({ piece: q, how });
   }
   // the other side's pieces it now stands in the way of: a horse's leg, an elephant's eye, or a line to one of ours
   for (const q of after) {

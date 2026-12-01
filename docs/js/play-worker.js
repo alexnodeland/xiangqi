@@ -191,13 +191,14 @@ function xqGain(moves, c, depth) {
 /**
  * Whether the engine agrees with each of the advisor's material claims: that `side`, taking with `move`, comes out
  * about `net` points ahead (advise.js counts a chariot 9, a horse 4). It must gain at least `per` engine units a claimed
- * point (about three quarters of the claim, at some 20 units a point) at every depth in `depths`, so a claim the search
+ * point (the engine counts some 20 a point, so about the whole claim) at every depth in `depths`, so a claim the search
  * changes its mind about between one depth and the next is dropped. A capture that walks into a mate, or that has a
- * better answer than the advisor's count sees, isn't confirmed, and the page says nothing. Over 16 games of claims
- * (tests/advise-engine.test.mjs), every claim confirmed at depths 3, 4 and 5 still gained at least half its points at
- * depth 6; with depths 3 and 4 alone, 4 in 210 didn't.
+ * better answer than the advisor's count sees, isn't confirmed, and the page says nothing. Measured on random and
+ * self-play games (tests/advise-engine.test.mjs, and 48 more games from three other seeds): of the claims this
+ * confirms, 1 in 309 from the other seeds gained under half its points in a search at depth 6, and none in the test's
+ * own games. At 15 units a point it said more, but 6 in 525 failed that check.
  */
-const XQ_CONFIRM = { depths: [3, 4, 5], per: 15 };
+const XQ_CONFIRM = { depths: [3, 4, 5], per: 20 };
 function xqConfirm(moves, claims, depths = XQ_CONFIRM.depths, per = XQ_CONFIRM.per) {
   return claims.map(c => depths.every(d => xqGain(moves, c, d) >= c.net * per));
 }

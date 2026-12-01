@@ -2,7 +2,7 @@
 // doesn't. `node --test "tests/*.test.mjs"`.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { capturesOn, checkers, effects, emptyCannon, exchange, fork, horseCannonMate, ideasOfChoice, inDanger, mateThreat,
+import { answers, capturesOn, checkers, effects, emptyCannon, exchange, fork, horseCannonMate, ideasOfChoice, inDanger, mateThreat,
   winningCaptures, worth } from "../docs/js/advise.js";
 import { analyse, fromIccs, opening, play } from "../docs/js/moves.js";
 
@@ -112,10 +112,30 @@ test("check, a checkmate threatened next move, and a fork", () => {
   const k2 = [R("general", 4, 9), B("general", 5, 0)];
   const f = [...k2, R("horse", 4, 4), B("chariot", 3, 2), B("cannon", 5, 2)];
   assert.deepEqual(kinds(fork(f, 4, 4).targets), ["black cannon", "black chariot"]);
+  // what each is worth taking: the chariot whole; the cannon less the horse, which black's chariot takes back
+  assert.deepEqual(fork(f, 4, 4).nets.slice().sort((a, b) => a - b), [0.5, 9]);
   // when both are soldiers guarded well enough, it's no fork worth the name
   const g = [...k2, R("horse", 4, 4), B("soldier", 3, 2), B("soldier", 5, 2), B("chariot", 2, 2), B("chariot", 6, 2)];
   assert.equal(analyse(g, 4, 4).moves.filter(m => m.capture).length, 2, "it does attack both");
   assert.equal(fork(g, 4, 4), null);
+});
+
+test("the ways to answer check, each only when a legal move does it", () => {
+  // a red chariot checks down file 5; black's chariot can step between, and the general can step aside
+  const file = [R("general", 3, 9), B("general", 4, 0), R("chariot", 4, 5), B("chariot", 0, 3)];
+  assert.deepEqual(answers(file, "black"), { general: true, take: false, block: true, screen: false });
+  // the same check, and black's chariot can take the checker instead
+  assert.deepEqual(answers([R("general", 3, 9), B("general", 4, 0), R("chariot", 4, 5), B("chariot", 0, 5)], "black"),
+    { general: true, take: true, block: false, screen: false });
+  // a red cannon checks over black's own horse: the horse stepping off the line is an answer, and isn't a block
+  const screen = [R("general", 3, 9), B("general", 4, 0), R("cannon", 4, 6), B("horse", 4, 3)];
+  assert.deepEqual(answers(screen, "black"), { general: true, take: false, block: false, screen: true });
+  // a red horse checks; black's chariot can stand on its leg
+  const leg = [R("general", 3, 9), B("general", 4, 0), R("horse", 3, 2), B("chariot", 0, 1), B("advisor", 3, 0), B("advisor", 5, 0)];
+  assert.equal(checkers(leg, "black").length, 1);
+  assert.equal(answers(leg, "black").block, true);
+  // no check, no answers
+  assert.deepEqual(answers(opening(), "red"), { general: false, take: false, block: false, screen: false });
 });
 
 test("what a move does, every part true of the move", () => {
