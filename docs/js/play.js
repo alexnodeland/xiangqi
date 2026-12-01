@@ -26,7 +26,7 @@
 // (tests/moves.test.mjs checks every one).
 import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=5b13de99b0";
 import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=8ae97cb576";
-import { card as cardOf, closing, hinted as hintedState, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=604aaf79ab";
+import { card as cardOf, closing, focusAfter, hinted as hintedState, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=c401a78aa3";
 import { ideasOfChoice } from "./advise.js?v=9a46da5882";
 import * as advisor from "./advisor.js?v=ae6896f32a";
 import * as review from "./review.js?v=aa376c63af";
@@ -429,8 +429,17 @@ function closeOne() {
   if (what === "line") endLine();
   else if (what === "view") trayClose();
   else if (what === "note") advisor.hide();
-  else if (what === "hint") { shown = null; selected = null; draw(); render(); }
+  else if (what === "hint") {
+    shown = null; selected = null; draw(); render();
+    // its row went with its ×, or Escape left the focus nowhere: to the Hint button, or the next control still there
+    if (!document.activeElement || document.activeElement === document.body) focusTo("hint");
+  }
   return !!what;
+}
+// focus, when what held it has closed (play-state.js focusAfter): a control by its id, or the board's point
+function focusTo(closed, opener = null) {
+  const id = focusAfter(closed, i => { const b = $(i); return !!b && !b.disabled && !!b.offsetParent; }, opener);
+  if (id === "board") focusPoint(); else $(id).focus({ preventScroll: true });
 }
 // every view's × is the tray's one close
 trayView.addEventListener("click", e => { if (e.target.closest(".adv-x")) closeOne(); });
@@ -959,10 +968,12 @@ menuBtn.addEventListener("click", () => {
   const opening = menuEl.hidden;
   menuEl.hidden = !opening;
   menuBtn.setAttribute("aria-expanded", String(opening));
-  if (opening) { const f = menuEl.querySelector("button"); if (f) f.focus({ preventScroll: true }); }
+  if (opening) { const f = menuEl.querySelector(".style button, .mi"); if (f) f.focus({ preventScroll: true }); }
 });
+// its ×, as the tray's: closes it, and the focus goes back to ⋯
+menuEl.querySelector(".adv-x").addEventListener("click", () => { closeMenu(); focusTo("menu"); });
 document.addEventListener("pointerdown", e => { if (!menuEl.hidden && !e.target.closest(".gmenu")) closeMenu(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !menuEl.hidden) { closeMenu(); menuBtn.focus(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !menuEl.hidden) { closeMenu(); focusTo("menu"); } });
 menuEl.addEventListener("click", e => { if (e.target.closest(".mi")) closeMenu(); });
 // "How to read a move" and "The board's marks" open in the tray, from the page's own words below the stage
 $("how-read").addEventListener("click", () => {
@@ -993,9 +1004,13 @@ function closeList() {
   recordEl.classList.remove("open");
   [stripEl, movesBtn].forEach(b => b.setAttribute("aria-expanded", "false"));
 }
-[stripEl, movesBtn].forEach(b => b.addEventListener("click", () => (recordEl.classList.contains("open") ? closeList() : openList())));
-$("record-x").addEventListener("click", () => { closeList(); movesBtn.focus({ preventScroll: true }); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && recordEl.classList.contains("open")) closeList(); });
+// the list's opener (the strip or Moves) gets the focus back when its × or Escape closes it
+let listOpener = null;
+[stripEl, movesBtn].forEach(b => b.addEventListener("click", () => {
+  if (recordEl.classList.contains("open")) closeList(); else { listOpener = b.id; openList(); }
+}));
+$("record-x").addEventListener("click", () => { closeList(); focusTo("list", listOpener); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && recordEl.classList.contains("open")) { closeList(); focusTo("list", listOpener); } });
 document.addEventListener("pointerdown", e => {
   if (recordEl.classList.contains("open") && !recordEl.contains(e.target) && !e.target.closest("#strip, #moves-btn")) closeList();
 });

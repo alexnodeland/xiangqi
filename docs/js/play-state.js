@@ -133,3 +133,13 @@ export function closing({ top = null, note = false, hint = false }) {
   if (hint) return "hint";
   return null;
 }
+
+/**
+ * Where focus goes when `closed` ("hint", "list" or "menu") has closed and taken the focused control with it: the id of
+ * the control that opens it if it's on show and enabled (`on(id)`), else the next that is, else "board" (the board's
+ * focused point). opener: the id of the control that opened the list (the strip or Moves).
+ */
+export function focusAfter(closed, on, opener = null) {
+  const order = { hint: ["hint", "back", "moves-btn"], list: [opener, "moves-btn", "strip"], menu: ["menu-btn"] }[closed] || [];
+  return order.find(id => id && on(id)) || "board";
+}

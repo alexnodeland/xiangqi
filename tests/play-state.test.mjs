@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { card, closing, hinted, look, readings, tap, trayClose, trayOpen, wordsFor } from "../docs/js/play-state.js";
+import { card, closing, focusAfter, hinted, look, readings, tap, trayClose, trayOpen, wordsFor } from "../docs/js/play-state.js";
 import { allMoves, current, legal, move, newGame, notation, notationParts, opening, outcome, pieceAt, takeBack, toMove } from "../docs/js/moves.js";
 
 const DATA = JSON.parse(readFileSync(new URL("../docs/data/set.json", import.meta.url), "utf8"));
@@ -193,4 +193,30 @@ test("the tray closes one step at a time: a read-out to the view it came from, t
   assert.deepEqual([all.stack, all.closed.map(v => v.kind), all.back], [[], ["b", "a"], null]);
   // with nothing open over it, a close takes the advisor's note before the hint
   assert.equal(closing({ note: true, hint: true }), "note");
+});
+
+test("closing gives the focus back: the hint to Hint, the Moves sheet to what opened it, the menu to its ⋯", () => {
+  const all = () => true, only = (...ids) => id => ids.includes(id);
+  // the hint: Hint, or (gone or disabled) Take back, then Moves, then the board
+  assert.equal(focusAfter("hint", all), "hint");
+  assert.equal(focusAfter("hint", only("back", "moves-btn")), "back");
+  assert.equal(focusAfter("hint", only("moves-btn")), "moves-btn");
+  assert.equal(focusAfter("hint", only()), "board");
+  // the Moves sheet: whichever opened it, the strip or Moves, else Moves, else the strip
+  assert.equal(focusAfter("list", all, "strip"), "strip");
+  assert.equal(focusAfter("list", all, "moves-btn"), "moves-btn");
+  assert.equal(focusAfter("list", only("moves-btn"), "strip"), "moves-btn");
+  assert.equal(focusAfter("list", only("strip"), null), "strip");
+  // the menu: its ⋯
+  assert.equal(focusAfter("menu", all), "menu-btn");
+  // and play.js sends each of them there: the hint's × and Escape, the sheet's × and Escape, the menu's × and Escape
+  const play = readFileSync(new URL("../docs/js/play.js", import.meta.url), "utf8");
+  assert.match(play, /else if \(what === "hint"\) \{[^]*?focusTo\("hint"\)/);
+  assert.match(play, /\$\("record-x"\)\.addEventListener\("click", \(\) => \{ closeList\(\); focusTo\("list", listOpener\); \}\)/);
+  assert.match(play, /e\.key === "Escape" && recordEl\.classList\.contains\("open"\)\) \{ closeList\(\); focusTo\("list", listOpener\); \}/);
+  assert.match(play, /menuEl\.querySelector\("\.adv-x"\)\.addEventListener\("click", \(\) => \{ closeMenu\(\); focusTo\("menu"\); \}\)/);
+  assert.match(play, /e\.key === "Escape" && !menuEl\.hidden\) \{ closeMenu\(\); focusTo\("menu"\); \}/);
+  // the menu's × is the site's, drawn as every other
+  const html = readFileSync(new URL("../docs/play.html", import.meta.url), "utf8");
+  assert.match(html, /<div class="menu" id="menu" hidden>\s*<button type="button" class="adv-x menu-x" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5\.5 5\.5l9 9M14\.5 5\.5l-9 9"\/><\/svg><\/button>/);
 });

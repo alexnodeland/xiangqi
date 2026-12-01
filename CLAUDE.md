@@ -193,7 +193,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
     `.adv-x` with an aria-label; the tray's own listener handles them all, so a view adds none), and Escape, a tap on an
     empty point or a tap off the panel do the same. The views are a stack: a move read out from a notation inside a view
     opens over it and closing it brings that view back; the hint's whole view closes to the hint's row (Play it still
-    one tap), whose own × puts the hint away and shows the status. First-time cues are kept in localStorage
+    one tap), whose own × puts the hint away and shows the status. The ⋯ menu and the Moves sheet close the same way
+    (the site's ×, Escape, a tap elsewhere), and whatever closes gives the keyboard's focus back (play-state.js
+    `focusAfter()`, tested): the hint to Hint (else Take back, Moves, the board), the sheet to the strip or Moves that
+    opened it, the menu to its ⋯. First-time cues are kept in localStorage
     `xq-play-cues`.
   - **Every move readable:** the record's notation is one tappable unit wherever it shows (`ntm()` in play.js: the turn
     row's chip, the hint, the review's sentences, the line player, the list); a tap reads it out in the tray: each character with pinyin above and
