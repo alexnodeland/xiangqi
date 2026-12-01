@@ -98,6 +98,48 @@ export const SHOTS = {
       };
     },
   },
+  explode: {
+    frames: 6 * FPS, exposure: -0.7, gain: 0.86,
+    // one small piece: the key's shadow drawn over a narrow cone, so its few centimetres get the map's detail, and
+    // softened to the area light's wide penumbra (EEVEE's) at that piece's height above the table
+    shadow: { angle: 0.35, radius: 24 }, world: [[0.80, 0.78, 0.74], 0.6], plane: 4,
+    lights: [[[0.25, -0.45, 0.6], [40, 0, 25], 45, 0.6], [[-0.5, 0.1, 0.4], [-20, -60, 0], 14, 0.8], [[0.0, 0.3, 0.7], [-25, 0, 0], 14, 0.8]],
+    camera: [[0.0, -0.13, 0.062], [0, 0, 0.025], 55],
+    /** One piece, the black chariot, comes apart into its layers (glyph, top disc, side text, body, the coin saying
+     * underneath, and the steel disc and magnet sealed inside), turns a full turn while apart, comes back together,
+     * flips to its underside and back: animate.py explode()'s keys, eased as Blender's. Its layers are the model's own
+     * meshes (black-chariot-glyph and the rest); the steel parts are plain cylinders, as the script makes them. */
+    async build({ root, dress, zUp }) {
+      const n = this.frames, F = x => Math.floor(x * n);
+      const spin = new THREE.Group(); spin.position.z = 0.022; root.add(spin);
+      const piece = zUp(await model("black-chariot")); dress(piece); spin.add(piece);
+      const part = name => piece.getObjectByName(`black-chariot-${name}`);
+      const text = part("text"), mm = text.scale.x;  // each layer's node holds the model's mm -> m scale: widen on it
+      const steel = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(0.62, 0.62, 0.64, THREE.LinearSRGBColorSpace), roughness: 0.25, metalness: 1 });
+      const cylinder = (r, depth, z, segments = 32) => {  // Blender's cylinder stands on z; three's on y
+        const holder = new THREE.Group(), m = new THREE.Mesh(new THREE.CylinderGeometry(r * S, r * S, depth * S, segments), steel);
+        m.rotation.x = Math.PI / 2; m.position.z = z * S; m.castShadow = m.receiveShadow = true;
+        holder.add(m); spin.add(holder);
+        return holder;
+      };
+      const magnet = cylinder(2.0, 6.0, -0.8), weight = cylinder(6.35, 1.0, 2.7, 96);
+      const a = 1, b = F(0.18), c = F(0.42), d = F(0.62);
+      const apart = [[a, 0], [b, 0], [F(0.30), 1], [c, 1], [d, 0], [n, 0]];  // 0 together, 1 apart
+      const out = { glyph: 16, disc: 9, bottom: -9 };  // mm along the piece's axis when apart
+      // the spin: a whole turn about z while apart (by d), then over about x to the underside and back
+      const turnZ = [[a, 0], [d, 2 * Math.PI], [F(0.72), 2 * Math.PI], [F(0.82), 2 * Math.PI], [F(0.90), 2 * Math.PI], [n, 2 * Math.PI]];
+      const turnX = [[a, 0], [d, 0], [F(0.72), 0], [F(0.82), Math.PI], [F(0.90), Math.PI], [n, 2 * Math.PI]];
+      return {
+        frame: f => {
+          const k = keyed(apart, f);
+          for (const [name, mm] of Object.entries(out)) part(name).position.y = mm * S * k;  // the model's y is the piece's axis
+          text.scale.set(mm * (1 + 0.22 * k), mm, mm * (1 + 0.22 * k));
+          magnet.position.z = -18 * S * k; weight.position.z = 5.5 * S * k;
+          spin.rotation.set(keyed(turnX, f), 0, keyed(turnZ, f), "ZYX");
+        },
+      };
+    },
+  },
 };
 // the start position, as animate.py lays it out: [side, kind, x, y (mm), turn (degrees)]
 const BACK = ["Chariot", "Horse", "Elephant", "Advisor", "General", "Advisor", "Elephant", "Horse", "Chariot"];
@@ -215,10 +257,10 @@ export async function loop(canvas, { shot, mats, off = new Set(), studio, cells,
     root.add(l);
     if (i === 0) {
       root.updateMatrixWorld(true);
-      const spot = new THREE.SpotLight(0xffffff, P / Math.PI, 0, Math.PI / 2, 1, 2);
+      const spot = new THREE.SpotLight(0xffffff, P / Math.PI, 0, D.shadow?.angle ?? Math.PI / 2, 1, 2);
       l.getWorldPosition(spot.position);
       spot.target.position.copy(spot.position).add(new THREE.Vector3(0, 0, -1).applyQuaternion(l.getWorldQuaternion(new THREE.Quaternion())));
-      spot.castShadow = true; spot.shadow.mapSize.set(2048, 2048); spot.shadow.radius = 10; spot.shadow.blurSamples = 16;
+      spot.castShadow = true; spot.shadow.mapSize.set(2048, 2048); spot.shadow.radius = D.shadow?.radius ?? 10; spot.shadow.blurSamples = 16;
       spot.shadow.camera.near = 0.2; spot.shadow.camera.far = 2; spot.shadow.bias = -0.0004;
       // the shadow alone: the same spot unshadowed and negative cancels it wherever it isn't shadowed, so the area
       // light itself does the shading and the spot only takes its light away where something stands in it

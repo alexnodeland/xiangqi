@@ -237,7 +237,7 @@ document.querySelectorAll("details.langs").forEach(d => {
   };
   // three.js for the loops played live (js/renders.js's LIVE), by the import map index.html has: given to a page
   // without one before its first module loads, which is the only time a browser takes one
-  const LIVE = ["fold", "flyover", "assemble"];
+  const LIVE = ["fold", "flyover", "assemble", "explode"];
   const THREE_MAP = { imports: { three: "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } };
   let started = false;
@@ -251,7 +251,7 @@ document.querySelectorAll("details.langs").forEach(d => {
       map.textContent = JSON.stringify(THREE_MAP);
       document.head.append(map);
     }
-    import("./renders.js?v=37d6c91258").then(m => m.start({ forAll: RENDERS_FOR_ALL })).catch(() => videos().forEach(release));
+    import("./renders.js?v=3e36f86ad7").then(m => m.start({ forAll: RENDERS_FOR_ALL })).catch(() => videos().forEach(release));
   };
   if (want()) go();
   else {  // a design saved or shown later: on this page (design.js) or in another tab (the studio's)

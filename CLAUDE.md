@@ -314,8 +314,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
     tab; the original-colours button
     holds it hidden while the video plays; reduced motion keeps the still. Each loop's `gain` (the light before the
     LUT) is fitted on the script's own colours against its EEVEE frames and checked on the other designs. Live so far,
-    CIEDE2000 against the EEVEE frames: the fold 0.7, the flyover 1.3-1.5, the settling set (assemble) 0.9-1.0; next
-    the exploded piece (which needs per-layer models).
+    CIEDE2000 against the EEVEE frames: the fold 0.7, the flyover 1.3-1.5, the settling set (assemble) 0.9-1.0, the
+    exploded piece 0.9 (its layers are the chariot model's own nodes, each holding the model's mm -> m scale; its steel
+    disc and magnet are cylinders, as the script makes them). Every loop on the site is live.
   - **Blender 5 keeps an action's F-curves in a channelbag per slot:** `render/animate.py`'s `fcurves()` reaches them
     through `bpy_extras.anim_utils`. Its old `getattr(action, "fcurves", [])` found nothing in Blender 5, so
     `smooth()` and the flyover's linear turn were skipped silently, and the flyover eased in and out until the
