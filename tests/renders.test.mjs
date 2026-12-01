@@ -50,7 +50,8 @@ test("the live fold is render/animate.py's: its frames, its keys and its camera"
 test("a render is cached by the design's own key, so another page or a later visit shows it at once", () => {
   const src = read("docs/js/renders.js");
   assert.match(src, /const key = custom \? state\.look\.key : "first-theme";/, "the look's key: the design without its view");
-  assert.match(src, /const name = `\$\{DIR\(shot\)\}__design\?\$\{encodeURIComponent\(key\)\}`;/);
+  assert.match(src, /const name = `\$\{DIR\(shot\)\}__design\?\$\{encodeURIComponent\(key\)\}&v=\$\{v\}`;/, "and the passes' version");
+  assert.match(src, /blob = await serial\(\(\) => composite\(shot, mats, off\)\);/, "one composite at a time");
   assert.match(src, /caches\.open\(CACHE\)/);
 });
 

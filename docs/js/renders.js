@@ -84,9 +84,9 @@ function context() {
 const bitmap = url => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.blob(); })
   .then(b => createImageBitmap(b, { premultiplyAlpha: "none", colorSpaceConversion: "none" }));
 
-/** The shot in these materials (by slot) with these inscriptions off, as a WebP blob. */
+/** The shot in these materials (by slot) with these inscriptions off, as a PNG blob. */
 async function composite(shot, mats, off) {
-  const man = await fetch(DIR(shot) + "manifest.json").then(r => r.json());
+  const man = await manifest(shot);
   const [lutBmp, ...bmps] = await Promise.all([bitmap(DIR(shot) + "lut.png"), ...TEX.map(n => bitmap(`${DIR(shot)}${n}.webp`))]);
   const g = context();
   canvas.width = man.w; canvas.height = man.h;
@@ -126,8 +126,8 @@ async function composite(shot, mats, off) {
   g.uniform1fv(g.getUniformLocation(prog, "off"), man.features.map(f => off.has(f) ? 1 : 0));
   g.viewport(0, 0, man.w, man.h);
   g.drawArrays(g.TRIANGLES, 0, 3);
-  const blob = canvas.convertToBlob ? await canvas.convertToBlob({ type: "image/webp", quality: 0.92 })
-    : await new Promise(ok => canvas.toBlob(ok, "image/webp", 0.92));
+  // lossless: a lossy re-encode here costs as much as the passes' own encoding did
+  const blob = canvas.convertToBlob ? await canvas.convertToBlob({ type: "image/png" }) : await new Promise(ok => canvas.toBlob(ok, "image/png"));
   for (const t of textures) g.deleteTexture(t);  // the GPU's memory goes back after each render
   return blob;
 }
@@ -161,15 +161,23 @@ function crossfade(img, url) {
   };
 }
 
+// one composite at a time: they share the context's canvas, size and texture units
+let gate = Promise.resolve();
+const serial = fn => (gate = gate.then(fn, fn));
+const manifests = new Map();
+const manifest = shot => manifests.get(shot) || manifests.set(shot, fetch(DIR(shot) + "manifest.json").then(r => r.json())).get(shot);
+
 async function one(img, key, mats, off) {
   const shot = img.dataset.xqRender, my = seq;
-  const name = `${DIR(shot)}__design?${encodeURIComponent(key)}`;
+  // cached by the design and by the passes' own version (their size), so passes made again are never served stale
+  const v = (await manifest(shot)).bytes.total;
+  const name = `${DIR(shot)}__design?${encodeURIComponent(key)}&v=${v}`;
   let blob = null;
   const cache = "caches" in window ? await caches.open(CACHE).catch(() => null) : null;
   if (cache) { const hit = await cache.match(name); if (hit) blob = await hit.blob(); }
   if (!blob) {
-    blob = await composite(shot, mats, off);
-    if (cache) cache.put(name, new Response(blob, { headers: { "content-type": "image/webp" } })).catch(() => {});
+    blob = await serial(() => composite(shot, mats, off));
+    if (cache) cache.put(name, new Response(blob, { headers: { "content-type": "image/png" } })).catch(() => {});
   }
   if (my !== seq) return;
   const was = shown.get(img);
@@ -215,7 +223,7 @@ export async function start({ forAll = false } = {}) {
     show(key, mats, base.off);
     // the loops, live (js/loops.js, with three.js): only on a page that marks a video for one
     if (document.querySelector("video[data-xq-loop]")) {
-      loops = loops || import("./loops.js?v=14f8288665");
+      loops = loops || import("./loops.js?v=c46db3382e");
       loops.then(m => m.show({ mats, off: base.off, studio: state.studio })).catch(e => console.warn("loops", e));
     }
   };

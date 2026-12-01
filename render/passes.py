@@ -243,7 +243,7 @@ def lin(h):
     return tuple(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c)
 
 
-DESIGNED = json.load(open(os.path.join(ROOT, "render", "proto", "designs.json")))[DESIGN] if DESIGN else None
+DESIGNED = json.load(open(os.path.join(ROOT, "render", "designs.json")))[DESIGN] if DESIGN else None
 
 
 def slot_material(slot):

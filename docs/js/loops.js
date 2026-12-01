@@ -202,9 +202,12 @@ function choose() {  // the most visible loop plays; the others hold their frame
 }
 
 /** Play the page's marked videos as live loops in these materials; stop() gives the videos back. */
+let generation = 0;
 export async function show({ mats, off, studio }) {
   stop();
+  const my = generation;  // a newer design while this one is still loading wins: this one builds nothing
   const cells = await fetch(`${ROOT}renders/fold/cells.json`).then(r => r.json());
+  if (my !== generation) return;
   const seen = new IntersectionObserver(es => { for (const e of es) { const s = live.get(e.target); if (s) s.visible = e.isIntersecting ? e.intersectionRatio : 0; } choose(); },
     { threshold: [0, 0.25, 0.5, 0.75, 1] });
   for (const v of document.querySelectorAll("video[data-xq-loop]")) {
@@ -212,12 +215,17 @@ export async function show({ mats, off, studio }) {
     canvas.setAttribute("role", "img");
     canvas.setAttribute("aria-label", v.getAttribute("aria-label") || "");
     const l = await loop(canvas, { shot: v.dataset.xqLoop, mats, off, studio, cells });
+    if (my !== generation) { l.dispose(); return; }
     const r = v.getBoundingClientRect();
     l.size(Math.max(1, r.width), Math.max(1, r.height));
     place(v, canvas);
     v.after(canvas);
     v.style.visibility = "hidden";
     v.pause();
+    // nor downloads nor plays under the loop: the page's own observer would start it
+    v.dataset.xqSrc = v.getAttribute("src");
+    v.removeAttribute("src");
+    v.load();
     const ro = new ResizeObserver(() => { const b = v.getBoundingClientRect(); place(v, canvas); l.size(Math.max(1, b.width), Math.max(1, b.height)); l.frame(live.get(v).f || 1); });
     ro.observe(v);
     live.set(v, { canvas, loop: l, f: 0, visible: 0, ro });
@@ -228,8 +236,12 @@ export async function show({ mats, off, studio }) {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) choose(); });
 }
 export function stop() {
+  generation++;
   if (live.observer) live.observer.disconnect();
-  for (const [v, s] of live) { s.ro.disconnect(); s.canvas.remove(); s.loop.dispose(); v.style.visibility = ""; }
+  for (const [v, s] of live) {
+    s.ro.disconnect(); s.canvas.remove(); s.loop.dispose(); v.style.visibility = "";
+    if (v.dataset.xqSrc) { v.setAttribute("src", v.dataset.xqSrc); delete v.dataset.xqSrc; }
+  }
   live.clear();
   playing = null;
 }
