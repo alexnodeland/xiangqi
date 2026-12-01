@@ -87,7 +87,10 @@ def test_every_dismissible_panel_closes_the_same_way():
     and the keyboard's focus back where it was."""
     terms = (DOCS / "js" / "terms.js").read_text(encoding="utf-8")
     site = (CSS / "site.css").read_text(encoding="utf-8")
-    assert re.search(r"\.xclose\{width:44px;height:44px;", site), "a fingertip-sized close control"
+    assert re.search(r":is\(\.xclose,\.adv-x\)\{width:44px;height:44px;", site), "one fingertip-sized close control"
+    play = (CSS / "play.css").read_text(encoding="utf-8")
+    own = re.search(r"\.adv-x\{[^}]*(width|height|border-radius|background):", play)
+    assert not own, "the play page's × is the site's"
     assert 'class="xclose"' in terms.split("function hide")[0], "the card's ×"
     back = r"\{ const t = current; hide\(\);[^}]*t\.focus"
     assert re.search(r'e\.target\.closest\("\.xclose"\) && current\) ' + back, terms)

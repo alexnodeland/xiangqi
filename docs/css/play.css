@@ -207,10 +207,8 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .adv-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .adv-head .xq-pc{width:36px;height:36px;flex:none}
 .adv-who{flex:1;font:700 var(--fs-sm)/1.2 var(--kai);color:var(--line2)}
-.adv-x{flex:none;width:44px;height:44px;margin:-6px -10px -6px 0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--line);
-  display:grid;place-items:center;cursor:pointer}
+.adv-x{margin:-6px -10px -6px 0;color:var(--line)}  /* the site's close control (site.css), placed in a note's head */
 .adv svg{position:static;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-@media(hover:hover){.adv-x:hover{background:var(--line-12)}}
 .adv-title{font:700 var(--fs-body)/1.3 var(--kai);margin-bottom:2px!important}
 .adv .term{color:inherit}
 .adv-why{display:block;min-height:40px;padding:0;border:0;background:none;color:var(--bronze-lt);font:700 14.5px/1 var(--sans);cursor:pointer;
@@ -261,7 +259,6 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .tray-view .nt{color:var(--line)}
 /* the tray's one close: the same × at the top right of every view (play.js closeOne), its head row staying in view as
    the view scrolls; the line player's laid over its first row; the hint's row has one too, which puts the hint away */
-.adv-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .tray-view :is(.hinttop,.ro-head,.pc-head,.adv-head){position:sticky;top:-8px;z-index:2;background:var(--board3);margin-top:-8px;padding-top:8px}
 .linebox .line-x{position:sticky;top:-8px;z-index:3;justify-self:end;margin:-8px -10px -44px 0}
 .linebox > .linestep,.tray-view .linehead{padding-right:40px}
