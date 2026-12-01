@@ -123,6 +123,61 @@ details.pw-key[open] summary{margin-bottom:8px}
 .saying{border-left:3px solid var(--bronze);padding-left:12px}
 .saying p{margin:.15em 0 0;font-size:15px}
 .note{font-size:14.5px;color:var(--mute)}
+/* reading a move (js/lessons-ui.js): the move large, what its characters say and the examples on the left, the board
+   on the right; on a phone the move, what it says, the board and the examples, in that order */
+.rm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);grid-template-areas:"move board" "say board" "ex board" "note board";
+  grid-template-rows:auto auto auto 1fr;column-gap:clamp(28px,5vw,80px);row-gap:18px;margin-top:22px;align-items:start}
+.rm-move{grid-area:move;display:flex;flex-wrap:wrap;gap:clamp(2px,.8vw,10px);min-height:calc(clamp(54px,8.4vw,112px) * 1.6 + 46px)}
+.rm-ch{color:var(--ink);background:none;border:2px solid transparent;border-radius:16px;padding:8px clamp(4px,.9vw,12px) 10px;cursor:pointer;
+  display:grid;justify-items:center;align-content:end;row-gap:6px;font-family:var(--kai);transition:background .15s,border-color .15s}
+.rm-ch > .c{display:grid;justify-items:center;row-gap:.08em;font-size:clamp(54px,8.4vw,112px);line-height:1}
+.rm-ch b{font-weight:700}
+.rm-ch .py,.rm-ch .jp{font-size:max(14px,.18em);font-weight:400;white-space:nowrap}
+.rm-ch .py{color:var(--bronze)}.rm-ch .jp{color:var(--mute)}
+.rm-ch .rl{font:400 14px/1.2 var(--sans);color:var(--mute)}
+@media(hover:hover){.rm-ch:hover{background:var(--bg);border-color:var(--rule)}}
+.rm-ch.on{background:var(--bg);border-color:var(--bronze)}
+.rm-ch[aria-pressed=true]{box-shadow:inset 0 -4px 0 var(--bronze)}
+.rm-ch:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}
+.rm-ch.on .rl{color:var(--bronze);font-weight:700}
+.rm-say{grid-area:say;margin:0;min-height:3.4em;font-size:17px;line-height:1.55;max-width:62ch;color:var(--ink)}
+.rm-say > b{font:700 24px/1 var(--kai);margin-right:.2em}.rm-say .rd{color:var(--mute)}
+.rm-board{grid-area:board;width:100%;max-width:440px;justify-self:end;margin:0}
+.rm-ex{grid-area:ex;display:flex;flex-wrap:wrap;gap:10px;min-height:48px}
+.rm-ex button{min-height:48px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);
+  font:700 20px/1 var(--kai);letter-spacing:.06em;cursor:pointer}
+.rm-ex button[aria-selected=true]{background:var(--board);border-color:var(--board);color:var(--line)}
+@media(hover:hover){.rm-ex button:hover{border-color:var(--bronze)}}
+.rm-ex button:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}
+.rm-note{grid-area:note;margin:clamp(6px,1.5vw,18px) 0 0;max-width:62ch}
+/* the board's marks: the move's arrow always; what a character says only while it is lit */
+.rm-field .mv-ar .ar{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;transition:stroke-width .15s}
+.rm-field .mv-ar .ah{fill:var(--xq-accent,#dcb873)}
+.rm[data-on=act] .mv-ar .ar{stroke-width:3.8}
+.rm-field .ghost{pointer-events:none}
+.rm .hl{opacity:0;transition:opacity .18s}
+.rm[data-on=piece] .hl[data-role=piece],.rm[data-on=which] .hl[data-role=which],.rm[data-on=from] .hl[data-role=from],
+.rm[data-on=act] .hl[data-role=act],.rm[data-on=to] .hl[data-role=to]{opacity:1}
+.rm .hl-pc{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:9}.rm .hl-pc.kin{stroke-width:4;stroke-dasharray:10 8}
+.rm .hl-file{fill:var(--xq-accent,#dcb873);opacity:.24}
+.rm .hl-end{stroke-width:11}
+.rm .hl-n circle{fill:var(--xq-back,#2e1a0a);stroke:var(--xq-accent,#dcb873);stroke-width:4}
+.rm .hl-n text{fill:var(--xq-accent,#dcb873);font:700 34px "LXGW WenKai TC",sans-serif;text-anchor:middle;dominant-baseline:central}
+.rm .hl-n.last circle{fill:var(--xq-accent,#dcb873)}.rm .hl-n.last text{fill:var(--xq-back,#2e1a0a)}
+/* the count goes one by one, from the mover's right (or along the way), as the eye counts */
+.rm .hl .hl-n{opacity:0;transition:opacity .12s}
+.rm[data-on=from] .hl[data-role=from] .hl-n,.rm[data-on=to] .hl[data-role=to] .hl-n{opacity:1;transition-delay:calc(var(--i) * 110ms)}
+.rm .way circle{fill:var(--xq-accent,#dcb873)}
+.rm .way text{fill:var(--xq-back,#2e1a0a);font:700 42px "LXGW WenKai TC",serif;text-anchor:middle;dominant-baseline:central}
+@media(prefers-reduced-motion:reduce){.rm .hl,.rm .hl .hl-n{transition:none!important}}
+@media(max-width:900px){
+  .rm{grid-template-columns:minmax(0,1fr);grid-template-areas:"move" "say" "board" "ex" "note";grid-template-rows:none}
+  .rm-board{justify-self:center;max-width:460px}
+  .rm-ch > .c{font-size:clamp(50px,16vw,112px)}
+  .rm-move{min-height:calc(clamp(50px,16vw,112px) * 1.6 + 46px)}
+  .rm-ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:400px){.rm-ch{padding-inline:2px}.rm-ex button{padding:8px 10px;font-size:18px}}
+
 /* the openings, under first strategy; table talk, the width of the page */
 .strategy h3.openings{margin-top:clamp(32px,4vw,48px)}
 .talkwrap{max-width:860px}

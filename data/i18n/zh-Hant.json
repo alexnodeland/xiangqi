@@ -161,7 +161,6 @@
   "<b>Use the face-off rule.</b>Because the generals can't face each other, yours can pin an enemy piece on his file, or hold a whole file late in the game.": "<b>善用照面規則。</b>兩帥不可照面，所以你的主帥能牽制同一直線上的敵子，或在殘局時控制整條直線。",
   "<b>Count before you trade.</b>Roughly:<span class=\"values\"><span>chariot 9</span><span>cannon 4½</span><span>horse 4</span><span>advisor 2</span><span>elephant 2</span><span>soldier 1, or 2 once across</span></span>": "<b>兌子前先計算。</b>大約是：<span class=\"values\"><span>車 9</span><span>炮 4½</span><span>馬 4</span><span>士 2</span><span>象 2</span><span>兵卒 1，過河後 2</span></span>",
   "The pieces": "棋子",
-  "A move is written <b>piece, file, verb, number</b>, with three verbs: <b>進 / 进 jìn</b> advance, <b>退 tuì</b> retreat, <b>平 píng</b> sideways. After 平 the number is the file the piece lands on. After 進 or 退 it is the number of ranks for pieces that move straight (chariot, cannon, soldier, general) and the destination file for the horse, elephant and advisor.": "記錄一步棋的寫法是<b>棋子、路數、動詞、數字</b>，動詞有三個：<b>«進 / 进» jìn</b> 前進、<b>退 tuì</b> 後退、<b>平 píng</b> 橫走。用「平」時，數字是棋子到達的路數。用「進」或「退」時，直走的棋子（車、炮、兵卒、將帥），數字表示走了幾步；馬、象、士的數字則是到達的路數。",
   "Table talk": "對局用語",
   "Four openings": "四種開局",
   "Sources and care": "資料來源與查證",
@@ -260,8 +259,6 @@
   "More": "更多",
   "Tap a move to read it": "點按一步棋，看看它的意思",
   "Latest move": "最新一步",
-  "Each player numbers the nine files 一 to 九 from their own right, so red's 一 is black's 九. Many books write black's files as figures, 1–9, so black's 馬八進七 appears there as 馬8進7; this site and this board write characters for both sides.": "每位棋手都由自己的右方起，把九條直線數作一至九，所以紅方的一路就是黑方的九路。不少棋書把黑方的路數寫成 1 至 9，黑方的馬八進七在書中就寫作馬8進7；本站和這副棋盤雙方都用漢字。",
-  "<b><span class=\"term\" data-term=\"first-move\">炮二平五</span></b> pào èr píng wǔ, paau3 ji6 ping4 ng5: red's cannon slides from file 2 to the central file 5, the most common first move. Black's usual reply is 馬八進七 (horse from file 8 forward to file 7).": "<b><span class=\"term\" data-term=\"first-move\">炮二平五</span></b> pào èr píng wǔ，paau3 ji6 ping4 ng5：紅方的炮從二路平移到中路五路，是最常見的第一步。黑方通常以馬八進七應對（八路的馬進到七路）。",
   "Written the way players write them: <span class=\"term\" data-term=\"first-move\">炮二平五</span> is the cannon on file 2 moving across to file 5. Each side numbers the files 一 to 九 from its own right (many books write black's as 1 to 9). <a href=\"guide.html#reading\">How to read a move</a>": "按棋手的寫法記錄：<span class=\"term\" data-term=\"first-move\">炮二平五</span>就是二路的炮橫走到五路。雙方都由自己的右方起數一至九路（不少棋書把黑方寫成 1 至 9）。<a href=\"guide.html#reading\">怎樣讀棋譜</a>",
   "<span class=\"xq-now\">Shown in your studio colours. <a href=\"studio.html\">Change them</a> · <button class=\"xq-toggle\" type=\"button\">Show the original</button></span><span class=\"xq-was\">Shown in the original colours. <button class=\"xq-toggle\" type=\"button\">Show your studio colours</button></span>": "<span class=\"xq-now\">以你在工作室配的顏色顯示。<a href=\"studio.html\">修改</a> · <button class=\"xq-toggle\" type=\"button\">顯示原設計</button></span><span class=\"xq-was\">以原設計的顏色顯示。<button class=\"xq-toggle\" type=\"button\">改用你的配色</button></span>",
   "象棋 Xiangqi · learn the pieces": "象棋 · 認識棋子",
@@ -290,11 +287,13 @@
   "Strategy": "策略",
   "Sources": "資料來源",
   "Choose a piece, or swipe its card for the next. Its board is the one to try it on: tap a ring to move the piece there and see where it can go next.": "選一枚棋子，或者左右滑動卡片換下一枚。卡片上的棋盤可以試走：點按圓圈，把棋子走到那裏，看看它下一步能走到哪裏。",
-  "On the <a href=\"play.html\">play page</a>, every move in the list is written this way: tap one to hear it read and see what each character says.": "在<a href=\"play.html\">下棋頁</a>上，棋譜裏的每一步都這樣記錄：點按任何一步，就能聽到它的讀法，看到每個字的意思。",
   "The set itself": "這副棋本身",
   "What each part of a piece and the board carries. To see the whole set up close, and to print it, go to the <a href=\"print.html#board\">Build page</a>.": "棋子和棋盤的每個部分各載有甚麼。想細看整副棋，或把它打印出來，請到<a href=\"print.html#board\">製作頁</a>。",
   "On this page": "本頁內容",
-  "The board's marks, and the lineage tiles": "棋盤上的符號，以及字源圖塊"
+  "The board's marks, and the lineage tiles": "棋盤上的符號，以及字源圖塊",
+  "Many books write black's files as figures, 1–9, so black's 馬八進七 appears there as 馬8進7; this site writes characters for both sides. Every move in the <a href=\"play.html\">play page</a>'s list works like this: tap one to read it.": "不少棋書把黑方的路數寫成 1 至 9，黑方的馬八進七在書中就寫作馬8進7；本站雙方都用漢字。<a href=\"play.html\">下棋頁</a>棋譜裏的每一步都是這樣寫的：點按任何一步，就能逐字讀懂。",
+  "The move, character by character": "這步棋，逐字看",
+  "Examples": "例子"
  },
  "js": {
   "Loading the model": "正在載入模型",
@@ -668,6 +667,15 @@
   "The original colours": "原設計的顏色",
   "Play it in the original colours": "以原設計的顏色播放",
   "Back to your colours": "改回你的配色",
-  "<span class=\"xq-now\">Shown in your studio colours. <a href=\"studio.html\">Change them</a> · <button type=\"button\" class=\"xq-toggle\">Show the original</button></span><span class=\"xq-was\">Shown in the original colours. <button type=\"button\" class=\"xq-toggle\">Show your studio colours</button></span>": "<span class=\"xq-now\">以你在工作室配的顏色顯示。<a href=\"studio.html\">修改</a> · <button class=\"xq-toggle\" type=\"button\">顯示原設計</button></span><span class=\"xq-was\">以原設計的顏色顯示。<button class=\"xq-toggle\" type=\"button\">改用你的配色</button></span>"
+  "<span class=\"xq-now\">Shown in your studio colours. <a href=\"studio.html\">Change them</a> · <button type=\"button\" class=\"xq-toggle\">Show the original</button></span><span class=\"xq-was\">Shown in the original colours. <button type=\"button\" class=\"xq-toggle\">Show your studio colours</button></span>": "<span class=\"xq-now\">以你在工作室配的顏色顯示。<a href=\"studio.html\">修改</a> · <button class=\"xq-toggle\" type=\"button\">顯示原設計</button></span><span class=\"xq-was\">以原設計的顏色顯示。<button class=\"xq-toggle\" type=\"button\">改用你的配色</button></span>",
+  "which one": "哪一枚",
+  "file": "路數",
+  "verb": "動詞",
+  "number": "數字",
+  "The most common first move.": "最常見的第一步。",
+  "After 平, the number is the file the piece lands on.": "用「平」時，數字是棋子到達的路數。",
+  "After 進 or 退, a piece that moves straight (chariot, cannon, soldier, general) counts the points it moves.": "用「進」或「退」時，直走的棋子（車、炮、兵卒、將帥）的數字是走了幾步。",
+  "Black's usual reply. Black counts from its own right, so red's 一 is black's 九; a horse, elephant or advisor names the file it lands on.": "黑方通常的應著。黑方由自己的右方數起，所以紅方的一路就是黑方的九路；馬、象、士的數字則是到達的路數。",
+  "退 goes back toward the mover's own side, and the chariot counts its points again.": "「退」是向自己一方後退，車的數字同樣是走了幾步。"
  }
 }

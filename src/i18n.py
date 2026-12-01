@@ -174,7 +174,8 @@ def rewrite_urls(soup):
 
 
 ASSETS = ["css/site.css", "css/guide.css", "css/studio.css", "css/card.css", "css/play.css", "js/viewer.js",
-          "js/terms.js", "js/studio.js", "js/studio-download.js", "js/try-moves.js", "js/play.js"]
+          "js/terms.js", "js/studio.js", "js/studio-download.js", "js/try-moves.js", "js/play.js",
+          "js/lessons-ui.js"]
 
 
 # a module's own imports, stamped the same way: the page names the module by its hash, but the files it imports would
@@ -184,6 +185,8 @@ ASSETS = ["css/site.css", "css/guide.css", "css/studio.css", "css/card.css", "cs
 MODULE_IMPORTS = {"js/try-moves.js": ["js/moves.js", "js/design.js"], "js/play3d.js": ["js/board3d.js", "js/design.js"],
                   "js/advise.js": ["js/moves.js"], "js/advisor.js": ["js/advise.js", "js/moves.js"],
                   "js/play-state.js": ["js/moves.js"],
+                  "js/lessons.js": ["js/moves.js", "js/play-state.js"],
+                  "js/lessons-ui.js": ["js/try-moves.js", "js/lessons.js"],
                   "js/review.js": ["js/moves.js", "js/advise.js"],
                   "js/play.js": ["js/moves.js", "js/try-moves.js", "js/play-worker.js", "js/play3d.js", "js/advise.js",
                                  "js/advisor.js", "js/play-state.js", "js/review.js"],

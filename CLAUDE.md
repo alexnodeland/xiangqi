@@ -107,6 +107,17 @@ site use the custom domain, and `tests/test_site.py` holds that.
     every footnote, no board until a piece is chosen). Both fail when a `t("…")` string has no "js" translation.
   - **Caching:** `src/i18n.py` stamps try-moves.js's own import of moves.js, as it stamps the pages' assets.
   - **Old links:** `#try` and `#shapes` forward to `#pieces`; each piece's id lands on it.
+- **Reading a move** (the guide's `#reading`, `docs/js/lessons.js` + `docs/js/lessons-ui.js`): one move written large,
+  each character a button (pinyin above, Jyutping below, its role under it: piece, file, verb, number) that lights up
+  on a board what it says: the piece on its point; the file, counted one by one from the mover's own right; the verb's
+  arrow; the number, a file counted the same way or the points along the way. A few examples switch the move; between
+  them they cover every rule of the record (平 and a file, 進 and 退 with points, black's own count, a horse naming a
+  file). `lessons.js` is pure (moves.js and play-state.js only): the examples are played from the opening through
+  `move()`, so each is legal, and `marks()` maps each part of `notationParts()` to what it lights; `tests/lessons.test.mjs`
+  holds both. `lessons-ui.js` draws with try-moves.js's public parts only (grid, `piece()`, arrow, MARK, `VIEWBOX`,
+  `MM`) and draws its own file numbers over the printed ones (their place is src/boardface.py's FAR_C, copied: try-moves
+  doesn't export it), so a design that hides the board's still shows the count. What a character says is the play page's own wording (play.js `gloss()`), copied in one marked block
+  with the reader at red; the test fails when play.js stops saying one of those words, so change both together.
 - **The play page** (`docs/play.html`, `docs/js/play.js`, `docs/css/play.css`): a whole game against the computer on
   the guide's board (try-moves.js exports its grid, pieces and marks). The rules, the end of a game, the engine's
   notation (FEN, ICCS) and the traditional notation (炮二平五) are pure functions in `moves.js`.

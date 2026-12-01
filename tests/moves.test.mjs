@@ -244,7 +244,8 @@ test("every string the cards and the play page write has a Traditional Chinese t
   const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join("\n");
   // and the play page's scripts (play.js, its advisor, advisor.js, its taps and card, play-state.js, and its review,
   // review.js), which build every line of its game
-  const PLAY = ["play.js", "advisor.js", "play-state.js", "review.js"].map(f => readFileSync(new URL(`../docs/js/${f}`, import.meta.url), "utf8")).join("\n");
+  // and the Learn page's illustrated lessons (lessons-ui.js)
+  const PLAY = ["play.js", "advisor.js", "play-state.js", "review.js", "lessons-ui.js"].map(f => readFileSync(new URL(`../docs/js/${f}`, import.meta.url), "utf8")).join("\n");
   const src = TRY + "\n" + inline + "\n" + PLAY;
   const js = JSON.parse(readFileSync(new URL("../data/i18n/zh-Hant.json", import.meta.url), "utf8")).js;
   const keys = [...src.matchAll(/\bt\("((?:[^"\\]|\\.)*)"\)/g)].map(m => JSON.parse(`"${m[1]}"`));
