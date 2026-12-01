@@ -50,7 +50,7 @@ const wanted = storage => {
 };
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: no design */ }
-const withDesign = () => import("./design.js?v=9e41906e66").then(m => m.start()).catch(() => {});
+const withDesign = () => import("./design.js?v=e51a61aeed").then(m => m.start()).catch(() => {});
 if (store && wanted(store)) {
   lookNow(store, document.documentElement, window);
   withDesign();
@@ -165,6 +165,8 @@ export function diagram(spec) {
 export const X = i => 60 + 100 * i, Y = j => 118 + 100 * j;
 const FILE = { cannon: "canon" };
 export const top = p => `${ROOT}img/tops/${p.side}-${FILE[p.kind] || p.kind}.png`;
+/** A piece's rim, drawn over its top's outer band in its body's colour (guide.css .rim; none without a design). */
+export const rim = (p, cx = 0, cy = 0) => `<circle class="rim ${p.side}" cx="${cx}" cy="${cy}" r="40.5"/>`;
 export const grid = clip => {
   let g = "";
   for (let j = 0; j < 10; j++) g += `<line x1="${X(0)}" y1="${Y(j)}" x2="${X(8)}" y2="${Y(j)}"/>`;
@@ -221,9 +223,9 @@ export function mount(el, kind) {
     const g = document.createElementNS(SVG, "g");
     g.setAttribute("class", p.uid === 0 ? "pc me" : "pc");
     g.dataset.uid = p.uid;
-    // the top alone in its group, which a studio design's filter recolours and rims (guide.css)
-    const img = `<image href="${top(p)}" x="-43" y="-43" width="86" height="86" clip-path="url(#try-puck-${uid})"/>`;
-    g.innerHTML = p.uid === 0 ? `<circle class="halo" r="54"/><circle class="gap" r="47"/><g>${img}</g>` : img;
+    // the top, which a studio design's filter recolours, and its rim in the body's colour (guide.css)
+    const img = `<image href="${top(p)}" x="-43" y="-43" width="86" height="86" clip-path="url(#try-puck-${uid})"/>${rim(p)}`;
+    g.innerHTML = p.uid === 0 ? `<circle class="halo" r="54"/><circle class="gap" r="47"/>${img}` : img;
     place(g, p);
     return g;
   };

@@ -138,7 +138,7 @@ export function duotone(fromA, fromB, toA, toB) {
  * custom: the design differs from the site's own look (the note shows). vars: CSS custom properties for the 2D roles,
  * only when its colours differ. cls: the root's classes (xq-theme when the colours differ; xq-tops-red, xq-tops-black
  * and xq-tiles where the guide's figures stay legible in them; xq-no-<feature> for the inscriptions the 2D drawings
- * show). defs: the SVG filters for the tops and lineage tiles.
+ * show). defs: the SVG filters for the tops (on a board and in a card) and the lineage tiles.
  */
 export function resolve(stored, studio, catalogue) {
   const design = parse(stored, studio, catalogue), d = differs(design, studio);
@@ -162,35 +162,21 @@ export function resolve(stored, studio, catalogue) {
     const legible = (g, a, b) => contrast(raw(design.colours[g][a]), raw(design.colours[g][b])) >= 3;
     cls.unshift("xq-theme", ...[legible("red", 1, 2) && "xq-tops-red", legible("black", 1, 2) && "xq-tops-black",
       legible("board", 0, 1) && "xq-tiles"].filter(Boolean));
-    look.defs = defs(m, marks, field);
+    look.defs = defs(m);
   }
   look.cls = cls.join(" ");
   return look;
 }
 
-// A piece on a board: its top recoloured, cut a little inside its edge, on its body's colour, so the rim shows round
-// the disc as it does on the printed piece (whose body rings the 17.84 mm disc). It reads the clipped image's own
-// circle (a filter on the group round it, after the clip): blurred and thresholded, the circle shrinks evenly by
-// about 5 units of the board's 100 between points; on a field too close to the body's colour, a fine edge in the
-// marks' colour keeps the piece apart from it.
-const pieceFilter = (id, matrix, body, edge) => `<filter id="${id}" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">` +
-  `<feColorMatrix in="SourceGraphic" type="matrix" values="${matrix}" result="tone"/>` +
-  `<feGaussianBlur in="SourceAlpha" stdDeviation="3" result="soft"/>` +
-  `<feComponentTransfer in="soft" result="inner"><feFuncA type="linear" slope="25" intercept="-23.25"/></feComponentTransfer>` +
-  `<feComponentTransfer in="soft" result="ring"><feFuncA type="linear" slope="25" intercept="-15.875"/></feComponentTransfer>` +
-  `<feComposite in="tone" in2="inner" operator="in" result="top"/>` +
-  `<feFlood flood-color="${edge}"/><feComposite in2="SourceAlpha" operator="in" result="edge"/>` +
-  `<feFlood flood-color="${body}"/><feComposite in2="ring" operator="in" result="rim"/>` +
-  `<feMerge><feMergeNode in="edge"/><feMergeNode in="rim"/><feMergeNode in="top"/></feMerge></filter>`;
-
-function defs(m, marks, field) {
-  const T = TONES, f = (id, matrix) => `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${matrix}"/></filter>`;
-  const top = side => duotone(T[side].glyph, T[side].disc, m[side][2].hex, m[side][1].hex);
-  const edge = side => contrast(m[side][0].hex, field) < 1.5 ? marks.mark : m[side][0].hex;
+// The filters: a top's or a tile's luminance mapped between the design's two colours. A piece on a board takes its
+// top's filter on its image, and its rim is a circle of its own in the body's colour (--xq-red-body, --xq-black-body),
+// over the disc's outer band: the 2D board is the 3D board seen from above.
+const filter = (id, matrix) => `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${matrix}"/></filter>`;
+const topMatrix = (m, side) => duotone(TONES[side].glyph, TONES[side].disc, m[side][2].hex, m[side][1].hex);
+function defs(m) {
   return `<svg id="xq-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>` +
-    f("xq-top-red", top("red")) + f("xq-top-black", top("black")) +
-    pieceFilter("xq-pc-red", top("red"), m.red[0].hex, edge("red")) + pieceFilter("xq-pc-black", top("black"), m.black[0].hex, edge("black")) +
-    f("xq-lin", duotone(T.lineage.floor, T.lineage.form, m.board[0].hex, m.board[1].hex)) + "</defs></svg>";
+    filter("xq-top-red", topMatrix(m, "red")) + filter("xq-top-black", topMatrix(m, "black")) +
+    filter("xq-lin", duotone(TONES.lineage.floor, TONES.lineage.form, m.board[0].hex, m.board[1].hex)) + "</defs></svg>";
 }
 
 // --- in the page -----------------------------------------------------------------------------------------------------

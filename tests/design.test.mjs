@@ -89,7 +89,7 @@ test("a design's colours become the 2D drawings' roles", () => {
   assert.equal(l.vars["--xq-black-disc"], softHex("11602"));
   assert.equal(l.vars["--xq-black-body"], softHex("10604"));
   assert.equal(l.vars["--xq-mark"], D.MARKS.dark.mark, "dark marks on a white field");
-  for (const id of ["xq-top-red", "xq-top-black", "xq-pc-red", "xq-pc-black", "xq-lin"]) assert.match(l.defs, new RegExp(`<filter id="${id}"`));
+  for (const id of ["xq-top-red", "xq-top-black", "xq-lin"]) assert.match(l.defs, new RegExp(`<filter id="${id}"`));
   assert.match(l.defs, /^<svg id="xq-defs"[^>]*>[\s\S]*<\/svg>$/);
   assert.doesNotMatch(l.defs, /NaN|undefined/);
   // the river and the file numbers leave the 2D drawings when the design leaves them off
@@ -111,9 +111,7 @@ test("the marks stand out at 3:1 or more on every catalogue colour as the field,
   }
   // the site's own field keeps the site's own light marks
   assert.deepEqual(D.marksFor("#6b4420"), { set: "light", ...D.MARKS.light });
-  // a pale piece body on a pale field gets an edge in the marks' colour
-  const pale = D.resolve(hash(["10100", "10100", "10101"], ["10100", "10100", "10101"], ["10101", "10101", "10100"]), STUDIO, CATALOGUE);
-  assert.match(pale.defs, new RegExp(`<filter id="xq-pc-red"[\\s\\S]*?flood-color="${D.MARKS.dark.mark}"`));
+
 });
 
 test("the tops' filter maps each rendered tone exactly onto the design's colour", () => {
@@ -256,7 +254,10 @@ test("without a design the 2D drawings keep the site's own colours", () => {
   ]) assert.ok(plain.includes(rule), rule);
   // the theme's own rules only ever apply under the root's classes, which only a saved design sets
   for (const m of css.matchAll(/^([^{}]*(?:filter:url\(#xq-|xq-no-)[^{}]*)\{/gm)) assert.match(m[1], /^\.xq-(theme|no-river|tops-red|tops-black|tiles) /, m[1]);
-  // a piece on a board is its top image alone in its group, which the theme's filter finds; nothing else is drawn
-  const tm = read("docs/js/try-moves.js");
-  assert.match(tm, /g\.innerHTML = p\.uid === 0 \? `<circle class="halo" r="54"\/><circle class="gap" r="47"\/><g>\$\{img\}<\/g>` : img;/);
+  // a piece on a board is its top image and its rim, on the play page and the guide's boards alike
+  const tm = read("docs/js/try-moves.js"), play = read("docs/js/play.js"), guide = read("docs/guide.html");
+  assert.match(tm, /export const rim = \(p, cx = 0, cy = 0\) => `<circle class="rim \$\{p\.side\}" cx="\$\{cx\}" cy="\$\{cy\}" r="40\.5"\/>`/);
+  assert.match(tm, /clip-path="url\(#try-puck-\$\{uid\}\)"\/>\$\{rim\(p\)\}`/);
+  assert.match(play, /clip-path="url\(#play-puck\)"\/>\$\{rim\(p\)\}`/);
+  assert.match(guide, /clip-path="url\(#puck\)"\/><circle class="rim \$\{k\}" cx="\$\{X\(i\)\}" cy="\$\{Y\(j\)\}" r="40\.5"\/>/);
 });

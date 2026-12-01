@@ -127,8 +127,14 @@ td.zh{font:700 19px/1.4 var(--kai);white-space:nowrap}
    fallbacks are the site's own. A piece on a board (the group round its top image alone) is recoloured by an SVG
    filter, with its rim; site.css does the tops and tiles in cards. The inscriptions the design leaves off leave the
    drawings too. */
-.xq-theme g:has(> image[href*="img/tops/red-"]:only-child){filter:url(#xq-pc-red)}
-.xq-theme g:has(> image[href*="img/tops/black-"]:only-child){filter:url(#xq-pc-black)}
+.xq-theme svg image[href*="img/tops/red-"]{filter:url(#xq-top-red)}
+.xq-theme svg image[href*="img/tops/black-"]{filter:url(#xq-top-black)}
+/* a piece's rim: its body's colour over the disc's outer band (r 38-43 of the 86 units the top is drawn across; the
+   glyph stays inside r 36), as the printed piece's body rings its disc */
+:is(.try-field,.board) .rim{fill:none;stroke-width:5}
+:is(.try-field,.board) .rim.red{stroke:var(--xq-red-body,transparent)}
+:is(.try-field,.board) .rim.black{stroke:var(--xq-black-body,transparent)}
+.xq-theme .try-field .river{opacity:1}
 .xq-no-river :is(.try-field,.board) .river,.xq-no-numbers :is(.try-field,.board) .nums{display:none}
 
 @media(max-width:900px){.ghero,.gplay{grid-template-columns:minmax(0,1fr)}.strategy .cols3{grid-template-columns:minmax(0,1fr)}

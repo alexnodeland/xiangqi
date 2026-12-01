@@ -16,7 +16,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { FACE, GROUPS, PIECE_TOP, PIECE_Y, fill, meshSlot, playView, readDesign, tapPoint, toWorld } from "./board3d.js?v=296428378b";
-import { differs, marksFor, parse } from "./design.js?v=9e41906e66";
+import { differs, marksFor, parse } from "./design.js?v=e51a61aeed";
 
 // the same three.js and Draco decoder as the landing page and the studio (js/viewer.js, js/studio.js)
 const DRACO = "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/";
@@ -470,6 +470,9 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, onFra
     },
     /** Render a frame now (after the page changes what's shown). */
     render() { request(); },
+    /** Each filament slot's albedo as its material has it now (sRGB hex): what the 2D board must draw (the parity
+     * check in tests/design.test.mjs and the theme measurements). */
+    albedo() { return Object.fromEntries(GROUPS.map(g => [g, [1, 2, 3].map(i => "#" + mats[g + i].color.getHexString().toUpperCase())])); },
   };
   // a design changed while the board is up: its colours, finishes and inscriptions, and the marks' set
   const restyle = () => {
