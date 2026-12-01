@@ -2,7 +2,7 @@
 # FreeCAD / Blender.
 [project]
 name = "xiangqi"
-version = "0.3.0"
+version = "0.3.1"
 requires-python = ">=3.11"
 
 [tool.ruff]
