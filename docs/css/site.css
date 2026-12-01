@@ -215,6 +215,8 @@ dialog.viewer button{background:rgba(242,233,216,.12);color:var(--line);border:1
 .also .btn{font:700 14px/1.2 var(--sans);min-height:40px;padding:10px 16px}
 
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.cols.loops{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:640px){.cols.loops{grid-template-columns:minmax(0,1fr)}}
 .scroll{overflow-x:auto;align-self:center}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--rule);vertical-align:baseline}

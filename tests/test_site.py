@@ -111,7 +111,9 @@ def test_chinese_pages_exist_and_are_marked():
 def test_simplified_keeps_the_deliberate_pairs():
     """Where the English shows a character both ways (车 jū beside 車 geoi1), the Simplified pages do too; and the
     red chariot and horse never become 伡 or 㐷, forms no xiangqi set uses."""
-    for page in ("index.html", "guide.html"):
+    shown = [p.name for p in DOCS.glob("*.html") if "车 jū" in p.read_text(encoding="utf-8")]
+    assert shown, "no English page shows the pair any more"
+    for page in shown:
         html = (DOCS / "zh-hans" / page).read_text(encoding="utf-8")
         assert "车 jū" in html and "車 geoi1" in html, page
     for path in pages():
