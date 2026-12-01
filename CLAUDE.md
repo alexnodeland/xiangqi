@@ -81,7 +81,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
   (`#reading`), first strategy with the four openings (`#strategy`), table talk (`#table-talk`), the set itself
   (`#set`: what a top, rim, underside and the board carry), sources (`#sources`). A section bar under the site's bar
   links them and, on phones, stays at the top. Keep those ids: the play page, the advisor, Build and the home page
-  link to them.
+  link to them. Every section is built the same way: the one `.wrap` (one left edge, the page's full width for its
+  tables, boards and grids), a `.head` with its mark (a reading stack from `data/set.json` site_marks: 將軍, 棋子,
+  棋譜, 兵法, 下棋/捉棋, 棋盤, 出處; each a dictionary word, recorded in `ref/sayings-and-talk.md`) over its h2, and prose at one measure (66ch; `.note` the same width at its smaller
+  size). A mark never repeats its heading's Chinese.
 - **The pieces widget** (the guide's `#pieces`): a picker (the starting position, then the seven pieces) over one card,
   and ONE board on the page. The starting position's pieces choose themselves in the card; a piece's card holds its
   name, its board to try (`mount(slot, kind)`, re-mounted on each choice, so only one board exists at a time), the lid's

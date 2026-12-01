@@ -120,6 +120,21 @@ Looked for and not used:
 
 So the advisor, chariot, cannon and soldier cards show the diagram and the rule without a saying.
 
+## Section marks on the Learn page (2026-12-01)
+
+Each section of the guide has a reading stack over its heading (`site_marks` in `data/set.json`). The four added with
+the page's restructure are dictionary words, each looked up as a word, not character by character; a Cantonese reading
+no dictionary gives for the whole word is composed from CUHK's for each character, as above.
+
+| Section | Mark | Pinyin | Jyutping | Found in |
+|---|---|---|---|---|
+| Reading a move | 棋譜 / 棋谱 | qí pǔ | kei4 pou2 (composed) | WT 棋譜 qípǔ; MOE 棋譜 ㄑㄧˊ ㄆㄨˇ. Not in WHK; no source gives it in Cantonese as a word: CUHK 棋 kei4, 譜 pou2. |
+| First strategy | 兵法 | bīng fǎ | bing1 faat3 | WT 兵法 bīngfǎ, bing1 faat3; WHK 兵法 bing1 faat3. |
+| The set itself | 棋盤 / 棋盘 | qí pán | kei4 pun4 | WT 棋盤 qípán, kei4 pun4; CD 棋盤 kei4 pun4. The board is the set's case. |
+| Sources | 出處 / 出处 | chū chù | ceot1 cyu3 | WT 出處 chūchù, ceot1 cyu3; WHK 出處 ceot1 cyu3 (處 the noun, cyu3, not the verb's cyu2). |
+
+Looked for and not used: **棋具** (qí jù, "chess equipment"), first chosen for the set itself: not in WT, MOE or WHK.
+
 ## Tactic names for the play page's advisor (2026-11-30)
 
 The advisor on the play page names a tactic in Chinese, with its readings and a dictionary popover, only where the

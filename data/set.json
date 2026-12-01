@@ -151,6 +151,10 @@
     {"text": "下棋", "pinyin": ["xià", "qí"], "jyutping": null, "en": "play chess, as Mandarin says it"},
     {"text": "捉棋", "pinyin": null, "jyutping": ["zuk1", "kei2"], "en": "play chess, as Cantonese says it"},
     {"text": "將軍", "pinyin": ["jiāng", "jūn"], "jyutping": ["zoeng1", "gwan1"], "en": "check! (literally 'command the army')"},
+    {"text": "棋譜", "pinyin": ["qí", "pǔ"], "jyutping": ["kei4", "pou2"], "en": "a game's record: the Learn page's Reading a move"},
+    {"text": "兵法", "pinyin": ["bīng", "fǎ"], "jyutping": ["bing1", "faat3"], "en": "the art of war: the Learn page's first strategy"},
+    {"text": "棋盤", "pinyin": ["qí", "pán"], "jyutping": ["kei4", "pun4"], "en": "the board, which is the set's case: the Learn page's set itself"},
+    {"text": "出處", "pinyin": ["chū", "chù"], "jyutping": ["ceot1", "cyu3"], "en": "where something comes from: the Learn page's sources"},
     {"text": "馬走日", "pinyin": ["mǎ", "zǒu", "rì"], "jyutping": ["maa5", "zau2", "jat6"], "en": "the horse moves along a 日: the corners of a 1 x 2 box"},
     {"text": "象走田", "pinyin": ["xiàng", "zǒu", "tián"], "jyutping": ["zoeng6", "zau2", "tin4"], "en": "the elephant moves along a 田: the corners of a 2 x 2 box"},
     {"text": "馬後炮", "pinyin": ["mǎ", "hòu", "pào"], "jyutping": ["maa5", "hau6", "paau3"], "en": "horse-and-cannon mate; in everyday speech, help that comes too late"}
