@@ -2,6 +2,12 @@
  "_about": "Traditional Chinese (Hong Kong written usage) for the website, keyed by the English it translates. src/i18n.py builds docs/zh-hant/ from it and docs/zh-hans/ through OpenCC t2s; text in «…» is kept as written.",
  "units": {
   "象棋 Xiangqi · model studio": "象棋 · 模型工作室",
+  "象棋 Xiangqi": "象棋",
+  "象棋 Xiangqi · Design": "象棋 · 設計",
+  "象棋 Xiangqi · Build": "象棋 · 製作",
+  "象棋 Xiangqi · Learn": "象棋 · 學棋",
+  "象棋 Xiangqi · Play": "象棋 · 下棋",
+  "象棋 Xiangqi · Rules card": "象棋 · 規則卡",
   "Colour the xiangqi set in real Bambu Lab PLA, choose which inscriptions to print, and turn every piece and the folding board in 3D. The page's link keeps your design.": "用真實的 Bambu Lab PLA 顏色為這副象棋配色，選擇要打印哪些文字，並在 3D 視圖中轉動每枚棋子和可摺疊的棋盤。本頁的連結會保存你的設計。",
   "Studio": "工作室",
   "Model studio": "模型工作室",
