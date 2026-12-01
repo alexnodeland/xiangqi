@@ -10,10 +10,10 @@ Each piece side gets up to five footnotes, in the order the guide shows them:
 The tracings come from ref/glyphs/SOURCES.md, keyed by the file names src/glyphs.py traces, so a top can only
 cite the file it was actually drawn from. src/i18n.py puts the result in the website's copy of data/set.json.
 
-The Learn page's Sources is the same records gathered (bibliography()): each source the footnotes name, once in each
-group of what it supports, with where it lives, who publishes it, its licence where the site reuses its material and
-what the site used it for (SOURCES, below); src/i18n.py writes it into guide.html, and every footnote card links to
-its sources' entries there (each source record's "bib", the entry's id).
+The Sources page (docs/sources.html) is the same records gathered (bibliography()): each source the footnotes name,
+once in each group of what it supports, with where it lives, who publishes it, its licence where the site reuses its
+material and what the site used it for (SOURCES, below); src/i18n.py writes it into sources.html, and every footnote
+card in the guide links to its sources' entries there (each source record's "bib", the entry's id).
 """
 import ast
 import html
@@ -157,7 +157,7 @@ SOURCES = {
 
 
 def bib_id(group, name):
-    """The id of a source's entry in the Learn page's Sources."""
+    """The id of a source's entry on the Sources page."""
     return "src-%s-%s" % (group, SOURCES[(group, name)]["id"])
 
 
@@ -188,8 +188,8 @@ BIB_END = "<!-- /sources -->"
 
 
 def bibliography_html(data):
-    """The Learn page's Sources, as the HTML src/i18n.py writes between BIB_START and BIB_END in guide.html. Each
-    English text is its own unit (class "t"), so the Chinese pages translate it without a link in its key."""
+    """The Sources page's bibliography, as the HTML src/i18n.py writes between BIB_START and BIB_END in sources.html.
+    Each English text is its own unit (class "t"), so the Chinese pages translate it without a link in its key."""
     e = lambda s: html.escape(s, quote=False)  # noqa: E731
     t = lambda s: '<span class="t">%s</span>' % e(s) if re.search(r"[A-Za-z]{2}", s) else e(s)  # noqa: E731
     parts = [BIB_START, '<div class="bib">']

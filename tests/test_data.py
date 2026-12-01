@@ -153,9 +153,8 @@ def test_site_marks_agree_with_the_set():
 
 def test_site_stacks_come_from_the_data():
     """Every character the site sets with readings above/below matches a mark in data/set.json."""
-    html = "".join((ROOT / "docs" / p).read_text(encoding="utf-8")
-                   for p in ("index.html", "guide.html", "zh-hant/index.html", "zh-hant/guide.html",
-                             "zh-hans/index.html", "zh-hans/guide.html"))
+    html = "".join((ROOT / "docs" / d / p).read_text(encoding="utf-8")
+                   for d in ("", "zh-hant", "zh-hans") for p in ("index.html", "guide.html", "sources.html"))
     known = set()
     simp = pytest.importorskip("opencc").OpenCC("t2s").convert  # the Simplified pages show the stacks simplified
     for m in DATA["site_marks"]:

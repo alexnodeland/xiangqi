@@ -101,7 +101,7 @@ def test_site_lives_at_its_own_domain():
 
 def test_chinese_pages_exist_and_are_marked():
     for d, tag in ZH.items():
-        for page in ("index.html", "guide.html"):
+        for page in ("index.html", "guide.html", "sources.html"):
             html = (DOCS / d / page).read_text(encoding="utf-8")
             assert '<html lang="%s"' % tag in html or "lang=\"%s\"" % tag in html.split(">", 2)[1], (d, page)
             assert "«" not in html and "»" not in html, "%s/%s keeps a protection mark" % (d, page)
@@ -197,10 +197,10 @@ def test_footnotes_cite_what_was_used():
 
 
 def test_sources_are_the_footnotes_own():
-    """The Learn page's Sources is generated from the footnotes' own records (src/refs.py, written into guide.html by
+    """The Sources page is generated from the footnotes' own records (src/refs.py, written into sources.html by
     src/i18n.py): the page holds exactly what the generator writes, every link in it is a source's home from
     refs.SOURCES, the remix's licence is among them, and every source a footnote cites has its entry on each language's
-    page, which the footnote's card links to."""
+    page, which the footnote's card in the guide links to."""
     import json
     import sys
 
@@ -209,24 +209,28 @@ def test_sources_are_the_footnotes_own():
 
     refs.ROOT = str(ROOT)
     data = json.loads((ROOT / "data" / "set.json").read_text(encoding="utf-8"))
-    page = (DOCS / "guide.html").read_text(encoding="utf-8")
+    page = (DOCS / "sources.html").read_text(encoding="utf-8")
     block = page[page.index(refs.BIB_START):page.index(refs.BIB_END) + len(refs.BIB_END)]
-    assert block == refs.bibliography_html(data), "guide.html's Sources was edited by hand: run `just i18n`"
+    assert block == refs.bibliography_html(data), "sources.html's bibliography was edited by hand: run `just i18n`"
+    for name in ("guide.html", "zh-hant/guide.html", "zh-hans/guide.html"):
+        assert refs.BIB_START not in (DOCS / name).read_text(encoding="utf-8"), name
     assert set(re.findall(r'href="([^"]+)"', block)) == {v["url"] for v in refs.SOURCES.values()}
     model = next(v for (g, _), v in refs.SOURCES.items() if g == "model")
     assert model["url"] == "https://makerworld.com/models/153096" and model["licence"].startswith("CC BY-NC-SA")
     site = json.loads((DOCS / "data" / "set.json").read_text(encoding="utf-8"))
     cited = [s for p in site["pieces"] for side in ("red", "black") for v in p[side]["refs"].values() for s in v]
     assert cited and all(s.get("bib") for s in cited)
-    for name in ("guide.html", "zh-hant/guide.html", "zh-hans/guide.html"):
+    for name in ("sources.html", "zh-hant/sources.html", "zh-hans/sources.html"):
         ids = set(re.findall(r'id="(src-[\w-]+)"', (DOCS / name).read_text(encoding="utf-8")))
         assert {s["bib"] for s in cited} <= ids, (name, sorted({s["bib"] for s in cited} - ids))
-    # no entry's id is a piece's or a section's, which the page's address treats as its own
-    taken = {p["id"] for p in data["pieces"]} | set(re.findall(r'<section[^>]* id="([^"]+)"', page))
+    # no entry's id is a piece's or a section's, which the guide's address treats as its own (and forwards the rest
+    # here) and the Sources page's as its own
+    guide = (DOCS / "guide.html").read_text(encoding="utf-8")
+    taken = {p["id"] for p in data["pieces"]} | set(re.findall(r'<section[^>]* id="([^"]+)"', page + guide))
     assert not {s["bib"] for s in cited} & taken
-    # the footnote card links to the entries (terms.js), and a link to this page closes the card
+    # the footnote card links to the entries on the Sources page in its own language (terms.js), not on its own page
     terms = (DOCS / "js" / "terms.js").read_text(encoding="utf-8")
-    assert 'href="#${esc(s.bib)}"' in terms
+    assert 'href="sources.html#${esc(s.bib)}"' in terms and "document.getElementById(s.bib)" not in terms
 
 
 BAR = {"": ["Learn", "Play", "Design", "Build"], "zh-hant": ["學棋", "下棋", "設計", "製作"],
@@ -314,6 +318,29 @@ def test_old_try_links_reach_the_pieces():
         assert 'id="pieces"' in html, page
         redirect = html.find('id="lang-redirect"')
         assert redirect < 0 or forward < redirect, page
+
+
+def test_old_sources_links_reach_the_sources_page():
+    """The Learn page's Sources (#sources, and each entry's #src-…) became a page of its own, sources.html: nothing
+    links the old anchors, a link from elsewhere to guide.html#sources or #src-… is forwarded there (to the same entry),
+    before the language redirect, and every page's footer and the Learn page's last line lead to it."""
+    forward = ('else if(/^#(sources|src-[\\w-]+)$/.test(location.hash))location.replace("sources.html"+'
+               '(location.hash==="#sources"?"":location.hash))')
+    for path in pages() + [DOCS / "404.html", ROOT / "README.md"]:
+        text = path.read_text(encoding="utf-8").replace(forward, "")
+        if path.name != "sources.html":
+            assert not re.search(r'href="#(sources|src-)', text), path.name
+        assert not re.search(r'guide\.html#(sources|src-)', text), path.name
+    for d in ("", "zh-hant/", "zh-hans/"):
+        html = (DOCS / d / "guide.html").read_text(encoding="utf-8")
+        at, redirect = html.find(forward), html.find('id="lang-redirect"')
+        assert at > 0 and (redirect < 0 or at < redirect), d
+        assert 'id="sources"' not in html and 'class="note coda"' in html and 'href="sources.html"' in html, d
+        assert 'id="sources"' in (DOCS / d / "sources.html").read_text(encoding="utf-8"), d
+    for path in [*sorted(DOCS.glob("*.html")), *sorted(DOCS.glob("zh-*/*.html"))]:
+        foot = re.search(r'<nav aria-label="Source">(.*?)</nav>', path.read_text(encoding="utf-8"), re.S)
+        if foot:
+            assert 'href="sources.html"' in foot.group(1), path.name
 
 
 def test_old_set_links_reach_the_build_page():

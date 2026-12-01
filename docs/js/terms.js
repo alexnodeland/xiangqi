@@ -103,12 +103,13 @@ document.querySelectorAll("details.langs").forEach(d => {
         const head = s.what + (s.script ? " " + t(s.script) : "") + (s.note ? " " + s.note : "");
         rows.set(head, (rows.get(head) || []).concat(s));
       }
-      // and each source's entry in the page's Sources (src/refs.py gives every record its entry's id)
-      const bib = [...new Map(list.filter(s => s.bib && document.getElementById(s.bib)).map(s => [s.bib, s])).values()];
+      // and each source's entry on the Sources page (src/refs.py gives every record its entry's id, and every footnote's
+      // sources their entries), in the page's own language beside it
+      const bib = [...new Map(list.filter(s => s.bib).map(s => [s.bib, s])).values()];
       return { en: t(KEY[key]), kind: t("Sources"), def: "", body: `<ul class="tc-src">` + [...rows].map(([head, ss]) =>
         `<li><span class="w" lang="zh-Hant">${esc(head)}</span> ` + ss.map(s =>
           `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(t(s.name))}</a>`).join(" · ") + "</li>").join("") + "</ul>" +
-        (bib.length ? `<p class="tc-bib">${esc(t("In Sources:"))} ` + bib.map(s => `<a href="#${esc(s.bib)}">${esc(t(s.name))}</a>`).join(" · ") + "</p>" : "") };
+        (bib.length ? `<p class="tc-bib">${esc(t("In Sources:"))} ` + bib.map(s => `<a href="sources.html#${esc(s.bib)}">${esc(t(s.name))}</a>`).join(" · ") + "</p>" : "") };
     }
     const g = data && data.glossary.find(x => x.id === id);
     if (!g) return null;

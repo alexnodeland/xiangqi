@@ -173,8 +173,8 @@ def rewrite_urls(soup):
     el["data-root"] = "../"
 
 
-ASSETS = ["css/site.css", "css/guide.css", "css/studio.css", "css/card.css", "css/play.css", "js/viewer.js",
-          "js/terms.js", "js/studio.js", "js/studio-download.js", "js/try-moves.js", "js/play.js",
+ASSETS = ["css/site.css", "css/guide.css", "css/studio.css", "css/card.css", "css/play.css", "css/sources.css",
+          "js/viewer.js", "js/terms.js", "js/studio.js", "js/studio-download.js", "js/try-moves.js", "js/play.js",
           "js/lessons-ui.js", "js/piece.js", "data/tops.svg"]
 
 
@@ -325,7 +325,7 @@ def set_fonts(outputs):
 
 
 def with_bibliography(page):
-    """guide.html with its Sources (src/refs.py bibliography_html()) written between its two markers."""
+    """sources.html with its bibliography (src/refs.py bibliography_html()) written between its two markers."""
     sys.path.insert(0, os.path.join(ROOT, "src"))
     import refs
     data = json.load(open(os.path.join(ROOT, "data", "set.json"), encoding="utf-8"))
@@ -342,9 +342,9 @@ def build(check=False):
     for page in PAGES + ["404.html"]:  # the English pages get fresh asset stamps (and alternates) too
         path = os.path.join(DOCS, page)
         outputs[path] = stamp(open(path, encoding="utf-8").read(), page if page in PAGES else None, modules)
-    # the Learn page's Sources, from the footnotes' own records (src/refs.py), before it is translated
-    guide = os.path.join(DOCS, "guide.html")
-    outputs[guide] = with_bibliography(outputs[guide])
+    # the Sources page, from the footnotes' own records (src/refs.py), before it is translated
+    sources = os.path.join(DOCS, "sources.html")
+    outputs[sources] = with_bibliography(outputs[sources])
     for page in PAGES:
         english = outputs[os.path.join(DOCS, page)]
         for d, tag in LANGS.items():

@@ -8,7 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CSS = ROOT / "docs" / "css"
 DOCS = ROOT / "docs"
-PAGES = ["index.html", "guide.html", "play.html", "studio.html", "print.html", "rules-card.html", "404.html"]
+PAGES = ["index.html", "guide.html", "play.html", "studio.html", "print.html", "rules-card.html", "sources.html",
+         "404.html"]
 
 # raw colours allowed outside a token block, each with its reason
 ALLOW = {
@@ -35,7 +36,7 @@ def strip_tokens(name, css):
 
 
 def test_colours_come_from_the_tokens():
-    for f in ("site.css", "guide.css", "play.css", "studio.css", "card.css"):
+    for f in ("site.css", "guide.css", "play.css", "studio.css", "card.css", "sources.css"):
         left = set(COLOUR.findall(strip_tokens(f, (CSS / f).read_text(encoding="utf-8")))) - ALLOW.get(f, set())
         assert not left, "%s: raw colours outside the tokens: %s" % (f, sorted(left))
 
@@ -53,7 +54,7 @@ def test_every_token_is_used():
 
 def test_one_scale_of_radii_and_shadows():
     """Radii and shadows are the tokens' (a circle, 0, or a corner shape that names its own are the exceptions)."""
-    for f in ("site.css", "guide.css", "play.css", "studio.css"):
+    for f in ("site.css", "guide.css", "play.css", "studio.css", "sources.css"):
         css = strip_tokens(f, (CSS / f).read_text(encoding="utf-8"))
         for v in re.findall(r"border-radius:([^;}!]+)", css):
             parts = v.split()
@@ -80,7 +81,7 @@ def test_every_interactive_element_keeps_a_focus_ring():
     site = (CSS / "site.css").read_text(encoding="utf-8")
     ring = r":where\(a,button,input,select,summary,\[tabindex\]\):focus-visible\{outline:2px solid var\(--focus\)"
     assert re.search(ring, site), "the site's focus ring"
-    for f in ("site.css", "guide.css", "play.css", "studio.css"):
+    for f in ("site.css", "guide.css", "play.css", "studio.css", "sources.css"):
         css = re.sub(r"/\*.*?\*/", "", (CSS / f).read_text(encoding="utf-8"), flags=re.S)
         for sel, body in re.findall(r"([^{}]+)\{([^{}]*outline:(?:none|0)[^{}]*)\}", css):
             if ":focus-visible" in sel:

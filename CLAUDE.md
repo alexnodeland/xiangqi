@@ -81,9 +81,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
   `<details class="langs">` dropdown; `src/i18n.py` points its links at the same page in each language and stamps its
   button with the page's language. Keep the bar the same on every page (a test holds it).
 - **The Learn page** (`docs/guide.html`) runs: intro, how to play (`#play`), the pieces (`#pieces`), reading a move
-  (`#reading`), first strategy with the four openings (`#strategy`), table talk (`#table-talk`), sources (`#sources`).
-  What a top, rim, underside and the board carry is on the Build page (`print.html#parts`; the head script forwards
-  the old `#set` there, before the language redirect). A section bar under the site's bar
+  (`#reading`), first strategy with the four openings (`#strategy`), table talk (`#table-talk`), and a last line
+  (`.note.coda`) to the Sources page. What a top, rim, underside and the board carry is on the Build page
+  (`print.html#parts`), and the Sources have a page of their own (`sources.html`); the head script forwards the old
+  `#set`, `#sources` and `#src-…` there, before the language redirect. A section bar under the site's bar
   links them and, on phones, stays at the top. Keep those ids: the play page, the advisor, Build and the home page
   link to them. Every section is built the same way: the one `.wrap` (one left edge, the page's full width for its
   tables, boards and grids), a `.head` with its mark (a reading stack from `data/set.json` site_marks: 將軍, 棋子,
@@ -364,13 +365,16 @@ site use the custom domain, and `tests/test_site.py` holds that.
   it exported itself ("No valid nozzle found"); slice the project-settings files with `--load-settings` and
   `--load-filaments` from `out/x2d/`.
 - **The guide's footnotes are generated** (`src/refs.py`) from `ref/glyphs/SOURCES.md`, `src/glyphs.py`'s TOPS and
-  LINEAGE and `ref/sayings-and-talk.md`; never type a source link by hand. **So is its Sources** (`#sources`), a
+  LINEAGE and `ref/sayings-and-talk.md`; never type a source link by hand. **So is the Sources page**
+  (`docs/sources.html`, its own `css/sources.css`; the site's bar with no page of it current, the 出處 mark over its
+  h1, and every page's footer leads to it from its Source column), a
   bibliography of the same records: `refs.bibliography()` groups every source the footnotes cite by what it supports
   (glyph forms, etymologies, readings, sayings, the model), each once per group, with its home, publisher, licence
   where the site reuses its material and what it was used for, all from `refs.SOURCES` (the one place to add a source;
-  a footnote citing a source with no entry there fails the build). `just i18n` writes it into guide.html between its
+  a footnote citing a source with no entry there fails the build). `just i18n` writes it into sources.html between its
   two markers, each English text a unit of its own; every footnote record carries its entry's id (`bib`), and the
-  footnote card links to it. `tests/test_site.py` holds the page to what the generator writes.
+  footnote card links to it on the Sources page in its own language (`sources.html#src-…`, relative, so each language
+  stays in its own). `tests/test_site.py` holds the page to what the generator writes.
 - **Translated data fields are locked:** `data/i18n/data-lock.json` fingerprints each English field and its `*_zh`
   twin, and the build fails when the English changes and the Chinese doesn't.
 
