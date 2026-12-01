@@ -156,6 +156,37 @@ video.wide{width:100%;border-radius:22px;background:#cdbfae;margin-top:clamp(20p
 .boardstage{position:relative;aspect-ratio:4/3;border-radius:22px;background:radial-gradient(120% 90% at 50% 35%,#efe7da 0%,#cdbfae 80%);overflow:hidden;color:#6b5a48}
 .boardstage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
 .boardstage canvas:active{cursor:grabbing}
+/* --- the landing page's story: four chapters, each a heading, a few sentences, one picture and one button; on a wide
+   screen the picture beside the words, on alternating sides, and on a phone under the heading ------------------- */
+.ch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"head vis" "body vis";column-gap:clamp(24px,5vw,72px);
+  align-items:center}
+.ch.flip{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"vis head" "vis body"}
+.ch .head{grid-area:head;align-self:end;margin-bottom:.2em}
+.ch-vis{grid-area:vis;min-width:0}
+.ch-body{grid-area:body;align-self:start}
+.ch-body p{margin:0 0 .8em}
+.ch-body .btns{margin-top:18px}
+.ch-vis img,.ch-vis video{width:100%;height:auto;border-radius:18px;background:#cdbfae}
+.ch-board{max-width:min(440px,100%);margin-inline:auto}
+.ch-board .ch-ar .ar{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.ch-board .ch-ar .ah{fill:var(--xq-accent,#dcb873)}
+.ch-lin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.5vw,16px)}
+.ch-lin img{width:100%;height:auto;border-radius:12px;background:#d3b7a7}
+.band:not(.brown) .status{color:var(--mute);border-left-color:var(--bronze)}
+.band:not(.brown) .head .slash{color:var(--mute)}
+@media(max-width:900px){.ch,.ch.flip{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "vis" "body";row-gap:18px}
+  .ch .head{margin-bottom:0}.ch-vis img.tall{max-height:70vh}}
+/* --- the Build page: each step beside the picture of what it makes, above it on a phone ------------------------- */
+.bstep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:center}
+.bstep.flip{grid-template-columns:minmax(0,.9fr) minmax(0,1fr)}
+.bvis{margin:0}
+.bvis img,.bvis video{width:100%;height:auto;border-radius:18px;background:#cdbfae}
+.bvis figcaption{font:400 15px/1.4 var(--kai);color:var(--mute);margin-top:8px}
+@media(max-width:900px){.bstep,.bstep.flip{grid-template-columns:minmax(0,1fr)}.bstep .bvis{order:-1}}
+/* the gallery's first picture across two columns: five fill two rows of three, or of two */
+.gallery.lead figure:first-child{grid-column:span 2}
+.gallery.lead figure:first-child img{aspect-ratio:auto;height:100%;min-height:0}
+@media(max-width:640px){.gallery.lead figure:first-child{grid-column:auto}.gallery.lead figure:first-child img{aspect-ratio:16/10;height:auto}}
 .list{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .list li{padding-left:26px;position:relative}
 .list li::before{content:"";position:absolute;left:4px;top:.62em;width:9px;height:9px;border-radius:50%;background:var(--bronze)}
@@ -209,6 +240,12 @@ dialog.viewer button{background:rgba(242,233,216,.12);color:var(--line);border:1
 .steps h3 small{font:400 14px/1 var(--sans);color:var(--mute)}
 .steps p{margin:0;color:var(--mute);font-size:15px}
 .steps .btn{font:700 14px/1.2 var(--sans);justify-self:end}
+/* each file's picture beside it (on a phone above it); a file with no picture lets its words take the space */
+.steps li{grid-template-columns:52px 128px minmax(0,1fr) auto}
+.steps .thumb{grid-column:2;grid-row:1;width:128px;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:#cdbfae}
+.steps li > div{grid-column:3;grid-row:1}
+.steps li > .btn{grid-column:4;grid-row:1}
+.steps li:not(:has(.thumb)) > div{grid-column:2/4}
 .also{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:18px}
 .also span{font:700 15px/1 var(--kai);margin-right:4px}
 .also .btn{font:700 14px/1.2 var(--sans);min-height:40px;padding:10px 16px}
@@ -284,8 +321,11 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
   .foot{grid-template-columns:repeat(2,minmax(0,1fr))}.foot .fbrand{grid-column:1/-1}}
 @media(max-width:640px){.cols,.gallery{grid-template-columns:minmax(0,1fr)}.picker{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
   .picker .side-label{grid-column:1/-1;margin-top:4px}.say.mark{font-size:38px}.brand span{display:none}
-  .steps li{grid-template-columns:40px minmax(0,1fr);gap:12px}.steps li::before{width:36px;height:36px;font-size:17px}
-  .steps .btn{grid-column:1/-1;justify-self:stretch;justify-content:center}}
+  .steps li{grid-template-columns:40px minmax(0,1fr);gap:12px}.steps li::before{width:36px;height:36px;font-size:17px;grid-row:2}
+  .steps .thumb{grid-column:1/-1;grid-row:1;width:100%;aspect-ratio:16/7}
+  .steps li > div,.steps li:not(:has(.thumb)) > div{grid-column:2;grid-row:2}
+  .steps li:not(:has(.thumb))::before{grid-row:1}.steps li:not(:has(.thumb)) > div{grid-row:1}
+  .steps li > .btn{grid-column:1/-1;grid-row:auto;justify-self:stretch;justify-content:center}}
 @media(max-width:400px){.tools{gap:10px}.now{gap:10px}.now .what{font-size:15px}.tools button{padding:9px 13px}}
 @media(max-width:359px){.tools button{padding:9px 12px}.tools button .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 @media(max-width:640px){.site-nav nav{gap:0;margin-right:-6px}.site-nav nav a{font-size:14px;padding:8px 7px}

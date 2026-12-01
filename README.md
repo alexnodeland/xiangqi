@@ -101,7 +101,7 @@ with every part's filament pre-assigned, plus STL and STEP. The details are in *
 
 ## 📚 Learn as you play
 
-The **[companion guide](https://xiangqi.alexnodeland.com/guide.html)** starts with **[how to play](https://xiangqi.alexnodeland.com/guide.html#play)**: the goal and the rules in a minute. Then **[one card per piece](https://xiangqi.alexnodeland.com/guide.html#pieces)**:
+**[Learn the pieces](https://xiangqi.alexnodeland.com/guide.html)**, the site's guide, starts with **[how to play](https://xiangqi.alexnodeland.com/guide.html#play)**: the goal and the rules in a minute. Then **[one card per piece](https://xiangqi.alexnodeland.com/guide.html#pieces)**:
 
 - how it moves: the lid's diagram, the rule, the saying players use where there is one (馬走日, 象走田),
   and a board to try it on

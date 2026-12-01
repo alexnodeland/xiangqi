@@ -57,10 +57,23 @@ site use the custom domain, and `tests/test_site.py` holds that.
   Its piece lines and table talk come from `data/set.json`; its rules are the guide's "rules in a minute" sentences,
   some cut short at a sentence break, with their translations cut the same way. After any change, make its PDFs with
   `page.pdf()` in all three languages: each side must fit its card.
-- **The landing page's loops** load as they near the screen (`data-poster`, played by an IntersectionObserver), so a
-  phone doesn't download 3.4 MB of video on arrival.
-- **The bar** links Print, Guide, Play and Studio (象棋 is home; the footer keeps the home page's sections; Play is 下棋 in
-  both Chinese bars). Down to 320 px they fit beside the brand and the language switch only because `site.css` tightens
+- **The landing page tells one story** (curiosity, experience, ownership, making): a hero (象棋, "A chess set you learn
+  to read.", one sentence, Learn the pieces and Build it, and the live piece to turn) and four chapters in the bar's
+  order, Learn it, Play it, Design it, Build it. Each chapter is a mark, a heading, one to three sentences, ONE picture
+  and ONE button to its page (`.ch` in site.css; the picture on alternating sides on a wide screen, under the heading
+  on a phone). Every picture the site can draw is drawn live, so it follows the reader's studio design: three lineage
+  tiles (`xq-lin`), a board after 炮二平五 and 馬八進七 drawn by `try-moves.js` (`#playBoard`, so the home page loads
+  guide.css), the folding board's viewer (`viewer.js` finds it by id, so it stays here); only Build's exploded piece is a
+  render, marked `data-render` for phase 2 to recolour. Keep it that way: anything more belongs on the page a chapter
+  leads to. Old anchors go where their content went (the head
+  script: `#board` to the Build page, `#play` to the guide, `#downloads` to Build).
+- **The Build page shows every step beside what it makes** (`.bstep`, above it on a phone): each file's render in the
+  list (`PIC` in its script; the hinge test has none), the exploded piece by what to buy, the open case by the pauses,
+  and the finished case (`#board`: the board is the case, the fold loop, Up close, the flyover and assembly loops). Its
+  loops load as they near the screen (`data-poster`, an IntersectionObserver), so a phone doesn't download 3.4 MB of
+  video on arrival.
+- **The bar** links Learn, Play, Design and Build, the landing page's story in order (象棋 is home; Play is 下棋 in both
+  Chinese bars), and each page's heading matches it: Learn the pieces, Design your set, Build your own. Down to 320 px they fit beside the brand and the language switch only because `site.css` tightens
   their spacing below 400 px: check that width again when adding a link. The language switch is a
   `<details class="langs">` dropdown; `src/i18n.py` points its links at the same page in each language and stamps its
   button with the page's language. Keep the bar the same on every page (a test holds it).
