@@ -201,3 +201,40 @@ test("the live flyover is render/animate.py's: its frames, its camera on its piv
   const start = new Function(`${loops.match(/const BACK = [^\n]+/)[0]}\n${loops.match(/const FILES = [^\n]+/)[0]}\nreturn ${loops.slice(loops.indexOf("export const START = ") + 21, loops.indexOf("\n", loops.indexOf("...FILES.filter")) )};`)();
   assert.deepEqual(start.map(r => r.map(v => typeof v === "number" ? +v.toFixed(1) : v)), want.map(r => r.map(v => typeof v === "number" ? +v.toFixed(1) : v)));
 });
+
+test("the live settling set is render/animate.py's assemble(): each piece's delay, height and landing, and the camera", () => {
+  const anim = read("render/animate.py"), asm = anim.slice(anim.indexOf("def assemble():"), anim.indexOf("\nfor name, fn in"));
+  const loops = read("docs/js/loops.js"), shot = loops.slice(loops.indexOf("  assemble: {"), loops.indexOf("// the start position"));
+  assert.match(asm, /n = 8 \* FPS/); assert.match(shot, /frames: 8 \* FPS, exposure: -0\.7/);
+  // a piece's timing, formula for formula
+  assert.ok(asm.includes("delay = int((0.06 + 0.22 * (ay - 34.5) / 69.0 + 0.04 * abs(x) / 92.0) * n)"));
+  assert.ok(shot.includes("delay = F(0.06 + 0.22 * (ay - 34.5) / 69.0 + 0.04 * Math.abs(x) / 92.0)"));
+  assert.ok(asm.includes("high = z + 70 + 0.25 * ay")); assert.ok(shot.includes("high = z + 70 + 0.25 * ay"));
+  assert.ok(asm.includes("land = min(delay + int(0.22 * n), int(0.62 * n))")); assert.ok(shot.includes("land = Math.min(delay + F(0.22), F(0.62))"));
+  assert.ok(asm.includes("for f, zz, spin in ((1, high, 90), (delay, high, 90), (land, z, 0), (int(0.78 * n), z, 0),\n                            (int(0.96 * n), high, 90), (n, high, 90)):"));
+  assert.ok(shot.includes("const at = [1, delay, land, F(0.78), F(0.96), n];"));
+  assert.ok(shot.includes("[high, high, z, z, high, high]")); assert.ok(shot.includes("[90, 90, 0, 0, 90, 90]"));
+  assert.match(asm, /z = T \+ 4\.5/); assert.match(shot, /z = T \+ 4\.5/);
+  // the camera: wide and close, keyed at the same fractions, lens 42
+  const wide = asm.match(/wide = \(Vector\(\(([-\d., ]+)\)\), Vector\(\(([-\d., ]+)\)\)\)/), close = asm.match(/close = \(Vector\(\(([-\d., ]+)\)\), Vector\(\(([-\d., ]+)\)\)\)/);
+  assert.ok(shot.includes(`wide = [[${wide[1]}], [${wide[2]}]]`), "the wide view");
+  assert.ok(shot.includes(`close = [[${close[1]}], [${close[2]}]]`), "the close view");
+  assert.match(asm, /cam = camera\(\*wide, lens=42\)/); assert.match(shot, /camera: \[\[0\.26, -0\.40, 0\.33\], \[0, 0, 0\.035\], 42\]/);
+  assert.ok(asm.includes("for f, (loc, tgt) in ((1, wide), (int(0.08 * n), wide), (int(0.62 * n), close), (int(0.80 * n), close),\n                          (int(0.97 * n), wide), (n, wide)):"));
+  assert.ok(shot.includes("const W = track(wide), C = track(close), at = [1, F(0.08), F(0.62), F(0.80), F(0.97), n], by = [W, W, C, C, W, W];"));
+  // and its still is a frame the pieces hold on their points, with the camera close
+  const key = JSON.parse(PASSES.match(/^KEY = (\{[^}]*\})/m)[1]).assemble, n = 192;
+  assert.ok(key >= Math.floor(0.62 * n) && key <= Math.floor(0.78 * n), "landed (by 0.62 n) and not yet lifting (0.78 n)");
+});
+
+test("one loop plays at a time, and loops as visible as each other take turns, a whole loop each", () => {
+  const loops = read("docs/js/loops.js");
+  // the most visible plays; a tie goes to the one that has played fewer turns, then the one nearer the middle
+  assert.match(loops, /if \(s\.visible < most - 0\.01\) continue;/);
+  assert.match(loops, /if \(!rank \|\| s\.turns < rank\[0\] \|\| \(s\.turns === rank\[0\] && d < rank\[1\]\)\)/);
+  // a turn is a loop back at its start; then the choice is made again
+  assert.match(loops, /const round = f < s\.f;/);
+  assert.match(loops, /if \(round\) \{ s\.turns\+\+; choose\(\); return; \}/);
+  // and only one draws: tick draws the playing loop alone
+  assert.match(loops, /const s = live\.get\(playing\);/);
+});

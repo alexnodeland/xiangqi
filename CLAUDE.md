@@ -305,11 +305,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
     gives a page without one) is handed to `docs/js/loops.js` as it nears the screen, after its still shows: three.js
     and the set's models, scripted from `render/animate.py` (a test holds the keys and camera to it), lit as its scene,
     through the shot's LUT, with GTAO, the key's shadow, MSAA, SMAA and 2x supersampling. It fades in on the still's
-    own key frame and plays on; one plays at a time, only on screen and in a visible tab; the original-colours button
+    own key frame and plays on; one plays at a time (the most visible; loops as visible as each other, like the Build
+    page's side-by-side flyover and settling set, take turns, a whole loop each), only on screen and in a visible
+    tab; the original-colours button
     holds it hidden while the video plays; reduced motion keeps the still. Each loop's `gain` (the light before the
     LUT) is fitted on the script's own colours against its EEVEE frames and checked on the other designs. Live so far,
-    CIEDE2000 against the EEVEE frames: the fold 0.7, the flyover 1.3-1.5; next assemble, then the exploded piece
-    (which needs per-layer models).
+    CIEDE2000 against the EEVEE frames: the fold 0.7, the flyover 1.3-1.5, the settling set (assemble) 0.9-1.0; next
+    the exploded piece (which needs per-layer models).
   - **Trap, render/animate.py under Blender 5:** its `smooth()` and the flyover's linear keys reach for
     `action.fcurves`, which Blender 5's layered actions don't have, so both are silently skipped: every key keeps
     Blender's default ease in and out (a Bezier between two flat-handled keys is smoothstep), and the site's videos

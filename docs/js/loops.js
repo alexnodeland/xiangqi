@@ -65,6 +65,40 @@ export const SHOTS = {
       return { orbit: f => keyed(keys, f) };
     },
   },
+  assemble: {
+    frames: 8 * FPS, exposure: -0.7, gain: 0.89, world: [[0.80, 0.78, 0.74], 0.6], plane: 4,
+    lights: [[[0.25, -0.45, 0.6], [40, 0, 25], 45, 0.6], [[-0.5, 0.1, 0.4], [-20, -60, 0], 14, 0.8], [[0.0, 0.3, 0.7], [-25, 0, 0], 14, 0.8]],
+    camera: [[0.26, -0.40, 0.33], [0, 0, 0.035], 42],
+    /** All 32 pieces hover above the board, settle onto their points front ranks first, hold, and lift away; the
+     * camera drifts in as they settle and back out as they lift. animate.py assemble()'s keys, eased as Blender's. */
+    async build({ root, dress, zUp }) {
+      const n = this.frames, z = T + 4.5, F = x => Math.floor(x * n);
+      const lift = new THREE.Group(); lift.position.z = R_K * S; root.add(lift);
+      const board = zUp(await model("board")); dress(board); lift.add(board);
+      const pieces = await Promise.all(START.map(async ([side, kind, x, y, rot]) => {
+        const p = zUp(await model(`${side}-${kind.toLowerCase()}`)); dress(p);
+        const ay = Math.abs(y), delay = F(0.06 + 0.22 * (ay - 34.5) / 69.0 + 0.04 * Math.abs(x) / 92.0);
+        const high = z + 70 + 0.25 * ay, land = Math.min(delay + F(0.22), F(0.62));
+        const at = [1, delay, land, F(0.78), F(0.96), n];
+        p.position.set(x * S, y * S, z * S);
+        lift.add(p);
+        return { p, rot, height: at.map((f, i) => [f, [high, high, z, z, high, high][i]]), spin: at.map((f, i) => [f, [90, 90, 0, 0, 90, 90][i]]) };
+      }));
+      // the camera: location and Blender's own Euler angles (track -Z to the target, Y up), keyed and eased per channel
+      const wide = [[0.26, -0.40, 0.33], [0, 0.0, 0.035]], close = [[0.215, -0.345, 0.27], [0, -0.024, 0.0]];
+      const track = ([loc, tgt]) => {
+        const c = new THREE.PerspectiveCamera(); c.up.set(0, 0, 1); c.position.set(...loc); c.lookAt(...tgt);
+        const e = new THREE.Euler().setFromQuaternion(c.quaternion, "ZYX");
+        return [...loc, e.x, e.y, e.z];
+      };
+      const W = track(wide), C = track(close), at = [1, F(0.08), F(0.62), F(0.80), F(0.97), n], by = [W, W, C, C, W, W];
+      const channels = W.map((_, k) => at.map((f, i) => [f, by[i][k]]));
+      return {
+        frame: f => { for (const q of pieces) { q.p.position.z = keyed(q.height, f) * S; q.p.rotation.set(0, 0, (q.rot + keyed(q.spin, f)) * Math.PI / 180, "ZYX"); } },
+        camera: f => { const v = channels.map(c => keyed(c, f)); return { loc: v.slice(0, 3), euler: v.slice(3) }; },
+      };
+    },
+  },
 };
 // the start position, as animate.py lays it out: [side, kind, x, y (mm), turn (degrees)]
 const BACK = ["Chariot", "Horse", "Elephant", "Advisor", "General", "Advisor", "Elephant", "Horse", "Chariot"];
@@ -160,7 +194,14 @@ export async function loop(canvas, { shot, mats, off = new Set(), studio, cells,
   const [loc, tgt, lens] = D.camera, three = v => new THREE.Vector3(v[0], v[2], -v[1]);
   const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.01, 20);
   // where the camera is at frame f: still, or on its pivot (about Blender's z at the origin), looking at its target
+  const toThree = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);  // Blender's z up
   const cameraAt = f => {
+    if (motion.camera) {  // keyed: its location and Blender's Euler angles (XYZ, which is three's "ZYX")
+      const { loc: l, euler } = motion.camera(f);
+      camera.position.copy(three(l));
+      camera.quaternion.copy(toThree).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...euler, "ZYX")));
+      return;
+    }
     const a = motion.orbit ? motion.orbit(f) : 0, c = Math.cos(a), s = Math.sin(a);
     camera.position.copy(three([loc[0] * c - loc[1] * s, loc[0] * s + loc[1] * c, loc[2]]));
     camera.lookAt(three(tgt));
@@ -236,16 +277,37 @@ function tick(t) {
   const s = live.get(playing);
   if (s.t0 === undefined) s.t0 = t - ((s.f || s.key) - 1) / FPS * 1000;  // on from the frame it shows
   const f = 1 + Math.floor(((t - s.t0) / 1000) * FPS) % s.loop.frames;
-  if (f !== s.f) { s.f = f; s.loop.frame(f); }
+  if (f !== s.f) {
+    const round = f < s.f;  // back at its start: a whole loop played
+    s.f = f; s.loop.frame(f);
+    if (round) { s.turns++; choose(); return; }  // its turn may pass; choose() asks for the next frame of whichever plays
+  }
   raf = requestAnimationFrame(tick);
 }
-function choose() {  // the most visible loop plays; the others hold their frame
-  let best = null, area = 0;
-  for (const [v, s] of live) if (!s.held && s.visible > area) { area = s.visible; best = v; }
+// The most visible loop plays and the others hold their frame. Loops as visible as each other (side by side, as the
+// Build page's flyover and settling set are on a wide screen) take turns, a whole loop each: the one that has played
+// fewer turns, then the one nearer the screen's middle.
+function choose() {
+  const shown = [...live].filter(([, s]) => !s.held && s.visible);
+  const most = Math.max(0, ...shown.map(([, s]) => s.visible));
+  let best = null, rank = null;
+  for (const [v, s] of shown) {
+    if (s.visible < most - 0.01) continue;
+    const r = v.getBoundingClientRect(), d = Math.hypot((r.left + r.right) / 2 - innerWidth / 2, (r.top + r.bottom) / 2 - innerHeight / 2);
+    if (!rank || s.turns < rank[0] || (s.turns === rank[0] && d < rank[1])) { rank = [s.turns, d]; best = v; }
+  }
   if (best !== playing) { if (playing && live.get(playing)) live.get(playing).t0 = undefined; playing = best; }
   if (playing && !raf) raf = requestAnimationFrame(tick);
 }
 addEventListener("visibilitychange", () => { if (!document.hidden) { for (const s of live.values()) s.t0 = undefined; choose(); } });
+// two loops on screen at once: as the reader scrolls (which the observer doesn't report while both stay whole), the
+// one nearer the middle takes over, a choice a frame at most
+let choosing = false;
+addEventListener("scroll", () => {
+  if (live.size < 2 || choosing) return;
+  choosing = true;
+  requestAnimationFrame(() => { choosing = false; choose(); });
+}, { passive: true });
 const place = (v, c) => Object.assign(c.style, { left: `${v.offsetLeft}px`, top: `${v.offsetTop}px`, width: `${v.offsetWidth}px`,
   height: `${v.offsetHeight}px`, borderRadius: getComputedStyle(v).borderRadius });
 
@@ -265,7 +327,7 @@ export async function take(v, { mats, off, studio, key = 1 }) {
   l.size(Math.max(1, v.offsetWidth), Math.max(1, v.offsetHeight));
   place(v, canvas);
   v.after(canvas);
-  const s = { canvas, loop: l, f: key, key, visible: 0, held: false };
+  const s = { canvas, loop: l, f: key, key, visible: 0, held: false, turns: 0 };
   s.ro = new ResizeObserver(() => { place(v, canvas); l.size(Math.max(1, v.offsetWidth), Math.max(1, v.offsetHeight)); l.frame(s.f); });
   s.ro.observe(v);
   live.set(v, s);

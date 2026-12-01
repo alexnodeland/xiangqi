@@ -208,10 +208,10 @@ export function release(v) {
 const loopsShown = new Map();  // video -> {poster, dataPoster, controls, url, playing, button, ro, hostStatic}
 // the loops played live over their still (js/loops.js, three.js and the set's models, loaded only as such a loop nears
 // the screen; js/terms.js gives the page three.js's import map for them); the others stay stills
-export const LIVE = new Set(["fold", "flyover"]);
+export const LIVE = new Set(["fold", "flyover", "assemble"]);
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let loops = null;
-const liveLoops = () => loops || (loops = import("./loops.js?v=d6833220c7").catch(e => { loops = null; throw e; }));  // not kept if it fails
+const liveLoops = () => loops || (loops = import("./loops.js?v=f3bca6162c").catch(e => { loops = null; throw e; }));  // not kept if it fails
 
 /** The button over a loop's still that plays the original video, in its original colours, and goes back. */
 function control(v, s) {
