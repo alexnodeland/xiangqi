@@ -224,16 +224,11 @@ def test_glossary_simplified_is_opencc():
 
 
 def test_pages_mark_only_known_terms():
-    """Every word the site marks for a popover has a glossary entry. The guide's board marks each piece as
-    bp:<side>/<piece> (terms.js opens that piece's card) from a template: the template's pieces must exist."""
+    """Every word the site marks for a popover has a glossary entry."""
     for path in sorted((ROOT / "docs").glob("*.html")):
         html = path.read_text(encoding="utf-8")
         used = set(re.findall(r'data-term="([^"]+)"', html))
         used = {u for u in used if not u.startswith("fn:${")}  # the guide's footnotes: tests/test_site.py checks them
-        if "bp:${k}/${id}" in used:
-            used.discard("bp:${k}/${id}")
-            fed = set(re.findall(r'"(chariot|horse|elephant|advisor|general|cannon|soldier)"', html))
-            assert fed and fed <= {p["id"] for p in DATA["pieces"]}, fed
         assert used <= set(GLOSSARY), "%s marks unknown terms: %s" % (path.name, sorted(used - set(GLOSSARY)))
 
 

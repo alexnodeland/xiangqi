@@ -282,14 +282,6 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
 .tc-src{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
 .tc-src a{color:var(--line);text-decoration:underline;text-underline-offset:3px}
 .tc-src .w{color:#fff;font-weight:700;margin-right:6px}
-.tc-more{display:inline-block;margin-top:10px;color:var(--line);font:700 14px/1.2 var(--kai);text-decoration:underline;text-underline-offset:3px}
-.tc-top{width:52px;height:52px;border-radius:50%;flex:none}
-/* after a card's link carries the reader down the page: one tap takes them back to where they were */
-.backpill{position:fixed;z-index:110;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:8px;
-  background:var(--board3);color:var(--line);border:1.5px solid rgba(242,233,216,.5);border-radius:999px;padding:11px 18px;font:700 15px/1 var(--kai);
-  box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;min-height:44px}
-.backpill[hidden]{display:none}.backpill svg{width:16px;height:16px}
-@media(pointer:coarse){.backpill{bottom:calc(84px + env(safe-area-inset-bottom))}}
 .tc-head{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
 .tc-head b{font:700 18px/1.2 var(--kai);color:#fff}
 .tc-head span{font-size:13px;color:var(--line2)}

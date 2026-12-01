@@ -49,46 +49,57 @@ test("the site draws every diagram, with every mark and arrow the lid has", () =
   }
 });
 
-test("the guide builds one card per piece: name, diagram, saying, rule, board and both sides", async () => {
+test("the Learn page's widget: one card per piece, built from the data, each with its diagram, rule, board's place and both sides", async () => {
   const html = read("docs/guide.html");
   const script = html.match(/<script>\n\{\n([\s\S]*?)\n\}\n<\/script>/)[1];
   assert.match(script, /import\("\.\/" \+ R \+ "js\/try-moves\.js\?v=[0-9a-f]+"\)/, "the module is imported by a ./ path");
-  // the page, as far as the script touches it
-  const el = () => ({ innerHTML: "", html: "", insertAdjacentHTML(_, h) { this.html += h; } });
-  const els = { board: el(), pieces: el(), jump: el(), open: el() }, tbody = el(), mounted = [];
-  const doc = {
-    documentElement: { dataset: {} },
-    getElementById: id => els[id],
-    querySelector: sel => (sel === "#talk tbody" ? tbody : { sel }),
-    querySelectorAll: () => [],
-  };
+  // the page, as far as the script touches it before its data arrives: a stand-in that records what's written
+  const node = () => ({ innerHTML: "", children: [], dataset: {}, style: {}, classList: { add() {}, remove() {}, toggle() {} },
+    setAttribute() {}, addEventListener() {}, querySelector: () => node(), querySelectorAll: () => [], insertAdjacentHTML() {}, scrollIntoView() {} });
+  const els = { pw: node(), open: node(), secnav: null }, mounted = [];
+  const doc = { documentElement: { dataset: {} }, body: node(), getElementById: id => (id in els ? els[id] : node()),
+    querySelector: () => node(), querySelectorAll: () => [] };
   const files = { "data/set.json": SET, "data/move-guide.json": GUIDE };
   const fetchStub = async url => ({ json: async () => files[url] });
-  const M = { diagram, mount: (target, kind) => mounted.push([target.sel, kind]) };
-  const run = new Function("document", "window", "fetch", "matchMedia", "location", "__M",
-    script.replace(/import\("\.\/" \+ R \+ "js\/try-moves\.js\?v=[0-9a-f]+"\)/, "Promise.resolve(__M)"));
-  run(doc, {}, fetchStub, () => ({ matches: false }), { hash: "" }, M);
-  for (let i = 0; i < 20 && !els.jump.innerHTML.includes("soldier"); i++) await new Promise(r => setTimeout(r, 5));
+  const M = { diagram, mount: (target, kind) => mounted.push(kind) };
+  // the cards are strings built apart from the page's wiring: the script hands its builders back to the test
+  const run = new Function("document", "window", "fetch", "matchMedia", "location", "history", "addEventListener", "__M",
+    script.replace(/import\("\.\/" \+ R \+ "js\/try-moves\.js\?v=[0-9a-f]+"\)/, "Promise.resolve(__M)") + "\n;return { cardOf, startOf };");
+  const { cardOf, startOf } = run(doc, {}, fetchStub, () => ({ matches: false }), { hash: "" }, { replaceState() {} }, () => {}, M);
+  for (let i = 0; i < 20 && !els.pw.innerHTML.includes("pw-pick"); i++) await new Promise(r => setTimeout(r, 5));
 
-  const cards = [...els.pieces.html.matchAll(/<article class="piece" id="(\w+)">([\s\S]*?)<\/article>/g)];
-  assert.deepEqual(cards.map(c => c[1]), SET.pieces.map(p => p.id), "one card per piece, in the data's order");
-  for (const [, id, body] of cards) {
-    const p = SET.pieces.find(x => x.id === id);
-    const at = s => body.indexOf(s);
+  // the picker: the starting position, then each piece in the data's order, each carrying the piece's name as its id,
+  // so #horse lands on it; the card starts at the starting position, with no board mounted
+  assert.deepEqual([...els.pw.innerHTML.matchAll(/role="tab" id="([\w-]+)" data-p="(\w+)"/g)].map(m => m[2]),
+    ["start", ...SET.pieces.map(p => p.id)]);
+  assert.deepEqual([...els.pw.innerHTML.matchAll(/role="tab" id="([\w-]+)"/g)].slice(1).map(m => m[1]), SET.pieces.map(p => p.id));
+  assert.deepEqual(mounted, [], "no piece's board until one is chosen");
+  assert.match(startOf(SET), /<div class="board" id="board"[^>]*><svg viewBox="0 0 920 1136"/);
+  assert.equal((startOf(SET).match(/class="bp"/g) || []).length, 32, "the starting position: 32 pieces, each choosing itself");
+
+  for (const p of SET.pieces) {
+    const g = GUIDE.pieces.find(x => x.id === p.id), body = cardOf(SET, p, g, M), at = s => body.indexOf(s), id = p.id;
     assert.ok(at(`<h3>${p.en}</h3>`) >= 0, id + " name");
     assert.equal((body.match(/<svg class="mg"/g) || []).length, 1, id + " diagram");
     assert.equal((body.match(/<p class="rule">/g) || []).length, 1, id + " rule, stated once");
     assert.ok(body.includes(p.rule.replace(/'/g, "&#39;")), id + " rule text");
+    // the board's place comes first, so it sits at one height for every piece
+    assert.ok(at('<div class="pw-slot">') >= 0 && at('<div class="pw-slot">') < at('<svg class="mg"'), id + " board first");
     assert.ok(at('<div class="side red">') > at('<p class="rule">') && at('<div class="side black">') > at('<div class="side red">'), id + " sides after the rule");
     // the saying that names the move, with its readings, where the data records one
-    const sy = p.move_saying && SET.glossary.find(g => g.id === p.move_saying);
+    const sy = p.move_saying && SET.glossary.find(x => x.id === p.move_saying);
     assert.equal(body.includes('class="msay"'), !!sy, id + " saying");
     if (sy) assert.ok(body.includes(`<span class="sr">${sy.mark}, `), id + " saying " + sy.mark);
+    // each side: its top, character and readings in view; its story with the lineage tile, and its saying, one tap away;
+    // and every footnote its data cites
+    for (const k of ["red", "black"]) {
+      const d = p[k], i = at(`<div class="side ${k}">`), part = body.slice(i, body.indexOf("</details></div>", i));
+      assert.ok(part.includes(`img/tops/${k}-`) && part.includes(d.pinyin) && part.includes(d.jyutping), `${id} ${k} head`);
+      assert.equal((part.match(/<details class="sd-more">/g) || []).length, 2, `${id} ${k} story and saying folded`);
+      assert.ok(part.includes(`img/lineage/${k}-`) && part.includes(d.saying.text), `${id} ${k} tile and saying`);
+      for (const key of Object.keys(d.refs || {})) assert.ok(part.includes(`data-term="fn:${id}/${k}/${key}"`), `${id} ${k} footnote ${key}`);
+    }
   }
   assert.deepEqual(SET.pieces.filter(p => p.move_saying).map(p => p.id).sort(), ["elephant", "horse"]);
-  // each card's board is mounted in its own card
-  assert.deepEqual(mounted, SET.pieces.map(p => [`#${p.id} .move`, p.id]));
-  // the jump list: how to play, then the pieces in the cards' order; no "Try the moves"
-  assert.deepEqual([...els.jump.innerHTML.matchAll(/href="#(\w+)"/g)].map(m => m[1]), SET.pieces.map(p => p.id));
   assert.doesNotMatch(html, /href="#try"|id="try"/);
 });

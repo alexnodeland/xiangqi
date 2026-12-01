@@ -77,9 +77,24 @@ site use the custom domain, and `tests/test_site.py` holds that.
   their spacing below 400 px: check that width again when adding a link. The language switch is a
   `<details class="langs">` dropdown; `src/i18n.py` points its links at the same page in each language and stamps its
   button with the page's language. Keep the bar the same on every page (a test holds it).
-- **The piece cards** (the guide's `#pieces`, one per piece: name, how it moves, its two sides). The guide's inline
-  script builds them only after `data/set.json`, `data/move-guide.json` and `docs/js/try-moves.js` have all loaded,
-  then calls `mount(el, kind)` on each card; nothing waits on static markup or script order.
+- **The Learn page** (`docs/guide.html`) runs: intro, how to play (`#play`), the pieces (`#pieces`), reading a move
+  (`#reading`), first strategy with the four openings (`#strategy`), table talk (`#table-talk`), the set itself
+  (`#set`: what a top, rim, underside and the board carry), sources (`#sources`). A section bar under the site's bar
+  links them and, on phones, stays at the top. Keep those ids: the play page, the advisor, Build and the home page
+  link to them.
+- **The pieces widget** (the guide's `#pieces`): a picker (the starting position, then the seven pieces) over one card,
+  and ONE board on the page. The starting position's pieces choose themselves in the card; a piece's card holds its
+  name, its board to try (`mount(slot, kind)`, re-mounted on each choice, so only one board exists at a time), the lid's
+  diagram and rule, and its two sides (top, character, readings; the story and the underside saying folded in
+  `<details>`; a Red/Black toggle on phones, two columns on wider screens). The board comes first in the card and at
+  one height for every piece, so switching never moves it. A tap on the picker or a piece on the board (which opens on
+  that piece's side), a touch swipe anywhere on the card (the board answers only taps, so a swipe never moves a
+  piece; the card pans only vertically), the arrow keys on the picker and the address all choose: `#horse` (the
+  advisor's "in the guide" links) lands on the horse, `#pieces` only scrolls and keeps the piece chosen, and the
+  address follows the choice by `replaceState`. The studio-colours note sits above the picker, by the pictures that
+  follow the design; never put one by a render. The inline script builds it only after `data/set.json`, `data/move-guide.json` and
+  `docs/js/try-moves.js` have all loaded (without try-moves.js the cards still show the rule and both sides); the card
+  builders (`cardOf`, `startOf`) are strings apart from the wiring, which the test runs.
   - **The diagram is the lid's.** `data/move-guide.json` is read by `src/guide.py` and drawn by try-moves.js
     `diagram()`. When you change it, `out/board/guide.json` and `guide-preview.png` must stay byte-identical unless
     the lid is meant to change.
@@ -88,9 +103,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - **A saying** sits beside the diagram only where one is sourced (`move_saying` in `data/set.json`; the search is
     in `ref/sayings-and-talk.md`).
   - **Tests:** `tests/moves.test.mjs` holds the rules and every line a board can say. `tests/guide-cards.test.mjs`
-    runs the card builder against the data. Both fail when a `t("…")` string has no "js" translation.
+    runs the card builders against the data (seven cards in data order, one diagram and rule each, both sides with
+    every footnote, no board until a piece is chosen). Both fail when a `t("…")` string has no "js" translation.
   - **Caching:** `src/i18n.py` stamps try-moves.js's own import of moves.js, as it stamps the pages' assets.
-  - **Old links:** `#try` and `#shapes` forward to `#pieces`.
+  - **Old links:** `#try` and `#shapes` forward to `#pieces`; each piece's id lands on it.
 - **The play page** (`docs/play.html`, `docs/js/play.js`, `docs/css/play.css`): a whole game against the computer on
   the guide's board (try-moves.js exports its grid, pieces and marks). The rules, the end of a game, the engine's
   notation (FEN, ICCS) and the traditional notation (炮二平五) are pure functions in `moves.js`.
