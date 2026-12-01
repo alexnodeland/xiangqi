@@ -48,7 +48,7 @@
   --focus:var(--bronze);--focus-on-dark:var(--white);
   /* a control that can't be used now */
   --disabled:.45;
-  --pad:max(5vw,16px);--nav-h:58px}
+  --pad:max(5vw,16px);--nav-h:59px}  /* the bar: 58 px and its 1 px rule */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 12px)}
@@ -62,6 +62,8 @@ img,video{max-width:100%;display:block}
 .brown{background:var(--board);color:var(--line)}
 .brown a{color:var(--line)}
 .tile{background:var(--tile)}
+/* the 404 page: its one line in the middle of the screen, on the same left edge as every page */
+.notfound{min-height:62vh;display:flex;align-items:center}.notfound>.wrap{width:100%}
 .band.top{padding-top:var(--band-top)}
 h1,h2,h3,h4{font-family:var(--kai);font-weight:700;margin:0;letter-spacing:0;text-wrap:balance}
 /* one size for a page's title wherever it sits, a brown title band or a light one */
@@ -79,7 +81,7 @@ p{max-width:66ch}
 /* --- the sticky bar ---------------------------------------------------------------------------------------- */
 .site-nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--board) 94%,transparent);color:var(--line);
   backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--line-12)}
-.navbar{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:var(--nav-h)}
+.navbar{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:calc(var(--nav-h) - 1px)}
 .brand{display:inline-flex;align-items:baseline;gap:9px;text-decoration:none;color:var(--line);flex:none}
 .brand b{font:700 25px/1 var(--kai)}
 .brand span{font:400 var(--fs-sm)/1 var(--sans);color:var(--line2);letter-spacing:.02em}
@@ -118,6 +120,9 @@ p{max-width:66ch}
 .head{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:.6em}
 .head .marks{display:flex;align-items:flex-end;gap:14px}
 .head :is(h1,h2){margin:0 0 .1em}
+/* a pair of marks reads on one line: a stack without its pinyin, or its Jyutping, keeps the row empty */
+.head .marks .say .c:not(:has(.py))::before,.head .marks .say .c:not(:has(.jp))::after{content:"x";visibility:hidden;
+  font-size:max(13px,.19em);line-height:1}
 .head .slash{font:400 30px/1 var(--kai);color:var(--line2);align-self:center}
 
 /* --- hero ------------------------------------------------------------------------------------------------- */
@@ -380,7 +385,7 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
   table.talk tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--rule)}
   .brown table.talk tr{border-color:var(--line-22)}
   table.talk td{border:0;padding:0;white-space:normal}table.talk td:first-child{grid-column:1/-1;font-size:var(--fs-sm);opacity:.85}
-  table.talk td.zh span{font-size:19px}}
+  table.talk td.zh span{font-size:19px}table.talk td.zh i{white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before{transition:none!important;animation-duration:0s!important}.termcard{animation:none}}
 
 /* touch: a swipe up or down over a 3-D view scrolls the page (a sideways drag turns it); no grey flash on tap; no

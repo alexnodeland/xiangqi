@@ -125,7 +125,7 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .readout .ro-comment{margin:10px 0 0;font-size:14.5px;line-height:1.55;border-left:3px solid var(--bronze-lt);padding-left:10px}
 .readout.inline .ro-comment{border-left-color:var(--bronze)}
 .moves:empty{display:none}
-.play-note{margin:22px 0 0;max-width:80ch}
+.play-note{margin:22px 0 0;max-width:66ch}
 
 .play-key{margin-top:26px}
 .play-key .lf{fill:var(--xq-accent,#dcb873)}

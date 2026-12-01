@@ -9,7 +9,7 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped slot in place itself 
 .stitle{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"say h1" "say lede";column-gap:clamp(16px,2.4vw,30px);align-items:end}
 .stitle .say{grid-area:say;font-size:clamp(60px,7vw,88px);color:var(--line)}
 .stitle h1{grid-area:h1;font:700 var(--fs-h1)/1.1 var(--kai);color:var(--line);margin-bottom:.3em}
-.stitle .lede{grid-area:lede;margin:0;max-width:62ch}
+.stitle .lede{grid-area:lede;margin:.6em 0 0;max-width:66ch}
 
 /* the stage and its controls */
 .studioband{padding-top:clamp(20px,3vw,40px)}
@@ -158,8 +158,9 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped slot in place itself 
 /* a phone on its side has no height to spare for a held stage */
 @media(max-width:900px) and (max-height:560px){.viewcol{position:static;margin-inline:0;padding:0;border:0}.sstage{height:70svh}}
 @media(max-width:640px){.spicker{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-  .stitle{grid-template-areas:"say h1" "lede lede";row-gap:14px}.stitle .say{font-size:50px}.stitle h1{font-size:30px;margin:0 0 .1em}
-  .stitle .lede{font-size:var(--fs-md)}.stband{padding-top:22px;padding-bottom:24px}}
+  /* on a phone the title stacks under its 象棋, as on the Learn page */
+  .stitle{grid-template-columns:minmax(0,1fr);grid-template-areas:"say" "h1" "lede";row-gap:6px}.stitle .say{font-size:50px}
+  .stitle h1{margin:0 0 .1em}.stband{padding-bottom:24px}}
 @media(max-width:400px){.stools{gap:10px}.stools .now .what{font-size:var(--fs-sm)}}
 /* seven tops to a row would be smaller than a fingertip: four and three */
 @media(max-width:359px){.spicker{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px}}

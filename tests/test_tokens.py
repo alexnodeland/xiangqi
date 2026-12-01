@@ -29,7 +29,7 @@ def strip_tokens(name, css):
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
     if name == "site.css":
         i = css.index(":root{color-scheme")
-        css = css[:i] + css[css.index("--nav-h:58px}", i):]
+        css = css[:i] + css[css.index("}", i):]  # the block holds no braces of its own
     css = re.sub(r"--[a-z0-9-]+:[^;}]*", "", css) if name == "card.css" else css
     return re.sub(r"var\(--xq-[a-z0-9-]+,(?:#[0-9A-Fa-f]{3,8}|rgba?\([^)]*\))\)", "", css)
 

@@ -2,6 +2,7 @@
 .gtitle{display:flex;align-items:flex-end;gap:clamp(16px,2.4vw,30px);flex-wrap:wrap}
 .gtitle .say{font-size:clamp(64px,8vw,96px);color:var(--line)}
 .gtitle h1{font:700 var(--fs-h1)/1.1 var(--kai);color:var(--line);padding-bottom:.35em}
+@media(max-width:640px){.gtitle{flex-direction:column;align-items:flex-start;gap:6px}}  /* the title under its 象棋, in every language */
 .board{aspect-ratio:225/246}  /* keeps the board's place until its code draws it */
 .board svg{display:block;width:100%;height:auto}
 /* the starting position's pieces each choose themselves in the card: a ring shows the one under the pointer or the focus */
@@ -75,7 +76,7 @@
 .sb-field .hint.cover .ar{stroke-dasharray:5 4;stroke-width:2.6}
 .sb-field .hd{fill:var(--xq-accent,#dcb873);opacity:.3}
 .sb-field .num circle,.sb-field .val circle{fill:var(--xq-back,#2e1a0a);stroke:var(--xq-accent,#dcb873);stroke-width:4}
-.sb-field .num text,.sb-field .val text{fill:var(--xq-mark,#efe4cf);font:700 30px "LXGW WenKai TC",sans-serif;text-anchor:middle;dominant-baseline:central}
+.sb-field .num text,.sb-field .val text{fill:var(--xq-mark,#efe4cf);font:700 30px var(--kai);text-anchor:middle;dominant-baseline:central}
 .sb-field .val circle{fill:var(--xq-accent,#dcb873);stroke:var(--xq-back,#2e1a0a)}.sb-field .val text{fill:var(--xq-back,#2e1a0a);font-size:28px}
 .sb-field .sb-palace{fill:var(--xq-accent,#dcb873);opacity:.2}
 .sb-field .sb-face{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:7;stroke-dasharray:16 14;stroke-linecap:round}
@@ -182,7 +183,7 @@ details.pw-key[open] summary{margin-bottom:8px}
 .rm-ch[aria-pressed=true]{box-shadow:inset 0 -4px 0 var(--bronze)}
 .rm-ch:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}
 .rm-ch.on .rl{color:var(--bronze);font-weight:700}
-.rm-say{grid-area:say;margin:0;min-height:3.4em;font-size:var(--fs-body);line-height:1.55;max-width:62ch;color:var(--ink)}
+.rm-say{grid-area:say;margin:0;min-height:3.4em;font-size:var(--fs-body);line-height:1.55;max-width:66ch;color:var(--ink)}
 .rm-say > b{font:700 24px/1 var(--kai);margin-right:.2em}.rm-say .rd{color:var(--mute)}
 .rm-board{grid-area:board;width:100%;max-width:440px;justify-self:end;margin:0}
 .rm-ex{grid-area:ex;display:flex;flex-wrap:wrap;gap:10px;min-height:48px}
@@ -204,13 +205,13 @@ details.pw-key[open] summary{margin-bottom:8px}
 .rm .hl-file{fill:var(--xq-accent,#dcb873);opacity:.24}
 .rm .hl-end{stroke-width:11}
 .rm .hl-n circle{fill:var(--xq-back,#2e1a0a);stroke:var(--xq-accent,#dcb873);stroke-width:4}
-.rm .hl-n text{fill:var(--xq-accent,#dcb873);font:700 34px "LXGW WenKai TC",sans-serif;text-anchor:middle;dominant-baseline:central}
+.rm .hl-n text{fill:var(--xq-accent,#dcb873);font:700 34px var(--kai);text-anchor:middle;dominant-baseline:central}
 .rm .hl-n.last circle{fill:var(--xq-accent,#dcb873)}.rm .hl-n.last text{fill:var(--xq-back,#2e1a0a)}
 /* the count goes one by one, from the mover's right (or along the way), as the eye counts */
 .rm .hl .hl-n{opacity:0;transition:opacity .12s}
 .rm[data-on=from] .hl[data-role=from] .hl-n,.rm[data-on=to] .hl[data-role=to] .hl-n{opacity:1;transition-delay:calc(var(--i) * 110ms)}
 .rm .way circle{fill:var(--xq-accent,#dcb873)}
-.rm .way text{fill:var(--xq-back,#2e1a0a);font:700 42px "LXGW WenKai TC",serif;text-anchor:middle;dominant-baseline:central}
+.rm .way text{fill:var(--xq-back,#2e1a0a);font:700 42px var(--kai);text-anchor:middle;dominant-baseline:central}
 @media(prefers-reduced-motion:reduce){.rm .hl,.rm .hl .hl-n{transition:none!important}}
 @media(max-width:900px){
   .rm{grid-template-columns:minmax(0,1fr);grid-template-areas:"move" "say" "board" "ex" "note";grid-template-rows:none}
@@ -237,7 +238,7 @@ details.pw-key[open] summary{margin-bottom:8px}
 
 /* the openings, under first strategy */
 .strategy h3.openings{margin-top:clamp(32px,4vw,48px)}
-td.zh{font:700 19px/1.4 var(--kai);white-space:nowrap}
+td.zh{font:700 20px/1.4 var(--kai);white-space:nowrap}
 
 /* each card's board (js/try-moves.js). The marks are the lid guide's symbols in the board's own cream and bronze,
    told apart by shape. The field keeps the board's size before the board is drawn. */
