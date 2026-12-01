@@ -242,9 +242,10 @@ test("without a design the boards are the studio's first theme, as the 3D board 
     }
   }
   // and the filters for its tops are in the markup of the pages that draw boards
-  for (const f of ["docs/guide.html", "docs/play.html"]) assert.ok(read(f).includes(L.defs0), f);
+  for (const f of ["docs/guide.html", "docs/play.html", "docs/index.html"]) assert.ok(read(f).includes(L.defs0), f);
   // (the Chinese pages are written by BeautifulSoup, which sorts attributes and lower-cases the SVG names, as HTML allows)
-  for (const f of ["docs/zh-hant/guide.html", "docs/zh-hans/guide.html", "docs/zh-hant/play.html", "docs/zh-hans/play.html"]) {
+  for (const f of ["docs/zh-hant/guide.html", "docs/zh-hans/guide.html", "docs/zh-hant/play.html", "docs/zh-hans/play.html",
+    "docs/zh-hant/index.html", "docs/zh-hans/index.html"]) {
     const html = read(f);
     assert.match(html, /<svg [^>]*id="xq-defs0"/, f);
     for (const m of L.defs0.matchAll(/<filter id="([^"]+)"[^>]*><feColorMatrix type="matrix" values="([^"]+)"/g)) {

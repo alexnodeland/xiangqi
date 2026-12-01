@@ -217,8 +217,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
     per page and `<use>`d by every board. Each face feature the design leaves out leaves the 2D boards too
     (`xq-no-<id>`, from studio.json's features printed on the face). Black at the bottom turns the face round. Without a design (or with the first theme,
     or "Show the original") the boards show the studio's first theme, as the 3D board does: every board colour is a
-    `var(--xq-…, <the first theme's>)` in `guide.css`/`play.css`, and the guide and the play page carry its tops'
-    filters in a static `#xq-defs0`; both are `design.js` `defaultLook()`, which `tests/design.test.mjs` holds them to.
+    `var(--xq-…, <the first theme's>)` in `guide.css`/`play.css`, and the guide, the play page and the landing page
+    (its Play board) carry its tops' filters in a static `#xq-defs0`; both are `design.js` `defaultLook()`, which `tests/design.test.mjs` holds them to.
     A design equal to the first theme with nothing left off counts as none: no note, no classes, no custom
     properties. The parity is measured on the drawn boards against `play3d.js` `albedo()` (the live materials).
     Cards' tops and lineage tiles, the picker and the rules card keep their images without a design.
@@ -232,8 +232,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
     viewer.js shows its models only once the design is read.
   - **Tops and lineage tiles are recoloured, never redrawn:** an SVG `feColorMatrix` maps each rendered image's
     luminance between its two tones (`TONES`, from `src/glyphs.py` preview()) onto the design's two colours. A piece
-    on a board is its top image (the filter on it) and its rim, a circle of its own in the body's colour over the
-    disc's outer band (try-moves.js `rim()`, also in play.js and the guide's board). Figures that teach (a top in a card, a lineage tile: class `xq-top`/`xq-lin`) follow the design
+    on a board is the printed piece from above (try-moves.js `piece()`, on every board): its top image (the filter on
+    it) at the disc's size, 17.84 mm, and its rim, the body's band out to the piece's edge, 21.4 mm (`PIECE`, from
+    `src/pieces.py`). Figures that teach (a top in a card, a lineage tile: class `xq-top`/`xq-lin`) follow the design
     only at 3:1 or better, as `test_studio.py` holds the themes' inlays.
   - **Marks** take the light or dark set by contrast against the field (`marksFor`; tested at 3:1 on every catalogue
     colour). Under the note (`.xq-note`, static and translated), "Show the original" sets `xq-original`: the design is
