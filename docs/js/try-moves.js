@@ -23,6 +23,35 @@ export const cap = s => (EN ? s[0].toUpperCase() + s.slice(1) : s);
 export const SVG = "http://www.w3.org/2000/svg";
 export const REDUCE = matchMedia("(prefers-reduced-motion: reduce)");
 
+// The reader's studio design (js/design.js) colours every board this draws: custom properties on the root (guide.css
+// falls back to the site's own colours) and filters for the piece tops. Its cached look goes on now, before any board
+// is drawn: the guide's head has done it already, the play page has no script of its own in its head. The module
+// itself, which reads the design afresh, follows the studio in another tab and runs the note's switch, loads only
+// when a design is saved, so a reader without one loads nothing more.
+/** The cached look of a saved design, applied to the root as the inline script in a page's head does. */
+export function lookNow(storage, root, win) {
+  let s, l, o;
+  try { s = storage.getItem("xq-studio"); l = s && JSON.parse(storage.getItem("xq-look") || "null"); o = storage.getItem("xq-original"); } catch (e) { return null; }
+  if (!l || l.v !== 1 || !l.custom || l.key !== s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&")) return null;
+  if (!root.classList.contains("xq-saved")) {
+    root.className += " xq-saved " + (o ? "xq-orig" : l.cls);
+    if (!o) for (const k in l.vars) root.style.setProperty(k, l.vars[k]);
+  }
+  if (!o && l.defs && !win.document.getElementById("xq-defs")) win.document.body.insertAdjacentHTML("afterbegin", l.defs);
+  return l;
+}
+let saved = null;
+try { saved = localStorage.getItem("xq-studio"); } catch (e) { /* no storage: no design */ }
+const withDesign = () => import("./design.js?v=4d385ede3c").then(m => m.start()).catch(() => {});
+if (saved) {
+  lookNow(localStorage, document.documentElement, window);
+  withDesign();
+} else if (window.addEventListener) {  // a design made in the studio in another tab, while this page is open
+  window.addEventListener("storage", function first(e) {
+    if (e.key === "xq-studio" && e.newValue) { removeEventListener("storage", first); withDesign(); }
+  });
+}
+
 export const NAME = {
   red: { general: t("red general"), advisor: t("red advisor"), elephant: t("red elephant"), horse: t("red horse"),
          chariot: t("red chariot"), cannon: t("red cannon"), soldier: t("red soldier") },
@@ -184,8 +213,9 @@ export function mount(el, kind) {
     const g = document.createElementNS(SVG, "g");
     g.setAttribute("class", p.uid === 0 ? "pc me" : "pc");
     g.dataset.uid = p.uid;
-    g.innerHTML = (p.uid === 0 ? '<circle class="halo" r="54"/><circle class="gap" r="47"/>' : "") +
-      `<image href="${top(p)}" x="-43" y="-43" width="86" height="86" clip-path="url(#try-puck-${uid})"/>`;
+    // the top alone in its group, which a studio design's filter recolours and rims (guide.css)
+    const img = `<image href="${top(p)}" x="-43" y="-43" width="86" height="86" clip-path="url(#try-puck-${uid})"/>`;
+    g.innerHTML = p.uid === 0 ? `<circle class="halo" r="54"/><circle class="gap" r="47"/><g>${img}</g>` : img;
     place(g, p);
     return g;
   };

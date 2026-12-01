@@ -1,0 +1,242 @@
+// docs/js/design.js, the reader's studio design everywhere on the site: reading the studio's store, the colours by role
+// for the 2D drawings, the marks' contrast on any field, the tops' recolouring, the look cached for the first paint
+// (and the inline script in the pages' heads that applies it), and that a reader without a design gets the site's own
+// look and loads nothing more. `node --test "tests/*.test.mjs"`.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import * as D from "../docs/js/design.js";
+import { FINISH as FINISH3D, SOFT as SOFT3D, meshSlot as meshSlot3D, readDesign } from "../docs/js/board3d.js";
+
+const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
+const STUDIO = JSON.parse(read("data/studio.json")), CATALOGUE = JSON.parse(read("data/bambu-pla.json"));
+const THEME = STUDIO.themes[0];
+const hash = (board, red, black, extra = "") => `d=1&board=${board.join(".")}&red=${red.join(".")}&black=${black.join(".")}${extra}`;
+const DEFAULT = hash(THEME.board, THEME.red, THEME.black, "&view=board");
+// a white board with black lines, gold red pieces, blue black pieces
+const STRONG = hash(["10104", "10100", "10101"], ["13405", "10401", "10205"], ["10604", "11602", "10100"], "&view=red-horse");
+const softHex = code => { const h = CATALOGUE.colours.find(e => e.code === code).hex.toUpperCase(); return D.SOFT[h] || h; };
+
+test("the finishes, softened colours and mesh slots are the studio's own, as board3d.js's are", () => {
+  const src = read("docs/js/studio.js");
+  const lit = name => new Function("return " + src.match(new RegExp(`const ${name} = (\\{[\\s\\S]*?\\});`))[1])();
+  assert.deepEqual(D.FINISH, lit("FINISH"));
+  assert.deepEqual(D.SOFT, lit("SOFT"));
+  assert.deepEqual(D.FINISH, FINISH3D);
+  assert.deepEqual(D.SOFT, SOFT3D);
+  const names = file => {  // the node names in a .glb's JSON chunk
+    const b = readFileSync(new URL("../docs/models/" + file, import.meta.url)), n = b.readUInt32LE(12);
+    return JSON.parse(b.subarray(20, 20 + n).toString("utf8")).nodes.map(nd => nd.name).filter(Boolean);
+  };
+  const offs = [new Set(), new Set(STUDIO.features.map(f => f.id)), new Set(["river", "side"])];
+  for (const file of ["board.glb", "red-horse.glb", "black-canon.glb"]) {
+    for (const n of [...names(file), "halfA", "board-text-A"]) for (const off of offs) assert.deepEqual(D.meshSlot(n, STUDIO, off), meshSlot3D(n, STUDIO, off), n);
+  }
+});
+
+test("a missing, old or corrupt store is no design, and the site keeps its own look", () => {
+  for (const s of [null, undefined, "", "#", "garbage", "d=2&board=10101.10101.10101", "{\"not\":\"a hash\"}", 42]) {
+    assert.equal(D.parse(s, STUDIO, CATALOGUE), null, String(s));
+    const l = D.resolve(s, STUDIO, CATALOGUE);
+    assert.equal(l.custom, false, String(s));
+    assert.deepEqual([l.vars, l.cls, l.defs], [{}, "", ""], String(s));
+  }
+  // a group it can't read falls back to the first theme's, as the studio's own decode() does
+  const d = D.parse("d=1&board=zzz&red=10101.10101&black=10101.10101.ffffff&off=river.nonsense", STUDIO, CATALOGUE);
+  assert.deepEqual(d.colours.board, THEME.board);
+  assert.deepEqual(d.colours.red, THEME.red);
+  assert.deepEqual(d.colours.black, ["10101", "10101", "#ffffff"]);
+  assert.deepEqual([...d.off], ["river"]);
+  // the same reading as the play page's 3D board
+  for (const s of [STRONG, DEFAULT, "d=1&board=10101.zz.10101", null]) {
+    const a = D.parse(s, STUDIO, CATALOGUE), b = readDesign(s, STUDIO, CATALOGUE);
+    if (!a) { assert.equal(b.saved, false); continue; }
+    assert.deepEqual(D.materials(a, CATALOGUE), Object.fromEntries(Object.entries(b.slots).map(([g, l]) =>
+      [g, l.map((m, i) => ({ ...m, line: D.materials(a, CATALOGUE)[g][i].line }))])));
+    assert.deepEqual([...a.off], [...b.off]);
+  }
+});
+
+test("the studio's first theme with nothing left off is the site's own look: no colours, no note", () => {
+  // the studio saves the design it opens with, so a reader who only looked at the studio has this one saved
+  for (const view of ["", "&view=board", "&view=black-canon", "&view=set"]) {
+    const l = D.resolve(DEFAULT.replace("&view=board", view), STUDIO, CATALOGUE);
+    assert.deepEqual([l.custom, l.vars, l.cls, l.defs], [false, {}, "", ""], view);
+  }
+  // its colours with an inscription left off: the note shows, the colours stay the site's, the 2D drawings drop it
+  const l = D.resolve(DEFAULT + "&off=numbers.saying", STUDIO, CATALOGUE);
+  assert.deepEqual([l.custom, l.colours, l.vars, l.cls, l.defs], [true, false, {}, "xq-no-numbers", ""]);
+  assert.deepEqual(l.off, ["numbers", "saying"]);
+});
+
+test("a look is keyed by the design, not by the piece the studio last showed", () => {
+  assert.equal(D.keyOf("#" + STRONG), D.keyOf(STRONG.replace("view=red-horse", "view=board")));
+  assert.equal(D.keyOf(STRONG), hash(["10104", "10100", "10101"], ["13405", "10401", "10205"], ["10604", "11602", "10100"]));
+  assert.equal(D.keyOf("d=1&view=set&off=river"), "d=1&off=river");
+  assert.equal(D.keyOf(null), "");
+});
+
+test("a design's colours become the 2D drawings' roles", () => {
+  const l = D.resolve(STRONG, STUDIO, CATALOGUE);
+  assert.equal(l.custom && l.colours, true);
+  // its tops stay legible in the cards; its lineage (Jade White on Light Gray, 1.3:1) would not, so the tiles keep theirs
+  assert.equal(l.cls, "xq-theme xq-tops-red xq-tops-black");
+  assert.equal(l.vars["--xq-field"], softHex("10100"), "the field is the board's slot 2");
+  assert.equal(l.vars["--xq-line"], softHex("10101"), "lines, river and numbers are slot 3");
+  assert.equal(l.vars["--xq-frame"], `inset 0 0 0 4px ${softHex("10104")}`, "the body frames the field");
+  assert.equal(l.vars["--xq-red-disc"], softHex("10401"));
+  assert.equal(l.vars["--xq-red-body"], softHex("13405"));
+  assert.equal(l.vars["--xq-black-disc"], softHex("11602"));
+  assert.equal(l.vars["--xq-black-body"], softHex("10604"));
+  assert.equal(l.vars["--xq-mark"], D.MARKS.dark.mark, "dark marks on a white field");
+  for (const id of ["xq-top-red", "xq-top-black", "xq-pc-red", "xq-pc-black", "xq-lin"]) assert.match(l.defs, new RegExp(`<filter id="${id}"`));
+  assert.match(l.defs, /^<svg id="xq-defs"[^>]*>[\s\S]*<\/svg>$/);
+  assert.doesNotMatch(l.defs, /NaN|undefined/);
+  // the river and the file numbers leave the 2D drawings when the design leaves them off
+  assert.equal(D.resolve(STRONG + "&off=river.numbers.talk", STUDIO, CATALOGUE).cls, "xq-theme xq-tops-red xq-tops-black xq-no-river xq-no-numbers");
+  // every theme of the studio's keeps every figure in its colours (test_studio.py holds their inlays to 3:1)
+  for (const th of STUDIO.themes.slice(1)) {
+    const c = D.resolve(hash(th.board, th.red, th.black), STUDIO, CATALOGUE).cls;
+    assert.equal(c, "xq-theme xq-tops-red xq-tops-black xq-tiles", th.id);
+  }
+});
+
+test("the marks stand out at 3:1 or more on every catalogue colour as the field, and on the site's own", () => {
+  const fields = [...new Set(CATALOGUE.colours.map(e => D.SOFT[e.hex.toUpperCase()] || e.hex.toUpperCase())), "#6B4420", "#808080", "#767676"];
+  for (const f of fields) {
+    const m = D.marksFor(f);
+    assert.ok(D.contrast(m.mark, f) >= 3, `${f}: mark ${m.mark} at ${D.contrast(m.mark, f).toFixed(2)}`);
+    assert.ok(D.contrast(m.accent, f) >= 3, `${f}: accent ${m.accent} at ${D.contrast(m.accent, f).toFixed(2)}`);
+    assert.ok(D.contrast(m.mark, m.back) >= 4.5, `${f}: a cross on its backing`);
+  }
+  // the site's own field keeps the site's own light marks
+  assert.deepEqual(D.marksFor("#6b4420"), { set: "light", ...D.MARKS.light });
+  // a pale piece body on a pale field gets an edge in the marks' colour
+  const pale = D.resolve(hash(["10100", "10100", "10101"], ["10100", "10100", "10101"], ["10101", "10101", "10100"]), STUDIO, CATALOGUE);
+  assert.match(pale.defs, new RegExp(`<filter id="xq-pc-red"[\\s\\S]*?flood-color="${D.MARKS.dark.mark}"`));
+});
+
+test("the tops' filter maps each rendered tone exactly onto the design's colour", () => {
+  const apply = (matrix, [r, g, b]) => {
+    const m = matrix.split(" ").map(Number), v = [r / 255, g / 255, b / 255, 1];
+    return [0, 1, 2].map(i => Math.round(255 * Math.min(1, Math.max(0, m[i * 5] * v[0] + m[i * 5 + 1] * v[1] + m[i * 5 + 2] * v[2] + m[i * 5 + 3] + m[i * 5 + 4]))));
+  };
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  for (const side of ["red", "black"]) {
+    const t = D.TONES[side], mat = D.duotone(t.glyph, t.disc, "#9D2235", "#E4BD68");
+    for (const [a, b] of [[apply(mat, t.glyph), rgb("#9D2235")], [apply(mat, t.disc), rgb("#E4BD68")]]) {
+      for (let i = 0; i < 3; i++) assert.ok(Math.abs(a[i] - b[i]) <= 1, `${side}: ${a} vs ${b}`);
+    }
+    // an edge pixel halfway between the tones lands halfway between the colours
+    const mid = t.glyph.map((v, i) => (v + t.disc[i]) / 2), got = apply(mat, mid), want = rgb("#9D2235").map((v, i) => (v + rgb("#E4BD68")[i]) / 2);
+    for (let i = 0; i < 3; i++) assert.ok(Math.abs(got[i] - want[i]) <= 2, `${side} edge: ${got} vs ${want}`);
+  }
+  // the rendered images still have those tones (src/glyphs.py preview(), resized by src/site_assets.py)
+  const py = read("src/glyphs.py");
+  assert.match(py, /\(40, 40, 40\) if black else \(225, 222, 214\),\s*\(235, 232, 224\) if black else \(20, 20, 20\)/);
+  assert.match(py, /"lineage-%s\.png" % lid\), allp, 23\.0, \(211, 183, 167\), \(90, 62, 20\)/);
+});
+
+// --- the first paint -------------------------------------------------------------------------------------------------
+const storage = o => ({ getItem: k => (k in o ? o[k] : null), setItem() {}, removeItem() {} });
+const page = () => {
+  const props = {}, root = { className: "", style: { setProperty: (k, v) => { props[k] = v; } }, classList: { contains: c => root.className.split(/\s+/).includes(c) } };
+  return { root, props };
+};
+// the inline script in a page's head, run as the browser would
+function head(file, store) {
+  const html = read(file), src = html.match(/<script id="xq-look">([\s\S]*?)<\/script>/)[1];
+  const { root, props } = page(), win = {};
+  new Function("localStorage", "document", "window", src)(storage(store), { documentElement: root }, win);
+  return { cls: root.className.trim().split(/\s+/).filter(Boolean).sort(), props, defs: win.XQ_DEFS || null };
+}
+
+test("each page's head applies the cached look before the first paint, and only the look of the design saved", () => {
+  const look = D.resolve(STRONG, STUDIO, CATALOGUE), json = JSON.stringify(look);
+  const srcs = ["docs/index.html", "docs/guide.html", "docs/zh-hant/guide.html", "docs/zh-hans/index.html"]
+    .map(f => read(f).match(/<script id="xq-look">[\s\S]*?<\/script>/)[0]);
+  assert.equal(new Set(srcs).size, 1, "the same script on every page that draws the set");
+  const themed = head("docs/guide.html", { "xq-studio": STRONG.replace("red-horse", "board"), "xq-look": json });
+  assert.deepEqual(themed.cls, ["xq-saved", "xq-theme", "xq-tops-black", "xq-tops-red"]);
+  assert.deepEqual(themed.props, look.vars);
+  assert.equal(themed.defs, look.defs);
+  // the reader chose "Show the original": the note stays (to turn it back), nothing else
+  const orig = head("docs/guide.html", { "xq-studio": STRONG, "xq-look": json, "xq-original": "1" });
+  assert.deepEqual([orig.cls, orig.props, orig.defs], [["xq-orig", "xq-saved"], {}, null]);
+  // no design, a look for another design, an old look, a corrupt look, the default design: nothing at all
+  const none = [{}, { "xq-look": json }, { "xq-studio": DEFAULT, "xq-look": json }, { "xq-studio": STRONG, "xq-look": json.replace('"v":1', '"v":0') },
+    { "xq-studio": STRONG, "xq-look": "{not json" }, { "xq-studio": DEFAULT, "xq-look": JSON.stringify(D.resolve(DEFAULT, STUDIO, CATALOGUE)) }];
+  for (const s of none) assert.deepEqual(head("docs/index.html", s), { cls: [], props: {}, defs: null }, JSON.stringify(s).slice(0, 60));
+  // a storage that throws (blocked site data) is no design either
+  const { root } = page();
+  new Function("localStorage", "document", "window", read("docs/guide.html").match(/<script id="xq-look">([\s\S]*?)<\/script>/)[1])(
+    { getItem() { throw new Error("blocked"); } }, { documentElement: root }, {});
+  assert.equal(root.className, "");
+});
+
+test("try-moves.js applies the same cached look for the play page, which has no script in its head", async () => {
+  globalThis.window = globalThis;
+  globalThis.document ??= { documentElement: { dataset: {} } };
+  globalThis.matchMedia ??= () => ({ matches: false });
+  const { lookNow } = await import("../docs/js/try-moves.js");
+  const look = D.resolve(STRONG, STUDIO, CATALOGUE), json = JSON.stringify(look);
+  for (const store of [{ "xq-studio": STRONG, "xq-look": json }, { "xq-studio": STRONG, "xq-look": json, "xq-original": "1" }, {},
+    { "xq-studio": DEFAULT, "xq-look": json }, { "xq-studio": STRONG, "xq-look": "{" }]) {
+    const { root, props } = page();
+    let inserted = null;
+    const win = { document: { getElementById: () => null, body: { insertAdjacentHTML: (_, h) => { inserted = h; } } } };
+    lookNow(storage(store), root, win);
+    const h = head("docs/guide.html", store);
+    assert.deepEqual(root.className.trim().split(/\s+/).filter(Boolean).sort(), h.cls, JSON.stringify(store).slice(0, 50));
+    assert.deepEqual(props, h.props);
+    assert.equal(inserted, h.defs);
+  }
+});
+
+test("a reader without a design loads nothing more: design.js only when one is saved", () => {
+  for (const f of ["docs/js/try-moves.js", "docs/js/viewer.js"]) {
+    const src = read(f);
+    assert.doesNotMatch(src, /^\s*import\b[^(]*from\s*"\.\/design\.js/m, f + " imports design.js statically");
+    assert.match(src, /saved = localStorage\.getItem\("xq-studio"\)/, f);
+    // one dynamic import, run with a design saved, or once the studio saves one in another tab
+    assert.equal(src.match(/import\("\.\/design\.js/g).length, 1, f);
+    assert.match(src, /const withDesign = \(\) => import\("\.\/design\.js\?v=[0-9a-f]{10}"\)/, f);
+    assert.deepEqual(src.match(/withDesign\(\)/g).length, 2, f);
+    assert.match(src, /if \(saved\) (\{[^}]*)?withDesign\(\)/, f);
+    assert.match(src, /if \(e\.key === "xq-studio" && e\.newValue\) \{ removeEventListener\("storage", first\); withDesign\(\); \}/, f);
+  }
+  // every importer names it by the same stamp, so a page never runs two copies
+  const stamps = ["docs/js/try-moves.js", "docs/js/viewer.js", "docs/js/studio.js"].map(f => read(f).match(/\.\/design\.js\?v=([0-9a-f]{10})/)[1]);
+  assert.equal(new Set(stamps).size, 1, stamps.join(" "));
+  // design.js does nothing on import, and never reaches for three.js
+  const src = read("docs/js/design.js");
+  assert.doesNotMatch(src, /from\s+"three|^(start|refresh|paint|addEventListener|document|window)\b/m);
+});
+
+test("without a design the 2D drawings keep the site's own colours", () => {
+  // each colour a design can set falls back to the site's own; these are the drawings' colours before designs existed
+  const css = read("docs/css/guide.css") + read("docs/css/site.css");
+  const plain = css.replace(/var\(--xq-[a-z0-9-]+,((?:[^()]|\([^()]*\))*)\)/g, "$1");
+  for (const rule of [
+    ".try-board{grid-area:board;width:100%;background:#6b4420;border-radius:14px;padding:10px;box-shadow:inset 0 0 0 1px rgba(242,233,216,.08)}",
+    ".board{background:#6b4420;border-radius:14px;padding:10px;box-shadow:inset 0 0 0 1px rgba(242,233,216,.08)}",
+    ".try-field .grid{stroke:#efe4cf;stroke-width:4;stroke-linecap:square}",
+    ".try-field .river{fill:#efe4cf;opacity:.6;",
+    ".try-field .nums{fill:#efe4cf;",
+    ".try-field .halo{fill:#dcb873}.try-field .gap{fill:#3c2410}",
+    ".try-field .mv{fill:#6b4420;stroke:#dcb873;stroke-width:7}",
+    ".try-field .no path{fill:none;stroke:#efe4cf;", ".try-field .no .ko{fill:#2e1a0a;stroke:#efe4cf;",
+    ".try-field .way{fill:none;stroke:#efe4cf;", ".try-field .cap{fill:none;stroke:#efe4cf;",
+    ".try-hits button:hover{background:rgba(242,233,216,.16)}", ".try-hits button:active{background:rgba(242,233,216,.28)}",
+    ".try-hits button:focus-visible{outline:3px solid #fff;",
+    ":is(.try-key,.mg) .kb{fill:#6b4420}.try-key .kl{stroke:#efe4cf;",
+    ":is(.try-key,.mg) .pr{fill:#e1ded6;stroke:none;", ":is(.try-key,.mg) .pb{fill:#282828;stroke:none;",
+    ":is(.try-key,.mg) .mv{fill:#6b4420;stroke:#dcb873;", ".mg .gl{fill:none;stroke:#efe4cf;", ".mg .ah{fill:#dcb873}",
+    ".board .grid{stroke:#efe4cf;stroke-width:4;stroke-linecap:square}",
+  ]) assert.ok(plain.includes(rule), rule);
+  // the theme's own rules only ever apply under the root's classes, which only a saved design sets
+  for (const m of css.matchAll(/^([^{}]*(?:filter:url\(#xq-|xq-no-)[^{}]*)\{/gm)) assert.match(m[1], /^\.xq-(theme|no-river|tops-red|tops-black|tiles) /, m[1]);
+  // a piece on a board is its top image alone in its group, which the theme's filter finds; nothing else is drawn
+  const tm = read("docs/js/try-moves.js");
+  assert.match(tm, /g\.innerHTML = p\.uid === 0 \? `<circle class="halo" r="54"\/><circle class="gap" r="47"\/><g>\$\{img\}<\/g>` : img;/);
+});

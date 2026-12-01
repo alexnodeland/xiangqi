@@ -96,8 +96,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
     instead (`docs/js/play3d.js`, in the reader's studio colours from `xq-studio`). play.js reaches it only by a
     dynamic `import()`, so three.js, the Draco decoder and the models (about 5.7 MB) load when 3D is chosen and never
     before (a test holds it). The pure part, `docs/js/board3d.js` (points to world, taps to points, the saved design,
-    mesh slots, and `playView`, which fits the playing view to the box and tilts it by the box's shape), is tested in `tests/board3d.test.mjs`, which also holds its finish tables to `studio.js`'s; the
-    studio itself is untouched. The switch crossfades over a top-down view that matches the SVG point for point (a
+    mesh slots, and `playView`, which fits the playing view to the box and tilts it by the box's shape), is tested in `tests/board3d.test.mjs`, which also holds its finish tables to `studio.js`'s (and
+    `tests/design.test.mjs` holds `design.js`'s to both). The switch crossfades over a top-down view that matches the SVG point for point (a
     narrow lens), then flies the camera to the playing view; taps wait for it to finish.
   - **The advisor** (`docs/js/advisor.js` speaks, `docs/js/advise.js` sees): the reader's own advisor (仕 or 士) gives at
     most one unasked note a turn: a piece the other side can take at a profit, a capture that wins, then a mate threat
@@ -172,6 +172,27 @@ site use the custom domain, and `tests/test_site.py` holds that.
     row, Take back then showing the computer's choice as the dashed arrow. At the end Review the game (offered with the
     advisor on or off) shows `summaryLine()` and steps through the reader's moves on the line player; a line opened
     from a read-out or the review comes back there, and Back says so.
+- **The reader's studio design, everywhere** (`docs/js/design.js`, tested in `tests/design.test.mjs`). The studio
+  writes its design through `design.js` `save()`: localStorage `xq-studio` (its link's query string, unchanged) and
+  `xq-look`, the design resolved into 2D roles, cached so the next page paints in it from its first frame.
+  - **No design is the site's own look, byte for byte.** A design equal to the studio's first theme with nothing left
+    off counts as none (the site's 2D colours are not that theme's catalogue colours). Every colour a design can set
+    is a `var(--xq-…, <the site's own>)` in `guide.css`/`site.css`, and the theme's rules sit under root classes only a
+    saved design sets. Pixel-compare a page against main without a design after any change to them.
+  - **First paint:** the `<script id="xq-look">` in index.html's and guide.html's heads applies the cached look (root
+    classes, custom properties, the filters' markup); try-moves.js `lookNow()` does the same for the play page.
+    `design.js` itself loads (by a dynamic import from try-moves.js and viewer.js) only when a design is saved, or once
+    the studio saves one in another tab: a reader without one loads nothing more.
+  - **Tops and lineage tiles are recoloured, never redrawn:** an SVG `feColorMatrix` maps each rendered image's
+    luminance between its two tones (`TONES`, from `src/glyphs.py` preview()) onto the design's two colours. A piece
+    on a board is the group round its top image alone (`g:has(> image…:only-child)`); its filter also rings it in its
+    body's colour. Figures that teach (a top in a card, a lineage tile: class `xq-top`/`xq-lin`) follow the design
+    only at 3:1 or better, as `test_studio.py` holds the themes' inlays.
+  - **Marks** take the light or dark set by contrast against the field (`marksFor`; tested at 3:1 on every catalogue
+    colour). Under the note (`.xq-note`, static and translated), "Show the original" sets `xq-original`: the design is
+    kept and every page shows the site's own look until it's turned back.
+  - Not themed on purpose: renders, photos and loops (`docs/img/*.jpg`, `docs/media/`), the studio (it is the design),
+    the rules card (printed on paper), the favicon and the site's own UI.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.

@@ -86,7 +86,7 @@ document.querySelectorAll("details.langs").forEach(d => {
       if (!d) return null;
       const kind = { "chariot": "chariot", "horse": "horse", "elephant": "elephant", "advisor": "advisor", "general": "general", "cannon": "canon", "soldier": "soldier" }[pid];
       return { en: p.en, kind: t(side === "red" ? "Red" : "Black"), def: zh(p, "rule"),
-               body: `<div class="tc-row"><img class="tc-top" src="${ROOT}img/tops/${side}-${kind}.png" alt="">${stack(big(d.trad, d.simp), [d.pinyin], [d.jyutping])}${alt(d.trad, d.simp)}</div>`,
+               body: `<div class="tc-row"><img class="tc-top xq-top" src="${ROOT}img/tops/${side}-${kind}.png" alt="">${stack(big(d.trad, d.simp), [d.pinyin], [d.jyutping])}${alt(d.trad, d.simp)}</div>`,
                more: { href: "#" + pid, label: t("Read its full entry"), back: t("Back to the board") } };
     }
     if (data && id.startsWith("fn:")) {  // a footnote in the guide: the sources behind one part of an entry

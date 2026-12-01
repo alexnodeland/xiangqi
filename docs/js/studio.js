@@ -4,13 +4,15 @@
 //   bambu-pla.json  Bambu's own colour table (name in three scripts, product line and code, hex)
 // A colour is a catalogue colour's product code ("10802"), or a custom "#rrggbb": several catalogue colours share a
 // hex (Jade White and Ivory White are both #FFFFFF), so the code is what names it.
-// The design lives in the page's hash, so a link reproduces it, and in localStorage. window.XQStudio.design() hands
-// it to the 3MF download, and the window gets an "xqstudio:change" event whenever it changes.
+// The design lives in the page's hash, so a link reproduces it, and in localStorage, where design.js keeps it with its
+// resolved look for the rest of the site. window.XQStudio.design() hands it to the 3MF download, and the window gets
+// an "xqstudio:change" event whenever it changes.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { save as keep } from "./design.js?v=4d385ede3c";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // the Chinese pages live one directory down and carry their strings (src/i18n.py), as for js/viewer.js
@@ -37,7 +39,7 @@ const FINISH = { "PLA Basic": [0.5, 0], "PLA Matte": [0.88, 0], "PLA Silk": [0.3
 const SOFT = { "#FFFFFF": "#F1EEE8", "#000000": "#1E1D1C" };
 
 // --- data and the design --------------------------------------------------------------------------------------
-let studio = null, lines = [], setData = null;
+let studio = null, lines = [], setData = null, catalogue = null;
 const byCode = new Map();
 let design = null;  // { colours: { board: [slot 1, 2, 3], red: [...], black: [...] }, off: Set of feature ids }
 let view = "board";
@@ -88,7 +90,7 @@ function decode(str) {
 function save() {
   const h = encode();
   history.replaceState(null, "", "#" + h);
-  try { localStorage.setItem(STORE, h); } catch (e) { /* private mode: the hash still holds it */ }
+  keep(h, studio, catalogue);  // localStorage STORE, and the look the other pages show (private mode: the hash holds it)
   // the language switch carries the design to the same page in the other script
   document.querySelectorAll(".langs a[hreflang]").forEach(a => { a.setAttribute("href", a.getAttribute("href").split("#")[0] + "#" + h); });
   window.dispatchEvent(new CustomEvent("xqstudio:change", { detail: api.design() }));
@@ -607,6 +609,7 @@ Promise.all([
 ]).then(([s, cat, d]) => {
   studio = s;
   setData = d;
+  catalogue = cat;
   lines = cat.lines;
   for (const e of cat.colours) byCode.set(e.code, e);
   let stored = null;

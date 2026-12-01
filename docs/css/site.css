@@ -315,3 +315,17 @@ a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent
 @media(max-width:340px){.site-nav nav a{padding:8px 4px}.brand b{font-size:22px}.langs summary{padding:8px 6px}}
 @media(hover:hover){.langs summary:hover,.langmenu a:not([aria-current]):hover{background:rgba(242,233,216,.1)}}
 .langs summary:active,.langmenu a:not([aria-current]):active{background:rgba(242,233,216,.1)}
+
+/* the reader's studio design (js/design.js): a piece top or lineage tile marked xq-top or xq-lin takes the design's
+   colours by an SVG filter (its luminance mapped between two of them) where they stay legible (the root's xq-tops-red,
+   xq-tops-black, xq-tiles), and a note says so wherever that happens; the note shows only while a design of the
+   reader's own is saved, and its switch shows the original instead */
+.xq-tops-red img.xq-top[src*="img/tops/red-"]{filter:url(#xq-top-red);clip-path:circle(49.5%)}
+.xq-tops-black img.xq-top[src*="img/tops/black-"]{filter:url(#xq-top-black);clip-path:circle(49.5%)}
+.xq-tiles img.xq-lin{filter:url(#xq-lin)}
+.xq-note{display:none;margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--mute)}
+.xq-saved .xq-note{display:block}
+.xq-note .xq-was,.xq-orig .xq-note .xq-now{display:none}
+.xq-orig .xq-note .xq-was{display:inline}
+.xq-note button{font:inherit;color:var(--bronze);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.brown .xq-note{color:var(--line2)}.brown .xq-note :is(a,button){color:var(--line)}

@@ -23,6 +23,58 @@ const load = url => {
   return cache.get(url).then(s => s.clone(true));
 };
 
+// The reader's studio design (js/design.js), when one is saved: the models wear its colours, one material per filament
+// slot with the finish of its Bambu line, lit as the studio lights them, and leave off its inscriptions as the studio
+// does (each prints in the slot around it). Without one, or with "Show the original", they keep their own materials
+// and light. The module loads only when a design is saved.
+let saved = null;
+try { saved = localStorage.getItem("xq-studio"); } catch (e) { /* no storage: no design */ }
+let D = null, look = null;  // design.js, and its state once read
+const OWN = new WeakMap(), slotMats = {}, stages = [];
+function light(S) {
+  const on = !!(look && look.applied && look.materials);
+  S.renderer.toneMapping = on ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
+  S.renderer.toneMappingExposure = on ? 1 : S.exposure;
+  S.scene.environmentIntensity = on ? 0.6 : 1;
+  S.key.intensity = on ? 0.8 : 1.6;
+}
+function dress(root) {
+  if (!root) return;
+  const on = !!(look && look.applied && look.studio && look.design);
+  const meshes = [];
+  root.traverse(o => { if (o.isMesh) { if (!OWN.has(o)) OWN.set(o, o.material); meshes.push(o); } });
+  if (!on) { for (const o of meshes) o.material = OWN.get(o); return; }
+  const own = new Map();  // the models' own material for each slot, for a design that keeps their colours
+  for (const o of meshes) {
+    const r = D.meshSlot(o.name, look.studio);
+    if (r && !own.has(r.group + r.slot)) own.set(r.group + r.slot, OWN.get(o));
+  }
+  for (const o of meshes) {
+    const r = D.meshSlot(o.name, look.studio, look.design.off);
+    if (!r) { o.material = OWN.get(o); continue; }
+    if (look.materials) {
+      const m = look.materials[r.group][r.slot - 1], k = r.group + r.slot;
+      const x = slotMats[k] || (slotMats[k] = new THREE.MeshStandardMaterial());
+      x.color.set(m.hex);
+      x.roughness = m.roughness;
+      x.metalness = m.metalness;
+      o.material = x;
+    } else o.material = own.get(r.group + r.slot) || OWN.get(o);
+  }
+}
+const withDesign = () => import("./design.js?v=4d385ede3c").then(m => {
+  D = m;
+  const restyle = () => { look = m.state; stages.forEach(light); dress(holder); dress(boardScene); };
+  addEventListener("xqdesign:change", restyle);
+  return m.start().then(restyle);
+}).catch(() => {});
+if (saved) withDesign();
+else {  // a design made in the studio in another tab, while this page is open
+  addEventListener("storage", function first(e) {
+    if (e.key === "xq-studio" && e.newValue) { removeEventListener("storage", first); withDesign(); }
+  });
+}
+
 function stage(el, { fov = 30, exposure = 1.0 } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -42,6 +94,9 @@ function stage(el, { fov = 30, exposure = 1.0 } = {}) {
   // OrbitControls claims every touch (touch-action: none), which traps a phone's scroll on the view: let vertical swipes
   // scroll the page and keep sideways drags (and pinch) for turning
   renderer.domElement.style.touchAction = "pan-y";
+  const S = { renderer, scene, camera, controls, key, exposure };
+  stages.push(S);
+  light(S);
   const fit = () => {
     const w = el.clientWidth, h = el.clientHeight;
     renderer.setSize(w, h, false);
@@ -51,7 +106,7 @@ function stage(el, { fov = 30, exposure = 1.0 } = {}) {
   const ro = new ResizeObserver(fit);
   ro.observe(el);
   fit();
-  return { renderer, scene, camera, controls };
+  return S;
 }
 
 function frame(camera, controls, obj, dist = 2.2, elev = 0.45) {
@@ -130,6 +185,7 @@ async function show(name) {
   label(name);
   const obj = await load(`${ROOT}models/${name}.glb`);
   holder.clear();
+  dress(obj);
   holder.add(obj);
   holder.rotation.set(flipTarget, 0, 0);
   document.getElementById("pieceLoading")?.remove();
@@ -149,7 +205,7 @@ for (const side of ["black", "red"]) {
     b.dataset.name = `${side}-${kind}`;
     b.setAttribute("aria-label", name);
     b.title = name;
-    b.innerHTML = `<img src="${ROOT}img/tops/${side}-${kind}.png" alt="">`;
+    b.innerHTML = `<img class="xq-top" src="${ROOT}img/tops/${side}-${kind}.png" alt="">`;
     b.addEventListener("click", () => show(b.dataset.name));
     picker.appendChild(b);
   }
@@ -167,7 +223,7 @@ show(current).catch(() => failed("pieceLoading"));
 // --- the board --------------------------------------------------------------------------------------------
 const boardEl = document.getElementById("boardStage");
 const range = document.getElementById("foldRange"), out = document.getElementById("foldOut");
-let B = null, halfA = null, auto = !reduced, t0 = performance.now();
+let B = null, halfA = null, boardScene = null, auto = !reduced, t0 = performance.now();
 const setFold = deg => {
   if (halfA) halfA.rotation.x = THREE.MathUtils.degToRad(deg);
   range.value = String(Math.round(deg));
@@ -183,6 +239,8 @@ new IntersectionObserver((entries, io) => {
   loader.load(ROOT + "models/board.glb", g => {
     const s = g.scene;
     halfA = s.getObjectByName("halfA");
+    boardScene = s;
+    dress(s);
     B.scene.add(s);
     frame(B.camera, B.controls, s, 1.5, 0.75);
     document.getElementById("boardLoading")?.remove();
