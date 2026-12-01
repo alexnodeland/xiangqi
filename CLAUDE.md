@@ -241,6 +241,18 @@ site use the custom domain, and `tests/test_site.py` holds that.
     kept and every page shows the first theme until it's turned back.
   - Not themed on purpose: renders, photos and loops (`docs/img/*.jpg`, `docs/media/`), the studio (it is the design),
     the rules card (printed on paper), the favicon and the site's own UI.
+- **The renders in the reader's design** (phase 2 samples: board-play and pieces-tops, and the fold loop).
+  - **Stills, recoloured Blender passes:** `render/passes.py` re-renders a shot by its own script's scene with the
+    light passes (diffuse; glossy at 0.26, 0.5 and 0.88, the catalogue's extremes and PLA Basic) and AOV masks per
+    filament slot and per inscription; `src/passes_pack.py` packs them into `docs/renders/<shot>/` (WebP, a LUT of
+    Blender's own view transform, manifest.json) and scores them against Cycles' render of each design.
+    `docs/js/renders.js` rebuilds an `img[data-xq-render]` in one WebGL2 context, caches it in Cache Storage by the
+    design's key and crossfades it in place.
+  - **Loops, live:** `docs/js/loops.js` plays a `video[data-xq-loop]` as its motion over the site's models, scripted
+    from `render/animate.py` (a test holds the keys and camera to it), through the same LUT, with GTAO, a soft shadow,
+    MSAA, SMAA and 2x supersampling; one at a time, only while visible, a still with reduced motion.
+  - **Who sees them:** only a reader with a design of their own (the loader at the end of index.html); everyone else
+    keeps the Blender originals until `RENDERS_FOR_ALL` in that loader is set true. Both load nothing without a design.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.

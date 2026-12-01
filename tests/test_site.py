@@ -395,7 +395,8 @@ def test_play_page_loads_nothing_3d_until_it_is_chosen():
     """The play page's 3D board (js/play3d.js, with three.js, the Draco decoder and the .glb models) loads only when
     the reader chooses 3D: no play page loads three.js or a model by itself (its import map only names three.js),
     play.js reaches play3d.js only through a dynamic import(), and three.js is imported by play3d.js and by the
-    landing page's and the studio's own scripts, nothing else."""
+    landing page's and the studio's own scripts, and by loops.js (a design's live loops, js/renders.js), nothing
+    else."""
     for page in ("play.html", "zh-hant/play.html", "zh-hans/play.html"):
         html = (DOCS / page).read_text(encoding="utf-8")
         assert not re.search(r'<script[^>]+src="[^"]*three', html), page
@@ -406,4 +407,4 @@ def test_play_page_loads_nothing_3d_until_it_is_chosen():
     assert re.search(r'import\("\./play3d\.js\?v=[0-9a-f]+"\)', play)
     importers = sorted(p.name for p in DOCS.glob("js/*.js")
                        if re.search(r'from\s+"three', p.read_text(encoding="utf-8")))
-    assert importers == ["play3d.js", "studio.js", "viewer.js"], importers
+    assert importers == ["loops.js", "play3d.js", "studio.js", "viewer.js"], importers

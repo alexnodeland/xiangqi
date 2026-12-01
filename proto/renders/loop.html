@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Renders: a live loop, measured</title>
+<style>html,body{margin:0;background:#222}canvas{display:block;width:640px;height:360px}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body><canvas id="c"></canvas>
+<script type="module">
+// docs/js/loops.js's fold at 640x360 (drawn at 1280x720), in a design, a frame at a time, for measuring against the
+// EEVEE frames: ?design=orig|default|strong; window.__frame(f) draws frame f.
+document.documentElement.dataset.root = "../../docs/";
+const { loop } = await import("../../docs/js/loops.js");
+const { materials, parse } = await import("../../docs/js/design.js");
+const Q = new URLSearchParams(location.search), name = Q.get("design") || "default";
+const [studio, catalogue, cells, designs] = await Promise.all(["../../docs/data/studio.json", "../../docs/data/bambu-pla.json",
+  "../../docs/renders/fold/cells.json", "designs.json"].map(u => fetch(u).then(r => r.json())));
+const hash = { default: designs.default_hash, strong: designs.strong_hash }[name];
+const toHex = c => "#" + c.map(v => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)).toString(16).padStart(2, "0")).join("");
+let mats;
+if (name === "orig") {  // the scripts' own materials (render/animate.py), given as linear colours
+  const O = { cream: [[0.62, 0.47, 0.39], 0.6, 0], brown: [[0.10, 0.055, 0.02], 0.5, 0], white: [[0.74, 0.72, 0.67], 0.6, 0], bronze: [[0.235, 0.175, 0.075], 0.45, 0.35], black: [[0.018, 0.018, 0.02], 0.5, 0] };
+  const m = k => ({ hex: toHex(O[k][0]), roughness: O[k][1], metalness: O[k][2] });
+  mats = { board: ["cream", "brown", "white"].map(m), red: ["bronze", "white", "black"].map(m), black: ["bronze", "black", "white"].map(m) };
+} else mats = materials(parse(hash, studio, catalogue), catalogue);
+const c = document.getElementById("c"), t0 = performance.now();
+const l = await loop(c, { shot: "fold", mats, studio, cells });
+l.size(640, 360);
+const tLoaded = performance.now();
+l.frame(1);
+window.__frame = f => { const a = performance.now(); l.frame(f); return performance.now() - a; };
+window.__result = { load_ms: Math.round(tLoaded - t0) };
+</script></body></html>
