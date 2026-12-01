@@ -145,6 +145,7 @@
     {"text": "象棋", "pinyin": ["xiàng", "qí"], "jyutping": ["zoeng6", "kei4"], "en": "xiangqi, Chinese chess"},
     {"text": "棋子", "pinyin": ["qí", "zǐ"], "jyutping": ["kei4", "zi2"], "en": "the pieces"},
     {"text": "楚河", "pinyin": ["Chǔ", "hé"], "jyutping": ["co2", "ho4"], "en": "the Chu river, where the board folds"},
+    {"text": "漢界", "pinyin": ["Hàn", "jiè"], "jyutping": ["hon3", "gaai3"], "en": "the Han border, the river's other bank: the landing page's river"},
     {"text": "開局", "pinyin": ["kāi", "jú"], "jyutping": ["hoi1", "guk6"], "en": "the opening"},
     {"text": "設計", "pinyin": ["shè", "jì"], "jyutping": ["cit3", "gai3"], "en": "design, as the bar names the studio"},
     {"text": "製作", "pinyin": ["zhì", "zuò"], "jyutping": ["zai3", "zok3"], "en": "make, as the bar names the Build page"},

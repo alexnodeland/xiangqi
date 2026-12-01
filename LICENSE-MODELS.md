@@ -18,4 +18,5 @@ remix and release your changes under the same licence.
 |---|---|
 | Source code (`src/`, `render/`, `justfile`, the site's scripts) | MIT, see `LICENSE` |
 | Fonts (`fonts/`, Noto Sans CJK SC/TC) | SIL Open Font License 1.1, see `fonts/LICENSE-Noto-CJK.txt` |
+| Font subset (`fonts/LXGWWenKaiTC-Regular-xiang.ttf`, LXGW WenKai TC's 象 alone, as Google Fonts serves it; `src/forms.py` measures and strokes it) | SIL Open Font License 1.1, see `fonts/LICENSE-LXGW-WenKai-TC.txt` |
 | Ancient glyph tracings (`ref/glyphs/`) | Public domain (Wikimedia Commons, Ancient Chinese Characters project), see `ref/glyphs/SOURCES.md` |

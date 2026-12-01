@@ -7,14 +7,16 @@ blender := "blender"
 default:
     @just --list
 
-# 2-D artwork: tops, icons and lineage (glyphs), board face and margins, the lid's move guide
+# 2-D artwork: tops, icons and lineage (glyphs), the site's ancient forms, board face and margins, the lid's move guide
 art:
     uv run --script src/glyphs.py
+    uv run --script src/forms.py
     uv run --script src/boardface.py
     uv run --script src/guide.py
 
 # the Chinese pages (docs/zh-hant/, docs/zh-hans/) and the site's data, from the English pages and the translations;
-# first the board face and the tops every 2D drawing uses (docs/data/, from out/ when built) and the icons (docs/img/)
+# first the board face, the tops every 2D drawing uses and the ancient forms (docs/data/, from out/ when built) and the
+# icons (docs/img/)
 i18n:
     python3 -I src/face_web.py
     uv run --script src/icons.py

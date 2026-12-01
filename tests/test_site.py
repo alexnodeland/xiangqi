@@ -484,3 +484,36 @@ def test_play_page_loads_nothing_3d_until_it_is_chosen():
     importers = sorted(p.name for p in DOCS.glob("js/*.js")
                        if re.search(r'from\s+"three', p.read_text(encoding="utf-8")))
     assert importers == ["loops.js", "play3d.js", "studio.js", "viewer.js"], importers
+
+
+def test_landing_page_tells_one_story():
+    """The landing page (V2): the brown head with 象 growing up on its scale of four stops, then four chapters in the
+    bar's order, Learn and Play, the river (楚河, 漢界, the nine files), Design and Build. Each chapter is its words in
+    one column (a mark over a rubbing of a traced form, a heading, a button to its page) and ONE picture; and the
+    hooks the page's scripts find stay (viewer.js: the piece and the fold; the board the inline script draws; the
+    loop that renders.js recolours)."""
+    from bs4 import BeautifulSoup
+
+    for page in ("index.html", "zh-hant/index.html", "zh-hans/index.html"):
+        soup = BeautifulSoup((DOCS / page).read_text(encoding="utf-8"), "html.parser")
+        main = soup.select_one("main")
+        head = main.select_one("section.phead")
+        assert head and "brown" in head["class"] and head.select_one("h1"), page
+        assert len(head.select(".lin-scale [role=radio]")) == 4, page
+        ids = [s.get("id") for s in main.select("section.chapter")]
+        assert ids == ["learn", "game", "design", "build"], (page, ids)
+        order = [el.get("id") or "river" for el in main.find_all(["section", "div"], recursive=False)
+                 if el.get("id") or "river" in el.get("class", [])]
+        assert order[order.index("game") + 1] == "river" and order[order.index("river") + 1] == "design", page
+        river = main.select_one(".river")
+        assert len(river.select("i.f")) == 9 and len(river.select(".say")) == 2, page
+        href = {"learn": "guide.html", "game": "play.html", "design": "studio.html", "build": "print.html"}
+        for ch in main.select("section.chapter"):
+            words = ch.select_one(".ch-words")
+            assert words.select_one(".head .say.mark") and words.select_one(".head h2"), (page, ch["id"])
+            assert words.select_one(".head svg.rub use")["href"].startswith("#f-"), (page, ch["id"])
+            assert len(ch.select(".ch-vis")) == 1, (page, ch["id"])
+            assert [a["href"] for a in words.select(".btn")] == [href[ch["id"]]], (page, ch["id"])
+        for hook in ("#pieceStage", "#pieceNow", "#picker", "#flipBtn", "#boardStage", "#foldRange", "#foldOut",
+                     "#playBoard", "video[data-render=explode]"):
+            assert soup.select_one(hook), (page, hook)

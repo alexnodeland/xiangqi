@@ -7,7 +7,7 @@ source. Read `README.md` for what it is and `PRINTING.md` for the print and tech
 
 | Step | Tool | In → out |
 |---|---|---|
-| `just art` | uv scripts | `ref/glyphs/*.svg` (public-domain tracings) → `out/glyphs/` (tops, icons, lineage); `data/set.json` + glyphs → `out/board/face.json` (field, grid, river, palace, numbers, table talk) and `guide.json` (lid move guide); `just i18n` then makes the site's `docs/data/board-face.svg` from face.json |
+| `just art` | uv scripts | `ref/glyphs/*.svg` (public-domain tracings) → `out/glyphs/` (tops, icons, lineage; `forms.json`, the landing page's ancient forms, by `src/forms.py`); `data/set.json` + glyphs → `out/board/face.json` (field, grid, river, palace, numbers, table talk) and `guide.json` (lid move guide); `just i18n` then makes the site's `docs/data/board-face.svg` from face.json and `docs/data/forms.svg` from forms.json |
 | `just pieces` | FreeCAD (`freecadcmd`) | 14 piece variants + plates → `out/pieces/` (3MF with per-part filament, STEP/STL) |
 | `just board` | FreeCAD | the folding board + hinge coupon → `out/board/`; ~15 min (fold sweep, booleans) |
 | `just render` / `animate` / `site` | Blender + ffmpeg | renders, loops (MP4/GIF) and glTF models → `render/`, `docs/` |
@@ -57,16 +57,44 @@ site use the custom domain, and `tests/test_site.py` holds that.
   Its piece lines and table talk come from `data/set.json`; its rules are the guide's "rules in a minute" sentences,
   some cut short at a sentence break, with their translations cut the same way. After any change, make its PDFs with
   `page.pdf()` in all three languages: each side must fit its card.
-- **The landing page tells one story** (curiosity, experience, ownership, making): a hero (象棋, "A chess set you learn
-  to read.", one sentence, Learn the pieces and Build it, and the live piece to turn) and four chapters in the bar's
-  order, Learn it, Play it, Design it, Build it. Each chapter is a mark, a heading, one to three sentences, ONE picture
-  and ONE button to its page (`.ch` in site.css; the picture on alternating sides on a wide screen, under the heading
-  on a phone). Every picture the site can draw is drawn live, so it follows the reader's studio design: three lineage
-  tiles (`xq-lin`), a board after 炮二平五 and 馬八進七 drawn by `try-moves.js` (`#playBoard`, so the home page loads
-  guide.css), the folding board's viewer (`viewer.js` finds it by id, so it stays here); only Build's exploded piece is a
-  render, marked `data-render` for phase 2 to recolour. Keep it that way: anything more belongs on the page a chapter
-  leads to. Old anchors go where their content went (the head
-  script: `#board` to the Build page, `#play` to the guide, `#downloads` to Build).
+- **The landing page tells one story** (curiosity, experience, ownership, making; the V2 design, 2026-12-01).
+  - **The head** is the brown page head: "A chess set you learn to read." (the H1; 象棋 is the brand and the H1's
+    hidden name), one sentence, Learn the pieces and Build it; and **象 grows up**, the site's one orchestrated
+    moment. The character at monument size sits on the board's palace (the 米字格 children write in), with its
+    readings and a scale of four stops (oracle bone, bronze, seal, today; the dates are the glossary's). On load it
+    writes the oracle-bone elephant, then the bronze, the seal and the kaishu, once, in about 4 s, each along its
+    own stroke lines (a mask over the real outline), the one before receding. Then a hand scrubs the scale or taps a
+    stop, and the arrow keys move along it. On the oracle stop, "Stand it up" turns the elephant written on end, as a
+    reading aid that is never the default. Reduced motion or no script: the kaishu. The forms are `src/forms.py`'s
+    (`just art`: the three traced forms, each brought to its script's weight; the stroke lines; the kaishu's from its
+    own glyph, `fonts/LXGWWenKaiTC-Regular-xiang.ttf`, in the MOE standard order), sheeted by `src/face_web.py` into
+    `docs/data/forms.svg` and written inline into the page between its forms markers by `src/i18n.py`
+    (`with_forms()`, which `just i18n --check` holds); the kaishu is the font's own, set where forms.py measured it.
+  - **Four chapters** follow in the bar's order, in two halves around the river (a band of deeper brown, 楚河 and
+    漢界, the nine files stopping at it but for the two edge files): Learn it and Play it, then Design it and Build
+    it. Each chapter's words are one column (`.ch-words`: a mark at display size over its rubbing, a heading, one to
+    three sentences, ONE button to its page) beside ONE picture. No two neighbours share a composition (side, size,
+    ground), and on a phone each runs mark, heading, sentences, picture, button.
+  - **Every picture is drawn live**, so it follows the reader's studio design: the piece to turn (`viewer.js` finds
+    `#pieceStage`, `#pieceNow`, `#picker`, `#flipBtn` by id; the chosen piece takes the position marks), a board
+    after 炮二平五 and 馬八進七 drawn by `try-moves.js` (`#playBoard`, so the home page loads guide.css), and the
+    folding board's viewer (`#boardStage`, `#foldRange`, with the board's still under its spinner until it comes).
+    Only Build's exploded piece is a render (`data-render`, its poster from the first paint).
+  - Keep it that way: anything more belongs on the page a chapter leads to. Old anchors go where their content went
+    (the head script: `#board` to the Build page, `#play` to the guide, `#downloads` to Build).
+  - `tests/test_site.py` holds the story, and `tests/test_face_web.py` holds the forms and the hero.
+  - **The polish is shared** (site.css's header, POLISH): a board surface is a `.slab` (lit by `--lit` from the upper
+    left, `var(--tex, var(--grain))`, `--sh-slab`, `--r-slab`, standing `--slab-x` in from the page's sides; the head
+    that is one runs up under the bar, which is transparent over it), a picture is a `.pic` (`--r-pic`, `--sh-pic`,
+    no frame), position marks (`.pm`) mean a choice only, buttons have light (`--sh-btn`, a 1 px lift), and kaishu
+    from 30 px is set at 400.
+- **The site is the board** (DIRECTION.md, 2026-12-01): every chrome colour comes from the token contract at the top
+  of `site.css` (`--face`, `--on-face`, `--on-face-soft`, `--reading`, `--case`; `--ground`, `--ground-2`, `--ink`,
+  `--ink-soft`, `--mark-ink`, `--rubbing`, `--edge`; `--act`, `--on-act`, `--act-edge`; `--tex`) or is derived from it
+  with `color-mix`. Light mode is the red piece and dark mode the black; the face is the slabs in both. Its defaults
+  are the first theme's filaments, in one marked block that `design.js` `defaultLook()` will compute and a test will
+  hold. The older names (`--board`, `--line`, `--bg`, `--tile`, …) are aliases of the contract until phase 2 moves
+  the other pages onto it. There is no paper anywhere.
 - **The Build page shows every step beside what it makes** (`.bstep`, above it on a phone): each file's render in the
   list (`PIC` in its script; the hinge test has none), the exploded piece by what to buy, the open case by the pauses,
   and the finished case (`#board`: the board is the case, the fold loop, Up close, the flyover and assembly loops). Up
@@ -76,10 +104,15 @@ site use the custom domain, and `tests/test_site.py` holds that.
   loops load as they near the screen (`data-poster`, an IntersectionObserver), so a phone doesn't download 3.4 MB of
   video on arrival.
 - **The bar** links Learn, Play, Design and Build, the landing page's story in order (象棋 is home; Play is 下棋 in both
-  Chinese bars), and each page's heading matches it: Learn the pieces, Design your set, Build your own. Down to 320 px they fit beside the brand and the language switch only because `site.css` tightens
-  their spacing below 400 px: check that width again when adding a link. The language switch is a
-  `<details class="langs">` dropdown; `src/i18n.py` points its links at the same page in each language and stamps its
-  button with the page's language. Keep the bar the same on every page (a test holds it).
+  Chinese bars), and each page's heading matches it: Learn the pieces, Design your set, Build your own. Down to 320 px
+  they fit beside the brand and the language switch only because `site.css` tightens their spacing below 400 px: check
+  that width again when adding a link. The bar is light: over a page that opens with a brown band it is that band's
+  brown and reads as part of it (`site.css`, by `:has()`, from the first paint), and once the band has scrolled away
+  under it, the paper ground with a hairline (`terms.js` adds `.past`). The language switch is a `<details
+  class="langs">` dropdown whose button shows 中 / EN, the page's language the brighter; `src/i18n.py` points its
+  links at the same page in each language and names its button. Keep the bar the same on every page (a test holds
+  it). The footer is a colophon (the 象棋 mark, one line, the links as a quiet index of three rows, the small print),
+  restyled from the same markup on every page.
 - **The Learn page** (`docs/guide.html`) runs: intro, how to play (`#play`), the pieces (`#pieces`), reading a move
   (`#reading`), first strategy with the four openings (`#strategy`), table talk (`#table-talk`), and a last line
   (`.note.coda`) to the Sources page. What a top, rim, underside and the board carry is on the Build page

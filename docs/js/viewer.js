@@ -267,7 +267,7 @@ new IntersectionObserver((entries, io) => {
     frame(B.camera, B.controls, s, 1.5, 0.75);
     document.getElementById("boardLoading")?.remove();
   }), undefined, () => failed("boardLoading"));
-}, { rootMargin: "200px" }).observe(boardEl);
+}, { rootMargin: "100% 0px" }).observe(boardEl);  // a screen ahead, so it has come before the reader has
 
 // --- one loop drives both -------------------------------------------------------------------------------
 (function tick(now) {

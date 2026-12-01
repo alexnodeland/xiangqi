@@ -136,6 +136,9 @@ def test_site_marks_agree_with_the_set():
     river = DATA["river"]["a"]
     assert joined(MARKS[river[0]]["pinyin"]) == river[1].replace(" ", "").lower()
     assert " ".join(MARKS[river[0]]["jyutping"]) == river[2]
+    river = DATA["river"]["b"]  # [traditional, simplified, pinyin, Jyutping]: the other bank
+    assert joined(MARKS[river[0]]["pinyin"]) == river[2].replace(" ", "").lower()
+    assert " ".join(MARKS[river[0]]["jyutping"]) == river[3]
     check = next(t for t in DATA["talk"] if t["en"] == "check")
     assert joined(MARKS[check["cantonese"][0]]["pinyin"]) == check["mandarin"][1].replace(" ", "")
     assert " ".join(MARKS[check["cantonese"][0]]["jyutping"]) == check["cantonese"][1]

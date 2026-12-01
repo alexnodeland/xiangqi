@@ -21,6 +21,14 @@ document.querySelectorAll("details.langs").forEach(d => {
   document.addEventListener("pointerdown", e => { if (d.open && !d.contains(e.target)) d.open = false; });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && d.open) shut(); });
 });
+// the bar (site.css): over the brown head a page opens with, it is the head's own brown; once the head has gone up
+// under it, the paper ground with a hairline (.past)
+(() => {
+  const bar = document.querySelector(".site-nav"), head = document.querySelector("main > section");
+  if (!bar || !head || !head.classList.contains("brown") || !("IntersectionObserver" in window)) return;
+  new IntersectionObserver(([e]) => bar.classList.toggle("past", !e.isIntersecting),
+    { rootMargin: `-${bar.offsetHeight}px 0px 0px 0px` }).observe(head);
+})();
 (() => {
   const BLOCKS = "h1,h2,h3,h4,p,li,dt,dd,figure,figcaption,section,article,div,img,table,tr";
   const blocks = () => [...document.body.querySelectorAll(BLOCKS)].filter(el => !el.closest(".termcard, .site-nav"));

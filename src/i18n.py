@@ -333,6 +333,35 @@ def with_bibliography(page):
     return page[:a] + refs.bibliography_html(data) + page[b:]
 
 
+FORMS_START = "<!-- forms: src/i18n.py writes the ancient forms this page draws here, from docs/data/forms.svg -->"
+FORMS_END = "<!-- /forms -->"
+
+
+def with_forms(page):
+    """A page with the ancient forms it draws written between its forms markers, inline, so they draw with the page's
+    first paint: the outlines it <use>s (href="#f-…") and the stroke lines its script writes them with (data-lines,
+    each a form's id: its group f-<form>-lines), from docs/data/forms.svg (src/forms.py, by src/face_web.py). A page
+    without the markers is returned as it is."""
+    if FORMS_START not in page:
+        return page
+    sheet = open(os.path.join(DOCS, "data", "forms.svg"), encoding="utf-8").read()
+    have = {}
+    for m in re.finditer(r'<path id="(f-[a-z-]+)"[^>]* d="([^"]*)"/>', sheet):
+        have[m.group(1)] = '<path id="%s" d="%s"/>' % (m.group(1), m.group(2))
+    for m in re.finditer(r'<g id="(f-[a-z-]+-lines)" (data-reveal="\d+")>(.*?)</g>', sheet):
+        have[m.group(1)] = '<g id="%s" %s>%s</g>' % m.groups()
+    used = set(re.findall(r'href="#(f-[a-z-]+)"', page))
+    for group in re.findall(r'data-lines="([^"]*)"', page):
+        used |= {"f-%s-lines" % f for f in group.split()}
+    unknown = sorted(u for u in used if u not in have)
+    if unknown:
+        sys.exit("%s: no such form in docs/data/forms.svg (run `just i18n`)" % ", ".join(unknown))
+    block = ('%s<svg id="xq-forms" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">'
+             "<defs>%s</defs></svg>%s" % (FORMS_START, "".join(have[u] for u in sorted(used)), FORMS_END))
+    a, b = page.index(FORMS_START), page.index(FORMS_END) + len(FORMS_END)
+    return page[:a] + block + page[b:]
+
+
 def build(check=False):
     src = json.load(open(SOURCE, encoding="utf-8")) if os.path.exists(SOURCE) else {"units": {}, "js": {}}
     tr = src.get("units", {})
@@ -341,7 +370,7 @@ def build(check=False):
     outputs = {os.path.join(DOCS, mod): text for mod, text in modules.items()}
     for page in PAGES + ["404.html"]:  # the English pages get fresh asset stamps (and alternates) too
         path = os.path.join(DOCS, page)
-        outputs[path] = stamp(open(path, encoding="utf-8").read(), page if page in PAGES else None, modules)
+        outputs[path] = with_forms(stamp(open(path, encoding="utf-8").read(), page if page in PAGES else None, modules))
     # the Sources page, from the footnotes' own records (src/refs.py), before it is translated
     sources = os.path.join(DOCS, "sources.html")
     outputs[sources] = with_bibliography(outputs[sources])
@@ -379,7 +408,7 @@ def build(check=False):
                     a["aria-current"] = "true"
                 elif a.has_attr("aria-current"):
                     del a["aria-current"]
-            summary = soup.select_one(".langs summary")  # the dropdown's button: a globe, named for readers
+            summary = soup.select_one(".langs summary")  # the dropdown's button: 中 / EN, named for readers
             if summary is not None:
                 summary["aria-label"] = "語言" if tag == "zh-Hant" else "语言"
             js = {k: keep(v if tag == "zh-Hant" else to_simplified(v)) for k, v in src.get("js", {}).items()}
