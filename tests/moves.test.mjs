@@ -251,7 +251,7 @@ test("every string the cards and the play page write has a Traditional Chinese t
   assert.ok(keys.length > 20, `only ${keys.length} strings found`);
   assert.ok(keys.includes("Start again") && keys.includes("The pieces didn't load. Try reloading the page."), keys.join(" | "));
   assert.ok(keys.includes("Your move.") && keys.includes("Check!"), "play.js's strings are read too");
-  assert.ok(keys.includes("Why?") && keys.includes("Show the line"), "and the advisor's");
+  assert.ok(keys.includes("Why") && keys.includes("Show the line"), "and the advisor's");
   assert.ok(keys.includes("A blunder (??).") && keys.includes("{n} inaccuracies"), "and the review's");
   const missing = keys.filter(k => !(k in js));
   assert.deepEqual(missing, []);

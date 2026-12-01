@@ -1,18 +1,20 @@
 // The advisor on the play page (play.html, js/play.js): the reader's own advisor piece (仕 for red, 士 for black)
-// speaks in a small note, shown in the page's tray (play.js: one thing at a time, under the board on a phone, beside it
-// on a wide screen), and while it's open the board marks the pieces it talks about (marks(): the piece in danger and
-// what attacks it, the capture to make, the piece on a horse's leg and the jump it stops), on both boards. It never
-// blocks the board, closes on Escape or its ×, and its line goes to a polite live region. What it says comes from
+// speaks in one short line in the tray's context row (play.js: one thing at a time, under the board on a phone, beside
+// it on a wide screen), naming no squares: while it's open the board marks the pieces it talks about (marks(): the
+// piece in danger and what attacks it, the capture to make, the piece on a horse's leg and the jump it stops), on both
+// boards. Why (or Read, for an idea) opens the whole note over the tray: the line with its squares, the reasons, the
+// link. It never blocks the board, closes on Escape, and its whole line goes to a polite live region. What it says comes from
 // advise.js (the rules); a material claim is said only when the engine agrees (play.js asks the worker). Every sentence
 // goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js" (tests/moves.test.mjs checks every
 // one).
-import { answers, checkers, effects, emptyCannon, fork, horseCannonMate, ideaMarks, inDanger, mateThreat, winningCaptures, worth } from "./advise.js?v=07d6167c33";
-import { allMoves, analyse, other, pieceAt } from "./moves.js?v=38ec2cebbd";
+import { answers, checkers, emptyCannon, fork, horseCannonMate, ideaMarks, inDanger, mateThreat, winningCaptures, worth } from "./advise.js?v=07d6167c33";
+import { analyse, other } from "./moves.js?v=38ec2cebbd";
 
-// what play.js hands over: t, fill, esc, cap, en, hans, name(p), where(x, y), you(), advisor(side) (its character),
-// top(side) (its piece top), open(kind, el, onClose) and close(kind) (the tray), announce(text) (a polite live region)
+// what play.js hands over: t, fill, esc, cap, en, hans, name(p), plain(p) (its kind alone: horse, 傌), where(x, y),
+// you(), advisor(side) (its character), top(side) (its piece top), chev (the HUD's chevron, HTML), open(kind, el, onClose)
+// and close(kind) ("note": the context row; "why": the tray's view over it), announce(text) (a polite live region)
 let C = null;
-let note = null, shows = null;
+let note = null, shows = null, expanded = false;
 let changed = () => {};
 
 /** Set up: ctx from play.js; redraw(): draws the board again when its marks change. */
@@ -27,11 +29,32 @@ const NONE = { rings: [], squares: [], targets: [], arrows: [], crosses: [] };
 
 // --- the note -----------------------------------------------------------------------------------------------------
 /**
- * Show a note in the tray: line (text), more (HTML behind "Why?"), title (HTML, for an idea), link {href, text}; marks:
+ * Show a note in the context row: short (one line naming no squares, for a warning) or title (HTML, for an idea), and
+ * behind Why (Read, for an idea) the whole note: line (text, with its squares), more (HTML), link {href, text}. marks:
  * what the board shows while it's open ({rings, squares, targets, arrows, crosses}, with `more` for what shows once
- * "Why?" is open). x, y: the point it's about. It replaces whatever the tray showed.
+ * the whole note is open). It replaces whatever the context row showed.
  */
-export function show({ line, more = "", title = "", link = null, marks = NONE }) {
+export function show({ line, short = "", more = "", title = "", link = null, marks = NONE }) {
+  const side = C.you(), who = C.fill(t("Your advisor, {name}"), { name: C.advisor(side) });
+  const el = document.createElement("div");
+  el.className = "ctx-note";
+  el.innerHTML = `<img class="ctx-top" src="${C.top(side)}" alt="" width="30" height="30">` +
+    `<p class="ctx-text"><span class="sr">${C.esc(who)}: </span>${short ? C.esc(short) : title || C.esc(line)}</p>` +
+    `<button type="button" class="ctx-more" data-k="why" aria-haspopup="dialog">${C.esc(more ? t("Why") : t("Read"))}${C.chev || ""}</button>`;
+  C.open("note", el, () => { note = null; shows = null; expanded = false; C.close("why"); changed(); });  // whatever closes it, the marks go
+  note = el;
+  shows = marks;
+  expanded = false;
+  el.querySelector(".ctx-more").addEventListener("click", () => full({ line, more, title, link }));
+  changed();
+  C.announce((title ? el.querySelector(".ctx-text").textContent.replace(who + ": ", "") + (C.en ? ". " : "：") : "") + line);
+}
+
+/**
+ * The whole of a note over the tray (and, for a note on show, the marks its reasons name): who's speaking, the title,
+ * the line with its squares, the reasons, the link. Closing it goes back to the context row.
+ */
+export function full({ line, more = "", title = "", link = null }) {
   const side = C.you(), who = C.fill(t("Your advisor, {name}"), { name: C.advisor(side) });
   const el = document.createElement("aside");
   el.className = "adv";
@@ -41,21 +64,13 @@ export function show({ line, more = "", title = "", link = null, marks = NONE })
     `<button type="button" class="adv-x" aria-label="${C.esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>` +
     (title ? `<p class="adv-title">${title}</p>` : "") +
     `<p class="adv-line">${C.esc(line)}</p>` +
-    (more ? `<button type="button" class="adv-why" aria-expanded="false">${C.esc(t("Why?"))}</button><div class="adv-more" hidden>${more}</div>` : "") +
+    (more ? `<div class="adv-more">${more}</div>` : "") +
     (link ? `<a class="adv-link" href="${link.href}">${C.esc(link.text)}</a>` : "");
-  C.open("note", el, () => { note = null; shows = null; changed(); });  // whatever closes it, the marks go with it
-  note = el;
-  shows = marks;
-  el.querySelector(".adv-x").addEventListener("click", () => C.close("note"));
-  const why = el.querySelector(".adv-why");
-  if (why) why.addEventListener("click", () => {
-    const m = el.querySelector(".adv-more"), opening = m.hidden;
-    m.hidden = !opening;
-    why.setAttribute("aria-expanded", String(opening));
-    changed();  // the board shows what "Why?" names
-  });
-  changed();
-  C.announce((title ? el.querySelector(".adv-title").textContent + (C.en ? ". " : "：") : "") + line);
+  const mine = !!note;
+  C.open("why", el, () => { if (mine) { expanded = false; changed(); } });
+  if (mine) { expanded = true; changed(); }  // the board shows what the reasons name
+  el.querySelector(".adv-x").addEventListener("click", () => C.close("why"));
+  C.announce(el.textContent);
 }
 
 /**
@@ -66,7 +81,7 @@ export function show({ line, more = "", title = "", link = null, marks = NONE })
  */
 export function marks() {
   if (!note || !shows) return null;
-  const why = note.querySelector(".adv-why"), more = why && why.getAttribute("aria-expanded") === "true" && shows.more;
+  const more = expanded && shows.more;
   const pick = k => [...(shows[k] || []), ...((more && more[k]) || [])];
   return { rings: pick("rings"), squares: pick("squares"), targets: pick("targets"), arrows: pick("arrows"), crosses: pick("crosses") };
 }
@@ -77,6 +92,7 @@ export const open = () => !!note;
 
 // --- what it says ---------------------------------------------------------------------------------------------------
 const nm = p => C.name(p);
+const kind = p => C.plain(p);
 const at = p => C.where(p.x, p.y);
 function and(items) {
   if (!C.en) return items.join("、");
@@ -88,8 +104,9 @@ const path = (from, to) => ({ from: pt(from), x: to.x, y: to.y, why: "path" });
 const values = () => `<p class="adv-small">${C.esc(t("Counting as the guide does: chariot 9, cannon 4½, horse 4, advisor and elephant 2, soldier 1, or 2 across the river."))}</p>`;
 
 /**
- * What the advisor could warn about on the reader's turn, most urgent first: [{kind, x, y, avoid, line, more, marks,
- * claims, need}]. kind: danger, capture, check, mate or fork; marks: what the board shows while it's open.
+ * What the advisor could warn about on the reader's turn, most urgent first: [{kind, x, y, avoid, line, short, more,
+ * marks, claims, need}]. kind: danger, capture, check, mate or fork; line: the sentence, with its squares; short: one
+ * line naming no squares, for the context row; marks: what the board shows while it's open.
  * claims: the material claims the engine must confirm ({side, move, net}, for play-worker.js), of which `need` must be
  * confirmed before the warning is said; none for what the rules alone show (check, a mate threat).
  * 1. a piece of the reader's the other side can take at a profit; 2. a capture that wins; 3. what the computer's last
@@ -102,35 +119,39 @@ export function warnings(pos, last) {
   if (!chk.length) {
     for (const d of inDanger(pos, you).slice(0, 3)) {
       const a = d.attackers[0], p = d.piece, goes = analyse(pos, p.x, p.y).moves.map(m => ({ x: m.x, y: m.y }));
-      let line, more, guards = [];
+      let line, short, more, guards = [];
       if (!d.defenders.length) {
         line = C.fill(t("Your {piece} on {pos} can be taken for nothing."), { piece: nm(p), pos: at(p) });
+        short = C.fill(t("Your {piece} can be taken for nothing."), { piece: kind(p) });
         more = C.fill(t("The {attacker} on {from} can take it, and none of your pieces could take back."), { attacker: nm(a), from: at(a) });
       } else if (worth(a) < worth(p)) {
         line = C.fill(t("Your {piece} on {pos} is attacked by a piece worth less."), { piece: nm(p), pos: at(p) });
+        short = C.fill(t("Your {piece} is attacked by a piece worth less."), { piece: kind(p) });
         more = C.fill(t("If the {attacker} takes it and you take back with the {defender}, you give a piece worth about {a} for one worth about {b}."),
           { attacker: nm(a), defender: nm(d.defenders[0]), a: num(worth(p)), b: num(worth(a)) });
         guards = [d.defenders[0]];
       } else {
         line = C.fill(t("Your {piece} on {pos} is attacked, and trading on that point would cost you."), { piece: nm(p), pos: at(p) });
+        short = C.fill(t("Your {piece} is attacked, and a trade there would cost you."), { piece: kind(p) });
         more = C.fill(t("{attackers} can take it, and {defenders} can take back. Counting the trades through, you come out about {n} behind."),
           { attackers: C.cap(pieces(d.attackers)), defenders: pieces(d.defenders), n: num(d.loss) });
         guards = d.defenders;
       }
       // the piece in danger, a path from each piece that can take it, and (once "Why?" names them) its guards
       const marks = { ...NONE, targets: [pt(p)], arrows: d.attackers.map(q => path(q, p)), more: { rings: guards.map(pt) } };
-      out.push({ kind: "danger", x: p.x, y: p.y, avoid: goes, line, more: `<p>${C.esc(more)}</p>${values()}`, marks,
+      out.push({ kind: "danger", x: p.x, y: p.y, avoid: goes, line, short, more: `<p>${C.esc(more)}</p>${values()}`, marks,
         claims: [{ side: opp, move: { from: { x: a.x, y: a.y }, x: p.x, y: p.y }, net: d.loss }], need: 1 });
     }
     for (const w of winningCaptures(pos, you).slice(0, 3)) {
       const line = C.fill(t("Your {piece} can take the {target} on {pos}."), { piece: nm(w.piece), target: nm(w.target), pos: at(w.target) });
+      const short = C.fill(t("Your {piece} can take the {target}."), { piece: kind(w.piece), target: kind(w.target) });
       const more = !w.recapturers.length
         ? t("Nothing of the computer's could take back, so it would be yours for nothing.")
         : C.fill(t("If the {recapturer} takes back, you still come out about {n} ahead."), { recapturer: nm(w.recapturers[0]), n: num(w.gain) });
       // the capturing piece, the capture, the target; and (once "Why?" names it) what could take back
       const marks = { ...NONE, rings: [pt(w.piece)], targets: [pt(w.target)], arrows: [{ ...path(w.piece, w.target), why: "capture" }],
         more: { rings: w.recapturers.slice(0, 1).map(pt) } };
-      out.push({ kind: "capture", x: w.target.x, y: w.target.y, avoid: [], line, more: `<p>${C.esc(more)}</p>${values()}`, marks,
+      out.push({ kind: "capture", x: w.target.x, y: w.target.y, avoid: [], line, short, more: `<p>${C.esc(more)}</p>${values()}`, marks,
         claims: [{ side: you, move: w.move, net: w.gain }], need: 1 });
     }
   }
@@ -141,7 +162,7 @@ export function warnings(pos, last) {
     if (can.block) ways.push(t("put a piece in the way"));
     if (can.screen) ways.push(t("move the cannon's screen out of its line"));
     out.push({ kind: "check", x: c.x, y: c.y, avoid: [], claims: [], need: 0, marks: { ...NONE, arrows: chk.map(q => path(q, g)) },
-      line: C.fill(t("Check from the {piece} on {pos}."), { piece: nm(c), pos: at(c) }),
+      line: C.fill(t("Check from the {piece} on {pos}."), { piece: nm(c), pos: at(c) }), short: t("Answer the check"),
       more: ways.length ? `<p>${C.esc(C.fill(t("Your move must end the check. You can {ways}."), { ways: and(ways) }))}</p>` : "" });
   } else {
     const mt = mateThreat(pos, you);
@@ -150,6 +171,7 @@ export function warnings(pos, last) {
       out.push({ kind: "mate", x: mt.from.x, y: mt.from.y, avoid: [], claims: [], need: 0,
         marks: { ...NONE, rings: [pt(mt.piece), pt(g)], arrows: [path(mt.from, mt)] },
         line: C.fill(t("The {piece} on {pos} threatens checkmate next move."), { piece: nm(mt.piece), pos: at(mt.piece) }),
+        short: C.fill(t("The computer's {piece} threatens checkmate next move."), { piece: kind(mt.piece) }),
         more: `<p>${C.esc(C.fill(t("If nothing changes, it moves to {pos} and your general has no way out."), { pos: C.where(mt.x, mt.y) }))}</p>` });
     }
     // a fork: said only when the engine bears out taking at least two of the pieces it attacks
@@ -161,32 +183,11 @@ export function warnings(pos, last) {
         marks: { ...NONE, targets: f.targets.map(pt), arrows: f.targets.map(q => path(f.piece, q)) },
         claims: f.targets.map((q, i) => ({ side: opp, move: { from: { x: f.piece.x, y: f.piece.y }, x: q.x, y: q.y }, net: f.nets[i] })), need: 2,
         line: C.fill(line, { piece: nm(f.piece), pos: at(f.piece), n }),
+        short: C.fill(n === 2 ? t("The computer's {piece} attacks two of your pieces.") : n === 3 ? t("The computer's {piece} attacks three of your pieces.")
+          : t("The computer's {piece} attacks {n} of your pieces."), { piece: kind(f.piece), n }),
         more: `<p>${C.esc(C.fill(t("It can take {targets} next."), { targets: pieces(f.targets) }))}</p>` });
     }
   }
-  return out;
-}
-
-/** What a hinted move does, as sentences, each a rule fact about the move (advise.js effects). */
-export function explain(pos, m) {
-  const e = effects(pos, m), p = pieceAt(pos, m.from.x, m.from.y), out = [];
-  if (e.escapes) out.push(t("It gets your general out of check."));
-  const freed = e.saves.find(d => d.how === "takes");
-  if (freed) out.push(C.fill(t("It takes the {piece}, which was attacking your {target}."), { piece: nm(e.captures), target: nm(freed.piece) }));
-  else if (e.captures) out.push(C.fill(t("It takes the {piece}."), { piece: nm(e.captures) }));
-  if (e.check) out.push(t("It gives check."));
-  if (e.rescues) out.push(C.fill(t("It moves your {piece}, which was attacked, where nothing can take it."), { piece: nm(p) }));
-  for (const d of e.saves.filter(q => q !== freed).slice(0, 2)) {
-    out.push(C.fill(d.how === "guards" ? t("It guards your {piece}, which was attacked.") : t("After it, nothing attacks your {piece}."), { piece: nm(d.piece) }));
-  }
-  if (e.attacks.length) out.push(C.fill(t("It attacks {targets}."), { targets: and(e.attacks.slice(0, 2).map(q => C.fill(t("the {piece}"), { piece: nm(q) }))) }));
-  for (const b of e.blocks.slice(0, 2)) {
-    if (b.why === "leg") out.push(C.fill(t("It stands on the {piece}'s leg, so that horse can't jump past it."), { piece: nm(b.piece) }));
-    else if (b.why === "eye") out.push(C.fill(t("It stands on the {piece}'s eye, so that elephant can't move past it."), { piece: nm(b.piece) }));
-    else out.push(C.fill(t("It stands in the {piece}'s line to your {target}."), { piece: nm(b.piece), target: nm(b.from[0]) }));
-  }
-  if (e.openFile) out.push(t("It puts the chariot on a file with nothing ahead of it."));
-  if (e.crosses) out.push(p.kind === "soldier" ? t("It crosses the river, so the soldier can step sideways from now on.") : t("It crosses the river."));
   return out;
 }
 

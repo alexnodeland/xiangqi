@@ -357,9 +357,12 @@ def test_play_page_has_the_advisor():
         assert bar.select("#menu [data-adv]"), page
         # the engine's credit stays in the page (GPL), below the stage
         assert "xqwlight" in str(soup.select_one(".credit")).lower(), page
-        # the tray: one view at a time over its home (the status and the line about a tapped piece)
+        # the HUD: the turn row, and the tray's home the context row, with one view at a time over it; what's said goes
+        # to the one live region, so the rows that change with every tap don't speak themselves
         tray = soup.select_one("#tray")
-        assert tray.select_one("#tray-home #status[aria-live=polite]") and tray.select_one("#tray-home #seen"), page
+        assert soup.select_one("#hud-turn") and tray.select_one("#tray-home #hud-ctx"), page
+        assert tray.select_one("#tray-live[aria-live=polite]"), page
+        assert not soup.select_one("#hud-turn[aria-live], #hud-ctx[aria-live]"), page
         assert tray.select_one("#tray-view").has_attr("hidden"), page
 
 

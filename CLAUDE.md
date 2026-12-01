@@ -100,12 +100,14 @@ site use the custom domain, and `tests/test_site.py` holds that.
     studio itself is untouched. The switch crossfades over a top-down view that matches the SVG point for point (a
     narrow lens), then flies the camera to the playing view; taps wait for it to finish.
   - **The advisor** (`docs/js/advisor.js` speaks, `docs/js/advise.js` sees): the reader's own advisor (仕 or 士) gives at
-    most one unasked note a turn: a piece the other side can take at a profit, a capture that wins, then check, a mate
-    threat or a fork from the computer's last move; never a danger the status's mistake note already names. While a note
-    is open the board marks what it names, on both boards (`advisor.marks()`: the guide's square, capture ring and
-    cross, a dashed ring, dotted arrows; `advise.js` `ideaMarks()` for an idea's instance). The note shows in the tray
-    (below). A hint says what its move does (from `effects()`), with "Show the line": the engine's next moves, each
-    proved legal by `moves.js`, as numbered arrows. Each rule or pattern is told once (localStorage `xq-advisor-seen`);
+    most one unasked note a turn: a piece the other side can take at a profit, a capture that wins, then a mate threat
+    or a fork from the computer's last move (check has its own badge in the HUD, whose How gives the ways out). While a
+    note is open the board marks what it names, on both boards (`advisor.marks()`: the guide's square, capture ring and
+    cross, a dashed ring, dotted arrows; `advise.js` `ideaMarks()` for an idea's instance). The note is one short line
+    naming no squares in the HUD's context row (`short`, "your horse"); Why (Read, for an idea) opens the whole note
+    with its squares and reasons (`advisor.full()`). A hint says what its move is for (review.js `purposeOf()` +
+    `confirm()` + `why()`, its material facts confirmed by the game's engine), with "Show the line": the engine's next
+    moves, each proved legal by `moves.js`, as numbered arrows. Each rule or pattern is told once (localStorage `xq-advisor-seen`);
     the switch is `xq-play-advisor`, on at Learning until set. `advise.js` is pure and `tests/advise.test.mjs` holds
     every claim to true and false positions. **Material claims (a piece to be lost, a capture that wins, the two
     captures of a fork) are said only when the worker's `confirm` finds the whole gain at depths 3, 4 and 5**
@@ -119,13 +121,20 @@ site use the custom domain, and `tests/test_site.py` holds that.
     is drawn with a dashed halo, hollow dashed rings and four-tick sights on what it could take); a second tap opens its
     card (top, name, character with readings, the top's story, the lid's diagram, the saying, the rule, a guide link;
     every word from set.json and move-guide.json) with the moves still shown; a tap on one of the reader's points plays.
-    A hint arrives with its piece shown and its point in bronze, one tap or Play it away. The **tray** (`#tray`) shows
-    one thing at a time in a box of a fixed height, so the board never moves: home is the status and the line about a
-    tapped piece; a hint, an advisor's note, a card or a hint's line lies over it, the most recent winning, closing back
-    home (or to the hint while one is up); a taller one opens as a sheet below, never over the board. First-time cues
-    are kept in localStorage `xq-play-cues`.
-  - **Every move readable:** the record's notation is one tappable unit wherever it shows (`ntm()` in play.js: status,
-    hint, mistake note, line player, list); a tap reads it out in the tray: each character with pinyin above and
+    A hint arrives with its piece shown and its point in bronze, one tap or Play it away. The tray is a **HUD**: the turn
+    row (`#hud-turn`: whose move as a disc in that side's top colour, a spinner while the computer thinks, the result at
+    the end; the last move as a chip that reads it out) and the context row (`#hud-ctx`, in a box of a fixed height so
+    the board never moves: one thing at a time, two short lines at most, worked out from the state each time by
+    `ctxState()`: the advisor's note, a hint (Play it, the move, its purpose in a line, Why), the piece looked at (its
+    top, name, moves, what it attacks), a passing word, check (將軍 with readings, Answer the check, How), the review's
+    verdict on the reader's last move, the result (將死 / 困斃 / 長將 / 和棋 with readings, Review the game). A warning
+    takes the row from a verdict, which comes back when it's closed; an idea waits while a verdict is up. **The board
+    does the pointing:** squares in words and the long sentences go only to the visually hidden live region
+    (`#tray-live`, `announce()` joins a frame's sentences), which still says every sentence it did. A card, a read-out,
+    a line, the whole of a hint or a note lie over the context row; a taller one opens as a sheet below, never over the
+    board. First-time cues are kept in localStorage `xq-play-cues`.
+  - **Every move readable:** the record's notation is one tappable unit wherever it shows (`ntm()` in play.js: the turn
+    row's chip, the hint, the review's sentences, the line player, the list); a tap reads it out in the tray: each character with pinyin above and
     Jyutping below, a word-by-word gloss in the mover's own numbering (with the reader's file beside it), the plain
     sentence, and "See the board then" (the line player stepping through the game). It's built from `moves.js`
     `notationParts()` (piece, from or which, act, to with `means`: a file for any 平 and the diagonal movers, else
@@ -137,10 +146,12 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - **The stage** (play.css, end): a game on fills one screen below the site's bar (`100svh`, so phone toolbars don't
     resize the 3D canvas), the setup's heading and words hidden. On a phone held upright: a slim bar (who's who and the
     level, 2D / 3D, the ⋯ menu with Advisor, Show the ideas again, How to read a move, the board's marks and New game),
-    the board as large as fits (a size container on `.board-slot`), the tray, a strip of the last moves opening the list
-    as a bottom sheet, then Hint, Take back and Moves; under 700 px tall the tray shows two lines and More, and the
-    strip folds into Moves. On its side, and on wide screens, the board sits at the left as tall as the stage and the
-    panel at its right (bar, tray, buttons, then the list filling the rest). The legend, notation help, the engine's
+    the board as large as fits (a size container on `.board-slot`), the turn row and the context row, a strip of the
+    last moves opening the list as a bottom sheet, then Hint, Take back and Moves; under 700 px tall the turn row takes
+    the bar's place beside 2D / 3D and the menu (shorter words where they differ), the strip folds into Moves, and a
+    card or a read-out opens over the board's other half. On its side, and on wide screens, the board sits at the left
+    as tall as the stage and the panel at its right (bar, turn row, context row, buttons, then the list filling the
+    rest). Reviewing a finished game on a phone (`.reviewing`), the board gives the review 40 % of the screen. The legend, notation help, the engine's
     credit and the footer scroll below. A game in progress is kept in sessionStorage `xq-play-game` (side, level,
     moves), so the bar's language switch carries it to the other page.
   - **The review** (`docs/js/review.js`, pure, MIT; the engine's side is the worker's `review` message): what a move is
@@ -150,7 +161,14 @@ site use the custom domain, and `tests/test_site.py` holds that.
     from a deterministic search at depth 5, `MARGINS` set above the noise between depth 5 and 7), with the line that
     punishes a weaker move said only when its material matches the loss. `tests/review.test.mjs` holds every fact to
     true and false positions; `tests/review-engine.test.mjs` holds the margins and audits every fact said, across random
-    and self-play games, one search deeper (depth 7).
+    and self-play games, one search deeper (depth 7). On the page (play.js, a worker of its own so it never holds up the
+    computer's move or a hint): with the advisor on, each of the reader's moves is reviewed as the game goes
+    (`reviewGame()` and its promise cache): its symbol in the list ("!", none, "?!", "?", "??"; symbols and words, never
+    colour), its `comment()` in the move's read-out with See the line (the punishing line) and See the better move (the
+    engine's line from its choice, each move proved legal), and after an inaccuracy or worse the verdict in the context
+    row, Take back then showing the computer's choice as the dashed arrow. At the end Review the game (offered with the
+    advisor on or off) shows `summaryLine()` and steps through the reader's moves on the line player; a line opened
+    from a read-out or the review comes back there, and Back says so.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.

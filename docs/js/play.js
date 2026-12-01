@@ -16,23 +16,29 @@
 //   wins, or what the computer's last move threatens; a hint that says what its move does, with the engine's line to
 //   step through; and each rule or pattern explained once, the first time it comes up. A material claim is said only
 //   when the engine confirms it (play-worker.js "confirm"); where the two disagree, it says nothing.
+// - The tray is a HUD of two rows: the turn row (whose move, the last move as a chip that reads it out) and the context
+//   row (one thing at a time, at most two short lines: a piece's moves, a hint, the advisor's note, check, the review's
+//   verdict on the reader's last move, the result). The board does the pointing, so squares in words and the long
+//   sentences go to the visually hidden live region; the detail is one tap away (the read-out, a card, Why).
+// - The review (review.js, in a worker of its own): with the advisor on, each of the reader's moves against the
+//   computer's own choice, its symbol in the list and its comment in the move's read-out; at the end, Review the game.
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
-import { analyse, capture, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=38ec2cebbd";
+import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=38ec2cebbd";
 import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, X, Y, arrow, cap, diagram, esc, fill, grid, t, top } from "./try-moves.js?v=ad6fed33c7";
 import { card as cardOf, hinted as hintedState, look, readings, tap, wordsFor } from "./play-state.js?v=0f32963716";
 import { ideasOfChoice } from "./advise.js?v=07d6167c33";
-import * as advisor from "./advisor.js?v=7c66740b98";
+import * as advisor from "./advisor.js?v=37700e1237";
+import * as review from "./review.js?v=dad303eec7";
 
 const HANS = LANG === "zh-Hans";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
 const $ = id => document.getElementById(id);
-const field = $("field"), setup = $("setup"), playing = $("playing"), statusEl = $("status"), movesEl = $("moves");
+const field = $("field"), setup = $("setup"), playing = $("playing"), movesEl = $("moves");
 const hintBtn = $("hint"), backBtn = $("back"), newBtn = $("new"), who = $("who");
 const SIGHT = "M-62 -62l20 20M62 -62l-20 20M62 62l-20 -20M-62 62l20 -20";  // four ticks round a piece the shown one could take
 const HOME_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L10 4l7 5.5"/><path d="M5 8.5V16h10V8.5"/></svg>';
 const THINK_MIN = 450;    // ms: the computer's move appears no sooner, so the reader sees it arrive
-const BLUNDER = 60;       // in the engine's units (a horse is about 90): a move that gives away this much gets a note
 
 let W = null, DATA = null, GUIDE = null;  // data/set.json and data/move-guide.json, for the record's words and the cards
 
@@ -42,8 +48,8 @@ const fresh = () => ({ positions: [opening().map((p, i) => ({ ...p, uid: i }))],
 let game = fresh(), you = "red", level = "learning", started = false;
 let selected = null;     // {x, y} of the piece whose moves are shown: the reader's, or the computer's to look at
 let shown = null;        // an arrow on the board: {m, why: "hint" | "better"}
-let line = null;         // a hint's line on show, instead of the game: {ply, positions, moves, step}
-let better = null;       // after a move that gave too much away: {ply, m, cost} for the position before it
+let line = null;         // a line on show, instead of the game: {ply, positions, moves, step, replay?, review?, back?}
+let better = null;       // after a move the review calls an inaccuracy or worse: {ply, m}, the computer's choice there
 let worker = null, pending = null, asked = 0;
 let focusAt = { x: 4, y: 9 };  // the point the keyboard is on
 
@@ -277,18 +283,21 @@ function choose(x, y, keyboard) {
     { pos, you, canMove: yourTurn(), legal: (a, b, c, d) => !!legal(game, a, b, c, d) });
   if (r.play) return yours(r.play.from.x, r.play.from.y, r.play.x, r.play.y, keyboard);
   selected = r.sel;
-  if (!r.card) trayClose(null, true);  // the most recent wins: a tap on the board closes what the tray showed
+  if (!r.card) { trayClose(null, true); advisor.hide(); }  // the most recent wins: a tap on the board closes what was shown
+  flash = null;
   draw();
   const p = selected && pieceAt(pos, selected.x, selected.y);
   if (r.card) openCard(p);
   else if (p && !(was && was.x === p.x && was.y === p.y)) {
     tellChoice(p);
     if (p.side === you && yourTurn()) teachChoice(p);
-  } else if (!p) seen("");
+  }
+  render();
   if (keyboard) focusPoint();
 }
 
-// what a shown piece can do, in words, on the line under the status: its points, and what it could take
+// what a shown piece can do, in words, for the live region (the context row shows it short: ctxPiece())
+let cueAt = null;  // the piece the card's cue was shown for
 function tellChoice(p) {
   const l = look(current(game), p.x, p.y), n = l.moves.length, mine = p.side === you;
   let s = cap(fill(t("{piece} on {pos}"), { piece: name(p), pos: where(p.x, p.y) })) + (EN ? ": " : "：");
@@ -304,16 +313,15 @@ function tellChoice(p) {
     else if (crosses.length) s += " " + t("A cross: moving there would leave your general in check.");
   } else if (mine && !over()) s += " " + t("You can move it on your turn.");
   // the first few times, a cue for the card (one cue at a time, and none once the reader has opened a card)
-  if (!cues.card && (cues.chose || 0) < 3) { s += " " + t("Tap it again to see what this piece is."); cues.chose = (cues.chose || 0) + 1; keepCues(); }
+  cueAt = null;
+  if (!cues.card && (cues.chose || 0) < 3) { s += " " + t("Tap it again to see what this piece is."); cues.chose = (cues.chose || 0) + 1; keepCues(); cueAt = { x: p.x, y: p.y }; }
   if (!mine && !cues.enemy) { cues.enemy = true; keepCues(); }
-  seen(esc(s));
+  announce(s);
 }
 // a piece's plain name for the reader's own pieces: "horse" in English, its own character (傌, 馬) in Chinese
 const KIND_EN = { general: "general", advisor: "advisor", elephant: "elephant", horse: "horse", chariot: "chariot", cannon: "cannon", soldier: "soldier" };
 const plain = q => (EN || !words() ? KIND_EN[q.kind] : W.pieces[q.side][q.kind]);
 const list = items => (EN ? (items.length < 3 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`) : items.join("、"));
-const seenEl = $("seen");
-const seen = html => { seenEl.innerHTML = html; fitHome(); };
 
 // --- the piece card -------------------------------------------------------------------------------------------------
 // what the piece is and how it moves: its top, its name and character with readings, what the top shows, the lid's
@@ -326,7 +334,7 @@ const stackOf = (text, py, jp) => `<span class="say" lang="${ZH_LANG}" aria-hidd
   `<span class="c"><span class="py">${esc(py[i] || "")}</span><b>${esc(c)}</b><span class="jp">${esc(jp[i] || "")}</span></span>`).join("") + "</span>";
 function openCard(p) {
   if (!p) return;
-  if (!DATA || !GUIDE) { seen(esc(t("The pieces didn't load. Try reloading the page."))); return; }
+  if (!DATA || !GUIDE) { say(t("The pieces didn't load. Try reloading the page.")); return; }
   const c = cardOf(DATA, GUIDE, p.side, p.kind, PAGE_LANG), title = cap(name(p)), end = EN ? "." : "。";
   const html = `<div class="pc-head"><img class="pc-top" src="${top(p)}" alt="${esc(c.top)}" width="88" height="88">` +
     `<div class="pc-name"><b>${esc(title)}</b><span class="sr">${esc(c.char)}</span>${stackOf(c.char, [c.pinyin], [c.jyutping])}</div>` +
@@ -344,22 +352,22 @@ function openCard(p) {
   trayOpen("card", el, null, { x: p.x, y: p.y });
   announce(`${title}, ${c.char}${end} ${c.rule}`);
   if (!cues.card) { cues.card = true; keepCues(); }
-  seen("");
+  render();
 }
 // a tap anywhere off the board and off the tray closes the card
 document.addEventListener("pointerdown", e => {
   if (trayKind() === "card" && !trayEl.contains(e.target) && !field.contains(e.target)) trayClose("card");
 });
 
-// --- the tray: under the board on a phone, beside it on a wide screen; one thing at a time, in a box of a fixed
-// height, so the board never moves. The status (with what a tapped piece can do) is its home; a hint, an advisor's
-// note, a piece's card or a hint's line takes its place, the most recent winning, and closing one goes home (to the
-// hint, while one is up and its piece shown). One taller than the box opens as a sheet over what's below the board,
-// never over the board, and scrolls. -----------------------------------------------------------------------------------
+// --- the tray: under the board on a phone, beside it on a wide screen, in a box of a fixed height, so the board never
+// moves. Its home is the context row (the HUD, below); a piece's card, a move's read-out, a line, the whole of a hint
+// or a note lie over it, the most recent winning, and closing one goes home. One taller than the box opens as a sheet
+// over what's below the board, never over the board, and scrolls. ---------------------------------------------------
 const trayEl = $("tray"), trayHome = $("tray-home"), trayView = $("tray-view");
 let view = null;  // {kind, el, onClose} on show over the home view
 const trayKind = () => (view ? view.kind : "home");
 const hintUp = () => shown && shown.why === "hint" && selected && selected.x === shown.m.from.x && selected.y === shown.m.from.y && yourTurn();
+// onClose(byReader): byReader is false when another view takes its place or the board changes
 // at: the point a view is about (a card's piece, a read-out move's destination), for the short-phone sheet below
 function trayOpen(kind, el, onClose = null, at = null) {
   trayClose(null, false);
@@ -369,7 +377,7 @@ function trayOpen(kind, el, onClose = null, at = null) {
   trayHome.setAttribute("aria-hidden", "true");
   fitTray();
 }
-/** Close the view of `kind` (any, if null); back home, or to the hint when `back` and one is up. */
+/** Close the view of `kind` (any, if null) and go home; `back`: the reader closed it (onClose is told). */
 function trayClose(kind = null, back = true) {
   if (!view || (kind && view.kind !== kind)) return;
   const v = view, had = trayView.contains(document.activeElement);
@@ -379,9 +387,8 @@ function trayClose(kind = null, back = true) {
   trayView.classList.remove("sheet", "over-board");
   trayView.removeAttribute("style");
   trayHome.removeAttribute("aria-hidden");
-  if (v.onClose) v.onClose();
-  if (back && v.kind !== "hint" && hintUp()) hintView();
-  if (had) { const b = trayView.querySelector("button"); if (b) b.focus({ preventScroll: true }); else focusPoint(); }
+  if (v.onClose) v.onClose(back);
+  if (had && !view) { const b = hudCtx.querySelector("button"); if (b) b.focus({ preventScroll: true }); else focusPoint(); }
 }
 // a view taller than the tray opens over what's below it, as far as the window's bottom, and scrolls
 // (never over Hint, Take back and Moves while a hint or a hint's line is up: those stay in reach; the rest, which close
@@ -405,20 +412,35 @@ function fitTray() {
   trayView.removeAttribute("style");
   trayHome.setAttribute("aria-hidden", "true");
   const top = trayEl.getBoundingClientRect().top, act = document.querySelector(".controls").getBoundingClientRect();
-  const floor = (view.kind === "hint" || view.kind === "line") && act.top > top ? act.top - 6 : innerHeight - 8;
+  // a hint's line stays above Hint and Take back; the rest (the whole of a hint, which has its own Play it, and the
+  // review at a game's end, when those buttons have nothing to do) may run to the window's bottom
+  const floor = view.kind === "line" && act.top > top ? act.top - 6 : innerHeight - 8;
   const room = Math.max(trayEl.offsetHeight, floor - top);
   trayView.style.maxHeight = `${Math.round(room)}px`;
   trayView.classList.toggle("sheet", trayView.scrollHeight > trayEl.offsetHeight + 1);
 }
 addEventListener("resize", fitTray);
 addEventListener("scroll", fitTray, { passive: true });
-// Escape closes what's over the home view (the line player has its own: back to the game)
+// Escape closes what's over the home view (a line goes back where it came from), else the advisor's note
 document.addEventListener("keydown", e => {
-  if (e.key !== "Escape" || !view || view.kind === "hint") return;
-  if (view.kind === "line") endLine(); else trayClose();
+  if (e.key !== "Escape") return;
+  if (view) { if (view.kind === "line" || view.kind === "review") endLine(); else trayClose(); }
+  else if (advisor.open()) advisor.hide();
 });
+// the live region: everything said in one frame goes as one announcement, so none is cut off by the next
 const liveEl = $("tray-live");
-function announce(text) { liveEl.textContent = ""; requestAnimationFrame(() => { liveEl.textContent = text; }); }
+let saying = [];
+function announce(text) {
+  if (!text) return;
+  saying.push(text);
+  if (saying.length > 1) return;
+  requestAnimationFrame(() => {
+    const all = saying.join(" ");
+    saying = [];
+    liveEl.textContent = "";
+    requestAnimationFrame(() => { liveEl.textContent = all; });
+  });
+}
 
 // --- first-time cues: a few, once each, kept in localStorage "xq-play-cues" --------------------------------------
 const CUES = "xq-play-cues";
@@ -426,18 +448,19 @@ const cues = (() => { try { return JSON.parse(localStorage.getItem(CUES)) || {};
 function keepCues() { try { localStorage.setItem(CUES, JSON.stringify(cues)); } catch (e) { /* not kept */ } }
 
 function yours(fx, fy, x, y, keyboard) {
-  const m = { from: { x: fx, y: fy }, x, y }, ply = game.moves.length, text = describe(ply, m);
+  const m = { from: { x: fx, y: fy }, x, y }, ply = game.moves.length, text = spoken(ply, m);
   quiet();
   game = move(game, fx, fy, x, y);
   selected = null;
   shown = null;
   better = null;
-  seen("");
+  flash = null;
   focusAt = { x, y };
   draw();
   if (keyboard) focusPoint();
   record();
   after(text, true);
+  reviewOn();
 }
 
 // --- the computer's turn --------------------------------------------------------------------------------------------
@@ -453,9 +476,10 @@ function engine() {
 function ask(kind) {
   pending = { id: ++asked, kind, since: performance.now() };
   const level_ = kind === "hint" ? "hint" : level;
-  engine().postMessage({ id: pending.id, moves: game.moves.map(iccs), level: level_, review: kind === "move" && game.moves.length > 0 });
+  engine().postMessage({ id: pending.id, moves: game.moves.map(iccs), level: level_ });
   field.setAttribute("aria-busy", "true");
   controls();
+  renderTurn();
 }
 
 // stop whatever the computer is thinking about: its answer would belong to another board
@@ -463,6 +487,7 @@ function stop() {
   if (worker && pending) { worker.terminate(); worker = null; asides.clear(); }
   pending = null;
   field.removeAttribute("aria-busy");
+  renderTurn();
 }
 
 // the advisor's questions to the engine ("confirm", "line"), beside the game's: string ids, answered in order
@@ -489,40 +514,29 @@ function answered(a) {
     const m = a.move && fromIccs(a.move);
     if (a.error || !m || !legal(game, m.from.x, m.from.y, m.x, m.y)) return failed();  // never play what moves.js forbids
     if (kind === "hint") return hinted(m);
-    const ply = game.moves.length, text = describe(ply, m), mine = game.moves.length - 1;
-    if (a.review && a.review.loss >= BLUNDER && mine >= 0) {
-      const b = fromIccs(a.review.best);
-      if (b && legal(takeBack(game, 1), b.from.x, b.from.y, b.x, b.y)) better = { ply: mine, m: b, cost: costOf(a.review.cost) };
-    }
+    const ply = game.moves.length, text = spoken(ply, m);
     quiet();
     game = move(game, m.from.x, m.from.y, m.x, m.y);
     shown = null;
-    if (selected) { selected = null; seen(""); }  // the board has changed under whatever was being looked at
+    selected = null;  // the board has changed under whatever was being looked at
+    flash = null;
     draw();
     record();
     after(text, false);
   }, wait);
 }
 
-// what a mistake cost, as the engine tells it ({kind: "hanging" | "trade", reply}), said only when the rules bear it out:
-// the reply must take one of the reader's pieces, and the reader must be able to take the taker back exactly when the
-// engine calls it a trade. Anything else gets the plain sentence.
-function costOf(c) {
-  const r = c && fromIccs(c.reply), cap = r && capture(current(game), r, you);
-  return cap && cap.back === (c.kind === "trade") ? cap : null;
-}
-
 function failed() {
   stop();
   controls();
-  say(esc(t("The computer couldn't answer. Take your move back and try again, or start a new game.")));
+  say(t("The computer couldn't answer. Take your move back and try again, or start a new game."));
 }
 
-// --- what the status line says --------------------------------------------------------------------------------------
-/** "炮二平五 Red cannon to file 5, rank 3." for the move m from the position before ply. */
-function describe(ply, m, played = true) {
+// --- what's said of a move ------------------------------------------------------------------------------------------
+/** "炮二平五 Red cannon to file 5, rank 3." for the move m from the position before ply, for the live region. */
+function spoken(ply, m) {
   const pos = game.positions[ply];
-  return ntm(pos, m, played ? ply : null) + " " + esc(plainly(pos, m));
+  return `${words() ? notation(pos, m, W) : iccs(m)} ${plainly(pos, m)}`;
 }
 // "Red cannon to file 5, rank 3.": where a move goes, in the reader's own numbering
 function plainly(pos, m) {
@@ -531,7 +545,8 @@ function plainly(pos, m) {
     : fill(t("{piece} to {pos}."), { piece: name(p), pos: where(m.x, m.y) }));
 }
 
-const say = html => { statusEl.innerHTML = html; fitHome(); };
+// a passing word in the context row (taken back, the computer couldn't answer, a cue), gone at the next change; said too
+function say(text) { flash = esc(text); render(); announce(text); }
 
 // the 將軍 stack, with its readings, from the site's marks
 function checkMark() {
@@ -543,39 +558,44 @@ function checkMark() {
 }
 
 function after(text, byYou) {
-  const end = over(), side = toMove(game);
-  let html = `<p class="last">${text}</p>`;
-  if (end) {
-    html += result(end);
-  } else if (inCheck(current(game), side)) {
-    html += `<p class="check">${checkMark()}<span><b><span class="term" data-term="check">${esc(t("Check!"))}</span></b> ` +
-      esc(side === you ? t("Your general is under attack: your move must get it out of check.") : t("You're attacking the computer's general.")) + "</span></p>";
+  const end = over(), side = toMove(game), said = [text];
+  if (end) said.push(resultLine(end));
+  else if (inCheck(current(game), side)) {
+    said.push(`${t("Check!")} ${side === you ? t("Your general is under attack: your move must get it out of check.") : t("You're attacking the computer's general.")}`);
   }
-  if (!end && better && !byYou) {
-    const pre = game.positions[better.ply], p = pieceAt(pre, better.m.from.x, better.m.from.y);
-    const c = better.cost, at = c && { pos: where(c.x, c.y), piece: NAME[you][c.piece], taker: NAME[other(you)][c.by] };
-    const cost = !c ? t("That move gave away more than it had to.")
-      : c.back ? fill(t("That let the computer trade its {taker} for your {piece} on {pos}."), at)
-      : fill(t("That left your {piece} to be taken on {pos}."), at);
-    html += `<p class="better">${esc(cost)}${SP}${esc(t("A better one was"))}${SP}${ntm(game.positions[better.ply], better.m)}` +
-      `${EN ? " (" : "（"}${esc(fill(t("{piece} to {pos}"), { piece: name(p), pos: where(better.m.x, better.m.y) }))}${EN ? ")" : "）"}${EN ? ". " : "。"}` +
-      `${esc(t("Take back to try it."))}</p>`;
-  }
-  if (!end) html += `<p class="turn">${side === you ? esc(t("Your move.")) : `<span class="spin" aria-hidden="true"></span>${esc(t("The computer is thinking…"))}`}</p>`;
-  say(html);
+  if (!end) said.push(side === you ? t("Your move.") : t("The computer is thinking…"));
   // once, near the start of a first game: the computer's pieces can be looked at too
-  if (!end && side === you && !cues.enemy && !cues.told && !selected) { cues.told = true; keepCues(); seen(esc(t("Tap one of the computer's pieces to see how it moves."))); }
+  if (!end && side === you && !cues.enemy && !cues.told && !selected) {
+    cues.told = true;
+    keepCues();
+    flash = esc(t("Tap one of the computer's pieces to see how it moves."));
+    said.push(t("Tap one of the computer's pieces to see how it moves."));
+  }
+  if (!byYou) said.push(verdictLine());
+  render();
+  announce(said.filter(Boolean).join(" "));
   controls();
   if (!end && side !== you) ask("move");
   if (end) teachEnd(end);
   else if (side === you) advise();
 }
 
-function result(end) {
-  const won = end.winner === you, lost = end.winner && !won;
-  const term = { checkmate: ["checkmate", HANS ? "将死" : "將死"], stalemate: ["stalemate", HANS ? "困毙" : "困斃"],
-    perpetual: ["perpetual-check", HANS ? "长将" : "長將"], repetition: ["draw", "和棋"], material: ["draw", "和棋"] }[end.why];
-  const why = {
+// how the game ended: the result's term (with its readings, from data/set.json), and the sentence for the live region
+const RESULT = {
+  checkmate: { term: "checkmate", trad: "將死", simp: "将死", py: ["jiāng", "sǐ"], jp: ["zoeng1", "sei2"] },
+  stalemate: { term: "stalemate", glossary: "stalemate" },
+  perpetual: { term: "perpetual-check", glossary: "perpetual-check" },
+  repetition: { term: "draw", trad: "和棋", simp: "和棋", py: ["hé", "qí"], jp: ["wo4", "kei4"] },
+  material: { term: "draw", trad: "和棋", simp: "和棋", py: ["hé", "qí"], jp: ["wo4", "kei4"] },
+};
+function resultTerm(end) {
+  const r = RESULT[end.why], g = r.glossary && DATA && DATA.glossary.find(x => x.id === r.glossary);
+  const chars = g ? (HANS ? g.simp : g.trad) : HANS ? r.simp : r.trad;
+  return { term: r.term, chars, py: g ? g.pinyin : r.py, jp: g ? g.jyutping : r.jp };
+}
+function resultLine(end) {
+  const won = end.winner === you;
+  return {
     checkmate: won ? t("Checkmate: the computer's general has no way out. You win.") : t("Checkmate: your general has no way out. The computer wins."),
     stalemate: won ? t("Stalemate: the computer has no legal move, and in xiangqi that loses. You win.")
       : t("Stalemate: you have no legal move, and in xiangqi that loses. The computer wins."),
@@ -584,43 +604,58 @@ function result(end) {
     repetition: t("A draw: the same position has come round three times."),
     material: t("A draw: neither side has a piece left that can cross the river, so neither can checkmate."),
   }[end.why];
-  return `<div class="result ${won ? "won" : lost ? "lost" : "drawn"}"><span class="term big" data-term="${term[0]}" lang="${ZH_LANG}">${term[1]}</span>` +
-    `<p>${esc(why)}</p></div>`;
 }
 
 // A hint arrives with its piece already shown and its point marked in the arrow's bronze: one tap on the point, or
 // Play it, plays it. Whatever was shown before (another piece, a card, a note) gives way. Before this, a hint showed
 // the piece chosen but said nothing of it, and a tap on the piece itself (the natural way to pick it up) put it down
-// again, so taking a hint cost three taps.
+// again, so taking a hint cost three taps. In the context row: Play it, the move, and (with the advisor) what it's for
+// in a line, from review.js with its material facts confirmed by the engine; Why opens the whole of it, with the line.
 function hinted(m) {
   selected = hintedState({ sel: selected, card: trayKind() === "card" }, m).sel;
   shown = { m, why: "hint" };
   if (line) { line = null; }  // a new hint replaces a line on show
   trayClose(null, false);
-  seen("");
+  advisor.hide();
+  flash = null;
   draw();
-  say(`<p class="turn">${esc(t("Your move."))}</p>`);
-  hintView();
+  hintWhy();
+  render();
   controls();
+  announce(`${t("Hint:")} ${spoken(game.moves.length, m)} ${t("Tap the marked point, or Play it.")}`);
 }
-// the hint in the tray: what it is and does, Play it, and (with the advisor) Show the line
-function hintView() {
-  const m = shown.m, why = advOn() ? advisor.explain(current(game), m) : [];
+// what the hint is for (review.js purposeOf, its claims confirmed by the game's engine, idle on the reader's turn), kept
+// on the hint: {purpose}, null while it's worked out
+function hintWhy() {
+  const s = shown;
+  if (!s || s.why !== "hint" || !advOn() || s.asked) return;
+  s.asked = true;
+  const moves = game.moves.map(iccs);
+  review.confirm(review.purposeOf(game, s.m, openings()), askEngine, moves, [...moves, iccs(s.m)])
+    .then(p => { s.purpose = p; }, () => { s.purpose = null; })
+    .then(() => { if (shown === s) { render(); if (view && view.kind === "hintwhy") hintFull(); } });
+}
+const playHint = keyboard => {
+  const m = shown && shown.why === "hint" && shown.m;
+  if (m && yourTurn() && legal(game, m.from.x, m.from.y, m.x, m.y)) yours(m.from.x, m.from.y, m.x, m.y, keyboard);
+};
+// the whole of the hint over the tray: Play it first, the move, all it's for, and (with the advisor) Show the line
+function hintFull() {
+  if (!hintUp()) return;
+  const m = shown.m, why = advOn() && shown.purpose ? review.why(shown.purpose, sayer(), 3) : "";
   const el = document.createElement("div");
   el.className = "hintview";
-  // Play it first, so it shows in the smallest tray without scrolling
   el.innerHTML = `<div class="hinttop"><button type="button" class="btn solid small" id="play-hint"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>${esc(t("Play it"))}</button>` +
-    `<p class="hintline">${esc(t("Hint:"))}${SP}${describe(game.moves.length, m, false)}</p></div>` +
-    (why.length ? `<p class="hintwhy">${why.map(esc).join(SP)}</p>` : "") +
-    (advOn() ? `<div class="hintbtns"><button type="button" class="btn ghost small" id="show-line"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l4-4 3 3 7-7"/><path d="M12.5 7H17v4.5"/></svg>${esc(t("Show the line"))}</button></div>` : "") +
-    `<p class="hintnext">${esc(t("Tap the marked point, or Play it."))}</p>`;
-  trayOpen("hint", el);
-  el.querySelector("#play-hint").addEventListener("click", e => {
-    if (yourTurn() && shown && shown.m === m && legal(game, m.from.x, m.from.y, m.x, m.y)) yours(m.from.x, m.from.y, m.x, m.y, e.detail === 0);
-  });
+    `<p class="hintline">${esc(t("Hint:"))}${SP}${ntm(current(game), m)}</p>` +
+    `<button type="button" class="adv-x" aria-label="${esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>` +
+    (why ? `<p class="hintwhy">${why}</p>` : "") +
+    (advOn() ? `<div class="hintbtns"><button type="button" class="btn ghost small" id="show-line"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l4-4 3 3 7-7"/><path d="M12.5 7H17v4.5"/></svg>${esc(t("Show the line"))}</button></div>` : "");
+  trayOpen("hintwhy", el);
+  el.querySelector("#play-hint").addEventListener("click", e => playHint(e.detail === 0));
+  el.querySelector(".adv-x").addEventListener("click", () => trayClose("hintwhy"));
   const b = el.querySelector("#show-line");
   if (b) b.addEventListener("click", () => showLine(m, b));
-  announce(el.querySelector(".hintline").textContent);
+  announce(`${t("Hint:")} ${spoken(game.moves.length, m)} ${el.querySelector(".hintwhy") ? el.querySelector(".hintwhy").textContent : ""}`);
 }
 
 // A score sheet: number | red | black, each move's four characters in columns of one width (piece, file, direction,
@@ -642,6 +677,7 @@ function record() {
   let html = `<li class="mhead" aria-hidden="true"><span class="n"></span><span>${esc(SIDE_NAME.red)}</span><span></span><span>${esc(SIDE_NAME.black)}</span><span></span></li>`;
   for (let i = 0; i < game.moves.length; i += 2) html += `<li class="mrow"><span class="n">${i / 2 + 1}</span>${cell(i)}${cell(i + 1)}</li>`;
   movesEl.innerHTML = html;
+  stampAll();
   movesEl.scrollTop = movesEl.scrollHeight;
   requestAnimationFrame(() => { movesEl.scrollTop = movesEl.scrollHeight; latestJump(); });  // once the stage has its size
   $("mtip").hidden = !!cues.read || !game.moves.length;
@@ -688,15 +724,26 @@ function readout({ pos, m, ply }, from = null) {
   const inList = from && movesEl.contains(from), inSheet = inList && getComputedStyle(recordEl).position === "fixed";
   if (inList && !cues.read) { cues.read = true; keepCues(); $("mtip").hidden = true; }
   const np = notationParts(pos, m, W), r = readings(np, DATA), p = pieceAt(pos, m.from.x, m.from.y), text = notation(pos, m, W);
+  // the reader's own move, reviewed (with the advisor on, or once the game is over): its comment, and its lines
+  const rv = ply != null && ply % 2 === firstOf(you) && symbolsOn() && game.moves[ply] && iccs(game.moves[ply]) === iccs(m) ? reviewOf(ply) : null;
+  const btn = inSheet ? "line" : "ghost";
   const el = document.createElement("div");
   el.className = "readout" + (inSheet ? " inline" : "");
   el.innerHTML = `<div class="ro-head"><span class="sr">${esc(text)}</span>${stackOf(text, r.map(c => c.py), r.map(c => c.jp))}` +
     `<button type="button" class="adv-x" aria-label="${esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>` +
     `<p class="ro-gloss">${gloss(np, p)}</p><p class="ro-plain">${esc(plainly(pos, m))}</p>` +
-    (ply != null ? `<button type="button" class="btn ${inSheet ? "line" : "ghost"} small ro-see">${esc(t("See the board then"))}</button>` : "");
-  const see = el.querySelector(".ro-see");
-  if (see) see.addEventListener("click", () => { closeList(); replay(ply); });
-  announce(`${text}. ${el.querySelector(".ro-gloss").textContent} ${plainly(pos, m)}`);
+    (rv ? `<p class="ro-comment">${review.comment(rv, game, sayer(!inSheet))}</p>` : "") +
+    `<div class="ro-btns">` +
+    (ply != null ? `<button type="button" class="btn ${btn} small ro-see">${esc(t("See the board then"))}</button>` : "") +
+    (rv && rv.punish ? `<button type="button" class="btn ${btn} small ro-punish">${esc(t("See the line"))}</button>` : "") +
+    (rv && rv.best && notable(rv) ? `<button type="button" class="btn ${btn} small ro-better">${esc(t("See the better move"))}</button>` : "") + `</div>`;
+  // a line opened from here comes back here: to this read-out, or (in the list's sheet) to the list with it open
+  const here = { label: t("Back to the move"), go: () => (inSheet ? openList() : readout({ pos, m, ply })) };
+  const on = (sel, f) => { const b = el.querySelector(sel); if (b) b.addEventListener("click", () => { closeList(); f(); }); };
+  on(".ro-see", () => replay(ply, here));
+  on(".ro-punish", () => punishLine(rv, game, here));
+  on(".ro-better", () => betterLine(rv, game, here));
+  announce(`${text}. ${el.querySelector(".ro-gloss").textContent} ${plainly(pos, m)}${rv ? " " + el.querySelector(".ro-comment").textContent : ""}`);
   if (inSheet) {  // a row that opens under the tapped one; a second tap on it, or another row, closes it
     const row = from.closest("li"), open = movesEl.querySelector(".ro-row"), same = open && open.previousElementSibling === row && open.dataset.ply === String(ply);
     if (open) open.remove();
@@ -712,16 +759,15 @@ function readout({ pos, m, ply }, from = null) {
     li.scrollIntoView({ block: "nearest", behavior: REDUCE.matches ? "auto" : "smooth" });
     return;
   }
+  // read out from a line (a move in it tapped): closing it goes back to the line
+  const was = view && (view.kind === "line" || view.kind === "review") && line ? line : null;
   el.querySelector(".adv-x").addEventListener("click", () => trayClose("readout"));
-  trayOpen("readout", el, () => reading(null), { x: m.x, y: m.y });
+  trayOpen("readout", el, byReader => { reading(null); if (byReader && was) openLine(was); }, { x: m.x, y: m.y });
   if (inList) reading(ply);
 }
 // the game as it stood after move `ply`, with the line player's buttons to step through it
-function replay(ply) {
-  line = { replay: true, positions: game.positions, moves: game.moves, step: ply + 1 };
-  trayOpen("line", lineBox, () => { if (line) { line = null; draw(); } });
-  lineBox.hidden = false;
-  lineStep();
+function replay(ply, back = null) {
+  openLine({ replay: true, positions: game.positions, moves: game.moves, step: ply + 1, back });
 }
 
 // with black, the computer's first move is never taken back: there would be nothing of the reader's to undo
@@ -747,9 +793,9 @@ function onKey(e) {
     const nx = Math.min(8, Math.max(0, vx(focusAt.x) + step[0])), ny = Math.min(9, Math.max(0, vy(focusAt.y) + step[1]));
     focusAt = { x: vx(nx), y: vy(ny) };  // the view is its own inverse
     focusPoint();
-  } else if (e.key === "Escape" && selected) {
+  } else if (e.key === "Escape" && selected && !view && !advisor.open()) {
     selected = null;
-    seen("");
+    render();
     draw();
     focusPoint();
   }
@@ -761,7 +807,8 @@ function preview() {  // before a game: the opening, turned to the side the read
   game = fresh();
   selected = shown = better = null;
   quiet();
-  seen("");
+  flash = null;
+  render();
   focusAt = { x: 4, y: flip() ? 0 : 9 };
   draw();
   showAdv();
@@ -773,6 +820,9 @@ function start(e, kept = null) {
   you = setup.elements.side.value;
   level = setup.elements.level.value;
   started = true;
+  gameN++;
+  verdict = flash = reviewing = null;
+  reviewProg = "";
   $("game").classList.add("on");
   $("play").classList.add("gamemode");
   setup.hidden = true;
@@ -787,9 +837,9 @@ function start(e, kept = null) {
   engine().postMessage({ warm: true });  // the worker and its opening book load now, behind the reader's first move
   toStage();
   focusPoint();
-  if (kept && game.moves.length) { after(describe(game.moves.length - 1, game.moves[game.moves.length - 1]), toMove(game) !== you); return; }
-  if (you === "red") { say(`<p class="turn">${esc(t("Your move. Red moves first: tap one of your pieces."))}</p>`); controls(); }
-  else { say(`<p class="turn"><span class="spin" aria-hidden="true"></span>${esc(t("The computer is thinking…"))}</p>`); ask("move"); }
+  if (kept && game.moves.length) { after(spoken(game.moves.length - 1, game.moves[game.moves.length - 1]), toMove(game) !== you); reviewOn(); return; }
+  if (you === "red") { flash = esc(t("Red moves first: tap one of your pieces.")); render(); announce(t("Your move. Red moves first: tap one of your pieces.")); controls(); }
+  else { render(); announce(t("The computer is thinking…")); ask("move"); }
 }
 // the stage's top at the top of the window, under the site's bar
 function toStage() {
@@ -805,15 +855,13 @@ function back() {
   quiet();
   game = takeBack(game, Math.min(n, game.moves.length - floor()));
   selected = shown = null;
-  seen("");
   if (better && better.ply === game.moves.length && toMove(game) === you) {
     shown = { m: better.m, why: "better" };
     selected = { x: better.m.from.x, y: better.m.from.y };
   }
   draw();
   record();
-  const html = shown ? `<p class="hintline">${esc(t("Taken back. The arrow shows the better move."))}</p>` : `<p class="last">${esc(t("Taken back."))}</p>`;
-  say(html + `<p class="turn">${esc(t("Your move."))}</p>`);
+  say(shown ? t("Taken back. The arrow shows the better move.") : t("Taken back."));
   better = null;
   controls();
   if (!over() && toMove(game) !== you) after("", false);  // never left waiting with the computer to move
@@ -899,7 +947,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && recordEl.c
 document.addEventListener("pointerdown", e => {
   if (recordEl.classList.contains("open") && !recordEl.contains(e.target) && !e.target.closest("#strip, #moves-btn")) closeList();
 });
-// the strip: the last two rows of the record, in one line; Moves carries the last move where the strip has no room
+// the strip: the last two rows of the record, in one line
 function strip() {
   if (!words()) return;
   const from = Math.max(0, game.moves.length - (game.moves.length % 2 ? 3 : 4)), parts = [];
@@ -908,28 +956,6 @@ function strip() {
   }
   stripEl.innerHTML = parts.length ? parts.join(" ") : `<span class="sn">${esc(t("No moves yet"))}</span>`;
   stripEl.setAttribute("aria-label", fill(t("Moves: {n}. Open the list."), { n: game.moves.length }));
-  const last = game.moves.length ? notation(game.positions[game.moves.length - 1], game.moves[game.moves.length - 1], W) : "";
-  $("mlast").textContent = last;
-  $("mlast").setAttribute("lang", ZH_LANG);
-}
-
-// --- the tray's home, when it holds more than its box shows (a short screen): a "more" opens it as a sheet --------
-const moreBtn = document.createElement("button");
-moreBtn.type = "button";
-moreBtn.className = "tray-more";
-moreBtn.hidden = true;
-moreBtn.textContent = t("More");
-moreBtn.addEventListener("click", () => {
-  const open = !trayHome.classList.contains("expanded");
-  trayHome.classList.toggle("expanded", open);
-  moreBtn.textContent = open ? t("Less") : t("More");
-  if (open) trayHome.style.maxHeight = `${Math.round(Math.max(trayEl.offsetHeight, innerHeight - trayEl.getBoundingClientRect().top - 8))}px`;
-});
-function fitHome() {
-  trayHome.classList.remove("expanded");
-  trayHome.style.maxHeight = "";
-  moreBtn.textContent = t("More");
-  moreBtn.hidden = trayHome.scrollHeight <= trayHome.clientHeight + 2;
 }
 
 // --- the advisor ---------------------------------------------------------------------------------------------------
@@ -947,7 +973,11 @@ function setAdv(v) {
   advChoice = v;
   try { localStorage.setItem(ADV, v); } catch (e) { /* private mode: not kept */ }
   showAdv();
-  if (!advOn()) { advisor.hide(); if (trayKind() === "hint") hintView(); return; }
+  stampAll();
+  if (!advOn()) { advisor.hide(); better = null; if (view && view.kind === "hintwhy") trayClose("hintwhy"); render(); return; }
+  reviewOn();
+  hintWhy();
+  render();
   if (yourTurn()) advise();
 }
 advBtns.forEach(b => b.addEventListener("click", () => setAdv(b.dataset.adv)));
@@ -960,24 +990,28 @@ let warned = null;       // the last warning said, {ply, line}: the same one isn
 // before the board changes: the note goes, a line on show goes, and answers still on their way are dropped
 function quiet() {
   adviceN++;
+  $("game").classList.remove("reviewing");
   line = null;
-  trayClose(null, false);  // the note, card, hint or line goes, and the board's marks with it
+  trayClose(null, false);  // the card, read-out or line goes, the note too, and the board's marks with them
+  advisor.hide();
 }
 
 // the reader's turn: the most urgent warning the engine bears out, else an idea the board shows, else nothing
 function advise() {
   const n = ++adviceN, ply = game.moves.length;
   if (!advOn() || !yourTurn() || toldAt === ply) return;
-  const ws = advisor.warnings(current(game), game.moves[ply - 1] || null), claims = ws.flatMap(w => w.claims);
+  // check has its own badge in the context row (its How says the ways out), so the advisor doesn't say it again
+  const ws = advisor.warnings(current(game), game.moves[ply - 1] || null).filter(w => w.kind !== "check"), claims = ws.flatMap(w => w.claims);
   // the first warning whose claims the engine bears out (as many as it needs), unless it was said at the last turn
   const speak = ok => {
     if (n !== adviceN || !yourTurn() || line || !advOn() || toldAt === ply) return;
-    if (view && view.kind !== "note") return;  // the reader opened something (a card, a hint) meanwhile: it stays
+    if (view || hintUp()) return;  // the reader opened something (a card, a hint) meanwhile: it stays
     const again = w => warned && warned.ply === ply - 2 && warned.line === w.line;
-    // the status's mistake note may already name this piece and this danger ("That left your horse to be taken")
-    const named = better && better.cost, told = w => w.kind === "danger" && named && named.x === w.x && named.y === w.y;
-    const w = ws.find(w => w.claims.filter(c => ok.get(c)).length >= w.need && !again(w) && !told(w));
-    if (w) { toldAt = ply; warned = { ply, line: w.line }; advisor.show(w); } else teachBoard();
+    // A warning takes the context row from the review's verdict on the reader's last move (the warning is about the
+    // move to make now, and the board marks it; the verdict comes back when it's closed, and stays in the list and the
+    // move's read-out). An idea waits while a verdict is up: it's told the next time it comes up.
+    const w = ws.find(w => w.claims.filter(c => ok.get(c)).length >= w.need && !again(w));
+    if (w) { toldAt = ply; warned = { ply, line: w.line }; advisor.show(w); } else if (!verdictNow()) teachBoard();
   };
   if (!claims.length) return speak(new Map());
   askAside({ type: "confirm", moves: game.moves.map(iccs), claims: claims.map(c => ({ side: c.side, move: iccs(c.move), net: c.net })) },
@@ -1019,11 +1053,21 @@ function teachEnd(end) {
 $("ideas-again").addEventListener("click", () => {
   advisor.resetSeen();
   ideaAt = -1;
-  seen(esc(t("Each idea will show again the next time it comes up.")));
+  say(t("Each idea will show again the next time it comes up."));
 });
 
-// --- a hint's line: the engine's expected next moves, stepped through on the board -----------------------------------
-const lineBox = $("linebox"), lineText = $("linestep"), linePrev = $("line-prev"), lineNext = $("line-next");
+// --- a line on the board: a hint's (the engine's expected next moves), the game as it stood (replay), a weaker move's
+// punishing line or the computer's choice and what follows (from a read-out or the review), or the review's own steps
+// through the reader's moves. Back goes where it was opened from, and says so. -------------------------------------------
+const lineBox = $("linebox"), lineHead = $("linehead"), lineText = $("linestep"), linePrev = $("line-prev"), lineNext = $("line-next");
+const lineEnd = $("line-end");
+function openLine(l) {
+  trayOpen(l.review ? "review" : "line", lineBox, () => { if (line === l) { line = null; draw(); if (l.review) reading(null); } });
+  line = l;
+  lineBox.hidden = false;
+  lineEnd.querySelector(".t").textContent = l.back ? l.back.label : t("Back to the game");
+  lineStep();
+}
 function showLine(m, btn) {
   const ply = game.moves.length;
   btn.disabled = true;
@@ -1041,34 +1085,337 @@ function showLine(m, btn) {
       if (outcome(g)) break;
     }
     if (ms.length < 3 && !outcome(g)) { btn.hidden = true; return; }
-    line = { ply, positions: g.positions.slice(ply), moves: ms, step: 1 };
-    trayOpen("line", lineBox, () => { if (line) { line = null; draw(); } });
-    lineBox.hidden = false;
-    lineStep();
+    openLine({ ply, positions: g.positions.slice(ply), moves: ms, step: 1 });
     linePrev.focus({ preventScroll: true });
     if (linePrev.disabled) lineNext.focus({ preventScroll: true });
   });
 }
+// moves (objects) from the game g0, each proved legal before it's shown, as a line; back: where Back returns
+function lineFrom(g0, list, back) {
+  let g = g0;
+  const ms = [];
+  for (const q of list) {
+    if (!q || !legal(g, q.from.x, q.from.y, q.x, q.y)) break;
+    g = move(g, q.from.x, q.from.y, q.x, q.y);
+    ms.push(q);
+    if (outcome(g)) break;
+  }
+  if (!ms.length) return;
+  openLine({ ply: g0.moves.length, positions: g.positions.slice(g0.moves.length), moves: ms, step: 1, back });
+}
+// what the engine expects after a weaker move (review.js punish(): already checked against the rules)
+function punishLine(r, g, back) { lineFrom(upTo(g, r.ply), r.punish.moves, back); }
+// the computer's choice in its place, and the replies it expects (play-worker.js "line", each move proved here)
+function betterLine(r, g, back) {
+  const pre = { positions: g.positions.slice(0, r.ply + 1), moves: g.moves.slice(0, r.ply) };
+  askReview({ type: "line", moves: pre.moves.map(iccs), first: iccs(r.best.move), plies: 5 })
+    .then(a => lineFrom(pre, (a && a.line && a.line.length ? a.line.map(fromIccs) : [r.best.move]), back));
+}
 function lineStep() {
+  if (line.review) return reviewText();
+  lineHead.hidden = true;
   const i = line.step - 1, m = line.moves[i], pos = line.positions[i];
   const p = pieceAt(pos, m.from.x, m.from.y), q = pieceAt(pos, m.x, m.y), here = where(m.x, m.y);
   const s = q ? fill(t("{piece} takes the {taken} on {pos}."), { piece: name(p), taken: name(q), pos: here }) : fill(t("{piece} to {pos}."), { piece: name(p), pos: here });
-  lineText.innerHTML = `<b>${esc(fill(t("Move {n} of {all}:"), { n: line.step, all: line.moves.length }))}</b>${SP}` +
-    `${ntm(pos, m, line.replay ? line.step - 1 : null)} ${esc(cap(s))}`;
+  lineText.innerHTML = `<p><b>${esc(fill(t("Move {n} of {all}:"), { n: line.step, all: line.moves.length }))}</b>${SP}` +
+    `${ntm(pos, m, line.replay ? line.step - 1 : null)} ${esc(cap(s))}</p>`;
   linePrev.disabled = line.step <= 1;
   lineNext.disabled = line.step >= line.moves.length;
   draw();
 }
 function endLine() {
   if (!line) return;
-  line = null;
-  draw();
-  trayClose("line");  // back to the hint, one tap from playing it
+  const b = line.back;
+  trayClose(null, !b);  // home: to the hint, one tap from playing it, when the line was a hint's
+  if (b) b.go();
+  else $("game").classList.remove("reviewing");
 }
-linePrev.addEventListener("click", () => { if (line && line.step > 1) { line.step--; lineStep(); if (linePrev.disabled) lineNext.focus(); } });
-lineNext.addEventListener("click", () => { if (line && line.step < line.moves.length) { line.step++; lineStep(); if (lineNext.disabled) linePrev.focus(); } });
-$("line-end").addEventListener("click", endLine);
+linePrev.addEventListener("click", () => {
+  if (!line) return;
+  if (line.review) { if (reviewing.i > 0) reviewStep(reviewing.i - 1); } else if (line.step > 1) { line.step--; lineStep(); }
+  if (linePrev.disabled) lineNext.focus();
+});
+lineNext.addEventListener("click", () => {
+  if (!line) return;
+  if (line.review) { if (reviewing.i < reviewing.rs.length - 1) reviewStep(reviewing.i + 1); } else if (line.step < line.moves.length) { line.step++; lineStep(); }
+  if (lineNext.disabled) linePrev.focus();
+});
+lineEnd.addEventListener("click", endLine);
 
+// --- the review: each of the reader's moves against the computer's own choice --------------------------------------
+// review.js says what a move was for and how it compares with what the computer would have played, by a deterministic
+// search 5 moves deep, in a worker of its own so it never holds up the computer's move or a hint. With the advisor on,
+// each of the reader's moves is reviewed as the game goes: its verdict's symbol in the list ("!" best, none for good,
+// "?!", "?", "??"), its comment in the move's read-out, and after an inaccuracy or worse its verdict in the context
+// row, Take back then showing the computer's choice as the dashed arrow. At the end, Review the game reviews whatever
+// is left (the advisor on or off) and steps through the reader's moves with their comments.
+let reviewer = null, reviewN = 0, gameN = 0;
+let verdict = null;      // the context row's verdict on the reader's last move: {key, r}
+let reviewing = null;    // the game reviewed at its end: {g, rs, sum, i}
+let reviewProg = "";     // how far Review the game has got
+const reviewAsks = new Map(), reviewCache = new Map(), reviewed = new Map();  // reviewed: a move list's key -> its review
+function askReview(msg) {
+  if (!reviewer) {
+    reviewer = new Worker(new URL("./play-worker.js?v=f2869827a7", import.meta.url));
+    reviewer.onmessage = e => { const done = reviewAsks.get(e.data.id); reviewAsks.delete(e.data.id); if (done) done(e.data); };
+    // a worker that fails answers every question still open with an error, so nothing waits on it for ever
+    reviewer.onerror = () => {
+      const open = [...reviewAsks.values()];
+      reviewAsks.clear();
+      reviewer.terminate();
+      reviewer = null;
+      open.forEach(done => done({ error: "the review's worker failed" }));
+    };
+  }
+  return new Promise(done => { const id = `r${++reviewN}`; reviewAsks.set(id, done); reviewer.postMessage({ ...msg, id }); });
+}
+// the game's own engine, idle on the reader's turn: a hint's purpose is confirmed there
+const askEngine = q => new Promise(done => askAside(q, done));
+const openings = () => (DATA ? DATA.openings : []);
+const keyOf = (g, ply) => g.moves.slice(0, ply + 1).map(iccs).join(" ") + "@" + review.DEPTH;
+const upTo = (g, ply) => ({ positions: g.positions.slice(0, ply + 2), moves: g.moves.slice(0, ply + 1) });
+const reviewOf = ply => (ply < game.moves.length ? reviewed.get(keyOf(game, ply)) || null : null);
+const firstOf = side => (side === "red" ? 0 : 1);
+const notable = r => r.verdict === "inaccuracy" || r.verdict === "mistake" || r.verdict === "blunder";
+const symbolsOn = () => advOn() || !!over();
+// what the review's sentences need from the page (review.js C): HTML, every word escaped and each move tappable
+// (tappable false in the list's sheet, where a tap would close the row it sits in); plainC: text, for the live region
+const sayer = (tappable = true) => ({ t: s => esc(t(s)), fill, en: EN, hans: HANS, name: p => esc(name(p)), where: (x, y) => esc(where(x, y)),
+  written: (pos, m) => (tappable ? ntm(pos, m) : nt(words() ? notation(pos, m, W) : iccs(m))) });
+const plainC = () => ({ t, fill, en: EN, hans: HANS, name, where, written: (pos, m) => (words() ? notation(pos, m, W) : iccs(m)) });
+
+// every one of the side's moves in g, reviewed in order (review.js reviewGame, through its promise cache, so none is
+// searched twice); each lands as it comes. each(n): after the nth.
+async function reviewAll(g, side, each = null) {
+  const out = [], n = gameN;
+  for (let ply = firstOf(side); ply < g.moves.length; ply += 2) {
+    const k = keyOf(g, ply);
+    let r = reviewed.get(k);
+    if (!r) {
+      const rs = await review.reviewGame(upTo(g, ply), side, askReview, { openings: openings(), cache: reviewCache });
+      r = rs[rs.length - 1];
+      reviewed.set(k, r);
+      if (n === gameN) landed(r, k);
+    }
+    out.push(r);
+    if (each) each(out.length);
+  }
+  return out;
+}
+// with the advisor on, the reader's moves are reviewed as the game goes
+function reviewOn() {
+  if (started && advOn()) reviewAll(game, you).catch(() => { /* tried again after the next move */ });
+}
+// A review that has come in: its symbol in the list, and for the reader's last move (an inaccuracy or worse) the
+// verdict in the context row and the computer's choice for Take back. Taken back before it came: the arrow now.
+function landed(r, k) {
+  if (r.ply < game.moves.length && keyOf(game, r.ply) === k) {
+    stamp(r.ply);
+    const n = game.moves.length - r.ply;
+    if (!advOn() || over() || n > 2 || !notable(r)) return;
+    if (r.best) better = { ply: r.ply, m: r.best.move };
+    verdict = { key: k, r };
+    renderCtx();
+    announce(verdictLine());
+    if (yourTurn() && !advisor.open() && !view) advise();
+    return;
+  }
+  const before = k.split("@")[0].split(" ").slice(0, -1).join(" ");
+  if (game.moves.length === r.ply && game.moves.map(iccs).join(" ") === before && yourTurn() && advOn() && notable(r) && r.best && !shown && !view) {
+    shown = { m: r.best.move, why: "better" };
+    selected = { x: r.best.move.from.x, y: r.best.move.from.y };
+    draw();
+    say(t("Taken back. The arrow shows the better move."));
+  }
+}
+// the verdict the context row shows now: the reader's last move, still in the game, the advisor on
+function verdictNow() {
+  if (!verdict || !advOn() || over()) return null;
+  const r = verdict.r, n = game.moves.length - r.ply;
+  return n >= 1 && n <= 2 && keyOf(game, r.ply) === verdict.key ? r : null;
+}
+// the verdict as the live region says it, with the computer's honesty about how far it looked
+function verdictLine() {
+  const r = verdictNow();
+  if (!r) return "";
+  const C = plainC();
+  return `${review.verdictWord(r.verdict, C)} ${r.best ? review.better({ ...r, punish: null, best: { ...r.best, purpose: null } }, game, C) : ""}`.trim();
+}
+// a move's verdict symbol in the list (only the reader's, with the advisor on or once the game is over)
+function stamp(ply) {
+  const el = movesEl.querySelector(`.vs[data-ply="${ply}"]`), r = reviewOf(ply);
+  if (!el) return;
+  el.innerHTML = r && symbolsOn() && r.symbol ? `<span aria-hidden="true">${esc(r.symbol)}</span><span class="sr">${esc(review.verdictWord(r.verdict, plainC()))}</span>` : "";
+}
+function stampAll() { movesEl.querySelectorAll(".vs[data-ply]").forEach(e => stamp(+e.dataset.ply)); }
+
+// --- the game reviewed, at its end: the counts, then each of the reader's moves on the board with its comment ---------
+async function reviewTheGame() {
+  const g = game, side = you, n = gameN;
+  if (reviewing && reviewing.g === g) { reviewStep(reviewing.i); return; }
+  const all = Math.ceil((g.moves.length - firstOf(side)) / 2);
+  if (!all) return;
+  const tell = k => { reviewProg = fill(t("Reviewing your moves: {n} of {all}…"), { n: k, all }); if (n === gameN) renderCtx(); };
+  tell(0);
+  let rs = null;
+  try { rs = await reviewAll(g, side, tell); } catch (e) { rs = null; }
+  if (n !== gameN || game !== g) return;
+  reviewProg = rs ? "" : t("The review couldn't be finished. Try again.");
+  stampAll();
+  renderCtx();
+  if (!rs) return;
+  reviewing = { g, rs, sum: review.summaryLine(review.summary(rs), sayer()), i: 0 };
+  announce(review.summaryLine(review.summary(rs), plainC()));
+  reviewStep(0);
+}
+function reviewStep(i) {
+  const v = reviewing, r = v.rs[i];
+  v.i = i;
+  $("game").classList.add("reviewing");
+  const l = { replay: true, review: true, positions: v.g.positions, moves: v.g.moves, step: r.ply + 1 };
+  if (line && line.review && view && view.kind === "review") { line = l; lineStep(); } else openLine(l);
+  reading(r.ply);
+}
+function reviewText() {
+  const v = reviewing, r = v.rs[v.i], C = sayer();
+  // the counts and the move stay at the top of the view, Previous / Next / Back at its foot, the comment between
+  lineHead.innerHTML = `<p class="rv-sum">${v.sum}</p><p class="rv-move"><b>${esc(fill(t("Your move {n} of {all}:"), { n: v.i + 1, all: v.rs.length }))}</b>${SP}` +
+    `${ntm(v.g.positions[r.ply], r.move, r.ply)}${r.symbol ? ` <b class="rv-sym">${esc(r.symbol)}</b>` : ""}</p>`;
+  lineHead.hidden = false;
+  lineText.innerHTML = `<p class="rv-comment">${review.comment(r, v.g, C)}</p>` +
+    (r.punish || (r.best && notable(r)) ? `<div class="rv-btns">` +
+      (r.punish ? `<button type="button" class="btn ghost small rv-punish">${esc(t("See the line"))}</button>` : "") +
+      (r.best && notable(r) ? `<button type="button" class="btn ghost small rv-better">${esc(t("See the better move"))}</button>` : "") + `</div>` : "");
+  const back = { label: t("Back to the review"), go: () => reviewStep(v.i) };
+  const b1 = lineText.querySelector(".rv-punish"), b2 = lineText.querySelector(".rv-better");
+  if (b1) b1.addEventListener("click", () => punishLine(r, v.g, back));
+  if (b2) b2.addEventListener("click", () => betterLine(r, v.g, back));
+  linePrev.disabled = v.i <= 0;
+  lineNext.disabled = v.i >= v.rs.length - 1;
+  trayView.scrollTop = 0;
+  draw();
+}
+
+// --- the HUD: the tray's two rows -----------------------------------------------------------------------------------
+// The turn row: whose move, as a disc in that side's colour (a spinner while the computer thinks; the result at the
+// end), and the last move as a chip that reads it out. The context row: one thing at a time, at most two short lines,
+// worked out from the game's state each time (ctxState()), so check, the verdict and the result come back once a piece
+// is put down or a note closed. The board does the pointing: what names squares, and every long sentence, goes to the
+// live region instead.
+const hudTurn = $("hud-turn"), hudCtx = $("hud-ctx");
+let ctxNote = null;  // the advisor's note in the context row: {el, onClose}
+let flash = null;    // a passing word (HTML): taken back, the computer couldn't answer, a cue; gone at the next change
+const CHEV = '<svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg>';
+const PLAY_ICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>';
+function render() { renderTurn(); renderCtx(); }
+function renderTurn() {
+  if (!started) { hudTurn.innerHTML = ""; return; }
+  const end = over(), side = toMove(game), n = game.moves.length, busy = !end && (pending || side !== you);
+  // a short phone has the turn row beside 2D / 3D and the menu: there, the shorter words where they differ
+  const [text, brief] = end ? (end.winner === you ? [t("You win")] : end.winner ? [t("The computer wins"), t("Computer wins")] : [t("A draw")])
+    : pending && pending.kind === "hint" ? [t("Looking for a good move…"), t("Thinking…")] : busy ? [t("Computer thinking…"), t("Thinking…")] : [t("Your move")];
+  const mark = busy ? '<span class="spin" aria-hidden="true"></span>' : `<span class="disc ${end ? end.winner || "none" : side}" aria-hidden="true"></span>`;
+  let chip = "";
+  if (n) {
+    const pos = game.positions[n - 1], m = game.moves[n - 1], w = words() ? notation(pos, m, W) : iccs(m), id = ++movesN;
+    MOVES.set(id, { pos, m, ply: n - 1 });
+    chip = `<button type="button" class="nt chip" lang="${ZH_LANG}" data-mv="${id}" aria-label="${esc(fill(t("Last move: {move}. Read it out."), { move: w }))}">${esc(w)}${CHEV}</button>`;
+  }
+  const words_ = brief && brief !== text ? `<span class="tl">${esc(text)}</span><span class="ts">${esc(brief)}</span>` : esc(text);
+  hudTurn.innerHTML = `<span class="turn-who">${mark}<span class="turn-text">${words_}</span></span>${chip}`;
+}
+function ctxState() {
+  if (!started) return null;
+  if (ctxNote) return { kind: "note" };
+  if (hintUp()) return { kind: "hint" };
+  if (flash) return { kind: "flash" };
+  const pos = current(game), p = selected && pieceAt(pos, selected.x, selected.y);
+  if (p) return { kind: "piece", p };
+  const end = over();
+  if (end) return { kind: "result", end };
+  if (inCheck(pos, toMove(game))) return { kind: "check", side: toMove(game) };
+  const r = verdictNow();
+  return r ? { kind: "verdict", r } : null;
+}
+function renderCtx() {
+  const a = document.activeElement, k = a && hudCtx.contains(a) ? a.dataset.k : null, st = ctxState();
+  hudCtx.dataset.state = st ? st.kind : "";
+  if (st && st.kind === "note") { if (hudCtx.firstChild !== ctxNote.el || hudCtx.childNodes.length !== 1) hudCtx.replaceChildren(ctxNote.el); }
+  else hudCtx.innerHTML = st ? CTX[st.kind](st) : "";
+  if (k) { const b = hudCtx.querySelector(`[data-k="${k}"]`); if (b) b.focus({ preventScroll: true }); }
+}
+const VERDICT_WORD = { inaccuracy: t("Inaccuracy"), mistake: t("Mistake"), blunder: t("Blunder") };
+const CTX = {
+  flash: () => `<p class="ctx-text ctx-flash">${flash}</p>`,
+  // [top] Black chariot · 12 moves / attacks your [top] horse
+  piece: ({ p }) => {
+    const pos = current(game), l = look(pos, p.x, p.y), n = l.moves.length, mine = p.side === you;
+    let head = `<b>${esc(cap(name(p)))}</b> · ${esc(n === 0 ? t("no moves") : n === 1 ? t("1 move") : fill(t("{n} moves"), { n }))}`;
+    if (mine && yourTurn()) {
+      const x = analyse(pos, p.x, p.y).blocked.filter(b => b.why === "check" || b.why === "face").length;
+      if (x) head += ` · ${esc(fill(t("{n} not allowed"), { n: x }))}`;
+    }
+    let sub = "";
+    if (!mine && l.threats.length) {
+      const items = l.threats.map(q => `<span class="tgt"><img class="ctx-mini" src="${top(q)}" alt="" width="22" height="22">${esc(plain(q))}</span>`);
+      sub = fill(esc(t("attacks your {pieces}")), { pieces: list(items) });
+    } else if (cueAt && cueAt.x === p.x && cueAt.y === p.y) sub = esc(t("Tap again for its card"));
+    return `<img class="ctx-top" src="${top(p)}" alt="" width="34" height="34"><div class="ctx-body"><p class="ctx-text">${head}</p>` +
+      (sub ? `<p class="ctx-sub">${sub}</p>` : "") + "</div>";
+  },
+  // [▶ Play it] 傌二進三 · Why ▸ / what it's for, in a line
+  hint: () => {
+    const m = shown.m, why = advOn() && shown.purpose ? review.why(shown.purpose, sayer(false), 1) : "";
+    return `<div class="ctx-body"><p class="ctx-text ctx-hint"><button type="button" class="btn dark small play-hint" data-k="play">${PLAY_ICON}${esc(t("Play it"))}</button>` +
+      `${ntm(current(game), m)}${advOn() ? `<button type="button" class="ctx-more" data-k="hintwhy">${esc(t("Why"))}${CHEV}</button>` : ""}</p>` +
+      `<p class="ctx-sub"><span class="ctx-why">${why || esc(t("Tap the marked point, or Play it."))}</span></p></div>`;
+  },
+  // 將軍 (with its readings) / Answer the check · How ▸
+  check: ({ side }) => {
+    const mine = side === you;
+    return `<span class="term ctx-badge" data-term="check" tabindex="0"><span class="sr">將軍</span>${checkMark()}</span>` +
+      `<div class="ctx-body"><p class="ctx-text"><b>${esc(mine ? t("Answer the check") : t("Check on the computer's general"))}</b></p>` +
+      (mine && advOn() ? `<p class="ctx-sub"><button type="button" class="ctx-more" data-k="checkwhy">${esc(t("How"))}${CHEV}</button></p>` : "") + "</div>";
+  },
+  // [?!] Inaccuracy · better 相七進五 ▸, the whole row a button to the move's read-out
+  verdict: ({ r }) => {
+    const pre = game.positions[r.ply], b = r.best ? `<span class="nt" lang="${ZH_LANG}">${esc(words() ? notation(pre, r.best.move, W) : iccs(r.best.move))}</span>` : "";
+    return `<button type="button" class="ctx-verdict" data-k="verdict"><span class="sym">${esc(r.symbol)}</span>` +
+      `<span class="ctx-text"><b>${esc(VERDICT_WORD[r.verdict])}</b>${b ? ` · ${fill(esc(t("better {move}")), { move: b })}` : ""}</span>${CHEV}</button>`;
+  },
+  // 將死 (with its readings) / Review the game ▸
+  result: ({ end }) => {
+    const r = resultTerm(end);
+    return `<span class="term ctx-badge" data-term="${r.term}" tabindex="0"><span class="sr">${esc(r.chars)}</span>${stackOf(r.chars, r.py, r.jp)}</span>` +
+      `<div class="ctx-body"><p class="ctx-text"><button type="button" class="btn dark small" data-k="review" id="review-game">${esc(t("Review the game"))}${CHEV}</button></p>` +
+      (reviewProg ? `<p class="ctx-sub">${esc(reviewProg)}</p>` : "") + "</div>";
+  },
+};
+hudCtx.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const k = b.dataset.k;
+  if (k === "play") playHint(e.detail === 0);
+  else if (k === "hintwhy") hintFull();
+  else if (k === "review") reviewTheGame();
+  else if (k === "verdict") { const r = verdictNow(); if (r) readout({ pos: game.positions[r.ply], m: r.move, ply: r.ply }); }
+  else if (k === "checkwhy") {
+    const w = advisor.warnings(current(game), game.moves[game.moves.length - 1] || null).find(q => q.kind === "check");
+    if (w) advisor.full(w);
+  }
+});
+function noteOpen(el, onClose) {
+  if (ctxNote) noteClose();
+  ctxNote = { el, onClose };
+  renderCtx();
+}
+function noteClose() {
+  const n = ctxNote;
+  if (!n) return;
+  ctxNote = null;
+  if (n.onClose) n.onClose();
+  renderCtx();
+}
 
 // --- 2D or 3D ----------------------------------------------------------------------------------------------------------
 const STYLE = "xq-play-style", FADE = 260, FLY = 560, PLAIN = 200;  // ms: the crossfade, the camera's move, both for reduced motion
@@ -1178,20 +1525,19 @@ styleBtns.forEach(b => b.addEventListener("click", () => setStyle(b.dataset.styl
 
 build();
 advisor.init({
-  t, fill, esc, cap, en: EN, hans: HANS, name, where, you: () => you, announce,
+  t, fill, esc, cap, en: EN, hans: HANS, name, plain, where, you: () => you, announce, chev: CHEV,
   advisor: side => (words() ? W.pieces[side].advisor : side === "red" ? "仕" : "士"),
   top: side => top({ side, kind: "advisor" }),
-  open: (kind, el, onClose) => trayOpen(kind, el, onClose), close: kind => trayClose(kind),
+  open: (kind, el, onClose) => (kind === "note" ? noteOpen(el, onClose) : trayOpen(kind, el, onClose)),
+  close: kind => (kind === "note" ? noteClose() : trayClose(kind)),
 }, () => draw());
 preview();
 try { if (localStorage.getItem(STYLE) === "3d") setStyle("3d"); } catch (e) { /* private mode: 2D */ }
 setup.addEventListener("change", preview);
 setup.addEventListener("submit", start);
-hintBtn.addEventListener("click", () => { if (yourTurn()) { say(`<p class="turn"><span class="spin" aria-hidden="true"></span>${esc(t("Looking for a good move…"))}</p>`); ask("hint"); } });
+hintBtn.addEventListener("click", () => { if (yourTurn()) { announce(t("Looking for a good move…")); ask("hint"); } });
 backBtn.addEventListener("click", back);
 newBtn.addEventListener("click", again);
-trayEl.appendChild(moreBtn);
-addEventListener("resize", fitHome);
 // a game this tab was playing (before a change of language) carries on, once the record's words are in
 fetch(ROOT + "data/set.json").then(r => r.json()).then(d => {
   DATA = d;
