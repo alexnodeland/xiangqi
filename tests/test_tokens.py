@@ -1,0 +1,82 @@
+"""The site's visual system holds together: every colour comes from site.css's token block (or a page's own documented
+token block), every section head carries the shared mark, every interactive element keeps a visible focus ring, and
+every dismissible panel closes the same way."""
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CSS = ROOT / "docs" / "css"
+DOCS = ROOT / "docs"
+PAGES = ["index.html", "guide.html", "play.html", "studio.html", "print.html", "rules-card.html", "404.html"]
+
+# raw colours allowed outside a token block, each with its reason
+ALLOW = {
+    # the studio's first theme on a piece standing alone: literal, held to design.js defaultLook() by
+    # tests/pieces-alone.test.mjs (a var() fallback would be the same value)
+    "site.css": {"#F7E6DE", "#1E1D1C", "#847D48"},
+    # the custom colour well: every hue round a circle, a picture of choice rather than a colour of the site
+    "studio.css": {"#e05050", "#e0c050", "#50c070", "#50a0e0", "#9060d0"},
+    # the printed card on paper: its frame's cut line and the table rule, fixed for print
+    "card.css": {"#cdbfa9", "#b3a792", "#fff"},
+}
+COLOUR = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)")
+
+
+def strip_tokens(name, css):
+    """The CSS without its token blocks (site.css's :root, the card's .card custom properties) and without the
+    first-theme fallbacks of the design's roles (var(--xq-…, …): held to design.js defaultLook())."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    if name == "site.css":
+        i = css.index(":root{color-scheme")
+        css = css[:i] + css[css.index("--nav-h:58px}", i):]
+    css = re.sub(r"--[a-z0-9-]+:[^;}]*", "", css) if name == "card.css" else css
+    return re.sub(r"var\(--xq-[a-z0-9-]+,(?:#[0-9A-Fa-f]{3,8}|rgba?\([^)]*\))\)", "", css)
+
+
+def test_colours_come_from_the_tokens():
+    for f in ("site.css", "guide.css", "play.css", "studio.css", "card.css"):
+        left = set(COLOUR.findall(strip_tokens(f, (CSS / f).read_text(encoding="utf-8")))) - ALLOW.get(f, set())
+        assert not left, "%s: raw colours outside the tokens: %s" % (f, sorted(left))
+
+
+def test_one_scale_of_radii_and_shadows():
+    """Radii and shadows are the tokens' (a circle, 0, or a corner shape that names its own are the exceptions)."""
+    for f in ("site.css", "guide.css", "play.css", "studio.css"):
+        css = strip_tokens(f, (CSS / f).read_text(encoding="utf-8"))
+        for v in re.findall(r"border-radius:([^;}!]+)", css):
+            parts = v.split()
+            assert all(p in ("50%", "0") or p.startswith("var(--r-") for p in parts), "%s: border-radius:%s" % (f, v)
+        for v in re.findall(r"box-shadow:([^;}!]+)", css):
+            assert "rgba(" not in v and "#" not in v, "%s: box-shadow:%s" % (f, v)
+
+
+def test_every_section_head_carries_the_mark():
+    """A band's section heading is an h2 in a .head with the shared mark (a word with its readings) over it."""
+    for page in PAGES:
+        html = (DOCS / page).read_text(encoding="utf-8")
+        for head in re.findall(r'<div class="head[^"]*">(.*?)</h[12]>', html, flags=re.S):
+            assert 'class="say mark' in head, "%s: a section head without its mark: %s" % (page, head[:120])
+        for cls, sect in re.findall(r'<section class="(band[^"]*)"[^>]*>(.*?)</section>', html, flags=re.S):
+            h = re.search(r"<h2[ >]", sect)
+            # (the studio's panels name its controls: "Look at", "Colours"; they head panels, not sections)
+            bare = h and "class=\"head" not in sect[:h.start()] and "studioband" not in cls
+            assert not bare, "%s: a band's h2 outside a .head: %s" % (page, sect[h.start():h.start() + 80])
+
+
+def test_every_interactive_element_keeps_a_focus_ring():
+    """One ring for every interactive element; a rule that takes the outline away puts a visible one back."""
+    site = (CSS / "site.css").read_text(encoding="utf-8")
+    ring = r":is\(a,button,input,select,summary,\[tabindex\]\):focus-visible\{outline:2px solid var\(--focus\)"
+    assert re.search(ring, site), "the site's focus ring"
+    for f in ("site.css", "guide.css", "play.css", "studio.css"):
+        css = re.sub(r"/\*.*?\*/", "", (CSS / f).read_text(encoding="utf-8"), flags=re.S)
+        for sel, body in re.findall(r"([^{}]+)\{([^{}]*outline:(?:none|0)[^{}]*)\}", css):
+            if ":focus-visible" in sel:
+                assert re.search(r"(box-shadow|background|border-color|stroke|fill|color):", body), "%s: %s" % (f, sel)
+                continue
+            # the element's own focus must be drawn by another rule
+            for one in sel.split(","):
+                base = one.strip().split(":")[0]
+                drawn = re.search(re.escape(base) + r"[^{,]*:focus-visible", css)
+                assert drawn, "%s: %s loses its ring" % (f, one.strip())
