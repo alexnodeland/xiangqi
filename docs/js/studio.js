@@ -12,7 +12,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { save as keep } from "./design.js?v=ee6ea18431";
+import { save as keep } from "./design.js?v=68579c4db5";
 import { icon } from "./piece.js?v=dc8c1fb9e9";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;

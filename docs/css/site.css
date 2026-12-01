@@ -31,27 +31,29 @@
    studio.css, card.css) takes them from here; a raw colour outside this block needs a reason
    (tests/test_tokens.py holds the allowlist) */
 :root{color-scheme:light dark;
-  /* THE BOARD: the token contract (DIRECTION.md, "The site is the board"). The chrome is the reader's board: the face
-     its slabs and the lines its type on them, in both modes; the page in light mode is the red piece (its top the
-     ground, its glyph the ink, its body the buttons) and in dark mode the black piece; the case tints the colophon
-     and the slabs' rim. js/design.js computes these for a design. These defaults are the studio's first theme, its
-     real filaments (face Cocoa Brown #6F5034, lines Beige #F7E6DE, case Latte Brown Matte #D3B7A7, red: Beige top,
-     soft-black glyph, Bronze body #847D48; black: the reverse), each pair at its floor (4.5:1 text, 7:1 ink, 3:1
-     edges and marks), and at 3:1 under deuteranopia and protanopia (Machado 2009), a token that failed moved in
-     OKLCH lightness only: the ground the red top at L 0.95 and the black top at L 0.20, each at chroma 0.012 or less
-     (a warm off-white and a warm black, never a coloured page), the bronze darkened until the cream on it passes. A test will hold them to design.js defaultLook(). Every other colour of the chrome
-     derives from these; no component names a colour of its own */
-  --face:#6F5034;--on-face:#F7E6DE;--on-face-soft:#E9D6CC;--reading:#ECD4B4;--case:#D3B7A7;
-  --ground:light-dark(#F6ECE8,#191512);--ground-2:light-dark(#EEE2DC,#221E1C);
-  --ink:light-dark(#1E1D1C,#F7E6DE);--ink-soft:light-dark(#544F4D,#B2A59E);--mark-ink:light-dark(#1E1D1C,#F7E6DE);
-  --rubbing:light-dark(#E8DCD4,#31261C);--edge:light-dark(#908681,#6B635E);
-  --act:#716A35;--on-act:#F7E6DE;--act-edge:#716A35;
-  /* derived: the face's shade (popovers, menus); the warm dark the shadows are made of; an outline control's edge on
-     the face; the primary button pressed; a rubbing on the face */
-  --face-lo:color-mix(in oklab,var(--face),#000 22%);
+  /* THE BOARD: the token contract (DIRECTION.md, "The site is the board", "The page is the table"). The chrome is the
+     reader's board: the face its slabs and the lines its type on them, in both modes; the case rims the slabs and tints
+     the colophon; the page is the table the renders stand the set on, in light mode the red piece's side (its darker
+     colour the ink and the marks, its body the buttons) and in dark mode the black piece's. js/design.js chrome()
+     computes these for a design (the root's inline custom properties then win over this block); these defaults are
+     its defaultLook(), the studio's first theme in its real filaments (face Cocoa Brown, lines Beige, case Latte Brown
+     Matte, red: Beige top, soft-black glyph, Bronze body; black: the reverse), and tests/chrome.test.mjs holds them
+     equal. Every pair is at its floor (4.5:1 text, 7:1 ink, 3:1 edges and marks) on every surface it sits on (ground,
+     ground-2, colophon), and at 3:1 under deuteranopia and protanopia (Machado 2009); a token that fell short moved in
+     OKLCH lightness only, so the face, the case and the buttons' Bronze stay true. The ground: the table at L 0.84 in
+     the Beige's hue, and at L 0.20 in the case's (the black top has none). Every other colour of the chrome derives
+     from these; no component names a colour of its own */
+  --face:#6F5034;--on-face:#F7E6DE;--on-face-soft:#DEC8B8;--on-face-strong:#FFFFFF;--reading:#D7CCAE;--case:#D3B7A7;--face-lo:#523519;
+  --ground:light-dark(#D7C7BF,#211209);--ground-2:light-dark(#E4D4CC,#2C1C13);--colophon:light-dark(#D7C5BC,#2D1D13);
+  --ink:light-dark(#1E1D1C,#F7E6DE);--ink-soft:light-dark(#59534F,#9A8980);--mark-ink:light-dark(#1E1D1C,#F7E6DE);
+  --rubbing:light-dark(#C6AE99,#322418);--edge:light-dark(#756D68,#7A685E);
+  --act:light-dark(#847D48,#847D48);--on-act:light-dark(#190E09,#11100F);--act-edge:light-dark(#78713C,#847D48);--act-hover:light-dark(#968F5A,#968F5A);
+  --bronze:light-dark(#6E4F12,#D6B26A);--red:light-dark(#A22017,#FF8B7C);
+  /* derived: the warm dark the shadows are made of; an outline control's edge on the face; a rubbing on the face (the
+     face's shade for popovers and menus, --face-lo, and the button pressed, --act-hover, are the contract's: each a
+     step away from what is written on it, so it only ever reads better) */
   --shade:color-mix(in oklab,var(--face),#000 62%);
   --face-edge:color-mix(in srgb,var(--on-face) 65%,transparent);
-  --act-hover:color-mix(in oklab,var(--act),#000 10%);
   --rubbing-brown:color-mix(in oklab,var(--on-face) 9%,var(--face));
   /* texture: the material of the face's filament line, barely (docs/css/materials.css sets --tex by the root's
      xq-mat-* class); nothing without it, and the page is finished without it */
@@ -61,9 +63,10 @@
   --line:var(--on-face);--line2:var(--on-face-soft);--bronze-lt:var(--reading);
   --pm:var(--edge);--btn-edge:var(--edge);--media:var(--ground-2);
   --rule:color-mix(in oklab,var(--ink) 12%,var(--ground));
-  /* the readings on the page (Mandarin's bronze), the red side's pieces, and the black's */
-  --bronze:light-dark(#7a5a20,#d6b26a);--red:light-dark(#a8261c,#ff8b7c);--blk:var(--ink);
-  /* white (a hover or a heading on the face, a button's hover); the line at five strengths, for hovers, borders and
+  /* the readings on the page (Mandarin's bronze) and the red side's pieces are the contract's --bronze and --red,
+     fitted to the table; the black's */
+  --blk:var(--ink);
+  /* white (on the play page's own dark panels; on the face, emphasis is --on-face-strong); the line at five strengths, for hovers, borders and
      outlines on the face; the anatomy chip */
   --white:#fff;--line-12:color-mix(in srgb,var(--on-face) 12%,transparent);
   --line-18:color-mix(in srgb,var(--on-face) 18%,transparent);--line-22:color-mix(in srgb,var(--on-face) 22%,transparent);
@@ -98,9 +101,8 @@
      the brown and on the cream */
   --sh-pic:0 2px 6px light-dark(color-mix(in srgb,var(--shade) 12%,transparent),rgba(5,3,2,.3)),
     0 28px 56px -28px light-dark(color-mix(in srgb,var(--shade) 52%,transparent),rgba(5,3,2,.85));
-  --sh-slab:inset 0 0 0 1px color-mix(in srgb,var(--case) 16%,transparent),
+  --sh-slab:inset 0 0 0 1px var(--case),
     0 40px 80px -40px light-dark(color-mix(in srgb,var(--shade) 56%,transparent),rgba(5,3,2,.9));
-  --colophon:light-dark(color-mix(in oklab,var(--case) 24%,var(--ground)),color-mix(in oklab,var(--case) 8%,var(--ground)));
   /* a thing that floats on the ground by its own shape (the folding board): its soft shadow */
   --sh-float:light-dark(color-mix(in srgb,var(--shade) 40%,transparent),rgba(5,3,2,.75));
   --sh-river:inset 0 1px 0 var(--line-12),var(--sh-slab);
@@ -110,7 +112,7 @@
   --swatch-edge:rgba(0,0,0,.22);--edge-08:color-mix(in srgb,var(--ink) 8%,transparent);
   --edge-22:color-mix(in srgb,var(--ink) 22%,transparent);--glass:color-mix(in srgb,var(--ground) 72%,transparent);
   /* focus: one ring everywhere, bronze on light, white on brown */
-  --focus:var(--bronze);--focus-on-dark:var(--white);
+  --focus:var(--bronze);--focus-on-dark:var(--on-face-strong);
   /* a control that can't be used now; the edge of a chosen option's brown fill (on the dark page the brown alone
      sits at 1.7:1, so the choice is edged in bronze, 10:1, as the studio's views were) */
   --disabled:.45;--chosen-edge:light-dark(var(--face),var(--reading));
@@ -282,8 +284,8 @@ p{max-width:66ch}
 .stop::before{content:"";position:absolute;left:50%;top:13px;height:19px;border-left:1px solid var(--line-50)}
 .stop .nm{font:700 var(--fs-ui)/1.25 var(--kai);color:var(--line2)}
 .stop .dt{font-size:var(--fs-xs);line-height:1.35;color:var(--line2)}
-.stop[aria-checked=true] .nm{color:var(--white)}
-@media(hover:hover){.stop:hover .nm{color:var(--white)}}
+.stop[aria-checked=true] .nm{color:var(--on-face-strong)}
+@media(hover:hover){.stop:hover .nm{color:var(--on-face-strong)}}
 .lin-cur{position:absolute;top:22px;left:calc(12.5% + var(--at,3) * 25%);width:1px;height:1px;margin:-.5px 0 0 -.5px;pointer-events:none;
   --pm-g:5px;--pm-a:9px;--pm-w:2px;--pm-c:var(--bronze-lt)}
 .lin-cur:not(.on)::after{inset:calc(-1 * (var(--pm-g) + var(--pm-a)) - 5px);opacity:.5}
@@ -312,8 +314,8 @@ p{max-width:66ch}
 .btn:active{transform:translateY(0)}
 .btn svg{width:17px;height:17px;flex:none}
 .btn.solid{background:var(--line);color:var(--board);box-shadow:var(--sh-btn-light)}
-@media(hover:hover){.btn.solid:hover{background:var(--white)}}
-.btn.solid:active{background:var(--white)}
+@media(hover:hover){.btn.solid:hover{background:var(--on-face-strong)}}
+.btn.solid:active{background:var(--on-face-strong)}
 .btn.ghost{border-color:var(--face-edge);color:var(--line);background:transparent}
 @media(hover:hover){.btn.ghost:hover{background:var(--line-12);border-color:var(--line-80)}}
 .btn.ghost:active{background:var(--line-12);border-color:var(--line-80)}
@@ -578,18 +580,18 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
 .term.fnref::after{content:"";position:absolute;inset:-14px -12px}  /* a fingertip around a small number */
 .tc-src{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:var(--fs-sm)}
 .tc-src a{color:var(--line);text-decoration:underline;text-underline-offset:3px}
-.tc-src .w{color:var(--white);font-weight:700;margin-right:6px}
+.tc-src .w{color:var(--on-face-strong);font-weight:700;margin-right:6px}
 .tc-bib{margin:10px 0 0;padding-top:var(--sp-2);border-top:1px solid var(--line-22);font-size:13.5px;color:var(--line2)}
 .tc-bib a{color:var(--line);text-decoration:underline;text-underline-offset:3px}
 .tc-head{display:flex;align-items:baseline;gap:var(--sp-2);margin-bottom:var(--sp-2)}
-.tc-head b{font:700 18px/1.2 var(--kai);color:var(--white)}
+.tc-head b{font:700 18px/1.2 var(--kai);color:var(--on-face-strong)}
 .tc-head span{font-size:var(--fs-xs);color:var(--line2)}
 .tc-row{display:flex;align-items:flex-end;gap:var(--sp-3);flex-wrap:wrap}
 .tc-row + .tc-row{margin-top:var(--sp-2)}
-.tc-row .say{font-size:34px;color:var(--white)}
+.tc-row .say{font-size:34px;color:var(--on-face-strong)}
 .tc-row .say .py{color:var(--bronze-lt)}.tc-row .say .jp{color:var(--line2)}
 .tc-label{font:400 var(--fs-xs)/1 var(--kai);color:var(--line2);min-width:4.6em;align-self:center}
-.tc-word{font:700 22px/1.2 var(--kai);color:var(--white)}
+.tc-word{font:700 22px/1.2 var(--kai);color:var(--on-face-strong)}
 .tc-rd{color:var(--line2);align-self:center}
 .tc-alt{font:400 var(--fs-sm)/1.2 var(--kai);color:var(--line2);align-self:center;display:inline-flex;gap:var(--sp-2)}
 .tc-def{margin:10px 0 0;color:var(--line2);font-size:14.5px;max-width:none}

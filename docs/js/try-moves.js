@@ -51,7 +51,7 @@ const wanted = storage => {
 };
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: no design */ }
-const withDesign = () => import("./design.js?v=ee6ea18431").then(m => m.start()).catch(() => {});
+const withDesign = () => import("./design.js?v=68579c4db5").then(m => m.start()).catch(() => {});
 if (store && wanted(store)) {
   lookNow(store, document.documentElement, window);
   withDesign();

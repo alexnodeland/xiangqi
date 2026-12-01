@@ -79,7 +79,7 @@ function dress(root) {
     }
   }
 }
-const withDesign = () => import("./design.js?v=ee6ea18431").then(m => {
+const withDesign = () => import("./design.js?v=68579c4db5").then(m => {
   D = m;
   const restyle = () => { look = m.state; stages.forEach(light); dress(holder); dress(boardScene); };
   addEventListener("xqdesign:change", restyle);

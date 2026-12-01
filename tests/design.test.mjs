@@ -79,8 +79,9 @@ test("a look is keyed by the design, not by the piece the studio last showed", (
 test("a design's colours become the 2D drawings' roles", () => {
   const l = D.resolve(STRONG, STUDIO, CATALOGUE);
   assert.equal(l.custom && l.colours, true);
-  // its tops stay legible in the cards; its lineage (Jade White on Light Gray, 1.3:1) would not, so the tiles keep theirs
-  assert.equal(l.cls, "xq-theme xq-tops-red xq-tops-black");
+  // its tops stay legible in the cards; its lineage (Jade White on Light Gray, 1.3:1) would not, so the tiles keep theirs;
+  // its face (Jade White) is PLA Basic, the slabs' material
+  assert.equal(l.cls, "xq-theme xq-tops-red xq-tops-black xq-mat-basic");
   assert.equal(l.vars["--xq-field"], softHex("10100"), "the field is the board's slot 2");
   assert.equal(l.vars["--xq-line"], softHex("10101"), "lines, river and numbers are slot 3");
   assert.equal(l.vars["--xq-body"], softHex("10104"), "the body rings the field: slot 1");
@@ -95,11 +96,12 @@ test("a design's colours become the 2D drawings' roles", () => {
   assert.doesNotMatch(l.defs, /NaN|undefined/);
   // the face's inscriptions leave the 2D boards when the design leaves them off; the tray's and lid's stay theirs
   assert.equal(D.resolve(STRONG + "&off=river.numbers.talk.lineage", STUDIO, CATALOGUE).cls,
-    "xq-theme xq-tops-red xq-tops-black xq-no-river xq-no-numbers xq-no-talk");
+    "xq-theme xq-tops-red xq-tops-black xq-mat-basic xq-no-river xq-no-numbers xq-no-talk");
   // every theme of the studio's keeps every figure in its colours (test_studio.py holds their inlays to 3:1)
   for (const th of STUDIO.themes.slice(1)) {
     const c = D.resolve(hash(th.board, th.red, th.black), STUDIO, CATALOGUE).cls;
-    assert.equal(c, "xq-theme xq-tops-red xq-tops-black xq-tiles", th.id);
+    const mat = D.MATS[CATALOGUE.colours.find(e => e.code === th.board[1]).line];
+    assert.equal(c, `xq-theme xq-tops-red xq-tops-black xq-tiles xq-mat-${mat}`, th.id);
   }
 });
 
@@ -154,7 +156,7 @@ test("each page's head applies the cached look before the first paint, and only 
     .map(f => read(f).match(/<script id="xq-look">[\s\S]*?<\/script>/)[0]);
   assert.equal(new Set(srcs).size, 1, "the same script on every page that draws the set");
   const themed = head("docs/guide.html", { "xq-studio": STRONG.replace("red-horse", "board"), "xq-look": json });
-  assert.deepEqual(themed.cls, ["xq-saved", "xq-theme", "xq-tops-black", "xq-tops-red"]);
+  assert.deepEqual(themed.cls, ["xq-mat-basic", "xq-saved", "xq-theme", "xq-tops-black", "xq-tops-red"]);
   assert.deepEqual(themed.props, look.vars);
   assert.equal(themed.defs, look.defs);
   // the reader chose "Show the original": the note stays (to turn it back), nothing else
