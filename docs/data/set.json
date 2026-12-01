@@ -41,12 +41,14 @@
       {
        "name": "Unihan",
        "what": "帥",
-       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=5E25"
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=5E25",
+       "bib": "src-readings-unihan"
       },
       {
        "name": "CUHK Cantonese readings",
        "what": "帥",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%AB%D3"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%AB%D3",
+       "bib": "src-readings-cuhk-cantonese"
       }
      ],
      "top": [
@@ -54,7 +56,8 @@
        "name": "Wikimedia Commons",
        "what": "帥",
        "script": "bronze",
-       "url": "https://commons.wikimedia.org/wiki/File:%E5%B8%A5-bronze.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%B8%A5-bronze.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "lineage": [
@@ -62,37 +65,43 @@
        "name": "Wikimedia Commons",
        "what": "帥",
        "script": "bronze",
-       "url": "https://commons.wikimedia.org/wiki/File:%E5%B8%A5-bronze.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%B8%A5-bronze.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "帥",
        "script": "seal",
-       "url": "https://commons.wikimedia.org/wiki/File:%E5%B8%A5-seal.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%B8%A5-seal.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "story": [
       {
        "name": "Wiktionary",
        "what": "帥",
-       "url": "https://en.wiktionary.org/wiki/%E5%B8%A5#Glyph_origin"
+       "url": "https://en.wiktionary.org/wiki/%E5%B8%A5#Glyph_origin",
+       "bib": "src-etymology-wiktionary"
       },
       {
        "name": "CUHK character database",
        "what": "帥",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%B8%A5"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%B8%A5",
+       "bib": "src-etymology-cuhk-forms"
       }
      ],
      "saying": [
       {
        "name": "Wiktionary",
        "what": "棄車保帥",
-       "url": "https://en.wiktionary.org/wiki/%E6%A3%84%E8%BB%8A%E4%BF%9D%E5%B8%A5"
+       "url": "https://en.wiktionary.org/wiki/%E6%A3%84%E8%BB%8A%E4%BF%9D%E5%B8%A5",
+       "bib": "src-sayings-wiktionary"
       },
       {
        "name": "Taiwan MOE dictionary",
        "what": "棄車保帥",
-       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E6%A3%84%E8%BB%8A%E4%BF%9D%E5%B8%A5"
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E6%A3%84%E8%BB%8A%E4%BF%9D%E5%B8%A5",
+       "bib": "src-sayings-moe"
       }
      ]
     }
@@ -124,12 +133,14 @@
       {
        "name": "Unihan",
        "what": "將",
-       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=5C07"
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=5C07",
+       "bib": "src-readings-unihan"
       },
       {
        "name": "CUHK Cantonese readings",
        "what": "將",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%B1N"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%B1N",
+       "bib": "src-readings-cuhk-cantonese"
       }
      ],
      "top": [
@@ -137,7 +148,8 @@
        "name": "Wikimedia Commons",
        "what": "將",
        "script": "seal",
-       "url": "https://commons.wikimedia.org/wiki/File:%E5%B0%87-seal.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%B0%87-seal.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "lineage": [
@@ -145,31 +157,36 @@
        "name": "Wikimedia Commons",
        "what": "將",
        "script": "seal",
-       "url": "https://commons.wikimedia.org/wiki/File:%E5%B0%87-seal.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%B0%87-seal.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "story": [
       {
        "name": "Wiktionary",
        "what": "將",
-       "url": "https://en.wiktionary.org/wiki/%E5%B0%87#Glyph_origin"
+       "url": "https://en.wiktionary.org/wiki/%E5%B0%87#Glyph_origin",
+       "bib": "src-etymology-wiktionary"
       },
       {
        "name": "CUHK character database",
        "what": "將",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%B0%87"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%B0%87",
+       "bib": "src-etymology-cuhk-forms"
       }
      ],
      "saying": [
       {
        "name": "Wiktionary",
        "what": "將門虎子",
-       "url": "https://en.wiktionary.org/wiki/%E5%B0%87%E9%96%80%E8%99%8E%E5%AD%90"
+       "url": "https://en.wiktionary.org/wiki/%E5%B0%87%E9%96%80%E8%99%8E%E5%AD%90",
+       "bib": "src-sayings-wiktionary"
       },
       {
        "name": "Taiwan MOE dictionary",
        "what": "將門虎子",
-       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%B0%87%E9%96%80%E8%99%8E%E5%AD%90"
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%B0%87%E9%96%80%E8%99%8E%E5%AD%90",
+       "bib": "src-sayings-moe"
       }
      ]
     }
@@ -213,12 +230,14 @@
       {
        "name": "Unihan",
        "what": "仕",
-       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=4ED5"
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=4ED5",
+       "bib": "src-readings-unihan"
       },
       {
        "name": "CUHK Cantonese readings",
        "what": "仕",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%A5K"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%A5K",
+       "bib": "src-readings-cuhk-cantonese"
       }
      ],
      "top": [
@@ -226,7 +245,8 @@
        "name": "Wikimedia Commons",
        "what": "士",
        "script": "bronze",
-       "url": "https://commons.wikimedia.org/wiki/File:%E5%A3%AB-bronze.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%A3%AB-bronze.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "lineage": [
@@ -234,47 +254,55 @@
        "name": "Wikimedia Commons",
        "what": "士",
        "script": "bronze",
-       "url": "https://commons.wikimedia.org/wiki/File:%E5%A3%AB-bronze.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%A3%AB-bronze.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "士",
        "script": "seal",
-       "url": "https://commons.wikimedia.org/wiki/File:%E5%A3%AB-seal.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%A3%AB-seal.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "story": [
       {
        "name": "Wiktionary",
        "what": "仕",
-       "url": "https://en.wiktionary.org/wiki/%E4%BB%95#Glyph_origin"
+       "url": "https://en.wiktionary.org/wiki/%E4%BB%95#Glyph_origin",
+       "bib": "src-etymology-wiktionary"
       },
       {
        "name": "CUHK character database",
        "what": "仕",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BB%95"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BB%95",
+       "bib": "src-etymology-cuhk-forms"
       },
       {
        "name": "Wiktionary",
        "what": "士",
-       "url": "https://en.wiktionary.org/wiki/%E5%A3%AB#Glyph_origin"
+       "url": "https://en.wiktionary.org/wiki/%E5%A3%AB#Glyph_origin",
+       "bib": "src-etymology-wiktionary"
       },
       {
        "name": "CUHK character database",
        "what": "士",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%A3%AB"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%A3%AB",
+       "bib": "src-etymology-cuhk-forms"
       }
      ],
      "saying": [
       {
        "name": "Wiktionary",
        "what": "學優而仕",
-       "url": "https://en.wiktionary.org/wiki/%E5%AD%B8%E5%84%AA%E8%80%8C%E4%BB%95"
+       "url": "https://en.wiktionary.org/wiki/%E5%AD%B8%E5%84%AA%E8%80%8C%E4%BB%95",
+       "bib": "src-sayings-wiktionary"
       },
       {
        "name": "Taiwan MOE dictionary",
        "what": "學優而仕",
-       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%AD%B8%E5%84%AA%E8%80%8C%E4%BB%95"
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%AD%B8%E5%84%AA%E8%80%8C%E4%BB%95",
+       "bib": "src-sayings-moe"
       }
      ]
     }
@@ -306,12 +334,14 @@
       {
        "name": "Unihan",
        "what": "士",
-       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=58EB"
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=58EB",
+       "bib": "src-readings-unihan"
       },
       {
        "name": "CUHK Cantonese readings",
        "what": "士",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%A4h"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%A4h",
+       "bib": "src-readings-cuhk-cantonese"
       }
      ],
      "top": [
@@ -319,7 +349,8 @@
        "name": "Wikimedia Commons",
        "what": "士",
        "script": "bronze",
-       "url": "https://commons.wikimedia.org/wiki/File:%E5%A3%AB-bronze.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%A3%AB-bronze.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "lineage": [
@@ -327,37 +358,43 @@
        "name": "Wikimedia Commons",
        "what": "士",
        "script": "bronze",
-       "url": "https://commons.wikimedia.org/wiki/File:%E5%A3%AB-bronze.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%A3%AB-bronze.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "士",
        "script": "seal",
-       "url": "https://commons.wikimedia.org/wiki/File:%E5%A3%AB-seal.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%A3%AB-seal.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "story": [
       {
        "name": "Wiktionary",
        "what": "士",
-       "url": "https://en.wiktionary.org/wiki/%E5%A3%AB#Glyph_origin"
+       "url": "https://en.wiktionary.org/wiki/%E5%A3%AB#Glyph_origin",
+       "bib": "src-etymology-wiktionary"
       },
       {
        "name": "CUHK character database",
        "what": "士",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%A3%AB"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%A3%AB",
+       "bib": "src-etymology-cuhk-forms"
       }
      ],
      "saying": [
       {
        "name": "Wiktionary",
        "what": "身先士卒",
-       "url": "https://en.wiktionary.org/wiki/%E8%BA%AB%E5%85%88%E5%A3%AB%E5%8D%92"
+       "url": "https://en.wiktionary.org/wiki/%E8%BA%AB%E5%85%88%E5%A3%AB%E5%8D%92",
+       "bib": "src-sayings-wiktionary"
       },
       {
        "name": "Taiwan MOE dictionary",
        "what": "身先士卒",
-       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E8%BA%AB%E5%85%88%E5%A3%AB%E5%8D%92"
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E8%BA%AB%E5%85%88%E5%A3%AB%E5%8D%92",
+       "bib": "src-sayings-moe"
       }
      ]
     }
@@ -402,12 +439,14 @@
       {
        "name": "Unihan",
        "what": "相",
-       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=76F8"
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=76F8",
+       "bib": "src-readings-unihan"
       },
       {
        "name": "CUHK Cantonese readings",
        "what": "相",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%AC%DB"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%AC%DB",
+       "bib": "src-readings-cuhk-cantonese"
       }
      ],
      "top": [
@@ -415,19 +454,22 @@
        "name": "Wikimedia Commons",
        "what": "木",
        "script": "oracle bone",
-       "url": "https://commons.wikimedia.org/wiki/File:%E6%9C%A8-oracle.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E6%9C%A8-oracle.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "目",
        "script": "oracle bone",
-       "url": "https://commons.wikimedia.org/wiki/File:%E7%9B%AE-oracle.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E7%9B%AE-oracle.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "CUHK character database",
        "what": "相",
        "note": "E357 (合集36901)",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%9B%B8"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%9B%B8",
+       "bib": "src-glyphs-cuhk-forms"
       }
      ],
      "lineage": [
@@ -435,37 +477,43 @@
        "name": "Wikimedia Commons",
        "what": "木",
        "script": "oracle bone",
-       "url": "https://commons.wikimedia.org/wiki/File:%E6%9C%A8-oracle.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E6%9C%A8-oracle.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "目",
        "script": "oracle bone",
-       "url": "https://commons.wikimedia.org/wiki/File:%E7%9B%AE-oracle.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E7%9B%AE-oracle.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "story": [
       {
        "name": "Wiktionary",
        "what": "相",
-       "url": "https://en.wiktionary.org/wiki/%E7%9B%B8#Glyph_origin"
+       "url": "https://en.wiktionary.org/wiki/%E7%9B%B8#Glyph_origin",
+       "bib": "src-etymology-wiktionary"
       },
       {
        "name": "CUHK character database",
        "what": "相",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%9B%B8"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%9B%B8",
+       "bib": "src-etymology-cuhk-forms"
       }
      ],
      "saying": [
       {
        "name": "Wiktionary",
        "what": "出將入相",
-       "url": "https://en.wiktionary.org/wiki/%E5%87%BA%E5%B0%87%E5%85%A5%E7%9B%B8"
+       "url": "https://en.wiktionary.org/wiki/%E5%87%BA%E5%B0%87%E5%85%A5%E7%9B%B8",
+       "bib": "src-sayings-wiktionary"
       },
       {
        "name": "Taiwan MOE dictionary",
        "what": "出將入相",
-       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%87%BA%E5%B0%87%E5%85%A5%E7%9B%B8"
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%87%BA%E5%B0%87%E5%85%A5%E7%9B%B8",
+       "bib": "src-sayings-moe"
       }
      ]
     }
@@ -497,12 +545,14 @@
       {
        "name": "Unihan",
        "what": "象",
-       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=8C61"
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=8C61",
+       "bib": "src-readings-unihan"
       },
       {
        "name": "CUHK Cantonese readings",
        "what": "象",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%B6H"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%B6H",
+       "bib": "src-readings-cuhk-cantonese"
       }
      ],
      "top": [
@@ -510,7 +560,8 @@
        "name": "Wikimedia Commons",
        "what": "象",
        "script": "oracle bone",
-       "url": "https://commons.wikimedia.org/wiki/File:%E8%B1%A1-oracle.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%B1%A1-oracle.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "lineage": [
@@ -518,43 +569,50 @@
        "name": "Wikimedia Commons",
        "what": "象",
        "script": "oracle bone",
-       "url": "https://commons.wikimedia.org/wiki/File:%E8%B1%A1-oracle.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%B1%A1-oracle.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "象",
        "script": "bronze",
-       "url": "https://commons.wikimedia.org/wiki/File:%E8%B1%A1-bronze.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%B1%A1-bronze.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "象",
        "script": "seal",
-       "url": "https://commons.wikimedia.org/wiki/File:%E8%B1%A1-seal.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%B1%A1-seal.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "story": [
       {
        "name": "Wiktionary",
        "what": "象",
-       "url": "https://en.wiktionary.org/wiki/%E8%B1%A1#Glyph_origin"
+       "url": "https://en.wiktionary.org/wiki/%E8%B1%A1#Glyph_origin",
+       "bib": "src-etymology-wiktionary"
       },
       {
        "name": "CUHK character database",
        "what": "象",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%B1%A1"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%B1%A1",
+       "bib": "src-etymology-cuhk-forms"
       }
      ],
      "saying": [
       {
        "name": "Wiktionary",
        "what": "盲人摸象",
-       "url": "https://en.wiktionary.org/wiki/%E7%9B%B2%E4%BA%BA%E6%91%B8%E8%B1%A1"
+       "url": "https://en.wiktionary.org/wiki/%E7%9B%B2%E4%BA%BA%E6%91%B8%E8%B1%A1",
+       "bib": "src-sayings-wiktionary"
       },
       {
        "name": "Taiwan MOE dictionary",
        "what": "盲人摸象",
-       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E7%9B%B2%E4%BA%BA%E6%91%B8%E8%B1%A1"
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E7%9B%B2%E4%BA%BA%E6%91%B8%E8%B1%A1",
+       "bib": "src-sayings-moe"
       }
      ]
     }
@@ -599,7 +657,8 @@
       {
        "name": "Unihan",
        "what": "俥",
-       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=4FE5"
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=4FE5",
+       "bib": "src-readings-unihan"
       }
      ],
      "top": [
@@ -607,7 +666,8 @@
        "name": "Wikimedia Commons",
        "what": "車",
        "script": "bronze",
-       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-bronze.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-bronze.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "lineage": [
@@ -615,63 +675,74 @@
        "name": "Wikimedia Commons",
        "what": "車",
        "script": "oracle bone",
-       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-oracle.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-oracle.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "車",
        "script": "bronze",
-       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-bronze.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-bronze.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "車",
        "script": "seal",
-       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-seal.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-seal.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "story": [
       {
        "name": "Wiktionary",
        "what": "俥",
-       "url": "https://en.wiktionary.org/wiki/%E4%BF%A5#Glyph_origin"
+       "url": "https://en.wiktionary.org/wiki/%E4%BF%A5#Glyph_origin",
+       "bib": "src-etymology-wiktionary"
       },
       {
        "name": "CUHK character database",
        "what": "俥",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BF%A5"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E4%BF%A5",
+       "bib": "src-etymology-cuhk-forms"
       },
       {
        "name": "Wiktionary",
        "what": "車",
-       "url": "https://en.wiktionary.org/wiki/%E8%BB%8A#Glyph_origin"
+       "url": "https://en.wiktionary.org/wiki/%E8%BB%8A#Glyph_origin",
+       "bib": "src-etymology-wiktionary"
       },
       {
        "name": "CUHK character database",
        "what": "車",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%BB%8A"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%BB%8A",
+       "bib": "src-etymology-cuhk-forms"
       }
      ],
      "saying": [
       {
        "name": "Wiktionary",
        "what": "車水馬龍",
-       "url": "https://en.wiktionary.org/wiki/%E8%BB%8A%E6%B0%B4%E9%A6%AC%E9%BE%8D"
+       "url": "https://en.wiktionary.org/wiki/%E8%BB%8A%E6%B0%B4%E9%A6%AC%E9%BE%8D",
+       "bib": "src-sayings-wiktionary"
       },
       {
        "name": "Taiwan MOE dictionary",
        "what": "車水馬龍",
-       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E8%BB%8A%E6%B0%B4%E9%A6%AC%E9%BE%8D"
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E8%BB%8A%E6%B0%B4%E9%A6%AC%E9%BE%8D",
+       "bib": "src-sayings-moe"
       },
       {
        "name": "MDBG",
        "what": "車水馬龍",
-       "url": "https://www.mdbg.net/chinese/dictionary?wdqb=%E8%BB%8A%E6%B0%B4%E9%A6%AC%E9%BE%8D"
+       "url": "https://www.mdbg.net/chinese/dictionary?wdqb=%E8%BB%8A%E6%B0%B4%E9%A6%AC%E9%BE%8D",
+       "bib": "src-sayings-mdbg"
       },
       {
        "name": "CantoDict",
        "what": "車水馬龍",
-       "url": "https://www.cantonese.sheik.co.uk/dictionary/search/?searchtype=1&text=%E8%BB%8A%E6%B0%B4%E9%A6%AC%E9%BE%8D"
+       "url": "https://www.cantonese.sheik.co.uk/dictionary/search/?searchtype=1&text=%E8%BB%8A%E6%B0%B4%E9%A6%AC%E9%BE%8D",
+       "bib": "src-sayings-cantodict"
       }
      ]
     }
@@ -703,12 +774,14 @@
       {
        "name": "Unihan",
        "what": "車",
-       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=8ECA"
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=8ECA",
+       "bib": "src-readings-unihan"
       },
       {
        "name": "CUHK Cantonese readings",
        "what": "車",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%A8%AE"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%A8%AE",
+       "bib": "src-readings-cuhk-cantonese"
       }
      ],
      "top": [
@@ -716,7 +789,8 @@
        "name": "Wikimedia Commons",
        "what": "車",
        "script": "oracle bone",
-       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-oracle.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-oracle.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "lineage": [
@@ -724,48 +798,56 @@
        "name": "Wikimedia Commons",
        "what": "車",
        "script": "oracle bone",
-       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-oracle.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-oracle.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "車",
        "script": "bronze",
-       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-bronze.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-bronze.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "車",
        "script": "seal",
-       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-seal.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E8%BB%8A-seal.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "story": [
       {
        "name": "Wiktionary",
        "what": "車",
-       "url": "https://en.wiktionary.org/wiki/%E8%BB%8A#Glyph_origin"
+       "url": "https://en.wiktionary.org/wiki/%E8%BB%8A#Glyph_origin",
+       "bib": "src-etymology-wiktionary"
       },
       {
        "name": "CUHK character database",
        "what": "車",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%BB%8A"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E8%BB%8A",
+       "bib": "src-etymology-cuhk-forms"
       }
      ],
      "saying": [
       {
        "name": "Wiktionary",
        "what": "前車之鑑",
-       "url": "https://en.wiktionary.org/wiki/%E5%89%8D%E8%BB%8A%E4%B9%8B%E9%91%91"
+       "url": "https://en.wiktionary.org/wiki/%E5%89%8D%E8%BB%8A%E4%B9%8B%E9%91%91",
+       "bib": "src-sayings-wiktionary"
       },
       {
        "name": "Taiwan MOE dictionary",
        "what": "前車之鑑",
-       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%89%8D%E8%BB%8A%E4%B9%8B%E9%91%91"
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%89%8D%E8%BB%8A%E4%B9%8B%E9%91%91",
+       "bib": "src-sayings-moe"
       },
       {
        "name": "MDBG",
        "what": "前車之鑑",
-       "url": "https://www.mdbg.net/chinese/dictionary?wdqb=%E5%89%8D%E8%BB%8A%E4%B9%8B%E9%91%91"
+       "url": "https://www.mdbg.net/chinese/dictionary?wdqb=%E5%89%8D%E8%BB%8A%E4%B9%8B%E9%91%91",
+       "bib": "src-sayings-mdbg"
       }
      ]
     }
@@ -811,12 +893,14 @@
       {
        "name": "Unihan",
        "what": "傌",
-       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=508C"
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=508C",
+       "bib": "src-readings-unihan"
       },
       {
        "name": "CUHK Cantonese readings",
        "what": "傌",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%D8X"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%D8X",
+       "bib": "src-readings-cuhk-cantonese"
       }
      ],
      "top": [
@@ -824,7 +908,8 @@
        "name": "Wikimedia Commons",
        "what": "馬",
        "script": "bronze",
-       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-bronze.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-bronze.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "lineage": [
@@ -832,58 +917,68 @@
        "name": "Wikimedia Commons",
        "what": "馬",
        "script": "oracle bone",
-       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-oracle.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-oracle.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "馬",
        "script": "bronze",
-       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-bronze.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-bronze.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "馬",
        "script": "seal",
-       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-seal.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-seal.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "story": [
       {
        "name": "Wiktionary",
        "what": "傌",
-       "url": "https://en.wiktionary.org/wiki/%E5%82%8C#Glyph_origin"
+       "url": "https://en.wiktionary.org/wiki/%E5%82%8C#Glyph_origin",
+       "bib": "src-etymology-wiktionary"
       },
       {
        "name": "CUHK character database",
        "what": "傌",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%82%8C"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%82%8C",
+       "bib": "src-etymology-cuhk-forms"
       },
       {
        "name": "Wiktionary",
        "what": "馬",
-       "url": "https://en.wiktionary.org/wiki/%E9%A6%AC#Glyph_origin"
+       "url": "https://en.wiktionary.org/wiki/%E9%A6%AC#Glyph_origin",
+       "bib": "src-etymology-wiktionary"
       },
       {
        "name": "CUHK character database",
        "what": "馬",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%A6%AC"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%A6%AC",
+       "bib": "src-etymology-cuhk-forms"
       }
      ],
      "saying": [
       {
        "name": "Wiktionary",
        "what": "馬到成功",
-       "url": "https://en.wiktionary.org/wiki/%E9%A6%AC%E5%88%B0%E6%88%90%E5%8A%9F"
+       "url": "https://en.wiktionary.org/wiki/%E9%A6%AC%E5%88%B0%E6%88%90%E5%8A%9F",
+       "bib": "src-sayings-wiktionary"
       },
       {
        "name": "Taiwan MOE dictionary",
        "what": "馬到成功",
-       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E9%A6%AC%E5%88%B0%E6%88%90%E5%8A%9F"
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E9%A6%AC%E5%88%B0%E6%88%90%E5%8A%9F",
+       "bib": "src-sayings-moe"
       },
       {
        "name": "CantoDict",
        "what": "馬到成功",
-       "url": "https://www.cantonese.sheik.co.uk/dictionary/search/?searchtype=1&text=%E9%A6%AC%E5%88%B0%E6%88%90%E5%8A%9F"
+       "url": "https://www.cantonese.sheik.co.uk/dictionary/search/?searchtype=1&text=%E9%A6%AC%E5%88%B0%E6%88%90%E5%8A%9F",
+       "bib": "src-sayings-cantodict"
       }
      ]
     }
@@ -915,12 +1010,14 @@
       {
        "name": "Unihan",
        "what": "馬",
-       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=99AC"
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=99AC",
+       "bib": "src-readings-unihan"
       },
       {
        "name": "CUHK Cantonese readings",
        "what": "馬",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%B0%A8"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%B0%A8",
+       "bib": "src-readings-cuhk-cantonese"
       }
      ],
      "top": [
@@ -928,7 +1025,8 @@
        "name": "Wikimedia Commons",
        "what": "馬",
        "script": "oracle bone",
-       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-oracle.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-oracle.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "lineage": [
@@ -936,48 +1034,56 @@
        "name": "Wikimedia Commons",
        "what": "馬",
        "script": "oracle bone",
-       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-oracle.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-oracle.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "馬",
        "script": "bronze",
-       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-bronze.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-bronze.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "馬",
        "script": "seal",
-       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-seal.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E9%A6%AC-seal.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "story": [
       {
        "name": "Wiktionary",
        "what": "馬",
-       "url": "https://en.wiktionary.org/wiki/%E9%A6%AC#Glyph_origin"
+       "url": "https://en.wiktionary.org/wiki/%E9%A6%AC#Glyph_origin",
+       "bib": "src-etymology-wiktionary"
       },
       {
        "name": "CUHK character database",
        "what": "馬",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%A6%AC"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E9%A6%AC",
+       "bib": "src-etymology-cuhk-forms"
       }
      ],
      "saying": [
       {
        "name": "Wiktionary",
        "what": "塞翁失馬",
-       "url": "https://en.wiktionary.org/wiki/%E5%A1%9E%E7%BF%81%E5%A4%B1%E9%A6%AC"
+       "url": "https://en.wiktionary.org/wiki/%E5%A1%9E%E7%BF%81%E5%A4%B1%E9%A6%AC",
+       "bib": "src-sayings-wiktionary"
       },
       {
        "name": "Taiwan MOE dictionary",
        "what": "塞翁失馬",
-       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%A1%9E%E7%BF%81%E5%A4%B1%E9%A6%AC"
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%A1%9E%E7%BF%81%E5%A4%B1%E9%A6%AC",
+       "bib": "src-sayings-moe"
       },
       {
        "name": "CantoDict",
        "what": "塞翁失馬",
-       "url": "https://www.cantonese.sheik.co.uk/dictionary/search/?searchtype=1&text=%E5%A1%9E%E7%BF%81%E5%A4%B1%E9%A6%AC"
+       "url": "https://www.cantonese.sheik.co.uk/dictionary/search/?searchtype=1&text=%E5%A1%9E%E7%BF%81%E5%A4%B1%E9%A6%AC",
+       "bib": "src-sayings-cantodict"
       }
      ]
     }
@@ -1021,12 +1127,14 @@
       {
        "name": "Unihan",
        "what": "炮",
-       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=70AE"
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=70AE",
+       "bib": "src-readings-unihan"
       },
       {
        "name": "CUHK Cantonese readings",
        "what": "炮",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%AC%B6"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%AC%B6",
+       "bib": "src-readings-cuhk-cantonese"
       }
      ],
      "top": [
@@ -1034,7 +1142,8 @@
        "name": "Wikimedia Commons",
        "what": "火",
        "script": "oracle bone",
-       "url": "https://commons.wikimedia.org/wiki/File:%E7%81%AB-oracle.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E7%81%AB-oracle.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "lineage": [
@@ -1042,62 +1151,73 @@
        "name": "Wikimedia Commons",
        "what": "火",
        "script": "oracle bone",
-       "url": "https://commons.wikimedia.org/wiki/File:%E7%81%AB-oracle.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E7%81%AB-oracle.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "炮",
        "script": "seal",
-       "url": "https://commons.wikimedia.org/wiki/File:%E7%82%AE-seal.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E7%82%AE-seal.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "story": [
       {
        "name": "Wiktionary",
        "what": "炮",
-       "url": "https://en.wiktionary.org/wiki/%E7%82%AE#Glyph_origin"
+       "url": "https://en.wiktionary.org/wiki/%E7%82%AE#Glyph_origin",
+       "bib": "src-etymology-wiktionary"
       },
       {
        "name": "CUHK character database",
        "what": "炮",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%82%AE"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%82%AE",
+       "bib": "src-etymology-cuhk-forms"
       },
       {
        "name": "Wiktionary",
        "what": "火",
-       "url": "https://en.wiktionary.org/wiki/%E7%81%AB#Glyph_origin"
+       "url": "https://en.wiktionary.org/wiki/%E7%81%AB#Glyph_origin",
+       "bib": "src-etymology-wiktionary"
       },
       {
        "name": "CUHK character database",
        "what": "火",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%81%AB"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%81%AB",
+       "bib": "src-etymology-cuhk-forms"
       }
      ],
      "saying": [
       {
        "name": "Wiktionary",
        "what": "如法炮製",
-       "url": "https://en.wiktionary.org/wiki/%E5%A6%82%E6%B3%95%E7%82%AE%E8%A3%BD"
+       "url": "https://en.wiktionary.org/wiki/%E5%A6%82%E6%B3%95%E7%82%AE%E8%A3%BD",
+       "bib": "src-sayings-wiktionary"
       },
       {
        "name": "Taiwan MOE dictionary",
        "what": "如法炮製",
-       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%A6%82%E6%B3%95%E7%82%AE%E8%A3%BD"
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%A6%82%E6%B3%95%E7%82%AE%E8%A3%BD",
+       "bib": "src-sayings-moe"
       },
       {
        "name": "MDBG",
        "what": "如法炮製",
-       "url": "https://www.mdbg.net/chinese/dictionary?wdqb=%E5%A6%82%E6%B3%95%E7%82%AE%E8%A3%BD"
+       "url": "https://www.mdbg.net/chinese/dictionary?wdqb=%E5%A6%82%E6%B3%95%E7%82%AE%E8%A3%BD",
+       "bib": "src-sayings-mdbg"
       },
       {
        "name": "CantoDict",
        "what": "如法炮製",
-       "url": "https://www.cantonese.sheik.co.uk/dictionary/search/?searchtype=1&text=%E5%A6%82%E6%B3%95%E7%82%AE%E8%A3%BD"
+       "url": "https://www.cantonese.sheik.co.uk/dictionary/search/?searchtype=1&text=%E5%A6%82%E6%B3%95%E7%82%AE%E8%A3%BD",
+       "bib": "src-sayings-cantodict"
       },
       {
        "name": "CUHK Cantonese readings",
        "what": "炮",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%AC%B6"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%AC%B6",
+       "bib": "src-sayings-cuhk-cantonese"
       }
      ]
     }
@@ -1129,12 +1249,14 @@
       {
        "name": "Unihan",
        "what": "砲",
-       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=7832"
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=7832",
+       "bib": "src-readings-unihan"
       },
       {
        "name": "CUHK Cantonese readings",
        "what": "砲",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%AF%A5"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%AF%A5",
+       "bib": "src-readings-cuhk-cantonese"
       }
      ],
      "top": [
@@ -1142,7 +1264,8 @@
        "name": "Wikimedia Commons",
        "what": "石",
        "script": "oracle bone",
-       "url": "https://commons.wikimedia.org/wiki/File:%E7%9F%B3-oracle.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E7%9F%B3-oracle.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "lineage": [
@@ -1150,53 +1273,62 @@
        "name": "Wikimedia Commons",
        "what": "石",
        "script": "oracle bone",
-       "url": "https://commons.wikimedia.org/wiki/File:%E7%9F%B3-oracle.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E7%9F%B3-oracle.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "石",
        "script": "bronze",
-       "url": "https://commons.wikimedia.org/wiki/File:%E7%9F%B3-bronze.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E7%9F%B3-bronze.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "石",
        "script": "seal",
-       "url": "https://commons.wikimedia.org/wiki/File:%E7%9F%B3-seal.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E7%9F%B3-seal.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "story": [
       {
        "name": "Wiktionary",
        "what": "砲",
-       "url": "https://en.wiktionary.org/wiki/%E7%A0%B2#Glyph_origin"
+       "url": "https://en.wiktionary.org/wiki/%E7%A0%B2#Glyph_origin",
+       "bib": "src-etymology-wiktionary"
       },
       {
        "name": "CUHK character database",
        "what": "砲",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%A0%B2"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%A0%B2",
+       "bib": "src-etymology-cuhk-forms"
       },
       {
        "name": "Wiktionary",
        "what": "石",
-       "url": "https://en.wiktionary.org/wiki/%E7%9F%B3#Glyph_origin"
+       "url": "https://en.wiktionary.org/wiki/%E7%9F%B3#Glyph_origin",
+       "bib": "src-etymology-wiktionary"
       },
       {
        "name": "CUHK character database",
        "what": "石",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%9F%B3"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%9F%B3",
+       "bib": "src-etymology-cuhk-forms"
       }
      ],
      "saying": [
       {
        "name": "Wiktionary",
        "what": "一炮而紅",
-       "url": "https://en.wiktionary.org/wiki/%E4%B8%80%E7%82%AE%E8%80%8C%E7%B4%85"
+       "url": "https://en.wiktionary.org/wiki/%E4%B8%80%E7%82%AE%E8%80%8C%E7%B4%85",
+       "bib": "src-sayings-wiktionary"
       },
       {
        "name": "Taiwan MOE dictionary",
        "what": "一炮而紅",
-       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E4%B8%80%E7%82%AE%E8%80%8C%E7%B4%85"
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E4%B8%80%E7%82%AE%E8%80%8C%E7%B4%85",
+       "bib": "src-sayings-moe"
       }
      ]
     }
@@ -1240,12 +1372,14 @@
       {
        "name": "Unihan",
        "what": "兵",
-       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=5175"
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=5175",
+       "bib": "src-readings-unihan"
       },
       {
        "name": "CUHK Cantonese readings",
        "what": "兵",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%A7L"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%A7L",
+       "bib": "src-readings-cuhk-cantonese"
       }
      ],
      "top": [
@@ -1253,7 +1387,8 @@
        "name": "Wikimedia Commons",
        "what": "兵",
        "script": "oracle bone",
-       "url": "https://commons.wikimedia.org/wiki/File:%E5%85%B5-oracle.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%85%B5-oracle.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "lineage": [
@@ -1261,43 +1396,50 @@
        "name": "Wikimedia Commons",
        "what": "兵",
        "script": "oracle bone",
-       "url": "https://commons.wikimedia.org/wiki/File:%E5%85%B5-oracle.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%85%B5-oracle.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "兵",
        "script": "bronze",
-       "url": "https://commons.wikimedia.org/wiki/File:%E5%85%B5-bronze.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%85%B5-bronze.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "兵",
        "script": "seal",
-       "url": "https://commons.wikimedia.org/wiki/File:%E5%85%B5-seal.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%85%B5-seal.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "story": [
       {
        "name": "Wiktionary",
        "what": "兵",
-       "url": "https://en.wiktionary.org/wiki/%E5%85%B5#Glyph_origin"
+       "url": "https://en.wiktionary.org/wiki/%E5%85%B5#Glyph_origin",
+       "bib": "src-etymology-wiktionary"
       },
       {
        "name": "CUHK character database",
        "what": "兵",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%85%B5"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%85%B5",
+       "bib": "src-etymology-cuhk-forms"
       }
      ],
      "saying": [
       {
        "name": "Wiktionary",
        "what": "兵貴神速",
-       "url": "https://en.wiktionary.org/wiki/%E5%85%B5%E8%B2%B4%E7%A5%9E%E9%80%9F"
+       "url": "https://en.wiktionary.org/wiki/%E5%85%B5%E8%B2%B4%E7%A5%9E%E9%80%9F",
+       "bib": "src-sayings-wiktionary"
       },
       {
        "name": "Taiwan MOE dictionary",
        "what": "兵貴神速",
-       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%85%B5%E8%B2%B4%E7%A5%9E%E9%80%9F"
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E5%85%B5%E8%B2%B4%E7%A5%9E%E9%80%9F",
+       "bib": "src-sayings-moe"
       }
      ]
     }
@@ -1329,12 +1471,14 @@
       {
        "name": "Unihan",
        "what": "卒",
-       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=5352"
+       "url": "https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=5352",
+       "bib": "src-readings-unihan"
       },
       {
        "name": "CUHK Cantonese readings",
        "what": "卒",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%A8%F2"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/search.php?q=%A8%F2",
+       "bib": "src-readings-cuhk-cantonese"
       }
      ],
      "top": [
@@ -1342,7 +1486,8 @@
        "name": "Wikimedia Commons",
        "what": "卒",
        "script": "bronze",
-       "url": "https://commons.wikimedia.org/wiki/File:%E5%8D%92-bronze.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%8D%92-bronze.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "lineage": [
@@ -1350,42 +1495,49 @@
        "name": "Wikimedia Commons",
        "what": "卒",
        "script": "bronze",
-       "url": "https://commons.wikimedia.org/wiki/File:%E5%8D%92-bronze.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%8D%92-bronze.svg",
+       "bib": "src-glyphs-commons"
       },
       {
        "name": "Wikimedia Commons",
        "what": "卒",
        "script": "seal",
-       "url": "https://commons.wikimedia.org/wiki/File:%E5%8D%92-seal.svg"
+       "url": "https://commons.wikimedia.org/wiki/File:%E5%8D%92-seal.svg",
+       "bib": "src-glyphs-commons"
       }
      ],
      "story": [
       {
        "name": "Wiktionary",
        "what": "卒",
-       "url": "https://en.wiktionary.org/wiki/%E5%8D%92#Glyph_origin"
+       "url": "https://en.wiktionary.org/wiki/%E5%8D%92#Glyph_origin",
+       "bib": "src-etymology-wiktionary"
       },
       {
        "name": "CUHK character database",
        "what": "卒",
-       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%8D%92"
+       "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E5%8D%92",
+       "bib": "src-etymology-cuhk-forms"
       }
      ],
      "saying": [
       {
        "name": "Wiktionary",
        "what": "過河卒子",
-       "url": "https://en.wiktionary.org/wiki/%E9%81%8E%E6%B2%B3%E5%8D%92%E5%AD%90"
+       "url": "https://en.wiktionary.org/wiki/%E9%81%8E%E6%B2%B3%E5%8D%92%E5%AD%90",
+       "bib": "src-sayings-wiktionary"
       },
       {
        "name": "Taiwan MOE dictionary",
        "what": "過河卒子",
-       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E9%81%8E%E6%B2%B3%E5%8D%92%E5%AD%90"
+       "url": "https://dict.revised.moe.edu.tw/search.jsp?md=1&word=%E9%81%8E%E6%B2%B3%E5%8D%92%E5%AD%90",
+       "bib": "src-sayings-moe"
       },
       {
        "name": "CantoDict",
        "what": "過河卒子",
-       "url": "https://www.cantonese.sheik.co.uk/dictionary/search/?searchtype=1&text=%E9%81%8E%E6%B2%B3%E5%8D%92%E5%AD%90"
+       "url": "https://www.cantonese.sheik.co.uk/dictionary/search/?searchtype=1&text=%E9%81%8E%E6%B2%B3%E5%8D%92%E5%AD%90",
+       "bib": "src-sayings-cantodict"
       }
      ]
     }

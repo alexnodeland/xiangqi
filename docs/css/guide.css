@@ -178,6 +178,21 @@ details.pw-key[open] summary{margin-bottom:8px}
   .rm-ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:400px){.rm-ch{padding-inline:2px}.rm-ex button{padding:8px 10px;font-size:18px}}
 
+/* the Sources: by what each source supports, the groups in columns on a wide screen; each entry its title (the
+   link), who publishes it, its licence where the site reuses its material, and what the site used it for */
+.bib{columns:3 300px;column-gap:clamp(28px,4vw,60px);margin-top:26px}
+.bib-g{break-inside:avoid;margin-bottom:clamp(24px,3vw,36px)}
+.bib-g h3{font-size:clamp(20px,1.9vw,23px);margin:0}
+.bib-how{margin:.3em 0 10px;font-size:15px;color:var(--mute)}
+.bib-list{list-style:none;margin:0;padding:0}
+.bib-e{display:grid;gap:2px;padding:10px 0 11px;border-top:1px solid var(--rule);scroll-margin-top:90px}
+.bib-e:target{background:var(--bg);border-radius:10px;box-shadow:0 0 0 2px var(--bronze);padding-inline:10px;border-top-color:transparent}
+.bib-t{justify-self:start;font:700 17px/1.3 var(--kai);color:var(--ink);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px}
+@media(hover:hover){.bib-t:hover{text-decoration-color:var(--bronze)}}
+.bib-by{font-size:14px;color:var(--mute)}
+.bib-lic{justify-self:start;font-size:12.5px;line-height:1;padding:4px 9px;border-radius:999px;border:1px solid var(--rule);color:var(--mute);margin:3px 0 1px}
+.bib-use{font-size:15px;color:var(--ink)}
+
 /* the openings, under first strategy */
 .strategy h3.openings{margin-top:clamp(32px,4vw,48px)}
 td.zh{font:700 19px/1.4 var(--kai);white-space:nowrap}

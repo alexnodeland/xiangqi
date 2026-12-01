@@ -196,6 +196,39 @@ def test_footnotes_cite_what_was_used():
                 assert s["url"].startswith("https://") and s["name"], s
 
 
+def test_sources_are_the_footnotes_own():
+    """The Learn page's Sources is generated from the footnotes' own records (src/refs.py, written into guide.html by
+    src/i18n.py): the page holds exactly what the generator writes, every link in it is a source's home from
+    refs.SOURCES, the remix's licence is among them, and every source a footnote cites has its entry on each language's
+    page, which the footnote's card links to."""
+    import json
+    import sys
+
+    sys.path.insert(0, str(ROOT / "src"))
+    import refs
+
+    refs.ROOT = str(ROOT)
+    data = json.loads((ROOT / "data" / "set.json").read_text(encoding="utf-8"))
+    page = (DOCS / "guide.html").read_text(encoding="utf-8")
+    block = page[page.index(refs.BIB_START):page.index(refs.BIB_END) + len(refs.BIB_END)]
+    assert block == refs.bibliography_html(data), "guide.html's Sources was edited by hand: run `just i18n`"
+    assert set(re.findall(r'href="([^"]+)"', block)) == {v["url"] for v in refs.SOURCES.values()}
+    model = next(v for (g, _), v in refs.SOURCES.items() if g == "model")
+    assert model["url"] == "https://makerworld.com/models/153096" and model["licence"].startswith("CC BY-NC-SA")
+    site = json.loads((DOCS / "data" / "set.json").read_text(encoding="utf-8"))
+    cited = [s for p in site["pieces"] for side in ("red", "black") for v in p[side]["refs"].values() for s in v]
+    assert cited and all(s.get("bib") for s in cited)
+    for name in ("guide.html", "zh-hant/guide.html", "zh-hans/guide.html"):
+        ids = set(re.findall(r'id="(src-[\w-]+)"', (DOCS / name).read_text(encoding="utf-8")))
+        assert {s["bib"] for s in cited} <= ids, (name, sorted({s["bib"] for s in cited} - ids))
+    # no entry's id is a piece's or a section's, which the page's address treats as its own
+    taken = {p["id"] for p in data["pieces"]} | set(re.findall(r'<section[^>]* id="([^"]+)"', page))
+    assert not {s["bib"] for s in cited} & taken
+    # the footnote card links to the entries (terms.js), and a link to this page closes the card
+    terms = (DOCS / "js" / "terms.js").read_text(encoding="utf-8")
+    assert 'href="#${esc(s.bib)}"' in terms
+
+
 BAR = {"": ["Learn", "Play", "Design", "Build"], "zh-hant": ["學棋", "下棋", "設計", "製作"],
        "zh-hans": ["学棋", "下棋", "设计", "制作"]}
 

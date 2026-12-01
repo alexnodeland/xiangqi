@@ -323,6 +323,15 @@ def set_fonts(outputs):
             outputs[p] = html[:first.start()] + links + html[first.start():]
 
 
+def with_bibliography(page):
+    """guide.html with its Sources (src/refs.py bibliography_html()) written between its two markers."""
+    sys.path.insert(0, os.path.join(ROOT, "src"))
+    import refs
+    data = json.load(open(os.path.join(ROOT, "data", "set.json"), encoding="utf-8"))
+    a, b = page.index(refs.BIB_START), page.index(refs.BIB_END) + len(refs.BIB_END)
+    return page[:a] + refs.bibliography_html(data) + page[b:]
+
+
 def build(check=False):
     src = json.load(open(SOURCE, encoding="utf-8")) if os.path.exists(SOURCE) else {"units": {}, "js": {}}
     tr = src.get("units", {})
@@ -332,6 +341,9 @@ def build(check=False):
     for page in PAGES + ["404.html"]:  # the English pages get fresh asset stamps (and alternates) too
         path = os.path.join(DOCS, page)
         outputs[path] = stamp(open(path, encoding="utf-8").read(), page if page in PAGES else None, modules)
+    # the Learn page's Sources, from the footnotes' own records (src/refs.py), before it is translated
+    guide = os.path.join(DOCS, "guide.html")
+    outputs[guide] = with_bibliography(outputs[guide])
     for page in PAGES:
         english = outputs[os.path.join(DOCS, page)]
         for d, tag in LANGS.items():

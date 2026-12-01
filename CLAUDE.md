@@ -312,7 +312,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
   it exported itself ("No valid nozzle found"); slice the project-settings files with `--load-settings` and
   `--load-filaments` from `out/x2d/`.
 - **The guide's footnotes are generated** (`src/refs.py`) from `ref/glyphs/SOURCES.md`, `src/glyphs.py`'s TOPS and
-  LINEAGE and `ref/sayings-and-talk.md`; never type a source link by hand.
+  LINEAGE and `ref/sayings-and-talk.md`; never type a source link by hand. **So is its Sources** (`#sources`), a
+  bibliography of the same records: `refs.bibliography()` groups every source the footnotes cite by what it supports
+  (glyph forms, etymologies, readings, sayings, the model), each once per group, with its home, publisher, licence
+  where the site reuses its material and what it was used for, all from `refs.SOURCES` (the one place to add a source;
+  a footnote citing a source with no entry there fails the build). `just i18n` writes it into guide.html between its
+  two markers, each English text a unit of its own; every footnote record carries its entry's id (`bib`), and the
+  footnote card links to it. `tests/test_site.py` holds the page to what the generator writes.
 - **Translated data fields are locked:** `data/i18n/data-lock.json` fingerprints each English field and its `*_zh`
   twin, and the build fails when the English changes and the Chinese doesn't.
 

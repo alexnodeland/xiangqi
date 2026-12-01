@@ -9,9 +9,14 @@ Each piece side gets up to five footnotes, in the order the guide shows them:
 
 The tracings come from ref/glyphs/SOURCES.md, keyed by the file names src/glyphs.py traces, so a top can only
 cite the file it was actually drawn from. src/i18n.py puts the result in the website's copy of data/set.json.
-"""
 
+The Learn page's Sources is the same records gathered (bibliography()): each source the footnotes name, once in each
+group of what it supports, with where it lives, who publishes it, its licence where the site reuses its material and
+what the site used it for (SOURCES, below); src/i18n.py writes it into guide.html, and every footnote card links to
+its sources' entries there (each source record's "bib", the entry's id).
+"""
 import ast
+import html
 import os
 import re
 from urllib.parse import quote
@@ -81,6 +86,128 @@ def tracing(files, char, script):
             "url": files[name]}
 
 
+# --- the bibliography ------------------------------------------------------------------------------------------
+# the groups, in the page's order: id, label, the method in one line, and the footnote parts each gathers
+GROUPS = [
+    ("glyphs", "Glyph forms", "Every top and lineage tile is traced from an attested ancient form, and each file's "
+     "page and checksum are recorded.", ("top", "lineage")),
+    ("etymology", "Etymologies", "Each story follows the published glyph origins; where scholars disagree, it says so.",
+     ("story",)),
+    ("readings", "Readings", "Mandarin and Cantonese from the dictionaries, with Cantonese cross-checked against "
+     "Unihan, CUHK, words.hk and CantoDict.", ("readings",)),
+    ("sayings", "Sayings", "Each saying is a dictionary headword; a few whole-phrase Jyutping readings are assembled "
+     "from each character's dictionary reading.", ("saying",)),
+    ("model", "The model", "The set remixes another maker's design, under its licence.", ()),
+]
+GROUP_OF = {k: g for g, _, _, keys in GROUPS for k in keys}
+# every source, by (group, the name the footnotes give it): id (the entry's, within its group), title, its home, who
+# publishes it, its licence where the site reuses its material, and what the site used it for. Footnotes name the
+# first ones of a group; the rest (the readings' cross-checks, the model) are cited here alone.
+SOURCES = {
+    ("glyphs", "Wikimedia Commons"): {
+        "id": "commons", "title": "Ancient Chinese Characters project", "by": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project",
+        "licence": "Public domain", "used": "The tracings every top and lineage tile is drawn from."},
+    ("glyphs", "CUHK character database"): {
+        "id": "cuhk-forms", "title": "漢語多功能字庫", "by": "The Chinese University of Hong Kong",
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/",
+        "used": "How red's elephant top sets its traced 木 and 目, as one inscription does."},
+    ("etymology", "Wiktionary"): {
+        "id": "wiktionary", "title": "Wiktionary", "by": "Wikimedia Foundation", "url": "https://en.wiktionary.org/",
+        "used": "Each character's glyph origin."},
+    ("etymology", "CUHK character database"): {
+        "id": "cuhk-forms", "title": "漢語多功能字庫", "by": "The Chinese University of Hong Kong",
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/",
+        "used": "Each character's ancient forms and how its meaning grew."},
+    ("readings", "Unihan"): {
+        "id": "unihan", "title": "Unihan database", "by": "Unicode Consortium", "url": "https://www.unicode.org/charts/unihan.html",
+        "used": "Each piece's Mandarin and Cantonese readings."},
+    ("readings", "CUHK Cantonese readings"): {
+        "id": "cuhk-cantonese", "title": "粵語審音配詞字庫", "by": "The Chinese University of Hong Kong",
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/", "used": "Each piece's Cantonese reading."},
+    ("readings", "Wiktionary"): {
+        "id": "wiktionary", "title": "Wiktionary", "by": "Wikimedia Foundation", "url": "https://en.wiktionary.org/",
+        "used": "The readings of the table talk and the site's marks."},
+    ("readings", "words.hk"): {
+        "id": "words-hk", "title": "words.hk 粵典", "by": "words.hk", "url": "https://words.hk/",
+        "used": "Cantonese words, and their changed tones."},
+    ("readings", "CantoDict"): {
+        "id": "cantodict", "title": "CantoDict", "by": "Adam Sheik", "url": "https://www.cantonese.sheik.co.uk/",
+        "used": "A second check on Cantonese readings."},
+    ("sayings", "Taiwan MOE dictionary"): {
+        "id": "moe", "title": "重編國語辭典修訂本", "by": "Ministry of Education, Taiwan", "url": "https://dict.revised.moe.edu.tw/",
+        "used": "The sayings on the undersides and what they mean."},
+    ("sayings", "Wiktionary"): {
+        "id": "wiktionary", "title": "Wiktionary", "by": "Wikimedia Foundation", "url": "https://en.wiktionary.org/",
+        "used": "The sayings as headwords, with their readings."},
+    ("sayings", "MDBG"): {
+        "id": "mdbg", "title": "MDBG Chinese Dictionary", "by": "MDBG, from CC-CEDICT",
+        "url": "https://www.mdbg.net/chinese/dictionary", "used": "A second dictionary for three of the sayings."},
+    ("sayings", "CantoDict"): {
+        "id": "cantodict", "title": "CantoDict", "by": "Adam Sheik", "url": "https://www.cantonese.sheik.co.uk/",
+        "used": "The sayings' Cantonese readings."},
+    ("sayings", "CUHK Cantonese readings"): {
+        "id": "cuhk-cantonese", "title": "粵語審音配詞字庫", "by": "The Chinese University of Hong Kong",
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/", "used": "A character's reading within a saying."},
+    ("model", "Josh-3D"): {
+        "id": "josh3d", "title": "Chinese Chess w/magnets!", "by": "Josh-3D, on MakerWorld",
+        "url": "https://makerworld.com/models/153096", "licence": "CC BY-NC-SA 4.0",
+        "used": "The piece body, magnet pockets, board size, grid and hinge this set remixes."},
+}
+
+
+def bib_id(group, name):
+    """The id of a source's entry in the Learn page's Sources."""
+    return "src-%s-%s" % (group, SOURCES[(group, name)]["id"])
+
+
+def bibliography(data):
+    """[{id, label, how, entries: [{id, name, title, by, url, licence, used, cited}]}], in the page's order. `cited` is
+    how many footnote sources point at the entry (0: cited here alone). A source a footnote names without an entry here
+    is an error: every footnote's sources have their entry."""
+    cited = {}
+    for sides in refs(data).values():
+        for parts in sides.values():
+            for key, sources in parts.items():
+                for src in sources:
+                    k = (GROUP_OF[key], src["name"])
+                    if k not in SOURCES:
+                        raise KeyError("no entry in refs.SOURCES for %s, which the %s footnotes cite" % (k[1], key))
+                    cited[k] = cited.get(k, 0) + 1
+    out = []
+    for g, label, how, _ in GROUPS:
+        entries = [dict(v, id=bib_id(g, name), name=name, cited=cited.get((g, name), 0))
+                   for (gg, name), v in SOURCES.items() if gg == g]
+        entries.sort(key=lambda e: -e["cited"])  # the most cited first; the ones cited here alone after them
+        out.append({"id": "src-" + g, "label": label, "how": how, "entries": entries})
+    return out
+
+
+BIB_START = "<!-- sources: written by src/refs.py from the footnotes' own records (just i18n); don't edit by hand -->"
+BIB_END = "<!-- /sources -->"
+
+
+def bibliography_html(data):
+    """The Learn page's Sources, as the HTML src/i18n.py writes between BIB_START and BIB_END in guide.html. Each
+    English text is its own unit (class "t"), so the Chinese pages translate it without a link in its key."""
+    e = lambda s: html.escape(s, quote=False)  # noqa: E731
+    t = lambda s: '<span class="t">%s</span>' % e(s) if re.search(r"[A-Za-z]{2}", s) else e(s)  # noqa: E731
+    parts = [BIB_START, '<div class="bib">']
+    for g in bibliography(data):
+        parts.append('<div class="bib-g"><h3 id="%s">%s</h3><p class="bib-how">%s</p><ul class="bib-list">'
+                     % (g["id"], e(g["label"]), e(g["how"])))
+        for x in g["entries"]:
+            lic = '<span class="bib-lic">%s</span>' % t(x["licence"]) if x.get("licence") else ""
+            zh = "" if re.search(r"[A-Za-z]{2}", x["title"]) else ' lang="zh-Hant"'  # a title in Chinese, as published
+            parts.append('<li class="bib-e" id="%s"><a class="bib-t" href="%s"%s>%s</a><span class="bib-by">%s</span>%s'
+                         '<span class="bib-use">%s</span></li>'
+                         % (x["id"], html.escape(x["url"]), zh, t(x["title"]), t(x["by"]), lic, t(x["used"])))
+        parts.append("</ul></div>")
+    parts.append("</div>")
+    parts.append(BIB_END)
+    return "\n".join(parts)
+
+
 def refs(data):
     """{piece id: {side: {key: [source, ...]}}}: a source is {name, what, url}, plus script (a tracing's) or note.
     Names and scripts are English; the page translates them (window.XQ_T)."""
@@ -123,5 +250,8 @@ def refs(data):
                 w = char if a == "CUHK" else word
                 if DICTS[a][1](w):
                     r["saying"].append({"name": DICTS[a][0], "what": w, "url": DICTS[a][1](w)})
+            for key, sources in r.items():
+                for src in sources:
+                    src["bib"] = bib_id(GROUP_OF[key], src["name"])
             out[p["id"]][side] = {k: v for k, v in r.items() if v}
     return out
