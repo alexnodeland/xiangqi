@@ -78,7 +78,7 @@ def test_every_section_head_carries_the_mark():
 def test_every_interactive_element_keeps_a_focus_ring():
     """One ring for every interactive element; a rule that takes the outline away puts a visible one back."""
     site = (CSS / "site.css").read_text(encoding="utf-8")
-    ring = r":is\(a,button,input,select,summary,\[tabindex\]\):focus-visible\{outline:2px solid var\(--focus\)"
+    ring = r":where\(a,button,input,select,summary,\[tabindex\]\):focus-visible\{outline:2px solid var\(--focus\)"
     assert re.search(ring, site), "the site's focus ring"
     for f in ("site.css", "guide.css", "play.css", "studio.css"):
         css = re.sub(r"/\*.*?\*/", "", (CSS / f).read_text(encoding="utf-8"), flags=re.S)

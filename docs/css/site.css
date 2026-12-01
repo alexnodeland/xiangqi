@@ -47,7 +47,7 @@
   /* focus: one ring everywhere, bronze on light, white on brown */
   --focus:var(--bronze);--focus-on-dark:var(--white);
   /* a control that can't be used now; the edge of a chosen option's brown fill (on the dark page the brown alone
-     sits at 1.7:1, so the choice is edged in bronze, 9.3:1, as the studio's views were) */
+     sits at 1.7:1, so the choice is edged in bronze, 10:1, as the studio's views were) */
   --disabled:.45;--chosen-edge:light-dark(var(--board),var(--bronze-lt));
   --pad:max(5vw,16px);--nav-h:59px}  /* the bar: 58 px and its 1 px rule */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -76,8 +76,10 @@ p{max-width:66ch}
 .mute{color:var(--mute)}
 .small{font-size:var(--fs-sm)}
 /* one focus ring for everything a hand or a key can reach: bronze on the light bands, white on the brown */
-:is(a,button,input,select,summary,[tabindex]):focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:var(--r-xs)}
-:is(.brown,.site-nav,.site-foot,.termcard,.langmenu,dialog.viewer) :is(a,button,input,select,summary,[tabindex]):focus-visible{outline-color:var(--focus-on-dark)}
+/* (in :where(), so the ring weighs no more than :focus-visible itself: a control's own corner, set later, keeps its
+   shape under the ring, and a text link's ring takes the small corner) */
+:where(a,button,input,select,summary,[tabindex]):focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:var(--r-xs)}
+:where(.brown,.site-nav,.site-foot,.termcard,.langmenu,dialog.viewer) :where(a,button,input,select,summary,[tabindex]):focus-visible{outline-color:var(--focus-on-dark)}
 
 /* --- the sticky bar ---------------------------------------------------------------------------------------- */
 .site-nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--board) 94%,transparent);color:var(--line);
