@@ -375,7 +375,14 @@ function trayOpen(kind, el, onClose = null, at = null) {
   trayView.replaceChildren(el);
   trayView.hidden = false;
   trayHome.setAttribute("aria-hidden", "true");
+  roomForReview();
   fitTray();
+}
+// On a phone the board gives the review room (play.css .reviewing): while the review is on show, or a line or a move's
+// read-out opened from it; home (or anything else) gives the board back.
+function roomForReview() {
+  const on = !!view && (view.kind === "review" || ((view.kind === "line" || view.kind === "readout") && !!reviewing && reviewing.g === game && !!over()));
+  $("game").classList.toggle("reviewing", on);
 }
 /** Close the view of `kind` (any, if null) and go home; `back`: the reader closed it (onClose is told). */
 function trayClose(kind = null, back = true) {
@@ -387,6 +394,7 @@ function trayClose(kind = null, back = true) {
   trayView.classList.remove("sheet", "over-board");
   trayView.removeAttribute("style");
   trayHome.removeAttribute("aria-hidden");
+  roomForReview();
   if (v.onClose) v.onClose(back);
   if (had && !view) { const b = hudCtx.querySelector("button"); if (b) b.focus({ preventScroll: true }); else focusPoint(); }
 }
@@ -411,10 +419,9 @@ function fitTray() {
   trayView.classList.remove("over-board", "on-top");
   trayView.removeAttribute("style");
   trayHome.setAttribute("aria-hidden", "true");
-  const top = trayEl.getBoundingClientRect().top, act = document.querySelector(".controls").getBoundingClientRect();
-  // a hint's line stays above Hint and Take back; the rest (the whole of a hint, which has its own Play it, and the
-  // review at a game's end, when those buttons have nothing to do) may run to the window's bottom
-  const floor = view.kind === "line" && act.top > top ? act.top - 6 : innerHeight - 8;
+  // a view runs as far as the window's bottom, over Hint and Take back if it must: the context row is too small to
+  // hold one, and each has its own way back (×, Play it, Back)
+  const top = trayEl.getBoundingClientRect().top, floor = innerHeight - 8;
   const room = Math.max(trayEl.offsetHeight, floor - top);
   trayView.style.maxHeight = `${Math.round(room)}px`;
   trayView.classList.toggle("sheet", trayView.scrollHeight > trayEl.offsetHeight + 1);
@@ -990,7 +997,6 @@ let warned = null;       // the last warning said, {ply, line}: the same one isn
 // before the board changes: the note goes, a line on show goes, and answers still on their way are dropped
 function quiet() {
   adviceN++;
-  $("game").classList.remove("reviewing");
   line = null;
   trayClose(null, false);  // the card, read-out or line goes, the note too, and the board's marks with them
   advisor.hide();
@@ -1009,9 +1015,9 @@ function advise() {
     const again = w => warned && warned.ply === ply - 2 && warned.line === w.line;
     // A warning takes the context row from the review's verdict on the reader's last move (the warning is about the
     // move to make now, and the board marks it; the verdict comes back when it's closed, and stays in the list and the
-    // move's read-out). An idea waits while a verdict is up: it's told the next time it comes up.
+    // move's read-out). An idea waits while a verdict or check is up: it's told the next time it comes up.
     const w = ws.find(w => w.claims.filter(c => ok.get(c)).length >= w.need && !again(w));
-    if (w) { toldAt = ply; warned = { ply, line: w.line }; advisor.show(w); } else if (!verdictNow()) teachBoard();
+    if (w) { toldAt = ply; warned = { ply, line: w.line }; advisor.show(w); } else if (!verdictNow() && !inCheck(current(game), you)) teachBoard();
   };
   if (!claims.length) return speak(new Map());
   askAside({ type: "confirm", moves: game.moves.map(iccs), claims: claims.map(c => ({ side: c.side, move: iccs(c.move), net: c.net })) },
@@ -1128,7 +1134,6 @@ function endLine() {
   const b = line.back;
   trayClose(null, !b);  // home: to the hint, one tap from playing it, when the line was a hint's
   if (b) b.go();
-  else $("game").classList.remove("reviewing");
 }
 linePrev.addEventListener("click", () => {
   if (!line) return;
@@ -1271,7 +1276,6 @@ async function reviewTheGame() {
 function reviewStep(i) {
   const v = reviewing, r = v.rs[i];
   v.i = i;
-  $("game").classList.add("reviewing");
   const l = { replay: true, review: true, positions: v.g.positions, moves: v.g.moves, step: r.ply + 1 };
   if (line && line.review && view && view.kind === "review") { line = l; lineStep(); } else openLine(l);
   reading(r.ply);
@@ -1357,7 +1361,9 @@ const CTX = {
     }
     let sub = "";
     if (!mine && l.threats.length) {
-      const items = l.threats.map(q => `<span class="tgt"><img class="ctx-mini" src="${top(q)}" alt="" width="22" height="22">${esc(plain(q))}</span>`);
+      const few = l.threats.length <= 2;  // three or more: their tops alone (their names stay for the screen reader)
+      const items = l.threats.map(q => `<span class="tgt"><img class="ctx-mini" src="${top(q)}" alt="" width="22" height="22">` +
+        `<span${few ? "" : ' class="sr"'}>${esc(plain(q))}</span></span>`);
       sub = fill(esc(t("attacks your {pieces}")), { pieces: list(items) });
     } else if (cueAt && cueAt.x === p.x && cueAt.y === p.y) sub = esc(t("Tap again for its card"));
     return `<img class="ctx-top" src="${top(p)}" alt="" width="34" height="34"><div class="ctx-body"><p class="ctx-text">${head}</p>` +

@@ -416,7 +416,7 @@ button.nt.chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-heig
 .hud-ctx .btn.small{height:36px;min-height:0;padding:0 14px;font-size:15px;gap:6px}
 .hud-ctx .btn.small svg{width:13px;height:13px}
 .ctx-note{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
-.ctx-note .ctx-text{flex:1;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.ctx-note .ctx-text{flex:1;font-size:15px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .ctx-badge{flex:none;display:grid;place-items:center;cursor:pointer;text-decoration:none}
 .ctx-badge .say{font-size:26px;line-height:1;color:var(--ink);gap:.08em}
 .ctx-badge .say .py,.ctx-badge .say .jp{font-size:10.5px}
@@ -449,4 +449,12 @@ button.nt.chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-heig
   .turn-text .ts{display:inline}
   .game.on button.nt.chip{font-size:15px;padding:0 6px 0 10px;gap:3px}
   .game.on .gbar .seg-s button{min-width:40px;padding:0 8px}
+}
+/* a line's buttons in one row on a phone, so its words never sit under them: Previous and Next by their arrows (their
+   words stay for the screen reader) */
+@media(max-width:900px){
+  .linebtns{flex-wrap:nowrap}
+  .linebtns #line-prev,.linebtns #line-next{min-width:48px;padding:10px;justify-content:center}
+  .linebtns #line-prev .t,.linebtns #line-next .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .linebtns #line-end{flex:1;justify-content:center}
 }
