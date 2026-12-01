@@ -96,7 +96,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     instead (`docs/js/play3d.js`, in the reader's studio colours from `xq-studio`). play.js reaches it only by a
     dynamic `import()`, so three.js, the Draco decoder and the models (about 5.7 MB) load when 3D is chosen and never
     before (a test holds it). The pure part, `docs/js/board3d.js` (points to world, taps to points, the saved design,
-    mesh slots), is tested in `tests/board3d.test.mjs`, which also holds its finish tables to `studio.js`'s; the
+    mesh slots, and `playView`, which fits the playing view to the box and tilts it by the box's shape), is tested in `tests/board3d.test.mjs`, which also holds its finish tables to `studio.js`'s; the
     studio itself is untouched. The switch crossfades over a top-down view that matches the SVG point for point (a
     narrow lens), then flies the camera to the playing view; taps wait for it to finish.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in

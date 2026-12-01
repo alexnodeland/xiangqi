@@ -130,3 +130,63 @@ export function meshSlot(name, studio, off = new Set()) {
   const feature = studio.features.find(f => f.meshes.includes(tmpl));
   return { group, slot: feature && off.has(feature.id) ? feature.off : slot };
 }
+
+// --- the playing view ------------------------------------------------------------------------------------------------
+// The board's box with its pieces on: x ±112.5 mm, z ±123 mm, from the body's underside (y −3.5 mm) to a piece's top.
+export const BOARD = { x: 0.1125, z: 0.123, y0: -0.0035, y1: PIECE_TOP };
+
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = a => { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; };
+
+/** Where the world point p lands in normalised device coordinates (−1 to 1 across the box) for a camera. */
+export function project(p, cam) {
+  const f = unit(sub(cam.target, cam.position)), r = unit(cross(f, [0, 1, 0])), u = cross(r, f), v = sub(p, cam.position);
+  const z = dot(v, f), t = Math.tan(cam.fov * Math.PI / 360);
+  return { x: dot(v, r) / (z * t * cam.aspect), y: dot(v, u) / (z * t) };
+}
+
+/** A camera `elev` radians above the face, `dist` from its target (0, FACE, tz), behind a side's own back rank. */
+export function camera(side, elev, dist, tz, fov, aspect) {
+  const back = side === "black" ? -1 : 1;
+  return { position: [0, FACE + dist * Math.sin(elev), tz + back * dist * Math.cos(elev)], target: [0, FACE, tz], fov, aspect };
+}
+
+/** How the board fills the box from a camera: w, the widest part's share of the width; h and cy, its height's share
+ * and its centre (−1 bottom, 1 top). */
+export function fill(cam) {
+  let w = 0, y0 = Infinity, y1 = -Infinity;
+  for (const x of [-BOARD.x, BOARD.x]) for (const y of [BOARD.y0, BOARD.y1]) for (const z of [-BOARD.z, BOARD.z]) {
+    const q = project([x, y, z], cam);
+    w = Math.max(w, Math.abs(q.x));
+    y0 = Math.min(y0, q.y);
+    y1 = Math.max(y1, q.y);
+  }
+  return { w, h: (y1 - y0) / 2, cy: (y1 + y0) / 2 };
+}
+
+/**
+ * The playing view for a box of this aspect (width / height): the whole board, its widest part (the near edge) at
+ * `width` of the box's width, centred top to bottom. The tilt follows the box: the flattest view from LOW to HIGH
+ * radians that fills `height` of a tall box, or the steepest when none can. {elev, dist, tz, fov, fill}.
+ */
+export const VIEW = { fov: 15, width: 0.95, height: 0.85, low: 0.87, high: 1.22 };
+export function playView(aspect, side, opt = VIEW) {
+  const o = { ...VIEW, ...opt };
+  const at = elev => {
+    let dist = 0.6, tz = 0;
+    for (let i = 0; i < 60; i++) {  // tighten to the width (or the height), and centre, until it holds still
+      const f = fill(camera(side, elev, dist, tz, o.fov, aspect));
+      tz -= (side === "black" ? -1 : 1) * f.cy * dist * Math.tan(o.fov * Math.PI / 360) / Math.sin(elev) * 0.7;
+      dist *= Math.max(f.w / o.width, f.h / 0.98) ** 0.7;
+    }
+    return { elev, dist, tz, fov: o.fov, fill: fill(camera(side, elev, dist, tz, o.fov, aspect)) };
+  };
+  let best = null;
+  for (let e = o.low; e <= o.high + 1e-9; e += 0.01) {
+    best = at(e);
+    if (best.fill.h >= o.height) break;
+  }
+  return best;
+}

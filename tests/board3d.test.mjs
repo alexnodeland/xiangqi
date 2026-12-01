@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { FACE, FINISH, PIECE_TOP, PITCH, SOFT, cameraAt, meshSlot, readDesign, reader, tapPoint, toPoint, toWorld } from "../docs/js/board3d.js";
+import { FACE, FINISH, PIECE_TOP, PITCH, SOFT, VIEW, camera, cameraAt, fill, meshSlot, playView, project, readDesign, reader, tapPoint, toPoint, toWorld } from "../docs/js/board3d.js";
 import { opening } from "../docs/js/moves.js";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
@@ -124,4 +124,42 @@ test("the 3D board's finishes and softened colours are the studio's own", () => 
   assert.deepEqual(SOFT, lit("SOFT"));
   assert.match(src, /const STORE = "xq-studio";/, "the studio still keeps its design under xq-studio");
   assert.equal(PITCH, 0.023);
+});
+
+test("the playing view fills its box: the near edge at 92–96% of the width, centred, tilted by the box's shape", () => {
+  const BOX = 920 / 1136;  // the play page's board box, the same in 2D and 3D
+  for (const side of ["red", "black"]) {
+    const v = playView(BOX, side), f = v.fill;
+    assert.ok(f.w >= 0.92 && f.w <= 0.96, `${side}: width ${f.w}`);
+    assert.ok(Math.abs(f.cy) < 0.005, `${side}: centred top to bottom (${f.cy})`);
+    // a tall box can't be filled to 85% of its height with the whole board in view (the board is squarer than the box:
+    // even straight down it would fill 83%), so the view tilts as steeply as allowed, about 70°
+    assert.ok(Math.abs(v.elev - VIEW.high) < 0.011, `${side}: steepest (${v.elev})`);
+    assert.ok(f.h > 0.76, `${side}: height ${f.h}`);
+  }
+  assert.ok(Math.abs(playView(BOX, "red").tz + playView(BOX, "black").tz) < 1e-6, "black's view is red's turned round");
+  // a squarer box reaches 85% of its height before the steepest tilt; a wide one tilts as flat as allowed
+  const square = playView(1, "red"), wide = playView(1.6, "red");
+  assert.ok(square.fill.h >= 0.85 && square.elev < VIEW.high - 0.05, JSON.stringify(square));
+  assert.ok(wide.elev <= square.elev && Math.abs(wide.elev - VIEW.low) < 0.011, JSON.stringify(wide));
+  // and every point is bigger on screen than in the first 3D view (58° behind a 22° lens), the far rank most of all
+  const gap = (cam, x0, y0, x1, y1) => {
+    const a = project([toWorld(x0, y0).x, FACE, toWorld(x0, y0).z], cam), b = project([toWorld(x1, y1).x, FACE, toWorld(x1, y1).z], cam);
+    return Math.hypot((b.x - a.x) * BOX, b.y - a.y);  // in box heights
+  };
+  const now = camera("red", playView(BOX, "red").elev, playView(BOX, "red").dist, playView(BOX, "red").tz, VIEW.fov, BOX);
+  const old = (() => {  // the first view: aimed at the centre, at a distance that fit every corner of the board with 3% to spare
+    const E = 1.02, tv = Math.tan(11 * Math.PI / 180), th = tv * BOX;
+    let d = 0;
+    for (const x of [-0.1125, 0.1125]) for (const y of [0, 0.018]) for (const z of [-0.123, 0.123]) {
+      d = Math.max(d, y * Math.sin(E) + z * Math.cos(E) + Math.abs(x) * 1.03 / th, y * Math.sin(E) + z * Math.cos(E) + Math.abs(-y * Math.cos(E) + z * Math.sin(E)) * 1.03 / tv);
+    }
+    return { position: [0, d * Math.sin(E), d * Math.cos(E)], target: [0, 0, 0], fov: 22, aspect: BOX };
+  })();
+  assert.ok(gap(now, 4, 0, 4, 1) > gap(old, 4, 0, 4, 1) * 1.15, "the far rank's depth gap grows by over 15%");
+  assert.ok(gap(now, 0, 0, 1, 0) > gap(old, 0, 0, 1, 0), "the far rank's file gap grows");
+  assert.ok(fill(now).h > fill(old).h + 0.05);
+  // the projection itself: the target lands in the middle
+  const c = project(now.target, now);
+  assert.ok(Math.abs(c.x) < 1e-9 && Math.abs(c.y) < 1e-9);
 });

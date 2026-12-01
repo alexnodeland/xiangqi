@@ -15,18 +15,15 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { FACE, GROUPS, PIECE_TOP, PIECE_Y, cameraAt, meshSlot, readDesign, tapPoint, toWorld } from "./board3d.js?v=35b20f6bed";
+import { FACE, GROUPS, PIECE_TOP, PIECE_Y, fill, meshSlot, playView, readDesign, tapPoint, toWorld } from "./board3d.js?v=296428378b";
 
 // the same three.js and Draco decoder as the landing page and the studio (js/viewer.js, js/studio.js)
 const DRACO = "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/";
 const MODEL = { cannon: "canon" };  // the models' file names
 const KINDS = ["general", "advisor", "elephant", "horse", "chariot", "cannon", "soldier"];
 const NAMES = ["red", "black"].flatMap(s => KINDS.map(k => `${s}-${MODEL[k] || k}`));
-const ELEV = 1.02;          // radians above the face: steep enough to read the far side, low enough to feel the pieces
-const PLAY_FOV = 22, TOP_FOV = 7;  // degrees: the playing lens, and the long one that looks straight down like the 2D
+const TOP_FOV = 7;          // degrees: the long lens that looks straight down like the 2D (the playing view's is board3d.js's)
 const MOVE_MS = 300, LIFT = 0.008, CHOSEN_LIFT = 0.003;
-// the board's extent (with the pieces on it), which the playing view fits
-const BOX = { x: 0.1125, z: 0.123, y: 0.018 };
 
 // the site's palette: bronze and cream marks on a dark backing, so each reads on a light face or a dark one, and every
 // kind of mark is its own shape, never a colour against another
@@ -89,35 +86,30 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, reduc
   controls.target.copy(target);
   let side = "red", home = 1;
 
-  // A camera pose: theta from straight down, phi round from +z (red's side), the lens (fov, degrees) and P, the
-  // distance times tan(fov / 2), which sets how big the board looks whatever the lens.
+  // A camera pose: theta from straight down, phi round from +z (red's side), the lens (fov, degrees), P, the distance
+  // times tan(fov / 2), which sets how big the board looks whatever the lens, and tz, where on the board it looks.
   const size = () => { const r = el.getBoundingClientRect(); return { w: Math.max(1, r.width), h: Math.max(1, r.height) }; };
   const azimuth = () => (side === "black" ? Math.PI : 0);
   // straight down, the face's points exactly on the 2D board's: the SVG draws 100 units a point in a 920 × 1136 view
   function topPose() {
     const { w, h } = size(), perMetre = 100 * Math.min(w / 920, h / 1136) / 0.023;
-    return { theta: 1e-3, phi: azimuth(), fov: TOP_FOV, P: h / (2 * perMetre) };
+    return { theta: 1e-3, phi: azimuth(), fov: TOP_FOV, P: h / (2 * perMetre), tz: 0 };
   }
-  // the playing view: tilted ELEV above the face, as close as fits the whole board (each corner of its box sets a
-  // least distance)
+  // the playing view: its tilt chosen from the box's shape, the whole board filling it (board3d.js playView)
+  let view = null;
   function playPose() {
-    const { w, h } = size(), tv = Math.tan(THREE.MathUtils.degToRad(PLAY_FOV) / 2), th = tv * w / h;
-    const flip = side === "black" ? -1 : 1;
-    const back = new THREE.Vector3(0, Math.sin(ELEV), flip * Math.cos(ELEV)), right = new THREE.Vector3(flip, 0, 0);
-    const up = new THREE.Vector3().crossVectors(right, back);
-    let dist = 0;
-    for (const x of [-BOX.x, BOX.x]) for (const y of [0, BOX.y]) for (const z of [-BOX.z, BOX.z]) {
-      const p = new THREE.Vector3(x, y, z);
-      dist = Math.max(dist, p.dot(back) + Math.abs(p.dot(right)) * 1.03 / th, p.dot(back) + Math.abs(p.dot(up)) * 1.03 / tv);
-    }
-    home = dist;
-    return { theta: Math.PI / 2 - ELEV, phi: azimuth(), fov: PLAY_FOV, P: dist * tv };
+    const { w, h } = size();
+    view = playView(w / h, side);
+    home = view.dist;
+    return { theta: Math.PI / 2 - view.elev, phi: azimuth(), fov: view.fov, P: view.dist * Math.tan(THREE.MathUtils.degToRad(view.fov) / 2), tz: view.tz };
   }
   function apply(p) {
     const { w, h } = size();
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = p.fov;
+    target.set(0, FACE, p.tz);
+    controls.target.copy(target);
     const d = p.P / Math.tan(THREE.MathUtils.degToRad(p.fov) / 2);
     camera.position.set(target.x + d * Math.sin(p.theta) * Math.sin(p.phi), target.y + d * Math.cos(p.theta), target.z + d * Math.sin(p.theta) * Math.cos(p.phi));
     camera.up.set(0, 1, 0);
@@ -128,19 +120,20 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, reduc
   }
   function poseNow() {
     const o = camera.position.clone().sub(target), d = o.length();
-    return { theta: Math.acos(Math.min(1, o.y / d)), phi: Math.atan2(o.x, o.z), fov: camera.fov, P: d * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) };
+    return { theta: Math.acos(Math.min(1, o.y / d)), phi: Math.atan2(o.x, o.z), fov: camera.fov, P: d * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), tz: target.z };
   }
   const between = (a, b, k) => {
     let dphi = b.phi - a.phi;
     dphi = Math.atan2(Math.sin(dphi), Math.cos(dphi));  // the short way round
-    return { theta: a.theta + (b.theta - a.theta) * k, phi: a.phi + dphi * k, fov: a.fov + (b.fov - a.fov) * k, P: a.P + (b.P - a.P) * k };
+    return { theta: a.theta + (b.theta - a.theta) * k, phi: a.phi + dphi * k, fov: a.fov + (b.fov - a.fov) * k, P: a.P + (b.P - a.P) * k,
+      tz: a.tz + (b.tz - a.tz) * k };
   };
   // the playing view as the default, with the reader's room to turn and zoom round it
   function frame() {
     atTop = false;
     apply(playPose());
     controls.enabled = true;
-    const polar = Math.PI / 2 - ELEV, az = azimuth();
+    const polar = Math.PI / 2 - view.elev, az = azimuth();
     controls.minDistance = home * 0.7;
     controls.maxDistance = home * 1.35;
     controls.minPolarAngle = Math.max(0.05, polar - 0.3);
@@ -385,6 +378,11 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, reduc
       camera.updateMatrixWorld();
       const w = toWorld(x, y), v = new THREE.Vector3(w.x, FACE, w.z).project(camera), r = canvas.getBoundingClientRect();
       return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
+    },
+    /** How the board fills the box at the camera now: {w, h} as shares of the box (board3d.js fill). */
+    extent() {
+      const c = { position: camera.position.toArray(), target: target.toArray(), fov: camera.fov, aspect: camera.aspect };
+      return fill(c);
     },
     /** Render a frame now (after the page changes what's shown). */
     render() { request(); },
