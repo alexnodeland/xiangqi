@@ -85,7 +85,7 @@ function ntm(pos, m, ply = null) {
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest(".nt[data-mv]");
   const r = b && MOVES.get(+b.dataset.mv);
-  if (r) readout(r);
+  if (r) readout(r, b);
 });
 
 // --- drawing --------------------------------------------------------------------------------------------------------
@@ -623,41 +623,42 @@ function hintView() {
   announce(el.querySelector(".hintline").textContent);
 }
 
-// the moves so far, a numbered row per pair
-// The moves so far: a row per pair, number | red | black, the newest marked and kept in view. With readings on (the
-// list's switch, kept in localStorage "xq-play-list"), each move shows its readings and a short line in plain words.
-const LIST = "xq-play-list", listBtns = [...document.querySelectorAll("[data-list]")];
-let listMode = "zh";
-try { if (localStorage.getItem(LIST) === "full") listMode = "full"; } catch (e) { /* not kept */ }
+// A score sheet: number | red | black, each move's four characters in columns of one width (piece, file, direction,
+// number), so its patterns scan down the list, and a narrow column after each for the review's verdict. The newest
+// move has a bronze outline; the one being read, its own fill. A tap reads a move out: on a phone, where the list is a
+// sheet, in a row that opens under it (one at a time, so the reader can go down the list); beside the board, in the
+// tray, the row staying marked.
 function cell(i) {
   const m = game.moves[i];
-  if (!m) return `<span class="mv"></span>`;
-  const pos = game.positions[i], now = i === game.moves.length - 1 ? " latest" : "";
-  if (listMode !== "full" || !words()) return `<span class="mv${now}">${ntm(pos, m, i)}</span>`;
-  const r = readings(notationParts(pos, m, W), DATA);
-  return `<span class="mv full${now}"><button type="button" class="nt ruby" lang="${ZH_LANG}" data-mv="${(MOVES.set(++movesN, { pos, m, ply: i }), movesN)}">` +
-    `<span class="sr">${esc(notation(pos, m, W))}</span>${stackOf(r.map(c => c.ch).join(""), r.map(c => c.py), r.map(c => c.jp))}</button>` +
-    `<span class="gl">${esc(plainly(pos, m))}</span></span>`;
+  if (!m) return `<span class="mv"></span><span class="vs"></span>`;
+  const pos = game.positions[i], text = words() ? notation(pos, m, W) : iccs(m), latest = i === game.moves.length - 1 ? " latest" : "";
+  if (!words()) return `<span class="mv${latest}">${nt(text)}</span><span class="vs"></span>`;
+  const id = ++movesN;
+  MOVES.set(id, { pos, m, ply: i });
+  return `<span class="mv${latest}" data-ply="${i}"><button type="button" class="nt sheet-nt" lang="${ZH_LANG}" data-mv="${id}" aria-label="${esc(text)}">` +
+    [...text].map(c => `<span class="ch" aria-hidden="true">${esc(c)}</span>`).join("") + `</button></span><span class="vs" data-ply="${i}"></span>`;
 }
 function record() {
-  let html = "";
-  for (let i = 0; i < game.moves.length; i += 2) html += `<li><span class="n">${i / 2 + 1}</span>${cell(i)}${cell(i + 1)}</li>`;
+  let html = `<li class="mhead" aria-hidden="true"><span class="n"></span><span>${esc(SIDE_NAME.red)}</span><span></span><span>${esc(SIDE_NAME.black)}</span><span></span></li>`;
+  for (let i = 0; i < game.moves.length; i += 2) html += `<li class="mrow"><span class="n">${i / 2 + 1}</span>${cell(i)}${cell(i + 1)}</li>`;
   movesEl.innerHTML = html;
-  movesEl.classList.toggle("full", listMode === "full");
-  const now = movesEl.querySelector(".latest");
-  if (now) now.scrollIntoView({ block: "nearest" });
   movesEl.scrollTop = movesEl.scrollHeight;
+  requestAnimationFrame(() => { movesEl.scrollTop = movesEl.scrollHeight; latestJump(); });  // once the stage has its size
+  $("mtip").hidden = !!cues.read || !game.moves.length;
+  latestJump();
   strip();
   keep();
 }
-function showList() { listBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.list === listMode))); }
-listBtns.forEach(b => b.addEventListener("click", () => {
-  listMode = b.dataset.list;
-  try { localStorage.setItem(LIST, listMode); } catch (e) { /* not kept */ }
-  showList();
-  record();
-}));
-showList();
+// "Latest move": back to the end of the list when the reader has scrolled away from it
+const latestBtn = $("latest-btn");
+function latestJump() { latestBtn.hidden = movesEl.scrollHeight - movesEl.scrollTop - movesEl.clientHeight < 40; }
+movesEl.addEventListener("scroll", latestJump, { passive: true });
+latestBtn.addEventListener("click", () => { movesEl.scrollTo({ top: movesEl.scrollHeight, behavior: REDUCE.matches ? "auto" : "smooth" }); });
+// the row being read
+function reading(ply) {
+  movesEl.querySelectorAll(".mv.reading").forEach(e => e.classList.remove("reading"));
+  if (ply != null) { const c = movesEl.querySelector(`.mv[data-ply="${ply}"]`); if (c) c.classList.add("reading"); }
+}
 
 // --- a move read out: its characters with readings, what each says, and where it went, in the tray -----------------
 const SIDE_COUNT = {
@@ -681,21 +682,39 @@ function gloss(np, p) {
     return `<span class="gi">${ch}${EN ? " " : "："}${esc(say)}</span>`;
   }).join(`<span class="dot" aria-hidden="true"> · </span>`);
 }
-function readout({ pos, m, ply }) {
+// from: the tapped notation button, when there was one (the list's rows read out where they are)
+function readout({ pos, m, ply }, from = null) {
   if (!words()) return;
-  closeList();  // a move tapped in the list's sheet (a phone): the sheet goes, so the tray and the board show
+  const inList = from && movesEl.contains(from), inSheet = inList && getComputedStyle(recordEl).position === "fixed";
+  if (inList && !cues.read) { cues.read = true; keepCues(); $("mtip").hidden = true; }
   const np = notationParts(pos, m, W), r = readings(np, DATA), p = pieceAt(pos, m.from.x, m.from.y), text = notation(pos, m, W);
   const el = document.createElement("div");
-  el.className = "readout";
+  el.className = "readout" + (inSheet ? " inline" : "");
   el.innerHTML = `<div class="ro-head"><span class="sr">${esc(text)}</span>${stackOf(text, r.map(c => c.py), r.map(c => c.jp))}` +
     `<button type="button" class="adv-x" aria-label="${esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>` +
     `<p class="ro-gloss">${gloss(np, p)}</p><p class="ro-plain">${esc(plainly(pos, m))}</p>` +
-    (ply != null ? `<button type="button" class="btn ghost small ro-see">${esc(t("See the board then"))}</button>` : "");
-  el.querySelector(".adv-x").addEventListener("click", () => trayClose("readout"));
+    (ply != null ? `<button type="button" class="btn ${inSheet ? "line" : "ghost"} small ro-see">${esc(t("See the board then"))}</button>` : "");
   const see = el.querySelector(".ro-see");
-  if (see) see.addEventListener("click", () => replay(ply));
-  trayOpen("readout", el, null, { x: m.x, y: m.y });
+  if (see) see.addEventListener("click", () => { closeList(); replay(ply); });
   announce(`${text}. ${el.querySelector(".ro-gloss").textContent} ${plainly(pos, m)}`);
+  if (inSheet) {  // a row that opens under the tapped one; a second tap on it, or another row, closes it
+    const row = from.closest("li"), open = movesEl.querySelector(".ro-row"), same = open && open.previousElementSibling === row && open.dataset.ply === String(ply);
+    if (open) open.remove();
+    reading(null);
+    if (same) return;
+    const li = document.createElement("li");
+    li.className = "ro-row";
+    li.dataset.ply = String(ply);
+    li.appendChild(el);
+    row.after(li);
+    reading(ply);
+    el.querySelector(".adv-x").addEventListener("click", () => { li.remove(); reading(null); from.focus({ preventScroll: true }); });
+    li.scrollIntoView({ block: "nearest", behavior: REDUCE.matches ? "auto" : "smooth" });
+    return;
+  }
+  el.querySelector(".adv-x").addEventListener("click", () => trayClose("readout"));
+  trayOpen("readout", el, () => reading(null), { x: m.x, y: m.y });
+  if (inList) reading(ply);
 }
 // the game as it stood after move `ply`, with the line player's buttons to step through it
 function replay(ply) {

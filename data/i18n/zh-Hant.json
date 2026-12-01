@@ -289,12 +289,11 @@
   "the hint's point: tap it to play the hint": "提示的落點：點按便走這一步",
   "where a piece you're looking at can go": "你正在查看的棋子可以走到的點",
   "a piece it could take": "它可以吃掉的棋子",
-  "Show the moves": "顯示棋譜",
-  "Chinese only": "只顯示中文",
-  "With readings": "附讀音與解釋",
   "How to read a move": "怎樣讀一步棋",
   "The board's marks": "棋盤上的標記",
-  "More": "更多"
+  "More": "更多",
+  "Tap a move to read it": "點按一步棋，看看它的意思",
+  "Latest move": "最新一步"
  },
  "js": {
   "Loading the model": "正在載入模型",

@@ -131,8 +131,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
     `notationParts()` (piece, from or which, act, to with `means`: a file for any 平 and the diagonal movers, else
     steps), never by parsing the string; readings come from each side's entry in set.json for the piece and from
     set.json `notation` for 進 退 平 前 中 後 and the numerals (play-state.js `readings()`, tested over random games in both
-    scripts). The list is number | red | black with its own scroll; its switch (localStorage `xq-play-list`) adds the
-    readings and a plain line to every move.
+    scripts). The list is a score sheet: number | red | black, each move's four characters in columns of one width, a
+    column for the review's verdict symbol, the newest move outlined; a tapped row reads out under it in the phone's
+    sheet (one at a time), in the tray beside the board.
   - **The stage** (play.css, end): a game on fills one screen below the site's bar (`100svh`, so phone toolbars don't
     resize the 3D canvas), the setup's heading and words hidden. On a phone held upright: a slim bar (who's who and the
     level, 2D / 3D, the ⋯ menu with Advisor, Show the ideas again, How to read a move, the board's marks and New game),
