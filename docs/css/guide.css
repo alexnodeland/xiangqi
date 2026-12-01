@@ -1,7 +1,7 @@
 /* The Learn page's own parts; tokens, type, bar, footer and buttons come from site.css. */
 .gtitle{display:flex;align-items:flex-end;gap:clamp(16px,2.4vw,30px);flex-wrap:wrap}
 .gtitle .say{font-size:clamp(64px,8vw,96px);color:var(--line)}
-.gtitle h1{font:700 clamp(30px,3.5vw,46px)/1.1 var(--kai);color:var(--line);padding-bottom:.35em}
+.gtitle h1{font:700 var(--fs-h1)/1.1 var(--kai);color:var(--line);padding-bottom:.35em}
 .board{aspect-ratio:225/246}  /* keeps the board's place until its code draws it */
 .board svg{display:block;width:100%;height:auto}
 /* the starting position's pieces each choose themselves in the card: a ring shows the one under the pointer or the focus */

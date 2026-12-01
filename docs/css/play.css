@@ -3,7 +3,7 @@
    shape, never by red against green: a ring (can move), a ring round a piece (can capture), a cross (not allowed), a dot
    and four corners (the last move), a ring with spokes (check), an arrow (a hint; dashed for the better move). */
 .play-band{padding-top:clamp(28px,4vw,56px)}
-.play-band h1{font-size:clamp(30px,3.4vw,40px);line-height:1.15;margin:0 0 .1em}
+.play-band h1{font-size:var(--fs-h1);line-height:1.12;margin:0 0 .1em}
 .play-band .intro{margin-bottom:22px}
 .game{display:grid;grid-template-columns:minmax(0,540px) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
 .play-board{width:100%;grid-area:auto}  /* not the guide card's "board" area */

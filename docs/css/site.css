@@ -59,10 +59,12 @@ img,video{max-width:100%;display:block}
 .brown a{color:var(--line)}
 .tile{background:var(--tile)}
 h1,h2,h3,h4{font-family:var(--kai);font-weight:700;margin:0;letter-spacing:0;text-wrap:balance}
-h2{font-size:clamp(30px,3.4vw,40px);line-height:1.15;margin-bottom:.5em}
-h3{font-size:clamp(20px,1.9vw,23px);line-height:1.25;margin-bottom:.35em}
+/* one size for a page's title wherever it sits, a brown title band or a light one */
+h1{font-size:var(--fs-h1);line-height:1.12}
+h2{font-size:var(--fs-h2);line-height:1.15;margin-bottom:.5em}
+h3{font-size:var(--fs-h3);line-height:1.25;margin-bottom:.35em}
 p{max-width:66ch}
-.lede{font-size:clamp(17px,1.5vw,19px);color:var(--line2)}
+.lede{font-size:var(--fs-lede);color:var(--line2)}
 .mute{color:var(--mute)}
 .small{font-size:var(--fs-sm)}
 /* one focus ring for everything a hand or a key can reach: bronze on the light bands, white on the brown */
@@ -110,7 +112,7 @@ p{max-width:66ch}
 .brown .say.mark,.say.big{color:var(--line)}
 .head{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:.6em}
 .head .marks{display:flex;align-items:flex-end;gap:14px}
-.head h2{margin:0 0 .1em}
+.head :is(h1,h2){margin:0 0 .1em}
 .head .slash{font:400 30px/1 var(--kai);color:var(--line2);align-self:center}
 
 /* --- hero ------------------------------------------------------------------------------------------------- */
