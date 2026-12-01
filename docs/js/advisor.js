@@ -6,8 +6,8 @@
 // advise.js (the rules); a material claim is said only when the engine agrees (play.js asks the worker). Every sentence
 // goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js" (tests/moves.test.mjs checks every
 // one).
-import { answers, checkers, effects, emptyCannon, fork, horseCannonMate, ideaMarks, inDanger, mateThreat, winningCaptures, worth } from "./advise.js?v=ce99ab5fdc";
-import { allMoves, analyse, other, pieceAt } from "./moves.js?v=b5fda53e1f";
+import { answers, checkers, effects, emptyCannon, fork, horseCannonMate, ideaMarks, inDanger, mateThreat, winningCaptures, worth } from "./advise.js?v=07d6167c33";
+import { allMoves, analyse, other, pieceAt } from "./moves.js?v=38ec2cebbd";
 
 // what play.js hands over: t, fill, esc, cap, en, hans, name(p), where(x, y), you(), advisor(side) (its character),
 // top(side) (its piece top), open(kind, el, onClose) and close(kind) (the tray), announce(text) (a polite live region)

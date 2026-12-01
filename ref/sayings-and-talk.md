@@ -143,3 +143,22 @@ Looked for and not used (the idea is told in plain words instead):
   the screen sense, its one source. (The glossary's `screen` entry used 炮架 before this check; the site now says it in
   plain words.)
 - **絆馬腳** (bàn mǎ jiǎo, bun6 maa5 goek3), WT's own xiangqi entry for blocking a horse: WT only.
+
+## The move record's words, read out on the play page (2026-12-01)
+
+The play page reads out each move of the traditional record (炮二平五) with pinyin above and Jyutping below. A piece's
+own character reads as its side's entry in `pieces` (so 車 is jū / geoi1 and 將 jiàng / zoeng3 there, never a
+dictionary's first reading). The other characters are `notation` in `data/set.json`, each checked with
+`just readings` (Unihan kMandarin and kCantonese, and CUHK 粵語審音配詞字庫):
+
+| Character | Meaning in the record | Mandarin (Unihan) | Cantonese (Unihan) | CUHK |
+|---|---|---|---|---|
+| 進 进 | forward | jìn | zeon3 | zeon3 (进 is not in Big5, so CUHK has only 進) |
+| 退 | back | tuì | teoi3 | teoi3 |
+| 平 | across | píng | ping4 | peng4 ping4: ping4 is the literary reading the term takes; peng4 is colloquial ("cheap") |
+| 前 | the front one | qián | cin4 | cin4 |
+| 中 | the middle one | zhōng | zung1 | zung1 zung3: zung3 is "to hit" |
+| 後 后 | the rear one | hòu | hau6 | hau6 |
+| 一 二 三 四 五 六 七 八 九 | file or step numbers | yī èr sān sì wǔ liù qī bā jiǔ | jat1 ji6 saam1 sei3 ng5 luk6 cat1 baat3 gau2 | the same; CUHK also lists saam3 for 三 and si3 for 四, rare readings |
+
+Black writes the numbers as figures (1 to 9), read as the same numbers.

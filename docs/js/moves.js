@@ -339,11 +339,20 @@ export function fromIccs(s) {
 // never need 前 or 後: of two on one file, only one can go forward and only one back.
 
 /**
- * A move in the traditional notation. w gives the words: w.pieces[side][kind] (帥, 傌, …), w.files[side] (nine
- * file numbers from the mover's right), w.forward / back / across (進 退 平), w.front / middle / rear (前 中 後) and
- * w.count (一二三四五, which black uses too).
+ * A move in the traditional notation, as its parts: {side, kind, parts}, each part {role, text, ...} in the order
+ * written. w gives the words: w.pieces[side][kind] (帥, 傌, …), w.files[side] (nine file numbers from the mover's
+ * right), w.forward / back / across (進 退 平), w.front / middle / rear (前 中 後) and w.count (一二三四五, which black
+ * uses too). The roles:
+ * - piece: the piece's character for its side;
+ * - from: the file it stands on, n counted from the mover's own right (炮二平五's 二);
+ * - which: in place of `from` when two or more of the side's like pieces share the file: word "front" | "middle" |
+ *   "rear", or for soldiers counted (n, 1 = the first), along the shared files from the mover's right, front first;
+ * - act: "forward" | "back" | "across" (進 退 平);
+ * - to: n, and means: "file" (the file it lands on, from the mover's right: any 平, and every move of the horse,
+ *   elephant and advisor) or "steps" (how many points straight forward or back: the chariot, cannon, soldier and
+ *   general moving along a file).
  */
-export function notation(pos, m, w) {
+export function notationParts(pos, m, w) {
   const p = pieceAt(pos, m.from.x, m.from.y);
   if (!p) throw new Error(`no piece on ${m.from.x},${m.from.y}`);
   const side = p.side, red = side === "red";
@@ -351,25 +360,33 @@ export function notation(pos, m, w) {
   const num = n => w.files[side][n - 1];
   const ahead = q => (red ? -q.y : q.y);    // bigger is further forward
   const ranks = red ? m.from.y - m.y : m.y - m.from.y;
-  const act = ranks > 0 ? w.forward : ranks < 0 ? w.back : w.across;
+  const act = ranks > 0 ? "forward" : ranks < 0 ? "back" : "across";
   const diagonal = ["advisor", "elephant", "horse"].includes(p.kind);
-  const to = ranks === 0 || diagonal ? num(file(m.x)) : num(Math.abs(ranks));
-  const ch = w.pieces[side][p.kind];
-  const plain = ch + num(file(p.x)) + act + to;
+  const means = ranks === 0 || diagonal ? "file" : "steps", n = means === "file" ? file(m.x) : Math.abs(ranks);
+  const piece = { role: "piece", text: w.pieces[side][p.kind] };
+  const tail = [{ role: "act", text: w[act], act }, { role: "to", text: num(n), n, means }];
+  const plain = { side, kind: p.kind, parts: [piece, { role: "from", text: num(file(p.x)), n: file(p.x) }, ...tail] };
   if (p.kind === "advisor" || p.kind === "elephant") return plain;
   const kin = pos.filter(q => q.side === side && q.kind === p.kind);
   const onFile = x => kin.filter(q => q.x === x).sort((a, b) => ahead(b) - ahead(a));
   const mine = onFile(p.x);
   if (mine.length < 2) return plain;
   const at = mine.findIndex(q => q.x === p.x && q.y === p.y);
+  const which = word => ({ side, kind: p.kind, parts: [{ role: "which", text: w[word], word }, piece, ...tail] });
+  const counted = i => ({ side, kind: p.kind, parts: [{ role: "which", text: w.count[i], n: i + 1 }, piece, ...tail] });
   if (p.kind === "soldier") {
     const crowded = [...new Set(kin.map(q => q.x))].filter(x => onFile(x).length > 1);
     if (crowded.length > 1) {
       const order = crowded.sort((a, b) => file(a) - file(b)).flatMap(onFile);
-      return w.count[order.findIndex(q => q.x === p.x && q.y === p.y)] + ch + act + to;
+      return counted(order.findIndex(q => q.x === p.x && q.y === p.y));
     }
-    if (mine.length === 3) return [w.front, w.middle, w.rear][at] + ch + act + to;
-    if (mine.length > 3) return w.count[at] + ch + act + to;
+    if (mine.length === 3) return which(["front", "middle", "rear"][at]);
+    if (mine.length > 3) return counted(at);
   }
-  return (at === 0 ? w.front : w.rear) + ch + act + to;
+  return which(at === 0 ? "front" : "rear");
+}
+
+/** A move in the traditional notation (notationParts, written out): 炮二平五, 前俥進二, 卒3進1. */
+export function notation(pos, m, w) {
+  return notationParts(pos, m, w).parts.map(q => q.text).join("");
 }

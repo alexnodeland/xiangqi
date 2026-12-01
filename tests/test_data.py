@@ -170,6 +170,21 @@ def test_site_stacks_come_from_the_data():
     assert not stray, "stacks not in data/set.json site_marks: %s" % stray
 
 
+def test_notation_words_read_once_each():
+    """The move record's words and numbers, which the play page reads out (data/set.json notation): one valid pinyin
+    and Jyutping each, black's figures 1-9 read as the numbers 一 to 九. A piece's own character reads as its side's
+    entry in pieces, never from here, so 車 and 將 aren't in this list."""
+    n = DATA["notation"]
+    assert [w["text"] for w in n["words"]] == list("進退平前中後")
+    assert [w["simp"] for w in n["words"]] == list("进退平前中后")
+    assert [w["role"] for w in n["words"]] == ["forward", "back", "across", "front", "middle", "rear"]
+    assert [x["text"] for x in n["numerals"]] == list("一二三四五六七八九")
+    assert [x["figure"] for x in n["numerals"]] == list("123456789")
+    for w in n["words"] + n["numerals"]:
+        check_pinyin(w["pinyin"])
+        assert JYUTPING.match(w["jyutping"]), w
+
+
 GLOSSARY = {g["id"]: g for g in DATA["glossary"]}
 
 

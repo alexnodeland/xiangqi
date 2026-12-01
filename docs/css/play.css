@@ -82,10 +82,35 @@
 .btn:disabled{opacity:.45;cursor:default;transform:none}
 @media(hover:hover){.btn.line:disabled:hover{border-color:var(--rule)}}
 .record .rh{font-size:20px;margin:0 0 8px}
-.moves{list-style:none;counter-reset:mv;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:4px 18px;
-  max-height:16em;overflow-y:auto;overscroll-behavior:auto}
-.moves li{counter-increment:mv;display:grid;grid-template-columns:2.2em 6em 6em;gap:8px;align-items:baseline;font-size:17px}
-.moves li::before{content:counter(mv) ".";color:var(--mute);font-size:14px;text-align:right}
+/* the moves: number | red | black, tabular, the newest marked; with readings on, each move's stack and a plain line */
+.rhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:8px}
+.rhead .rh{margin:0}
+.listmode button{min-width:0;padding:0 12px;font-size:14px}
+.moves{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:18em;overflow-y:auto;overscroll-behavior:contain;
+  font-variant-numeric:tabular-nums}
+.moves li{display:grid;grid-template-columns:2.4em minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;font-size:17px;padding:2px 4px}
+.moves li:nth-child(odd){background:var(--tile);border-radius:8px}
+.moves .n{color:var(--mute);font-size:14px;text-align:right}
+.moves .mv{min-width:0}
+.moves .now .nt{background:var(--board);color:var(--line);border-radius:6px}
+.moves.full li{align-items:start;padding:6px 4px}
+.moves .full{display:grid;gap:2px}
+.moves .ruby .say{font-size:24px}
+.moves .gl{font-size:12.5px;line-height:1.3;color:var(--mute)}
+/* a move written as the record writes it: one tappable unit that reads it out */
+button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4px;border-radius:6px;cursor:pointer;
+  text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:4px}
+@media(hover:hover){button.nt:hover{background:rgba(122,90,32,.12)}}
+button.nt.ruby{text-decoration:none;padding:2px 6px}
+.readout .ro-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.readout .say{font-size:38px;color:var(--line)}
+.readout .say .py{color:var(--bronze-lt)}
+.readout .say .jp{color:var(--line2)}
+.readout .ro-gloss{margin:8px 0 0;font-size:14.5px;line-height:1.6}
+.readout .ro-gloss b{font-family:var(--kai);font-size:1.15em}
+.readout .ro-gloss .dot{color:var(--line2)}
+.readout .ro-plain{margin:6px 0 0;font-size:14.5px;color:var(--line2)}
+.readout .ro-see{margin-top:10px}
 .moves:empty{display:none}
 .record .note{margin:10px 0 0}
 
@@ -107,7 +132,6 @@
   /* before a game the choices come first, so Start is on the first screen; during one the board leads */
   .game:not(.on) .panel{order:-1}
   .seg3{grid-template-columns:minmax(0,1fr)}
-  .moves{max-height:none;overflow:visible}
   /* during a game on a phone: Hint, Take back and New game sit right under the board, then what just happened */
   .playing .tray{order:-3}
   .playing .controls{order:-2}

@@ -6,7 +6,9 @@
 //   own points plays the move when it's their turn, card open or not; any other tap clears the view, or shows the
 //   reader's own piece if one stands there. hinted(): a hint's piece is shown at once, so its point is one tap away.
 // - card(): what the piece card says, every word from data/set.json and data/move-guide.json.
-import { analyse, pieceAt } from "./moves.js?v=b5fda53e1f";
+// - wordsFor() and readings(): the move record's words in the page's script, and each character of a move's record
+//   with its one pinyin and one Jyutping (a piece from its side's entry, the rest from set.json notation).
+import { analyse, pieceAt } from "./moves.js?v=38ec2cebbd";
 
 /** The piece on (x, y), its legal moves now and the pieces it could take: {piece, moves, threats}, or null. */
 export function look(pos, x, y) {
@@ -61,4 +63,33 @@ export function card(data, guide, side, kind, lang) {
     saying: m ? { text: lang === "zh-Hans" ? m.hans : m.text, pinyin: m.pinyin, jyutping: m.jyutping, def: zh(sy, "def", lang) } : null,
     guide: guide.pieces.find(g => g.id === p.id) || null,
   };
+}
+
+/** The move record's words (moves.js notation()) from data/set.json, in Traditional or (hans) Simplified. */
+export function wordsFor(data, hans) {
+  const pieces = { red: {}, black: {} }, word = r => data.notation.words.find(w => w.role === r)[hans ? "simp" : "text"];
+  for (const p of data.pieces) for (const side of ["red", "black"]) pieces[side][p.id] = hans ? p[side].simp : p[side].trad;
+  const n = data.notation.numerals;
+  return {
+    pieces, files: { red: n.map(x => x.text), black: n.map(x => x.figure) }, count: n.slice(0, 5).map(x => x.text),
+    forward: word("forward"), back: word("back"), across: word("across"), front: word("front"), middle: word("middle"), rear: word("rear"),
+  };
+}
+
+/**
+ * Each character of a move's record (moves.js notationParts) with its readings: [{ch, py, jp, role}]. The piece reads
+ * as its side's entry in set.json (車 jū, 將 jiàng), the record's words and numbers as set.json notation (black's
+ * figures as the numbers they stand for).
+ */
+export function readings(np, data) {
+  const out = [];
+  for (const q of np.parts) {
+    for (const ch of q.text) {
+      let r;
+      if (q.role === "piece") r = data.pieces.find(p => p.id === np.kind)[np.side];
+      else r = data.notation.words.find(w => w.text === ch || w.simp === ch) || data.notation.numerals.find(x => x.text === ch || x.figure === ch);
+      out.push({ ch, py: r.pinyin, jp: r.jyutping, role: q.role });
+    }
+  }
+  return out;
 }

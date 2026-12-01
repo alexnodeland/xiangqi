@@ -2051,5 +2051,108 @@
    "def_zh": "固定詞組，通常四個字，多出自古代故事。棋子底面的四字句，就是這類成語和俗語。",
    "def_zh_hans": "固定词组，通常四个字，多出自古代故事。棋子底面的四字句，就是这类成语和俗语。"
   }
- ]
+ ],
+ "notation": {
+  "_about": "The words of the traditional move record (the play page): 進 forward, 退 back and 平 across; 前, 中 and 後 for the front, middle and rear of like pieces on one file; and the numbers, written 一 to 九 by red and 1 to 9 by black, read alike. Readings: Unihan, checked against CUHK 粵語審音配詞字庫 (src/readings.py; ref/sayings-and-talk.md). A piece's own character reads as its side's entry in pieces.",
+  "words": [
+   {
+    "text": "進",
+    "simp": "进",
+    "pinyin": "jìn",
+    "jyutping": "zeon3",
+    "role": "forward"
+   },
+   {
+    "text": "退",
+    "simp": "退",
+    "pinyin": "tuì",
+    "jyutping": "teoi3",
+    "role": "back"
+   },
+   {
+    "text": "平",
+    "simp": "平",
+    "pinyin": "píng",
+    "jyutping": "ping4",
+    "role": "across"
+   },
+   {
+    "text": "前",
+    "simp": "前",
+    "pinyin": "qián",
+    "jyutping": "cin4",
+    "role": "front"
+   },
+   {
+    "text": "中",
+    "simp": "中",
+    "pinyin": "zhōng",
+    "jyutping": "zung1",
+    "role": "middle"
+   },
+   {
+    "text": "後",
+    "simp": "后",
+    "pinyin": "hòu",
+    "jyutping": "hau6",
+    "role": "rear"
+   }
+  ],
+  "numerals": [
+   {
+    "text": "一",
+    "figure": "1",
+    "pinyin": "yī",
+    "jyutping": "jat1"
+   },
+   {
+    "text": "二",
+    "figure": "2",
+    "pinyin": "èr",
+    "jyutping": "ji6"
+   },
+   {
+    "text": "三",
+    "figure": "3",
+    "pinyin": "sān",
+    "jyutping": "saam1"
+   },
+   {
+    "text": "四",
+    "figure": "4",
+    "pinyin": "sì",
+    "jyutping": "sei3"
+   },
+   {
+    "text": "五",
+    "figure": "5",
+    "pinyin": "wǔ",
+    "jyutping": "ng5"
+   },
+   {
+    "text": "六",
+    "figure": "6",
+    "pinyin": "liù",
+    "jyutping": "luk6"
+   },
+   {
+    "text": "七",
+    "figure": "7",
+    "pinyin": "qī",
+    "jyutping": "cat1"
+   },
+   {
+    "text": "八",
+    "figure": "8",
+    "pinyin": "bā",
+    "jyutping": "baat3"
+   },
+   {
+    "text": "九",
+    "figure": "9",
+    "pinyin": "jiǔ",
+    "jyutping": "gau2"
+   }
+  ]
+ }
 }

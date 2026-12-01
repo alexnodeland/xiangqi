@@ -18,11 +18,11 @@
 //   when the engine confirms it (play-worker.js "confirm"); where the two disagree, it says nothing.
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
-import { analyse, capture, current, fromIccs, iccs, inCheck, legal, move, notation, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=b5fda53e1f";
-import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, X, Y, arrow, cap, diagram, esc, fill, grid, t, top } from "./try-moves.js?v=ddf135441f";
-import { card as cardOf, hinted as hintedState, look, tap } from "./play-state.js?v=62ff96a605";
-import { ideasOfChoice } from "./advise.js?v=ce99ab5fdc";
-import * as advisor from "./advisor.js?v=b4c70e0b6c";
+import { analyse, capture, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=38ec2cebbd";
+import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, X, Y, arrow, cap, diagram, esc, fill, grid, t, top } from "./try-moves.js?v=ad6fed33c7";
+import { card as cardOf, hinted as hintedState, look, readings, tap, wordsFor } from "./play-state.js?v=0f32963716";
+import { ideasOfChoice } from "./advise.js?v=07d6167c33";
+import * as advisor from "./advisor.js?v=7c66740b98";
 
 const HANS = LANG === "zh-Hans";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
@@ -34,10 +34,6 @@ const HOME_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" st
 const THINK_MIN = 450;    // ms: the computer's move appears no sooner, so the reader sees it arrive
 const BLUNDER = 60;       // in the engine's units (a horse is about 90): a move that gives away this much gets a note
 
-// the words of the move record, in the page's script; the pieces' characters come from data/set.json
-const WORDS = HANS
-  ? { forward: "进", back: "退", across: "平", front: "前", middle: "中", rear: "后" }
-  : { forward: "進", back: "退", across: "平", front: "前", middle: "中", rear: "後" };
 let W = null, DATA = null, GUIDE = null;  // data/set.json and data/move-guide.json, for the record's words and the cards
 
 // --- the game's state ---------------------------------------------------------------------------------------------
@@ -67,15 +63,30 @@ const LEVEL_NAME = { learning: t("Learning"), casual: t("Casual"), stronger: t("
 const nt = s => `<span class="nt" lang="${ZH_LANG}">${esc(s)}</span>`;
 const SP = EN ? " " : "";  // between a label and what follows it: a space in English, none in Chinese
 
-/** The move record's words, once data/set.json is in. */
+/** The move record's words in the page's script (data/set.json notation and the pieces' characters), once it's in. */
 function words() {
   if (W || !DATA) return W;
-  const pieces = { red: {}, black: {} };
-  for (const p of DATA.pieces) for (const side of ["red", "black"]) pieces[side][p.id] = HANS ? p[side].simp : p[side].trad;
-  W = { pieces, files: { red: [..."一二三四五六七八九"], black: [..."123456789"] }, count: [..."一二三四五"], ...WORDS };
+  W = wordsFor(DATA, HANS);
   return W;
 }
-const written = (ply, m) => (words() ? notation(game.positions[ply], m, W) : iccs(m));
+
+// A move as the record writes it (炮二平五), as one tappable unit wherever it's shown: the status, the hint, the
+// mistake note, the line player and the list. A tap opens its breakdown in the tray (readout()). ply: where it stands
+// in the game, for "See the board then"; null for a move not played (a hint, a better move, a line's).
+const MOVES = new Map();
+let movesN = 0;
+function ntm(pos, m, ply = null) {
+  if (!words()) return nt(iccs(m));
+  const id = ++movesN;
+  MOVES.set(id, { pos, m, ply });
+  if (MOVES.size > 4000) MOVES.delete(MOVES.keys().next().value);
+  return `<button type="button" class="nt" lang="${ZH_LANG}" data-mv="${id}">${esc(notation(pos, m, W))}</button>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".nt[data-mv]");
+  const r = b && MOVES.get(+b.dataset.mv);
+  if (r) readout(r);
+});
 
 // --- drawing --------------------------------------------------------------------------------------------------------
 let svg, under, pcs, overEl, hits;
@@ -114,7 +125,8 @@ const place = (g, p) => { g.style.transform = `translate(${X(vx(p.x))}px, ${Y(vy
 function marks() {
   if (line) {
     return { you, pieces: line.positions[line.step], selected: null, moves: [], crosses: [], last: null, check: null, adv: null,
-      arrows: line.moves.slice(0, line.step).map((m, i) => ({ from: m.from, x: m.x, y: m.y, why: "line", n: i + 1 })) };
+      arrows: line.replay ? (line.step ? [{ ...line.moves[line.step - 1], why: "line" }] : [])  // a replay: the move just made
+        : line.moves.slice(0, line.step).map((m, i) => ({ from: m.from, x: m.x, y: m.y, why: "line", n: i + 1 })) };
   }
   const pos = current(game), side = toMove(game), l = selected ? look(pos, selected.x, selected.y) : null;
   // a piece to look at: the computer's, or the reader's own when it isn't their move (its moves drawn hollow and dashed)
@@ -200,7 +212,7 @@ function draw() {
 // a line's numbers in 3D, laid over the model halfway along each arrow (in 2D the drawing carries them)
 function numbers() {
   const box = field.querySelector(".line-nums");
-  if (!line || !view3d || !field.classList.contains("is3d")) { if (box.firstChild) box.innerHTML = ""; return; }
+  if (!line || line.replay || !view3d || !field.classList.contains("is3d")) { if (box.firstChild) box.innerHTML = ""; return; }
   const r = field.getBoundingClientRect();
   box.innerHTML = line.moves.slice(0, line.step).map((m, i) => {
     const a = view3d.project(m.from.x, m.from.y), b = view3d.project(m.x, m.y);
@@ -486,11 +498,15 @@ function failed() {
 
 // --- what the status line says --------------------------------------------------------------------------------------
 /** "炮二平五 Red cannon to file 5, rank 3." for the move m from the position before ply. */
-function describe(ply, m) {
-  const pos = game.positions[ply], p = pieceAt(pos, m.from.x, m.from.y), q = pieceAt(pos, m.x, m.y);
-  const s = q ? fill(t("{piece} takes the {taken} on {pos}."), { piece: name(p), taken: name(q), pos: where(m.x, m.y) })
-    : fill(t("{piece} to {pos}."), { piece: name(p), pos: where(m.x, m.y) });
-  return nt(written(ply, m)) + " " + esc(cap(s));
+function describe(ply, m, played = true) {
+  const pos = game.positions[ply];
+  return ntm(pos, m, played ? ply : null) + " " + esc(plainly(pos, m));
+}
+// "Red cannon to file 5, rank 3.": where a move goes, in the reader's own numbering
+function plainly(pos, m) {
+  const p = pieceAt(pos, m.from.x, m.from.y), q = pieceAt(pos, m.x, m.y);
+  return cap(q ? fill(t("{piece} takes the {taken} on {pos}."), { piece: name(p), taken: name(q), pos: where(m.x, m.y) })
+    : fill(t("{piece} to {pos}."), { piece: name(p), pos: where(m.x, m.y) }));
 }
 
 const say = html => { statusEl.innerHTML = html; };
@@ -519,7 +535,7 @@ function after(text, byYou) {
     const cost = !c ? t("That move gave away more than it had to.")
       : c.back ? fill(t("That let the computer trade its {taker} for your {piece} on {pos}."), at)
       : fill(t("That left your {piece} to be taken on {pos}."), at);
-    html += `<p class="better">${esc(cost)}${SP}${esc(t("A better one was"))}${SP}${nt(written(better.ply, better.m))}` +
+    html += `<p class="better">${esc(cost)}${SP}${esc(t("A better one was"))}${SP}${ntm(game.positions[better.ply], better.m)}` +
       `${EN ? " (" : "（"}${esc(fill(t("{piece} to {pos}"), { piece: name(p), pos: where(better.m.x, better.m.y) }))}${EN ? ")" : "）"}${EN ? ". " : "。"}` +
       `${esc(t("Take back to try it."))}</p>`;
   }
@@ -570,7 +586,7 @@ function hintView() {
   const m = shown.m, why = advOn() ? advisor.explain(current(game), m) : [];
   const el = document.createElement("div");
   el.className = "hintview";
-  el.innerHTML = `<p class="hintline">${esc(t("Hint:"))}${SP}${describe(game.moves.length, m)}` +
+  el.innerHTML = `<p class="hintline">${esc(t("Hint:"))}${SP}${describe(game.moves.length, m, false)}` +
     (why.length ? `<span class="hintwhy">${why.map(esc).join(SP)}</span>` : "") + "</p>" +
     `<div class="hintbtns"><button type="button" class="btn solid small" id="play-hint"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>${esc(t("Play it"))}</button>` +
     (advOn() ? `<button type="button" class="btn ghost small" id="show-line"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l4-4 3 3 7-7"/><path d="M12.5 7H17v4.5"/></svg>${esc(t("Show the line"))}</button>` : "") +
@@ -585,14 +601,82 @@ function hintView() {
 }
 
 // the moves so far, a numbered row per pair
+// The moves so far: a row per pair, number | red | black, the newest marked and kept in view. With readings on (the
+// list's switch, kept in localStorage "xq-play-list"), each move shows its readings and a short line in plain words.
+const LIST = "xq-play-list", listBtns = [...document.querySelectorAll("[data-list]")];
+let listMode = "zh";
+try { if (localStorage.getItem(LIST) === "full") listMode = "full"; } catch (e) { /* not kept */ }
+function cell(i) {
+  const m = game.moves[i];
+  if (!m) return `<span class="mv"></span>`;
+  const pos = game.positions[i], now = i === game.moves.length - 1 ? " now" : "";
+  if (listMode !== "full" || !words()) return `<span class="mv${now}">${ntm(pos, m, i)}</span>`;
+  const r = readings(notationParts(pos, m, W), DATA);
+  return `<span class="mv full${now}"><button type="button" class="nt ruby" lang="${ZH_LANG}" data-mv="${(MOVES.set(++movesN, { pos, m, ply: i }), movesN)}">` +
+    `<span class="sr">${esc(notation(pos, m, W))}</span>${stackOf(r.map(c => c.ch).join(""), r.map(c => c.py), r.map(c => c.jp))}</button>` +
+    `<span class="gl">${esc(plainly(pos, m))}</span></span>`;
+}
 function record() {
   let html = "";
-  for (let i = 0; i < game.moves.length; i += 2) {
-    const a = nt(written(i, game.moves[i])), b = game.moves[i + 1] ? nt(written(i + 1, game.moves[i + 1])) : "";
-    html += `<li><span class="r">${a}</span><span class="b">${b}</span></li>`;
-  }
+  for (let i = 0; i < game.moves.length; i += 2) html += `<li><span class="n">${i / 2 + 1}</span>${cell(i)}${cell(i + 1)}</li>`;
   movesEl.innerHTML = html;
+  movesEl.classList.toggle("full", listMode === "full");
+  const now = movesEl.querySelector(".now");
+  if (now) now.scrollIntoView({ block: "nearest" });
   movesEl.scrollTop = movesEl.scrollHeight;
+}
+function showList() { listBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.list === listMode))); }
+listBtns.forEach(b => b.addEventListener("click", () => {
+  listMode = b.dataset.list;
+  try { localStorage.setItem(LIST, listMode); } catch (e) { /* not kept */ }
+  showList();
+  record();
+}));
+showList();
+
+// --- a move read out: its characters with readings, what each says, and where it went, in the tray -----------------
+const SIDE_COUNT = {
+  from: { red: t("file {n} by red's count (your file {m})"), black: t("file {n} by black's count (your file {m})") },
+  to: { red: t("to file {n} by red's count (your file {m})"), black: t("to file {n} by black's count (your file {m})") },
+};
+const WHICH = { front: t("the front one on that file"), middle: t("the middle one on that file"), rear: t("the rear one on that file") };
+const ACT = { forward: t("forward"), back: t("back"), across: t("across") };
+function gloss(np, p) {
+  // a file the mover counts from its own right, as the reader counts it from theirs
+  const mine = np.side === you, yours = n => { const x = np.side === "red" ? 9 - n : n - 1; return flip() ? x + 1 : 9 - x; };
+  return np.parts.map(q => {
+    const ch = `<b lang="${ZH_LANG}">${esc(q.text)}</b>`;
+    let say;
+    if (q.role === "piece") say = name(p);
+    else if (q.role === "from") say = mine ? fill(t("file {n} (counted from your right)"), { n: q.n }) : fill(SIDE_COUNT.from[np.side], { n: q.n, m: yours(q.n) });
+    else if (q.role === "which") say = q.word ? WHICH[q.word] : fill(t("soldier number {n}, counting front to back along the shared files from the mover's right"), { n: q.n });
+    else if (q.role === "act") say = ACT[q.act];
+    else if (q.means === "steps") say = q.n === 1 ? t("one point") : fill(t("{n} points"), { n: q.n });
+    else say = mine ? fill(t("to file {n}"), { n: q.n }) : fill(SIDE_COUNT.to[np.side], { n: q.n, m: yours(q.n) });
+    return `<span class="gi">${ch}${SP}${esc(say)}</span>`;
+  }).join(`<span class="dot" aria-hidden="true"> · </span>`);
+}
+function readout({ pos, m, ply }) {
+  if (!words()) return;
+  const np = notationParts(pos, m, W), r = readings(np, DATA), p = pieceAt(pos, m.from.x, m.from.y), text = notation(pos, m, W);
+  const el = document.createElement("div");
+  el.className = "readout";
+  el.innerHTML = `<div class="ro-head"><span class="sr">${esc(text)}</span>${stackOf(text, r.map(c => c.py), r.map(c => c.jp))}` +
+    `<button type="button" class="adv-x" aria-label="${esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>` +
+    `<p class="ro-gloss">${gloss(np, p)}</p><p class="ro-plain">${esc(plainly(pos, m))}</p>` +
+    (ply != null ? `<button type="button" class="btn ghost small ro-see">${esc(t("See the board then"))}</button>` : "");
+  el.querySelector(".adv-x").addEventListener("click", () => trayClose("readout"));
+  const see = el.querySelector(".ro-see");
+  if (see) see.addEventListener("click", () => replay(ply));
+  trayOpen("readout", el);
+  announce(`${text}. ${el.querySelector(".ro-gloss").textContent} ${plainly(pos, m)}`);
+}
+// the game as it stood after move `ply`, with the line player's buttons to step through it
+function replay(ply) {
+  line = { replay: true, positions: game.positions, moves: game.moves, step: ply + 1 };
+  trayOpen("line", lineBox, () => { if (line) { line = null; draw(); } });
+  lineBox.hidden = false;
+  lineStep();
 }
 
 // with black, the computer's first move is never taken back: there would be nothing of the reader's to undo
@@ -811,7 +895,7 @@ function lineStep() {
   const p = pieceAt(pos, m.from.x, m.from.y), q = pieceAt(pos, m.x, m.y), here = where(m.x, m.y);
   const s = q ? fill(t("{piece} takes the {taken} on {pos}."), { piece: name(p), taken: name(q), pos: here }) : fill(t("{piece} to {pos}."), { piece: name(p), pos: here });
   lineText.innerHTML = `<b>${esc(fill(t("Move {n} of {all}:"), { n: line.step, all: line.moves.length }))}</b>${SP}` +
-    `${nt(words() ? notation(pos, m, W) : iccs(m))} ${esc(cap(s))}`;
+    `${ntm(pos, m, line.replay ? line.step - 1 : null)} ${esc(cap(s))}`;
   linePrev.disabled = line.step <= 1;
   lineNext.disabled = line.step >= line.moves.length;
   draw();

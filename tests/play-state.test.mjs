@@ -3,8 +3,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { card, hinted, look, tap } from "../docs/js/play-state.js";
-import { allMoves, current, legal, move, newGame, opening, outcome, pieceAt, takeBack, toMove } from "../docs/js/moves.js";
+import { card, hinted, look, readings, tap, wordsFor } from "../docs/js/play-state.js";
+import { allMoves, current, legal, move, newGame, notation, notationParts, opening, outcome, pieceAt, takeBack, toMove } from "../docs/js/moves.js";
 
 const DATA = JSON.parse(readFileSync(new URL("../docs/data/set.json", import.meta.url), "utf8"));
 const GUIDE = JSON.parse(readFileSync(new URL("../docs/data/move-guide.json", import.meta.url), "utf8"));
@@ -110,4 +110,41 @@ test("each card says what data/set.json says of that piece and side, in each lan
     [["俥", "車"], ["帥", "將"], ["兵", "卒"]]);
   assert.equal(card(DATA, GUIDE, "black", "horse", "en").saying.text, "馬走日");
   assert.equal(card(DATA, GUIDE, "red", "elephant", "zh-Hans").saying.text, "象走田");
+});
+
+test("every move reads out: one pinyin and one Jyutping a character, in both scripts, and the last number's meaning", () => {
+  const rnd = seeded(31), syll = /^[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+$/, jyut = /^[a-z]+[1-6]$/;
+  let moves = 0;
+  const seenRoles = new Set();
+  for (let n = 0; n < 24; n++) {
+    let g = newGame();
+    for (let ply = 0; ply < 120 && !outcome(g); ply++) {
+      const pos = current(g), ms = allMoves(pos, toMove(g)), m = ms[Math.floor(rnd() * ms.length)];
+      const mv = { from: { x: m.from.x, y: m.from.y }, x: m.x, y: m.y };
+      for (const hans of [false, true]) {
+        const W = wordsFor(DATA, hans), np = notationParts(pos, mv, W), text = notation(pos, mv, W);
+        const r = readings(np, DATA);
+        assert.equal(r.map(c => c.ch).join(""), text, "every character, in order");
+        assert.equal(text.length, 4, text);
+        for (const c of r) { assert.ok(syll.test(c.py), `${c.ch} ${c.py}`); assert.ok(jyut.test(c.jp), `${c.ch} ${c.jp}`); }
+        const piece = r.find(c => c.role === "piece"), side = DATA.pieces.find(p => p.id === np.kind)[np.side];
+        assert.deepEqual([piece.py, piece.jp], [side.pinyin, side.jyutping], "a piece reads as its side's entry");
+        // the last number: a file for any 平 and for the diagonal movers, else the points moved
+        const to = np.parts.find(q => q.role === "to"), act = np.parts.find(q => q.role === "act").act;
+        const diagonal = ["horse", "elephant", "advisor"].includes(np.kind);
+        assert.equal(to.means, act === "across" || diagonal ? "file" : "steps", text);
+        const file = np.side === "red" ? 9 - mv.x : mv.x + 1, ranks = Math.abs(mv.y - mv.from.y);
+        assert.equal(to.n, to.means === "file" ? file : ranks, text);
+        np.parts.forEach(q => seenRoles.add(q.role + (q.word ? ":" + q.word : "")));
+      }
+      g = move(g, m.from.x, m.from.y, m.x, m.y);
+      moves++;
+    }
+  }
+  assert.ok(moves > 1500, String(moves));
+  for (const role of ["piece", "from", "act", "to", "which:front", "which:rear"]) assert.ok(seenRoles.has(role), role);
+  // 車 and 將 read as the piece, not as a dictionary's first reading (chē, jiāng)
+  const W = wordsFor(DATA, false), chariot = readings(notationParts(opening(), { from: { x: 0, y: 0 }, x: 0, y: 1 }, W), DATA);
+  assert.deepEqual([chariot[0].ch, chariot[0].py, chariot[0].jp], ["車", "jū", "geoi1"]);
+  assert.equal(readings(notationParts(opening(), { from: { x: 0, y: 0 }, x: 0, y: 1 }, W), DATA)[1].py, "yī", "black's 1 reads as 一");
 });

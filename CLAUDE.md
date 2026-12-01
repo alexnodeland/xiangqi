@@ -124,6 +124,15 @@ site use the custom domain, and `tests/test_site.py` holds that.
     tapped piece; a hint, an advisor's note, a card or a hint's line lies over it, the most recent winning, closing back
     home (or to the hint while one is up); a taller one opens as a sheet below, never over the board. First-time cues
     are kept in localStorage `xq-play-cues`.
+  - **Every move readable:** the record's notation is one tappable unit wherever it shows (`ntm()` in play.js: status,
+    hint, mistake note, line player, list); a tap reads it out in the tray: each character with pinyin above and
+    Jyutping below, a word-by-word gloss in the mover's own numbering (with the reader's file beside it), the plain
+    sentence, and "See the board then" (the line player stepping through the game). It's built from `moves.js`
+    `notationParts()` (piece, from or which, act, to with `means`: a file for any 平 and the diagonal movers, else
+    steps), never by parsing the string; readings come from each side's entry in set.json for the piece and from
+    set.json `notation` for 進 退 平 前 中 後 and the numerals (play-state.js `readings()`, tested over random games in both
+    scripts). The list is number | red | black with its own scroll; its switch (localStorage `xq-play-list`) adds the
+    readings and a plain line to every move.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.
