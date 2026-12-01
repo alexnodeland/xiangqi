@@ -54,7 +54,7 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped slot in place itself 
 .views button svg{width:20px;height:20px;flex:none}
 @media(hover:hover){.views button:hover{border-color:var(--bronze)}}
 .views button:active{border-color:var(--bronze)}
-.views button[aria-pressed=true]{background:var(--board);border-color:light-dark(var(--board),var(--bronze-lt));color:var(--line)}
+.views button[aria-pressed=true]{background:var(--board);border-color:var(--chosen-edge);color:var(--line)}
 .spicker{margin-top:0;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:6px}
 .spicker .side-label{color:var(--mute)}
 .spicker button{background:var(--tile);box-shadow:none;border-width:2.5px}
@@ -104,7 +104,7 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped slot in place itself 
   font:400 var(--fs-sm)/1.2 var(--sans);cursor:pointer;transition:background-color .15s,border-color .15s}
 @media(hover:hover){.lines button:hover{border-color:var(--bronze)}}
 .lines button:active{border-color:var(--bronze)}
-.lines button[aria-pressed=true]{background:var(--board);border-color:light-dark(var(--board),var(--bronze-lt));color:var(--line)}
+.lines button[aria-pressed=true]{background:var(--board);border-color:var(--chosen-edge);color:var(--line)}
 .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:2px}
 .sw{position:relative;aspect-ratio:1/1;min-height:44px;border:0;padding:0;background:none;cursor:pointer;border-radius:50%}
 .sw::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--c);transition:transform .12s;
