@@ -375,3 +375,5 @@ button.nt.ruby{text-decoration:none;padding:2px 6px}
   .play-band:not(.gamemode) .style-row .seg-s button{min-width:48px;padding:0 10px}
 }
 @media(max-width:900px) and (max-height:700px){.play-band:not(.gamemode) .head .marks{display:none}}
+/* a short phone: a piece's card or a move's read-out as a sheet over the board's other half (play.js fitTray) */
+.tray-view.over-board{z-index:45;border-radius:12px;box-shadow:0 10px 30px rgba(20,10,0,.45)}

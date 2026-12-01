@@ -341,7 +341,7 @@ function openCard(p) {
   el.setAttribute("aria-label", title);
   el.innerHTML = html;
   el.querySelector(".adv-x").addEventListener("click", () => trayClose("card"));
-  trayOpen("card", el);
+  trayOpen("card", el, null, { x: p.x, y: p.y });
   announce(`${title}, ${c.char}${end} ${c.rule}`);
   if (!cues.card) { cues.card = true; keepCues(); }
   seen("");
@@ -360,9 +360,10 @@ const trayEl = $("tray"), trayHome = $("tray-home"), trayView = $("tray-view");
 let view = null;  // {kind, el, onClose} on show over the home view
 const trayKind = () => (view ? view.kind : "home");
 const hintUp = () => shown && shown.why === "hint" && selected && selected.x === shown.m.from.x && selected.y === shown.m.from.y && yourTurn();
-function trayOpen(kind, el, onClose = null) {
+// at: the point a view is about (a card's piece, a read-out move's destination), for the short-phone sheet below
+function trayOpen(kind, el, onClose = null, at = null) {
   trayClose(null, false);
-  view = { kind, el, onClose };
+  view = { kind, el, onClose, at };
   trayView.replaceChildren(el);
   trayView.hidden = false;
   trayHome.setAttribute("aria-hidden", "true");
@@ -375,7 +376,8 @@ function trayClose(kind = null, back = true) {
   view = null;
   trayView.replaceChildren();
   trayView.hidden = true;
-  trayView.classList.remove("sheet");
+  trayView.classList.remove("sheet", "over-board");
+  trayView.removeAttribute("style");
   trayHome.removeAttribute("aria-hidden");
   if (v.onClose) v.onClose();
   if (back && v.kind !== "hint" && hintUp()) hintView();
@@ -384,8 +386,24 @@ function trayClose(kind = null, back = true) {
 // a view taller than the tray opens over what's below it, as far as the window's bottom, and scrolls
 // (never over Hint, Take back and Moves while a hint or a hint's line is up: those stay in reach; the rest, which close
 // with their ×, may open over them, as far as the window's bottom)
+// On a short phone the tray has room for a line or two, so a piece's card and a move's read-out open as a sheet over
+// the half of the board that the piece (or the move's destination) isn't on: the piece and its moves stay in view, the
+// board itself never moves, and a tap on the board's other half closes it (or plays, on one of the reader's points).
+const SHORT = matchMedia("(max-width: 900px) and (orientation: portrait) and (max-height: 700px)");
 function fitTray() {
   if (!view) return;
+  if (view.at && (view.kind === "card" || view.kind === "readout") && SHORT.matches && field.closest(".game.on")) {
+    const f = field.getBoundingClientRect(), p = pointAt(view.at.x, view.at.y), lower = p.y > f.top + f.height / 2;
+    trayView.classList.add("over-board", "sheet");
+    trayHome.removeAttribute("aria-hidden");  // the status stays in the tray, under the board
+    trayView.classList.toggle("on-top", lower);
+    Object.assign(trayView.style, { position: "fixed", left: `${Math.round(f.left)}px`, width: `${Math.round(f.width)}px`,
+      top: `${Math.round(lower ? f.top : f.top + f.height / 2)}px`, height: `${Math.round(f.height / 2)}px`, minHeight: "0", maxHeight: "none" });
+    return;
+  }
+  trayView.classList.remove("over-board", "on-top");
+  trayView.removeAttribute("style");
+  trayHome.setAttribute("aria-hidden", "true");
   const top = trayEl.getBoundingClientRect().top, act = document.querySelector(".controls").getBoundingClientRect();
   const floor = (view.kind === "hint" || view.kind === "line") && act.top > top ? act.top - 6 : innerHeight - 8;
   const room = Math.max(trayEl.offsetHeight, floor - top);
@@ -676,7 +694,7 @@ function readout({ pos, m, ply }) {
   el.querySelector(".adv-x").addEventListener("click", () => trayClose("readout"));
   const see = el.querySelector(".ro-see");
   if (see) see.addEventListener("click", () => replay(ply));
-  trayOpen("readout", el);
+  trayOpen("readout", el, null, { x: m.x, y: m.y });
   announce(`${text}. ${el.querySelector(".ro-gloss").textContent} ${plainly(pos, m)}`);
 }
 // the game as it stood after move `ply`, with the line player's buttons to step through it
