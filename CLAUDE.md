@@ -269,8 +269,14 @@ site use the custom domain, and `tests/test_site.py` holds that.
     and the set's models, scripted from `render/animate.py` (a test holds the keys and camera to it), lit as its scene,
     through the shot's LUT, with GTAO, the key's shadow, MSAA, SMAA and 2x supersampling. It fades in on the still's
     own key frame and plays on; one plays at a time, only on screen and in a visible tab; the original-colours button
-    holds it hidden while the video plays; reduced motion keeps the still. Live so far: the fold (CIEDE2000 against
-    the EEVEE frames about 1.5); next flyover, assemble, then the exploded piece (which needs per-layer models).
+    holds it hidden while the video plays; reduced motion keeps the still. Each loop's `gain` (the light before the
+    LUT) is fitted on the script's own colours against its EEVEE frames and checked on the other designs. Live so far,
+    CIEDE2000 against the EEVEE frames: the fold 0.7, the flyover 1.3-1.5; next assemble, then the exploded piece
+    (which needs per-layer models).
+  - **Trap, render/animate.py under Blender 5:** its `smooth()` and the flyover's linear keys reach for
+    `action.fcurves`, which Blender 5's layered actions don't have, so both are silently skipped: every key keeps
+    Blender's default ease in and out (a Bezier between two flat-handled keys is smoothstep), and the site's videos
+    were rendered that way, the flyover's orbit included. loops.js eases as the videos do.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.

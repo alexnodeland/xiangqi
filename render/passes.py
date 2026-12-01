@@ -2,7 +2,7 @@
 rebuild it in any studio design (docs/js/renders.js).
 
     blender -b --python-exit-code 1 -P render/passes.py -- --shots board-open,board-closed --out DIR
-        [--modes lut,orig,default,strong,strong-off,passes] [--width 1200] [--samples 1024] [--frames 1-168]
+        [--modes lut,orig,default,strong,strong-off,passes] [--width 1200] [--samples 1024] [--frames 1-168[:12]]
         [--rough 0.26,0.5,0.88] [--root CHECKOUT]
 
 A shot is its script's own scene, exactly: this runs the script (render_board.py, render_pieces.py, anatomy.py or
@@ -240,9 +240,10 @@ def shoot(shot, animation):
         return fn
 
     frames = None
-    if animation and FRAMES:  # the loop's truth: these frames in the script's own engine, in each design
-        a, b = (int(v) for v in FRAMES.split("-"))
-        frames = range(a, b + 1)
+    if animation and FRAMES:  # the loop's truth: these frames (a-b, or a-b:step) in the script's own engine, by design
+        span, _, step = FRAMES.partition(":")
+        a, b = (int(v) for v in span.split("-"))
+        frames = range(a, b + 1, int(step or 1))
     elif animation:
         sc.frame_set(KEY[shot])
         cycles(sc)

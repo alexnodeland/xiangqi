@@ -17,18 +17,62 @@ import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
 import { meshSlot } from "./design.js?v=3f0e851049";
 
 const ROOT = document.documentElement.dataset.root || "";
-const S = 0.001, T = 8.0, WELL_D = 4.8, PIECE_H = 9.0;  // out/board/report.json
+const S = 0.001, T = 8.0, WELL_D = 4.8, PIECE_H = 9.0, R_K = 3.5;  // out/board/report.json
 const FPS = 24;
 // the loops, as render/animate.py makes them: the scene's lights and world, the camera, and what moves
 export const SHOTS = {
+  // gain: the light before the view transform, fitted per loop on the script's own colours against its EEVEE frames
+  // (and checked on the other designs, which it wasn't fitted on): three.js's lighting of the scene runs bright
   fold: {
-    frames: 7 * FPS, exposure: -0.7, world: [[0.80, 0.78, 0.74], 0.6], plane: 4,
+    frames: 7 * FPS, exposure: -0.7, gain: 0.90, world: [[0.80, 0.78, 0.74], 0.6], plane: 4,
     lights: [[[0.25, -0.45, 0.6], [40, 0, 25], 45, 0.6], [[-0.5, 0.1, 0.4], [-20, -60, 0], 14, 0.8], [[0.0, 0.3, 0.7], [-25, 0, 0], 14, 0.8]],
     camera: [[0.36, -0.46, 0.40], [0, 0.0, 0.01], 50],
     // half B about the hinge (degrees), by frame: animate.py fold()'s keys, eased as Blender's Bezier keys
     keys: n => [[1, 0], [Math.floor(0.15 * n), 0], [Math.floor(0.45 * n), -180], [Math.floor(0.62 * n), -180], [Math.floor(0.90 * n), 0], [n, 0]],
+    /** The open case turned over (trays up), the pieces upside down in half A's wells; half B folds about the hinge. */
+    async build({ root, dress, zUp, cells }) {
+      const flip = new THREE.Group(); flip.rotation.set(0, Math.PI, 0, "ZYX"); flip.position.z = T * S; root.add(flip);
+      const board = zUp(await model("board")); dress(board); flip.add(board);
+      const halfA = board.getObjectByName("halfA"), halfB = board.getObjectByName("halfB");
+      await Promise.all(cells.map(async c => {
+        const p = zUp(await model(`${c.side}-${c.kind.toLowerCase()}`)); dress(p);
+        p.position.set(c.x * S, c.y * S, (WELL_D - PIECE_H / 2) * S);
+        p.rotation.set(Math.PI, 0, Math.PI, "ZYX");
+        const holder = new THREE.Group(); holder.rotation.x = -Math.PI / 2; holder.add(p); halfA.add(holder);
+      }));
+      const keys = this.keys(this.frames);
+      return { frame: f => { halfB.rotation.x = keyed(keys, f) * Math.PI / 180; } };
+    },
+  },
+  flyover: {
+    frames: 8 * FPS, exposure: -0.7, gain: 0.87, world: [[0.80, 0.78, 0.74], 0.6], plane: 4,
+    lights: [[[0.25, -0.45, 0.6], [40, 0, 25], 45, 0.6], [[-0.5, 0.1, 0.4], [-20, -60, 0], 14, 0.8], [[0.0, 0.3, 0.7], [-25, 0, 0], 14, 0.8]],
+    camera: [[0, -0.36, 0.17], [0, 0, 0], 40],
+    /** The board set up for a game, standing on its feet; the camera on a pivot at the centre, one turn. */
+    async build({ root, dress, zUp }) {
+      const lift = new THREE.Group(); lift.position.z = R_K * S; root.add(lift);
+      const board = zUp(await model("board")); dress(board); lift.add(board);
+      await Promise.all(START.map(async ([side, kind, x, y, rot]) => {
+        const p = zUp(await model(`${side}-${kind.toLowerCase()}`)); dress(p);
+        p.position.set(x * S, y * S, (T + 4.5) * S);
+        p.rotation.set(0, 0, rot * Math.PI / 180, "ZYX");
+        lift.add(p);
+      }));
+      // the pivot's turn at frame f: 0 at 1, a whole turn at n + 1. animate.py asks for it linear, through
+      // action.fcurves, which Blender 5's actions no longer have, so its keys kept Blender's ease in and out (a
+      // Bezier between two keys with flat handles: smoothstep), and the site's flyover.mp4 turns that way: so does this
+      const keys = [[1, 0], [this.frames + 1, 2 * Math.PI]];
+      return { orbit: f => keyed(keys, f) };
+    },
   },
 };
+// the start position, as animate.py lays it out: [side, kind, x, y (mm), turn (degrees)]
+const BACK = ["Chariot", "Horse", "Elephant", "Advisor", "General", "Advisor", "Elephant", "Horse", "Chariot"];
+const FILES = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map(i => 23.0 * i);
+export const START = [["red", -1, 0.0], ["black", 1, 180.0]].flatMap(([side, sgn, rot]) => [
+  ...FILES.map((x, i) => [side, BACK[i], x, sgn * 103.5, rot]),
+  ...[-69.0, 69.0].map(x => [side, "Canon", x, sgn * 57.5, rot]),
+  ...FILES.filter((_, i) => i % 2 === 0).map(x => [side, "Soldier", x, sgn * 34.5, rot])]);
 /** A key-framed value at frame f: between two keys, eased in and out (smoothstep, Blender's auto-clamped Bezier). */
 export function keyed(keys, f) {
   for (let i = 0; i < keys.length - 1; i++) {
@@ -69,9 +113,9 @@ async function lutFor(shot) {
   return { tex: t, ...meta };
 }
 const LUT_FS = `precision highp float; precision highp sampler3D;
-uniform sampler2D tDiffuse; uniform sampler3D tLut; uniform float lutN, lutLo, lutHi; varying vec2 vUv;
+uniform sampler2D tDiffuse; uniform sampler3D tLut; uniform float lutN, lutLo, lutHi, gain; varying vec2 vUv;
 void main() {
-  vec3 x = max(texture2D(tDiffuse, vUv).rgb, vec3(0.0));
+  vec3 x = max(texture2D(tDiffuse, vUv).rgb, vec3(0.0)) * gain;
   float x1 = exp2(lutLo + (lutHi - lutLo) / (lutN - 1.0));
   vec3 s = (log2(max(x, vec3(x1))) - lutLo) / (lutHi - lutLo) * (lutN - 1.0);
   s = clamp(mix(s, x / x1, vec3(lessThan(x, vec3(x1)))), 0.0, lutN - 1.0);
@@ -83,7 +127,7 @@ void main() {
  * which supersamples a desktop's and matches a phone's screen. mats: the design's materials by slot ({board: [3],
  * red, black} of {hex, roughness, metalness}); off: the inscriptions left off; studio: data/studio.json.
  */
-export async function loop(canvas, { shot, mats, off = new Set(), studio, cells, pixelRatio = 2 }) {
+export async function loop(canvas, { shot, mats, off = new Set(), studio, cells, pixelRatio = 2, gain }) {
   const D = SHOTS[shot];
   if (!renderer) {
     renderer = new THREE.WebGLRenderer({ canvas: document.createElement("canvas"), antialias: false, alpha: false });
@@ -111,20 +155,17 @@ export async function loop(canvas, { shot, mats, off = new Set(), studio, cells,
     m.castShadow = m.receiveShadow = true;
   });
   const zUp = obj => { const g = new THREE.Group(); obj.rotation.x = Math.PI / 2; g.add(obj); return g; };
-  // the fold: the open case turned over (trays up), the pieces upside down in half A's wells
-  const flip = new THREE.Group(); flip.rotation.set(0, Math.PI, 0, "ZYX"); flip.position.z = T * S; root.add(flip);
-  const board = zUp(await model("board")); dress(board); flip.add(board);
-  const halfA = board.getObjectByName("halfA"), halfB = board.getObjectByName("halfB");
-  await Promise.all(cells.map(async c => {
-    const p = zUp(await model(`${c.side}-${c.kind.toLowerCase()}`)); dress(p);
-    p.position.set(c.x * S, c.y * S, (WELL_D - PIECE_H / 2) * S);
-    p.rotation.set(Math.PI, 0, Math.PI, "ZYX");
-    const holder = new THREE.Group(); holder.rotation.x = -Math.PI / 2; holder.add(p); halfA.add(holder);
-  }));
+  const motion = await D.build({ root, dress, zUp, cells });
   // the camera: Blender's lens is across the frame's width (a 36 mm sensor)
   const [loc, tgt, lens] = D.camera, three = v => new THREE.Vector3(v[0], v[2], -v[1]);
   const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.01, 20);
-  camera.position.copy(three(loc)); camera.lookAt(three(tgt));
+  // where the camera is at frame f: still, or on its pivot (about Blender's z at the origin), looking at its target
+  const cameraAt = f => {
+    const a = motion.orbit ? motion.orbit(f) : 0, c = Math.cos(a), s = Math.sin(a);
+    camera.position.copy(three([loc[0] * c - loc[1] * s, loc[0] * s + loc[1] * c, loc[2]]));
+    camera.lookAt(three(tgt));
+  };
+  cameraAt(1);
   const aim = aspect => { camera.aspect = aspect; camera.fov = 2 * Math.atan(Math.tan(Math.atan(18 / lens)) / aspect) * 180 / Math.PI; camera.updateProjectionMatrix(); };
   // the lights: the scene's area lights (Blender's P watts over a size x size square is a radiance of P / (pi A)), and
   // the key's shadow from a spot of its power
@@ -164,7 +205,8 @@ export async function loop(canvas, { shot, mats, off = new Set(), studio, cells,
     const ao = new GTAOPass(scene, camera, pw, ph);
     ao.updateGtaoMaterial({ radius: 0.012, distanceExponent: 1, thickness: 0.004, scale: 1, samples: 16 });
     composer.addPass(ao);
-    composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, tLut: { value: lut.tex }, lutN: { value: lut.n }, lutLo: { value: lut.lo }, lutHi: { value: lut.hi } },
+    composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, tLut: { value: lut.tex }, lutN: { value: lut.n }, lutLo: { value: lut.lo }, lutHi: { value: lut.hi },
+      gain: { value: gain ?? D.gain ?? 1 } },
       vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: LUT_FS }));
     composer.addPass(new SMAAPass(pw, ph));
     canvas.width = pw; canvas.height = ph;
@@ -175,7 +217,8 @@ export async function loop(canvas, { shot, mats, off = new Set(), studio, cells,
     size,
     /** Draw frame f (1 to frames) into the canvas. */
     frame(f) {
-      halfB.rotation.x = keyed(D.keys(D.frames), f) * Math.PI / 180;
+      if (motion.frame) motion.frame(f);
+      cameraAt(f);
       composer.render();
       ctx.drawImage(renderer.domElement, 0, 0, canvas.width, canvas.height);
     },

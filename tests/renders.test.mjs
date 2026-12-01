@@ -166,3 +166,38 @@ test("a loop's fetch that fails is tried once more and never kept, so the next d
   assert.match(renders, /\.catch\(e => \{ manifests\.delete\(shot\); throw e; \}\)/, "nor a shot's manifest");
   assert.match(renders, /\.catch\(e => \{ loops = null; throw e; \}\)/, "nor loops.js (three.js from its CDN)");
 });
+
+test("the live flyover is render/animate.py's: its frames, its camera on its pivot, the board set up as it sets it", async () => {
+  const anim = read("render/animate.py"), fly = anim.slice(anim.indexOf("def flyover():"), anim.indexOf("def assemble():"));
+  const loops = read("docs/js/loops.js"), shot = loops.slice(loops.indexOf("  flyover: {"), loops.indexOf("// the start position"));
+  assert.match(fly, /n = 8 \* FPS/);
+  assert.match(shot, /frames: 8 \* FPS, exposure: -0\.7/);
+  // the camera, parented to a pivot at the origin that turns about z from 0 at frame 1 to 360 degrees at n + 1
+  const cam = fly.match(/camera_add\(location=\(([-\d., ]+)\)\)/)[1], lens = fly.match(/cam\.data\.lens = (\d+)/)[1];
+  assert.ok(shot.includes(`camera: [[${cam.replace(/\s+/g, "").split(",").map(Number).join(", ")}], [0, 0, 0], ${lens}]`), "the camera");
+  assert.match(fly, /key\(pivot, "rotation_euler", 1, \(0, 0, 0\)\)/);
+  assert.match(fly, /key\(pivot, "rotation_euler", n \+ 1, \(0, 0, math\.radians\(360\)\)\)/);
+  assert.match(shot, /const keys = \[\[1, 0\], \[this\.frames \+ 1, 2 \* Math\.PI\]\];/);
+  // the start position: animate.py's files, ranks, turns and height, on the lift of the board's feet
+  assert.match(fly, /lift\.location = \(0, 0, R_K \* S\)/); assert.match(shot, /lift\.position\.z = R_K \* S/);
+  assert.match(fly, /z = T \+ 4\.5/); assert.match(shot, /\(T \+ 4\.5\) \* S/);
+  // the board's dimensions, as its build report says (out/ is built, not kept: only where it has been)
+  const built = new URL("../out/board/report.json", import.meta.url);
+  if (existsSync(built)) {
+    const report = JSON.parse(readFileSync(built, "utf8")).params;
+    for (const k of ["T", "WELL_D", "PIECE_H", "R_K"]) assert.ok(loops.includes(`${k} = ${report[k].toFixed(1)}`), `${k} as the board's report says`);
+  }
+  globalThis.document ??= { documentElement: { dataset: {} } };
+  globalThis.matchMedia ??= () => ({ matches: false });
+  const want = [];
+  for (const [side, sgn, rot] of [["red", -1, 0], ["black", 1, 180]]) {
+    const back = ["Chariot", "Horse", "Elephant", "Advisor", "General", "Advisor", "Elephant", "Horse", "Chariot"];
+    back.forEach((k, i) => want.push([side, k, 23 * (i - 4), sgn * 103.5, rot]));
+    for (const x of [-69, 69]) want.push([side, "Canon", x, sgn * 57.5, rot]);
+    for (let i = 0; i < 9; i += 2) want.push([side, "Soldier", 23 * (i - 4), sgn * 34.5, rot]);
+  }
+  assert.match(fly, /\(\("red", -1, 0\.0\), \("black", 1, 180\.0\)\)/);
+  assert.match(fly, /\(x, sgn \* 103\.5, z\)/); assert.match(fly, /\(x, sgn \* 57\.5, z\)/); assert.match(fly, /\(x, sgn \* 34\.5, z\)/);
+  const start = new Function(`${loops.match(/const BACK = [^\n]+/)[0]}\n${loops.match(/const FILES = [^\n]+/)[0]}\nreturn ${loops.slice(loops.indexOf("export const START = ") + 21, loops.indexOf("\n", loops.indexOf("...FILES.filter")) )};`)();
+  assert.deepEqual(start.map(r => r.map(v => typeof v === "number" ? +v.toFixed(1) : v)), want.map(r => r.map(v => typeof v === "number" ? +v.toFixed(1) : v)));
+});
