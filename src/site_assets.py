@@ -2,7 +2,6 @@
 python3 -I src/site_assets.py   (after `just render` and `just art`)"""
 
 import os
-import shutil
 import subprocess
 
 ROOT = os.getcwd()
@@ -28,8 +27,6 @@ for f in sorted(os.listdir(G)):
         continue
     sub = "lineage" if f.startswith("lineage-") else "tops"
     magick(os.path.join(G, f), os.path.join(IMG, sub, f.replace("lineage-", "")), "-resize", "360x360")
-shutil.copyfile(os.path.join(ROOT, "out", "board", "guide-preview.png"), os.path.join(IMG, "guide.png"))
-shutil.copyfile(os.path.join(ROOT, "out", "board", "face-preview.png"), os.path.join(IMG, "face.png"))
 total = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(DOCS) for f in fs)
 print("docs/ is %.1f MB" % (total / 1e6))
 

@@ -242,33 +242,42 @@ site use the custom domain, and `tests/test_site.py` holds that.
     per page and `<use>`d by every board. Each face feature the design leaves out leaves the 2D boards too
     (`xq-no-<id>`, from studio.json's features printed on the face). Black at the bottom turns the face round. Without a design (or with the first theme,
     or "Show the original") the boards show the studio's first theme, as the 3D board does: every board colour is a
-    `var(--xq-…, <the first theme's>)` in `guide.css`/`play.css`, and the guide, the play page and the landing page
-    (its Play board) carry its tops' filters in a static `#xq-defs0`; both are `design.js` `defaultLook()`, which `tests/design.test.mjs` holds them to.
+    `var(--xq-…, <the first theme's>)` in `guide.css`/`play.css` (a standing piece's are site.css's literals), and the
+    guide and the landing page carry the first theme's lineage filter in a static `#xq-defs0`; all are `design.js`
+    `defaultLook()`, which `tests/design.test.mjs` and `tests/pieces-alone.test.mjs` hold them to.
     A design equal to the first theme with nothing left off counts as none: no note, no classes, no custom
     properties. The parity is measured on the drawn boards against `play3d.js` `albedo()` (the live materials).
-    Cards' tops and lineage tiles, the picker and the rules card keep their images without a design.
+    Without a design every piece standing alone and every lineage tile shows the first theme too, and so do the
+    landing page's 3D models (viewer.js `FIRST`, by slot, lit as the studio lights the set; held to `readDesign()`).
   - **First paint:** the `<script id="xq-look">` in the heads of index.html, guide.html and play.html (the same script
     on each, a test holds it) applies the cached look (root classes, custom properties, the filters' markup);
     try-moves.js `lookNow()` does the same for a page without it. The play page's own marks (play.css), the HUD's turn
-    disc and its top images take the design too; its note sits under the 2D/3D switch.
+    disc and its pieces take the design too; its note sits under the 2D/3D switch.
     `design.js` itself loads (by a dynamic import from try-moves.js and viewer.js) only when a design of the reader's
     own is saved (`wanted()`: the studio saves its first theme the moment it opens, and that one, once its look is
     cached, needs nothing), or once the studio saves one in another tab: a reader without one loads nothing more.
-    viewer.js shows its models only once the design is read.
-  - **A piece is drawn as printed, never as a recoloured image:** try-moves.js `piece()` (on every board) is its disc
+    viewer.js shows its models only once the design is read; without one, in the first theme at once.
+  - **A piece is drawn as printed, never as a recoloured image:** `docs/js/piece.js` `piece()` (every board, through
+    try-moves.js) and `icon()` (a piece standing alone: the Learn picker and cards, the play page's setup, tray, card
+    and advisor, the landing and studio pickers, the rules card; class `xq-pc`) are its disc
     (17.84 mm), its glyph as inlaid (`docs/data/tops.svg`, the fourteen glyphs' own outlines from `out/glyphs/`, made
     by `src/face_web.py` like the face, held by `tests/test_face_web.py`) and its rim, the body's band out to the
     piece's edge, 21.4 mm (`PIECE`, from `src/pieces.py`), each its side's slot (`--xq-red-disc`, `--xq-red-glyph`,
     `--xq-red-body`, …). A filter on an SVG `<image>` drew the tops washed out in WebKit below the image's own size
     (an HTML `<img>` under the same filter is fine). **Lineage tiles are recoloured, never redrawn:** an SVG
     `feColorMatrix` maps the image's luminance between its two tones (`TONES`, from `src/glyphs.py` preview()) onto
-    the design's two colours. Figures that teach (a top in a card, a lineage tile: class `xq-top`/`xq-lin`) follow the design
-    only at 3:1 or better, as `test_studio.py` holds the themes' inlays.
+    the design's two colours, and the tile is clipped round, as the well it lines (r 11 mm of the 23 mm tile).
+    Figures that teach (a piece standing alone, a lineage tile: `xq-pc`, `xq-lin`) follow the design only at 3:1 or
+    better (`xq-tops-red`, `xq-tops-black`, `xq-tiles`), as `test_studio.py` holds the themes' inlays; the studio's
+    picker wears the design being made (studio.js `paint()`).
   - **Marks** take the light or dark set by contrast against the field (`marksFor`; tested at 3:1 on every catalogue
     colour). Under the note (`.xq-note`, static and translated), "Show the original" sets `xq-original`: the design is
     kept and every page shows the first theme until it's turned back.
-  - Not themed on purpose: renders, photos and loops (`docs/img/*.jpg`, `docs/media/`), the studio (it is the design),
-    the rules card (printed on paper), the favicon and the site's own UI.
+  - Not themed on purpose: photos, the studio (it is the design), the rules card (printed on paper: the first theme),
+    the icons and the site's own UI. **The icons** (`docs/img/icon.svg`, `icon-48.png`, `apple-touch-icon.png` on the
+    site's brown) are the black chariot's piece in the first theme, rim and all, made by `src/icons.py` (run by
+    `just i18n`) from `docs/data/tops.svg`, `src/pieces.py`'s measures and `data/studio.json`; `tests/test_icons.py`
+    holds them and every page's links.
 - **The renders in the reader's design:** every still of the set, and each loop's key frame, follows the reader's
   studio design (only for a reader with a design of their own).
   - **Marking:** a picture or a loop carries `data-render="<shot>"`, the shot named after its own image

@@ -175,14 +175,15 @@ def rewrite_urls(soup):
 
 ASSETS = ["css/site.css", "css/guide.css", "css/studio.css", "css/card.css", "css/play.css", "js/viewer.js",
           "js/terms.js", "js/studio.js", "js/studio-download.js", "js/try-moves.js", "js/play.js",
-          "js/lessons-ui.js"]
+          "js/lessons-ui.js", "js/piece.js", "data/tops.svg"]
 
 
 # a module's own imports, stamped the same way: the page names the module by its hash, but the files it imports would
 # otherwise be served from a cache, old, beside the new module (try-moves.js needs moves.js's newest exports). In order:
 # a module stamped here is stamped into the ones after it as it will be served, so one run settles every hash. play.js
 # names its worker, play-worker.js, the same way.
-MODULE_IMPORTS = {"js/try-moves.js": ["js/moves.js", "js/design.js"], "js/play3d.js": ["js/board3d.js", "js/design.js"],
+MODULE_IMPORTS = {"js/piece.js": [], "js/try-moves.js": ["js/moves.js", "js/design.js", "js/piece.js"],
+                  "js/play3d.js": ["js/board3d.js", "js/design.js"],
                   "js/advise.js": ["js/moves.js"], "js/advisor.js": ["js/advise.js", "js/moves.js"],
                   "js/play-state.js": ["js/moves.js"],
                   "js/lessons.js": ["js/moves.js", "js/play-state.js"],
@@ -190,14 +191,14 @@ MODULE_IMPORTS = {"js/try-moves.js": ["js/moves.js", "js/design.js"], "js/play3d
                   "js/review.js": ["js/moves.js", "js/advise.js"],
                   "js/play.js": ["js/moves.js", "js/try-moves.js", "js/play-worker.js", "js/play3d.js", "js/advise.js",
                                  "js/advisor.js", "js/play-state.js", "js/review.js"],
-                  "js/viewer.js": ["js/design.js"], "js/studio.js": ["js/design.js"],
+                  "js/viewer.js": ["js/design.js", "js/piece.js"], "js/studio.js": ["js/design.js", "js/piece.js"],
                   "js/loops.js": ["js/design.js"], "js/renders.js": ["js/design.js", "js/loops.js"],
                   "js/terms.js": ["js/renders.js"]}
 
 
-# data a module names by its address, stamped the same way: the printed board face every 2D board draws from
-# (src/face_web.py), which try-moves.js names for every page's <use> elements
-MODULE_DATA = {"js/try-moves.js": ["data/board-face.svg", "data/tops.svg"]}
+# data a module names by its address, stamped the same way: the printed board face and the tops' glyphs every 2D
+# board and every piece standing alone draw from (src/face_web.py), named for every page's <use> elements
+MODULE_DATA = {"js/try-moves.js": ["data/board-face.svg"], "js/piece.js": ["data/tops.svg"]}
 
 
 def digest(text):
@@ -229,7 +230,7 @@ def stamp(html, page=None, modules=None):
         if not os.path.exists(os.path.join(DOCS, asset)):
             continue
         v = digest((modules or {}).get(asset) or open(os.path.join(DOCS, asset), "rb").read())
-        html = re.sub(r"(%s)\?v=[^\"']*" % re.escape(asset), r"\1?v=" + v, html)
+        html = re.sub(r"(%s)\?v=[^\"'#]*" % re.escape(asset), r"\1?v=" + v, html)  # a <use>'s #id stays
     # the release every download and release link names: pyproject.toml's version (a pre-release never answers
     # /releases/latest, so links name the tag)
     import tomllib

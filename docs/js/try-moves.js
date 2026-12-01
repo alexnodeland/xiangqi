@@ -12,6 +12,7 @@
 // Every sentence and name this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json
 // "js" (tests/moves.test.mjs checks every one).
 import { SCENARIOS, analyse, explain, pieceAt, play, reachable } from "./moves.js?v=5b13de99b0";
+import { MM, PIECE, TOPS, icon, piece, rim, topId } from "./piece.js?v=cc7e161f3d";
 
 export const ROOT = document.documentElement.dataset.root || "";
 export const LANG = window.XQ_LANG || "en", EN = LANG === "en";
@@ -50,7 +51,7 @@ const wanted = storage => {
 };
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: no design */ }
-const withDesign = () => import("./design.js?v=8c2b629210").then(m => m.start()).catch(() => {});
+const withDesign = () => import("./design.js?v=ee6ea18431").then(m => m.start()).catch(() => {});
 if (store && wanted(store)) {
   lookNow(store, document.documentElement, window);
   withDesign();
@@ -167,7 +168,6 @@ export function diagram(spec) {
 // for point. Inside it the body, the field and the printed face: the face is data/board-face.svg, the print's own
 // outlines (src/face_web.py, from src/boardface.py's out/board/face.json), drawn once and used by every board.
 export const X = i => 60 + 100 * i, Y = j => 118 + 100 * j;
-export const MM = 100 / 23;  // units a millimetre
 export const BODY = { x: 112.5, y: 123 };  // the open board's half-extents, mm
 export const VIEW = { x: 460 - BODY.x * MM, y: 568 - BODY.y * MM, w: 2 * BODY.x * MM, h: 2 * BODY.y * MM };
 export const VIEWBOX = `${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`;
@@ -177,22 +177,8 @@ export const pct = (x, y) => ({ left: (x - VIEW.x) / VIEW.w * 100, top: (y - VIE
 // same ids), and the sheet that holds them; src/i18n.py stamps its address with its contents' hash
 export const FACE = ["lines", "river", "palace", "numbers", "talk"];
 export const SHEET = `${ROOT}data/board-face.svg?v=a104e233fb`;
-const FILE = { cannon: "canon" };
-export const top = p => `${ROOT}img/tops/${p.side}-${FILE[p.kind] || p.kind}.png`;
-// A piece seen from above, as printed (src/pieces.py): its top's disc, the recess 17.84 mm across; the glyph inlaid
-// in it, drawn from the print's own outlines (data/tops.svg, src/face_web.py); and its rim, the body's band out to the
-// piece's edge, 21.4 mm across. Each is its slot's colour (guide.css, site.css): the 3D board's pieces from straight
-// above, and the same in every browser (an image recoloured by a filter drew washed out in WebKit below its own size).
-const r2 = v => Math.round(v * 100) / 100;
-export const PIECE = { r: r2(10.704 * MM), disc: r2(8.918 * MM) };
-export const TOPS = `${ROOT}data/tops.svg?v=301083f295`;
-/** A top's id in data/tops.svg (and its image's name in img/tops/): red-chariot, black-canon, … */
-export const topId = p => `${p.side}-${FILE[p.kind] || p.kind}`;
-/** A piece's rim: its body's band, from the top's disc to the piece's edge (guide.css .rim, stroke-width the band). */
-export const rim = (p, cx = 0, cy = 0) => `<circle class="rim ${p.side}" cx="${cx}" cy="${cy}" r="${r2((PIECE.r + PIECE.disc) / 2)}"/>`;
-/** A piece at (cx, cy) in a board's units: its disc, its glyph and its rim. */
-export const piece = (p, cx = 0, cy = 0) => `<circle class="disc ${p.side}" cx="${cx}" cy="${cy}" r="${PIECE.disc}"/>` +
-  `<use class="glyph ${p.side}" href="${TOPS}#${topId(p)}" transform="matrix(${MM / 100} 0 0 ${-MM / 100} ${cx} ${cy})"/>${rim(p, cx, cy)}`;
+// a piece as printed, on a board and standing alone (piece.js)
+export { MM, PIECE, TOPS, icon, piece, rim, topId };
 /**
  * The board, as the inside of an <svg viewBox="VIEWBOX">: the body (slot 1), the field (slot 2) and the printed face
  * (slot 3), then empty layers for marks under the pieces, the pieces and marks over them. The face is in the sheet's

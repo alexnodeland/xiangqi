@@ -93,7 +93,7 @@
 .pw-pick{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;max-width:600px}
 .pw-pick button{aspect-ratio:1;border-radius:50%;border:2.5px solid transparent;padding:0;background:var(--tile);cursor:pointer;overflow:hidden;
   transition:transform .15s,border-color .15s;box-shadow:0 1px 0 rgba(0,0,0,.2)}
-.pw-pick button img{width:100%;height:100%;border-radius:50%;display:block}
+.pw-pick button .xq-pc{width:100%;height:100%}
 .pw-pick button svg{width:100%;height:100%;display:block}
 .pw-pick .kb{fill:var(--xq-field,#6F5034)}.pw-pick .kl{fill:none;stroke:var(--xq-line,#F7E6DE);stroke-width:1.6}
 .pw-pick button[aria-selected=true]{border-color:var(--bronze);transform:translateY(-2px)}
@@ -122,7 +122,7 @@
 .pw-toggle button{flex:1;min-height:40px;border-radius:999px;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);font:700 15px/1 var(--kai);cursor:pointer}
 .pw-toggle button[aria-pressed=true]{background:var(--board);border-color:var(--board);color:var(--line)}
 .sd-head{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
-.sd-head .topimg{width:64px;height:64px;border-radius:50%;display:block}
+.sd-head .topimg{width:64px;height:64px}
 .sd-top{margin:.25em 0 0;font-size:14px;color:var(--mute)}
 details.sd-more{border-top:1px solid var(--rule)}
 details.sd-more summary{cursor:pointer;padding:10px 0;font:700 15.5px/1.3 var(--kai);list-style:none;display:flex;align-items:center;gap:8px}

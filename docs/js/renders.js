@@ -11,7 +11,7 @@
 // (nothing downloads or plays), with a small button to play the original, in the original colours.
 // "Show the original", or no design, puts every original back. Loaded by js/terms.js, only with a design of the
 // reader's own, or for every visitor once RENDERS_FOR_ALL there is true.
-import { load, materials, parse, start as designStart, state } from "./design.js?v=8c2b629210";
+import { load, materials, parse, start as designStart, state } from "./design.js?v=ee6ea18431";
 
 const ROOT = document.documentElement.dataset.root || "";
 const CACHE = "xq-renders-1";
@@ -211,7 +211,7 @@ const loopsShown = new Map();  // video -> {poster, dataPoster, controls, url, p
 export const LIVE = new Set(["fold", "flyover"]);
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let loops = null;
-const liveLoops = () => loops || (loops = import("./loops.js?v=aae0d867f8").catch(e => { loops = null; throw e; }));  // not kept if it fails
+const liveLoops = () => loops || (loops = import("./loops.js?v=d6833220c7").catch(e => { loops = null; throw e; }));  // not kept if it fails
 
 /** The button over a loop's still that plays the original video, in its original colours, and goes back. */
 function control(v, s) {

@@ -34,7 +34,7 @@
 /* how each piece moves: its red top, its name and both characters, and the guide's own line from data/set.json */
 .cmoves{list-style:none;margin:0;padding:0;display:grid;gap:.22em}
 .cmoves li{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:.6em;align-items:center}
-.cmoves img{width:2.6em;height:2.6em;border-radius:50%;border:.07em solid #b5a68c}
+.cmoves .xq-pc{width:2.6em;height:2.6em;flex:none}
 .cmoves b{font:700 1.1em/1.2 var(--kai);color:var(--c-brown)}
 .cmoves .alt{font-family:var(--kai);color:var(--c-mute);margin-right:.3em}
 

@@ -2,12 +2,14 @@
 // made in localStorage "xq-studio", as the query string of its link: d=1&board=<slot 1>.<slot 2>.<slot 3>&red=…&black=…
 // &off=<features left off>&view=…, each colour a Bambu product code or six hex digits. This module reads it, resolves
 // it into colours by role, and applies them:
-// - the 2D drawings (try-moves.js boards and diagrams, the guide's board, piece tops and lineage tiles) take CSS custom
-//   properties on the root (--xq-field, --xq-line, …), and SVG filters that recolour the rendered top and lineage images
-//   (their luminance mapped between the design's two colours, so the traced outlines and their edges stay exactly as
-//   rendered). A 2D board is the 3D board seen from above: every role is a slot's colour as the 3D material has it.
-//   Without a design the boards show the studio's first theme, as the 3D board does: the fallbacks in guide.css and
-//   play.css, and the filters in the guide's and the play page's static #xq-defs0, are defaultLook() (a test holds it);
+// - the 2D drawings (try-moves.js boards and diagrams, pieces standing alone, lineage tiles) take CSS custom
+//   properties on the root (--xq-field, --xq-line, --xq-red-disc, …), and an SVG filter that recolours the lineage
+//   images (their luminance mapped between the design's two colours, so the traced outlines and their edges stay
+//   exactly as rendered). A piece is drawn as printed (piece.js), never a recoloured image. A 2D board is the 3D board
+//   seen from above: every role is a slot's colour as the 3D material has it. Without a design everything shows the
+//   studio's first theme, as the 3D board does: the fallbacks in guide.css and play.css, the colours of a piece
+//   standing alone in site.css, and the lineage filter in the static #xq-defs0 of the pages that show tiles, are
+//   defaultLook() (a test holds them to it);
 // - the 3D models (viewer.js) take one material per filament slot, with the studio's finish per Bambu line.
 // A design that matches the studio's first theme with nothing left off is no design: no note, no root classes, no
 // custom properties (the fallbacks already draw it). Resolving needs data/studio.json and bambu-pla.json, so
@@ -26,11 +28,9 @@ export const FINISH = { "PLA Basic": [0.5, 0], "PLA Matte": [0.88, 0], "PLA Silk
 // Bambu lists its whites as #FFFFFF and its blacks as #000000; no plastic is that pure, so the site softens them
 export const SOFT = { "#FFFFFF": "#F1EEE8", "#000000": "#1E1D1C" };
 
-// The rendered images' own two tones (src/glyphs.py preview(); src/site_assets.py resizes them): a red top's off-white
-// disc and black glyph, a black top's black disc and off-white glyph, a lineage tile's floor and inlay. [r, g, b]
+// The rendered lineage images' own two tones (src/glyphs.py preview(); src/site_assets.py resizes them): a tile's
+// floor and inlay. [r, g, b]
 export const TONES = {
-  red: { disc: [225, 222, 214], glyph: [20, 20, 20] },
-  black: { disc: [40, 40, 40], glyph: [235, 232, 224] },
   lineage: { floor: [211, 183, 167], form: [90, 62, 20] },
 };
 // The move marks, by contrast against the field: the site's own light set (guide.css) on a dark field, a dark one on a
@@ -150,13 +150,14 @@ export function roles(m) {
 
 /**
  * The boards' look with no design (or the first theme, or "Show the original"): the studio's first theme, as the 3D
- * board shows it. {vars, defs0}: the custom properties' values, which guide.css and play.css carry as their fallbacks,
- * and #xq-defs0, the filters that recolour a board's tops, which the guide and the play page carry in their markup.
+ * board shows it. {vars, defs0}: the custom properties' values, which guide.css and play.css carry as their fallbacks
+ * (and site.css as a standing piece's colours), and #xq-defs0, the filter that recolours a lineage tile, which the
+ * pages that show tiles carry in their markup.
  */
 export function defaultLook(studio, catalogue) {
   const t = studio.themes[0], m = materials({ colours: { board: t.board, red: t.red, black: t.black }, off: new Set() }, catalogue);
   return { vars: roles(m), defs0: `<svg id="xq-defs0" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>` +
-    filter("xq-top0-red", topMatrix(m, "red")) + filter("xq-top0-black", topMatrix(m, "black")) + "</defs></svg>" };
+    filter("xq-lin0", linMatrix(m)) + "</defs></svg>" };
 }
 
 /**
@@ -164,7 +165,7 @@ export function defaultLook(studio, catalogue) {
  * custom: the design differs from the site's own look (the note shows). vars: CSS custom properties for the 2D roles,
  * only when its colours differ. cls: the root's classes (xq-theme when the colours differ; xq-tops-red, xq-tops-black
  * and xq-tiles where the guide's figures stay legible in them; xq-no-<feature> for each of the face's inscriptions,
- * which every 2D board shows). defs: the SVG filters for the tops (on a board and in a card) and the lineage tiles.
+ * which every 2D board shows). defs: the SVG filter for the lineage tiles.
  */
 export function resolve(stored, studio, catalogue) {
   const design = parse(stored, studio, catalogue), d = differs(design, studio);
@@ -190,15 +191,13 @@ export function resolve(stored, studio, catalogue) {
   return look;
 }
 
-// The filters: a top's or a tile's luminance mapped between the design's two colours. A piece on a board takes its
-// top's filter on its image, and its rim is a circle of its own in the body's colour (--xq-red-body, --xq-black-body),
-// over the disc's outer band: the 2D board is the 3D board seen from above.
+// The filter: a lineage tile's luminance mapped between the design's two colours (the tray's floor is the body, the
+// inlay slot 2). A piece is drawn, not filtered: its disc, glyph and rim take the roles' colours (piece.js).
 const filter = (id, matrix) => `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${matrix}"/></filter>`;
-const topMatrix = (m, side) => duotone(TONES[side].glyph, TONES[side].disc, m[side][2].hex, m[side][1].hex);
+const linMatrix = m => duotone(TONES.lineage.floor, TONES.lineage.form, m.board[0].hex, m.board[1].hex);
 function defs(m) {
   return `<svg id="xq-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>` +
-    filter("xq-top-red", topMatrix(m, "red")) + filter("xq-top-black", topMatrix(m, "black")) +
-    filter("xq-lin", duotone(TONES.lineage.floor, TONES.lineage.form, m.board[0].hex, m.board[1].hex)) + "</defs></svg>";
+    filter("xq-lin", linMatrix(m)) + "</defs></svg>";
 }
 
 // --- in the page -----------------------------------------------------------------------------------------------------

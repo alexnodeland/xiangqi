@@ -139,7 +139,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
   transition:transform .15s,border-color .15s;box-shadow:0 1px 0 rgba(0,0,0,.25)}
 @media(hover:hover){.picker button:hover{transform:translateY(-2px)}}
 .picker button:active{transform:translateY(-2px)}
-.picker button img{width:100%;height:100%;border-radius:50%}
+.picker button .xq-pc{width:100%;height:100%}
 .picker button[aria-pressed=true]{border-color:var(--bronze-lt);transform:translateY(-2px)}
 
 /* --- loops and sections ------------------------------------------------------------------------------------ */
@@ -351,12 +351,22 @@ a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent
 @media(hover:hover){.langs summary:hover,.langmenu a:not([aria-current]):hover{background:rgba(242,233,216,.1)}}
 .langs summary:active,.langmenu a:not([aria-current]):active{background:rgba(242,233,216,.1)}
 
-/* the reader's studio design (js/design.js): a piece top or lineage tile marked xq-top or xq-lin takes the design's
-   colours by an SVG filter (its luminance mapped between two of them) where they stay legible (the root's xq-tops-red,
-   xq-tops-black, xq-tiles), and a note says so wherever that happens; the note shows only while a design of the
-   reader's own is saved, and its switch shows the original instead */
-.xq-tops-red img.xq-top[src*="img/tops/red-"]{filter:url(#xq-top-red);clip-path:circle(49.5%)}
-.xq-tops-black img.xq-top[src*="img/tops/black-"]{filter:url(#xq-top-black);clip-path:circle(49.5%)}
+/* a piece standing alone (js/piece.js icon(): a picker, a card, the play page's tray): the printed piece, as on the
+   boards, its disc, glyph and rim each its slot's colour: the studio's first theme, or the reader's design where its
+   top stays legible (the root's xq-tops-red, xq-tops-black; design.js). A lineage tile is a well's floor, round as
+   the well (r 11 mm of the 23 mm tile), recoloured by an SVG filter (the image's luminance mapped between two
+   colours): the first theme's (#xq-lin0, in the pages that show tiles), or the design's where it stays legible
+   (xq-tiles). A note says so wherever the design shows; it shows only while a design of the reader's own is saved,
+   and its switch shows the original instead */
+.xq-pc{display:block;overflow:visible}
+.xq-pc .rim{fill:none;stroke-width:7.77}
+.xq-pc .disc.red{fill:#F7E6DE}.xq-pc .glyph.red{fill:#1E1D1C}.xq-pc .rim.red{stroke:#847D48}
+.xq-pc .disc.black{fill:#1E1D1C}.xq-pc .glyph.black{fill:#F7E6DE}.xq-pc .rim.black{stroke:#847D48}
+.xq-tops-red .xq-pc .disc.red{fill:var(--xq-red-disc)}.xq-tops-red .xq-pc .glyph.red{fill:var(--xq-red-glyph)}
+.xq-tops-red .xq-pc .rim.red{stroke:var(--xq-red-body)}
+.xq-tops-black .xq-pc .disc.black{fill:var(--xq-black-disc)}.xq-tops-black .xq-pc .glyph.black{fill:var(--xq-black-glyph)}
+.xq-tops-black .xq-pc .rim.black{stroke:var(--xq-black-body)}
+img.xq-lin{clip-path:circle(47.83%);filter:url(#xq-lin0)}
 .xq-tiles img.xq-lin{filter:url(#xq-lin)}
 .xq-note{display:none;margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--mute)}
 .xq-saved .xq-note{display:block}

@@ -25,10 +25,10 @@
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
 import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=5b13de99b0";
-import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, pct, piece, t, top } from "./try-moves.js?v=3196dfcff6";
+import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=ca7c852347";
 import { card as cardOf, hinted as hintedState, look, readings, tap, wordsFor } from "./play-state.js?v=8b7802d445";
 import { ideasOfChoice } from "./advise.js?v=9a46da5882";
-import * as advisor from "./advisor.js?v=ffe0a76544";
+import * as advisor from "./advisor.js?v=b577cc4156";
 import * as review from "./review.js?v=aa376c63af";
 
 const HANS = LANG === "zh-Hans";
@@ -341,7 +341,7 @@ function openCard(p) {
   if (!p) return;
   if (!DATA || !GUIDE) { say(t("The pieces didn't load. Try reloading the page.")); return; }
   const c = cardOf(DATA, GUIDE, p.side, p.kind, PAGE_LANG), title = cap(name(p)), end = EN ? "." : "。";
-  const html = `<div class="pc-head"><img class="pc-top xq-top" src="${top(p)}" alt="${esc(c.top)}" width="88" height="88">` +
+  const html = `<div class="pc-head">${icon(p, c.top, "pc-top")}` +
     `<div class="pc-name"><b>${esc(title)}</b><span class="sr">${esc(c.char)}</span>${stackOf(c.char, [c.pinyin], [c.jyutping])}</div>` +
     `<button type="button" class="adv-x" aria-label="${esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>` +
     `<p class="pc-story"><b>${esc(t("Top:"))}${SP}${esc(c.top)}${end}</b>${SP}${esc(c.story)}</p>` +
@@ -1369,11 +1369,11 @@ const CTX = {
     let sub = "";
     if (!mine && l.threats.length) {
       const few = l.threats.length <= 2;  // three or more: their tops alone (their names stay for the screen reader)
-      const items = l.threats.map(q => `<span class="tgt"><img class="ctx-mini xq-top" src="${top(q)}" alt="" width="22" height="22">` +
+      const items = l.threats.map(q => `<span class="tgt">${icon(q, "", "ctx-mini")}` +
         `<span${few ? "" : ' class="sr"'}>${esc(plain(q))}</span></span>`);
       sub = fill(esc(t("attacks your {pieces}")), { pieces: list(items) });
     } else if (cueAt && cueAt.x === p.x && cueAt.y === p.y) sub = esc(t("Tap again for its card"));
-    return `<img class="ctx-top xq-top" src="${top(p)}" alt="" width="34" height="34"><div class="ctx-body"><p class="ctx-text">${head}</p>` +
+    return `${icon(p, "", "ctx-top")}<div class="ctx-body"><p class="ctx-text">${head}</p>` +
       (sub ? `<p class="ctx-sub">${sub}</p>` : "") + "</div>";
   },
   // [▶ Play it] 傌二進三 · Why ▸ / what it's for, in a line
@@ -1455,7 +1455,7 @@ function load3d() {
     note.hidden = false;
     note.textContent = t("Loading the 3D board…");
     const box = field.querySelector(".play3d");
-    loading3d = import("./play3d.js?v=41c169007f").then(m => m.start(box, {
+    loading3d = import("./play3d.js?v=b7bc222da2").then(m => m.start(box, {
       root: ROOT, reduced: REDUCE.matches, onTap: (x, y) => choose(x, y, false), onFrame: numbers,
       onProgress: f => { note.textContent = fill(t("Loading the 3D board: {p}%"), { p: Math.round(f * 100) }); },
     })).then(v => { view3d = v; v.draw(marks()); note.hidden = true; return v; }, e => { note.hidden = true; loading3d = null; throw e; });
@@ -1540,7 +1540,7 @@ build();
 advisor.init({
   t, fill, esc, cap, en: EN, hans: HANS, name, plain, where, you: () => you, announce, chev: CHEV,
   advisor: side => (words() ? W.pieces[side].advisor : side === "red" ? "仕" : "士"),
-  top: side => top({ side, kind: "advisor" }),
+  icon: (side, cls) => icon({ side, kind: "advisor" }, "", cls),
   open: (kind, el, onClose) => (kind === "note" ? noteOpen(el, onClose) : trayOpen(kind, el, onClose)),
   close: kind => (kind === "note" ? noteClose() : trayClose(kind)),
 }, () => draw());

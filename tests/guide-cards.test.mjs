@@ -15,7 +15,7 @@ const SET = JSON.parse(read("docs/data/set.json"));
 globalThis.window = globalThis;
 globalThis.document = { documentElement: { dataset: {} } };
 globalThis.matchMedia = () => ({ matches: false });
-const { diagram, grid, piece, X, Y, VIEWBOX } = await import("../docs/js/try-moves.js");
+const { diagram, grid, icon, piece, X, Y, VIEWBOX } = await import("../docs/js/try-moves.js");
 
 test("the move guide's data covers the seven pieces, in the lid's order, on their own grids", () => {
   assert.deepEqual(GUIDE.pieces.map(d => d.id), ["general", "advisor", "elephant", "horse", "chariot", "cannon", "soldier"]);
@@ -61,7 +61,7 @@ test("the Learn page's widget: one card per piece, built from the data, each wit
     querySelector: () => node(), querySelectorAll: () => [] };
   const files = { "data/set.json": SET, "data/move-guide.json": GUIDE };
   const fetchStub = async url => ({ json: async () => files[url] });
-  const M = { diagram, grid, piece, X, Y, VIEWBOX, mount: (target, kind) => mounted.push(kind) };
+  const M = { diagram, grid, icon, piece, X, Y, VIEWBOX, mount: (target, kind) => mounted.push(kind) };
   // the cards are strings built apart from the page's wiring: the script hands its builders back to the test
   const run = new Function("document", "window", "fetch", "matchMedia", "location", "history", "addEventListener", "__M",
     script.replace(/import\("\.\/" \+ R \+ "js\/try-moves\.js\?v=[0-9a-f]+"\)/, "Promise.resolve(__M)") + "\n;return { cardOf, startOf };");
@@ -97,7 +97,8 @@ test("the Learn page's widget: one card per piece, built from the data, each wit
     // and every footnote its data cites
     for (const k of ["red", "black"]) {
       const d = p[k], i = at(`<div class="side ${k}">`), part = body.slice(i, body.indexOf("</details></div>", i));
-      assert.ok(part.includes(`img/tops/${k}-`) && part.includes(d.pinyin) && part.includes(d.jyutping), `${id} ${k} head`);
+      // the top is the printed piece, named by what its top shows
+      assert.ok(part.includes(icon({ side: k, kind: id }, d.top, "topimg")) && part.includes(d.pinyin) && part.includes(d.jyutping), `${id} ${k} head`);
       assert.equal((part.match(/<details class="sd-more">/g) || []).length, 2, `${id} ${k} story and saying folded`);
       assert.ok(part.includes(`img/lineage/${k}-`) && part.includes(d.saying.text), `${id} ${k} tile and saying`);
       for (const key of Object.keys(d.refs || {})) assert.ok(part.includes(`data-term="fn:${id}/${k}/${key}"`), `${id} ${k} footnote ${key}`);

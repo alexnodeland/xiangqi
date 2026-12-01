@@ -5,6 +5,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { icon } from "./piece.js?v=cc7e161f3d";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // The Chinese pages live one directory down and carry their strings (src/i18n.py): ROOT finds the shared files,
@@ -25,8 +26,9 @@ const load = url => {
 
 // The reader's studio design (js/design.js), when one is saved: the models wear its colours, one material per filament
 // slot with the finish of its Bambu line, lit as the studio lights them, and leave off its inscriptions as the studio
-// does (each prints in the slot around it). Without one, or with "Show the original", they keep their own materials
-// and light. The module loads only when a design of the reader's own is saved.
+// does (each prints in the slot around it). Without one, or with "Show the original", or a design that keeps the
+// first theme's colours, they wear the studio's first theme (FIRST), as every 2D board and the play page's 3D board
+// show the set, lit the same way. The module loads only when a design of the reader's own is saved.
 // whether a saved design needs design.js: any but one whose cached look is the site's own (the studio saves its first
 // theme the moment it opens, so a reader who has only looked at the studio has that one saved, and loads nothing more)
 const wanted = storage => {
@@ -38,39 +40,46 @@ const wanted = storage => {
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: no design */ }
 let D = null, look = null;  // design.js, and its state once read
-const OWN = new WeakMap(), slotMats = {}, stages = [];
+const OWN = new WeakMap(), slotMats = {}, firstMats = {}, stages = [];
+// The studio's first theme by slot, [hex as the site shows it, roughness, metalness] (board3d.js readDesign() without a
+// design; tests/design.test.mjs holds the two equal), and each mesh's slot by its name, as the studio's slots have it
+// (design.js meshSlot() for every node of every model, held the same way): what the set wears without a design.
+const FIRST = { board: [["#D3B7A7", 0.88, 0], ["#6F5034", 0.5, 0], ["#F7E6DE", 0.5, 0]],
+  red: [["#847D48", 0.5, 0], ["#F7E6DE", 0.5, 0], ["#1E1D1C", 0.5, 0]], black: [["#847D48", 0.5, 0], ["#1E1D1C", 0.5, 0], ["#F7E6DE", 0.5, 0]] };
+const SLOTS = [[/^board-body-/, "board", 1], [/^board-(field|lineage|guide)/, "board", 2], [/^board-/, "board", 3],
+  [/^(red|black)-[a-z]+-body$/, "", 1], [/^(red|black)-[a-z]+-(disc|text|bottom)$/, "", 2], [/^(red|black)-[a-z]+-glyph$/, "", 3]];
+const slotOf = name => { for (const [re, group, slot] of SLOTS) { const m = name.match(re); if (m) return { group: group || m[1], slot }; } return null; };
+// lit as the studio lights the set, with a design or without
 function light(S) {
-  const on = !!(look && look.applied && look.materials);
-  S.renderer.toneMapping = on ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
-  S.renderer.toneMappingExposure = on ? 1 : S.exposure;
-  S.scene.environmentIntensity = on ? 0.6 : 1;
-  S.key.intensity = on ? 0.8 : 1.6;
+  S.renderer.toneMapping = THREE.NeutralToneMapping;
+  S.renderer.toneMappingExposure = 1;
+  S.scene.environmentIntensity = 0.6;
+  S.key.intensity = 0.8;
 }
 function dress(root) {
   if (!root) return;
-  const on = !!(look && look.applied && look.studio && look.design);
+  const designed = !!(look && look.applied && look.studio && look.design);
   const meshes = [];
   root.traverse(o => { if (o.isMesh) { if (!OWN.has(o)) OWN.set(o, o.material); meshes.push(o); } });
-  if (!on) { for (const o of meshes) o.material = OWN.get(o); return; }
-  const own = new Map();  // the models' own material for each slot, for a design that keeps their colours
   for (const o of meshes) {
-    const r = D.meshSlot(o.name, look.studio);
-    if (r && !own.has(r.group + r.slot)) own.set(r.group + r.slot, OWN.get(o));
-  }
-  for (const o of meshes) {
-    const r = D.meshSlot(o.name, look.studio, look.design.off);
+    // the slot it prints in: an inscription the design leaves off prints in the slot around it
+    const r = designed ? D.meshSlot(o.name, look.studio, look.design.off) : slotOf(o.name);
     if (!r) { o.material = OWN.get(o); continue; }
-    if (look.materials) {
-      const m = look.materials[r.group][r.slot - 1], k = r.group + r.slot;
+    const k = r.group + r.slot;
+    if (designed && look.materials) {
+      const m = look.materials[r.group][r.slot - 1];
       const x = slotMats[k] || (slotMats[k] = new THREE.MeshStandardMaterial());
       x.color.set(m.hex);
       x.roughness = m.roughness;
       x.metalness = m.metalness;
       o.material = x;
-    } else o.material = own.get(r.group + r.slot) || OWN.get(o);
+    } else {
+      const [hex, roughness, metalness] = FIRST[r.group][r.slot - 1];
+      o.material = firstMats[k] || (firstMats[k] = new THREE.MeshStandardMaterial({ color: hex, roughness, metalness }));
+    }
   }
 }
-const withDesign = () => import("./design.js?v=8c2b629210").then(m => {
+const withDesign = () => import("./design.js?v=ee6ea18431").then(m => {
   D = m;
   const restyle = () => { look = m.state; stages.forEach(light); dress(holder); dress(boardScene); };
   addEventListener("xqdesign:change", restyle);
@@ -218,7 +227,7 @@ for (const side of ["black", "red"]) {
     b.dataset.name = `${side}-${kind}`;
     b.setAttribute("aria-label", name);
     b.title = name;
-    b.innerHTML = `<img class="xq-top" src="${ROOT}img/tops/${side}-${kind}.png" alt="">`;
+    b.innerHTML = icon({ side, kind });
     b.addEventListener("click", () => show(b.dataset.name));
     picker.appendChild(b);
   }

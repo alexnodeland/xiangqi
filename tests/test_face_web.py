@@ -92,6 +92,6 @@ def test_tops_are_the_built_glyphs():
 
 def test_tops_sheet_holds_every_top():
     assert re.findall(r'<g id="([a-z-]+)">', TOPS) == fw.TOPS
-    tm = (ROOT / "docs" / "js" / "try-moves.js").read_text(encoding="utf-8")
+    piece = (ROOT / "docs" / "js" / "piece.js").read_text(encoding="utf-8")
     own = hashlib.sha256(TOPS.encode("utf-8")).hexdigest()[:10]
-    assert "data/tops.svg?v=%s`" % own in tm, "run `just i18n`"
+    assert "data/tops.svg?v=%s`" % own in piece, "run `just i18n`"

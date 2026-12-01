@@ -12,7 +12,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { save as keep } from "./design.js?v=8c2b629210";
+import { save as keep } from "./design.js?v=ee6ea18431";
+import { icon } from "./piece.js?v=cc7e161f3d";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // the Chinese pages live one directory down and carry their strings (src/i18n.py), as for js/viewer.js
@@ -206,6 +207,12 @@ function paint() {
     m.roughness = rough;
     m.metalness = metal;
   });
+  // the picker's pieces wear the design being made, as the set does (studio.css)
+  const pk = document.getElementById("picker");
+  if (pk) for (const side of ["red", "black"]) ["body", "disc", "glyph"].forEach((role, i) => {
+    const c = design.colours[side][i];
+    pk.style.setProperty(`--xq-${side}-${role}`, SOFT[hexOf(c)] || hexOf(c));
+  });
   dirty = true;
 }
 const roles = new Map();
@@ -398,7 +405,7 @@ for (const side of SIDES) {
     b.type = "button";
     b.dataset.view = `${side}-${kind}`;
     b.setAttribute("aria-pressed", "false");
-    b.innerHTML = `<img src="${ROOT}img/tops/${side}-${kind}.png" alt="">`;
+    b.innerHTML = icon({ side, kind });
     picker.appendChild(b);
   }
 }

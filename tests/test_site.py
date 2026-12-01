@@ -29,7 +29,7 @@ def test_local_references_exist():
         root = re.search(r'data-root="([^"]*)"', html)  # the scripts prefix their paths with it
         base = page.parent / (root.group(1) if root else "")
         for ref in re.findall(r'"((?:models|img|data)/[^"$]+)"', html):
-            if not (base / ref).exists():
+            if not (base / re.split(r"[?#]", ref)[0]).exists():  # a stamp, or a <use>'s #id
                 missing.append("%s -> %s" % (page.name, ref))
     assert not missing, missing
 

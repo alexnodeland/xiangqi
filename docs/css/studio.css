@@ -59,6 +59,9 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped slot in place itself 
 .spicker .side-label{color:var(--mute)}
 .spicker button{background:var(--tile);box-shadow:none;border-width:2.5px}
 .spicker button[aria-pressed=true]{border-color:var(--bronze)}
+/* its pieces in the design being made (studio.js paint()), not the site's look */
+.spicker .xq-pc .disc.red{fill:var(--xq-red-disc)}.spicker .xq-pc .glyph.red{fill:var(--xq-red-glyph)}.spicker .xq-pc .rim.red{stroke:var(--xq-red-body)}
+.spicker .xq-pc .disc.black{fill:var(--xq-black-disc)}.spicker .xq-pc .glyph.black{fill:var(--xq-black-glyph)}.spicker .xq-pc .rim.black{stroke:var(--xq-black-body)}
 
 /* themes: a little board and two pieces in the theme's nine colours */
 .themes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:8px}

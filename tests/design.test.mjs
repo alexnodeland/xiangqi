@@ -89,7 +89,8 @@ test("a design's colours become the 2D drawings' roles", () => {
   assert.equal(l.vars["--xq-black-disc"], softHex("11602"));
   assert.equal(l.vars["--xq-black-body"], softHex("10604"));
   assert.equal(l.vars["--xq-mark"], D.MARKS.dark.mark, "dark marks on a white field");
-  for (const id of ["xq-top-red", "xq-top-black", "xq-lin"]) assert.match(l.defs, new RegExp(`<filter id="${id}"`));
+  assert.match(l.defs, /<filter id="xq-lin"/);
+  assert.doesNotMatch(l.defs, /xq-top/, "a piece is drawn in its colours, never a recoloured image");
   assert.match(l.defs, /^<svg id="xq-defs"[^>]*>[\s\S]*<\/svg>$/);
   assert.doesNotMatch(l.defs, /NaN|undefined/);
   // the face's inscriptions leave the 2D boards when the design leaves them off; the tray's and lid's stay theirs
@@ -115,25 +116,21 @@ test("the marks stand out at 3:1 or more on every catalogue colour as the field,
 
 });
 
-test("the tops' filter maps each rendered tone exactly onto the design's colour", () => {
+test("the lineage filter maps each rendered tone exactly onto the design's colour", () => {
   const apply = (matrix, [r, g, b]) => {
     const m = matrix.split(" ").map(Number), v = [r / 255, g / 255, b / 255, 1];
     return [0, 1, 2].map(i => Math.round(255 * Math.min(1, Math.max(0, m[i * 5] * v[0] + m[i * 5 + 1] * v[1] + m[i * 5 + 2] * v[2] + m[i * 5 + 3] + m[i * 5 + 4]))));
   };
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-  for (const side of ["red", "black"]) {
-    const t = D.TONES[side], mat = D.duotone(t.glyph, t.disc, "#9D2235", "#E4BD68");
-    for (const [a, b] of [[apply(mat, t.glyph), rgb("#9D2235")], [apply(mat, t.disc), rgb("#E4BD68")]]) {
-      for (let i = 0; i < 3; i++) assert.ok(Math.abs(a[i] - b[i]) <= 1, `${side}: ${a} vs ${b}`);
-    }
-    // an edge pixel halfway between the tones lands halfway between the colours
-    const mid = t.glyph.map((v, i) => (v + t.disc[i]) / 2), got = apply(mat, mid), want = rgb("#9D2235").map((v, i) => (v + rgb("#E4BD68")[i]) / 2);
-    for (let i = 0; i < 3; i++) assert.ok(Math.abs(got[i] - want[i]) <= 2, `${side} edge: ${got} vs ${want}`);
+  const t = D.TONES.lineage, mat = D.duotone(t.floor, t.form, "#9D2235", "#E4BD68");
+  for (const [a, b] of [[apply(mat, t.floor), rgb("#9D2235")], [apply(mat, t.form), rgb("#E4BD68")]]) {
+    for (let i = 0; i < 3; i++) assert.ok(Math.abs(a[i] - b[i]) <= 1, `${a} vs ${b}`);
   }
+  // an edge pixel halfway between the tones lands halfway between the colours
+  const mid = t.floor.map((v, i) => (v + t.form[i]) / 2), got = apply(mat, mid), want = rgb("#9D2235").map((v, i) => (v + rgb("#E4BD68")[i]) / 2);
+  for (let i = 0; i < 3; i++) assert.ok(Math.abs(got[i] - want[i]) <= 2, `edge: ${got} vs ${want}`);
   // the rendered images still have those tones (src/glyphs.py preview(), resized by src/site_assets.py)
-  const py = read("src/glyphs.py");
-  assert.match(py, /\(40, 40, 40\) if black else \(225, 222, 214\),\s*\(235, 232, 224\) if black else \(20, 20, 20\)/);
-  assert.match(py, /"lineage-%s\.png" % lid\), allp, 23\.0, \(211, 183, 167\), \(90, 62, 20\)/);
+  assert.match(read("src/glyphs.py"), /"lineage-%s\.png" % lid\), allp, 23\.0, \(211, 183, 167\), \(90, 62, 20\)/);
 });
 
 // --- the first paint -------------------------------------------------------------------------------------------------
@@ -241,11 +238,10 @@ test("without a design the boards are the studio's first theme, as the 3D board 
       assert.equal(m[2].toLowerCase(), L.vars[m[1]].toLowerCase(), `${f}: ${m[0]}`);
     }
   }
-  // and the filters for its tops are in the markup of the pages that draw boards
-  for (const f of ["docs/guide.html", "docs/play.html", "docs/index.html"]) assert.ok(read(f).includes(L.defs0), f);
+  // and the first theme's lineage filter is in the markup of the pages that show tiles
+  for (const f of ["docs/guide.html", "docs/index.html"]) assert.ok(read(f).includes(L.defs0), f);
   // (the Chinese pages are written by BeautifulSoup, which sorts attributes and lower-cases the SVG names, as HTML allows)
-  for (const f of ["docs/zh-hant/guide.html", "docs/zh-hans/guide.html", "docs/zh-hant/play.html", "docs/zh-hans/play.html",
-    "docs/zh-hant/index.html", "docs/zh-hans/index.html"]) {
+  for (const f of ["docs/zh-hant/guide.html", "docs/zh-hans/guide.html", "docs/zh-hant/index.html", "docs/zh-hans/index.html"]) {
     const html = read(f);
     assert.match(html, /<svg [^>]*id="xq-defs0"/, f);
     for (const m of L.defs0.matchAll(/<filter id="([^"]+)"[^>]*><feColorMatrix type="matrix" values="([^"]+)"/g)) {
@@ -257,7 +253,8 @@ test("without a design the boards are the studio's first theme, as the 3D board 
   for (const m of css.matchAll(/^([^{}]*(?:filter:url\(#xq-(?!top0-)|xq-no-)[^{}]*)\{/gm)) assert.match(m[1], /^\.xq-(theme|no-river|tops-red|tops-black|tiles) /, m[1]);
   // a piece on a board is its disc, its glyph (data/tops.svg) and its rim, on every board alike
   const tm = read("docs/js/try-moves.js"), play = read("docs/js/play.js"), guide = read("docs/guide.html");
-  assert.match(tm, /export const piece = \(p, cx = 0, cy = 0\) => `<circle class="disc \$\{p\.side\}"[\s\S]*?<use class="glyph \$\{p\.side\}" href="\$\{TOPS\}#\$\{topId\(p\)\}"[\s\S]*?\$\{rim\(p, cx, cy\)\}`;/);
+  assert.match(read("docs/js/piece.js"), /export const piece = \(p, cx = 0, cy = 0\) => `<circle class="disc \$\{p\.side\}"[\s\S]*?<use class="glyph \$\{p\.side\}" href="\$\{TOPS\}#\$\{topId\(p\)\}"[\s\S]*?\$\{rim\(p, cx, cy\)\}`;/);
+  assert.match(tm, /^import \{ MM, PIECE, TOPS, icon, piece, rim, topId \} from "\.\/piece\.js\?v=[0-9a-f]{10}";$/m);
   assert.match(tm, /const img = piece\(p\);/);
   assert.match(play, /g\.innerHTML = piece\(p\);/);
   assert.match(guide, /\$\{M\.piece\(\{ side: k, kind: id \}, X\(i\), Y\(j\)\)\}/);
