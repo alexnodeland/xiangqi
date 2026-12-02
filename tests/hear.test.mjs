@@ -17,13 +17,15 @@ function hear(voices, T = {}, clips = null) {
     cancel: () => { log.push(["cancel"]); S.speaking = false; }, addEventListener: (t, f) => { listeners[t] = f; } };
   const buttons = [];
   const window = { speechSynthesis: S, XQ_T: T };
-  const document = { querySelectorAll: () => buttons, documentElement: { dataset: { root: "../" } } };
+  // a stand-in <audio> (and its <source>s) that records what it was asked to play
+  const el = tag => tag === "audio" ? { kids: [], appendChild(k) { this.kids.push(k); },
+    play() { log.push(["play", this.kids.map(k => k.src + " " + k.type)]); return Promise.resolve(); }, pause() { log.push(["pause"]); } } : {};
+  const document = { querySelectorAll: () => buttons, documentElement: { dataset: { root: "../" } }, createElement: el };
   function SpeechSynthesisUtterance(text) { this.text = text; }
-  // the recordings' list, as docs/data/audio.json gives it; and a stand-in <audio> that records what it was asked to play
+  // the recordings' list, as docs/data/audio.json gives it
   const fetch = async url => { log.push(["fetch", url]); return { ok: !!clips, json: async () => clips }; };
-  function Audio(src) { this.src = src; this.canPlayType = () => "probably"; this.play = () => { log.push(["play", src]); return Promise.resolve(); }; this.pause = () => log.push(["pause", src]); }
-  const H = new Function("window", "document", "SpeechSynthesisUtterance", "addEventListener", "fetch", "Audio", block + "\nreturn window.XQ_HEAR;")(
-    window, document, SpeechSynthesisUtterance, () => {}, fetch, Audio);
+  const H = new Function("window", "document", "SpeechSynthesisUtterance", "addEventListener", "fetch", block + "\nreturn window.XQ_HEAR;")(
+    window, document, SpeechSynthesisUtterance, () => {}, fetch);
   return { H, log, listeners, S, buttons };
 }
 const V = (name, lang, extra = {}) => ({ name, lang, localService: true, default: false, ...extra });
@@ -88,14 +90,15 @@ test("a person's recording, where one is bundled in the line's reading: named fo
   assert.match(H.button("yue", "帥", "帥", "seot1"), /\(synthetic voice\)" hidden>/, "a recording plays only in the reading its line shows");
   assert.match(H.button("yue", "吃", "吃", "hek3"), /\(synthetic voice\)/, "a clip not yet cleared by ear stays off the cards");
   assert.match(H.button("cmn", "帅", "帥", "shuài"), /Mandarin \(synthetic voice\)/, "no Mandarin recordings: the device's voice");
-  // a tap plays the Ogg (where Opus plays), from the page's root
+  // a tap plays one <audio> holding both files, the browser choosing (one play(), inside the tap), from the page's root
   const b = { dataset: { hear: "yue", say: "帥", ogg: "audio/yue/5e25.ogg", mp3: "audio/yue/5e25.mp3" }, listeners: {},
     addEventListener(t, f) { this.listeners[t] = f; } };
   H.wire({ querySelectorAll: () => [b] });
   b.listeners.click();
-  assert.deepEqual(log.at(-1), ["play", "../audio/yue/5e25.ogg"]);
+  assert.deepEqual(log.at(-1), ["play", ['../audio/yue/5e25.ogg audio/ogg; codecs="opus"', "../audio/yue/5e25.mp3 audio/mpeg"]]);
+  assert.equal(log.filter(x => x[0] === "play").length, 1, "one play()");
   H.stop();
-  assert.deepEqual(log.at(-1), ["pause", "../audio/yue/5e25.ogg"], "a card that closes stops the recording too");
+  assert.deepEqual(log.at(-1), ["pause"], "a card that closes stops the recording too");
 });
 
 test("the cards set their readings as Pleco does: the word large, its other script in dashes, a line and a button for each language", () => {

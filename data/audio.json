@@ -102,9 +102,9 @@
    "speaker": "Luilui6666",
    "project": "Lingua Libre",
    "license": "CC0",
-   "risk": "low",
+   "risk": "check",
    "verified": false,
-   "note": "Xiangqi. Built from Commons' own MP3 transcode of the original WAV (the original was rate-limited on the day)."
+   "note": "Xiangqi. The site gives kei4; in Cantonese 棋 often takes the changed tone kei2 (as in 捉棋 and 悔棋), so a speaker may say zoeng6 kei2. Built from Commons' own MP3 transcode of the original WAV (the original was rate-limited on the day)."
   },
   {
    "word": "普通話",

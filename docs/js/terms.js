@@ -120,18 +120,18 @@ window.XQ_HEAR = (() => {
   };
   const ICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.6h2.8l4.2-3.6v12l-4.2-3.6H3.5z"/>' +
     '<path class="hear-w" d="M13.4 7.3a3.7 3.7 0 0 1 0 5.4M15.7 5a7 7 0 0 1 0 10"/></svg>';
-  // a recording: the Ogg where the browser plays Opus, else the MP3, then the device's voice if neither will play
-  const OGG = (() => { try { return typeof Audio === "function" && !!new Audio().canPlayType('audio/ogg; codecs="opus"'); } catch (e) { return false; } })();
+  // a recording: one <audio> with the Ogg (Opus) and the MP3 as its sources, so the browser picks the one it plays and
+  // play() is called once, inside the tap (iOS plays only there); the device's voice if neither will play
   const play = b => {
     stop();
-    const files = OGG ? [b.dataset.ogg, b.dataset.mp3] : [b.dataset.mp3];
-    const next = () => {
-      const f = files.shift();
-      if (!f) { audio = null; say(b.dataset.say, b.dataset.hear); return; }
-      const a = audio = new Audio(ROOT + f);
-      a.play().catch(() => { if (audio === a) next(); });
-    };
-    next();
+    const a = audio = document.createElement("audio");
+    for (const [f, type] of [[b.dataset.ogg, 'audio/ogg; codecs="opus"'], [b.dataset.mp3, "audio/mpeg"]]) {
+      const src = document.createElement("source");
+      src.src = ROOT + f; src.type = type;
+      a.appendChild(src);
+    }
+    const p = a.play();
+    if (p && p.catch) p.catch(() => { if (audio === a) { audio = null; say(b.dataset.say, b.dataset.hear); } });
   };
   // its name says what it speaks, and whose voice: a person's recording, or the device's synthetic one
   const LABEL = { cmn: "Hear {w} in Mandarin (synthetic voice)", yue: "Hear {w} in Cantonese (synthetic voice)",

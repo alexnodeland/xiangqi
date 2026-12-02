@@ -212,20 +212,21 @@ read alike), 先, 吃 and 困 are there, and of the cards' other words 将军, �
 speaker names files in simplified characters; the site keys them by the traditional word it shows.
 
 No clip has been heard. Risk "check" means the characters have another reading the speaker could have given; those are
-bundled but stay off the cards until Alex has listened and set `verified`. The original WAVs come only from
+bundled but stay off the cards until Alex has listened and set `verified`. 馬 and 象棋 were built from Commons'
+own MP3 transcodes: upload.wikimedia.org answered 429 for their original WAVs on the day. The original WAVs come only from
 upload.wikimedia.org, each checked against its Commons sha1 (bytes below), and are cached in `out/audio/`.
 
 | Word | Expected | File | Bytes | sha1 | Risk | Note |
 |---|---|---|---|---|---|---|
-| 帥 | seoi3 | [LL-Q9186 (yue)-Luilui6666-帅.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E5%B8%85.wav) | 99604 | `459a80219b88` | low | The red general; 帥 has one common reading. |
-| 馬 | maa5 | [LL-Q9186 (yue)-Luilui6666-马.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E9%A9%AC.wav) | 99604 | `002afc4effe2` | low | The horse, both sides' (red's 傌 reads the same). |
-| 先 | sin1 | [LL-Q9186 (yue)-Luilui6666-先.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E5%85%88.wav) | 99604 | `e504b1916f86` | low | First: the rule list's 先. |
-| 吃 | hek3 | [LL-Q9186 (yue)-Luilui6666-吃.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E5%90%83.wav) | 83220 | `cf0336be65e1` | check | Eat: the rule list's 吃. A speaker may give the literary hat1 (as in 口吃) instead of hek3. |
-| 困 | kwan3 | [LL-Q9186 (yue)-Luilui6666-困.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E5%9B%B0.wav) | 91412 | `b9ca8f10378b` | low | Trapped: the rule list's 困. |
-| 將軍 | zoeng1 gwan1 | [LL-Q9186 (yue)-Luilui6666-将军.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E5%B0%86%E5%86%9B.wav) | 107796 | `f136c0e638e1` | low | Check (and a general). The word is zoeng1 gwan1. |
-| 象棋 | zoeng6 kei4 | [LL-Q9186 (yue)-Luilui6666-象棋.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E8%B1%A1%E6%A3%8B.wav) | 115988 | `5de2c0c71f23` | low | Xiangqi. |
-| 普通話 | pou2 tung1 waa2 | [LL-Q9186 (yue)-Luilui6666-普通话.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E6%99%AE%E9%80%9A%E8%AF%9D.wav) | 124180 | `ffb95e295aa3` | check | Mandarin. The site gives waa2, the changed tone; a speaker may say waa6. |
-| 拼音 | ping3 jam1 | [LL-Q9186 (yue)-Luilui6666-拼音.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E6%8B%BC%E9%9F%B3.wav) | 107796 | `aab036176c3f` | check | Pinyin. The site gives ping3; a speaker may say ping1 or ping3. |
-| 成語 | sing4 jyu5 | [LL-Q9186 (yue)-Luilui6666-成语.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E6%88%90%E8%AF%AD.wav) | 115988 | `d0f736f2979d` | low | A set phrase. |
-| 繁體字 | faan4 tai2 zi6 | [LL-Q9186 (yue)-Luilui6666-繁体字.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E7%B9%81%E4%BD%93%E5%AD%97.wav) | 124180 | `1fd4ddc88b2e` | low | Traditional characters. |
-| 簡體字 | gaan2 tai2 zi6 | [LL-Q9186 (yue)-Luilui6666-简体字.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E7%AE%80%E4%BD%93%E5%AD%97.wav) | 124180 | `acfc00e749fc` | low | Simplified characters. |
+| 帥 | seoi3 | [LL-Q9186 (yue)-Luilui6666-帅.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E5%B8%85.wav), original WAV | 99604 | `459a80219b88` | low | The red general; 帥 has one common reading. |
+| 馬 | maa5 | [LL-Q9186 (yue)-Luilui6666-马.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E9%A9%AC.wav), Commons MP3 transcode | 16423 | `98a6c32adf34` | low | The horse, both sides' (red's 傌 reads the same). Built from Commons' own MP3 transcode of the original WAV (the original was rate-limited on the day). |
+| 先 | sin1 | [LL-Q9186 (yue)-Luilui6666-先.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E5%85%88.wav), original WAV | 99604 | `e504b1916f86` | low | First: the rule list's 先. |
+| 吃 | hek3 | [LL-Q9186 (yue)-Luilui6666-吃.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E5%90%83.wav), original WAV | 83220 | `cf0336be65e1` | check | Eat: the rule list's 吃. A speaker may give the literary hat1 (as in 口吃) instead of hek3. |
+| 困 | kwan3 | [LL-Q9186 (yue)-Luilui6666-困.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E5%9B%B0.wav), original WAV | 91412 | `b9ca8f10378b` | low | Trapped: the rule list's 困. |
+| 將軍 | zoeng1 gwan1 | [LL-Q9186 (yue)-Luilui6666-将军.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E5%B0%86%E5%86%9B.wav), original WAV | 107796 | `f136c0e638e1` | low | Check (and a general). The word is zoeng1 gwan1. |
+| 象棋 | zoeng6 kei4 | [LL-Q9186 (yue)-Luilui6666-象棋.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E8%B1%A1%E6%A3%8B.wav), Commons MP3 transcode | 20801 | `49cd59efa3ef` | check | Xiangqi. The site gives kei4; in Cantonese 棋 often takes the changed tone kei2 (as in 捉棋 and 悔棋), so a speaker may say zoeng6 kei2. Built from Commons' own MP3 transcode of the original WAV (the original was rate-limited on the day). |
+| 普通話 | pou2 tung1 waa2 | [LL-Q9186 (yue)-Luilui6666-普通话.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E6%99%AE%E9%80%9A%E8%AF%9D.wav), original WAV | 124180 | `ffb95e295aa3` | check | Mandarin. The site gives waa2, the changed tone; a speaker may say waa6. |
+| 拼音 | ping3 jam1 | [LL-Q9186 (yue)-Luilui6666-拼音.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E6%8B%BC%E9%9F%B3.wav), original WAV | 107796 | `aab036176c3f` | check | Pinyin. The site gives ping3; a speaker may say ping1 or ping3. |
+| 成語 | sing4 jyu5 | [LL-Q9186 (yue)-Luilui6666-成语.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E6%88%90%E8%AF%AD.wav), original WAV | 115988 | `d0f736f2979d` | low | A set phrase. |
+| 繁體字 | faan4 tai2 zi6 | [LL-Q9186 (yue)-Luilui6666-繁体字.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E7%B9%81%E4%BD%93%E5%AD%97.wav), original WAV | 124180 | `1fd4ddc88b2e` | low | Traditional characters. |
+| 簡體字 | gaan2 tai2 zi6 | [LL-Q9186 (yue)-Luilui6666-简体字.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E7%AE%80%E4%BD%93%E5%AD%97.wav), original WAV | 124180 | `acfc00e749fc` | low | Simplified characters. |
