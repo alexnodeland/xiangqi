@@ -428,10 +428,15 @@ def test_play_page_has_the_advisor():
         assert box and box.has_attr("hidden") and box.select_one("#linestep[aria-live=polite]"), page
         assert box.select_one("#line-end").get_text(strip=True) == back, page
         assert soup.select_one("#ideas-again"), page
-        # the stage's bar: 2D / 3D, and the menu with the advisor, the ideas, the notation help, the marks and New game
+        # the stage's bar: 2D / 3D, and the menu with the advisor, the ideas, the marks and New game
         bar = soup.select_one("#gbar")
         assert bar.select_one("[data-style=\"3d\"]") and bar.select_one("#menu-btn[aria-controls=menu]"), page
-        assert [b.get("id") for b in bar.select("#menu .mi")] == ["ideas-again", "how-read", "show-key", "new"], page
+        items = ["ideas-again", "show-key", "new", "how-read", "about-engine"]
+        assert [b.get("id") for b in bar.select("#menu .mi")] == items, page
+        # the two at its foot are plain links away from the game, in the page's own language
+        links = ["guide.html#reading", "sources.html#xqwlight"]
+        assert [a.get("href") for a in bar.select("#menu a.mi")] == links, page
+        assert not soup.select_one(".mnote"), page
         assert bar.select("#menu [data-adv]"), page
         # the engine's credit is the Sources page's; the play page names the GPL in the colophon's licence line, and
         # holds no prose of its own beyond the strip

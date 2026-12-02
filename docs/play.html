@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="css/materials.css?v=9a2517a6fd">
 <script type="module" src="js/bar.js?v=528ed5bc4d"></script>
 <link rel="stylesheet" href="css/guide.css?v=4f79f756db">
-<link rel="stylesheet" href="css/play.css?v=e3400ebd46">
+<link rel="stylesheet" href="css/play.css?v=ee0449bb04">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -60,9 +60,10 @@
           <div class="style menu-style" role="group" aria-labelledby="style-label-m"><span class="t" id="style-label-m">Board</span><span class="seg"><button type="button" data-style="2d" aria-pressed="true">2D</button><button type="button" data-style="3d" aria-pressed="false">3D</button></span></div>
           <div class="style" role="group" aria-labelledby="adv-label-m"><span class="t" id="adv-label-m">Advisor</span><span class="seg"><button type="button" data-adv="on" aria-pressed="true"><span class="t">On</span></button><button type="button" data-adv="off" aria-pressed="false"><span class="t">Off</span></button></span></div>
           <button type="button" class="mi" id="ideas-again"><span class="t">Show the ideas again</span></button>
-          <button type="button" class="mi" id="how-read"><span class="t">How to read a move</span></button>
           <button type="button" class="mi" id="show-key"><span class="t">The board's marks</span></button>
           <button type="button" class="mi" id="new"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8.5A6 6 0 1 1 5 13.5"/><path d="M4 4v4.5h4.5"/></svg><span class="t">New game</span></button>
+          <a class="mi quiet" id="how-read" href="guide.html#reading"><span class="t">How to read a move</span></a>
+          <a class="mi quiet" id="about-engine" href="sources.html#xqwlight"><span class="t">About the computer</span></a>
           <p class="xq-note"><span class="xq-now">Shown in your studio colours. <a href="studio.html">Change them</a> · <button type="button" class="xq-toggle">Show the original</button></span><span class="xq-was">Shown in the original colours. <button type="button" class="xq-toggle">Show your studio colours</button></span></p>
         </div>
       </div>
@@ -113,7 +114,6 @@
           <div class="rhead"><h2 class="rh">Moves</h2><button type="button" class="adv-x rec-x" id="record-x" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>
           <p class="mtip" id="mtip" hidden>Tap a move to read it</p>
           <ol class="moves" id="moves"></ol>
-          <p class="mnote">Each move is written in four characters, as players write it. <a href="guide.html#reading">How to read a move</a></p>
           <button type="button" class="latest-btn" id="latest-btn" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg><span class="t">Latest move</span></button>
         </div>
     <div class="tray" id="tray">
@@ -182,7 +182,7 @@
   <details class="lic"><summary><span class="t">Licences</span></summary><p class="legal">The Chinese pages are translated from the English; corrections are welcome on <a href="https://github.com/alexnodeland/xiangqi/issues">GitHub</a>. A remix of <a href="https://makerworld.com/models/153096">“Chinese Chess w/magnets!” by Josh-3D</a>. Models, renders and guide text: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Code: MIT, except the play page's engine and the script that runs it (GPL). Fonts: LXGW WenKai and Noto (OFL). Glyph tracings: public domain.</p></details>
 </div></footer>
 
-<script type="module" src="js/play.js?v=ab5509559d"></script>
+<script type="module" src="js/play.js?v=0d3e6dff90"></script>
 <script src="js/terms.js?v=767796e41e" defer></script>
 </body>
 </html>

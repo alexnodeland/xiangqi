@@ -224,8 +224,6 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .readout .ro-comment{margin:10px 0 0;font-size:14.5px;line-height:1.55;border-left:3px solid var(--reading);padding-left:10px}
 .readout.inline .ro-comment{border-left-color:var(--bronze)}
 .moves:empty{display:none}
-.mnote{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--hair);font-size:var(--fs-sm);line-height:1.45;color:var(--ink-soft);max-width:none}
-.mnote a{color:var(--bronze);white-space:nowrap}
 
 /* --- how the record is written and the engine's credit: kept in the page (#about, hidden), read in the tray from the
    menu's How to read a move; the marks the same, from the ? ------------------------------------------------------- */
@@ -382,13 +380,18 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .round-btn[aria-expanded=true]{background:var(--face);border-color:var(--chosen-ring);color:var(--on-face)}
 .gmenu{position:relative;flex:none}
 .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:70;min-width:260px;background:var(--ground-2);border:1px solid var(--hair);
-  border-radius:var(--r-lg);box-shadow:var(--sh-pop);padding:var(--sp-2);display:grid;gap:2px}
+  border-radius:var(--r-lg);box-shadow:var(--sh-pop);padding:var(--sp-2);display:grid;gap:2px;
+  overflow-y:auto;overscroll-behavior:contain}  /* its height stops at the screen's foot (play.js) */
 .menu[hidden],.mi[hidden]{display:none}
 .menu > .menu-x{justify-self:end;margin:-4px -4px -6px 0;color:var(--ink)}  /* the site's ×, as the tray's */
 .menu .style{display:flex;justify-content:space-between;padding:4px 6px 8px 12px;border-bottom:1px solid var(--hair);margin-bottom:var(--sp-1)}
 .mi{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;border-radius:var(--r-md);background:none;color:var(--ink);
   font:700 var(--fs-md)/1.2 var(--kai);text-align:left;cursor:pointer}
 .mi svg{width:17px;height:17px;flex:none}
+/* the menu's foot: two quiet links away from the game (Learn's Reading a move, the computer's notice on Sources) */
+a.mi{text-decoration:none}
+.mi.quiet{font:400 var(--fs-sm)/1.2 var(--sans);color:var(--ink-soft)}
+.mi:not(.quiet) + .mi.quiet{margin-top:var(--sp-1);border-top:1px solid var(--hair);border-top-left-radius:0;border-top-right-radius:0}
 @media(hover:hover){.mi:hover{background:var(--ground)}}
 .mi:active{background:var(--ground)}
 .menu .xq-note{margin:4px 0 0;padding:8px 12px 4px;border-top:1px solid var(--hair)}

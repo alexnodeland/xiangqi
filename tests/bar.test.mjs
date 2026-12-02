@@ -143,7 +143,7 @@ test("the Sources page carries the credits the footer gave up, and the play page
       "https://github.com/lxgw/LxgwWenKai", "https://fonts.google.com/noto", "https://www.freecad.org/", "https://github.com/xqbase/xqwlight"]) {
       assert.ok(credits.includes(`href="${href}"`), `${d}sources.html: ${href}`);
     }
-    const note = (credits.match(/<p class="credit-note">([\s\S]*?)<\/p>/) || [])[1];
+    const note = (credits.match(/<p class="credit-note" id="xqwlight">([\s\S]*?)<\/p>/) || [])[1];  // the play menu's About the computer
     assert.ok(note, d);
     for (const href of ["vendor/xqwlight-6221733/LICENSE", "vendor/xqwlight-6221733/README.md"]) assert.ok(note.includes(href), `${d}: ${href}`);
   }

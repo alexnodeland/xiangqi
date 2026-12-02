@@ -438,9 +438,11 @@ site use the custom domain, and `tests/test_site.py` holds that.
       it: the result as its mark with its readings, who won, how in a line (`howLine()`), the review's counts, and
       one row of actions on one grid: Play again (the same side and level, at once), Review, and the score sheet and
       Take back by their icons. Its × leaves the result, Play again and Review the game in the context row.
-    - **No prose on the page:** how a move is written is one line at the score sheet's foot, linking to Learn's
-      Reading a move (the menu's How to read a move opens the sheet); the engine's credit is the Sources page's, and
-      the colophon's licence line names the GPL.
+    - **No prose on the page** (Alex, 2026-12-02: a move explains itself at a tap, and Learn teaches the notation):
+      the score sheet is the moves alone. The ⋯ menu's foot holds two quiet links away from the game, How to read a
+      move (`guide.html#reading`) and About the computer (`sources.html#xqwlight`, the engine's notice in the Sources
+      page's credits); the game is kept for the tab, so it is there to come back to. The colophon's licence line names
+      the GPL.
     - A game in progress is kept in sessionStorage `xq-play-game` (side, level, moves), so the bar's language switch
       carries it to the other page, and a finished one comes back as its ending.
   - **The review** (`docs/js/review.js`, pure, MIT; the engine's side is the worker's `review` message): what a move is

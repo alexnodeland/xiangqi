@@ -1124,6 +1124,8 @@ menuBtn.addEventListener("click", () => {
   const opening = menuEl.hidden;
   menuEl.hidden = !opening;
   menuBtn.setAttribute("aria-expanded", String(opening));
+  // never past the screen's foot (a phone on its side): what doesn't fit scrolls inside the menu, never the page
+  if (opening) menuEl.style.maxHeight = `${Math.max(160, innerHeight - menuEl.getBoundingClientRect().top - 8)}px`;
   if (opening) { const f = menuEl.querySelector(".style button, .mi"); if (f) f.focus({ preventScroll: true }); }
 });
 // its ×, as the tray's: closes it, and the focus goes back to ⋯
@@ -1133,9 +1135,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !menuEl.hi
 menuEl.addEventListener("click", e => { if (e.target.closest(".mi")) closeMenu(); });
 // and when the keyboard's focus leaves it (Tab past its last item, Shift+Tab before its first)
 menuEl.closest(".gmenu").addEventListener("focusout", e => { if (!menuEl.hidden && e.relatedTarget && !e.target.closest(".gmenu").contains(e.relatedTarget)) closeMenu(); });
-// "How to read a move" and "The board's marks" open in the tray, from the page's own words below the stage
-// How to read a move: the score sheet, whose foot says how moves are written and links to Learn's Reading a move
-$("how-read").addEventListener("click", () => { listOpener = "menu-btn"; openList(); });
+// How to read a move and About the computer are plain links at the menu's foot (Learn's Reading a move, the engine's
+// notice on the Sources page): the game is kept for the tab (KEEP), so it is there to come back to
 // the board's marks, in their four families (the page keeps them, hidden, below the stage): from the ? beside the
 // board, which puts them away again, or from the menu
 function openKey() {
