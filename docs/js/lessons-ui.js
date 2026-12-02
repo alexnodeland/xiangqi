@@ -37,10 +37,10 @@ const ROLE = { piece: t("piece"), which: t("which one"), from: t("file"), act: t
 // each example's line: the rule it shows (the first names the most common first move, with its card)
 const term = (id, s) => `<span class="term" data-term="${id}">${esc(s)}</span>`;
 const LINE = {
-  across: () => `${term("first-move", t("The most common first move."))} ${esc(t("After 平, the number is the file the piece lands on."))}`,
-  steps: () => esc(t("After 進 or 退, a piece that moves straight (chariot, cannon, soldier, general) counts the points it moves.")),
-  black: () => esc(t("Black's usual reply. Black counts from its own right, so red's 一 is black's 九; a horse, elephant or advisor names the file it lands on.")),
-  back: () => esc(t("退 goes back toward the mover's own side, and the chariot counts its points again.")),
+  across: () => `${term("first-move", t("The most common first move in the game."))}${EN ? " " : ""}${esc(t("After 平, across, the number names the file where the piece lands."))}`,
+  steps: () => esc(t("After 進, forward, or 退, back, the number counts the points a piece moves, as long as it moves in straight lines, as the chariot, cannon, soldier and general do.")),
+  black: () => esc(t("Black's usual reply. Black counts the files from its own right, so red's 一 is black's 九. And a piece that moves on the diagonal, as the horse, elephant and advisor do, names the file it lands on, not a count of points.")),
+  back: () => esc(t("退 means back, toward the mover's own side, and since the chariot moves straight, the number counts its points again.")),
 };
 const WAY = { forward: "進", back: "退", across: "平" };
 

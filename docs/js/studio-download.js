@@ -54,7 +54,7 @@ async function make(button, [file, which, group]) {
     setTimeout(() => URL.revokeObjectURL(url), 10000);
     status.textContent = t("Saved:") + " " + `${file}-studio.3mf`;
   } catch (e) {
-    status.textContent = t("The file couldn't be made here. The release's own files are on the Print page.");
+    status.textContent = t("The file couldn't be made here. The release's own files are on the Build page.");
   } finally {
     button.disabled = false;
     label.textContent = was;

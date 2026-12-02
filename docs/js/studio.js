@@ -45,12 +45,12 @@ const SOFT = { "#FFFFFF": "#F1EEE8", "#000000": "#1E1D1C" };
 const MAT = { "PLA Basic": "basic", "PLA Matte": "matte", "PLA Silk": "silk", "PLA Silk+": "silk", "PLA Metal": "metal", "PLA Wood": "wood",
   "PLA Marble": "marble", "PLA Sparkle": "sparkle", "PLA Galaxy": "sparkle" };
 const LINE_SAYS = {
-  "PLA Basic": "Smooth, with a soft shine: the everyday PLA.",
-  "PLA Matte": "No shine at all: a dry, chalky surface that hides the layer lines.",
+  "PLA Basic": "Smooth and softly shining, the everyday PLA.",
+  "PLA Matte": "No shine at all. Its dry, chalky surface hides the layer lines.",
   "PLA Silk": "A glossy, silky sheen.",
   "PLA Silk+": "Silk's sheen, brighter and smoother.",
   "PLA Metal": "A soft metallic lustre.",
-  "PLA Wood": "Wood fibres in the plastic: a grainy, matte finish.",
+  "PLA Wood": "Wood fibres mixed into the plastic give it a grainy, matte finish.",
   "PLA Marble": "Fine dark flecks, like stone.",
   "PLA Sparkle": "Glitter flakes that catch the light.",
   "PLA Galaxy": "Fine sparkling specks through the colour.",
