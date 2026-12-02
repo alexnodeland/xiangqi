@@ -6,6 +6,7 @@ import gzip
 import hashlib
 import importlib.util
 import json
+import math
 import re
 from pathlib import Path
 
@@ -38,8 +39,9 @@ def test_sheet_is_the_built_face():
     else:
         # face.json was rebuilt (as CI does, on other hardware): its floats' last bits differ, which can change which of
         # several equal vertices the simplification keeps (up to 0.03 mm apart), but not the face
-        gap = fw.difference(fresh, SHEET)
-        assert gap <= 0.05, "out/board/face.json changed since the sheet was made (%.3f mm): run `just i18n`" % gap
+        gap, where = fw.difference(fresh, SHEET, explain=True)
+        why = "out/board/face.json changed since the sheet was made (%.3f mm at %s): run `just i18n`"
+        assert gap <= 0.05, why % (gap, where)
 
 
 def test_sheet_is_faithful_and_small():
@@ -354,3 +356,19 @@ def test_the_pages_write_by_strokes():
         assert "-lines" not in re.sub(r"ld-lines", "", js)
         # a pen piece is measured from its own path data, never by laying out a path that isn't drawn (Firefox)
         assert "lenOf(q.getAttribute(\"d\"))" in js and "getTotalLength" not in js
+
+
+def test_difference_ignores_order_and_specks_but_not_changes():
+    """Sheets built on two machines may order rings differently and gain or lose a speck of the raster; neither is a
+    change of the face. A moved outline, a missing ring of real size or a missing part is."""
+    sq = lambda x, y, s: "M%d %dl%d 0 0 %d %d 0z" % (x, y, s, s, -s)
+    path = '<g id="%s"><path class="a" fill-rule="evenodd" d="%s"/></g>'
+    sheet = lambda *rings, part="board": path % (part, "".join(rings))
+    a = sheet(sq(0, 0, 1000), sq(2000, 0, 500))
+    assert fw.difference(a, sheet(sq(2000, 0, 500), sq(0, 0, 1000))) == 0  # the same rings, in another order
+    assert fw.difference(a, sheet(sq(0, 0, 1000), sq(2000, 0, 500), sq(5000, 5000, 10))) == 0  # plus a 0.01 mm² speck
+    # an outline 0.03 mm out (its corner 0.042): within tolerance
+    assert fw.difference(a, sheet(sq(0, 0, 1000), sq(2000, 0, 503))) <= 0.05
+    assert fw.difference(a, sheet(sq(0, 0, 1000), sq(2000, 0, 520))) > 0.05  # 0.2 mm out: a change
+    assert fw.difference(a, sheet(sq(0, 0, 1000))) == math.inf  # a 25 mm² ring gone
+    assert fw.difference(a, sheet(sq(0, 0, 1000), sq(2000, 0, 500), part="lines")) == math.inf  # another part

@@ -167,23 +167,53 @@ def _to_outline(p, ring):
     return best
 
 
-def difference(a, b):
-    """How far apart two sheets' outlines are, in mm: the largest distance from a vertex of either to the other's
-    outline of the same ring (inf when their parts or rings don't pair up). Two sheets made from the same face on
-    different machines differ only in which of several equal vertices the simplification keeps."""
-    pa, pb = parse(a), parse(b)
-    if pa.keys() != pb.keys() or any(len(pa[k]) != len(pb[k]) for k in pa):
-        return math.inf
+NOISE_MM2 = 0.05  # a ring smaller than this is a speck of the raster, not part of the face
+
+
+def _area(ring):
+    return abs(sum(ax * by - bx * ay for (ax, ay), (bx, by) in zip(ring, ring[1:] + ring[:1]))) / 2
+
+
+def _box(ring, pad=0):
+    xs, ys = [x for x, _ in ring], [y for _, y in ring]
+    return min(xs) - pad, min(ys) - pad, max(xs) + pad, max(ys) + pad
+
+
+def _one_way(ra_list, rb_list, reach):
+    """The largest distance from a vertex of a ring in ra_list to the nearest outline of any ring in rb_list (only rings
+    whose boxes come within reach are measured, which keeps this quick on a whole board)."""
+    boxes = [(_box(r, reach), r) for r in rb_list]
     worst = 0.0
+    for ra in ra_list:
+        x0, y0, x1, y1 = _box(ra)
+        near = [r for (bx0, by0, bx1, by1), r in boxes if bx0 <= x1 and x0 <= bx1 and by0 <= y1 and y0 <= by1]
+        for p in ra:
+            worst = max(worst, min((_to_outline(p, r) for r in near), default=math.inf))
+    return worst
+
+
+def difference(a, b, explain=False):
+    """How far apart two sheets' outlines are, in mm: the largest distance from a vertex of either to the nearest
+    outline of the same part in the other (inf when a part is missing from one). Two sheets made from the same face on
+    different machines (CI renders the tracings with Linux's librsvg, not the Mac's) may differ in which of several
+    equal vertices the simplification keeps, in the order of their rings, and by specks of the raster smaller than
+    NOISE_MM2; none of those is a change of the face, so rings are matched by distance, not by position, and specks
+    are left out."""
+    pa, pb = parse(a), parse(b)
+    if pa.keys() != pb.keys():
+        gap, where = math.inf, sorted(set(pa) ^ set(pb))[:3]
+        return (gap, where) if explain else gap
+    noise, reach = NOISE_MM2 * UNIT * UNIT, 0.2 * UNIT
+    worst, where = 0.0, None
     for k in pa:
-        for ra, rb in zip(pa[k], pb[k]):
-            if ra == rb:
-                continue
-            for p in ra:
-                worst = max(worst, _to_outline(p, rb))
-            for p in rb:
-                worst = max(worst, _to_outline(p, ra))
-    return worst / UNIT
+        ra = [r for r in pa[k] if _area(r) >= noise]
+        rb = [r for r in pb[k] if _area(r) >= noise]
+        if ra == rb:
+            continue
+        d = max(_one_way(ra, rb, reach), _one_way(rb, ra, reach))
+        if d > worst:
+            worst, where = d, k
+    return (worst / UNIT, where) if explain else worst / UNIT
 
 
 def _deviation(rs, tol):
