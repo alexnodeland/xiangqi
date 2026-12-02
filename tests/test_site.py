@@ -248,7 +248,7 @@ def test_sources_are_the_footnotes_own():
 
 
 BAR = {"": ["Learn", "Play", "Design", "Build"], "zh-hant": ["學棋", "下棋", "設計", "製作"],
-       "zh-hans": ["学棋", "下棋", "设计", "制作"], "yue": ["學棋", "下棋", "設計", "製作"]}
+       "zh-hans": ["学棋", "下棋", "设计", "制作"], "yue": ["學棋", "捉棋", "設計", "製作"]}
 
 
 def test_every_page_has_the_same_bar():
@@ -432,7 +432,7 @@ def test_play_page_has_the_advisor():
     from bs4 import BeautifulSoup
 
     pages = (("play.html", "On", "Off", "Back to the game"), ("zh-hant/play.html", "開", "關", "回到對局"),
-             ("zh-hans/play.html", "开", "关", "回到对局"), ("yue/play.html", "開", "關", "回到對局"))
+             ("zh-hans/play.html", "开", "关", "回到对局"), ("yue/play.html", "開", "關", "返去對局"))
     for page, on, off, back in pages:
         soup = BeautifulSoup((DOCS / page).read_text(encoding="utf-8"), "html.parser")
         row = soup.select_one(".style-row")
