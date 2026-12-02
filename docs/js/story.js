@@ -376,7 +376,7 @@ if (stage) {
   // (a still js/renders.js recolours, data-render, is in the reader's design too, from its passes)
   const designed = el => !!store && wanted(store) && !!el.querySelector(".poster img:not([data-render])");
   const stop = () => {
-    tok++; cancelAnimationFrame(clock);
+    tok++; cancelAnimationFrame(clock); clock = 0;  // or the next one's clock would never start
     if (made) { made.ac.abort(); made.ro.disconnect(); made.l.dispose(); made.canvas.remove(); made.el.classList.remove("is-in"); made = null; }
   };
   const play = async el => {
@@ -399,13 +399,21 @@ if (stage) {
     l.frame(f); leaders(el, l);
     requestAnimationFrame(() => el.classList.add("is-in"));
     if (reduced) return;  // the one frame
+    let played = 0;
     const tick = t => {
       clock = 0;
       if (my !== tok) return;
       if (el.dataset.held) { t0 = null; f0 = f; return; }  // held: the clock stops where it is (the still shows)
       if (t0 === null) t0 = t;
+      const was = f;
       f = 1 + (f0 - 1 + Math.floor((t - t0) / 1000 * FPS)) % l.frames;
       l.frame(f); leaders(el, l);
+      played += (f - was + l.frames) % l.frames;
+      if (played >= l.frames) {  // a whole loop: its turn may pass to another as visible
+        played = 0; turns.set(el, (turns.get(el) || 0) + 1);
+        pick();
+        if (my !== tok) return;
+      }
       clock = requestAnimationFrame(tick);
     };
     const run = () => { if (my === tok && !clock && !el.dataset.held) { t0 = null; f0 = f; clock = requestAnimationFrame(tick); } };
@@ -413,9 +421,16 @@ if (stage) {
     document.addEventListener("visibilitychange", () => { t0 = null; f0 = f; }, { signal: ac.signal });  // on from where it was
     run();
   };
+  // the most visible plays; loops as visible as each other (the Build page's flyover and settling set, side by side)
+  // take turns, a whole loop each: the one that has played fewer, then the first
+  const turns = new Map();
   const pick = () => {
     let best = null;
-    for (const [el, r] of vis) if (r >= 0.1 && (!best || r > vis.get(best))) best = el;
+    const most = Math.max(0, ...vis.values());
+    for (const [el, r] of vis) {
+      if (r < 0.1 || r < most - 0.01) continue;
+      if (!best || (turns.get(el) || 0) < (turns.get(best) || 0)) best = el;
+    }
     if (best === on) return;
     stop(); on = best;
     // on a slow line too for a reader with a design of their own: the still is the first theme's, and one piece's

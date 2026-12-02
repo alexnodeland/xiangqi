@@ -136,7 +136,19 @@ site use the custom domain, and `tests/test_site.py` holds that.
     with the page, the others once their stage is within two screens. The stills are the live renderer's own frames
     (`uv run --script src/story_posters.py`: Chromium draws each named state with stand(), with its catcher and
     without, and `src/objects_web.py` packs them), so a still and the live set it gives way to are the same picture;
-    run it after any change to the story shot or the states the page names. Reduced motion: the stills only. Save-Data
+    run it after any change to the story shot or the states the page names. **The stills take the reader's design**
+    (`data-render="story-s<n>"`): story_posters.py draws each state again as passes (`src/live_passes.js`: stand()'s
+    scene redrawn into a float target with the slots' materials swapped, white less black for the diffuse light, a
+    metal's and a dielectric's specular at the three roughnesses, the slot and inscription masks, the coverage; a LUT of
+    three's NeutralToneMapping) and `src/passes_pack.py` packs them as Blender's (`docs/renders/story-s<n>/`, scored
+    against the live drawing: dE 0.1-0.5 in the first theme, 0.2-0.7 strong), so js/renders.js recolours a still the
+    moment story.js asks for it (it waits in `data-src`; renders.js recolours only stills the page has given a source,
+    so a stage's stack isn't rebuilt at once). Until then it is grey (index.html's inline style: `:root.xq-saved`),
+    never the first theme's colours; after eight seconds on screen still grey (no WebGL2, the renders refused) it shows
+    as it is (`data-own-colours`, story.js). `s5` (T 4.5, mid-sweep) wears the studio's third theme for every reader
+    and has no passes and no grey. Measured (WebKit, 390x844 at DPR 3, a saved Ink-and-jade design, cold, headless Mac,
+    no throttle): each still in the design 0.8-1.6 s after it's asked for; the live set at 1.2-1.3 s. Reduced
+    motion: the stills only. Save-Data
     or a 2G/3G `effectiveType`: the stills too; three.js and the models (about 3 MB: the light models 2.4 MB of it, the full ones were 6) load only on a fast line, once
     the page is idle, and the live set fades in. Where `navigator.connection` is missing (Safari, Firefox) the page's
     own first downloads judge the line (the document's and the first still's resource timing: a round trip over
@@ -160,14 +172,18 @@ site use the custom domain, and `tests/test_site.py` holds that.
     The steel disc is brushed (MeshPhysical anisotropy), the magnet nickel. render/objects.py's `explode` still is the
     same pose (`APART`, `CLEAR_CAMERA`, held equal by `tests/test_objects.py`). The original video
     (`media/explode.mp4`, render/animate.py) is still the earlier explode: re-rendering it is open.
-  - **Objects on other pages** (`.obj[data-shot]`, the Build page's explode): story.js plays the shot's loop calmly by
-    the clock while the object is the page's most visible and on screen, in the reader's design, its poster (the page's
-    own drawing, as the Build page's; or a still of render/objects.py's, which src/objects_web.py packs into
-    `docs/img/obj/`: no page stands one on a still now) until then; given back off screen. Held by the
-    page's pause button (`data-held`, the `xq:hold` event), its clock stops. With reduced motion, or on a slow line, it
-    stays its poster, but for a reader with a design whose poster is a still (the first theme's: one piece's model, about
-    0.6 MB with three.js, so the colours follow theirs), and then with reduced motion as one frame, never moving; a
-    drawn poster (the Build page's) is in the reader's design already. In a box much wider than its own frame (the
+  - **Objects on other pages** (`.obj[data-shot]`, the Build page's explode, fold, flyover and settling set): story.js
+    plays the shot's loop calmly by the clock while the object is the page's most visible and on screen (one at a time,
+    one WebGL context), in the reader's design, its poster until then; given back off screen. A loop's poster is the
+    live renderer's own frame of it (`docs/img/obj/<loop>.webp`, src/story_posters.py `LOOPS`, the frame story.js
+    `KEYS` starts it from, held equal by a test), from the loop's `clearCamera` (loops.js: a camera that holds the
+    whole motion in a 16:9 box; stand() then ignores the loop's own moving camera; `near` 0.05, or WebKit's depth
+    buffer lets the face's flush inlays fight it), and js/renders.js recolours it from its passes (`obj-<loop>`), as
+    it does the story's. Held by the page's pause button (`data-held`, the `xq:hold` event), its clock stops. With
+    reduced motion, or on a slow line, it stays its poster, but for a reader with a design whose poster is a still
+    nothing recolours (the first theme's: one piece's model, about 0.6 MB with three.js, so the colours follow theirs),
+    and then with reduced motion as one frame, never moving; a drawn poster (the explode's) is in the reader's design
+    already. In a box much wider than its own frame (the
     Build page's 2:1 drawing), a shot with a `fit` (loops.js `SHOTS.explode.fit`) fills the drawing's extent: stand()
     measures the piece apart and held as the camera sees it and zooms and shifts the view (`setViewOffset`) so it is the
     box's height and stands on the drawing's piece, its leaders where the drawing's words are. A page that stands one needs three.js's import
@@ -182,7 +198,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
     `RIG`, studio.js's light and render/objects.py `RIG` are the same numbers (`tests/test_objects.py`,
     `tests/test_studio.py`). A Blender still of an object (render/objects.py: the same camera and light, Khronos PBR
     Neutral, a transparent film with a shadow catcher, rendered with the catcher seen and not) is packed the same way
-    into `docs/img/obj/` by src/objects_web.py; a still whose box isn't its frame's shape is contained in it, and a
+    into `docs/img/obj/` by src/objects_web.py (which also clears the denoiser's specks of alpha from the empty frame).
+    The Build page's five prints are such stills (`pieces-coupon`, `hinge-coupon`: the hinge test turned over, trays
+    up, its lid folded `HINGE_FOLD` 60 degrees, three-quarters from the front left; `pieces-turn-red-horse`,
+    `pieces-turn-black-general`, `board-closed`), each from its own render's camera (render_pieces.py's,
+    render_board.py's) drawn in by `CROP` (lens and shift only: the object with 7 % of its larger side round it and its
+    shadow inside, measured from an `--uncropped` render), and each recolours from its passes (`obj-<shot>`, below).
+    The explode has no still on any page (the Build page's explode is drawn; `docs/img/obj/explode*` are gone) and no passes; a still whose box isn't its frame's shape is contained in it, and a
     view that passes its stage's edge fades there (`.story-obj > canvas`), never a straight cut. Its budget (loops.js
     `stand()`): at most 1.5 pixels a CSS pixel on a touch screen, 2 elsewhere, always 4x multisampled (2026-12-02: at
     1.5 without it the board's grid and inscriptions broke into dashes, which no pass after the fact can join; free on
@@ -212,9 +234,12 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - **開局, the prints** (`#order`): the kit as drawings to one scale with their counts (81 magnets, 77 discs, 4
     bumpers: `src/board.py`'s hardware; the five filaments as spools, the release's own, `--pla-*`; the hotends), then
     the five prints as points on one of the board's files (`#dl`, `li[data-file]`: the numeral 一 to 五 with its
-    readings, the object in one box and on one baseline, nozzle, time, pauses, the file). `PIC` in its script gives
-    each print its picture (the hinge test is drawn in the page). The studio makes the same files in the reader's
-    colours ("colour it first"), and its last step links here.
+    readings, the object, nozzle, time, pauses, the file; on a phone each object's box is its own shape, on one left
+    edge with its words under it, and from 1024 px the five share one 16:10 box, each object in its middle, level with
+    its words). Each print's object is its
+    still standing on the page (`figure.obj.sq-obj`: `img/obj/<shot>.webp` marked `obj-<shot>`, over `i.sq-sh.<shot>`,
+    its shadow's mask in build.css), the hinge test's a render of its own. The studio makes the same files in the
+    reader's colours ("colour it first"), and its last step links here.
   - **棋子, the pauses** (`#pauses`): the piece taken apart as it was printed (`#bxDraw`: its three sections cut at the
     pause heights, the steel disc and the magnet between them, drawn from `LR` in the page's colours: the first paint
     and the reduced-motion and slow-line picture of `.obj[data-shot=explode]`, which js/story.js stands live over it
@@ -227,6 +252,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     script. Type and handle are sized in screen pixels (`u`), the drawing in millimetres.
   - **楚河, the case** (`#board`): the fold; the insides as round close looks (`.bc-lp`, crops of a still that open
     it in the viewer); Up close (`#parts`: four loupes, a line each); the two loops; where to go while it prints. The
+    fold and the two loops stand on the page (`.lp-obj[data-shot]`, above: "Objects on other pages"), no videos. The
     viewer steps through every still of the set (`#gallery`, out of sight; with a design it stands a pixel square
     at the chapter's top so renders.js recolours it).
   - **Every moving picture has its pause** (WCAG 2.2.2): a `.loopbtn` on its figure holds a video, the live loop over
@@ -556,8 +582,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
 - **The renders in the reader's design:** every still of the set, and each loop's key frame, follows the reader's
   studio design (only for a reader with a design of their own).
   - **Marking:** a picture or a loop carries `data-render="<shot>"`, the shot named after its own image
-    (`img/board-open.jpg` is `board-open`, `img/anatomy/top.jpg` is `anatomy-top`, a loop is its video's name);
-    print.html's download thumbnails get theirs in the `PIC` template. Pages change by that attribute only.
+    (`img/board-open.jpg` is `board-open`, `img/anatomy/top.jpg` is `anatomy-top`, `img/obj/fold.webp` is `obj-fold`,
+    `img/story/s1.webp` is `story-s1`, a loop is its video's name). Pages change by that attribute only.
   - **Making a shot:** `render/passes.py -- --shots a,b --out DIR --root <checkout with out/>` runs the shot's own
     script (render_board.py, render_pieces.py, anatomy.py, animate.py) with its render call caught, recolours the
     models by their names (a slot and an inscription each) and renders: the light passes (diffuse; glossy at 0.26,
@@ -565,8 +591,15 @@ site use the custom domain, and `tests/test_site.py` holds that.
     studio's first theme and a strong design (`render/designs.json`). A loop is its key frame (`KEY`), in Cycles.
     `src/passes_pack.py SHOT DIR/SHOT --original IMG` packs `docs/renders/<shot>/` and scores it (CIEDE2000 against
     Cycles: about 0.9 in the first theme, 0.8-1.3 in the strong design). A test holds every marked shot to its files.
+    An object on the page (render/objects.py's, `OBJECTS`) is `obj-<shot>`: passes.py catches its render without the
+    catcher, and the pack keeps its coverage (`alpha.webp`, `"alpha": true`, a `probe` pixel it covers wholly; dE
+    0.35-0.5 first theme, 0.4-1.0 strong); `--shots obj-a,obj-b` renders them in one run. The live renderer's stills
+    (the story's, the Build page's loops) are made by src/story_posters.py the same way (above).
   - **Showing it:** `docs/js/renders.js` rebuilds a shot in one WebGL2 context, caches it in Cache Storage by the
-    design's key and the passes' version, crossfades a picture in place, and gives a loop its key frame as the poster
+    design's key and the passes' version, crossfades a picture in place (an object keeps its alpha: `keepAlpha`, its
+    light unpremultiplied before the view transform; "drew nothing" is its probe pixel transparent), one at a time, the
+    one the reader sees first (on screen, nearest the middle; then what's near; last the viewer's pixel-square stills),
+    and gives a loop its key frame as the poster
     with its video held back (nothing downloads or plays), for its live loop to take over. There is no button on a
     loop: the note's "Show the original" is the one way back to the originals, the videos with them (a per-loop
     "original colours" button read as a status, and played the old colours: Alex, 2026-12-01).
@@ -591,7 +624,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
     CIEDE2000 against the EEVEE frames: the fold 0.7, the flyover 1.3-1.5, the settling set (assemble) 0.9-1.0, the
     exploded piece 0.9 (its layers are the chariot model's own nodes, each holding the model's mm -> m scale; its steel
     disc and magnet are cylinders, as the script makes them), the Build page's turning piece 0.9 (against anatomy.py's
-    Cycles frames). Every loop on the site is live.
+    Cycles frames). Every loop on the site is live. Since 2026-12-02 `LIVE` holds only the turning piece: the fold,
+    the flyover and the settling set stand on the Build page instead (stand(), `.obj[data-shot]`, "Objects on other
+    pages"); loop()'s scenes for them and their old key-frame passes (`docs/renders/fold/` keeps the fold's
+    `cells.json`, which both read) are kept for the record and the tests.
   - **Blender 5 keeps an action's F-curves in a channelbag per slot:** `render/animate.py`'s `fcurves()` reaches them
     through `bpy_extras.anim_utils`. Its old `getattr(action, "fcurves", [])` found nothing in Blender 5, so
     `smooth()` and the flyover's linear turn were skipped silently, and the flyover eased in and out until the

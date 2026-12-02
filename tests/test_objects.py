@@ -56,7 +56,8 @@ def test_every_still_has_its_object_and_shadow_and_is_small():
         assert ".poster.%s i{-webkit-mask-image:%s;mask-image:%s}" % (shot, url, url) in css, shot
     gen = (ROOT / "src" / "story_posters.py").read_text(encoding="utf-8")
     # the live renderer's own frames: their shadows need no floor or gain (Blender's do: render/objects.py)
-    assert 'stand(canvas, { shot: "story"' in gen and '"--floor", "0", "--gain", "1"' in gen
+    assert "stand(canvas, { shot, mats" in gen and '{"shot": "story", "frames"' in gen
+    assert '"--floor", "0", "--gain", "1"' in gen
 
 
 def test_story_waits_for_a_fast_line_and_motion():
@@ -119,3 +120,41 @@ def test_the_explode_is_the_print():
         assert {"s1", "s2", "s3"} <= set(nodes), nodes
         for part in ("body", "text", "disc", "glyph", "bottom"):
             assert any(re.match(r"%s-chariot-%s([._]?\d+)?$" % (side, part), x) for x in nodes), (side, part)
+
+
+def test_the_prints_and_the_loops_stand_on_the_build_page():
+    """The Build page's five prints are render/objects.py's stills of them (each drawn in from its own render's camera,
+    CROP), and its fold, flyover and settling set are loops standing on the page (.obj[data-shot]) whose stills are the
+    live renderer's own frames (src/story_posters.py LOOPS: the frame js/story.js starts each from, from the clear
+    camera loops.js gives it); each still with its shadow's mask, small, and masked by build.css."""
+    html = (DOCS / "print.html").read_text(encoding="utf-8")
+    css = (DOCS / "css" / "build.css").read_text(encoding="utf-8")
+    objs = (ROOT / "render" / "objects.py").read_text(encoding="utf-8")
+    prints = re.findall(r'<i class="sq-sh ([a-z-]+)"></i><img src="img/obj/([a-z-]+)\.webp"', html)
+    assert len(prints) == 5 and all(a == b for a, b in prints), prints
+    crop = re.search(r"^CROP = \{(.*?)^\}", objs, re.M | re.S).group(1)
+    for shot, _ in prints:
+        assert '"%s": (' % shot in crop, shot
+        assert 'shot == "%s"' % shot in objs or '"%s"' % shot in objs.split("for shot in SHOTS:")[1], shot
+    loops = re.findall(r'data-shot="(fold|flyover|assemble)"[^>]*><div class="poster \1"><i></i>'
+                       r'<img src="img/obj/\1\.webp"', html)
+    assert sorted(loops) == ["assemble", "flyover", "fold"], loops
+    gen = (ROOT / "src" / "story_posters.py").read_text(encoding="utf-8")
+    story = (DOCS / "js" / "story.js").read_text(encoding="utf-8")
+    # one plays at a time; side by side, as visible as each other, they take turns, a whole loop each
+    assert "if (!best || (turns.get(el) || 0) < (turns.get(best) || 0)) best = el;" in story
+    assert "tok++; cancelAnimationFrame(clock); clock = 0;" in story
+    keys = json.loads(re.search(r"^LOOPS = (\{[^}]*\})", gen, re.M).group(1))
+    js_keys = dict(re.findall(r"(\w+): (\d+)", re.search(r"const KEYS = \{([^}]*)\}", story).group(1)))
+    assert {k: int(v) for k, v in js_keys.items() if k in keys} == keys
+    src = (DOCS / "js" / "loops.js").read_text(encoding="utf-8")
+    for loop in keys:
+        shot = src[src.index("  %s: {" % loop):]
+        head = shot.split("async build")[0]
+        assert re.search(r"clearCamera: \[\[[^\]]*\], \[[^\]]*\], \d+\], aspect: 16 / 9", head), loop
+    for name in [p for p, _ in prints] + list(keys):
+        obj, shadow = DOCS / "img" / "obj" / (name + ".webp"), DOCS / "img" / "obj" / (name + "-shadow.webp")
+        assert obj.exists() and shadow.exists(), name
+        assert obj.stat().st_size + shadow.stat().st_size < 70_000, name
+        url = "url(../img/obj/%s-shadow.webp)" % name
+        assert "-webkit-mask-image:%s;mask-image:%s}" % (url, url) in css, name

@@ -10,39 +10,75 @@ const STUDIO = JSON.parse(read("data/studio.json"));
 const PAGES = ["index.html", "guide.html", "print.html"].flatMap(p => [p, `zh-hant/${p}`, `zh-hans/${p}`]);
 const PASSES = read("render/passes.py");
 
-/** Every shot a page marks: data-render on its pictures and loops, and the download thumbnails print.html's script
- * adds from its PIC table (data-render="${PIC[f].slice(4, -4)}": the image's own name). */
+/** Every shot a page marks: data-render on its pictures and loops (a loop standing on the page, js/story.js's
+ * .obj[data-shot], is the same shot in the reader's design). */
 function marked() {
   const shots = new Set();
   for (const page of PAGES) {
     const html = read("docs/" + page);
-    // a loop standing on the page (js/story.js, .obj[data-shot]) is the same shot in the reader's design
-    for (const m of html.matchAll(/data-(?:render|shot)="([a-z-]+)"/g)) shots.add(m[1]);
-    const pic = html.match(/const PIC = (\{[^}]*\})/);
-    if (pic) for (const f of Object.values(JSON.parse(pic[1]))) shots.add(f.slice(4, -4));
+    for (const m of html.matchAll(/data-(?:render|shot)="([a-z0-9-]+)"/g)) shots.add(m[1]);
   }
   return shots;
 }
+// the shots the live renderer draws (src/story_posters.py): the story's states and the loops standing on the Build page
+const POSTERS = read("src/story_posters.py");
+const LIVE_DRAWN = new Set([...Object.keys(JSON.parse(POSTERS.match(/^LOOPS = (\{[^}]*\})/m)[1])).map(l => `obj-${l}`),
+  ...[...read("docs/index.html").matchAll(/<div class="poster (s\d+)[^"]*" data-at=/g)].map(m => `story-${m[1]}`)]);
+const OBJECTS = JSON.parse(PASSES.match(/^OBJECTS = (\[[^\]]*\])/m)[1].replace(/\s+/g, " "));
 
 test("the pages mark every still and loop the reader's design changes", () => {
   const shots = marked();
   for (const s of ["board-play", "board-open", "board-closed", "board-tray-lineage", "board-lid-guide", "pieces-tops",
-    "pieces-undersides", "pieces-coupon", "pieces-turn-red-horse", "pieces-turn-black-general", "anatomy-top",
-    "anatomy-bottom", "anatomy-board", "anatomy-side", "fold", "flyover", "assemble", "explode"]) assert.ok(shots.has(s), s);
-  // a picture's shot is its own image, so the attribute can't name another
+    "pieces-undersides", "obj-pieces-coupon", "obj-hinge-coupon", "obj-pieces-turn-red-horse", "obj-pieces-turn-black-general",
+    "obj-board-closed", "anatomy-top", "anatomy-bottom", "anatomy-board", "anatomy-side", "fold", "flyover", "assemble",
+    "obj-fold", "obj-flyover", "obj-assemble", "explode", "story-s0", "story-s4", "story-s7"]) assert.ok(shots.has(s), s);
+  // a picture's shot is its own image (img/anatomy/top.jpg is anatomy-top, img/obj/fold.webp obj-fold, a story's
+  // img/story/s1.webp story-s1, from its src or the data-src it waits in), so the attribute can't name another
+  let n = 0;
   for (const page of PAGES) {
-    for (const m of read("docs/" + page).matchAll(/<img [^>]*src="(?:\.\.\/)?img\/([a-z/-]+)\.jpg"[^>]*data-render="([a-z-]+)"/g)) {
-      assert.equal(m[1].replace("/", "-"), m[2], page);
+    for (const [img] of read("docs/" + page).matchAll(/<img [^>]*data-render="[^"]*"[^>]*>/g)) {
+      const src = img.match(/ (?:src|data-src)="(?:\.\.\/)?img\/([a-z0-9/-]+)\.(?:jpg|webp)"/), shot = img.match(/data-render="([a-z0-9-]+)"/)[1];
+      assert.ok(src, `${page}: ${img.slice(0, 80)}`);
+      assert.equal(src[1].replace("/", "-"), shot, page);
+      n++;
     }
   }
-  assert.match(read("docs/print.html"), /<img class="thumb" src="\$\{ROOT\}\$\{PIC\[f\]\}"[^>]* data-render="\$\{PIC\[f\]\.slice\(4, -4\)\}">/);
+  assert.ok(n >= 90, String(n));
+});
+
+test("a still that stands on the page keeps its alpha in the reader's design, the same size as the still it replaces", () => {
+  // a WebP's canvas: VP8X (24-bit width and height less one; a still with alpha has it), or VP8L / VP8's own
+  const imageSize = f => {
+    const b = readFileSync(new URL(`../docs/${f}`, import.meta.url)), c = b.toString("ascii", 12, 16);
+    if (c === "VP8X") return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+    if (c === "VP8L") { const v = b.readUInt32LE(21); return [1 + (v & 0x3fff), 1 + ((v >> 14) & 0x3fff)]; }
+    return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+  };
+  const renders = read("docs/js/renders.js");
+  assert.match(renders, /uniform float keepAlpha;/);
+  assert.match(renders, /o = a < 0\.002 \? vec4\(0\.0\) : vec4\(view\(col \/ a\), a\);/);
+  let n = 0;
+  for (const shot of marked()) {
+    const man = JSON.parse(read(`docs/renders/${shot}/manifest.json`));
+    if (!shot.startsWith("obj-") && !shot.startsWith("story-")) { assert.ok(!man.alpha, shot); continue; }
+    n++;
+    assert.equal(man.alpha, true, shot);
+    assert.ok(man.probe[0] >= 0 && man.probe[0] < man.w && man.probe[1] >= 0 && man.probe[1] < man.h, `${shot}: its probe`);
+    const still = shot.startsWith("obj-") ? `img/obj/${shot.slice(4)}.webp` : `img/story/${shot.slice(6)}.webp`;
+    assert.deepEqual(imageSize(still), [man.w, man.h], `${shot}: the composite is the still's own size`);
+    assert.ok(existsSync(new URL(`../docs/${still.replace(".webp", "-shadow.webp")}`, import.meta.url)), `${shot}: its shadow`);
+  }
+  assert.ok(n >= 16, n);
 });
 
 test("every marked shot is rendered by its own script, and has its passes, masks, LUT and manifest", () => {
   const tex = JSON.parse(read("docs/js/renders.js").match(/const TEX = (\[[^\]]+\])/)[1].replace(/\s+/g, " "));
   const finishes = Object.values(JSON.parse(read("docs/js/design.js").match(/export const FINISH = (\{[\s\S]*?\});/)[1]));
   for (const shot of marked()) {
-    assert.match(PASSES, new RegExp(`"${shot}": \\("(render_board|render_pieces|anatomy|animate)\\.py"`), `${shot} in passes.py's SHOTS`);
+    // Blender's (render/passes.py's SHOTS, its objects as obj-<shot>), or the live renderer's (src/story_posters.py)
+    if (!LIVE_DRAWN.has(shot) && !(shot.startsWith("obj-") && OBJECTS.includes(shot.slice(4)))) {
+      assert.match(PASSES, new RegExp(`"${shot}": \\("(render_board|render_pieces|anatomy|animate)\\.py"`), `${shot} in passes.py's SHOTS`);
+    }
     const man = JSON.parse(read(`docs/renders/${shot}/manifest.json`));
     assert.equal(man.shot, shot);
     assert.deepEqual(man.rough, [0.26, 0.5, 0.88], "the catalogue's extremes and PLA Basic's own roughness");
@@ -51,7 +87,7 @@ test("every marked shot is rendered by its own script, and has its passes, masks
       if (f === "total") continue;
       assert.equal(statSync(new URL(`../docs/renders/${shot}/${f}`, import.meta.url)).size, n, `${shot}/${f}`);
     }
-    for (const t of [...tex, ...(man.flat ? ["alpha"] : [])]) assert.ok(existsSync(new URL(`../docs/renders/${shot}/${t}.webp`, import.meta.url)), `${shot}/${t}`);
+    for (const t of [...tex, ...(man.flat || man.alpha ? ["alpha"] : [])]) assert.ok(existsSync(new URL(`../docs/renders/${shot}/${t}.webp`, import.meta.url)), `${shot}/${t}`);
     for (const [r] of finishes) assert.ok(r >= man.rough[0] && r <= man.rough[2], `roughness ${r} inside the passes`);
   }
 });

@@ -152,7 +152,17 @@ test("every picture of the set takes a reader's design, and none shows the wrong
   // every still and loop of the set on the page is one js/renders.js recolours, or a drawing in the page's colours
   const body = HTML.slice(HTML.indexOf("<main>"), HTML.indexOf("</main>"));
   for (const m of body.matchAll(/<(img|video)\b[^>]*>/g)) assert.match(m[0], /data-render="/, m[0].slice(0, 90));
-  assert.match(SCRIPT, /<img class="thumb" src="\$\{ROOT\}\$\{PIC\[f\]\}"[^>]* data-render=/);
+  // each print stands on the page as its own still (render/objects.py's, with its alpha), on its shadow's mask, in the
+  // reader's design (obj-<shot>), never a picture in a box
+  const css = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
+  const prints = [...body.matchAll(/<li class="sq[^"]*" data-file="([^"]+)">[\s\S]*?<\/li>/g)];
+  assert.equal(prints.length, 5, "the five prints");
+  for (const li of prints) {
+    const fig = li[0].match(/<figure class="obj sq-obj"><i class="sq-sh ([a-z-]+)"><\/i><img src="img\/obj\/([a-z-]+)\.webp" alt="" loading="lazy" width="\d+" height="\d+" data-render="obj-([a-z-]+)"><\/figure>/);
+    assert.ok(fig, `${li[1]}: its object`);
+    assert.ok(fig[1] === fig[2] && fig[2] === fig[3], li[1]);
+    assert.ok(css.includes(`.sq-sh.${fig[1]}{-webkit-mask-image:url(../img/obj/${fig[1]}-shadow.webp);mask-image:url(../img/obj/${fig[1]}-shadow.webp)}`), `${fig[1]}: its shadow`);
+  }
   // until it is recoloured a picture is grey, and one the renders never reach says it is in the set's own colours
   assert.match(CSS, /:root\.xq-saved:not\(\.xq-orig\) main :is\(img\[data-render\]:not\(\[src\^="blob:"\]\),video\[data-render\]:not\(\[poster\^="blob:"\]\)\)[^{]*\{filter:grayscale\(1\)/);
   assert.match(SCRIPT, /t\("In the set's own colours"\)/);
