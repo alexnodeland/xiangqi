@@ -15,6 +15,7 @@ source. Read `README.md` for what it is and `PRINTING.md` for the print and tech
 | `just fallbacks` | python | `out/fallback/`: the 3MFs with a three-filament project block in the set's Bambu colours (what the studio starts from) |
 | `just presets` / `studio-proof` | Bambu Studio CLI | X2D presets flattened from the app's own profiles → `out/x2d/`; the studio's 3MFs sliced against the released ones |
 | `just colours` | uv script | Bambu Studio's colour table → `data/bambu-pla.json` (checked in: CI has no Bambu Studio) |
+| `just spelling` / `spelling-check` | python | British spellings to American, in place (then `just art`, `just i18n`) / the gate in `just check` |
 | `just check` | ruff + pytest + node | what CI runs; also gates on `out/*/report.json` and `out/fallback/` when present |
 | `just release vX.Y.Z` | gh | `src/package_release.py` refuses on any failed build check |
 
@@ -1061,6 +1062,28 @@ the pushed commit and the site never links a release that doesn't exist yet. Sli
   follows 0.4 mm (0.5 / 0.3). These are `RULES` in `src/glyphs.py`.
 - **Copy follows Addy Osmani's Clarity** (github.com/addyosmani/clarity): one reader (a printer owner curious about
   Chinese), every sentence pays, one name per thing (the "rim", the "case"), nothing claimed the research doesn't hold.
+- **American English, everywhere a reader or a contributor reads** (Alex, 2026-12-02: "Standardize everything to use
+  American English rather than British English"): color, colorway, center, gray, -ize, behavior, catalog, license,
+  defense, judgment, learned; in the site's copy and the public docs a period or comma goes inside a closing quote.
+  - `src/spelling.py` is the converter and the gate. `just spelling` rewrites every British spelling in place, then
+    `just art` and `just i18n` remake what follows from the sources; `just spelling-check` (in `just check`) fails on
+    any British spelling left and names each. A run depends only on the files and a second run changes nothing: after
+    a rebase, run it again rather than resolving a conversion's conflicts by hand.
+  - Code keeps its spelling, so saved designs, shared links and scripts keep working: identifiers, JSON field names
+    (`colours` in a design and in the data), storage keys, CSS classes and custom properties, attribute names
+    (`data-own-colours`), the `just colours` recipe and `src/bambu_colours.py`, `moves.js` `analyse()`, and API
+    values such as shapely's `"mitre"`. The converter tells code from prose by where a word stands: comments, HTML
+    text and strings that read as prose change; a one-word lowercase string, a word in backticks or braces, after a
+    dot or before a parenthesis, does not. `python3 -I src/spelling.py --kept` lists every British-looking word left
+    and why; `EXCLUDE` and `KEEP` in the script hold the files and phrases left on purpose, each with its reason
+    (Bambu's own color names in `data/bambu-pla.json` among them).
+  - A changed English string renames its key in every translation table under `data/` (`data/i18n/zh-Hant.json`,
+    `yue.json` and any language added beside them: the converter finds them by their shape, an object with `units`
+    or `js` keyed by the English), the translation unchanged; a table's other sections (`yue.json`'s `data`, keyed
+    by `data/set.json`'s paths) stay as they are. `data/i18n/data-lock.json`'s English fingerprints follow
+    `data/set.json`'s English and every language's fingerprint stays, so nothing needs translating again. A table
+    must be laid out as `json.dumps` writes it (the converter keeps its indent). The language pages under `docs/`
+    (`zh-hant/`, `zh-hans/`, `yue/`) are generated, so the converter leaves them to `just i18n`.
 - **Don't commit Josh-3D's original files** (`ref/unz`, `ref/parts`, his 3MF). They are gitignored; link to
   MakerWorld instead.
 - **FreeCAD traps:**

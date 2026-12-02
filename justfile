@@ -58,8 +58,17 @@ lite:
 # everything, in order
 all: art pieces board fallbacks render animate site lite
 
-# what CI runs: lint, data rules, the 2-D art pipeline with its checks, build reports, site links
-check: lint art i18n-check test
+# what CI runs: lint, American spelling, data rules, the 2-D art pipeline with its checks, build reports, site links
+check: lint spelling-check art i18n-check test
+
+# American English: rewrite every British spelling a reader or a contributor sees (src/spelling.py; `--report` counts,
+# `--kept` lists what stays and why), then run `just art` and `just i18n` to remake what follows from the sources
+spelling:
+    python3 -I src/spelling.py
+
+# fail on any British spelling left, naming each
+spelling-check:
+    python3 -I src/spelling.py --check
 
 # fail if a translation is missing or stale, or the Chinese pages weren't rebuilt
 i18n-check:

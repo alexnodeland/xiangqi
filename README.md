@@ -135,7 +135,7 @@ animations, Python with [`uv`](https://docs.astral.sh/uv/) for the 2-D artwork, 
 to drive it.
 
 ```sh
-just check     # lint, data rules, the 2-D art pipeline and its printability checks, site links (what CI runs)
+just check     # lint, spelling, data rules, the 2-D art pipeline and its printability checks, site links (what CI runs)
 just all       # + pieces (FreeCAD), board (FreeCAD), fallbacks, renders, animations, site models
 just serve     # the website at http://localhost:8765
 just release v0.3.1 --prerelease
@@ -158,6 +158,7 @@ flowchart LR
 
 **✅ What gets checked** (`just check` runs on every push)
 
+- **Spelling:** American English throughout, held by `src/spelling.py` (`just spelling-check`).
 - **Words:** [`data/set.json`](data/set.json) holds every printed word.
   - Each saying has four characters and contains its piece's character.
   - Pinyin and Jyutping syllables match the characters one for one.

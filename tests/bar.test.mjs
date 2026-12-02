@@ -74,7 +74,7 @@ test("one look in every page's bar, the mode inside it, and no colorway in the c
   assert.match(menu, /<div class="look-ways" role="radiogroup"/);
   assert.match(menu, /<a class="look-studio" href="studio\.html">/);
   assert.match(src, /const menu = look\.querySelector\("\.look-menu"\)/);
-  assert.doesNotMatch(src, /site-foot[^\n]*insertAdjacentHTML|ways-foot|Colourway: \{name\}/);
+  assert.doesNotMatch(src, /site-foot[^\n]*insertAdjacentHTML|ways-foot|Colou?rway: \{name\}/);
   assert.doesNotMatch(css, /ways-foot|\.waymenu|\.navbar > \.ways/);
   // the same chip on a phone: nothing hides it at any width, and on a phone its popover is a sheet from under the bar
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
@@ -116,8 +116,9 @@ test("every word the bar shows is translated", () => {
   assert.ok(said.length >= 11, said.join(" | "));
   for (const s of said) assert.ok(zh[s], `no translation for "${s}"`);
   for (const k of ["Colors: {mode}", "Colors: {mode}, {name}"]) for (const v of ["{mode}", ...k.includes("{name}") ? ["{name}"] : []]) assert.ok(zh[k].includes(v), k);
-  // the strings the bar no longer shows are gone with it
-  for (const k of ["Colourway: {name}", "Colourway", "Your own colours", "Colours: {mode}", "Turn to the black side (dark)", "Turn to the red side (light)", "Mix your own in the studio"]) assert.equal(zh[k], undefined, k);
+  // the strings the bar no longer shows are gone with it (their British spellings went too, and just spelling-check holds
+  // every key to American: "Colorway", "Colors: {mode}" and "Your own colors" are the bar's own words again)
+  for (const k of ["Colourway: {name}", "Turn to the black side (dark)", "Turn to the red side (light)", "Mix your own in the studio"]) assert.equal(zh[k], undefined, k);
 });
 
 test("a colourway keeps the reader's inscriptions and view; the first theme is no design at all", () => {
