@@ -1,13 +1,12 @@
-// docs/js/play-state.js: what a tap on the play page's board does, where any piece can go, and what a piece's card
-// says. `node --test "tests/*.test.mjs"`.
+// docs/js/play-state.js: what a tap on the play page's board does, where any piece can go, how a move reads out and
+// what one close does. `node --test "tests/*.test.mjs"`.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { card, closing, focusAfter, hinted, look, readings, tap, trayClose, trayOpen, wordsFor } from "../docs/js/play-state.js";
+import { closing, focusAfter, hinted, look, readings, tap, trayClose, trayOpen, wordsFor } from "../docs/js/play-state.js";
 import { allMoves, current, legal, move, newGame, notation, notationParts, opening, outcome, pieceAt, takeBack, toMove } from "../docs/js/moves.js";
 
 const DATA = JSON.parse(readFileSync(new URL("../docs/data/set.json", import.meta.url), "utf8"));
-const GUIDE = JSON.parse(readFileSync(new URL("../docs/data/move-guide.json", import.meta.url), "utf8"));
 const seeded = seed => () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 const key = m => `${m.x},${m.y}`;
 
@@ -103,27 +102,6 @@ test("a hint is one tap away: its point plays it, and nothing stale stands in th
   const back = takeBack(g, 2);
   assert.equal(pieceAt(current(back), 1, 9).kind, "horse");
   assert.equal(tap(none, 2, 7, env(back)).play, null);
-});
-
-test("each card says what data/set.json says of that piece and side, in each language", () => {
-  const zh = (o, f, l) => (l === "zh-Hans" && o[f + "_zh_hans"]) || (l === "yue-Hant" && o[f + "_yue"]) ||
-    ((l === "zh-Hant" || l === "yue-Hant") && o[f + "_zh"]) || o[f];
-  for (const p of DATA.pieces) for (const side of ["red", "black"]) for (const lang of ["en", "zh-Hant", "zh-Hans", "yue-Hant"]) {
-    const c = card(DATA, GUIDE, side, p.id, lang), d = p[side], what = `${side} ${p.id} ${lang}`;
-    assert.equal(c.char, lang === "zh-Hans" ? d.simp : d.trad, what);
-    assert.equal(c.pinyin, d.pinyin, what);
-    assert.equal(c.jyutping, d.jyutping, what);
-    assert.equal(c.top, zh(d, "top", lang), what);
-    assert.ok(zh(d, "story", lang).startsWith(c.story) && c.story.length > 10, what);
-    assert.equal(c.rule, zh(p, "rule", lang), what);
-    assert.equal(c.guide.id, p.id, what);
-    assert.equal(!!c.saying, p.id === "horse" || p.id === "elephant", what);
-  }
-  // the sides differ where the set does: 俥 and 車, 帥 and 將, 兵 and 卒
-  assert.deepEqual(["chariot", "general", "soldier"].map(k => [card(DATA, GUIDE, "red", k, "en").char, card(DATA, GUIDE, "black", k, "en").char]),
-    [["俥", "車"], ["帥", "將"], ["兵", "卒"]]);
-  assert.equal(card(DATA, GUIDE, "black", "horse", "en").saying.text, "馬走日");
-  assert.equal(card(DATA, GUIDE, "red", "elephant", "zh-Hans").saying.text, "象走田");
 });
 
 test("every move reads out: one pinyin and one Jyutping a character, in both scripts, and the last number's meaning", () => {

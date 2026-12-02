@@ -15,7 +15,7 @@
 //   won, how, Play again, and the review.
 // - The page is one screen (play.css): the board and a compact strip. Everything else is summoned and closes the same
 //   way (the site's ×, Escape, a tap elsewhere, the focus back to what opened it): the choices (setupOpen()), the
-//   score sheet (openList()), the marks, the cards, the notes, the review (the tray's views) and the ending.
+//   score sheet (openList()), the marks, a move read out, the notes, the review (the tray's views) and the ending.
 // - Or in 3D (play3d.js, the studio's model in the reader's studio colours), chosen with the 2D / 3D switch and kept in
 //   localStorage "xq-play-style". Nothing of the 3D board loads until it's chosen. Both draw the same marks() and send
 //   taps to the same choose(); the hidden button grid stays the keyboard's and the screen reader's board in both. The
@@ -29,14 +29,15 @@
 // - The tray is a HUD of two rows: the turn row (whose move, the last move as a chip that reads it out) and the context
 //   row (one thing at a time, at most two short lines: a piece's moves, a hint, the advisor's note, check, the review's
 //   verdict on the reader's last move, the result). The board does the pointing, so squares in words and the long
-//   sentences go to the visually hidden live region; the detail is one tap away (the read-out, a card, Why).
+//   sentences go to the visually hidden live region; the detail is one tap away (the read-out, the character card,
+//   Why).
 // - The review (review.js, in a worker of its own): with the advisor on, each of the reader's moves against the
 //   computer's own choice, its symbol in the list and its comment in the move's read-out; at the end, Review the game.
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
 import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=5b13de99b0";
-import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=bc0613ce5f";
-import { card as cardOf, closing, focusAfter, hinted as hintedState, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=4e0dcd58b1";
+import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=bc0613ce5f";
+import { closing, focusAfter, hinted as hintedState, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=42e4e43f68";
 import { ideasOfChoice } from "./advise.js?v=9a46da5882";
 import * as advisor from "./advisor.js?v=7f315746df";
 import * as review from "./review.js?v=d960b233a4";
@@ -51,7 +52,7 @@ const SIGHT = "M-62 -62l20 20M62 -62l-20 20M62 62l-20 -20M-62 62l20 -20";  // fo
 const HOME_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L10 4l7 5.5"/><path d="M5 8.5V16h10V8.5"/></svg>';
 const THINK_MIN = 450;    // ms: the computer's move appears no sooner, so the reader sees it arrive
 
-let W = null, DATA = null, GUIDE = null;  // data/set.json and data/move-guide.json, for the record's words and the cards
+let W = null, DATA = null;  // data/set.json, for the record's words
 
 // --- the game's state ---------------------------------------------------------------------------------------------
 // every piece carries a uid through the game (moves.js keeps whatever else a piece holds), so a moved piece slides
@@ -440,49 +441,21 @@ const KIND_EN = { general: "general", advisor: "advisor", elephant: "elephant", 
 const plain = q => (EN || !words() ? KIND_EN[q.kind] : W.pieces[q.side][q.kind]);
 const list = items => (EN ? (items.length < 3 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`) : items.join("、"));
 
-// --- the piece card -------------------------------------------------------------------------------------------------
-// what the piece is and how it moves: its top, its name and character with readings, what the top shows, the lid's
-// move diagram, the saying where the guide has one, the rule, and a link to its card in the guide. Every word comes
-// from data/set.json and data/move-guide.json (play-state.js card()).
-const GUIDE_LINK = { general: t("The general in the guide"), advisor: t("The advisor in the guide"), elephant: t("The elephant in the guide"),
-  horse: t("The horse in the guide"), chariot: t("The chariot in the guide"), cannon: t("The cannon in the guide"), soldier: t("The soldier in the guide") };
-const PAGE_LANG = EN ? "en" : HANS ? "zh-Hans" : YUE ? "yue-Hant" : "zh-Hant";
+// a character (or a move's four) set as a reading stack: pinyin above, Jyutping below
 const stackOf = (text, py, jp) => `<span class="say" lang="${ZH_LANG}" aria-hidden="true">` + [...text].map((c, i) =>
   `<span class="c"><span class="py">${esc(py[i] || "")}</span><b>${esc(c)}</b><span class="jp">${esc(jp[i] || "")}</span></span>`).join("") + "</span>";
-function openCard(p) {
-  if (!p) return;
-  if (!DATA || !GUIDE) { say(t("The pieces didn't load. Try reloading the page.")); return; }
-  const c = cardOf(DATA, GUIDE, p.side, p.kind, PAGE_LANG), title = cap(name(p)), end = EN ? "." : "。";
-  const html = `<div class="pc-head">${icon(p, c.top, "pc-top")}` +
-    `<div class="pc-name"><b>${esc(title)}</b><span class="sr">${esc(c.char)}</span>${stackOf(c.char, [c.pinyin], [c.jyutping])}</div>` +
-    `<button type="button" class="adv-x" aria-label="${esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>` +
-    `<p class="pc-story"><b>${esc(t("Top:"))}${SP}${esc(c.top)}${end}</b>${SP}${esc(c.story)}</p>` +
-    `<div class="pc-move">${c.guide ? diagram(c.guide) : ""}<div class="pc-how">` +
-    (c.saying ? `<p class="pc-say"><span class="sr">${esc(c.saying.text)}</span>${stackOf(c.saying.text, c.saying.pinyin, c.saying.jyutping)}<span class="pc-gloss">${esc(c.saying.def)}</span></p>` : "") +
-    `<p class="pc-rule">${esc(c.rule)}</p></div></div>` +
-    `<a class="adv-link" href="learn-pieces.html#${c.id}">${esc(GUIDE_LINK[c.id])}</a>`;
-  const el = document.createElement("aside");
-  el.className = "adv pcard";
-  el.setAttribute("aria-label", title);
-  el.innerHTML = html;
-  trayOpen("card", el, null, { x: p.x, y: p.y });
-  announce(`${title}, ${c.char}${end} ${c.rule}`);
-  if (!cues.card) { cues.card = true; keepCues(); }
-  render();
-}
 
 // --- the tray: under the board on a phone, beside it on a wide screen, in a box of a fixed height, so the board never
-// moves. Its home is the context row (the HUD, below); a piece's card, a move's read-out, a line, the whole of a hint
-// or a note lie over it, the most recent winning, and closing one goes home. One taller than the box opens as a sheet
+// moves. Its home is the context row (the HUD, below); a move's read-out, a line, the whole of a hint or a note lie
+// over it, the most recent winning, and closing one goes home. One taller than the box opens as a sheet
 // over what's below the board, and one taller than that grows up over the board: a popover never scrolls inside itself
 // (fitTray). ----------------------------------------------------------------------------------------------------------
 const trayEl = $("tray"), trayHome = $("tray-home"), trayView = $("tray-view");
 let view = null;  // {kind, el, onClose, at} on show over the home view
 let views = [];   // the stack it tops (play-state.js trayOpen): a view a move was read out over comes back when it closes
-const trayKind = () => (view ? view.kind : "home");
 const hintUp = () => shown && shown.why === "hint" && selected && selected.x === shown.m.from.x && selected.y === shown.m.from.y && yourTurn();
 // onClose(byReader): byReader is false when another view takes its place or the board changes
-// at: the point a view is about (a card's piece, a read-out move's destination), for the short-phone sheet below
+// at: the point a view is about (a read-out move's destination), for the short-phone sheet below
 // over: open over the view on show (a move read out from a notation inside it), which comes back when this one closes
 function trayOpen(kind, el, onClose = null, at = null, over = false) {
   const v = { kind, el, onClose, at }, r = stackOpen(views, v, over);
@@ -490,11 +463,10 @@ function trayOpen(kind, el, onClose = null, at = null, over = false) {
   views = r.stack;
   show(v);
 }
-// The page's one disclosure model (play.css, at its top): what explains something brief (a piece's card, a move read
-// out, a hint's why, the advisor's whole note) is a popover grown from the context-row line it explains, over it; a
+// The page's one disclosure model (play.css, at its top): what explains something brief (a move read out, a hint's why, the advisor's whole note) is a popover grown from the context-row line it explains, over it; a
 // panel (the board's marks, a line or the review, like the choices and the score sheet) is a sheet in the panels' one
 // style. Nothing opens inline, and the board never moves.
-const POP = new Set(["card", "readout", "hintwhy", "why"]);
+const POP = new Set(["readout", "hintwhy", "why"]);
 function show(v) {
   view = v;
   $("game").classList.add("viewing");
@@ -571,9 +543,9 @@ document.addEventListener("click", e => {
 // whichever comes first: never over the page below the stage), and scrolls
 // (never over Hint, Take back and Moves while a hint or a hint's line is up: those stay in reach; the rest, which close
 // with their ×, may open over them, as far as the window's bottom)
-// On a short phone the tray has room for a line or two, so a piece's card and a move's read-out open as a sheet over
-// the half of the board that the piece (or the move's destination) isn't on: the piece and its moves stay in view, the
-// board itself never moves, and a tap on the board's other half closes it (or plays, on one of the reader's points).
+// On a short phone the tray has room for a line or two, so a move's read-out opens as a sheet over the half of the
+// board that the move's destination isn't on: the move stays in view, the board itself never moves, and a tap on the
+// board's other half closes it (or plays, on one of the reader's points).
 const SHORT = matchMedia("(max-width: 900px) and (orientation: portrait) and (max-height: 700px)");
 const WIDE = matchMedia("(min-width: 901px) and (min-height: 521px), (min-width: 1101px)");
 function fitTray() {
@@ -596,9 +568,9 @@ function fitTray() {
   const ceil = document.querySelector(".site-nav").getBoundingClientRect().bottom + 6;
   const floor = Math.min(innerHeight, $("game").getBoundingClientRect().bottom) - 8;
   const whole = () => { trayView.style.maxHeight = "none"; return trayView.scrollHeight; };
-  if (view.at && (view.kind === "card" || view.kind === "readout") && SHORT.matches && field.closest(".game.on")) {
-    // a short phone: over the half of the board the piece isn't on; one taller than that half grows away from the
-    // piece, past the board's edge to the bar's or the stage's foot, and only then over the piece's half
+  if (view.at && view.kind === "readout" && SHORT.matches && field.closest(".game.on")) {
+    // a short phone: over the half of the board the move's point isn't on; one taller than that half grows away from
+    // the point, past the board's edge to the bar's or the stage's foot, and only then over the point's half
     const f = field.getBoundingClientRect(), p = pointAt(view.at.x, view.at.y), lower = p.y > f.top + f.height / 2;
     trayView.classList.add("over-board", "sheet");
     trayHome.removeAttribute("aria-hidden");  // the status stays in the tray, under the board
@@ -827,7 +799,7 @@ function resultLine(end) {
 }
 
 // A hint arrives with its piece already shown and its point marked in the arrow's bronze: one tap on the point, or
-// Play it, plays it. Whatever was shown before (another piece, a card, a note) gives way. Before this, a hint showed
+// Play it, plays it. Whatever was shown before (another piece, a read-out, a note) gives way. Before this, a hint showed
 // the piece chosen but said nothing of it, and a tap on the piece itself (the natural way to pick it up) put it down
 // again, so taking a hint cost three taps. In the context row: Play it, the move, and (with the advisor) what it's for
 // in a line, from review.js with its material facts confirmed by the engine; Why opens the whole of it, with the line.
@@ -1262,7 +1234,7 @@ let warned = null;       // the last warning said, {ply, line}: the same one isn
 function quiet() {
   adviceN++;
   line = null;
-  trayClose(null, false);  // the card, read-out or line goes, the note too, and the board's marks with them
+  trayClose(null, false);  // the read-out or line goes, the note too, and the board's marks with them
   advisor.hide();
 }
 
@@ -1275,7 +1247,7 @@ function advise() {
   // the first warning whose claims the engine bears out (as many as it needs), unless it was said at the last turn
   const speak = ok => {
     if (n !== adviceN || !yourTurn() || line || !advOn() || toldAt === ply) return;
-    if (view || hintUp()) return;  // the reader opened something (a card, a hint) meanwhile: it stays
+    if (view || hintUp()) return;  // the reader opened something (a read-out, a hint) meanwhile: it stays
     const again = w => warned && warned.ply === ply - 2 && warned.line === w.line;
     // A warning takes the context row from the review's verdict on the reader's last move (the warning is about the
     // move to make now, and the board marks it; the verdict comes back when it's closed, and stays in the list and the
@@ -1921,4 +1893,3 @@ fetch(ROOT + "data/set.json").then(r => r.json()).then(d => {
     start(null, k.moves);
   } else if (started) record();
 }).catch(() => {});
-fetch(ROOT + "data/move-guide.json").then(r => r.json()).then(g => { GUIDE = g; }).catch(() => {});

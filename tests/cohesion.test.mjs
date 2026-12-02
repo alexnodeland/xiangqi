@@ -97,9 +97,10 @@ test("Play's popovers never scroll inside themselves, and the piece looked at op
   const fit = play.slice(play.indexOf("function fitTray()"), play.indexOf('addEventListener("resize", fitTray)'));
   assert.match(fit, /const whole = \(\) => \{ trayView\.style\.maxHeight = "none"; return trayView\.scrollHeight; \};/);
   assert.match(fit, /const top = Math\.max\(ceil, floor - need\);/, "one taller than the room below grows up from the stage's foot");
-  assert.match(fit, /if \(!lower && top \+ need > floor\) top = Math\.max\(ceil, floor - need\);/, "a short phone's card grows away from the piece");
-  // a narrow card: the saying beside the diagram, the rule across under them
-  assert.match(css, /@media\(max-width:480px\)\{\n  \.pcard \.pc-how\{display:contents\}\n  \.pcard \.pc-move\{grid-template-areas:"mg say" "rule rule";/);
+  assert.match(fit, /if \(!lower && top \+ need > floor\) top = Math\.max\(ceil, floor - need\);/, "a short phone's read-out grows away from its point");
+  // the piece's own card left Play with the second tap that opened it (Alex, 2026-12-02: a tap on the piece again puts
+  // it down): the character card is Play's one card
+  assert.doesNotMatch(play + css, /pcard|openCard/);
   // the context row's piece name is the card's button (one tab stop), its top a pointer's way to the same
   assert.match(play, /class="xc ctx-pc" lang="\$\{EN \? "en" : ZH_LANG\}" aria-haspopup="dialog" aria-expanded="false" data-c="\$\{esc\(ch\)\}" data-side="\$\{p\.side\}" data-kind="\$\{p\.kind\}">/);
   assert.match(play, /if \(e\.target\.closest\("\.ctx-top"\)\) \{ const n = hudCtx\.querySelector\("button\.ctx-pc"\); if \(n\) n\.click\(\); return; \}/);

@@ -1,4 +1,4 @@
-// The play page's taps and its piece card, as pure functions (play.js draws; tests/play-state.test.mjs holds them):
+// The play page's taps and its tray, as pure functions (play.js draws; tests/play-state.test.mjs holds them):
 // - look(): where any piece can go from here, yours or the computer's, as if it were its turn (moves.js analyse: no
 //   move into check, none that leaves the generals facing), and which of the other side's pieces it could take.
 // - tap(): what a tap on a point does. A tap on a piece lifts it, showing its moves, the computer's as well as the
@@ -6,7 +6,6 @@
 //   that one; a tap on the lifted piece again, or on any other point, puts it down (Alex, 2026-12-02: "when I pick up
 //   a piece, I can't put it back down"). hinted(): a hint's piece is shown at once, so its point is one tap away, and
 //   the reader's first tap on that piece picks it up rather than putting it down (a hint once cost three taps so).
-// - card(): what the piece card says, every word from data/set.json and data/move-guide.json.
 // - wordsFor() and readings(): the move record's words in the page's script, and each character of a move's record
 //   with its one pinyin and one Jyutping (a piece from its side's entry, the rest from set.json notation).
 // - trayOpen(), trayClose() and closing(): the tray's views as a stack, and what one close (its ×, Escape, a tap on an
@@ -41,37 +40,6 @@ export function tap(state, x, y, { pos, you, canMove, legal }) {
 
 /** A hint has come: its piece is shown, ready for the one tap that plays it, and not yet touched by the reader. */
 export const hinted = (state, m) => ({ sel: { x: m.from.x, y: m.from.y }, hint: true, play: null });
-
-// a field in the page's language: English, Traditional (the "_zh" fields), Simplified ("_zh_hans") or Cantonese
-// ("_yue", else the Traditional)
-const zh = (o, f, lang) => (lang === "zh-Hans" && o[f + "_zh_hans"]) || (lang === "yue-Hant" && o[f + "_yue"]) ||
-  ((lang === "zh-Hant" || lang === "yue-Hant") && o[f + "_zh"]) || o[f];
-// the start of a story, as the card has room for: its first sentence, or two when the first is only a few words
-// ("Its origin is contested.")
-function first(s, lang) {
-  const parts = lang === "en" ? s.split(/(?<=\.)\s+(?=[A-Z0-9傌俥仕砲帥將相象車馬炮兵卒士])/) : s.split(/(?<=。)/).filter(Boolean);
-  let out = parts[0];
-  for (let i = 1; i < parts.length && out.length < (lang === "en" ? 60 : 20); i++) out += (lang === "en" ? " " : "") + parts[i];
-  return out;
-}
-
-/**
- * What the card for `side`'s `kind` says, in `lang` ("en", "zh-Hant", "zh-Hans", "yue-Hant"): {id, side, char, pinyin, jyutping,
- * top (what the top shows), story (its first sentence), rule, saying ({text, pinyin, jyutping, def}, for the horse and
- * the elephant), guide (the move diagram's spec)}. data: data/set.json; guide: data/move-guide.json.
- */
-export function card(data, guide, side, kind, lang) {
-  const p = data.pieces.find(q => q.id === kind), d = p[side];
-  const sy = p.move_saying && data.glossary.find(g => g.id === p.move_saying);
-  const m = sy && data.site_marks.find(s => s.text === sy.mark);
-  return {
-    id: p.id, side,
-    char: lang === "zh-Hans" ? d.simp : d.trad, pinyin: d.pinyin, jyutping: d.jyutping,
-    top: zh(d, "top", lang), story: first(zh(d, "story", lang), lang), rule: zh(p, "rule", lang),
-    saying: m ? { text: lang === "zh-Hans" ? m.hans : m.text, pinyin: m.pinyin, jyutping: m.jyutping, def: zh(sy, "def", lang) } : null,
-    guide: guide.pieces.find(g => g.id === p.id) || null,
-  };
-}
 
 /**
  * The move record's words (moves.js notation()) from data/set.json, in Traditional or (hans) Simplified. Both sides
