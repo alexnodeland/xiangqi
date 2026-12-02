@@ -244,7 +244,7 @@ async function current() {
 async function fill(list) {
   const s = await ready(), text = stored(), cur = D.parse(text, s.studio, s.catalogue), id = D.themeOf(cur, s.studio);
   const own = id === null ? text : getOwn(), ownPlan = own && D.parse(own, s.studio, s.catalogue);
-  const item = (key, m, label, on) => `<li><button type="button" class="way" data-way="${esc(key)}" aria-pressed="${on}">` +
+  const item = (key, m, label, on) => `<li><button type="button" class="cw-pick" data-way="${esc(key)}" aria-pressed="${on}">` +
     `<span class="sw-at${on ? " pm" : ""}">${swatch(m)}</span><span>${esc(label)}</span></button></li>`;
   const mats = d => D.materials({ colours: { board: d.board, red: d.red, black: d.black }, off: new Set() }, s.catalogue);
   let html = s.studio.themes.map(th => item(th.id, mats(th), themeName(th), th.id === id)).join("");
@@ -287,7 +287,7 @@ function dropdown(d) {
     `<p class="ways-h">${esc(t("Colourway"))}</p><ul class="waylist"></ul><a class="ways-studio" href="studio.html">${esc(t("Mix your own in the studio"))}</a>`;
   menu.querySelector(".xclose").addEventListener("click", shut);
   menu.addEventListener("click", e => {
-    const b = e.target.closest("button.way");
+    const b = e.target.closest("button.cw-pick");
     if (b) choose(b.dataset.way).catch(() => {});
   });
   d.addEventListener("toggle", () => { if (d.open) fill(menu.querySelector(".waylist")).catch(() => {}); });
