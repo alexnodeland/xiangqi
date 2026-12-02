@@ -7,8 +7,8 @@ speaker's voice where there is one.
 
 The originals are cached in out/audio/ (only the files the manifest names, from upload.wikimedia.org: the WAV, or where
 Commons wouldn't serve it, its own MP3 transcode, each checked against the sha1 recorded for it); the outputs are
-checked in, so CI needs neither the network nor ffmpeg. A clip plays on the cards once its risk is "low" or Alex has
-heard it and set "verified" (data/audio.json's _about); the rest are bundled, waiting for his ear.
+checked in, so CI needs neither the network nor ffmpeg. A clip plays on the cards only once it has been heard and set
+"verified" (data/audio.json's _about); until then it is bundled and credited, waiting for an ear.
 """
 
 import hashlib
@@ -34,9 +34,9 @@ def name(word):
 
 
 def usable(e):
-    """A clip plays on the cards once Alex has heard it, or, until then, where its characters have no other reading
-    the speaker could have given (risk "low")."""
-    return e["verified"] is True or e["risk"] == "low"
+    """A clip plays on the cards only once it has been checked by ear (Alex, 2026-12-02: "No clip plays until Alex has
+    heard it"); its risk only says how closely to listen."""
+    return e["verified"] is True
 
 
 def fetch(e):

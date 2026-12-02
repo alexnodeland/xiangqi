@@ -10,7 +10,7 @@ const TERMS = read("docs/js/terms.js"), CC = read("docs/js/charcard.js");
 const block = TERMS.slice(TERMS.indexOf("window.XQ_HEAR = (() => {"), TERMS.indexOf("\n})();", TERMS.indexOf("window.XQ_HEAR = (() => {")) + 6);
 
 // the module, run against a stand-in window: its voices, what it spoke, what it cancelled
-function hear(voices, T = {}, clips = null) {
+function hear(voices, T = {}, clips = null, say = SAY) {
   const log = [], listeners = {};
   const S = { speaking: false, pending: false, getVoices: () => voices,
     speak: u => { log.push(["speak", u.text, u.lang, u.rate, u.voice && u.voice.name]); S.speaking = true; },
@@ -23,12 +23,14 @@ function hear(voices, T = {}, clips = null) {
   const document = { querySelectorAll: () => buttons, documentElement: { dataset: { root: "../" } }, createElement: el };
   function SpeechSynthesisUtterance(text) { this.text = text; }
   // the recordings' list, as docs/data/audio.json gives it
-  const fetch = async url => { log.push(["fetch", url]); return { ok: !!clips, json: async () => clips }; };
+  const fetch = async url => { log.push(["fetch", url]); const d = url.endsWith("say.json") ? say : clips; return { ok: !!d, json: async () => d }; };
   const H = new Function("window", "document", "SpeechSynthesisUtterance", "addEventListener", "fetch", block + "\nreturn window.XQ_HEAR;")(
     window, document, SpeechSynthesisUtterance, () => {}, fetch);
   return { H, log, listeners, S, buttons };
 }
 const V = (name, lang, extra = {}) => ({ name, lang, localService: true, default: false, ...extra });
+// what the voice is given for a line (docs/data/say.json, src/sayas.py): the real file, as the site has it
+const SAY = JSON.parse(read("docs/data/say.json"));
 
 test("a voice for each language, the device's own: Mandarin zh-CN before zh-TW, Cantonese zh-HK or yue", () => {
   let { H } = hear([V("Samantha", "en-US"), V("Meijia", "zh_TW"), V("Sinji", "zh-HK"), V("Tingting", "zh-CN")]);
@@ -43,11 +45,16 @@ test("a voice for each language, the device's own: Mandarin zh-CN before zh-TW, 
   assert.equal(H.voice("cmn"), null, "Hong Kong's voice is Cantonese, never taken for Mandarin");
 });
 
-test("a button for each reading, only where a voice is, named for what it says and as a synthetic voice; late voices show theirs", () => {
+test("a button for each reading, only where a voice is, named for the character and as a synthetic voice, saying the line's reading; late voices show theirs", async () => {
   const voices = [V("Tingting", "zh-CN")];
   const { H, listeners, buttons } = hear(voices, { "Hear {w} in Mandarin (synthetic voice)": "聽「{w}」的普通話讀音（合成語音）" });
-  assert.match(H.button("cmn", "将", "將"), /^<button type="button" class="hear-b" data-hear="cmn" data-say="将" aria-label="聽「將」的普通話讀音（合成語音）" title="聽「將」的普通話讀音（合成語音）"><svg[^>]*aria-hidden="true">/);
-  assert.match(H.button("yue", "將", "將"), /data-hear="yue" data-say="將" aria-label="Hear 將 in Cantonese \(synthetic voice\)" title="[^"]+" hidden>/, "no Cantonese voice yet: hidden");
+  await H.ready;
+  // the piece's jiàng, which 将 alone would not get from a voice: its homophone 匠 is spoken, the label names 將
+  assert.match(H.button("cmn", "将", "將", "jiàng"), /^<button type="button" class="hear-b" data-hear="cmn" data-say="匠" aria-label="聽「將」的普通話讀音（合成語音）" title="聽「將」的普通話讀音（合成語音）"><svg[^>]*aria-hidden="true">/);
+  assert.match(H.button("yue", "將", "將", "zoeng3"), /data-hear="yue" data-say="醬" aria-label="Hear 將 in Cantonese \(synthetic voice\)" title="[^"]+" hidden>/, "no Cantonese voice yet: hidden");
+  assert.match(H.button("yue", "車", "車", "geoi1"), /data-say="居"/);
+  assert.equal(H.button("yue", "相", "相", "soeng3"), "", "no homophone with that one reading: no button rather than a wrong sound");
+  assert.equal(H.button("cmn", "将", "將", "qiāng"), "", "a line the site doesn't show: nothing to say safely");
   // voiceschanged: every button on the page checked again
   const b = { dataset: { hear: "yue" }, hidden: true };
   buttons.push(b);
@@ -64,10 +71,8 @@ test("a tap says the word, slowly, in the voice's language, and stops what was p
   assert.deepEqual(log.filter(x => x[0] !== "fetch"), [], "nothing plays on load");
   assert.equal(H.say("吃", "cmn"), true);
   assert.deepEqual(log.at(-1), ["speak", "吃", "zh-CN", 0.8, "Tingting"]);
-  H.say("俥", "yue");
-  assert.deepEqual(log.slice(-2), [["cancel"], ["speak", "車", "zh-HK", 0.8, "Sinji"]], "red's 俥 said as the 車 it reads as");
-  H.say("傌", "yue");
-  assert.equal(log.at(-1)[1], "馬");
+  H.say("居", "yue");
+  assert.deepEqual(log.slice(-2), [["cancel"], ["speak", "居", "zh-HK", 0.8, "Sinji"]], "the text as given: the line's homophones are chosen at build time");
   S.speaking = true; H.stop();
   assert.deepEqual(log.at(-1), ["cancel"]);
   const none = hear([]);
@@ -82,13 +87,13 @@ test("a person's recording, where one is bundled in the line's reading: named fo
     "吃": { jyutping: "hek3", ogg: "audio/yue/5403.ogg", mp3: "audio/yue/5403.mp3", by: "Luilui6666", use: false } } };
   const { H, log } = hear([], {}, clips);
   await H.ready;
-  assert.deepEqual(log, [["fetch", "../data/audio.json"]], "the list, once; no clip until a tap");
+  assert.deepEqual(log, [["fetch", "../data/audio.json"], ["fetch", "../data/say.json"]], "the lists, once; no clip until a tap");
   const rec = H.button("yue", "帥", "帥", "seoi3");
   assert.match(rec, /class="hear-b rec" data-hear="yue" data-say="帥" data-ogg="audio\/yue\/5e25\.ogg" data-mp3="audio\/yue\/5e25\.mp3" aria-label="Hear 帥 in Cantonese, recorded by Luilui6666" title="Hear 帥 in Cantonese, recorded by Luilui6666">/);
   assert.doesNotMatch(rec, / hidden>/, "a recording needs no device voice");
   assert.match(H.button("yue", "傌", "傌", "maa5"), /data-mp3="audio\/yue\/99ac\.mp3"/, "red's 傌, recorded as the 馬 it reads as");
-  assert.match(H.button("yue", "帥", "帥", "seot1"), /\(synthetic voice\)" hidden>/, "a recording plays only in the reading its line shows");
-  assert.match(H.button("yue", "吃", "吃", "hek3"), /\(synthetic voice\)/, "a clip not yet cleared by ear stays off the cards");
+  assert.equal(H.button("yue", "帥", "帥", "seot1"), "", "a recording plays only in the reading its line shows");
+  assert.match(H.button("yue", "吃", "吃", "hek3"), /\(synthetic voice\)/, "a clip not yet heard stays off the cards");
   assert.match(H.button("cmn", "帅", "帥", "shuài"), /Mandarin \(synthetic voice\)/, "no Mandarin recordings: the device's voice");
   // a tap plays one <audio> holding both files, the browser choosing (one play(), inside the tap), from the page's root
   const b = { dataset: { hear: "yue", say: "帥", ogg: "audio/yue/5e25.ogg", mp3: "audio/yue/5e25.mp3" }, listeners: {},

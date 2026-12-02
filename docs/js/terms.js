@@ -74,19 +74,24 @@ document.querySelectorAll("details.langs").forEach(d => {
 // Cantonese, in the device's own voices (the Web Speech API, so nothing downloads). A button shows only where the device
 // has a voice for its language: Mandarin zh-CN (else zh-TW), Cantonese zh-HK or yue. The voices arrive late
 // (voiceschanged), so the buttons on the page are checked again then, and each card checks as it is built. Nothing
-// plays by itself, the speech starts inside the tap (iOS speaks only there), and a card that closes stops it. Mandarin
-// is given the simplified form and Cantonese the traditional; the red side's 俥 and 傌, which no voice knows, are said
-// as the 車 and 馬 they are read as. Where a person's recording of the word in that reading is bundled
-// (docs/data/audio.json, src/audio.py: Lingua Libre, CC0), the Cantonese button plays it instead, fetched only at the
-// tap, and says whose voice it is; the device's voice stands in if it can't play. One copy for the page:
-// js/charcard.js uses it too (window.XQ_HEAR).
+// plays by itself, the speech starts inside the tap (iOS speaks only there), and a card that closes stops it. A voice
+// reads a character in its own commonest reading (車 alone is chē / ce1, never the chess's jū / geoi1), so the voice is
+// given what src/sayas.py worked out from Unihan for the line (docs/data/say.json): each character as it is where the
+// line's reading is its only one or its default, else a common homophone with that one reading (將 jiàng: 匠, zoeng3:
+// 醬); a line with no safe text has no device-voice button. Where a person's recording of the word in that reading is
+// bundled and Alex has heard it (docs/data/audio.json, src/audio.py: Lingua Libre, CC0), the Cantonese button plays it
+// instead, fetched only at the tap, and says whose voice it is. One copy for the page: js/charcard.js uses it too
+// (window.XQ_HEAR).
 window.XQ_HEAR = (() => {
   const S = window.speechSynthesis, T = window.XQ_T || {}, t = s => T[s] || s;
   const ROOT = (document.documentElement && document.documentElement.dataset.root) || "";
   const red = w => w.replace(/俥/g, "車").replace(/傌/g, "馬");  // read as, and recorded as, black's characters
-  let clips = {};
-  const ready = typeof fetch === "function" ? fetch(ROOT + "data/audio.json").then(r => r.ok ? r.json() : null)
-    .then(d => { clips = (d && d.yue) || {}; }).catch(() => {}) : Promise.resolve();
+  let clips = {}, sayAs = {};
+  const get = f => fetch(ROOT + f).then(r => r.ok ? r.json() : null).catch(() => null);
+  const ready = typeof fetch === "function" ? Promise.all([get("data/audio.json"), get("data/say.json")])
+    .then(([a, s]) => { clips = (a && a.yue) || {}; sayAs = s || {}; }) : Promise.resolve();
+  // what the device's voice is given for a line (src/sayas.py), or nothing where no text says it safely
+  const textOf = (k, said, reading) => (sayAs[k] || {})[said + "|" + reading] || "";
   // a recording of this word in this reading, cleared to play (src/audio.py's usable())
   const clipOf = (k, said, reading) => { const c = k === "yue" && clips[red(said)]; return c && c.use && c.jyutping === reading ? c : null; };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -113,7 +118,7 @@ window.XQ_HEAR = (() => {
     const v = voice(k);
     if (!v || !text) return false;
     stop();
-    const u = new SpeechSynthesisUtterance(k === "yue" ? red(text) : text);
+    const u = new SpeechSynthesisUtterance(text);
     u.voice = v; u.lang = v.lang; u.rate = 0.8;
     S.speak(u);
     return true;
@@ -137,11 +142,13 @@ window.XQ_HEAR = (() => {
   const LABEL = { cmn: "Hear {w} in Mandarin (synthetic voice)", yue: "Hear {w} in Cantonese (synthetic voice)",
     rec: "Hear {w} in Cantonese, recorded by {by}" };
   /** One button, as markup, for the end of a reading's line (Pleco's way: each reading its own speaker): k "cmn" or
-   * "yue", said what the voice is given, named what its label calls it, reading the line's own (a recording plays only
-   * in the reading the line shows). Hidden where there is neither a recording nor a voice, until a voice comes. */
-  const button = (k, said, named, reading) => { const c = clipOf(k, said, reading), w = named || said;
+   * "yue", said the word in the script its voice is given, named what its label calls it (the character, never the
+   * homophone spoken for it), reading the line's own. A recording plays only in the reading the line shows; with
+   * neither a recording nor a safe text there is no button; hidden where there is no voice, until a voice comes. */
+  const button = (k, said, named, reading) => { const c = clipOf(k, said, reading), w = named || said, text = textOf(k, said, reading);
+    if (!c && !text) return "";
     const label = c ? t(LABEL.rec).replace("{w}", w).replace("{by}", c.by) : t(LABEL[k]).replace("{w}", w);
-    return `<button type="button" class="hear-b${c ? " rec" : ""}" data-hear="${k}" data-say="${esc(said)}"` +
+    return `<button type="button" class="hear-b${c ? " rec" : ""}" data-hear="${k}" data-say="${esc(text)}"` +
       (c ? ` data-ogg="${esc(c.ogg)}" data-mp3="${esc(c.mp3)}"` : "") +
       ` aria-label="${esc(label)}" title="${esc(label)}"${c || voice(k) ? "" : " hidden"}>${ICON}</button>`; };
   // each button speaks at its own tap, inside the tap, before anything else can close its card

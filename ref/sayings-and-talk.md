@@ -211,8 +211,9 @@ API's first licence) and carries `{{Multi-license}} {{cc-by-sa-4.0}} {{cc-0}}`; 
 read alike), 先, 吃 and 困 are there, and of the cards' other words 将军, 象棋, 普通话, 拼音, 成语, 繁体字 and 简体字. The
 speaker names files in simplified characters; the site keys them by the traditional word it shows.
 
-No clip has been heard. Risk "check" means the characters have another reading the speaker could have given; those are
-bundled but stay off the cards until Alex has listened and set `verified`. 馬 and 象棋 were built from Commons'
+Alex heard all twelve on the audition page on 2026-12-02 ("Yes, play all 12."), and each is `verified: true` with that
+in `heard`; a clip plays on the cards only once verified. Risk "check" marks those whose characters have another reading
+the speaker could have given. 馬 and 象棋 were built from Commons'
 own MP3 transcodes: upload.wikimedia.org answered 429 for their original WAVs on the day. The original WAVs come only from
 upload.wikimedia.org, each checked against its Commons sha1 (bytes below), and are cached in `out/audio/`.
 
@@ -230,3 +231,31 @@ upload.wikimedia.org, each checked against its Commons sha1 (bytes below), and a
 | 成語 | sing4 jyu5 | [LL-Q9186 (yue)-Luilui6666-成语.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E6%88%90%E8%AF%AD.wav), original WAV | 115988 | `d0f736f2979d` | low | A set phrase. |
 | 繁體字 | faan4 tai2 zi6 | [LL-Q9186 (yue)-Luilui6666-繁体字.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E7%B9%81%E4%BD%93%E5%AD%97.wav), original WAV | 124180 | `1fd4ddc88b2e` | low | Traditional characters. |
 | 簡體字 | gaan2 tai2 zi6 | [LL-Q9186 (yue)-Luilui6666-简体字.wav](https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E7%AE%80%E4%BD%93%E5%AD%97.wav), original WAV | 124180 | `acfc00e749fc` | low | Simplified characters. |
+
+
+## What Hear it's device voice is given (2026-12-02)
+
+A device's voice reads a lone character in its own commonest reading: 車 comes out chē / ce1, never the chess's jū /
+geoi1. So `src/sayas.py` (`just sayas`) works out each card line's text from Unihan (Unicode Version 18.0.0): a character is spoken as it
+is where the line's reading is its only one, or the one a voice gives it by default (kMandarin; kCantonese's first);
+anywhere else it is spoken as a common homophone whose only reading is the line's. Readings: Mandarin from kMandarin,
+kXHC1983 and kTGHZ2013 (the modern dictionaries; kHanyuPinyin's historical readings left out), Cantonese from kCantonese
+and the Cantonese of kSMSZD2003Readings (kCantonese alone gives 將 only zoeng1). A homophone must be common (a Hong Kong
+school grade in kGradeLevel, or Fenn's A to G) and in the everyday set (GB 2312 and the 2013 general list for Mandarin,
+Big5 for Cantonese). The button's name still names the character. Every character's readings are in
+`data/unihan-readings.json`, and `tests/test_sayas.py` holds each spoken character to them.
+
+| Language | Character | Line's reading | Its readings in Unihan | Spoken as | The homophone's only reading |
+|---|---|---|---|---|---|
+| Mandarin | 将 | jiàng | jiàng jiāng qiāng (default jiāng) | 匠 | jiàng |
+| Mandarin | 相 | xiàng | xiàng xiāng (default xiāng) | 像 | xiàng |
+| Mandarin | 车 | jū | chē jū (default chē) | 居 | jū |
+| Mandarin | 长 | cháng | cháng zhǎng (default zhǎng) | 常 | cháng |
+| Cantonese | 俥 | geoi1 | ce1 (default ce1) | 居 | geoi1 |
+| Cantonese | 傌 | maa5 | maa6 (default maa6) | 馬 | maa5 |
+| Cantonese | 將 | zoeng3 | coeng1 zoeng1 zoeng3 (default zoeng1) | 醬 | zoeng3 |
+| Cantonese | 拼 | ping3 | ping1 ping3 (default ping1) | 聘 | ping3 |
+| Cantonese | 車 | geoi1 | ce1 geoi1 (default ce1) | 居 | geoi1 |
+
+No homophone qualifies for these, so their lines have no device-voice button rather than a wrong sound: Cantonese 捉棋 zuk1 kei2; Cantonese 普通話 pou2 tung1 waa2; Cantonese 相 soeng3.
+普通話's Cantonese line plays Luilui6666's recording instead.

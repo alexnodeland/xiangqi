@@ -1,5 +1,5 @@
 {
- "_about": "Recordings the cards play for a word's Cantonese reading (js/terms.js window.XQ_HEAR), built by src/audio.py (just audio) into docs/audio/yue/ and docs/data/audio.json. Each is a Lingua Libre recording by Luilui6666 on Wikimedia Commons, whose file page carries {{cc-0}} (dual-licensed with CC BY-SA 4.0; the site takes CC0). None is verified by ear yet: a clip with risk \"check\" may carry another reading of its characters, and the cards play it only once Alex has heard it and set verified. Mandarin has no recordings: its buttons use the device's own voice, marked synthetic.",
+ "_about": "Recordings the cards play for a word's Cantonese reading (js/terms.js window.XQ_HEAR), built by src/audio.py (just audio) into docs/audio/yue/ and docs/data/audio.json. Each is a Lingua Libre recording by Luilui6666 on Wikimedia Commons, whose file page carries {{cc-0}} (dual-licensed with CC BY-SA 4.0; the site takes CC0). A clip plays on the cards only once it has been checked by ear (verified: true, with who and when in heard); risk \"check\" marks characters with another reading the speaker could have given. Mandarin has no recordings: its buttons use the device's own voice, marked synthetic.",
  "yue": [
   {
    "word": "帥",
@@ -13,8 +13,9 @@
    "project": "Lingua Libre",
    "license": "CC0",
    "risk": "low",
-   "verified": false,
-   "note": "The red general; 帥 has one common reading."
+   "verified": true,
+   "note": "The red general; 帥 has one common reading.",
+   "heard": "Alex, by ear, 2026-12-02 (the audition page: \"Yes, play all 12.\")"
   },
   {
    "word": "馬",
@@ -28,8 +29,9 @@
    "project": "Lingua Libre",
    "license": "CC0",
    "risk": "low",
-   "verified": false,
-   "note": "The horse, both sides' (red's 傌 reads the same). Built from Commons' own MP3 transcode of the original WAV (the original was rate-limited on the day)."
+   "verified": true,
+   "note": "The horse, both sides' (red's 傌 reads the same). Built from Commons' own MP3 transcode of the original WAV (the original was rate-limited on the day).",
+   "heard": "Alex, by ear, 2026-12-02 (the audition page: \"Yes, play all 12.\")"
   },
   {
    "word": "先",
@@ -43,8 +45,9 @@
    "project": "Lingua Libre",
    "license": "CC0",
    "risk": "low",
-   "verified": false,
-   "note": "First: the rule list's 先."
+   "verified": true,
+   "note": "First: the rule list's 先.",
+   "heard": "Alex, by ear, 2026-12-02 (the audition page: \"Yes, play all 12.\")"
   },
   {
    "word": "吃",
@@ -58,8 +61,9 @@
    "project": "Lingua Libre",
    "license": "CC0",
    "risk": "check",
-   "verified": false,
-   "note": "Eat: the rule list's 吃. A speaker may give the literary hat1 (as in 口吃) instead of hek3."
+   "verified": true,
+   "note": "Eat: the rule list's 吃. A speaker may give the literary hat1 (as in 口吃) instead of hek3.",
+   "heard": "Alex, by ear, 2026-12-02 (the audition page: \"Yes, play all 12.\")"
   },
   {
    "word": "困",
@@ -73,8 +77,9 @@
    "project": "Lingua Libre",
    "license": "CC0",
    "risk": "low",
-   "verified": false,
-   "note": "Trapped: the rule list's 困."
+   "verified": true,
+   "note": "Trapped: the rule list's 困.",
+   "heard": "Alex, by ear, 2026-12-02 (the audition page: \"Yes, play all 12.\")"
   },
   {
    "word": "將軍",
@@ -88,8 +93,9 @@
    "project": "Lingua Libre",
    "license": "CC0",
    "risk": "low",
-   "verified": false,
-   "note": "Check (and a general). The word is zoeng1 gwan1."
+   "verified": true,
+   "note": "Check (and a general). The word is zoeng1 gwan1.",
+   "heard": "Alex, by ear, 2026-12-02 (the audition page: \"Yes, play all 12.\")"
   },
   {
    "word": "象棋",
@@ -103,8 +109,9 @@
    "project": "Lingua Libre",
    "license": "CC0",
    "risk": "check",
-   "verified": false,
-   "note": "Xiangqi. The site gives kei4; in Cantonese 棋 often takes the changed tone kei2 (as in 捉棋 and 悔棋), so a speaker may say zoeng6 kei2. Built from Commons' own MP3 transcode of the original WAV (the original was rate-limited on the day)."
+   "verified": true,
+   "note": "Xiangqi. The site gives kei4; in Cantonese 棋 often takes the changed tone kei2 (as in 捉棋 and 悔棋), so a speaker may say zoeng6 kei2. Built from Commons' own MP3 transcode of the original WAV (the original was rate-limited on the day).",
+   "heard": "Alex, by ear, 2026-12-02 (the audition page: \"Yes, play all 12.\")"
   },
   {
    "word": "普通話",
@@ -118,8 +125,9 @@
    "project": "Lingua Libre",
    "license": "CC0",
    "risk": "check",
-   "verified": false,
-   "note": "Mandarin. The site gives waa2, the changed tone; a speaker may say waa6."
+   "verified": true,
+   "note": "Mandarin. The site gives waa2, the changed tone; a speaker may say waa6.",
+   "heard": "Alex, by ear, 2026-12-02 (the audition page: \"Yes, play all 12.\")"
   },
   {
    "word": "拼音",
@@ -133,8 +141,9 @@
    "project": "Lingua Libre",
    "license": "CC0",
    "risk": "check",
-   "verified": false,
-   "note": "Pinyin. The site gives ping3; a speaker may say ping1 or ping3."
+   "verified": true,
+   "note": "Pinyin. The site gives ping3; a speaker may say ping1 or ping3.",
+   "heard": "Alex, by ear, 2026-12-02 (the audition page: \"Yes, play all 12.\")"
   },
   {
    "word": "成語",
@@ -148,8 +157,9 @@
    "project": "Lingua Libre",
    "license": "CC0",
    "risk": "low",
-   "verified": false,
-   "note": "A set phrase."
+   "verified": true,
+   "note": "A set phrase.",
+   "heard": "Alex, by ear, 2026-12-02 (the audition page: \"Yes, play all 12.\")"
   },
   {
    "word": "繁體字",
@@ -163,8 +173,9 @@
    "project": "Lingua Libre",
    "license": "CC0",
    "risk": "low",
-   "verified": false,
-   "note": "Traditional characters."
+   "verified": true,
+   "note": "Traditional characters.",
+   "heard": "Alex, by ear, 2026-12-02 (the audition page: \"Yes, play all 12.\")"
   },
   {
    "word": "簡體字",
@@ -178,8 +189,9 @@
    "project": "Lingua Libre",
    "license": "CC0",
    "risk": "low",
-   "verified": false,
-   "note": "Simplified characters."
+   "verified": true,
+   "note": "Simplified characters.",
+   "heard": "Alex, by ear, 2026-12-02 (the audition page: \"Yes, play all 12.\")"
   }
  ]
 }

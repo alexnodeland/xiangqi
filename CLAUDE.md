@@ -809,13 +809,19 @@ site use the custom domain, and `tests/test_site.py` holds that.
 - **Hear it** (Alex, 2026-12-02; `docs/js/terms.js` `window.XQ_HEAR`, site.css `.hear-b`, `tests/hear.test.mjs`): each
   reading line's button says the word in that language, in the device's own voice (the Web Speech API: nothing
   downloads), and its name says so ("Hear 將 in Mandarin (synthetic voice)"). A button shows only where a voice is
-  (Mandarin zh-CN, else zh-TW; Cantonese zh-HK or yue), checked as each card is built and again on `voiceschanged`.
-  Mandarin is given the simplified form, Cantonese the traditional (red's 俥 and 傌 as 車 and 馬), at rate 0.8; the
-  speech starts inside the tap (iOS), nothing plays by itself, and a card that closes stops it. A voice reads a lone
-  character in its own commonest reading, so 車, 將 and 相 alone may not come out as the chess's jū, jiàng and xiàng:
-  only a person's ear can check that. Headless browsers have no voices; the tests and the browser checks stand
-  speechSynthesis in. A press inside the dictionary card is the card's (`pressing`): WebKit never focuses a tapped
-  button, so the word's blur must not close it.
+  (Mandarin zh-CN, else zh-TW; Cantonese zh-HK or yue), checked as each card is built and again on `voiceschanged`; the
+  speech starts inside the tap (iOS), at rate 0.8, nothing plays by itself, and a card that closes stops it. Headless
+  browsers have no voices; the tests and the browser checks stand speechSynthesis in. A press inside the dictionary card
+  is the card's (`pressing`): WebKit never focuses a tapped button, so the word's blur must not close it.
+- **What the voice is given** (`src/sayas.py`, `just sayas` after `just i18n`; `docs/data/say.json`,
+  `data/unihan-readings.json`, `tests/test_sayas.py`): a voice reads a character in its own commonest reading (車 alone is
+  chē / ce1, never the chess's jū / geoi1), so each line's text is worked out from Unihan: a character is spoken as it is
+  where the line's reading is its only one or its default (kMandarin; kCantonese), else as a common homophone whose only
+  reading is the line's (將 jiàng 匠, zoeng3 醬; 車 jū / geoi1 居; 相 xiàng 像; 傌 maa5 馬; 長 cháng 常; 拼 ping3 聘). A
+  line with no such text gets no device-voice button rather than a wrong sound (相 soeng3, 捉棋 zuk1 kei2, 普通話's waa2,
+  which has its recording). The button's name always names the character, never the homophone. Readings: Mandarin is
+  kMandarin, kXHC1983 and kTGHZ2013; Cantonese is kCantonese and kSMSZD2003Readings' Cantonese; the table is in
+  `ref/sayings-and-talk.md`. Change a card's word or reading and `tests/test_sayas.py` fails until `just sayas` runs.
 - **Recordings** (Alex, 2026-12-02: bundle real recordings; `data/audio.json`, `src/audio.py`, `just audio`,
   `docs/audio/yue/`, `docs/data/audio.json`): a card's Cantonese button plays a person's recording where one is bundled
   for that word in the reading its line shows, and says whose voice it is ("Hear 帥 in Cantonese, recorded by
@@ -823,8 +829,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
   plays it, else MP3, else the device's voice). Every clip is Luilui6666's, for Lingua Libre on Wikimedia Commons, and
   its file page's wikitext carries `{{cc-0}}` (read per file: the API shows only the first licence); downloads come only
   from upload.wikimedia.org, checked against the Commons sha1, cached in `out/audio/`; outputs are checked in, so CI
-  needs neither the network nor ffmpeg. No clip is verified by ear: those whose characters have another reading the
-  speaker might have given (`risk: "check"`) stay off the cards until Alex has listened and set `verified`. Each file
+  needs neither the network nor ffmpeg. A clip plays only once it has been checked by ear (`verified: true`, with who
+  and when in `heard`): Alex heard all twelve on 2026-12-02 ("Yes, play all 12."); `risk: "check"` marks those whose
+  characters have another reading, to listen to closely. Each file
   has its own entry on the Sources page (refs.py's Recordings group, from the manifest) and its row in
   `ref/sayings-and-talk.md`. Mandarin has no recordings yet (hugolpz/audio-cmn's licence is unstated; asking is Alex's
   call). `tests/test_audio.py` holds the manifest, the files and the site's copy together.

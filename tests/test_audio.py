@@ -1,6 +1,6 @@
 """The cards' recordings (data/audio.json, src/audio.py): each a CC0 Lingua Libre file from Wikimedia Commons, bundled
-small in two formats, credited on the Sources page, in the reading the site shows, and kept off the cards until its
-reading is safe or heard."""
+small in two formats, credited on the Sources page, in the reading the site shows, and kept off the cards until it has
+been heard."""
 
 import importlib.util
 import json
@@ -63,9 +63,10 @@ def test_the_files_are_bundled_small_and_the_site_copy_is_the_manifests():
             path = DOCS / f
             assert path.exists(), f
             assert 1_000 < path.stat().st_size < 40_000, (f, path.stat().st_size)  # a word, not a broadcast
-        # a clip whose characters have another reading plays only once it has been heard
+        # a clip plays only once it has been checked by ear, and says who heard it
         e = next(x for x in MANIFEST["yue"] if x["word"] == word)
-        assert c["use"] == (e["verified"] is True or e["risk"] == "low"), word
+        assert c["use"] == (e["verified"] is True), word
+        assert e["verified"] is not True or e.get("heard"), word
     assert sorted(p.name for p in (DOCS / "audio" / "yue").iterdir()) == sorted(
         Path(c[k]).name for c in site["yue"].values() for k in ("ogg", "mp3")), "only the manifest's files"
 

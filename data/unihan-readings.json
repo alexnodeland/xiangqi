@@ -1,0 +1,1799 @@
+{
+ "_about": "Each character's readings as src/sayas.py reads them from Unihan (Unicode Version 18.0.0): cmn from kMandarin, kXHC1983, kTGHZ2013; yue from kCantonese and kSMSZD2003Readings' Cantonese. Written by just sayas; tests/test_sayas.py holds every spoken character to them.",
+ "chars": {
+  "下": {
+   "cmn": [
+    "xià"
+   ],
+   "cmn_default": "xià",
+   "yue": [
+    "haa5",
+    "haa6"
+   ],
+   "yue_default": "haa6"
+  },
+  "九": {
+   "cmn": [
+    "jiǔ"
+   ],
+   "cmn_default": "jiǔ",
+   "yue": [
+    "gau2"
+   ],
+   "yue_default": "gau2"
+  },
+  "书": {
+   "cmn": [
+    "shū"
+   ],
+   "cmn_default": "shū",
+   "yue": [
+    "syu1"
+   ],
+   "yue_default": "syu1"
+  },
+  "二": {
+   "cmn": [
+    "èr"
+   ],
+   "cmn_default": "èr",
+   "yue": [
+    "ji6"
+   ],
+   "yue_default": "ji6"
+  },
+  "五": {
+   "cmn": [
+    "wǔ"
+   ],
+   "cmn_default": "wǔ",
+   "yue": [
+    "ng5"
+   ],
+   "yue_default": "ng5"
+  },
+  "仕": {
+   "cmn": [
+    "shì"
+   ],
+   "cmn_default": "shì",
+   "yue": [
+    "si6"
+   ],
+   "yue_default": "si6"
+  },
+  "体": {
+   "cmn": [
+    "tī",
+    "tǐ"
+   ],
+   "cmn_default": "tǐ",
+   "yue": [
+    "tai2"
+   ],
+   "yue_default": "tai2"
+  },
+  "俥": {
+   "cmn": [
+    "chē"
+   ],
+   "cmn_default": "chē",
+   "yue": [
+    "ce1"
+   ],
+   "yue_default": "ce1"
+  },
+  "傌": {
+   "cmn": [
+    "mà"
+   ],
+   "cmn_default": "mà",
+   "yue": [
+    "maa6"
+   ],
+   "yue_default": "maa6"
+  },
+  "像": {
+   "cmn": [
+    "xiàng"
+   ],
+   "cmn_default": "xiàng",
+   "yue": [
+    "zoeng6"
+   ],
+   "yue_default": "zoeng6"
+  },
+  "先": {
+   "cmn": [
+    "xiān"
+   ],
+   "cmn_default": "xiān",
+   "yue": [
+    "sin1"
+   ],
+   "yue_default": "sin1"
+  },
+  "兵": {
+   "cmn": [
+    "bīng"
+   ],
+   "cmn_default": "bīng",
+   "yue": [
+    "bing1"
+   ],
+   "yue_default": "bing1"
+  },
+  "军": {
+   "cmn": [
+    "jūn"
+   ],
+   "cmn_default": "jūn",
+   "yue": [
+    "gwan1"
+   ],
+   "yue_default": "gwan1"
+  },
+  "匠": {
+   "cmn": [
+    "jiàng"
+   ],
+   "cmn_default": "jiàng",
+   "yue": [
+    "zoeng6"
+   ],
+   "yue_default": "zoeng6"
+  },
+  "卒": {
+   "cmn": [
+    "cù",
+    "zú"
+   ],
+   "cmn_default": "zú",
+   "yue": [
+    "zeot1"
+   ],
+   "yue_default": "zeot1"
+  },
+  "吃": {
+   "cmn": [
+    "chī"
+   ],
+   "cmn_default": "chī",
+   "yue": [
+    "gat1",
+    "hek3",
+    "kek3"
+   ],
+   "yue_default": "hek3"
+  },
+  "后": {
+   "cmn": [
+    "hòu"
+   ],
+   "cmn_default": "hòu",
+   "yue": [
+    "hau6"
+   ],
+   "yue_default": "hau6"
+  },
+  "和": {
+   "cmn": [
+    "huo",
+    "huò",
+    "huó",
+    "hè",
+    "hé",
+    "hú"
+   ],
+   "cmn_default": "hé",
+   "yue": [
+    "wo4",
+    "wo6",
+    "wu2"
+   ],
+   "yue_default": "wo4"
+  },
+  "困": {
+   "cmn": [
+    "kùn"
+   ],
+   "cmn_default": "kùn",
+   "yue": [
+    "kwan3"
+   ],
+   "yue_default": "kwan3"
+  },
+  "士": {
+   "cmn": [
+    "shì"
+   ],
+   "cmn_default": "shì",
+   "yue": [
+    "si6"
+   ],
+   "yue_default": "si6"
+  },
+  "子": {
+   "cmn": [
+    "zǐ"
+   ],
+   "cmn_default": "zǐ",
+   "yue": [
+    "zi2"
+   ],
+   "yue_default": "zi2"
+  },
+  "字": {
+   "cmn": [
+    "zì"
+   ],
+   "cmn_default": "zì",
+   "yue": [
+    "zi6"
+   ],
+   "yue_default": "zi6"
+  },
+  "宫": {
+   "cmn": [
+    "gōng"
+   ],
+   "cmn_default": "gōng",
+   "yue": [
+    "gung1"
+   ],
+   "yue_default": "gung1"
+  },
+  "宮": {
+   "cmn": [
+    "gōng"
+   ],
+   "cmn_default": "gōng",
+   "yue": [
+    "gung1"
+   ],
+   "yue_default": "gung1"
+  },
+  "将": {
+   "cmn": [
+    "jiàng",
+    "jiāng",
+    "qiāng"
+   ],
+   "cmn_default": "jiāng",
+   "yue": [
+    "zoeng1"
+   ],
+   "yue_default": "zoeng1"
+  },
+  "將": {
+   "cmn": [
+    "jiàng",
+    "jiāng",
+    "qiāng"
+   ],
+   "cmn_default": "jiāng",
+   "yue": [
+    "coeng1",
+    "zoeng1",
+    "zoeng3"
+   ],
+   "yue_default": "zoeng1"
+  },
+  "居": {
+   "cmn": [
+    "jū"
+   ],
+   "cmn_default": "jū",
+   "yue": [
+    "geoi1"
+   ],
+   "yue_default": "geoi1"
+  },
+  "帅": {
+   "cmn": [
+    "shuài"
+   ],
+   "cmn_default": "shuài",
+   "yue": [
+    "seoi3"
+   ],
+   "yue_default": "seoi3"
+  },
+  "帥": {
+   "cmn": [
+    "shuài"
+   ],
+   "cmn_default": "shuài",
+   "yue": [
+    "seoi3"
+   ],
+   "yue_default": "seoi3"
+  },
+  "常": {
+   "cmn": [
+    "cháng"
+   ],
+   "cmn_default": "cháng",
+   "yue": [
+    "soeng4"
+   ],
+   "yue_default": "soeng4"
+  },
+  "平": {
+   "cmn": [
+    "píng"
+   ],
+   "cmn_default": "píng",
+   "yue": [
+    "ping4"
+   ],
+   "yue_default": "ping4"
+  },
+  "後": {
+   "cmn": [
+    "hòu"
+   ],
+   "cmn_default": "hòu",
+   "yue": [
+    "hau6"
+   ],
+   "yue_default": "hau6"
+  },
+  "成": {
+   "cmn": [
+    "chéng"
+   ],
+   "cmn_default": "chéng",
+   "yue": [
+    "sing4"
+   ],
+   "yue_default": "sing4"
+  },
+  "打": {
+   "cmn": [
+    "dá",
+    "dǎ"
+   ],
+   "cmn_default": "dǎ",
+   "yue": [
+    "daa1",
+    "daa2"
+   ],
+   "yue_default": "daa2"
+  },
+  "拼": {
+   "cmn": [
+    "pīn"
+   ],
+   "cmn_default": "pīn",
+   "yue": [
+    "ping1",
+    "ping3"
+   ],
+   "yue_default": "ping1"
+  },
+  "捉": {
+   "cmn": [
+    "zhuō"
+   ],
+   "cmn_default": "zhuō",
+   "yue": [
+    "zuk1"
+   ],
+   "yue_default": "zuk1"
+  },
+  "斃": {
+   "cmn": [
+    "bì"
+   ],
+   "cmn_default": "bì",
+   "yue": [
+    "bai6"
+   ],
+   "yue_default": "bai6"
+  },
+  "文": {
+   "cmn": [
+    "wén"
+   ],
+   "cmn_default": "wén",
+   "yue": [
+    "man4",
+    "man6"
+   ],
+   "yue_default": "man4"
+  },
+  "日": {
+   "cmn": [
+    "rì"
+   ],
+   "cmn_default": "rì",
+   "yue": [
+    "jat6"
+   ],
+   "yue_default": "jat6"
+  },
+  "普": {
+   "cmn": [
+    "pǔ"
+   ],
+   "cmn_default": "pǔ",
+   "yue": [
+    "pou2"
+   ],
+   "yue_default": "pou2"
+  },
+  "書": {
+   "cmn": [
+    "shū"
+   ],
+   "cmn_default": "shū",
+   "yue": [
+    "syu1"
+   ],
+   "yue_default": "syu1"
+  },
+  "棋": {
+   "cmn": [
+    "qí"
+   ],
+   "cmn_default": "qí",
+   "yue": [
+    "kei4"
+   ],
+   "yue_default": "kei4"
+  },
+  "楚": {
+   "cmn": [
+    "chǔ"
+   ],
+   "cmn_default": "chǔ",
+   "yue": [
+    "co2"
+   ],
+   "yue_default": "co2"
+  },
+  "楷": {
+   "cmn": [
+    "jiē",
+    "kǎi"
+   ],
+   "cmn_default": "kǎi",
+   "yue": [
+    "gaai1",
+    "kaai2"
+   ],
+   "yue_default": "kaai2"
+  },
+  "止": {
+   "cmn": [
+    "zhǐ"
+   ],
+   "cmn_default": "zhǐ",
+   "yue": [
+    "zi2"
+   ],
+   "yue_default": "zi2"
+  },
+  "死": {
+   "cmn": [
+    "sǐ"
+   ],
+   "cmn_default": "sǐ",
+   "yue": [
+    "sei2"
+   ],
+   "yue_default": "sei2"
+  },
+  "毙": {
+   "cmn": [
+    "bì"
+   ],
+   "cmn_default": "bì",
+   "yue": [
+    "bai6"
+   ],
+   "yue_default": "bai6"
+  },
+  "汉": {
+   "cmn": [
+    "hàn"
+   ],
+   "cmn_default": "hàn",
+   "yue": [
+    "hon3"
+   ],
+   "yue_default": "hon3"
+  },
+  "河": {
+   "cmn": [
+    "hé"
+   ],
+   "cmn_default": "hé",
+   "yue": [
+    "ho4"
+   ],
+   "yue_default": "ho4"
+  },
+  "漢": {
+   "cmn": [
+    "hàn"
+   ],
+   "cmn_default": "hàn",
+   "yue": [
+    "hon3"
+   ],
+   "yue_default": "hon3"
+  },
+  "炮": {
+   "cmn": [
+    "bāo",
+    "pào",
+    "páo"
+   ],
+   "cmn_default": "pào",
+   "yue": [
+    "baau3",
+    "paau3",
+    "paau4"
+   ],
+   "yue_default": "paau3"
+  },
+  "照": {
+   "cmn": [
+    "zhào"
+   ],
+   "cmn_default": "zhào",
+   "yue": [
+    "ziu3"
+   ],
+   "yue_default": "ziu3"
+  },
+  "田": {
+   "cmn": [
+    "tián"
+   ],
+   "cmn_default": "tián",
+   "yue": [
+    "tin4"
+   ],
+   "yue_default": "tin4"
+  },
+  "甲": {
+   "cmn": [
+    "jiǎ"
+   ],
+   "cmn_default": "jiǎ",
+   "yue": [
+    "gaap3"
+   ],
+   "yue_default": "gaap3"
+  },
+  "界": {
+   "cmn": [
+    "jiè"
+   ],
+   "cmn_default": "jiè",
+   "yue": [
+    "gaai3"
+   ],
+   "yue_default": "gaai3"
+  },
+  "相": {
+   "cmn": [
+    "xiàng",
+    "xiāng"
+   ],
+   "cmn_default": "xiāng",
+   "yue": [
+    "soeng1",
+    "soeng3"
+   ],
+   "yue_default": "soeng1"
+  },
+  "砲": {
+   "cmn": [
+    "pào"
+   ],
+   "cmn_default": "pào",
+   "yue": [
+    "paau3"
+   ],
+   "yue_default": "paau3"
+  },
+  "简": {
+   "cmn": [
+    "jiǎn"
+   ],
+   "cmn_default": "jiǎn",
+   "yue": [
+    "gaan2"
+   ],
+   "yue_default": "gaan2"
+  },
+  "篆": {
+   "cmn": [
+    "zhuàn"
+   ],
+   "cmn_default": "zhuàn",
+   "yue": [
+    "syun6"
+   ],
+   "yue_default": "syun6"
+  },
+  "簡": {
+   "cmn": [
+    "jiǎn"
+   ],
+   "cmn_default": "jiǎn",
+   "yue": [
+    "gaan2"
+   ],
+   "yue_default": "gaan2"
+  },
+  "粤": {
+   "cmn": [
+    "yuè"
+   ],
+   "cmn_default": "yuè",
+   "yue": [
+    "jyut6"
+   ],
+   "yue_default": "jyut6"
+  },
+  "粵": {
+   "cmn": [
+    "yuè"
+   ],
+   "cmn_default": "yuè",
+   "yue": [
+    "jyut6"
+   ],
+   "yue_default": "jyut6"
+  },
+  "繁": {
+   "cmn": [
+    "fán",
+    "pó"
+   ],
+   "cmn_default": "fán",
+   "yue": [
+    "faan4",
+    "po4"
+   ],
+   "yue_default": "faan4"
+  },
+  "聘": {
+   "cmn": [
+    "pìn"
+   ],
+   "cmn_default": "pìn",
+   "yue": [
+    "ping3"
+   ],
+   "yue_default": "ping3"
+  },
+  "話": {
+   "cmn": [
+    "huà"
+   ],
+   "cmn_default": "huà",
+   "yue": [
+    "waa6"
+   ],
+   "yue_default": "waa6"
+  },
+  "語": {
+   "cmn": [
+    "yǔ"
+   ],
+   "cmn_default": "yǔ",
+   "yue": [
+    "jyu5",
+    "jyu6"
+   ],
+   "yue_default": "jyu5"
+  },
+  "话": {
+   "cmn": [
+    "huà"
+   ],
+   "cmn_default": "huà",
+   "yue": [
+    "waa6"
+   ],
+   "yue_default": "waa6"
+  },
+  "语": {
+   "cmn": [
+    "yù",
+    "yǔ"
+   ],
+   "cmn_default": "yǔ",
+   "yue": [
+    "jyu5"
+   ],
+   "yue_default": "jyu5"
+  },
+  "象": {
+   "cmn": [
+    "xiàng"
+   ],
+   "cmn_default": "xiàng",
+   "yue": [
+    "zoeng6"
+   ],
+   "yue_default": "zoeng6"
+  },
+  "走": {
+   "cmn": [
+    "zǒu"
+   ],
+   "cmn_default": "zǒu",
+   "yue": [
+    "zau2"
+   ],
+   "yue_default": "zau2"
+  },
+  "車": {
+   "cmn": [
+    "chē",
+    "jū"
+   ],
+   "cmn_default": "chē",
+   "yue": [
+    "ce1",
+    "geoi1"
+   ],
+   "yue_default": "ce1"
+  },
+  "軍": {
+   "cmn": [
+    "jūn"
+   ],
+   "cmn_default": "jūn",
+   "yue": [
+    "gwan1"
+   ],
+   "yue_default": "gwan1"
+  },
+  "车": {
+   "cmn": [
+    "chē",
+    "jū"
+   ],
+   "cmn_default": "chē",
+   "yue": [
+    "ce1"
+   ],
+   "yue_default": "ce1"
+  },
+  "过": {
+   "cmn": [
+    "guò",
+    "guō"
+   ],
+   "cmn_default": "guò",
+   "yue": [
+    "gwo3"
+   ],
+   "yue_default": "gwo3"
+  },
+  "通": {
+   "cmn": [
+    "tòng",
+    "tōng"
+   ],
+   "cmn_default": "tōng",
+   "yue": [
+    "tung1"
+   ],
+   "yue_default": "tung1"
+  },
+  "過": {
+   "cmn": [
+    "guò",
+    "guō"
+   ],
+   "cmn_default": "guò",
+   "yue": [
+    "gwo1",
+    "gwo3"
+   ],
+   "yue_default": "gwo3"
+  },
+  "醬": {
+   "cmn": [
+    "jiàng"
+   ],
+   "cmn_default": "jiàng",
+   "yue": [
+    "zoeng3"
+   ],
+   "yue_default": "zoeng3"
+  },
+  "金": {
+   "cmn": [
+    "jīn"
+   ],
+   "cmn_default": "jīn",
+   "yue": [
+    "gam1"
+   ],
+   "yue_default": "gam1"
+  },
+  "長": {
+   "cmn": [
+    "cháng",
+    "zhǎng"
+   ],
+   "cmn_default": "zhǎng",
+   "yue": [
+    "coeng4",
+    "zoeng6"
+   ],
+   "yue_default": "coeng4"
+  },
+  "长": {
+   "cmn": [
+    "cháng",
+    "zhǎng"
+   ],
+   "cmn_default": "zhǎng",
+   "yue": [
+    "coeng4"
+   ],
+   "yue_default": "coeng4"
+  },
+  "面": {
+   "cmn": [
+    "miàn"
+   ],
+   "cmn_default": "miàn",
+   "yue": [
+    "min6"
+   ],
+   "yue_default": "min6"
+  },
+  "音": {
+   "cmn": [
+    "yīn"
+   ],
+   "cmn_default": "yīn",
+   "yue": [
+    "jam1"
+   ],
+   "yue_default": "jam1"
+  },
+  "食": {
+   "cmn": [
+    "shí",
+    "sì",
+    "yì"
+   ],
+   "cmn_default": "shí",
+   "yue": [
+    "ji6",
+    "sik6",
+    "zi6"
+   ],
+   "yue_default": "sik6"
+  },
+  "馬": {
+   "cmn": [
+    "mǎ"
+   ],
+   "cmn_default": "mǎ",
+   "yue": [
+    "maa5"
+   ],
+   "yue_default": "maa5"
+  },
+  "马": {
+   "cmn": [
+    "mǎ"
+   ],
+   "cmn_default": "mǎ",
+   "yue": [
+    "maa5"
+   ],
+   "yue_default": "maa5"
+  },
+  "骨": {
+   "cmn": [
+    "gú",
+    "gū",
+    "gǔ"
+   ],
+   "cmn_default": "gǔ",
+   "yue": [
+    "gwat1"
+   ],
+   "yue_default": "gwat1"
+  },
+  "體": {
+   "cmn": [
+    "tī",
+    "tǐ"
+   ],
+   "cmn_default": "tǐ",
+   "yue": [
+    "tai2"
+   ],
+   "yue_default": "tai2"
+  }
+ },
+ "homophones": {
+  "cmn": {
+   "将|jiàng": "匠",
+   "相|xiàng": "像",
+   "车|jū": "居",
+   "长|cháng": "常"
+  },
+  "yue": {
+   "俥|geoi1": "居",
+   "傌|maa5": "馬",
+   "將|zoeng3": "醬",
+   "拼|ping3": "聘",
+   "車|geoi1": "居"
+  }
+ },
+ "lines": [
+  {
+   "lang": "cmn",
+   "reading": "xiàqí",
+   "spoken": "下棋",
+   "syllables": [
+    "xià",
+    "qí"
+   ],
+   "word": "下棋"
+  },
+  {
+   "lang": "cmn",
+   "reading": "jiǔ gōng",
+   "spoken": "九宫",
+   "syllables": [
+    "jiǔ",
+    "gōng"
+   ],
+   "word": "九宫"
+  },
+  {
+   "lang": "cmn",
+   "reading": "shì",
+   "spoken": "仕",
+   "syllables": [
+    "shì"
+   ],
+   "word": "仕"
+  },
+  {
+   "lang": "cmn",
+   "reading": "xiān",
+   "spoken": "先",
+   "syllables": [
+    "xiān"
+   ],
+   "word": "先"
+  },
+  {
+   "lang": "cmn",
+   "reading": "bīng",
+   "spoken": "兵",
+   "syllables": [
+    "bīng"
+   ],
+   "word": "兵"
+  },
+  {
+   "lang": "cmn",
+   "reading": "zú",
+   "spoken": "卒",
+   "syllables": [
+    "zú"
+   ],
+   "word": "卒"
+  },
+  {
+   "lang": "cmn",
+   "reading": "chī",
+   "spoken": "吃",
+   "syllables": [
+    "chī"
+   ],
+   "word": "吃"
+  },
+  {
+   "lang": "cmn",
+   "reading": "héqí",
+   "spoken": "和棋",
+   "syllables": [
+    "hé",
+    "qí"
+   ],
+   "word": "和棋"
+  },
+  {
+   "lang": "cmn",
+   "reading": "kùn",
+   "spoken": "困",
+   "syllables": [
+    "kùn"
+   ],
+   "word": "困"
+  },
+  {
+   "lang": "cmn",
+   "reading": "kùn bì",
+   "spoken": "困毙",
+   "syllables": [
+    "kùn",
+    "bì"
+   ],
+   "word": "困毙"
+  },
+  {
+   "lang": "cmn",
+   "reading": "shì",
+   "spoken": "士",
+   "syllables": [
+    "shì"
+   ],
+   "word": "士"
+  },
+  {
+   "lang": "cmn",
+   "reading": "jiàng",
+   "spoken": "匠",
+   "syllables": [
+    "jiàng"
+   ],
+   "word": "将"
+  },
+  {
+   "lang": "cmn",
+   "reading": "jiāngjūn",
+   "spoken": "将军",
+   "syllables": [
+    "jiāng",
+    "jūn"
+   ],
+   "word": "将军"
+  },
+  {
+   "lang": "cmn",
+   "reading": "jiàng shuài zhào miàn",
+   "spoken": "匠帅照面",
+   "syllables": [
+    "jiàng",
+    "shuài",
+    "zhào",
+    "miàn"
+   ],
+   "word": "将帅照面"
+  },
+  {
+   "lang": "cmn",
+   "reading": "jiāngsǐ",
+   "spoken": "将死",
+   "syllables": [
+    "jiāng",
+    "sǐ"
+   ],
+   "word": "将死"
+  },
+  {
+   "lang": "cmn",
+   "reading": "shuài",
+   "spoken": "帅",
+   "syllables": [
+    "shuài"
+   ],
+   "word": "帅"
+  },
+  {
+   "lang": "cmn",
+   "reading": "chéng yǔ",
+   "spoken": "成语",
+   "syllables": [
+    "chéng",
+    "yǔ"
+   ],
+   "word": "成语"
+  },
+  {
+   "lang": "cmn",
+   "reading": "pīn yīn",
+   "spoken": "拼音",
+   "syllables": [
+    "pīn",
+    "yīn"
+   ],
+   "word": "拼音"
+  },
+  {
+   "lang": "cmn",
+   "reading": "pǔ tōng huà",
+   "spoken": "普通话",
+   "syllables": [
+    "pǔ",
+    "tōng",
+    "huà"
+   ],
+   "word": "普通话"
+  },
+  {
+   "lang": "cmn",
+   "reading": "Chǔ hé Hàn jiè",
+   "spoken": "楚河汉界",
+   "syllables": [
+    "chǔ",
+    "hé",
+    "hàn",
+    "jiè"
+   ],
+   "word": "楚河汉界"
+  },
+  {
+   "lang": "cmn",
+   "reading": "kǎi shū",
+   "spoken": "楷书",
+   "syllables": [
+    "kǎi",
+    "shū"
+   ],
+   "word": "楷书"
+  },
+  {
+   "lang": "cmn",
+   "reading": "zhǐ",
+   "spoken": "止",
+   "syllables": [
+    "zhǐ"
+   ],
+   "word": "止"
+  },
+  {
+   "lang": "cmn",
+   "reading": "pào",
+   "spoken": "炮",
+   "syllables": [
+    "pào"
+   ],
+   "word": "炮"
+  },
+  {
+   "lang": "cmn",
+   "reading": "pào èr píng wǔ",
+   "spoken": "炮二平五",
+   "syllables": [
+    "pào",
+    "èr",
+    "píng",
+    "wǔ"
+   ],
+   "word": "炮二平五"
+  },
+  {
+   "lang": "cmn",
+   "reading": "jiǎ gǔ wén",
+   "spoken": "甲骨文",
+   "syllables": [
+    "jiǎ",
+    "gǔ",
+    "wén"
+   ],
+   "word": "甲骨文"
+  },
+  {
+   "lang": "cmn",
+   "reading": "xiàng",
+   "spoken": "像",
+   "syllables": [
+    "xiàng"
+   ],
+   "word": "相"
+  },
+  {
+   "lang": "cmn",
+   "reading": "jiǎn tǐ zì",
+   "spoken": "简体字",
+   "syllables": [
+    "jiǎn",
+    "tǐ",
+    "zì"
+   ],
+   "word": "简体字"
+  },
+  {
+   "lang": "cmn",
+   "reading": "zhuàn shū",
+   "spoken": "篆书",
+   "syllables": [
+    "zhuàn",
+    "shū"
+   ],
+   "word": "篆书"
+  },
+  {
+   "lang": "cmn",
+   "reading": "yuè pīn",
+   "spoken": "粤拼",
+   "syllables": [
+    "yuè",
+    "pīn"
+   ],
+   "word": "粤拼"
+  },
+  {
+   "lang": "cmn",
+   "reading": "yuè yǔ",
+   "spoken": "粤语",
+   "syllables": [
+    "yuè",
+    "yǔ"
+   ],
+   "word": "粤语"
+  },
+  {
+   "lang": "cmn",
+   "reading": "fán tǐ zì",
+   "spoken": "繁体字",
+   "syllables": [
+    "fán",
+    "tǐ",
+    "zì"
+   ],
+   "word": "繁体字"
+  },
+  {
+   "lang": "cmn",
+   "reading": "xiàng",
+   "spoken": "象",
+   "syllables": [
+    "xiàng"
+   ],
+   "word": "象"
+  },
+  {
+   "lang": "cmn",
+   "reading": "xiàng qí",
+   "spoken": "象棋",
+   "syllables": [
+    "xiàng",
+    "qí"
+   ],
+   "word": "象棋"
+  },
+  {
+   "lang": "cmn",
+   "reading": "xiàng zǒu tián",
+   "spoken": "象走田",
+   "syllables": [
+    "xiàng",
+    "zǒu",
+    "tián"
+   ],
+   "word": "象走田"
+  },
+  {
+   "lang": "cmn",
+   "reading": "jū",
+   "spoken": "居",
+   "syllables": [
+    "jū"
+   ],
+   "word": "车"
+  },
+  {
+   "lang": "cmn",
+   "reading": "guò hé zú zi",
+   "spoken": "过河卒子",
+   "syllables": [
+    "guò",
+    "hé",
+    "zú",
+    "zi"
+   ],
+   "word": "过河卒子"
+  },
+  {
+   "lang": "cmn",
+   "reading": "jīn wén",
+   "spoken": "金文",
+   "syllables": [
+    "jīn",
+    "wén"
+   ],
+   "word": "金文"
+  },
+  {
+   "lang": "cmn",
+   "reading": "cháng jiāng",
+   "spoken": "常将",
+   "syllables": [
+    "cháng",
+    "jiāng"
+   ],
+   "word": "长将"
+  },
+  {
+   "lang": "cmn",
+   "reading": "mǎ",
+   "spoken": "马",
+   "syllables": [
+    "mǎ"
+   ],
+   "word": "马"
+  },
+  {
+   "lang": "cmn",
+   "reading": "mǎ hòu pào",
+   "spoken": "马后炮",
+   "syllables": [
+    "mǎ",
+    "hòu",
+    "pào"
+   ],
+   "word": "马后炮"
+  },
+  {
+   "lang": "cmn",
+   "reading": "mǎ zǒu rì",
+   "spoken": "马走日",
+   "syllables": [
+    "mǎ",
+    "zǒu",
+    "rì"
+   ],
+   "word": "马走日"
+  },
+  {
+   "lang": "yue",
+   "reading": "gau2 gung1",
+   "spoken": "九宮",
+   "syllables": [
+    "gau2",
+    "gung1"
+   ],
+   "word": "九宮"
+  },
+  {
+   "lang": "yue",
+   "reading": "si6",
+   "spoken": "仕",
+   "syllables": [
+    "si6"
+   ],
+   "word": "仕"
+  },
+  {
+   "lang": "yue",
+   "reading": "geoi1",
+   "spoken": "居",
+   "syllables": [
+    "geoi1"
+   ],
+   "word": "俥"
+  },
+  {
+   "lang": "yue",
+   "reading": "maa5",
+   "spoken": "馬",
+   "syllables": [
+    "maa5"
+   ],
+   "word": "傌"
+  },
+  {
+   "lang": "yue",
+   "reading": "sin1",
+   "spoken": "先",
+   "syllables": [
+    "sin1"
+   ],
+   "word": "先"
+  },
+  {
+   "lang": "yue",
+   "reading": "bing1",
+   "spoken": "兵",
+   "syllables": [
+    "bing1"
+   ],
+   "word": "兵"
+  },
+  {
+   "lang": "yue",
+   "reading": "zeot1",
+   "spoken": "卒",
+   "syllables": [
+    "zeot1"
+   ],
+   "word": "卒"
+  },
+  {
+   "lang": "yue",
+   "reading": "hek3",
+   "spoken": "吃",
+   "syllables": [
+    "hek3"
+   ],
+   "word": "吃"
+  },
+  {
+   "lang": "yue",
+   "reading": "kwan3",
+   "spoken": "困",
+   "syllables": [
+    "kwan3"
+   ],
+   "word": "困"
+  },
+  {
+   "lang": "yue",
+   "reading": "kwan3 bai6",
+   "spoken": "困斃",
+   "syllables": [
+    "kwan3",
+    "bai6"
+   ],
+   "word": "困斃"
+  },
+  {
+   "lang": "yue",
+   "reading": "si6",
+   "spoken": "士",
+   "syllables": [
+    "si6"
+   ],
+   "word": "士"
+  },
+  {
+   "lang": "yue",
+   "reading": "zoeng3",
+   "spoken": "醬",
+   "syllables": [
+    "zoeng3"
+   ],
+   "word": "將"
+  },
+  {
+   "lang": "yue",
+   "reading": "zoeng3 seoi3 ziu3 min6",
+   "spoken": "醬帥照面",
+   "syllables": [
+    "zoeng3",
+    "seoi3",
+    "ziu3",
+    "min6"
+   ],
+   "word": "將帥照面"
+  },
+  {
+   "lang": "yue",
+   "reading": "zoeng1 sei2",
+   "spoken": "將死",
+   "syllables": [
+    "zoeng1",
+    "sei2"
+   ],
+   "word": "將死"
+  },
+  {
+   "lang": "yue",
+   "reading": "zoeng1 gwan1",
+   "spoken": "將軍",
+   "syllables": [
+    "zoeng1",
+    "gwan1"
+   ],
+   "word": "將軍"
+  },
+  {
+   "lang": "yue",
+   "reading": "seoi3",
+   "spoken": "帥",
+   "syllables": [
+    "seoi3"
+   ],
+   "word": "帥"
+  },
+  {
+   "lang": "yue",
+   "reading": "sing4 jyu5",
+   "spoken": "成語",
+   "syllables": [
+    "sing4",
+    "jyu5"
+   ],
+   "word": "成語"
+  },
+  {
+   "lang": "yue",
+   "reading": "daa2 wo4",
+   "spoken": "打和",
+   "syllables": [
+    "daa2",
+    "wo4"
+   ],
+   "word": "打和"
+  },
+  {
+   "lang": "yue",
+   "reading": "ping3 jam1",
+   "spoken": "聘音",
+   "syllables": [
+    "ping3",
+    "jam1"
+   ],
+   "word": "拼音"
+  },
+  {
+   "lang": "yue",
+   "reading": "zuk1 kei2",
+   "spoken": null,
+   "syllables": [
+    "zuk1",
+    "kei2"
+   ],
+   "word": "捉棋"
+  },
+  {
+   "lang": "yue",
+   "reading": "pou2 tung1 waa2",
+   "spoken": null,
+   "syllables": [
+    "pou2",
+    "tung1",
+    "waa2"
+   ],
+   "word": "普通話"
+  },
+  {
+   "lang": "yue",
+   "reading": "co2 ho4 hon3 gaai3",
+   "spoken": "楚河漢界",
+   "syllables": [
+    "co2",
+    "ho4",
+    "hon3",
+    "gaai3"
+   ],
+   "word": "楚河漢界"
+  },
+  {
+   "lang": "yue",
+   "reading": "kaai2 syu1",
+   "spoken": "楷書",
+   "syllables": [
+    "kaai2",
+    "syu1"
+   ],
+   "word": "楷書"
+  },
+  {
+   "lang": "yue",
+   "reading": "zi2",
+   "spoken": "止",
+   "syllables": [
+    "zi2"
+   ],
+   "word": "止"
+  },
+  {
+   "lang": "yue",
+   "reading": "paau3",
+   "spoken": "炮",
+   "syllables": [
+    "paau3"
+   ],
+   "word": "炮"
+  },
+  {
+   "lang": "yue",
+   "reading": "paau3 ji6 ping4 ng5",
+   "spoken": "炮二平五",
+   "syllables": [
+    "paau3",
+    "ji6",
+    "ping4",
+    "ng5"
+   ],
+   "word": "炮二平五"
+  },
+  {
+   "lang": "yue",
+   "reading": "gaap3 gwat1 man4",
+   "spoken": "甲骨文",
+   "syllables": [
+    "gaap3",
+    "gwat1",
+    "man4"
+   ],
+   "word": "甲骨文"
+  },
+  {
+   "lang": "yue",
+   "reading": "soeng3",
+   "spoken": null,
+   "syllables": [
+    "soeng3"
+   ],
+   "word": "相"
+  },
+  {
+   "lang": "yue",
+   "reading": "paau3",
+   "spoken": "砲",
+   "syllables": [
+    "paau3"
+   ],
+   "word": "砲"
+  },
+  {
+   "lang": "yue",
+   "reading": "syun6 syu1",
+   "spoken": "篆書",
+   "syllables": [
+    "syun6",
+    "syu1"
+   ],
+   "word": "篆書"
+  },
+  {
+   "lang": "yue",
+   "reading": "gaan2 tai2 zi6",
+   "spoken": "簡體字",
+   "syllables": [
+    "gaan2",
+    "tai2",
+    "zi6"
+   ],
+   "word": "簡體字"
+  },
+  {
+   "lang": "yue",
+   "reading": "jyut6 ping3",
+   "spoken": "粵聘",
+   "syllables": [
+    "jyut6",
+    "ping3"
+   ],
+   "word": "粵拼"
+  },
+  {
+   "lang": "yue",
+   "reading": "jyut6 jyu5",
+   "spoken": "粵語",
+   "syllables": [
+    "jyut6",
+    "jyu5"
+   ],
+   "word": "粵語"
+  },
+  {
+   "lang": "yue",
+   "reading": "faan4 tai2 zi6",
+   "spoken": "繁體字",
+   "syllables": [
+    "faan4",
+    "tai2",
+    "zi6"
+   ],
+   "word": "繁體字"
+  },
+  {
+   "lang": "yue",
+   "reading": "zoeng6",
+   "spoken": "象",
+   "syllables": [
+    "zoeng6"
+   ],
+   "word": "象"
+  },
+  {
+   "lang": "yue",
+   "reading": "zoeng6 kei4",
+   "spoken": "象棋",
+   "syllables": [
+    "zoeng6",
+    "kei4"
+   ],
+   "word": "象棋"
+  },
+  {
+   "lang": "yue",
+   "reading": "zoeng6 zau2 tin4",
+   "spoken": "象走田",
+   "syllables": [
+    "zoeng6",
+    "zau2",
+    "tin4"
+   ],
+   "word": "象走田"
+  },
+  {
+   "lang": "yue",
+   "reading": "geoi1",
+   "spoken": "居",
+   "syllables": [
+    "geoi1"
+   ],
+   "word": "車"
+  },
+  {
+   "lang": "yue",
+   "reading": "gwo3 ho4 zeot1 zi2",
+   "spoken": "過河卒子",
+   "syllables": [
+    "gwo3",
+    "ho4",
+    "zeot1",
+    "zi2"
+   ],
+   "word": "過河卒子"
+  },
+  {
+   "lang": "yue",
+   "reading": "gam1 man4",
+   "spoken": "金文",
+   "syllables": [
+    "gam1",
+    "man4"
+   ],
+   "word": "金文"
+  },
+  {
+   "lang": "yue",
+   "reading": "coeng4 zoeng1",
+   "spoken": "長將",
+   "syllables": [
+    "coeng4",
+    "zoeng1"
+   ],
+   "word": "長將"
+  },
+  {
+   "lang": "yue",
+   "reading": "sik6",
+   "spoken": "食",
+   "syllables": [
+    "sik6"
+   ],
+   "word": "食"
+  },
+  {
+   "lang": "yue",
+   "reading": "maa5",
+   "spoken": "馬",
+   "syllables": [
+    "maa5"
+   ],
+   "word": "馬"
+  },
+  {
+   "lang": "yue",
+   "reading": "maa5 hau6 paau3",
+   "spoken": "馬後炮",
+   "syllables": [
+    "maa5",
+    "hau6",
+    "paau3"
+   ],
+   "word": "馬後炮"
+  },
+  {
+   "lang": "yue",
+   "reading": "maa5 zau2 jat6",
+   "spoken": "馬走日",
+   "syllables": [
+    "maa5",
+    "zau2",
+    "jat6"
+   ],
+   "word": "馬走日"
+  }
+ ]
+}

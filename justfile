@@ -86,6 +86,12 @@ colours:
 audio:
     python3 -I src/audio.py
 
+# what Hear it's device voice is given for each card line, so it says the line's reading (homophones from Unihan for
+# a character whose reading isn't its default): docs/data/say.json and data/unihan-readings.json; after just i18n
+# (needs the network once, for Unihan.zip; the outputs are checked in)
+sayas:
+    python3 -I src/sayas.py
+
 # a character's readings from Unihan and CUHK, before it goes into data/set.json (needs the network)
 readings +chars:
     python3 -I src/readings.py {{chars}}

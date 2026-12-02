@@ -99,8 +99,8 @@ GROUPS = [
     ("sayings", "Sayings", "Each saying is a headword in a dictionary. Where no dictionary gives a whole phrase in "
      "Jyutping, its reading is put together from each character's own.", ("saying",)),
     ("model", "The model", "The set began as another maker's design, and remixes it under that design's licence.", ()),
-    ("recordings", "Recordings", "Where a person's voice says a word on the cards, it is a recording from Lingua "
-     "Libre, given to everyone under CC0; everything else the cards say is the device's own voice.", ()),
+    ("recordings", "Recordings", "Recordings by Luilui6666 (Lingua Libre, CC0) for the Cantonese readings on the "
+     "cards, played once checked by ear; everything else the cards say is the device's own voice.", ()),
 ]
 GROUP_OF = {k: g for g, _, _, keys in GROUPS for k in keys}
 # every source, by (group, the name the footnotes give it): id (the entry's, within its group), title, its home, who
@@ -164,7 +164,7 @@ for _e in json.load(open(os.path.join(ROOT, "data", "audio.json"), encoding="utf
         "id": "-".join("%x" % ord(c) for c in _e["word"]), "title": _e["word"],
         "by": "%s, for Lingua Libre" % _e["speaker"],
         "url": _e["commons"], "licence": _e["license"],
-        "used": "Said in Cantonese on the cards." if _e["verified"] is True or _e["risk"] == "low"
+        "used": "Said in Cantonese on the cards, checked by ear." if _e["verified"] is True
         else "Bundled, waiting to be checked by ear before the cards play it."}
 
 
