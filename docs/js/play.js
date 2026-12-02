@@ -664,7 +664,7 @@ function yours(fx, fy, x, y, keyboard) {
 // --- the computer's turn --------------------------------------------------------------------------------------------
 function engine() {
   if (!worker) {
-    worker = new Worker(new URL("./play-worker.js?v=f2869827a7", import.meta.url));
+    worker = new Worker(new URL("./play-worker.js?v=0d882c6bd0", import.meta.url));
     worker.onmessage = e => (typeof e.data.id === "string" ? aside(e.data) : answered(e.data));
     worker.onerror = () => failed();
   }
@@ -672,7 +672,7 @@ function engine() {
 }
 
 function ask(kind) {
-  pending = { id: ++asked, kind, since: performance.now() };
+  pending = { id: ++asked, kind, since: performance.now(), at: kind === "hint" ? hintKey() : null };
   const level_ = kind === "hint" ? "hint" : level;
   engine().postMessage({ id: pending.id, moves: game.moves.map(iccs), level: level_ });
   field.setAttribute("aria-busy", "true");
@@ -704,14 +704,14 @@ function aside(a) {
 
 function answered(a) {
   if (!pending || a.id !== pending.id) return;  // stale: asked about a board that has since changed
-  const kind = pending.kind, wait = Math.max(0, (kind === "move" ? THINK_MIN : 0) - (performance.now() - pending.since));
+  const kind = pending.kind, at = pending.at, wait = Math.max(0, (kind === "move" ? THINK_MIN : 0) - (performance.now() - pending.since));
   setTimeout(() => {
     if (!pending || a.id !== pending.id) return;
     pending = null;
     field.removeAttribute("aria-busy");
     const m = a.move && fromIccs(a.move);
     if (a.error || !m || !legal(game, m.from.x, m.from.y, m.x, m.y)) return failed();  // never play what moves.js forbids
-    if (kind === "hint") return hinted(m);
+    if (kind === "hint") { hints.set(at, m); return hinted(m); }
     const ply = game.moves.length, text = spoken(ply, m);
     quiet();
     game = move(game, m.from.x, m.from.y, m.x, m.y);
@@ -1402,7 +1402,7 @@ let reviewProg = "";     // how far Review the game has got
 const reviewAsks = new Map(), reviewCache = new Map(), reviewed = new Map();  // reviewed: a move list's key -> its review
 function askReview(msg) {
   if (!reviewer) {
-    reviewer = new Worker(new URL("./play-worker.js?v=f2869827a7", import.meta.url));
+    reviewer = new Worker(new URL("./play-worker.js?v=0d882c6bd0", import.meta.url));
     reviewer.onmessage = e => { const done = reviewAsks.get(e.data.id); reviewAsks.delete(e.data.id); if (done) done(e.data); };
     // a worker that fails answers every question still open with an error, so nothing waits on it for ever
     reviewer.onerror = () => {
@@ -1874,7 +1874,17 @@ try { if (localStorage.getItem(STYLE) === "3d") setStyle("3d"); } catch (e) { /*
 setup.addEventListener("change", () => { if (!started) preview(); else whoNow(); });
 setup.addEventListener("submit", start);
 newBtn.hidden = true;
-hintBtn.addEventListener("click", () => { if (yourTurn()) { announce(t("Looking for a good move…")); ask("hint"); } });
+// a hint asked again for the same position is the same hint: the engine's search has a little randomness, so it is kept
+// for the position (the moves that led to it) rather than asked again
+const hints = new Map();
+const hintKey = () => game.moves.map(iccs).join(" ");
+hintBtn.addEventListener("click", () => {
+  if (!yourTurn()) return;
+  const seen = hints.get(hintKey());
+  if (seen) { hinted(seen); return; }
+  announce(t("Looking for a good move…"));
+  ask("hint");
+});
 backBtn.addEventListener("click", back);
 newBtn.addEventListener("click", again);
 // a game this tab was playing (before a change of language) carries on, once the record's words are in

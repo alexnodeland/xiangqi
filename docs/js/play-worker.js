@@ -43,7 +43,8 @@ const XQ_LEVELS = {
   learning: { book: false, depth: 1, slip: 0.2, spread: 30, guard: true },
   casual: { book: true, depth: 3, slip: 0, spread: 4 },
   stronger: { book: true, depth: 7, ms: 2500 },
-  hint: { book: true, depth: 6, ms: 2500 },  // the hint: the same whatever level the game is at
+  hint: { book: true, steady: true, depth: 6, ms: 2500 },  // the hint: the same whatever level the game is at, and the
+  // book's best-weighted move rather than a draw by weight, so asking again in the opening never names another move
 };
 const XQ_REVIEW_DEPTH = 2;  // enough to see a piece left hanging or a simple fork
 const XQ_LINE_DEPTH = 5;     // each move of a hint's line
@@ -110,13 +111,29 @@ function xqScore(pos, depth) {
   return out.sort((a, b) => b.vl - a.vl);
 }
 
+/** The book's choice for a hint: the legal move it weights most (the first of equals), as Position.bookMove looks it up
+ * but without its draw by weight, so the same position always gives the same hint. 0 when the book has nothing. */
+function xqBookBest(pos) {
+  if (typeof BOOK_DAT != "object" || !BOOK_DAT.length) return 0;
+  let mirror = false, lock = pos.zobristLock >>> 1, i = binarySearch(BOOK_DAT, lock);
+  if (i < 0) { mirror = true; lock = pos.mirror().zobristLock >>> 1; i = binarySearch(BOOK_DAT, lock); }
+  if (i < 0) return 0;
+  while (i > 0 && BOOK_DAT[i - 1][0] === lock) i--;
+  let best = 0, weight = 0;
+  for (; i < BOOK_DAT.length && BOOK_DAT[i][0] === lock; i++) {
+    const mv = mirror ? MIRROR_MOVE(BOOK_DAT[i][1]) : BOOK_DAT[i][1];
+    if (BOOK_DAT[i][2] > weight && pos.legalMove(mv)) { best = mv; weight = BOOK_DAT[i][2]; }
+  }
+  return best;
+}
+
 /** The move the engine plays at a level, in its own numbering; 0 when there is none. rnd is Math.random. */
 function xqChoose(pos, level, rnd) {
   const L = XQ_LEVELS[level];
   if (!L) throw new Error("no level " + level);
   if (L.book) {
     xqLoadBook();
-    const mv = pos.bookMove();
+    const mv = L.steady ? xqBookBest(pos) : pos.bookMove();
     if (mv > 0 && pos.makeMove(mv)) {  // as searchMain does: a book move that repeats a position isn't played
       const repeats = pos.repStatus(3) !== 0;
       pos.undoMakeMove();

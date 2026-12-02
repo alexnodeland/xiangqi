@@ -185,3 +185,20 @@ test("Casual beats Learning", () => {
   const t = tally("casual", "learning", 4, seeded(5));
   assert.ok(t.casual >= 3, JSON.stringify(t));
 });
+
+test("a hint is steady: in the book's positions it names the book's best-weighted move, however the dice fall", () => {
+  const real = Math.random;
+  try {
+    for (const moves of [[], ["h2e2"], ["h2e2", "h9g7"]]) {
+      const hints = new Set(), draws = new Set();
+      for (let s = 1; s <= 12; s++) {
+        Math.random = seeded(s);
+        hints.add(answer({ id: s, moves, level: "hint" }).move);
+        Math.random = seeded(100 + s);
+        draws.add(answer({ id: s, moves, level: "casual" }).move);
+      }
+      assert.equal(hints.size, 1, `one hint after ${moves.join(" ") || "the start"}: ${[...hints]}`);
+      assert.ok(draws.size > 1, `the book itself offers several moves after ${moves.join(" ") || "the start"}`);
+    }
+  } finally { Math.random = real; }
+});
