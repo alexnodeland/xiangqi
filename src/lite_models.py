@@ -1,4 +1,5 @@
-"""The landing page's light models: the story's set (js/loops.js SHOTS.story) drawn from fewer triangles.
+"""The set's light models: the landing page's story (js/loops.js SHOTS.story) and the Build page's fold, flyover and
+settling set drawn from fewer triangles (loops.js lite()).
 
     blender -b --python-exit-code 1 -P src/lite_models.py        (`just lite`; after `just site` remakes docs/models)
 

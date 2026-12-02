@@ -46,7 +46,7 @@ site:
     python3 -I src/face_web.py
     uv run --script src/i18n.py
 
-# the landing page's light models (docs/models/lite/): the story's set from fewer triangles, after `just site`
+# the set's light models (docs/models/lite/): the story's set and Build's loops from fewer triangles, after `just site`
 lite:
     {{blender}} -b --python-exit-code 1 -P src/lite_models.py
 

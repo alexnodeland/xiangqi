@@ -179,7 +179,12 @@ site use the custom domain, and `tests/test_site.py` holds that.
     `KEYS` starts it from, held equal by a test), from the loop's `clearCamera` (loops.js: a camera that holds the
     whole motion in a 16:9 box; stand() then ignores the loop's own moving camera; `near` 0.05, or WebKit's depth
     buffer lets the face's flush inlays fight it), and js/renders.js recolours it from its passes (`obj-<loop>`), as
-    it does the story's. Held by the page's pause button (`data-held`, the `xq:hold` event), its clock stops. With
+    it does the story's. The fold, the flyover and the settling set are drawn from the light models, as the story is
+    (loops.js `lite()`: at Build's sizes, 1440 at DPR 2 and 390 at DPR 3, the full and the light can't be told apart;
+    a full scroll of Build for a reader without a design, uncompressed, came to 7.9 MB with 6.0 MB of full models, and
+    now to 4.3 MB with 2.05 MB of light ones);
+    the turning piece and the chariot taken apart stay full. Held by the page's pause button (`data-held`, the
+    `xq:hold` event), its clock stops. With
     reduced motion, or on a slow line, it stays its poster, but for a reader with a design whose poster is a still
     nothing recolours (the first theme's: one piece's model, about 0.6 MB with three.js, so the colours follow theirs),
     and then with reduced motion as one frame, never moving; a drawn poster (the explode's) is in the reader's design

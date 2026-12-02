@@ -75,7 +75,8 @@ def test_the_story_draws_its_light_models():
     """The landing page's set is drawn from the light models (src/lite_models.py, docs/models/lite: a few hundred
     thousand triangles a pass, not 3.5 million), each made from the full model as it is now (lite.json records its
     sha-256, so a full model remade by `just site` without `just lite` fails here), every piece and the board, each
-    with fewer triangles; the chariot taken apart is the full sliced one."""
+    with fewer triangles; the chariot taken apart is the full sliced one. The Build page's three loops of the whole set
+    are drawn from them too (2026-12-02: 5.7 MB of models a full scroll, now 2.1)."""
     import hashlib
     lite = DOCS / "models" / "lite"
     rec = json.loads((lite / "lite.json").read_text(encoding="utf-8"))
@@ -90,9 +91,18 @@ def test_the_story_draws_its_light_models():
         assert after < before, name
     assert sum(r["triangles"][1] for r in rec.values()) < 0.3 * sum(r["triangles"][0] for r in rec.values())
     loops = (DOCS / "js" / "loops.js").read_text(encoding="utf-8")
+    assert 'const lite = name => model("lite/" + name);' in loops
     story = loops[loops.index("  story: {"):loops.index('  "anatomy-side": {')]
-    assert 'model("lite/" + n)' in story and 'lite("board")' in story
+    assert 'lite("board")' in story and "lite(`${c.side}-" in story and 'model("' not in story
     assert "printed(\"red\"" in story
+    # and the Build page's fold, flyover and settling set: the board and every piece light (the turning piece and the
+    # chariot taken apart, seen close, stay full)
+    for loop, nxt in (("fold", "flyover"), ("flyover", "assemble"), ("assemble", "explode")):
+        shot = loops[loops.index("  %s: {" % loop):loops.index("  %s: {" % nxt)]
+        assert shot.count('lite("board")') == 1 and shot.count("await lite(`$") == 1, loop
+        assert "await model(" not in shot, loop
+    turning = loops[loops.index('  "anatomy-side": {'):]
+    assert 'model("black-chariot")' in turning
 
 
 def test_the_explode_is_the_print():

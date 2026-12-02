@@ -57,10 +57,10 @@ export const SHOTS = {
     /** The open case turned over (trays up), the pieces upside down in half A's wells; half B folds about the hinge. */
     async build({ root, dress, zUp, cells }) {
       const flip = new THREE.Group(); flip.rotation.set(0, Math.PI, 0, "ZYX"); flip.position.z = T * S; root.add(flip);
-      const board = zUp(await model("board")); dress(board); flip.add(board);
+      const board = zUp(await lite("board")); dress(board); flip.add(board);
       const halfA = board.getObjectByName("halfA"), halfB = board.getObjectByName("halfB");
       await Promise.all(cells.map(async c => {
-        const p = zUp(await model(`${c.side}-${c.kind.toLowerCase()}`)); dress(p);
+        const p = zUp(await lite(`${c.side}-${c.kind.toLowerCase()}`)); dress(p);
         p.position.set(c.x * S, c.y * S, (WELL_D - PIECE_H / 2) * S);
         p.rotation.set(Math.PI, 0, Math.PI, "ZYX");
         const holder = new THREE.Group(); holder.rotation.x = -Math.PI / 2; holder.add(p); halfA.add(holder);
@@ -77,9 +77,9 @@ export const SHOTS = {
     /** The board set up for a game, standing on its feet; the camera on a pivot at the centre, one turn. */
     async build({ root, dress, zUp }) {
       const lift = new THREE.Group(); lift.position.z = R_K * S; root.add(lift);
-      const board = zUp(await model("board")); dress(board); lift.add(board);
+      const board = zUp(await lite("board")); dress(board); lift.add(board);
       await Promise.all(START.map(async ([side, kind, x, y, rot]) => {
-        const p = zUp(await model(`${side}-${kind.toLowerCase()}`)); dress(p);
+        const p = zUp(await lite(`${side}-${kind.toLowerCase()}`)); dress(p);
         p.position.set(x * S, y * S, (T + 4.5) * S);
         p.rotation.set(0, 0, rot * Math.PI / 180, "ZYX");
         lift.add(p);
@@ -101,9 +101,9 @@ export const SHOTS = {
     async build({ root, dress, zUp }) {
       const n = this.frames, z = T + 4.5, F = x => Math.floor(x * n);
       const lift = new THREE.Group(); lift.position.z = R_K * S; root.add(lift);
-      const board = zUp(await model("board")); dress(board); lift.add(board);
+      const board = zUp(await lite("board")); dress(board); lift.add(board);
       const pieces = await Promise.all(START.map(async ([side, kind, x, y, rot]) => {
-        const p = zUp(await model(`${side}-${kind.toLowerCase()}`)); dress(p);
+        const p = zUp(await lite(`${side}-${kind.toLowerCase()}`)); dress(p);
         const ay = Math.abs(y), delay = F(0.06 + 0.22 * (ay - 34.5) / 69.0 + 0.04 * Math.abs(x) / 92.0);
         const high = z + 70 + 0.25 * ay, land = Math.min(delay + F(0.22), F(0.62));
         const at = [1, delay, land, F(0.78), F(0.96), n];
@@ -161,10 +161,8 @@ export const SHOTS = {
     camera: [[0, -0.44, 0.44], [0, 0, 0], 45],
     async build({ root, dress, zUp, cells, slotMat, sweep = [] }) {
       const ss = (a, b, t) => { const u = Math.max(0, Math.min(1, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
-      // the set from its light models (docs/models/lite, src/lite_models.py): a piece here is 25 to 120 pixels across,
-      // and the full ones are 7 million triangles a frame (2026-12-02); the chariot taken apart is seen close, and is
-      // the full sliced one (printed())
-      const lite = n => model("lite/" + n);
+      // the set from its light models (lite(), below): a piece here is 25 to 120 pixels across, and the full ones are
+      // 7 million triangles a frame (2026-12-02); the chariot taken apart is seen close, and is the full sliced one
       const B = new THREE.Group(); root.add(B);
       const board = zUp(await lite("board")); dress(board); B.add(board);
       const halfB = board.getObjectByName("halfB");
@@ -415,6 +413,12 @@ const model = name => {
   }
   return models.get(name).then(s => s.clone(true));
 };
+// the set's light models (docs/models/lite, src/lite_models.py: each part decimated to a share of its triangles, half A's
+// tray body whole): the landing page's story and the Build page's fold, flyover and settling set, where a piece is a
+// few dozen CSS pixels across and the full and light pictures can't be told apart (2026-12-02, compared at 1440 at
+// DPR 2 and 390 at DPR 3). The full models (5.7 MB against 2.1) stay for what is seen close: the turning piece and the
+// chariot taken apart
+const lite = name => model("lite/" + name);
 async function lutFor(shot) {
   const meta = (await get(`${ROOT}renders/${shot}/manifest.json`).then(r => r.json())).lut;
   const bmp = await get(`${ROOT}renders/${shot}/lut.png`).then(r => r.blob()).then(b => createImageBitmap(b, { colorSpaceConversion: "none" }));
