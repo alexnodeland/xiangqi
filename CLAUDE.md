@@ -606,12 +606,21 @@ site use the custom domain, and `tests/test_site.py` holds that.
     the rules and the engine disagree, the advisor says nothing. What a hint's explanation says is rule facts only
     (attacked, guarded, nothing attacks it), with no engine claim. Tactic names in Chinese need two dictionaries
     (`ref/sayings-and-talk.md`): of 蹩馬腿, 塞象眼, 空頭炮, 馬後炮 and 炮架 only 馬後炮 passed, so the rest are told in plain words.
-  - **Taps, the piece card and the tray** (`docs/js/play-state.js`, pure, `tests/play-state.test.mjs`): a tap on any
-    piece, the computer's too, shows where it can go (moves.js analyse, as if it were its side's turn; a looked-at piece
-    is drawn with a dashed halo, hollow dashed rings and four-tick sights on what it could take); a second tap opens its
-    card (top, name, character with readings, the top's story, the lid's diagram, the saying, the rule, a guide link;
-    every word from set.json and move-guide.json) with the moves still shown; a tap on one of the reader's points plays.
-    A hint arrives with its piece shown and its point in bronze, one tap or Play it away. The tray is a **HUD**: the turn
+  - **Taps and the tray** (`docs/js/play-state.js`, pure, `tests/play-state.test.mjs`). A tap on any piece, the
+    computer's too, lifts it and shows where it can go: moves.js analyse, as if it were its side's turn. A looked-at piece
+    is drawn with a dashed halo, hollow dashed rings, and four-tick sights on what it could take.
+    - A tap on one of the reader's points plays. A tap on another piece lifts that one.
+    - **A lifted piece can be put down** (Alex, 2026-12-02: "when I pick up a piece, I can't put it back down"). A tap on
+      it again puts it down. So does a tap anywhere else on the board that isn't one of its moves: an empty point, the
+      gaps between the points' buttons, the frame, or in 3D any place off the points (play.js `offPoint()`, play3d.js
+      `onTap` with no point). Escape puts it down once nothing else is open (play-state.js `closing()`'s last step), and
+      the keyboard's Enter or Space on it does the same as a tap.
+    - A second tap no longer opens the piece's own card. The character card opens from the piece's name in the context
+      row.
+    - A hint arrives with its piece shown and its point in bronze, one tap or Play it away. The reader's first tap on
+      the hint's piece picks it up rather than putting it down (play-state.js `hinted()`). Put down, it takes the hint
+      with it.
+    - The tray is a **HUD**: the turn
     row (`#hud-turn`: whose move as a disc in that side's top colour, a spinner while the computer thinks, the result at
     the end; the last move as a chip that reads it out) and the context row (`#hud-ctx`, in a box of a fixed height so
     the board never moves: one thing at a time, two short lines at most, worked out from the state each time by
@@ -634,7 +643,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
     390 x 844, 430 x 932 and 844 x 390, in EN, 繁 and 简: none scrolls inside, each within the screen. **One close for the tray** (play.js `closeOne()`,
     play-state.js `trayOpen`/`trayClose`/`closing`, tested): every view has the same × at its top right (44 px, a
     `.adv-x` with an aria-label; the tray's own listener handles them all, so a view adds none), and Escape, a tap on an
-    empty point or a tap off the panel do the same. The views are a stack: a move read out from a notation inside a view
+    empty point or a tap off the panel do the same; with nothing else open, Escape puts a lifted piece down. The views
+    are a stack: a move read out from a notation inside a view
     opens over it and closing it brings that view back; the hint's whole view closes to the hint's row (Play it still
     one tap), whose own × puts the hint away and shows the status. The ⋯ menu and the Moves sheet close the same way
     (the site's ×, Escape, a tap elsewhere), and whatever closes gives the keyboard's focus back (play-state.js

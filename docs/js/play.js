@@ -36,7 +36,7 @@
 // (tests/moves.test.mjs checks every one).
 import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=5b13de99b0";
 import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=bc0613ce5f";
-import { card as cardOf, closing, focusAfter, hinted as hintedState, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=bf8add64ea";
+import { card as cardOf, closing, focusAfter, hinted as hintedState, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=4e0dcd58b1";
 import { ideasOfChoice } from "./advise.js?v=9a46da5882";
 import * as advisor from "./advisor.js?v=7f315746df";
 import * as review from "./review.js?v=d960b233a4";
@@ -59,6 +59,7 @@ const fresh = () => ({ positions: [opening().map((p, i) => ({ ...p, uid: i }))],
 let game = fresh(), you = "red", level = "learning", started = false;
 let selected = null;     // {x, y} of the piece whose moves are shown: the reader's, or the computer's to look at
 let shown = null;        // an arrow on the board: {m, why: "hint" | "better"}
+let untouched = false;   // the piece shown is a hint's, not yet tapped: the reader's first tap on it picks it up
 let line = null;         // a line on show, instead of the game: {ply, positions, moves, step, replay?, review?, back?}
 let better = null;       // after a move the review calls an inaccuracy or worse: {ply, m}, the computer's choice there
 let worker = null, pending = null, asked = 0;
@@ -348,7 +349,7 @@ function label() {
 // --- the reader's turn ----------------------------------------------------------------------------------------------
 function onTap(e) {
   let b = e.target.closest("button");
-  if (!b) return;
+  if (!b) { if (e.detail > 0) offPoint(); return; }
   // a tap or click (detail > 0; the keyboard's is 0): points can sit closer than a fingertip on a phone, so the target
   // whose point is nearest wins
   if (e.detail > 0) {
@@ -361,14 +362,15 @@ function onTap(e) {
   choose(+b.dataset.x, +b.dataset.y, e.detail === 0);
 }
 
-// A tap (play-state.js tap()): on any piece, its moves; on the same piece again, its card (the moves stay); on one of the
-// reader's own points, the move, when it's their turn; anywhere else, nothing shown.
+// A tap (play-state.js tap()): on any piece, it's lifted and its moves shown; on one of the reader's own points, the
+// move, when it's their turn; on the lifted piece again, or anywhere else, it's put down (Escape puts it down too,
+// once nothing else is open: closeOne()). The piece's character card opens from its name in the context row.
 function choose(x, y, keyboard) {
   if (moving) return;  // the board is changing style: a tap waits for it to finish
   if (line) { if (view && view.kind === "readout") closeOne(); else endLine(); return; }  // a tap brings the line, or the game, back
   // a tap on an empty point, not one the shown piece can move to, closes the view on show (a move's read-out back to
   // what it was opened from, the hint's whole view to its row); the piece shown stays, and its point is still one tap
-  if (view && view.kind !== "card" && started && !pieceAt(current(game), x, y) &&
+  if (view && started && !pieceAt(current(game), x, y) &&
       !(selected && legal(game, selected.x, selected.y, x, y))) { closeOne(); return; }
   focusAt = { x, y };
   // before a game, a tap on a piece starts it (the side and level as chosen) and shows that piece; nothing else does
@@ -377,17 +379,19 @@ function choose(x, y, keyboard) {
     start(null);
     return choose(x, y, keyboard);
   }
-  const pos = current(game), was = selected;
-  const r = tap({ sel: selected && pieceAt(pos, selected.x, selected.y) ? selected : null, card: trayKind() === "card" }, x, y,
+  const pos = current(game), was = selected, hint = hintUp();
+  const r = tap({ sel: selected && pieceAt(pos, selected.x, selected.y) ? selected : null, hint: hint && untouched }, x, y,
     { pos, you, canMove: yourTurn(), legal: (a, b, c, d) => !!legal(game, a, b, c, d) });
   if (r.play) return yours(r.play.from.x, r.play.from.y, r.play.x, r.play.y, keyboard);
   selected = r.sel;
-  if (!r.card) { trayClose(null, true); advisor.hide(); }  // the most recent wins: a tap on the board closes what was shown
+  untouched = false;
+  if (hint && !selected) shown = null;  // a hint's piece put down takes the hint with it
+  trayClose(null, true);  // the most recent wins: a tap on the board closes what was shown
+  advisor.hide();
   flash = null;
   draw();
   const p = selected && pieceAt(pos, selected.x, selected.y);
-  if (r.card) openCard(p);
-  else if (p && !(was && was.x === p.x && was.y === p.y)) {
+  if (p && !(was && was.x === p.x && was.y === p.y)) {
     tellChoice(p);
     if (p.side === you && yourTurn()) teachChoice(p);
   }
@@ -395,8 +399,25 @@ function choose(x, y, keyboard) {
   if (keyboard) focusPoint();
 }
 
+// A tap on the board off its points (between four of them, by the river, on the frame; in 3D anywhere off the points,
+// play3d.js onTap with none): as a tap on an empty point that isn't one of the lifted piece's moves, so the view on show
+// closes first, and else the piece is put down. It never plays or lifts anything (Alex, 2026-12-02: a tap between the
+// points did nothing, so a lifted piece couldn't be put down there).
+function offPoint() {
+  if (moving || !started) return;
+  if (line) { if (view && view.kind === "readout") closeOne(); else endLine(); return; }
+  if (view) { closeOne(); return; }
+  if (!selected) return;
+  if (hintUp()) shown = null;
+  selected = null;
+  untouched = false;
+  advisor.hide();
+  flash = null;
+  draw();
+  render();
+}
+
 // what a shown piece can do, in words, for the live region (the context row shows it short: ctxPiece())
-let cueAt = null;  // the piece the card's cue was shown for
 function tellChoice(p) {
   const l = look(current(game), p.x, p.y), n = l.moves.length, mine = p.side === you;
   let s = cap(fill(t("{piece} on {pos}"), { piece: name(p), pos: where(p.x, p.y) })) + (EN ? ": " : "：");
@@ -411,9 +432,6 @@ function tellChoice(p) {
     if (crosses.some(b => b.why === "face")) s += " " + t("A cross: there the two generals would face each other.");
     else if (crosses.length) s += " " + t("A cross: moving there would leave your general in check.");
   } else if (mine && !over()) s += " " + t("You can move it on your turn.");
-  // the first few times, a cue for the card (one cue at a time, and none once the reader has opened a card)
-  cueAt = null;
-  if (!cues.card && (cues.chose || 0) < 3) { s += " " + t("Choose it again to meet it."); cues.chose = (cues.chose || 0) + 1; keepCues(); cueAt = { x: p.x, y: p.y }; }
   if (!mine && !cues.enemy) { cues.enemy = true; keepCues(); }
   announce(s);
 }
@@ -518,9 +536,10 @@ function trayClose(kind = null, back = true) {
 }
 // One close, whatever asks for it (a view's ×, Escape, a tap on an empty point or off the panel): the view on show
 // goes, back to the one under it or home (a line, back where it came from); at home, the advisor's note goes, or the
-// hint's own row (the hint goes, and the status shows). True when something closed.
+// hint's own row (the hint goes, and the status shows), or else the piece lifted is put down. True when something
+// closed.
 function closeOne() {
-  const what = closing({ top: view && view.kind, note: advisor.open(), hint: hintUp() });
+  const what = closing({ top: view && view.kind, note: advisor.open(), hint: hintUp(), piece: started && !!selected });
   if (what === "line") endLine();
   else if (what === "view") trayClose();
   else if (what === "note") advisor.hide();
@@ -528,6 +547,9 @@ function closeOne() {
     shown = null; selected = null; draw(); render();
     // its row went with its ×, or Escape left the focus nowhere: to the Hint button, or the next control still there
     if (!document.activeElement || document.activeElement === document.body) focusTo("hint");
+  } else if (what === "piece") {
+    selected = null; draw(); render();
+    if (!document.activeElement || document.activeElement === document.body) focusPoint();
   }
   return !!what;
 }
@@ -810,7 +832,8 @@ function resultLine(end) {
 // again, so taking a hint cost three taps. In the context row: Play it, the move, and (with the advisor) what it's for
 // in a line, from review.js with its material facts confirmed by the engine; Why opens the whole of it, with the line.
 function hinted(m) {
-  selected = hintedState({ sel: selected, card: trayKind() === "card" }, m).sel;
+  selected = hintedState({ sel: selected }, m).sel;
+  untouched = true;
   shown = { m, why: "hint" };
   if (line) { line = null; }  // a new hint replaces a line on show
   trayClose(null, false);
@@ -1613,7 +1636,7 @@ const CTX = {
       const items = l.threats.map(q => `<span class="tgt">${icon(q, "", "ctx-mini")}` +
         `<span${few ? "" : ' class="sr"'}>${esc(plain(q))}</span></span>`);
       sub = fill(esc(t("attacks your {pieces}")), { pieces: list(items) });
-    } else if (cueAt && cueAt.x === p.x && cueAt.y === p.y) sub = esc(t("Tap again to meet it"));
+    }
     return `${icon(p, "", "ctx-top")}<div class="ctx-body"><p class="ctx-text">${head}</p>` +
       (sub ? `<p class="ctx-sub">${sub}</p>` : "") + "</div>";
   },
@@ -1776,8 +1799,8 @@ function load3d() {
     note.hidden = false;
     note.textContent = t("Loading the 3D board…");
     const box = field.querySelector(".play3d");
-    loading3d = import("./play3d.js?v=50c1bbfe17").then(m => m.start(box, {
-      root: ROOT, reduced: REDUCE.matches, onTap: (x, y) => choose(x, y, false), onFrame: numbers,
+    loading3d = import("./play3d.js?v=83fdaf36a1").then(m => m.start(box, {
+      root: ROOT, reduced: REDUCE.matches, onTap: (x, y) => (x == null ? offPoint() : choose(x, y, false)), onFrame: numbers,
       onProgress: f => { note.textContent = fill(t("Loading the 3D board: {p}%"), { p: Math.round(f * 100) }); },
     })).then(v => { view3d = v; v.draw(marks()); note.hidden = true; return v; }, e => { note.hidden = true; loading3d = null; throw e; });
   }

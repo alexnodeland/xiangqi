@@ -31,7 +31,8 @@ const MOVE_MS = 300, LIFT = 0.008, CHOSEN_LIFT = 0.003;
 const BRONZE = 0xdcb873, CREAM = 0xefe4cf, DARK = 0x2e1a0a, WHITE = 0xffffff;
 
 /**
- * The 3D board in `el`; resolves once the models are in. root: the site's root path. onTap(x, y): a tap's point.
+ * The 3D board in `el`; resolves once the models are in. root: the site's root path. onTap(x, y): a tap's point, or
+ * (null, null) for a tap on the model that is on no point (between them, on the frame) or off it.
  * onFrame(): after each frame drawn, for what the page lays over the board (the advisor's note, a line's numbers).
  */
 export async function start(el, { root = "", onTap, onProgress = () => {}, onFrame = () => {}, reduced = false }) {
@@ -237,7 +238,7 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, onFra
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
     const hit = tapPoint(ray.ray.origin, ray.ray.direction, pieces);
-    if (hit) onTap(hit.x, hit.y);
+    onTap(hit ? hit.x : null, hit ? hit.y : null);
   });
 
   // --- the pieces -----------------------------------------------------------------------------------------------------

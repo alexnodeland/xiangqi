@@ -1,10 +1,11 @@
 // The play page's taps and its piece card, as pure functions (play.js draws; tests/play-state.test.mjs holds them):
 // - look(): where any piece can go from here, yours or the computer's, as if it were its turn (moves.js analyse: no
 //   move into check, none that leaves the generals facing), and which of the other side's pieces it could take.
-// - tap(): what a tap on a point does. A tap on a piece shows its moves, the computer's as well as the reader's; a
-//   second tap on the same piece opens its card (a third closes it) and the moves stay; a tap on one of the reader's
-//   own points plays the move when it's their turn, card open or not; any other tap clears the view, or shows the
-//   reader's own piece if one stands there. hinted(): a hint's piece is shown at once, so its point is one tap away.
+// - tap(): what a tap on a point does. A tap on a piece lifts it, showing its moves, the computer's as well as the
+//   reader's; a tap on one of the reader's own points plays the move when it's their turn; a tap on another piece lifts
+//   that one; a tap on the lifted piece again, or on any other point, puts it down (Alex, 2026-12-02: "when I pick up
+//   a piece, I can't put it back down"). hinted(): a hint's piece is shown at once, so its point is one tap away, and
+//   the reader's first tap on that piece picks it up rather than putting it down (a hint once cost three taps so).
 // - card(): what the piece card says, every word from data/set.json and data/move-guide.json.
 // - wordsFor() and readings(): the move record's words in the page's script, and each character of a move's record
 //   with its one pinyin and one Jyutping (a piece from its side's entry, the rest from set.json notation).
@@ -23,22 +24,23 @@ export function look(pos, x, y) {
 }
 
 /**
- * A tap on (x, y). state: {sel: {x, y} | null, card: bool}; env: {pos, you, canMove (it's the reader's turn),
- * legal(fx, fy, x, y)}. Returns the next {sel, card} and play: the reader's move to make, or null.
+ * A tap on (x, y). state: {sel: {x, y} | null, hint: bool (sel is a hint's piece the reader hasn't touched)}; env: {pos,
+ * you, canMove (it's the reader's turn), legal(fx, fy, x, y)}. Returns the next {sel, hint} and play: the reader's move
+ * to make, or null.
  */
 export function tap(state, x, y, { pos, you, canMove, legal }) {
-  const { sel, card } = state;
+  const { sel, hint = false } = state;
   if (sel && canMove) {
     const p = pieceAt(pos, sel.x, sel.y);
-    if (p && p.side === you && legal(sel.x, sel.y, x, y)) return { sel: null, card: false, play: { from: { x: sel.x, y: sel.y }, x, y } };
+    if (p && p.side === you && legal(sel.x, sel.y, x, y)) return { sel: null, hint: false, play: { from: { x: sel.x, y: sel.y }, x, y } };
   }
-  if (sel && sel.x === x && sel.y === y) return { sel, card: !card, play: null };
-  if (pieceAt(pos, x, y)) return { sel: { x, y }, card: false, play: null };
-  return { sel: null, card: false, play: null };
+  if (sel && sel.x === x && sel.y === y) return { sel: hint ? sel : null, hint: false, play: null };
+  if (pieceAt(pos, x, y)) return { sel: { x, y }, hint: false, play: null };
+  return { sel: null, hint: false, play: null };
 }
 
-/** A hint has come: its piece is shown, ready for the one tap that plays it, and any card closes. */
-export const hinted = (state, m) => ({ sel: { x: m.from.x, y: m.from.y }, card: false, play: null });
+/** A hint has come: its piece is shown, ready for the one tap that plays it, and not yet touched by the reader. */
+export const hinted = (state, m) => ({ sel: { x: m.from.x, y: m.from.y }, hint: true, play: null });
 
 // a field in the page's language: English, Traditional (the "_zh" fields), Simplified ("_zh_hans") or Cantonese
 // ("_yue", else the Traditional)
@@ -127,12 +129,14 @@ export function trayClose(stack, byReader = true) {
 /**
  * What one close does now: "line" (a line or the review on show goes back where it came from), "view" (the view on
  * show closes), "note" (the advisor's note in the home row goes), "hint" (the hint's own row: the hint goes, and the
- * status shows), or null (nothing is open). top: the kind of the view on show, or null.
+ * status shows), "piece" (the piece lifted is put down), or null (nothing is open). top: the kind of the view on show,
+ * or null; piece: a piece is lifted.
  */
-export function closing({ top = null, note = false, hint = false }) {
+export function closing({ top = null, note = false, hint = false, piece = false }) {
   if (top) return top === "line" || top === "review" ? "line" : "view";
   if (note) return "note";
   if (hint) return "hint";
+  if (piece) return "piece";
   return null;
 }
 

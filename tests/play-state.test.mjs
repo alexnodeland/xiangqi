@@ -36,31 +36,43 @@ test("any piece's moves are the ones moves.js allows its side, as if it were tha
 
 // the state machine, on the opening: red's left chariot (0, 9), its point (0, 8), black's left chariot (0, 0)
 const env = (g, canMove = true) => ({ pos: current(g), you: "red", canMove, legal: (a, b, c, d) => !!legal(g, a, b, c, d) });
-const none = { sel: null, card: false };
+const none = { sel: null, hint: false };
 
-test("taps: show, then the card, then close it; a tap elsewhere clears; a move plays, card open or not", () => {
-  const g = newGame(), e = env(g);
+test("taps: lift a piece, put it down by tapping it again or any other point; a move plays", () => {
+  const g = newGame(), e = env(g), down = { sel: null, hint: false, play: null };
   const one = tap(none, 0, 9, e);
-  assert.deepEqual(one, { sel: { x: 0, y: 9 }, card: false, play: null }, "the first tap shows the piece's moves");
-  const two = tap(one, 0, 9, e);
-  assert.deepEqual(two, { sel: { x: 0, y: 9 }, card: true, play: null }, "the second opens its card, and the moves stay");
-  assert.deepEqual(tap(two, 0, 9, e), { sel: { x: 0, y: 9 }, card: false, play: null }, "a third closes the card");
-  assert.deepEqual(tap(two, 4, 5, e), { sel: null, card: false, play: null }, "an empty point clears both");
-  assert.deepEqual(tap(two, 0, 8, e).play, { from: { x: 0, y: 9 }, x: 0, y: 8 }, "with the card open, a point of the piece plays");
-  assert.deepEqual(tap(one, 0, 8, e).play, { from: { x: 0, y: 9 }, x: 0, y: 8 });
-  assert.deepEqual(tap(one, 1, 9, e), { sel: { x: 1, y: 9 }, card: false, play: null }, "another of yours shows that one");
+  assert.deepEqual(one, { sel: { x: 0, y: 9 }, hint: false, play: null }, "the first tap lifts the piece and shows its moves");
+  assert.deepEqual(tap(one, 0, 9, e), down, "a tap on it again puts it down (Alex, 2026-12-02)");
+  assert.deepEqual(tap(tap(one, 0, 9, e), 0, 9, e), one, "and the next lifts it again");
+  assert.deepEqual(tap(one, 4, 5, e), down, "an empty point that isn't one of its moves puts it down");
+  assert.deepEqual(tap(one, 4, 4, e), down);
+  assert.deepEqual(tap(one, 0, 8, e).play, { from: { x: 0, y: 9 }, x: 0, y: 8 }, "one of its points plays");
+  assert.deepEqual(tap(one, 1, 9, e), { sel: { x: 1, y: 9 }, hint: false, play: null }, "another of yours lifts that one");
+});
+
+test("a tap off the points (between them, on the frame, or off the 3D model's points) puts a lifted piece down", () => {
+  // play.js: the button grid has gaps between its points' buttons; a tap there reaches the grid itself, not a button
+  const play = readFileSync(new URL("../docs/js/play.js", import.meta.url), "utf8");
+  const play3d = readFileSync(new URL("../docs/js/play3d.js", import.meta.url), "utf8");
+  assert.match(play, /let b = e\.target\.closest\("button"\);\n  if \(!b\) \{ if \(e\.detail > 0\) offPoint\(\); return; \}/);
+  assert.match(play3d, /onTap\(hit \? hit\.x : null, hit \? hit\.y : null\);/, "the model says a tap on no point too");
+  assert.match(play, /onTap: \(x, y\) => \(x == null \? offPoint\(\) : choose\(x, y, false\)\)/);
+  // and offPoint() only closes or puts down: it never plays or lifts
+  const off = play.slice(play.indexOf("function offPoint()"), play.indexOf("function tellChoice("));
+  assert.doesNotMatch(off, /yours\(|tap\(|selected = \{/);
+  assert.match(off, /if \(view\) \{ closeOne\(\); return; \}\n  if \(!selected\) return;/);
 });
 
 test("taps on the computer's pieces: shown at any time, never played", () => {
   const g = newGame();
   for (const canMove of [true, false]) {
     const e = env(g, canMove), black = tap(none, 0, 0, e);
-    assert.deepEqual(black, { sel: { x: 0, y: 0 }, card: false, play: null }, "black's chariot shows its moves");
-    assert.equal(tap(black, 0, 0, e).card, true, "and its card");
-    // one of its points: (0, 1) is empty, so the view clears; nothing is played for it
-    assert.deepEqual(tap(black, 0, 1, e), { sel: null, card: false, play: null });
+    assert.deepEqual(black, { sel: { x: 0, y: 0 }, hint: false, play: null }, "black's chariot shows its moves");
+    assert.deepEqual(tap(black, 0, 0, e), { sel: null, hint: false, play: null }, "and a tap on it again puts it down");
+    // one of its points: (0, 1) is empty, so it's put down; nothing is played for it
+    assert.deepEqual(tap(black, 0, 1, e), { sel: null, hint: false, play: null });
     // a point where one of yours stands selects yours
-    assert.deepEqual(tap(black, 0, 6, e), { sel: { x: 0, y: 6 }, card: false, play: null });
+    assert.deepEqual(tap(black, 0, 6, e), { sel: { x: 0, y: 6 }, hint: false, play: null });
   }
   // the reader's own piece when it isn't their turn: shown, but a tap on its point plays nothing
   const own = tap(none, 0, 9, env(g, false));
@@ -81,11 +93,12 @@ test("a hint is one tap away: its point plays it, and nothing stale stands in th
   // hint, then another piece, then the hinted point: not playable from that piece, so the view clears
   const other = tap(h, 0, 6, env(g));
   assert.deepEqual(other.sel, { x: 0, y: 6 });
-  assert.deepEqual(tap(other, 2, 7, env(g)), { sel: null, card: false, play: null });
-  // hint, then the hinted piece again: its card, the hint still one tap away
+  assert.deepEqual(tap(other, 2, 7, env(g)), { sel: null, hint: false, play: null });
+  // hint, then a tap on its piece: the reader picks it up (it stays, the hint still one tap away); a second puts it down
   const c = tap(h, 1, 9, env(g));
-  assert.equal(c.card, true);
+  assert.deepEqual(c, { sel: m.from, hint: false, play: null });
   assert.deepEqual(tap(c, 2, 7, env(g)).play, { from: m.from, x: 2, y: 7 });
+  assert.deepEqual(tap(c, 1, 9, env(g)), { sel: null, hint: false, play: null });
   // hint, then Take back: the view starts again empty, so the old point plays nothing
   const back = takeBack(g, 2);
   assert.equal(pieceAt(current(back), 1, 9).kind, "horse");
@@ -153,7 +166,7 @@ test("every move reads out: one pinyin and one Jyutping a character, in both scr
   assert.deepEqual(readings({ side: "black", kind: "chariot", parts: [{ role: "from", text: "9" }] }, DATA).map(c => c.py), ["jiǔ"]);
 });
 
-test("the tray closes one step at a time: a read-out to the view it came from, the hint's view to its row, the row to the status", () => {
+test("the tray closes one step at a time: a read-out to the view it came from, the hint's view to its row, the row to the status, then the piece", () => {
   // a small model of the play page's tray: its stack of views, the hint up or not, and what one close (×, Escape, a
   // tap off the panel) does, as play.js closeOne() does it
   const page = { stack: [], hint: false, note: false, said: [] };
@@ -192,8 +205,13 @@ test("the tray closes one step at a time: a read-out to the view it came from, t
   assert.deepEqual(page.said, ["readout replaced", "line replaced"]);
   const all = trayClose([{ kind: "a" }, { kind: "b" }], false);
   assert.deepEqual([all.stack, all.closed.map(v => v.kind), all.back], [[], ["b", "a"], null]);
-  // with nothing open over it, a close takes the advisor's note before the hint
+  // with nothing open over it, a close takes the advisor's note before the hint, and puts a lifted piece down last
   assert.equal(closing({ note: true, hint: true }), "note");
+  assert.equal(closing({ hint: true, piece: true }), "hint");
+  assert.equal(closing({ top: "readout", piece: true }), "view");
+  assert.equal(closing({ note: true, piece: true }), "note");
+  assert.equal(closing({ piece: true }), "piece", "Escape with nothing else open puts the piece down");
+  assert.equal(closing({}), null);
 });
 
 test("closing gives the focus back: the hint to Hint, the Moves sheet to what opened it, the menu to its ⋯", () => {
