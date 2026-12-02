@@ -72,5 +72,8 @@ test("the character card: every piece's character, its words translated, one mod
   assert.match(read("docs/guide.html"), /\n  CC\.scan\(document\.querySelector\("main"\)\);\n/, "Learn's tables, once built");
   assert.match(src, /\.tip,\.opening,/, "a row that is a control keeps its job");
   assert.match(read("docs/js/play.js"), /import \{ hook \} from "\.\/charcard\.js\?v=[0-9a-f]+";/);
-  for (const page of ["print.html", "sources.html"]) assert.match(read("docs/" + page), /<script type="module" src="js\/charcard\.js\?v=[0-9a-f]+"><\/script>/, page);
+  for (const page of ["print.html", "sources.html", "index.html", "rules-card.html"]) assert.match(read("docs/" + page), /<script type="module" src="js\/charcard\.js\?v=[0-9a-f]+"><\/script>/, page);
+  // the rules card marks its own lines once its script has built them, and its characters print as plain text
+  assert.match(read("docs/rules-card.html"), /import\("\.\/" \+ R \+ "js\/charcard\.js\?v=[0-9a-f]+"\)\.then\(CC => CC\.scan\(document\.querySelector\("main"\)\)\)/);
+  assert.match(read("docs/css/card.css"), /@media print\{[^}]*(?:\}[^}]*)*\.card \.xc\{text-decoration:none;background:none;padding:0\}/);
 });

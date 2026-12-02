@@ -74,6 +74,7 @@
   .cardwrap:first-child{break-after:page}
   .card{font-size:7.4pt;width:98mm;height:140mm;flex:none;aspect-ratio:auto;border-radius:0;box-shadow:none;border:.25mm solid #b3a792}
   .card .term{text-decoration:none;background:none}
+  .card .xc{text-decoration:none;background:none;padding:0}  /* a piece's character (js/charcard.js) prints as the text it is */
 }
 
 /* the setting of the words (copy pass 2): prose, the card's own included, never ends on one short word or a lone

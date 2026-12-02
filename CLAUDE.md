@@ -691,11 +691,14 @@ site use the custom domain, and `tests/test_site.py` holds that.
   anything aria-hidden and `[data-cc=off]` (Learn's "its 將 is jiāng", the verb); never in Chinese prose, where a lone
   馬 or 將 is a word of the sentence; `hook(c, side, kind)` is a page's own (Play's read-out marks the move's piece
   with its side, as Simplified 车 马 炮 are both sides'). `CHARS` is the eighteen characters, held to set.json. It loads
-  on Learn (with the cards), Play (play.js), Build and Sources (a module tag); it scans `main` when the page is idle,
-  Learn's script scans it again once its tables are built and each card as it is built (a scan marks only what isn't
+  on Learn (with the cards), Play (play.js), the landing page (the hero's "象 began as a drawing of an elephant"), the
+  rules card (its goal, piece lines, rim and table talk), Build and Sources (a module tag); it scans `main` when the page
+  is idle, Learn's script scans it again once its tables are built and each card as it is built, and the rules card's
+  once its lines are in (a scan marks only what isn't
   yet; a tip's or an opening's row is a control of its own and keeps its job); the forms and set.json load with the first card opened. The card closes as every panel does (its
   ×, Escape, a tap elsewhere; the focus back to the character), and its Escape and taps come first, so Play's tray
-  view under it stays open.
+  view under it stays open. On the rules card a marked character prints as the plain text it is (card.css's print
+  rules: no underline, no padding), and every side still fits its card in all three languages.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.
