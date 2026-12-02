@@ -65,6 +65,9 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
   margin:0;max-width:none;pointer-events:none}
 .sstage .loading::before{width:14px;height:14px;margin:0;flex:none}
 .sstage .loading span{margin:0}
+/* a failed load says so on a plate of the ground, centred, so two lines on a phone never run over the board */
+.sstage .loading.failed span{max-width:min(36ch,92%);padding:5px 12px;border-radius:var(--r-sm);text-align:center;text-wrap:balance;
+  background:color-mix(in oklab,var(--ground) 90%,transparent)}
 .sstage .hint{position:absolute;left:0;bottom:12px;display:inline-flex;align-items:center;gap:6px;margin:0;font-size:var(--fs-xs);
   color:var(--ink-soft);pointer-events:none;max-width:42%}
 .sstage .hint svg{width:15px;height:15px;flex:none}
@@ -266,6 +269,10 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 .keep{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:var(--sp-4)}
 .keepnote{flex:1 1 100%;order:-1;color:var(--line2);font-size:var(--fs-sm);margin:0 0 4px}
 .copied{font-size:var(--fs-sm);color:var(--line2)}
+/* the two buttons keep together: the note beside them on a wide screen, above them on a narrow one */
+.keepbtns{display:flex;flex:none;flex-wrap:wrap;gap:10px 12px}
+/* prose sets its last line with care (the copy pass) */
+.shead,.studioband,.kit{text-wrap:pretty}
 .onward{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-4) 24px;margin-top:clamp(28px,3.4vw,44px);
   padding-top:clamp(20px,2.4vw,28px);border-top:1px solid var(--line-18)}
 .onward p{margin:0;color:var(--line);font:400 var(--fs-lede)/1.5 var(--kai);max-width:46ch}
