@@ -74,6 +74,11 @@ test:
     uv run --with pytest --with opencc-python-reimplemented==0.1.7 --with beautifulsoup4==4.12.3 pytest -q
     node --test "tests/*.test.mjs"
 
+# Play's stage on a phone, measured in a browser (src/play_gaps.py): no band between its rows, one screen, nothing
+# sideways, no errors; needs Playwright's Chromium, so not part of `check` (tests/play-stage.test.mjs holds the rules)
+play-gaps *args:
+    uv run --script src/play_gaps.py {{args}}
+
 # the X2D slicer presets, flattened from the installed Bambu Studio's profiles, into out/x2d/
 presets:
     python3 -I src/x2d_presets.py

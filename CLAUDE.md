@@ -661,6 +661,19 @@ site use the custom domain, and `tests/test_site.py` holds that.
     it by its box (`--bw` from `--bh`, which each layout sets; tests/board-face.test.mjs holds it), and the strip's
     rows trade what they hold (before a game the lede and the choices' control with Start; during one the context
     row and Hint, Take back and Moves).
+    - **No band on a phone** (Alex, 2026-12-02, of a tall phone: "still a lot of unused blank space over here"). Held
+      upright, the board runs to an 8 px gutter: the board's alone, while the rows keep the site's. Every row of the
+      strip has its own height and none takes what is left over, which before was the context row's 1fr.
+      - The rows pack under the board at the site's gap (`align-content:start`). On a tall phone what is left lies
+        below the buttons, never between rows.
+      - The context row is a box of one height, its one thing in the middle, so nothing below it moves: 64 px; on a
+        short phone 52, and 64 again from 640 px tall.
+      - A hint's purpose takes one line there. Below 640 px tall it waits behind Why, where the row has room for Play
+        it alone.
+      - `--hud` is the other rows' sum, which sizes the board where the height binds.
+      - `tests/play-stage.test.mjs` holds all of it: no `fr` row, `--hud` equal to its sum, and the stage laid out at
+        320 × 568 to 430 × 932, an empty context row leaving at most 80 px between whose move and the buttons.
+        `just play-gaps` (src/play_gaps.py, outside `check`) measures the same in a browser, in every language.
     - **The board as an object:** no frame, its own body its edge, a soft warm shadow on the page (site.css `--sh-obj`, the shadow of any 2D object on the page), its
       pieces discs with a shadow of their own (play.js `SHADOW`), a move gliding (`--glide`), a capture lifting the
       taken piece off onto its pile (`lift()`, `.flyer`). The piles (`#taken-them` at the computer's end, `#taken-mine`

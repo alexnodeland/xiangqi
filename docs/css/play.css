@@ -468,21 +468,23 @@ a.mi{text-decoration:none}
 .ctx-end .btn svg{width:13px;height:13px}
 
 /* a phone held upright (any narrow screen but a phone on its side, which has its own block below): the title and the
-   tools, the board as large as the width allows (and the height, once the rows have theirs: --hud), what each side
-   has taken in a row under it, whose move, the context row (given what height is left), and the buttons in the
-   thumb's reach. Before a game the lede holds the context row's place and the choices' control and Start the
-   buttons'. A summoned thing is a sheet from the bottom. */
+   tools; the board as large as the width allows, which on a phone is the screen less a narrow gutter (the board's
+   alone: the rows keep the site's), and as the height allows once the rows have theirs (--hud, their sum, which
+   tests/play-stage.test.mjs holds); then, packed under it at the site's spacing, what each side has taken, whose
+   move, the context row (a box of one height with its one thing in the middle, so nothing below it ever moves; a
+   hint's purpose in a line, the whole of it behind Why) and the buttons. Every row has its own height and none takes
+   the rest: what a tall phone has left over lies below the buttons, never between the rows (Alex, 2026-12-02: "still a
+   lot of unused blank space over here"). Before a game the lede and the choices' control with Start pack under the
+   board in their place. A summoned thing is a sheet from the bottom. */
 @media(max-width:900px) and (orientation:portrait),(max-width:900px) and (min-height:521px){
-  .game{--tk-room:28px;--hud:274px;--bh:calc(var(--stage-h) - var(--hud));grid-template-columns:minmax(0,1fr) auto;
-    grid-template-rows:44px auto 44px minmax(var(--ctx-h,64px),1fr) 46px;grid-template-areas:"title tools" "board board" "turn turn" "ctx ctx" "act act"}
-  .board-slot{container-type:inline-size}
-  .play-board,.game.on .play-board{margin:0 0 var(--tk-room)}
+  .game{--tk-room:28px;--ctx-h:64px;--hud:274px;--bh:calc(var(--stage-h) - var(--hud));grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:44px auto 44px var(--ctx-h) 46px;align-content:start;grid-template-areas:"title tools" "board board" "turn turn" "ctx ctx" "act act"}
+  .game:not(.on){grid-template-rows:44px auto auto auto;grid-template-areas:"title tools" "board board" "ctx ctx" "act act"}
+  .board-slot{container-type:inline-size;margin-left:calc(max(8px,env(safe-area-inset-left,0px)) - max(var(--pad),env(safe-area-inset-left,0px)));
+    margin-right:calc(max(8px,env(safe-area-inset-right,0px)) - max(var(--pad),env(safe-area-inset-right,0px)))}
+  .game.on .play-board{margin:0 0 var(--tk-room)}
   .hud-turn{display:flex}
   .tray{height:auto}
-  .hud-ctx{align-items:flex-start;padding-top:4px}
-  /* (the context row has the height the board leaves: a hint's purpose takes two lines of it, not one cut short) */
-  .ctx-hint + .ctx-sub{white-space:normal;align-items:flex-start}
-  .ctx-hint + .ctx-sub .ctx-why{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal}
   /* what each side has taken: one row under the board, the reader's at the left and the computer's at the right */
   .taken{--tk:24px;flex-wrap:nowrap;top:calc(100% + 3px);max-width:49%}
   .taken .tk + .tk{margin-left:calc(var(--tk) * var(--tk-step))}
@@ -514,12 +516,21 @@ a.mi{text-decoration:none}
     border-radius:var(--r-xl) var(--r-xl) 0 0;padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:var(--sh-sheet);
     animation:sheet-up .22s var(--ease) both}
 }
-@media(max-width:359px){.play-title .say,.play-title .slash{display:none}}
+/* (the narrowest phones: the title's mark goes, and Take back, the longest word, has the widest of the three buttons,
+   so it keeps within its edge; the result's two buttons fit beside its mark) */
+@media(max-width:359px){.play-title .say,.play-title .slash{display:none}
+  .controls{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}.controls .btn{gap:4px;padding-inline:4px}
+  /* (the context row's buttons a little closer to their words, Play it and Play again by their words alone, as on the
+     ending's card, and Review the game in two lines) */
+  #hud-ctx .btn.small{padding-inline:10px}#hud-ctx :is(.play-hint,#ctx-again) svg{display:none}
+  .ctx-end #review-game{white-space:normal;font-size:var(--fs-xs);line-height:1.1;text-align:center}}
 /* a short phone: whose move takes the title's place in the top row during a game (the title stays for the screen
-   reader), and the rows close up */
+   reader), and the rows close up; below 640 px the context row has room for a hint's Play it alone, and its purpose
+   waits behind Why */
 @media(max-width:900px) and (orientation:portrait) and (max-height:740px){
-  .game{--ctx-h:52px;--tk-room:26px;--hud:196px;gap:6px;padding-block:6px;grid-template-rows:44px auto minmax(var(--ctx-h),1fr) 44px;
+  .game{--ctx-h:52px;--tk-room:26px;--hud:196px;gap:6px;padding-block:6px;grid-template-rows:44px auto var(--ctx-h) 44px;
     grid-template-areas:"title tools" "board board" "ctx ctx" "act act"}
+  .ctx-hint + .ctx-sub{display:none}
   .game.on .play-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .game.on .hud-turn{grid-area:title}
   .controls .btn,.pre-act .btn,.setup-btn{min-height:44px}
@@ -527,6 +538,11 @@ a.mi{text-decoration:none}
   .end-sum{display:none}
   .end-btns #play-again svg{display:none}
   .end-how{font-size:var(--fs-sm)}
+}
+/* (from 640 px tall the context row has a line more, for a hint's purpose) */
+@media(max-width:900px) and (orientation:portrait) and (min-height:640px) and (max-height:740px){
+  .game{--ctx-h:64px;--hud:208px}
+  .ctx-hint + .ctx-sub{display:flex}
 }
 /* a phone on its side: the board at the left as tall as the stage, and at its right the top row, the context row and
    the buttons */
