@@ -9,7 +9,9 @@ PX = 40.0  # px per mm
 
 
 def text_poly(txt, font_path, em_mm):
-    font = ImageFont.truetype(font_path, int(em_mm * PX))
+    # BASIC layout everywhere: Linux wheels lay text out with raqm when libfribidi is installed (CI has it, through
+    # librsvg), placing combining tone marks differently from the Mac, which has none; see tests/test_face_web.py
+    font = ImageFont.truetype(font_path, int(em_mm * PX), layout_engine=ImageFont.Layout.BASIC)
     left, top, right, bottom = font.getbbox(txt)
     im = Image.new("L", (int(right - left + 40), int(bottom - top + 40)), 0)
     ImageDraw.Draw(im).text((20 - left, 20 - top), txt, font=font, fill=255)

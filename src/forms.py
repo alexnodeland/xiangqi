@@ -199,7 +199,8 @@ def kaishu():
     """The kaishu 象 as the page sets it: the font's glyph at KAI_SIZE, its ink centred in the box. Returns the mask
     over the whole box, the text's start and baseline (where the page sets it), and the ink's box in the font's
     thousandths of an em (left, top, right, bottom; from the start and the baseline, down)."""
-    font = ImageFont.truetype(KAI_FONT, int(KAI_SIZE * PX))
+    # as textpoly.py: one text layout on every machine
+    font = ImageFont.truetype(KAI_FONT, int(KAI_SIZE * PX), layout_engine=ImageFont.Layout.BASIC)
 
     def draw(x, y):
         im = Image.new("L", (int(BOX[0] * PX), int(BOX[1] * PX)), 255)

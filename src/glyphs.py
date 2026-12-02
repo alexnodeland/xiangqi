@@ -275,7 +275,8 @@ LINEAGE = {
 
 def modern_mask(ch):
     from PIL import ImageDraw, ImageFont
-    font = ImageFont.truetype(MODERN_FONT, 1200)
+    # as textpoly.py: one text layout on every machine
+    font = ImageFont.truetype(MODERN_FONT, 1200, layout_engine=ImageFont.Layout.BASIC)
     im = Image.new("L", (1600, 1600), 255)
     ImageDraw.Draw(im).text((200, 50), ch, font=font, fill=0)
     return crop(np.asarray(im) < 128)
