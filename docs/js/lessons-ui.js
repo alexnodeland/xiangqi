@@ -6,10 +6,12 @@
 // character says is the play page's own wording (play.js gloss()), word for word, with the reader sitting at red
 // (tests/lessons.test.mjs checks the words are still play.js's).
 import * as TM from "./try-moves.js?v=f46fc007dc";
-import { EXAMPLES, VALUE, example, opening, record, tipBoard, track } from "./lessons.js?v=f67d335f3f";
+import { EXAMPLES, VALUE, example, opening, record, tipBoard, track } from "./lessons.js?v=017eb41f19";
 
 const { ROOT, LANG, EN, NUM, NAME, REDUCE, t, fill, esc, X, Y, grid, arrow, MARK } = TM;
 const HANS = LANG === "zh-Hans", ZH = HANS ? "zh-Hans" : "zh-Hant";
+// the readings' order, top first: Jyutping leads on the Cantonese pages (src/i18n.py sets html[data-readings])
+const JP_FIRST = /^jyutping/.test(document.documentElement.dataset.readings || "");
 
 // --- the play page's words (play.js gloss()), for a reader at red: red's files are "yours" ----------------------------
 const SIDE_COUNT = {
@@ -124,7 +126,7 @@ function light(role) {
   root.querySelectorAll(".rm-ch").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.role === pinned)));
   if (!role) { sayEl.innerHTML = LINE[e.id](); return; }
   const q = e.np.parts.find(p => p.role === role), ch = e.chars.filter(c => c.role === role);
-  sayEl.innerHTML = `<b lang="${ZH}">${esc(q.text)}</b> <span class="rd">${esc(ch.map(c => c.py).join(" "))} · ${esc(ch.map(c => c.jp).join(" "))}</span>${EN ? " " : "："}${esc(say(e.np, q))}`;
+  sayEl.innerHTML = `<b lang="${ZH}">${esc(q.text)}</b> <span class="rd">${esc((JP_FIRST ? [ch.map(c => c.jp), ch.map(c => c.py)] : [ch.map(c => c.py), ch.map(c => c.jp)]).map(r => r.join(" ")).join(" · "))}</span>${EN ? " " : "："}${esc(say(e.np, q))}`;
 }
 
 function show(i, animate = true) {

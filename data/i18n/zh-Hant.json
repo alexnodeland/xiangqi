@@ -530,7 +530,7 @@
   "Hear {w} in Cantonese (synthetic voice)": "聽「{w}」的粵語讀音（合成語音）",
   "Hear {w} in Cantonese, recorded by {by}": "聽「{w}」的粵語讀音（{by} 錄音）",
   "simplified": "簡體",
-  "Lineage of": "字源：",
+  "Lineage of {c}: {scripts}": "{c}的字形演變：{scripts}",
   "(not on the board)": "（棋盤上沒有）",
   "The pieces didn't load. Try reloading the page.": "棋子未能載入，請重新載入頁面。",
   "Play the loop": "播放動畫",

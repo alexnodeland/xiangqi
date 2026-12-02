@@ -2,8 +2,9 @@
 # requires-python = ">=3.11"
 # dependencies = ["beautifulsoup4==4.12.3", "opencc-python-reimplemented==0.1.7"]
 # ///
-"""The website in three languages: English (written by hand in docs/), and Traditional and Simplified Chinese,
-generated from it into docs/zh-hant/ and docs/zh-hans/.
+"""The website in four languages, three of them spoken: English (written by hand in docs/); standard written Chinese
+in Traditional and Simplified, generated from it into docs/zh-hant/ and docs/zh-hans/; and written Cantonese, in
+Traditional, into docs/yue/.
 
     uv run --script src/i18n.py           # build the Chinese pages and docs/data/ (set.json, the studio's data)
     uv run --script src/i18n.py --check   # fail if anything is missing, stale, or not rebuilt (CI runs this)
@@ -12,13 +13,17 @@ Translations live in data/i18n/zh-Hant.json, keyed by the English they translate
 change an English sentence and its translation goes missing, so the check fails until it is translated again.
 Only Traditional is written by hand; Simplified is OpenCC's t2s conversion of it. Text inside «…» is kept exactly
 (piece characters, deliberate 车/車 pairs) and the guillemets are dropped. The Traditional follows Hong Kong usage.
+The Cantonese is data/i18n/yue.json, keyed by the same English (its style: data/i18n/yue-STYLE.md). A value of
+"=zh-Hant" there means the Traditional's own text, chosen for that key: every key is a decision, and one with neither
+is missing, named by the check like any other.
 
 What gets translated:
 - units: the innermost text blocks of each page (headings, paragraphs, list items, captions, buttons, links, …)
   that contain Latin letters, plus the alt/title/aria-label/content attributes that do;
 - js: the strings the page scripts build at runtime, passed to them as window.XQ_T;
 - data: the *_zh fields in data/set.json (piece stories, rules, glossary definitions…), to which this adds
-  *_zh_hans versions in the website's copy, docs/data/set.json. data/move-guide.json (the lid's move diagrams, which
+  *_zh_hans versions in the website's copy, docs/data/set.json, and *_yue versions from yue.json's "data" (keyed by
+  the field's path, as data/i18n/data-lock.json is). data/move-guide.json (the lid's move diagrams, which
   the guide's piece cards draw) is copied beside it as it is.
 """
 
@@ -39,8 +44,20 @@ DOCS = os.path.join(ROOT, "docs")
 PAGES = sorted(f for f in os.listdir(DOCS) if f.endswith(".html") and f != "404.html")
 SITE = "https://xiangqi.alexnodeland.com/"
 DATA_LOCK = os.path.join(ROOT, "data", "i18n", "data-lock.json")
-LANGS = {"zh-hant": "zh-Hant", "zh-hans": "zh-Hans"}  # directory -> BCP 47 tag
+# every language the site is in, in the language menu's order: its directory under docs/ ("" for the English, written
+# by hand), its BCP 47 tag, its name in the menu and its short mark. The tag is one string everywhere: the page's lang,
+# its alternates' hreflang, the menu link's hreflang, window.XQ_LANG and the choice the switch stores ("xq-lang").
+# Search engines read only ISO 639-1 languages in hreflang (Google: yue is ISO 639-3), so the Cantonese alternate is
+# valid BCP 47 that Google ignores; the Cantonese pages are reached from the menu.
+LANGUAGES = [("", "en", "English", "EN"), ("zh-hans", "zh-Hans", "简体中文", "简"),
+             ("zh-hant", "zh-Hant", "繁體中文", "繁"), ("yue", "yue-Hant", "廣東話", "粵")]
+LANGS = {d: tag for d, tag, _, _ in LANGUAGES if d}  # the generated ones: directory -> tag
+DIRS = {tag: d for d, tag, _, _ in LANGUAGES}  # tag -> directory
 SOURCE = os.path.join(ROOT, "data", "i18n", "zh-Hant.json")
+YUE = os.path.join(ROOT, "data", "i18n", "yue.json")
+SAME = "=zh-Hant"  # a Cantonese value that is the Traditional's own text, on purpose
+# the order a page's reading stacks put their readings in, top first (html[data-readings]; absent is the first)
+READINGS = {"yue-Hant": "jyutping pinyin"}
 BLOCKS = {"title", "h1", "h2", "h3", "h4", "p", "li", "figcaption", "th", "td", "label", "dt", "dd", "option"}
 INLINES = {"a", "button", "small"}  # units only when no block holds them (a link in a paragraph goes with it)
 UNIT_CLASSES = {"t", "tag", "key", "status", "intro"}
@@ -160,6 +177,40 @@ def simplify(soup):
         el["lang"] = "zh-Hans"  # what they now hold
 
 
+# Jyutping leads on the Cantonese pages: in every reading stack (a grid of .c, or the landing page's 象, .lin-say:
+# pinyin, character, Jyutping, in that order in the markup) the Jyutping goes above and the pinyin below, each
+# keeping its own color; a stack's stand-in for a reading it lacks (site.css, .head .marks) moves with it. Play's
+# title and Learn's table talk put 捉棋 before 下棋, and the table talk's ledger (guide.css .tk) gives Cantonese its
+# reading above and its column first (the column moved by the page's own script; the rules card's too).
+YUE_STYLE = (':root[data-readings="jyutping pinyin"] :is(.c,.lin-say)>.jp{order:-1}'
+             ':root[data-readings="jyutping pinyin"] :is(.c,.lin-say)>.py{order:1}'
+             ':root[data-readings="jyutping pinyin"] .head .marks .say .c:not(:has(.py))::before{order:2}'
+             ':root[data-readings="jyutping pinyin"] .head .marks .say .c:not(:has(.jp))::after{order:-2}'
+             ':root[data-readings="jyutping pinyin"] :is(.play-title,.marks)>.say.pair[lang=zh-Hant]{order:-2}'
+             ':root[data-readings="jyutping pinyin"] :is(.play-title,.marks):has(>.say.pair)>.slash{order:-1}'
+             ':root[data-readings="jyutping pinyin"] .cn .tk .tr{order:-1}'
+             ':root[data-readings="jyutping pinyin"] .md .tk .tr{order:1}'
+             ':root[data-readings="jyutping pinyin"] table.talk td.cn{border-left:0}'
+             ':root[data-readings="jyutping pinyin"] table.talk td.md{border-left:1px solid var(--hairline)}'
+             '@media(max-width:640px){:root[data-readings="jyutping pinyin"] .lc-talk table.talk td.cn{padding-left:0}'
+             ':root[data-readings="jyutping pinyin"] .lc-talk table.talk td.md{padding-left:14px}}')
+SR_READINGS = re.compile(r"^([^,]+), ([^,]+), ([a-z0-9 ]*[1-6])(\W*)$")
+
+
+def cantonese(soup):
+    """The Cantonese pages: Jyutping first, as html[data-readings] (which the scripts read for readings they write
+    inline, and a "Hear it" control for its order) and as the stacks' order; a screen-reader label that reads a mark
+    out ("象棋, xiàngqí, zoeng6 kei4") gives the Jyutping first too."""
+    soup.find("html")["data-readings"] = READINGS["yue-Hant"]
+    style = soup.new_tag("style")
+    style.string = YUE_STYLE
+    soup.find("head").append(style)
+    for sr in soup.select(".sr"):
+        m = SR_READINGS.match(sr.get_text())
+        if m and len(sr.contents) == 1:
+            sr.string = "%s, %s, %s%s" % (m.group(1), m.group(3), m.group(2), m.group(4))
+
+
 def rewrite_urls(soup):
     """The Chinese pages sit one directory down: shared files are ../, the other page in the same language is not."""
     for el in soup.find_all(True):
@@ -246,11 +297,25 @@ def stamp(html, page=None, modules=None):
     html = re.sub(r'(<span class="t">Release</span> )v\d+\.\d+\.\d+', r"\g<1>" + version, html)
     if page:
         here = "" if page == "index.html" else page
-        alt = "\n".join('<link rel="alternate" hreflang="%s" href="%s%s%s">' % (tag, SITE, d, here)
-                        for tag, d in (("en", ""), ("zh-Hans", "zh-hans/"), ("zh-Hant", "zh-hant/")))
+        alt = "\n".join('<link rel="alternate" hreflang="%s" href="%s%s%s">' % (tag, SITE, d and d + "/", here)
+                        for d, tag, _, _ in LANGUAGES)
         html = re.sub(r'(<link rel="alternate" hreflang="[^"]+" href="[^"]*">\n?)+', "", html)
         html = html.replace("</title>\n", "</title>\n" + alt + "\n", 1)
+        html = MENU_LINKS.sub(lambda m: menu_links(here), html)
     return html
+
+
+# the language menu's links in the bar: one per language, in LANGUAGES' order, generated on every page so a language
+# added there appears in every menu (the English pages' here; src/i18n.py points them at the page in each language)
+MENU_LINKS = re.compile(r'(<a (?:aria-current="true" )?data-short="[^"]*" href="[^"]*" hreflang="[^"]*" lang="[^"]*"'
+                        r'(?: aria-current="true")?>[^<]*</a>)+')
+
+
+def menu_links(here):
+    """The English page's menu links: the same page in each language, English the current one."""
+    return "".join('<a data-short="%s" href="%s" hreflang="%s" lang="%s"%s>%s</a>' % (
+        short, (d + "/" if d else "") + here if d or here else "./", tag, tag,
+        ' aria-current="true"' if tag == "en" else "", name) for d, tag, name, short in LANGUAGES)
 
 
 # The fonts, as Google Fonts subsets of exactly the characters each language's pages can show (the css2 API's text=
@@ -264,9 +329,11 @@ SANS = "family=Noto+Sans:ital,wght@0,400;0,700;1,400"
 URL_MAX = 6000  # the API ignores text= on a URL past about 8 kB and serves every slice; Chinese splits over links
 CJK_FROM = 0x2E80  # Latin, punctuation and symbols below; CJK (and full-width forms) above
 # data fields a language's pages never show (zh() picks *_zh on Traditional pages, *_zh_hans on Simplified, the English
-# otherwise; the colour catalogue names a colour in each language)
-NOT_SHOWN = {"en": re.compile(r"(_zh|_zh_hans|^zh_hans|^zh_hant)$"), "zh-Hant": re.compile(r"(_zh_hans|^zh_hans)$"),
-             "zh-Hans": re.compile(r"(?!)")}
+# otherwise; the colour catalogue names a colour in each language;
+# otherwise; *_yue on the Cantonese pages, falling back to *_zh)
+NOT_SHOWN = {"en": re.compile(r"(_zh|_zh_hans|_yue|^zh_hans|^zh_hant)$"),
+             "zh-Hant": re.compile(r"(_zh_hans|_yue|^zh_hans)$"), "zh-Hans": re.compile(r"(_yue)$"),
+             "yue-Hant": re.compile(r"(_zh_hans|^zh_hans)$")}
 
 
 def strings(o, skip):
@@ -370,10 +437,35 @@ def with_forms(page):
     return page[:a] + block + page[b:]
 
 
-def build(check=False):
-    src = json.load(open(SOURCE, encoding="utf-8")) if os.path.exists(SOURCE) else {"units": {}, "js": {}}
-    tr = src.get("units", {})
-    used, missing = set(), []
+def load(path):
+    return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {"units": {}, "js": {}}
+
+
+def tables(zh, yue):
+    """Each generated language's translations, {tag: {"units": …, "js": …}}: the Traditional's for both Chinese scripts
+    (the Simplified is converted as it is shown), and the Cantonese with each "=zh-Hant" made the Traditional's text. A
+    marked key the Traditional lacks is left out, so it is missing in both."""
+    def resolved(section):
+        base = zh.get(section, {})
+        return {k: base[k] if v == SAME else v for k, v in yue.get(section, {}).items() if v != SAME or k in base}
+    hant = {"units": zh.get("units", {}), "js": zh.get("js", {})}
+    return {"zh-Hant": hant, "zh-Hans": hant, "yue-Hant": {"units": resolved("units"), "js": resolved("js")}}
+
+
+def shown(tag, text):
+    """A translation as its language's pages show it: the Simplified converted from the Traditional, «…» kept as written
+    and its marks dropped."""
+    return keep(to_simplified(text) if tag == "zh-Hans" else text)
+
+
+def build(check=False, zh=None, yue=None):
+    """Every generated file, the keys missing a translation and the translations no longer used. zh and yue stand in
+    for the two tables (a test drops a key and expects it named); by default they are read from data/i18n/."""
+    zh = load(SOURCE) if zh is None else zh
+    yue = load(YUE) if yue is None else yue
+    tab = tables(zh, yue)
+    table_of = {"zh-Hant": "zh-Hant", "zh-Hans": "zh-Hant", "yue-Hant": "yue"}  # the file each language reads
+    used, missing = {"zh-Hant": set(), "yue": set()}, []
     modules = stamped_modules()
     outputs = {os.path.join(DOCS, mod): text for mod, text in modules.items()}
     for page in PAGES + ["404.html"]:  # the English pages get fresh asset stamps (and alternates) too
@@ -385,25 +477,27 @@ def build(check=False):
     for page in PAGES:
         english = outputs[os.path.join(DOCS, page)]
         for d, tag in LANGS.items():
+            tr, mine = tab[tag]["units"], table_of[tag]
             soup = BeautifulSoup(english, "html.parser")
             for el in units(soup):
                 key = inner(el)
                 if key not in tr:
-                    missing.append(key)
+                    missing.append((mine, key))
                     continue
-                used.add(key)
-                zh = tr[key] if tag == "zh-Hant" else to_simplified(tr[key])
+                used[mine].add(key)
                 el.clear()
-                el.append(BeautifulSoup(keep(zh), "html.parser"))
+                el.append(BeautifulSoup(shown(tag, tr[key]), "html.parser"))
             for el, a, v in attr_units(soup):
                 if v not in tr:
-                    missing.append(v)
+                    missing.append((mine, v))
                     continue
-                used.add(v)
-                el[a] = keep(tr[v] if tag == "zh-Hant" else to_simplified(tr[v]))
+                used[mine].add(v)
+                el[a] = shown(tag, tr[v])
             soup.find("html")["lang"] = tag
             if tag == "zh-Hans":
                 simplify(soup)
+            if tag in READINGS:
+                cantonese(soup)
             redirect = soup.find(id="lang-redirect")
             if redirect:
                 redirect.decompose()  # only the English pages send a Chinese browser on
@@ -411,20 +505,23 @@ def build(check=False):
             here = "" if page == "index.html" else page
             for a in soup.select(".langs a[hreflang]"):  # the switch: the same page in each language
                 code = a["hreflang"]
-                a["href"] = "../" + ("" if code == "en" else code.lower() + "/") + here
+                a["href"] = "../" + (DIRS[code] + "/" if DIRS[code] else "") + here
                 if code == tag:
                     a["aria-current"] = "true"
                 elif a.has_attr("aria-current"):
                     del a["aria-current"]
             summary = soup.select_one(".langs summary")  # the dropdown's button: 中 / EN, named for readers
             if summary is not None:
-                summary["aria-label"] = "語言" if tag == "zh-Hant" else "语言"
-            js = {k: keep(v if tag == "zh-Hant" else to_simplified(v)) for k, v in src.get("js", {}).items()}
+                summary["aria-label"] = "语言" if tag == "zh-Hans" else "語言"
+            js = {k: shown(tag, v) for k, v in tab[tag]["js"].items()}
             script = soup.new_tag("script")
             script.string = "window.XQ_LANG=%s;window.XQ_T=%s;" % (json.dumps(tag), json.dumps(js, ensure_ascii=False))
             soup.find("head").append(script)
             outputs[os.path.join(DOCS, d, page)] = str(soup)
-    outputs[os.path.join(DOCS, "data", "set.json")] = site_data()
+    # the scripts' strings: every one the Traditional translates, the Cantonese translates too (or marks the same)
+    missing += [("yue js", k) for k in zh.get("js", {}) if k not in tab["yue-Hant"]["js"]]
+    js_orphans = [("yue js", k) for k in yue.get("js", {}) if k not in zh.get("js", {})]
+    outputs[os.path.join(DOCS, "data", "set.json")] = site_data(yue.get("data", {}))
     # the lid's move diagrams, which each piece card in the guide draws (src/guide.py inlays the same file)
     outputs[os.path.join(DOCS, "data", "move-guide.json")] = open(os.path.join(ROOT, "data", "move-guide.json"),
                                                                   encoding="utf-8").read()
@@ -433,10 +530,12 @@ def build(check=False):
                                                                encoding="utf-8").read()
     outputs.update(studio_data())
     set_fonts(outputs)
-    lock, stale = data_lock()
+    lock, stale, data_missing, data_orphans = data_lock(yue.get("data", {}))
     outputs[DATA_LOCK] = json.dumps(lock, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
-    missing = list(dict.fromkeys(missing)) + ["data: %s (the English changed, its Chinese didn't)" % s for s in stale]
-    orphans = sorted(set(tr) - used)
+    missing = list(dict.fromkeys(missing)) + data_missing
+    missing += [("data", "%s (the English changed, its %s didn't)" % (path, lang)) for lang, path in stale]
+    orphans = [(t, k) for t, keys in (("zh-Hant", zh.get("units", {})), ("yue", yue.get("units", {})))
+               for k in keys if k not in used[t]] + js_orphans + data_orphans
     return outputs, missing, orphans
 
 
@@ -458,44 +557,71 @@ def data_pairs(data):
     return out
 
 
-def stale_pairs(lock, pairs):
+def stale_pairs(lock, pairs, yue=None):
     """The data's counterpart of a missing page translation: a field whose English changed while its Chinese stayed
-    the same. Returns the new lock (fingerprints of both sides) and the stale paths, which keep their old entries."""
+    the same. pairs: {path: (English, Traditional)}; yue: {path: Cantonese as shown}, when the Cantonese is held too.
+    Returns the new lock (fingerprints of the English and each translation) and the stale paths (a Cantonese one as
+    "yue:<path>"). A field with any stale translation keeps its whole old entry, so the English change stays visible to
+    every language until each is translated again; a language a field's entry doesn't hold yet is taken as it is."""
     import hashlib
     fp = lambda t: hashlib.sha1(t.encode("utf-8")).hexdigest()[:12]
     new, stale = {}, []
     for path, (en, zh) in sorted(pairs.items()):
         cur = {"en": fp(en), "zh": fp(zh)}
+        if yue is not None and path in yue:
+            cur["yue"] = fp(yue[path])
         old = lock.get(path)
-        if old and old["en"] != cur["en"] and old["zh"] == cur["zh"]:
-            stale.append(path)
-            new[path] = old
-        else:
-            new[path] = cur
+        moved = old and old["en"] != cur["en"]
+        late = [k for k in ("zh", "yue") if moved and k in cur and k in old and old[k] == cur[k]]
+        stale += [path if k == "zh" else "yue:" + path for k in late]
+        new[path] = old if late else cur
     return new, stale
 
 
-def data_lock():
+def yue_data(yue, pairs):
+    """yue.json's "data" as the pages show it ({path: Cantonese}, each "=zh-Hant" made the Traditional), with the paths
+    it lacks and the ones it holds that data/set.json doesn't."""
+    shown_ = {p: keep(pairs[p][1] if v == SAME else v) for p, v in yue.items() if p in pairs}
+    return shown_, sorted(p for p in pairs if p not in yue), sorted(p for p in yue if p not in pairs)
+
+
+def data_lock(yue=None):
+    """The data lock, stale fields, and the data's Cantonese gaps and orphans (both as (table, key) for the check)."""
     data = json.load(open(os.path.join(ROOT, "data", "set.json"), encoding="utf-8"))
     lock = json.load(open(DATA_LOCK, encoding="utf-8")) if os.path.exists(DATA_LOCK) else {}
-    return stale_pairs(lock, data_pairs(data))
+    pairs = data_pairs(data)
+    shown_, lacking, extra = yue_data(yue or {}, pairs)
+    new, stale = stale_pairs(lock, pairs, shown_)
+    stale = [("Cantonese" if s.startswith("yue:") else "Chinese", s[4:] if s.startswith("yue:") else s) for s in stale]
+    return new, stale, [("yue data", p) for p in lacking], [("yue data", p) for p in extra]
 
 
-def site_data():
-    """data/set.json for the website: every *_zh field (Traditional) gains a *_zh_hans twin (Simplified)."""
-    def walk(o):
+def site_data(yue=None):
+    """data/set.json for the website: every *_zh field (Traditional) gains a *_zh_hans twin (Simplified), and every
+    translated field a *_yue one (Cantonese, from yue.json's "data" by the field's path, as data_pairs() names it)."""
+    data_src = json.load(open(os.path.join(ROOT, "data", "set.json"), encoding="utf-8"))
+    cantonese_, _, _ = yue_data(yue or {}, data_pairs(data_src))
+
+    def walk(o, path):
         if isinstance(o, dict):
             out = {}
             for k, v in o.items():
-                out[k] = walk(v)
+                out[k] = walk(v, path + [k])
                 if k.endswith("_zh") and isinstance(v, str):
                     out[k] = keep(v)
                     out[k + "_hans"] = keep(to_simplified(v))
+                    where = "/".join(path + [k[:-3]])
+                    if isinstance(o.get(k[:-3]), str) and where in cantonese_:
+                        out[k[:-3] + "_yue"] = cantonese_[where]
             return out
         if isinstance(o, list):
-            return [walk(x) for x in o]
+            out = []
+            for i, x in enumerate(o):
+                name = x.get("id") or x.get("name") or x.get("en") if isinstance(x, dict) else None
+                out.append(walk(x, path + [str(name or i)]))
+            return out
         return o
-    data = walk(json.load(open(os.path.join(ROOT, "data", "set.json"), encoding="utf-8")))
+    data = walk(data_src, [])
     # both scripts of every saying and reading mark, so a popover can lead with the page's own script
     for p in data["pieces"]:
         for side in ("red", "black"):
@@ -536,14 +662,15 @@ if __name__ == "__main__":
     check = "--check" in sys.argv
     outputs, missing, orphans = build(check)
     if "--list" in sys.argv:
-        json.dump(missing, sys.stdout, ensure_ascii=False, indent=1)
+        json.dump(["%s: %s" % m for m in missing], sys.stdout, ensure_ascii=False, indent=1)
         sys.exit(0)
     print("%d units missing a translation, %d translations no longer used" % (len(missing), len(orphans)))
     if missing or orphans:
-        for m in missing[:20]:
-            print("  missing:", m[:110])
-        for o in orphans[:20]:
-            print("  unused: ", o[:110])
+        # every one, by the table it belongs in (zh-Hant.json, yue.json's units and js, yue.json's data, or the lock)
+        for table, key in missing:
+            print("  missing [%s]:" % table, key)
+        for table, key in orphans:
+            print("  unused [%s]: " % table, key)
         sys.exit(1)
     for path, html in outputs.items():
         os.makedirs(os.path.dirname(path), exist_ok=True)

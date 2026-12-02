@@ -11,7 +11,7 @@ import { icon } from "../docs/js/piece.js";
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const STUDIO = JSON.parse(read("data/studio.json")), CATALOGUE = JSON.parse(read("data/bambu-pla.json"));
 const PAGES = [...readdirSync(new URL("../docs/", import.meta.url)).filter(f => f.endsWith(".html")).map(f => "docs/" + f),
-  ...["zh-hant", "zh-hans"].flatMap(d => readdirSync(new URL(`../docs/${d}/`, import.meta.url)).filter(f => f.endsWith(".html")).map(f => `docs/${d}/${f}`))];
+  ...["zh-hant", "zh-hans", "yue"].flatMap(d => readdirSync(new URL(`../docs/${d}/`, import.meta.url)).filter(f => f.endsWith(".html")).map(f => `docs/${d}/${f}`))];
 // the bar's own controls, the look's chip and its status, each tag's attributes in one order (the Chinese pages are
 // written by BeautifulSoup, which sorts them and writes a bare attribute as ="")
 const tags = html => html
@@ -31,7 +31,7 @@ test("every page's bar has the look, the same markup in every language", () => {
     assert.ok(c, f);
     // (the Chinese pages sit one folder down, so their tops' sheet is ../data/; BeautifulSoup writes the rest the same)
     assert.equal(c.replace(/\.\.\/data\//g, "data/"), en, f);
-    assert.ok(tags(read(f)).includes(`<script src="${f.includes("/zh-") ? "../" : ""}js/bar.js?v=`) && /<script[^>]*type="module"[^>]*js\/bar\.js|<script[^>]*js\/bar\.js[^>]*type="module"/.test(read(f)), f);
+    assert.ok(tags(read(f)).includes(`<script src="${/\/(zh-|yue\/)/.test(f) ? "../" : ""}js/bar.js?v=`) && /<script[^>]*type="module"[^>]*js\/bar\.js|<script[^>]*js\/bar\.js[^>]*type="module"/.test(read(f)), f);
   }
   // the chip: the general of the side shown standing on a point of the reader's board (the face in its case, its two
   // lines, all from the page's own custom properties, so it follows the design without any script); the generals are
@@ -103,9 +103,9 @@ test("the language switch opens every language at every width, the one shown mar
     const menu = (header(read(f)).match(/<div class="langmenu">([\s\S]*?)<\/div>/) || [])[1];
     if (!menu) continue;  // (the 404 page has no switch)
     const langs = [...menu.matchAll(/<a [^>]*>/g)].map(m => (m[0].match(/hreflang="([^"]+)"/) || [])[1]);
-    for (const l of ["en", "zh-Hans", "zh-Hant"]) assert.ok(langs.includes(l), `${f}: ${l}`);
+    for (const l of ["en", "zh-Hans", "zh-Hant", "yue-Hant"]) assert.ok(langs.includes(l), `${f}: ${l}`);
     const cur = [...menu.matchAll(/<a [^>]*aria-current="true"[^>]*>/g)].map(m => m[0].match(/hreflang="([^"]+)"/)[1]);
-    assert.deepEqual(cur, [f.includes("/zh-hant/") ? "zh-Hant" : f.includes("/zh-hans/") ? "zh-Hans" : "en"], f);
+    assert.deepEqual(cur, [f.includes("/zh-hant/") ? "zh-Hant" : f.includes("/zh-hans/") ? "zh-Hans" : f.includes("/yue/") ? "yue-Hant" : "en"], f);
   }
 });
 
@@ -213,7 +213,7 @@ test("the colophon is short, on every page in every language, and every attribut
 });
 
 test("the Sources page carries the credits the footer gave up, and the play page's engine notice with its links", () => {
-  for (const d of ["", "zh-hant/", "zh-hans/"]) {
+  for (const d of ["", "zh-hant/", "zh-hans/", "yue/"]) {
     const html = read(`docs/${d}sources.html`), credits = (html.match(/<div class="bib-g credits" id="credits">([\s\S]*?)<\/div>/) || [])[1];
     assert.ok(credits, d);
     for (const href of ["https://makerworld.com/models/153096", "https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project",

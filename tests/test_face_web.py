@@ -197,7 +197,7 @@ def test_the_home_page_draws_the_sheet():
     i18n = iu.module_from_spec(spec)
     spec.loader.exec_module(i18n)
     kai = re.search(r'data-kai="(-?\d+) (\d+) (\d+)"', FORMS).groups()
-    for page in ("index.html", "zh-hant/index.html", "zh-hans/index.html"):
+    for page in ("index.html", "zh-hant/index.html", "zh-hans/index.html", "yue/index.html"):
         html = (ROOT / "docs" / page).read_text(encoding="utf-8")
         if page == "index.html":
             assert i18n.with_forms(html) == html, "the page's forms are not the sheet's: run `just i18n`"

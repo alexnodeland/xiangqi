@@ -93,8 +93,9 @@ test("a hint is one tap away: its point plays it, and nothing stale stands in th
 });
 
 test("each card says what data/set.json says of that piece and side, in each language", () => {
-  const zh = (o, f, l) => (l === "zh-Hans" && o[f + "_zh_hans"]) || (l === "zh-Hant" && o[f + "_zh"]) || o[f];
-  for (const p of DATA.pieces) for (const side of ["red", "black"]) for (const lang of ["en", "zh-Hant", "zh-Hans"]) {
+  const zh = (o, f, l) => (l === "zh-Hans" && o[f + "_zh_hans"]) || (l === "yue-Hant" && o[f + "_yue"]) ||
+    ((l === "zh-Hant" || l === "yue-Hant") && o[f + "_zh"]) || o[f];
+  for (const p of DATA.pieces) for (const side of ["red", "black"]) for (const lang of ["en", "zh-Hant", "zh-Hans", "yue-Hant"]) {
     const c = card(DATA, GUIDE, side, p.id, lang), d = p[side], what = `${side} ${p.id} ${lang}`;
     assert.equal(c.char, lang === "zh-Hans" ? d.simp : d.trad, what);
     assert.equal(c.pinyin, d.pinyin, what);

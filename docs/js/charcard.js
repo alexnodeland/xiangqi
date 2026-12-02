@@ -12,6 +12,8 @@ const W = typeof window !== "undefined" ? window : {}, DOC = typeof document !==
 const T = W.XQ_T || {}, t = s => T[s] || s;
 const LANG = W.XQ_LANG || "en", EN = LANG === "en", ZH = LANG === "zh-Hans" ? "zh-Hans" : "zh-Hant";
 const R = (DOC && DOC.documentElement.dataset.root) || "";
+// the readings' order, top first: Jyutping leads on the Cantonese pages (src/i18n.py sets html[data-readings])
+const JP_FIRST = /^jyutping/.test((DOC && DOC.documentElement.dataset.readings) || "");
 const REDUCE = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
 const NS = "http://www.w3.org/2000/svg";
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
@@ -44,7 +46,7 @@ export const lineage = d => { const forms = (d.refs && d.refs.lineage) || [];
   const chars = [...new Set(forms.map(s => s.what))], list = a => a.join(EN ? ", " : "、");
   const scripts = [...new Set(forms.map(s => t(s.script)))];
   if (chars.length === 1) return chars[0] === d.trad ? list(scripts)
-    : EN ? `${t("Lineage of")} ${chars[0]}: ${list(scripts)}` : `${chars[0]}的字形演變：${list(scripts)}`;
+    : fill(t("Lineage of {c}: {scripts}"), { c: chars[0], scripts: list(scripts) });
   const by = new Map(); for (const s of forms) by.set(s.script, (by.get(s.script) || []).concat(s.what));
   return list([...by].map(([sc, cs]) => EN ? `${t(sc)} ${[...new Set(cs)].join(" + ")}` : `${[...new Set(cs)].join(" + ")}（${t(sc)}）`)); };
 /** A well floor, as markup: the floor (a loupe) with the lifted piece beside it, a stop for each script, and its
@@ -267,7 +269,8 @@ const other = d => { const o = LANG === "zh-Hans" ? d.trad : d.simp; return !o |
   `<span class="tc-dash" lang="${LANG === "zh-Hans" ? "zh-Hant" : "zh-Hans"}" title="${esc(t(LANG === "zh-Hans" ? "traditional" : "simplified"))}">[${esc(o)}]</span>`; };
 const reading = (k, r, said, d) => `<div class="tc-reading"><span class="tc-label">${esc(t(k === "cmn" ? "Mandarin" : "Cantonese"))}</span>` +
   `<span class="tc-rd">${esc(r)}</span>${W.XQ_HEAR ? W.XQ_HEAR.button(k, said, ch(d), r) : ""}</div>`;
-const readings = d => `<div class="tc-readings cc-readings">${reading("cmn", d.pinyin, d.simp, d)}${reading("yue", d.jyutping, d.trad, d)}</div>`;
+const readings = d => { const l = [reading("cmn", d.pinyin, d.simp, d), reading("yue", d.jyutping, d.trad, d)];
+  return `<div class="tc-readings cc-readings">${(JP_FIRST ? l.reverse() : l).join("")}</div>`; };
 function close(back = true) {
   if (!card || card.hidden) return;
   if (W.XQ_HEAR) W.XQ_HEAR.stop();  // what Hear it began ends with its card

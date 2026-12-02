@@ -36,13 +36,13 @@
 // (tests/moves.test.mjs checks every one).
 import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=5b13de99b0";
 import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=f46fc007dc";
-import { card as cardOf, closing, focusAfter, hinted as hintedState, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=98fd234cc7";
+import { card as cardOf, closing, focusAfter, hinted as hintedState, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=bf8add64ea";
 import { ideasOfChoice } from "./advise.js?v=9a46da5882";
 import * as advisor from "./advisor.js?v=3f873a6235";
-import * as review from "./review.js?v=09acf8d15e";
-import { hook } from "./charcard.js?v=5ae6ebefa7";
+import * as review from "./review.js?v=d960b233a4";
+import { hook } from "./charcard.js?v=33515adeb1";
 
-const HANS = LANG === "zh-Hans";
+const HANS = LANG === "zh-Hans", YUE = LANG === "yue-Hant";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
 const $ = id => document.getElementById(id);
 const field = $("field"), setup = $("setup"), playing = $("playing"), movesEl = $("moves");
@@ -428,7 +428,7 @@ const list = items => (EN ? (items.length < 3 ? items.join(" and ") : `${items.s
 // from data/set.json and data/move-guide.json (play-state.js card()).
 const GUIDE_LINK = { general: t("The general in the guide"), advisor: t("The advisor in the guide"), elephant: t("The elephant in the guide"),
   horse: t("The horse in the guide"), chariot: t("The chariot in the guide"), cannon: t("The cannon in the guide"), soldier: t("The soldier in the guide") };
-const PAGE_LANG = EN ? "en" : HANS ? "zh-Hans" : "zh-Hant";
+const PAGE_LANG = EN ? "en" : HANS ? "zh-Hans" : YUE ? "yue-Hant" : "zh-Hant";
 const stackOf = (text, py, jp) => `<span class="say" lang="${ZH_LANG}" aria-hidden="true">` + [...text].map((c, i) =>
   `<span class="c"><span class="py">${esc(py[i] || "")}</span><b>${esc(c)}</b><span class="jp">${esc(jp[i] || "")}</span></span>`).join("") + "</span>";
 function openCard(p) {
@@ -1426,9 +1426,9 @@ const notable = r => r.verdict === "inaccuracy" || r.verdict === "mistake" || r.
 const symbolsOn = () => advOn() || !!over();
 // what the review's sentences need from the page (review.js C): HTML, every word escaped and each move tappable
 // (tappable false in the list's sheet, where a tap would close the row it sits in); plainC: text, for the live region
-const sayer = (tappable = true) => ({ t: s => esc(t(s)), fill, en: EN, hans: HANS, name: p => esc(name(p)), where: (x, y) => esc(where(x, y)),
+const sayer = (tappable = true) => ({ t: s => esc(t(s)), fill, en: EN, hans: HANS, yue: YUE, name: p => esc(name(p)), where: (x, y) => esc(where(x, y)),
   written: (pos, m) => (tappable ? ntm(pos, m) : nt(words() ? notation(pos, m, W) : iccs(m))) });
-const plainC = () => ({ t, fill, en: EN, hans: HANS, name, where, written: (pos, m) => (words() ? notation(pos, m, W) : iccs(m)) });
+const plainC = () => ({ t, fill, en: EN, hans: HANS, yue: YUE, name, where, written: (pos, m) => (words() ? notation(pos, m, W) : iccs(m)) });
 
 // every one of the side's moves in g, reviewed in order (review.js reviewGame, through its promise cache, so none is
 // searched twice); each lands as it comes. each(n): after the nth.

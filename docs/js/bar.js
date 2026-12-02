@@ -213,7 +213,7 @@ if (store && wanted(store)) design().then(D => D.start()).catch(() => {});
 // --- the colourways ------------------------------------------------------------------------------------------------
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const LANG = window.XQ_LANG || root.lang || "en";
-const themeName = th => LANG === "zh-Hant" ? th.name_zh || th.name : LANG === "zh-Hans" ? th.name_zh_hans || th.name_zh || th.name : th.name;
+const themeName = th => LANG === "zh-Hant" || LANG === "yue-Hant" ? th.name_zh || th.name : LANG === "zh-Hans" ? th.name_zh_hans || th.name_zh || th.name : th.name;
 /** A design's colours as a tiny board and piece: the face in its case, two of its lines, the red general's disc and rim. */
 const swatch = m => `<svg class="lk-sw" viewBox="0 0 28 28" aria-hidden="true" focusable="false">` +
   `<rect x="1" y="1" width="26" height="26" rx="6" fill="${m.board[1].hex}" stroke="${m.board[0].hex}" stroke-width="2"/>` +

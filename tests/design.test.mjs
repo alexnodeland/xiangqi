@@ -156,7 +156,7 @@ test("each page's head applies the cached look before the first paint, and only 
   const look = D.resolve(STRONG, STUDIO, CATALOGUE), json = JSON.stringify(look);
   // every page, so the chrome and the mode are right from the first paint wherever a reader lands
   const pages = ["index", "guide", "play", "print", "studio", "sources", "rules-card"];
-  const srcs = [...pages.flatMap(f => [`docs/${f}.html`, `docs/zh-hant/${f}.html`, `docs/zh-hans/${f}.html`]), "docs/404.html"]
+  const srcs = [...pages.flatMap(f => [`docs/${f}.html`, `docs/zh-hant/${f}.html`, `docs/zh-hans/${f}.html`, `docs/yue/${f}.html`]), "docs/404.html"]
     .map(f => (read(f).match(/<script id="xq-look">[\s\S]*?<\/script>/) || [f])[0]);
   assert.equal(new Set(srcs).size, 1, "the same script on every page");
   const themed = head("docs/guide.html", { "xq-studio": STRONG.replace("red-horse", "board"), "xq-look": json });
@@ -267,7 +267,8 @@ test("without a design the boards are the studio's first theme, as the 3D board 
   // and the first theme's lineage filter is in the markup of the pages that show tiles
   for (const f of ["docs/guide.html", "docs/index.html"]) assert.ok(read(f).includes(L.defs0), f);
   // (the Chinese pages are written by BeautifulSoup, which sorts attributes and lower-cases the SVG names, as HTML allows)
-  for (const f of ["docs/zh-hant/guide.html", "docs/zh-hans/guide.html", "docs/zh-hant/index.html", "docs/zh-hans/index.html"]) {
+  for (const f of ["docs/zh-hant/guide.html", "docs/zh-hans/guide.html", "docs/zh-hant/index.html", "docs/zh-hans/index.html",
+    "docs/yue/guide.html", "docs/yue/index.html"]) {
     const html = read(f);
     assert.match(html, /<svg [^>]*id="xq-defs0"/, f);
     for (const m of L.defs0.matchAll(/<filter id="([^"]+)"[^>]*><feColorMatrix type="matrix" values="([^"]+)"/g)) {

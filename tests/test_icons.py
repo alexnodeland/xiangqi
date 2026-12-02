@@ -30,7 +30,7 @@ def test_icon_is_the_first_themes_black_chariot():
 def test_every_page_names_the_icons():
     pages = ["404.html", "guide.html", "index.html", "play.html", "print.html", "rules-card.html", "sources.html",
              "studio.html"]
-    for page in pages + ["zh-hant/" + p for p in pages if p != "404.html"]:
+    for page in pages + [d + p for d in ("zh-hant/", "yue/") for p in pages if p != "404.html"]:
         html = (DOCS / page).read_text(encoding="utf-8")
         up = "../" if "/" in page else ""
         for f in ("icon.svg", "icon-48.png", "apple-touch-icon.png"):

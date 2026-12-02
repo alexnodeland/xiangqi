@@ -44,7 +44,7 @@ def test_every_still_has_its_object_and_shadow_and_is_small():
     site.css masks that shadow; src/story_posters.py draws them from the states the page names."""
     css = (DOCS / "css" / "site.css").read_text(encoding="utf-8")
     shots = set()
-    for page in ("index.html", "zh-hant/index.html", "zh-hans/index.html"):
+    for page in ("index.html", "zh-hant/index.html", "zh-hans/index.html", "yue/index.html"):
         html = (DOCS / page).read_text(encoding="utf-8")
         shots |= set(re.findall(r'(?:src|data-src)="(?:\.\./)?img/story/(s\d+)\.webp"', html))
     assert len(shots) >= 8, shots

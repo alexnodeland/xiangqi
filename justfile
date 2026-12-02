@@ -14,7 +14,7 @@ art:
     uv run --script src/boardface.py
     uv run --script src/guide.py
 
-# the Chinese pages (docs/zh-hant/, docs/zh-hans/) and the site's data, from the English pages and the translations;
+# the Chinese and Cantonese pages (docs/zh-hant/, docs/zh-hans/, docs/yue/) and the site's data, from the English pages and the translations;
 # first the board face, the tops every 2D drawing uses and the ancient forms (docs/data/, from out/ when built) and the
 # icons (docs/img/)
 i18n:

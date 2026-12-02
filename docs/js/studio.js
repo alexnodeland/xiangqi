@@ -24,8 +24,11 @@ const LANG = window.XQ_LANG || "en";
 const T = window.XQ_T || {};
 const t = s => T[s] || s;
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
-const zh = (o, f) => (LANG === "zh-Hans" && o[f + "_zh_hans"]) || (LANG === "zh-Hant" && o[f + "_zh"]) || o[f];
+const zh = (o, f) => (LANG === "zh-Hans" && o[f + "_zh_hans"]) || (LANG === "yue-Hant" && o[f + "_yue"]) ||
+  ((LANG === "zh-Hant" || LANG === "yue-Hant") && o[f + "_zh"]) || o[f];
 const SP = LANG === "en" ? " " : "";
+// the readings' order, top first: Jyutping leads on the Cantonese pages (src/i18n.py sets html[data-readings])
+const JP_FIRST = /^jyutping/.test(document.documentElement.dataset.readings || "");
 const DOT = LANG === "en" ? " · " : "·";
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = id => document.getElementById(id);
@@ -71,7 +74,7 @@ const loaded = new Promise(ok => { ready = ok; });
 
 const hexOf = c => (byCode.get(c)?.hex || c).toUpperCase();
 const shown = c => SOFT[hexOf(c)] || hexOf(c);  // a colour as the set shows it
-const colourName = e => LANG === "zh-Hant" ? e.zh_hant : LANG === "zh-Hans" ? e.zh_hans : e.en;
+const colourName = e => LANG === "zh-Hant" || LANG === "yue-Hant" ? e.zh_hant : LANG === "zh-Hans" ? e.zh_hans : e.en;
 const themeName = th => zh(th, "name");
 const featureIds = () => studio.features.map(f => f.id);
 const noFine = line => studio.no_fine_nozzle.lines.includes(line);
@@ -774,7 +777,8 @@ function label() {  // the piece's name as a reading stack, as on the landing pa
       `<span class="ghost">${line2(s, q, set)}</span>`))).join("");
   }
   const d = p[side];
-  nowEl.innerHTML = `<span class="sr">${esc(d.trad)}, ${esc(d.pinyin)}, ${esc(d.jyutping)}. ${esc(pieceName(side, p))}.</span>` +
+  const rd = JP_FIRST ? `${esc(d.jyutping)}, ${esc(d.pinyin)}` : `${esc(d.pinyin)}, ${esc(d.jyutping)}`;
+  nowEl.innerHTML = `<span class="sr">${esc(d.trad)}, ${rd}. ${esc(pieceName(side, p))}.</span>` +
     `<span class="say" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">${esc(d.pinyin)}</span><b>${esc(d.trad)}</b>` +
     `<span class="jp">${esc(d.jyutping)}</span></span></span><span class="what" aria-hidden="true"><span>${line2(side, p)}</span>${ghostHTML}</span>`;
 }

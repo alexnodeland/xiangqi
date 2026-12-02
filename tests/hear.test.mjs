@@ -110,7 +110,9 @@ test("the cards set their readings as Pleco does: the word large, its other scri
   // the dictionary card: every kind of entry but a footnote, each language's line with its button; stopped on hide
   assert.match(TERMS, /const dash = \(shown, other\) => !other \|\| other === shown \? "" : /);
   assert.match(TERMS, /\[\.\.\.other\]\.map\(\(c, i\) => c === \[\.\.\.shown\]\[i\] \? "-" : c\)/, "楚河漢界 [--汉-]");
-  assert.match(TERMS, /const lines = \(trad, simp, py, jp\) => `<div class="tc-readings">\$\{line\("cmn", py, simp \|\| trad, big\(trad, simp\)\)\}\$\{line\("yue", jp, trad, big\(trad, simp\)\)\}<\/div>`;/);
+  // (Mandarin's line first, Cantonese's on the Cantonese pages, where Jyutping leads: html[data-readings])
+  assert.match(TERMS, /const lines = \(trad, simp, py, jp\) => \{ const l = \[line\("cmn", py, simp \|\| trad, big\(trad, simp\)\), line\("yue", jp, trad, big\(trad, simp\)\)\];\n {4}return `<div class="tc-readings">\$\{\(JP_FIRST \? l\.reverse\(\) : l\)\.join\(""\)\}<\/div>`; \};/);
+  assert.match(TERMS, /const JP_FIRST = \/\^jyutping\/\.test\(document\.documentElement\.dataset\.readings \|\| ""\);/);
   assert.match(TERMS, /\$\{HEAR && said \? HEAR\.button\(k, said, named, reading\) : ""\}/);
   assert.equal((TERMS.match(/\blines\(/g) || []).length, 5, "a piece's sides, a mark, a saying, the river, a word");
   assert.match(TERMS, /line\("cmn", t\.mandarin\[1\], t\.mandarin\[0\]/, "the table talk: each language its own word");
@@ -123,7 +125,7 @@ test("the cards set their readings as Pleco does: the word large, its other scri
   // the character card: the character large, its other script, Mandarin (simplified) and Cantonese (traditional) lines;
   // stopped when it closes
   assert.match(CC, /<div class="cc-head"><b class="cc-c" lang="\$\{ZH\}">\$\{esc\(ch\(d\)\)\}<\/b>\$\{other\(d\)\}/);
-  assert.match(CC, /reading\("cmn", d\.pinyin, d\.simp, d\)\}\$\{reading\("yue", d\.jyutping, d\.trad, d\)/);
+  assert.match(CC, /const l = \[reading\("cmn", d\.pinyin, d\.simp, d\), reading\("yue", d\.jyutping, d\.trad, d\)\];\n {2}return `<div class="tc-readings cc-readings">\$\{\(JP_FIRST \? l\.reverse\(\) : l\)\.join\(""\)\}<\/div>`;/);
   assert.match(CC, /W\.XQ_HEAR\.button\(k, said, ch\(d\), r\)/, "a line's recording in its own reading");
   assert.match(CC, /function close\(back = true\) \{\n  if \(!card \|\| card\.hidden\) return;\n  if \(W\.XQ_HEAR\) W\.XQ_HEAR\.stop\(\);/);
   // its words translated

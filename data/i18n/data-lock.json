@@ -1,334 +1,417 @@
 {
  "glossary/bronze-script/def": {
   "en": "34ba11851225",
+  "yue": "8256cd4ad3e5",
   "zh": "8256cd4ad3e5"
  },
  "glossary/cantonese/def": {
   "en": "c2c398b639a7",
+  "yue": "6003fa29c317",
   "zh": "6003fa29c317"
  },
  "glossary/capture/def": {
   "en": "9da7e35773ed",
+  "yue": "736182f8a702",
   "zh": "736182f8a702"
  },
  "glossary/check/def": {
   "en": "a3cfec573e73",
+  "yue": "4c3f2c50041b",
   "zh": "4c3f2c50041b"
  },
  "glossary/checkmate/def": {
   "en": "6094328bca9a",
+  "yue": "8bbfcfece849",
   "zh": "8bbfcfece849"
  },
  "glossary/draw/def": {
   "en": "d514a3583131",
+  "yue": "cdb67e904664",
   "zh": "cdb67e904664"
  },
  "glossary/eat/def": {
   "en": "06b660f7c3a1",
+  "yue": "b3b7c6e7f2e8",
   "zh": "b3b7c6e7f2e8"
  },
  "glossary/face-off/def": {
   "en": "f51a3c615d63",
+  "yue": "8e659f53c78e",
   "zh": "8e659f53c78e"
  },
  "glossary/first-move/def": {
   "en": "ef62178932f9",
+  "yue": "bd92e95a31a5",
   "zh": "bd92e95a31a5"
  },
  "glossary/first/def": {
   "en": "8ee1a58ec418",
+  "yue": "e7163e04c8dc",
   "zh": "e7163e04c8dc"
  },
  "glossary/idiom/def": {
   "en": "456515e23c53",
+  "yue": "fa96a1191f53",
   "zh": "fa96a1191f53"
  },
  "glossary/jyutping/def": {
   "en": "89025e185ae5",
+  "yue": "90fda610d957",
   "zh": "90fda610d957"
  },
  "glossary/ma-hou-pao/def": {
   "en": "2106d6f70e5b",
+  "yue": "37d130187b7e",
   "zh": "37d130187b7e"
  },
  "glossary/ma-zou-ri/def": {
   "en": "7969b996b54d",
+  "yue": "e9c13b45684b",
   "zh": "e9c13b45684b"
  },
  "glossary/mandarin/def": {
   "en": "3c1680be0015",
+  "yue": "f3f2e4a75fa6",
   "zh": "f3f2e4a75fa6"
  },
  "glossary/oracle-bone/def": {
   "en": "e4080ad399fa",
+  "yue": "2762d8561480",
   "zh": "2762d8561480"
  },
  "glossary/palace/def": {
   "en": "42163a86028d",
+  "yue": "f3c3edcafb28",
   "zh": "f3c3edcafb28"
  },
  "glossary/perpetual-check/def": {
   "en": "28ed50765ff9",
+  "yue": "bc5ea7f7e710",
   "zh": "bc5ea7f7e710"
  },
  "glossary/pinyin/def": {
   "en": "0c11fb469771",
+  "yue": "2234eced8d91",
   "zh": "2234eced8d91"
  },
  "glossary/play-chess/def": {
   "en": "f1a784ca5e42",
+  "yue": "f78ee00d4165",
   "zh": "f78ee00d4165"
  },
  "glossary/regular-script/def": {
   "en": "62ee86effb4d",
+  "yue": "f460f57480f9",
   "zh": "f460f57480f9"
  },
  "glossary/river/def": {
   "en": "ac57a64f27ca",
+  "yue": "983685de5c15",
   "zh": "983685de5c15"
  },
  "glossary/seal-script/def": {
   "en": "2525a954c053",
+  "yue": "021b40204cf5",
   "zh": "021b40204cf5"
  },
  "glossary/simplified/def": {
   "en": "a735a0cb6517",
+  "yue": "66a869f754a8",
   "zh": "66a869f754a8"
  },
  "glossary/stalemate/def": {
   "en": "c4dd1b09bc3b",
+  "yue": "bf38f44736d6",
   "zh": "bf38f44736d6"
  },
  "glossary/stop/def": {
   "en": "e9bbf6be23d5",
+  "yue": "19508642b527",
   "zh": "19508642b527"
  },
  "glossary/traditional/def": {
   "en": "09ba1a201d5c",
+  "yue": "1f95403ef1e2",
   "zh": "1f95403ef1e2"
  },
  "glossary/trapped/def": {
   "en": "59d5b60b2468",
+  "yue": "f5163bfa7240",
   "zh": "f5163bfa7240"
  },
  "glossary/xiang-zou-tian/def": {
   "en": "ac869786d3a2",
+  "yue": "e6dc13664d0f",
   "zh": "e6dc13664d0f"
  },
  "glossary/xiangqi/def": {
   "en": "d25566292381",
+  "yue": "2217668e433c",
   "zh": "2217668e433c"
  },
  "openings/仙人指路/en": {
   "en": "147f62d26b02",
+  "yue": "b670777375c5",
   "zh": "b670777375c5"
  },
  "openings/屏风马/en": {
   "en": "c68a08dd3ff3",
+  "yue": "161d2c048214",
   "zh": "161d2c048214"
  },
  "openings/当头炮/en": {
   "en": "95b4f5d29916",
+  "yue": "4beeeda66556",
   "zh": "4beeeda66556"
  },
  "openings/飞象局/en": {
   "en": "0fdd9cf46536",
+  "yue": "688333f36255",
   "zh": "688333f36255"
  },
  "pieces/advisor/black/saying/meaning": {
   "en": "c78a237e99ea",
+  "yue": "17b028ce72e7",
   "zh": "17b028ce72e7"
  },
  "pieces/advisor/black/story": {
   "en": "2e7044a4c97b",
+  "yue": "cb29c66e5b31",
   "zh": "cb29c66e5b31"
  },
  "pieces/advisor/black/top": {
   "en": "f9572d990082",
+  "yue": "bbfd39d11d4b",
   "zh": "55561b0bd1f3"
  },
  "pieces/advisor/red/saying/meaning": {
   "en": "bf6a512a0651",
+  "yue": "305085737bbf",
   "zh": "305085737bbf"
  },
  "pieces/advisor/red/story": {
   "en": "e92364d8f3de",
+  "yue": "1204255c697f",
   "zh": "1204255c697f"
  },
  "pieces/advisor/red/top": {
   "en": "f9572d990082",
+  "yue": "bbfd39d11d4b",
   "zh": "55561b0bd1f3"
  },
  "pieces/advisor/rule": {
   "en": "a2ee893dc120",
+  "yue": "566f6ab1725a",
   "zh": "566f6ab1725a"
  },
  "pieces/cannon/black/saying/meaning": {
   "en": "5399cab8bf0f",
+  "yue": "a78feb92247c",
   "zh": "a78feb92247c"
  },
  "pieces/cannon/black/story": {
   "en": "76f0ef8fa781",
+  "yue": "c1ce9dde69c7",
   "zh": "033b0992f2b9"
  },
  "pieces/cannon/black/top": {
   "en": "413af53bf2e6",
+  "yue": "5ac177ac55e5",
   "zh": "79ed9667af8d"
  },
  "pieces/cannon/red/saying/meaning": {
   "en": "c0cedbf55586",
+  "yue": "d91c6436b700",
   "zh": "d91c6436b700"
  },
  "pieces/cannon/red/story": {
   "en": "520d6ae4ddc2",
+  "yue": "5452b7c1e65a",
   "zh": "5452b7c1e65a"
  },
  "pieces/cannon/red/top": {
   "en": "72c9cd4b3dc1",
+  "yue": "4a104ded242a",
   "zh": "5f98ffa5896c"
  },
  "pieces/cannon/rule": {
   "en": "a6368e687a08",
+  "yue": "2a9cf2dd9acb",
   "zh": "2a9cf2dd9acb"
  },
  "pieces/chariot/black/saying/meaning": {
   "en": "8de422890db4",
+  "yue": "a1197b4bae24",
   "zh": "a1197b4bae24"
  },
  "pieces/chariot/black/story": {
   "en": "f50d7e895ffa",
+  "yue": "fced87c5fec3",
   "zh": "fced87c5fec3"
  },
  "pieces/chariot/black/top": {
   "en": "9268a9d259fe",
+  "yue": "5ea895a1f04e",
   "zh": "58d1bbcf47f2"
  },
  "pieces/chariot/red/saying/meaning": {
   "en": "4bb8cb968f3d",
+  "yue": "9747eda6c379",
   "zh": "9747eda6c379"
  },
  "pieces/chariot/red/story": {
   "en": "aad82587d687",
+  "yue": "4c7181567d1e",
   "zh": "2ed6586e0ff3"
  },
  "pieces/chariot/red/top": {
   "en": "b07738d15b63",
+  "yue": "a288e62cf1ed",
   "zh": "a50f8b160188"
  },
  "pieces/chariot/rule": {
   "en": "ded46a02dc8b",
+  "yue": "5a9a3367a870",
   "zh": "5a9a3367a870"
  },
  "pieces/elephant/black/saying/meaning": {
   "en": "862a5d6aff16",
+  "yue": "823333e66ff9",
   "zh": "823333e66ff9"
  },
  "pieces/elephant/black/story": {
   "en": "c4e2d90fe309",
+  "yue": "79913ee9ef5e",
   "zh": "79913ee9ef5e"
  },
  "pieces/elephant/black/top": {
   "en": "fc254c255426",
+  "yue": "a192430b6bd3",
   "zh": "17a4d15a8975"
  },
  "pieces/elephant/red/saying/meaning": {
   "en": "808bf70c3b53",
+  "yue": "fd99e885943f",
   "zh": "fd99e885943f"
  },
  "pieces/elephant/red/story": {
   "en": "762f3077c913",
+  "yue": "c69e682e7ff9",
   "zh": "c69e682e7ff9"
  },
  "pieces/elephant/red/top": {
   "en": "4971f189d3ea",
+  "yue": "9b8c01a938ad",
   "zh": "e43ec84363d1"
  },
  "pieces/elephant/rule": {
   "en": "98ffbbe2b334",
+  "yue": "b3dee76e8f8b",
   "zh": "b3dee76e8f8b"
  },
  "pieces/general/black/saying/meaning": {
   "en": "28bbbab9c525",
+  "yue": "00e981b6ad98",
   "zh": "00e981b6ad98"
  },
  "pieces/general/black/story": {
   "en": "223431563464",
+  "yue": "d34a2321e508",
   "zh": "d34a2321e508"
  },
  "pieces/general/black/top": {
   "en": "f5748ef7c27e",
+  "yue": "13fd0b4e1927",
   "zh": "c564870e0a0c"
  },
  "pieces/general/red/saying/meaning": {
   "en": "de35bdc676ba",
+  "yue": "5f5298a6a1cb",
   "zh": "5f5298a6a1cb"
  },
  "pieces/general/red/story": {
   "en": "8cf281a2b3d4",
+  "yue": "7e339ed2cbe0",
   "zh": "7e339ed2cbe0"
  },
  "pieces/general/red/top": {
   "en": "ed900cb72b17",
+  "yue": "1d346a68c174",
   "zh": "00da8c34d523"
  },
  "pieces/general/rule": {
   "en": "a4e86fd67be0",
+  "yue": "75cb521fec91",
   "zh": "75cb521fec91"
  },
  "pieces/horse/black/saying/meaning": {
   "en": "d48c54834660",
+  "yue": "3ab41b88d247",
   "zh": "3ab41b88d247"
  },
  "pieces/horse/black/story": {
   "en": "fe36b9e646a9",
+  "yue": "cb33c713e505",
   "zh": "9947af7ea859"
  },
  "pieces/horse/black/top": {
   "en": "782998391df5",
+  "yue": "e9d26219a9ac",
   "zh": "544b7e4e39bd"
  },
  "pieces/horse/red/saying/meaning": {
   "en": "e390b7e657ea",
+  "yue": "7449bb389ca5",
   "zh": "7449bb389ca5"
  },
  "pieces/horse/red/story": {
   "en": "8495b3346c9b",
+  "yue": "c3ec22ee7cbe",
   "zh": "5a3e39ad2c14"
  },
  "pieces/horse/red/top": {
   "en": "2b1df49b42c3",
+  "yue": "1b899e95718a",
   "zh": "5eb32f339a0c"
  },
  "pieces/horse/rule": {
   "en": "554483c5028c",
+  "yue": "953192425e01",
   "zh": "953192425e01"
  },
  "pieces/soldier/black/saying/meaning": {
   "en": "58466c6c8b51",
+  "yue": "2225d56d2504",
   "zh": "2225d56d2504"
  },
  "pieces/soldier/black/story": {
   "en": "f0546196b641",
+  "yue": "bbfdefc37400",
   "zh": "bbfdefc37400"
  },
  "pieces/soldier/black/top": {
   "en": "563999c405e9",
+  "yue": "9fce1e5a0474",
   "zh": "74444ae1ef30"
  },
  "pieces/soldier/red/saying/meaning": {
   "en": "6925c2107bc2",
+  "yue": "f3ad8e567d76",
   "zh": "f3ad8e567d76"
  },
  "pieces/soldier/red/story": {
   "en": "95185f188797",
+  "yue": "2295e426df9d",
   "zh": "2295e426df9d"
  },
  "pieces/soldier/red/top": {
   "en": "5ce4bd825993",
+  "yue": "0e305ccb963d",
   "zh": "6973b25a88cc"
  },
  "pieces/soldier/rule": {
   "en": "45be8decd926",
+  "yue": "074628e45b63",
   "zh": "074628e45b63"
  }
 }

@@ -7,7 +7,7 @@ import test from "node:test";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const STUDIO = JSON.parse(read("data/studio.json"));
-const PAGES = ["index.html", "guide.html", "print.html"].flatMap(p => [p, `zh-hant/${p}`, `zh-hans/${p}`]);
+const PAGES = ["index.html", "guide.html", "print.html"].flatMap(p => [p, `zh-hant/${p}`, `zh-hans/${p}`, `yue/${p}`]);
 const PASSES = read("render/passes.py");
 
 /** Every shot a page marks: data-render on its pictures and loops (a loop standing on the page, js/story.js's

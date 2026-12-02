@@ -8,9 +8,22 @@ DOCS = ROOT / "docs"
 ASSETS = (ROOT / "src" / "release_assets.txt").read_text(encoding="utf-8").split()
 
 
+# the folders of the pages src/i18n.py generates (its LANGS): standard written Chinese in both scripts, and Cantonese
+GENERATED = ("zh-hans", "zh-hant", "yue")
+
+
+def generated():
+    return [p for d in GENERATED for p in sorted((DOCS / d).glob("*.html"))]
+
+
+def lang_of(path):
+    """A page's folder under docs/ ("" for the English)."""
+    return path.parent.name if path.parent.name in GENERATED else ""
+
+
 def pages():
-    """The hand-written English pages and the Chinese ones src/i18n.py generates from them."""
-    return sorted(DOCS.glob("*.html")) + sorted(DOCS.glob("zh-*/*.html"))
+    """The hand-written English pages and the Chinese and Cantonese ones src/i18n.py generates from them."""
+    return sorted(DOCS.glob("*.html")) + generated()
 
 
 def test_site_exists():
@@ -63,13 +76,14 @@ def test_readme_references_exist():
 
 
 def test_site_data_matches_source():
-    """docs/data/set.json is data/set.json plus the Simplified twins src/i18n.py adds to the translated fields."""
+    """docs/data/set.json is data/set.json plus the Simplified and Cantonese twins src/i18n.py adds to the translated
+    fields."""
     import json
 
     def strip(o):
         if isinstance(o, dict):
             built = ("hans", "hant", "refs")  # what src/i18n.py adds for the website
-            return {k: strip(v) for k, v in o.items() if not k.endswith("_zh_hans") and k not in built}
+            return {k: strip(v) for k, v in o.items() if not k.endswith(("_zh_hans", "_yue")) and k not in built}
         return [strip(x) for x in o] if isinstance(o, list) else o
     def unmark(o):
         if isinstance(o, dict):
@@ -81,7 +95,7 @@ def test_site_data_matches_source():
     assert strip(site) == unmark(src)
 
 
-ZH = {"zh-hant": "zh-Hant", "zh-hans": "zh-Hans"}
+ZH = {"zh-hant": "zh-Hant", "zh-hans": "zh-Hans", "yue": "yue-Hant"}
 CJK = re.compile(r"[\u3400-\u9fff\uf900-\ufaff\u2e80-\u2fdf]")
 
 
@@ -212,7 +226,7 @@ def test_sources_are_the_footnotes_own():
     page = (DOCS / "sources.html").read_text(encoding="utf-8")
     block = page[page.index(refs.BIB_START):page.index(refs.BIB_END) + len(refs.BIB_END)]
     assert block == refs.bibliography_html(data), "sources.html's bibliography was edited by hand: run `just i18n`"
-    for name in ("guide.html", "zh-hant/guide.html", "zh-hans/guide.html"):
+    for name in ("guide.html", "zh-hant/guide.html", "zh-hans/guide.html", "yue/guide.html"):
         assert refs.BIB_START not in (DOCS / name).read_text(encoding="utf-8"), name
     assert set(re.findall(r'href="([^"]+)"', block)) == {v["url"] for v in refs.SOURCES.values()}
     model = next(v for (g, _), v in refs.SOURCES.items() if g == "model")
@@ -220,7 +234,7 @@ def test_sources_are_the_footnotes_own():
     site = json.loads((DOCS / "data" / "set.json").read_text(encoding="utf-8"))
     cited = [s for p in site["pieces"] for side in ("red", "black") for v in p[side]["refs"].values() for s in v]
     assert cited and all(s.get("bib") for s in cited)
-    for name in ("sources.html", "zh-hant/sources.html", "zh-hans/sources.html"):
+    for name in ("sources.html", "zh-hant/sources.html", "zh-hans/sources.html", "yue/sources.html"):
         ids = set(re.findall(r'id="(src-[\w-]+)"', (DOCS / name).read_text(encoding="utf-8")))
         assert {s["bib"] for s in cited} <= ids, (name, sorted({s["bib"] for s in cited} - ids))
     # no entry's id is a piece's or a section's, which the guide's address treats as its own (and forwards the rest
@@ -234,14 +248,14 @@ def test_sources_are_the_footnotes_own():
 
 
 BAR = {"": ["Learn", "Play", "Design", "Build"], "zh-hant": ["學棋", "下棋", "設計", "製作"],
-       "zh-hans": ["学棋", "下棋", "设计", "制作"]}
+       "zh-hans": ["学棋", "下棋", "设计", "制作"], "yue": ["學棋", "下棋", "設計", "製作"]}
 
 
 def test_every_page_has_the_same_bar():
     """Every page's bar lists the same pages in the same order, in its own language (only which one is current
     differs), and marks the page it is on."""
-    for path in [*sorted(DOCS.glob("*.html")), *sorted(DOCS.glob("zh-*/*.html"))]:
-        lang = path.parent.name if path.parent.name.startswith("zh-") else ""
+    for path in pages():
+        lang = lang_of(path)
         name = path.relative_to(DOCS).as_posix()
         html = path.read_text(encoding="utf-8")
         nav = re.search(r'<header class="site-nav.*?<nav[^>]*>(.*?)</nav>', html, re.S).group(1)
@@ -262,8 +276,9 @@ def test_no_protection_marks_reach_a_reader():
 
 FONT_LINK = re.compile(r'<link href="(https://fonts\.googleapis\.com/css2\?[^"]*)" rel="stylesheet"/?>')
 # data fields a language's pages never show (src/i18n.py NOT_SHOWN)
-NOT_SHOWN = {"": re.compile(r"(_zh|_zh_hans|^zh_hans|^zh_hant)$"), "zh-hant": re.compile(r"(_zh_hans|^zh_hans)$"),
-             "zh-hans": re.compile(r"(?!)")}
+NOT_SHOWN = {"": re.compile(r"(_zh|_zh_hans|_yue|^zh_hans|^zh_hant)$"),
+             "zh-hant": re.compile(r"(_zh_hans|_yue|^zh_hans)$"), "zh-hans": re.compile(r"(_yue)$"),
+             "yue": re.compile(r"(_zh_hans|^zh_hans)$")}
 
 
 def test_fonts_are_subsets_of_what_the_pages_show():
@@ -291,7 +306,7 @@ def test_fonts_are_subsets_of_what_the_pages_show():
         assert urls and "fonts.googleapis.com/css2?family=" not in FONT_LINK.sub("", text), path.name
         assert all(len(u) < 7000 and "text=" in u for u in urls), path.name
         subset = set("".join(parse_qs(urlsplit(u).query)["text"][0] for u in urls))
-        lang = path.parent.name if path.parent.name.startswith("zh-") else ""
+        lang = lang_of(path)
         shown = FONT_LINK.sub("", text) + shared + "".join(walk(d, NOT_SHOWN[lang]) for d in data)
         missing = sorted({c for c in shown if unicodedata.category(c) != "Cc"} - subset)  # spaces too: 楚河　漢界
         assert not missing, "%s: not in its font subset: %s" % (path.relative_to(DOCS), "".join(missing))
@@ -311,7 +326,7 @@ def test_old_try_links_reach_the_pieces():
     for path in pages() + [DOCS / "404.html", ROOT / "README.md"]:
         text = path.read_text(encoding="utf-8")
         assert not re.search(r'#(try|shapes)\b(?!\|)', text.replace("^#(try|shapes)$", "")), path.name
-    for page in ("guide.html", "zh-hant/guide.html", "zh-hans/guide.html"):
+    for page in ("guide.html", "zh-hant/guide.html", "zh-hans/guide.html", "yue/guide.html"):
         html = (DOCS / page).read_text(encoding="utf-8")
         forward = html.find('if(/^#(try|shapes)$/.test(location.hash))history.replaceState(null,"","#pieces")')
         assert forward > 0, page
@@ -331,13 +346,13 @@ def test_old_sources_links_reach_the_sources_page():
         if path.name != "sources.html":
             assert not re.search(r'href="#(sources|src-)', text), path.name
         assert not re.search(r'guide\.html#(sources|src-)', text), path.name
-    for d in ("", "zh-hant/", "zh-hans/"):
+    for d in ("", "zh-hant/", "zh-hans/", "yue/"):
         html = (DOCS / d / "guide.html").read_text(encoding="utf-8")
         at, redirect = html.find(forward), html.find('id="lang-redirect"')
         assert at > 0 and (redirect < 0 or at < redirect), d
         assert 'id="sources"' not in html and 'href="sources.html"' in html, d
         assert 'id="sources"' in (DOCS / d / "sources.html").read_text(encoding="utf-8"), d
-    for path in [*sorted(DOCS.glob("*.html")), *sorted(DOCS.glob("zh-*/*.html"))]:
+    for path in pages():
         foot = re.search(r'<nav aria-label="Source">(.*?)</nav>', path.read_text(encoding="utf-8"), re.S)
         if foot:
             assert 'href="sources.html"' in foot.group(1), path.name
@@ -351,7 +366,7 @@ def test_old_set_links_reach_the_build_page():
     for path in pages() + [DOCS / "404.html", ROOT / "README.md"]:
         text = path.read_text(encoding="utf-8")
         assert not re.search(r"#set(?![\w-])", text.replace(forward, "")), path.name
-    for d in ("", "zh-hant/", "zh-hans/"):
+    for d in ("", "zh-hant/", "zh-hans/", "yue/"):
         html = (DOCS / d / "guide.html").read_text(encoding="utf-8")
         at, redirect = html.find(forward), html.find('id="lang-redirect"')
         assert at > 0 and (redirect < 0 or at < redirect), d
@@ -384,7 +399,7 @@ def test_module_imports_are_stamped():
     moves = hashlib.sha256((DOCS / "js" / "moves.js").read_bytes()).hexdigest()[:10]
     assert 'from "./moves.js?v=%s"' % moves in tm
     own = hashlib.sha256(tm.encode("utf-8")).hexdigest()[:10]
-    for page in ("guide.html", "zh-hant/guide.html", "zh-hans/guide.html"):
+    for page in ("guide.html", "zh-hant/guide.html", "zh-hans/guide.html", "yue/guide.html"):
         assert 'js/try-moves.js?v=%s"' % own in (DOCS / page).read_text(encoding="utf-8"), page
 
 
@@ -406,7 +421,7 @@ def test_play_page_modules_are_stamped():
     stamped("advisor.js", "moves.js")
     stamped("play-state.js", "moves.js")
     own = hashlib.sha256(play.encode("utf-8")).hexdigest()[:10]
-    for page in ("play.html", "zh-hant/play.html", "zh-hans/play.html"):
+    for page in ("play.html", "zh-hant/play.html", "zh-hans/play.html", "yue/play.html"):
         assert 'js/play.js?v=%s"' % own in (DOCS / page).read_text(encoding="utf-8"), page
 
 
@@ -417,7 +432,7 @@ def test_play_page_has_the_advisor():
     from bs4 import BeautifulSoup
 
     pages = (("play.html", "On", "Off", "Back to the game"), ("zh-hant/play.html", "開", "關", "回到對局"),
-             ("zh-hans/play.html", "开", "关", "回到对局"))
+             ("zh-hans/play.html", "开", "关", "回到对局"), ("yue/play.html", "開", "關", "回到對局"))
     for page, on, off, back in pages:
         soup = BeautifulSoup((DOCS / page).read_text(encoding="utf-8"), "html.parser")
         row = soup.select_one(".style-row")
@@ -467,11 +482,11 @@ def test_vendored_engine_is_unmodified_and_loads_only_for_a_game():
         assert len(data) == int(size) and hashlib.sha256(data).hexdigest() == sha, "%s was changed" % f
     assert "GNU GENERAL PUBLIC LICENSE" in (folders[0] / "LICENSE").read_text(encoding="utf-8")
     texts = {p.relative_to(DOCS).as_posix(): p.read_text(encoding="utf-8")
-             for p in [*DOCS.glob("*.html"), *DOCS.glob("zh-*/*.html"), *DOCS.glob("js/*.js"), DOCS / "404.html"]}
+             for p in [*DOCS.glob("*.html"), *generated(), *DOCS.glob("js/*.js"), DOCS / "404.html"]}
     loads = lambda pattern: sorted(k for k, v in texts.items() if re.search(pattern, v))  # noqa: E731
     assert loads(r"importScripts\(") == ["js/play-worker.js"]
     assert loads(r"play-worker\.js\?v=") == ["js/play.js"]
-    assert loads(r'<script[^>]+js/play\.js') == ["play.html", "zh-hans/play.html", "zh-hant/play.html"]
+    assert loads(r'<script[^>]+js/play\.js') == ["play.html", "yue/play.html", "zh-hans/play.html", "zh-hant/play.html"]
 
 
 def test_play_page_loads_nothing_3d_until_it_is_chosen():
@@ -479,7 +494,7 @@ def test_play_page_loads_nothing_3d_until_it_is_chosen():
     the reader chooses 3D: no play page loads three.js or a model by itself (its import map only names three.js),
     play.js reaches play3d.js only through a dynamic import(), and three.js is imported by play3d.js, the studio's own
     script and loops.js (the live loops, js/renders.js, and the landing page's story, js/story.js), nothing else."""
-    for page in ("play.html", "zh-hant/play.html", "zh-hans/play.html"):
+    for page in ("play.html", "zh-hant/play.html", "zh-hans/play.html", "yue/play.html"):
         html = (DOCS / page).read_text(encoding="utf-8")
         assert not re.search(r'<script[^>]+src="[^"]*three', html), page
         assert "modulepreload" not in html and ".glb" not in html and "play3d" not in html, page
@@ -502,7 +517,7 @@ def test_landing_page_tells_one_story():
     there."""
     from bs4 import BeautifulSoup
 
-    for page in ("index.html", "zh-hant/index.html", "zh-hans/index.html"):
+    for page in ("index.html", "zh-hant/index.html", "zh-hans/index.html", "yue/index.html"):
         soup = BeautifulSoup((DOCS / page).read_text(encoding="utf-8"), "html.parser")
         main = soup.select_one("main")
         head = main.select_one("section.phead")
@@ -566,7 +581,7 @@ def test_story_never_ends_over_an_empty_page():
     the largest; the story's last part ends by the page's foot at the latest."""
     from bs4 import BeautifulSoup
 
-    for page in ("index.html", "zh-hant/index.html", "zh-hans/index.html"):
+    for page in ("index.html", "zh-hant/index.html", "zh-hans/index.html", "yue/index.html"):
         soup = BeautifulSoup((DOCS / page).read_text(encoding="utf-8"), "html.parser")
         assert not soup.select(".story-close"), page
         blocks = soup.select(".story-half [data-t]")
@@ -662,7 +677,7 @@ def test_every_rule_character_reads_and_opens_a_card():
         d = pieces[btn["data-kind"]][btn["data-side"]]
         return d["trad"], d["simp"], d["pinyin"], d["jyutping"]
 
-    for d in ("", "zh-hant/", "zh-hans/"):
+    for d in ("", "zh-hant/", "zh-hans/", "yue/"):
         lists = (("guide.html", ".lc .rules > li", list("先吃將帥困止")),
                  ("rules-card.html", ".crules > li", list("先吃帥困止")))
         for page, rules, want in lists:

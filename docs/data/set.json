@@ -14,6 +14,7 @@
    "rule": "One point straight, inside the palace. The two generals may never face each other on an open file.",
    "rule_zh": "在九宮內每次直走一點。兩帥不可在同一直線上無子相隔地照面。",
    "rule_zh_hans": "在九宫内每次直走一点。两帅不可在同一直线上无子相隔地照面。",
+   "rule_yue": "在九宮內每次直走一點。兩帥不可在同一直線上無子相隔地照面。",
    "red": {
     "simp": "帅",
     "trad": "帥",
@@ -22,9 +23,11 @@
     "top": "bronze 帥",
     "top_zh": "金文帥",
     "top_zh_hans": "金文帥",
+    "top_yue": "金文帥",
     "story": "Scholars still argue over what 帥 first showed. The oldest forms may be two hands on a staff, pulling and leading, which would explain 'commander'; others see a cloth held in two hands. Today 帥 also means handsome, as in 好帥.",
     "story_zh": "學者至今仍在爭論帥字最初畫的是甚麼。最古老的字形或許是雙手握着一根杖，有牽引、帶領之意，於是引申為「統帥」；也有學者認為是兩手持巾。今天帥字還解作英俊，例如「好帥」。",
     "story_zh_hans": "学者至今仍在争论帅字最初画的是甚么。最古老的字形或许是双手握着一根杖，有牵引、带领之意，于是引申为“统帅”；也有学者认为是两手持巾。今天帅字还解作英俊，例如“好帅”。",
+    "story_yue": "學者至今仍在爭論帥字最初畫的是甚麼。最古老的字形或許是雙手握着一根杖，有牽引、帶領之意，於是引申為「統帥」；也有學者認為是兩手持巾。今天帥字還解作英俊，例如「好帥」。",
     "saying": {
      "text": "弃车保帅",
      "trad": "棄車保帥",
@@ -33,6 +36,7 @@
      "meaning": "Give up the chariot to save the general. It began at the xiangqi board, and now means giving up what matters less to keep what matters most.",
      "meaning_zh": "放棄車來保住帥。本是象棋術語，後來比喻犧牲次要的，來保住最重要的。",
      "meaning_zh_hans": "放弃车来保住帅。本是象棋术语，后来比喻牺牲次要的，来保住最重要的。",
+     "meaning_yue": "放棄車來保住帥。本是象棋術語，後來比喻犧牲次要的，來保住最重要的。",
      "hant": "棄車保帥",
      "hans": "弃车保帅"
     },
@@ -114,9 +118,11 @@
     "top": "Qin seal 將",
     "top_zh": "秦篆將",
     "top_zh_hans": "秦篆將",
+    "top_yue": "秦篆將",
     "story": "A hand (寸) holding out meat (肉), beside 爿, a bed drawn on end, which gives the sound and may stand for the table the offering lay on. 'To lead' and 'general' came later. The oldest known examples are on bamboo slips from the Warring States.",
     "story_zh": "一隻手（寸）捧着肉，旁邊的爿本是豎着畫的牀，在這裏表音，或許也代表擺放祭品的檯子。「率領」和「將領」都是後起的意思。已知最早的例子，見於戰國時代的竹簡。",
     "story_zh_hans": "一只手（寸）捧着肉，旁边的爿本是竖着画的床，在这里表音，或许也代表摆放祭品的台子。“率领”和“将领”都是后起的意思。已知最早的例子，见于战国时代的竹简。",
+    "story_yue": "一隻手（寸）捧着肉，旁邊的爿本是豎着畫的牀，在這裏表音，或許也代表擺放祭品的檯子。「率領」和「將領」都是後起的意思。已知最早的例子，見於戰國時代的竹簡。",
     "saying": {
      "text": "將門虎子",
      "trad": "將門虎子",
@@ -125,6 +131,7 @@
      "meaning": "A tiger cub born in a general's house, said of a gifted child of a distinguished family.",
      "meaning_zh": "將門出虎子，用來稱讚名門出身而有才幹的子弟。",
      "meaning_zh_hans": "将门出虎子，用来称赞名门出身而有才干的子弟。",
+     "meaning_yue": "將門出虎子，用來稱讚名門出身而有才幹的子弟。",
      "hant": "將門虎子",
      "hans": "将门虎子"
     },
@@ -203,6 +210,7 @@
    "rule": "One point diagonally, inside the palace.",
    "rule_zh": "在九宮內每次斜走一點。",
    "rule_zh_hans": "在九宫内每次斜走一点。",
+   "rule_yue": "在九宮內每次斜走一點。",
    "red": {
     "simp": "仕",
     "trad": "仕",
@@ -211,9 +219,11 @@
     "top": "bronze 士",
     "top_zh": "金文士",
     "top_zh_hans": "金文士",
+    "top_yue": "金文士",
     "story": "A person (人) beside 士, which lends both its meaning and its sound, makes a man in office. 仕 does appear in bronze inscriptions, but no public-domain tracing of it exists, so its top shows 士.",
     "story_zh": "人在士旁，士兼表意和表音，合起來就是做官的人。仕字在金文裏確實出現過，但沒有公有領域的摹本，所以頂面用士。",
     "story_zh_hans": "人在士旁，士兼表意和表音，合起来就是做官的人。仕字在金文里确实出现过，但没有公有领域的摹本，所以顶面用士。",
+    "story_yue": "人在士旁，士兼表意和表音，合起來就是做官的人。仕字在金文裏確實出現過，但沒有公有領域的摹本，所以頂面用士。",
     "saying": {
      "text": "学优而仕",
      "trad": "學優而仕",
@@ -222,6 +232,7 @@
      "meaning": "When study has borne fruit, go and serve in office. The line is from the Analects, and is also written 學而優則仕.",
      "meaning_zh": "學業有成，便可出仕為官。語出《論語》，亦作「學而優則仕」。",
      "meaning_zh_hans": "学业有成，便可出仕为官。语出《论语》，亦作“学而优则仕”。",
+     "meaning_yue": "學業有成，便可出仕為官。語出《論語》，亦作「學而優則仕」。",
      "hant": "學優而仕",
      "hans": "学优而仕"
     },
@@ -315,9 +326,11 @@
     "top": "bronze 士",
     "top_zh": "金文士",
     "top_zh_hans": "金文士",
+    "top_yue": "金文士",
     "story": "Most scholars see an axe blade in 士, the weapon that marked a man as a warrior; 'scholar' came much later. 說文 reads it as one (一) and ten (十), but that is a later reinterpretation.",
     "story_zh": "多數學者認為士畫的是斧刃，是標誌武士身份的兵器；「讀書人」是很晚才有的意思。《說文》把它拆成一和十，那是後來的重新詮釋。",
     "story_zh_hans": "多数学者认为士画的是斧刃，是标志武士身份的兵器；“读书人”是很晚才有的意思。《说文》把它拆成一和十，那是后来的重新诠释。",
+    "story_yue": "多數學者認為士畫的是斧刃，是標誌武士身份的兵器；「讀書人」是很晚才有的意思。《說文》把它拆成一和十，那是後來的重新詮釋。",
     "saying": {
      "text": "身先士卒",
      "trad": "身先士卒",
@@ -326,6 +339,7 @@
      "meaning": "March ahead of your own soldiers, which is to say, lead by example.",
      "meaning_zh": "作戰時走在士兵前面，也就是以身作則。",
      "meaning_zh_hans": "作战时走在士兵前面，也就是以身作则。",
+     "meaning_yue": "作戰時走在士兵前面，也就是以身作則。",
      "hant": "身先士卒",
      "hans": "身先士卒"
     },
@@ -411,6 +425,7 @@
    "rule": "Two points diagonally, unless a piece fills the point between, the elephant's eye. Never crosses the river.",
    "rule_zh": "斜走兩點；中間那一點（象眼）有子，便不能走。不能過河。",
    "rule_zh_hans": "斜走两点；中间那一点（象眼）有子，便不能走。不能过河。",
+   "rule_yue": "斜走兩點；中間那一點（象眼）有子，便不能走。不能過河。",
    "move_saying": "xiang-zou-tian",
    "red": {
     "simp": "相",
@@ -420,9 +435,11 @@
     "top": "oracle-bone 相, composed from 木 and 目",
     "top_zh": "甲骨文相，由木和目組合而成",
     "top_zh_hans": "甲骨文相，由木和目组合而成",
+    "top_yue": "甲骨文相，由木和目組合而成",
     "story": "An eye (目) set beside a tree (木), meaning to look closely. 'Minister' and 'mutual' are later senses; on the red side 相 stands in for 象, which sounds the same in Mandarin. The top sets traced oracle-bone 木 and 目 side by side as one inscription does (CUHK E357), though that arrangement isn't yet confirmed.",
     "story_zh": "目在木旁，意思是仔細察看。「宰相」和「互相」都是後起的意思；紅方用相代替普通話同音的象。頂面把描摹的甲骨文木和目並排，依照一則甲骨文的排法（漢語多功能字庫 E357），但這個排法尚待確認。",
     "story_zh_hans": "目在木旁，意思是仔细察看。“宰相”和“互相”都是后起的意思；红方用相代替普通话同音的象。顶面把描摹的甲骨文木和目并排，依照一则甲骨文的排法（汉语多功能字库 E357），但这个排法尚待确认。",
+    "story_yue": "目在木旁，意思是仔細察看。「宰相」和「互相」都是後起的意思；紅方用相代替普通話同音的象。頂面把描摹的甲骨文木和目並排，依照一則甲骨文的排法（漢語多功能字庫 E357），但這個排法尚待確認。",
     "saying": {
      "text": "出将入相",
      "trad": "出將入相",
@@ -431,6 +448,7 @@
      "meaning": "A general in the field and a minister at court, equal to war and to government alike.",
      "meaning_zh": "出外是將，入朝是相，文武兼備。",
      "meaning_zh_hans": "出外是将，入朝是相，文武兼备。",
+     "meaning_yue": "出外是將，入朝是相，文武兼備。",
      "hant": "出將入相",
      "hans": "出将入相"
     },
@@ -526,9 +544,11 @@
     "top": "oracle-bone 象",
     "top_zh": "甲骨文象",
     "top_zh_hans": "甲骨文象",
+    "top_yue": "甲骨文象",
     "story": "An elephant seen from the side and written on end, trunk at the top and feet to the left. Few characters are so plainly a picture of what they mean.",
     "story_zh": "從側面看的一頭大象，豎着寫：象鼻在上，腳在左。很少有字像它這樣，一看就是所指之物的圖畫。",
     "story_zh_hans": "从侧面看的一头大象，竖着写：象鼻在上，脚在左。很少有字像它这样，一看就是所指之物的图画。",
+    "story_yue": "從側面看的一頭大象，豎着寫：象鼻在上，腳在左。很少有字像它這樣，一看就是所指之物的圖畫。",
     "saying": {
      "text": "盲人摸象",
      "trad": "盲人摸象",
@@ -537,6 +557,7 @@
      "meaning": "Blind men feeling an elephant, each sure the whole beast is like the part in his hands.",
      "meaning_zh": "幾個盲人摸大象，各自以為整頭象就像自己手上摸到的那一部分：以偏概全。",
      "meaning_zh_hans": "几个盲人摸大象，各自以为整头象就像自己手上摸到的那一部分：以偏概全。",
+     "meaning_yue": "幾個盲人摸大象，各自以為整頭象就像自己手上摸到的那一部分：以偏概全。",
      "hant": "盲人摸象",
      "hans": "盲人摸象"
     },
@@ -630,6 +651,7 @@
    "rule": "Any distance in a straight line. Cannot jump.",
    "rule_zh": "直線行走，不限距離，不能越子。",
    "rule_zh_hans": "直线行走，不限距离，不能越子。",
+   "rule_yue": "直線行走，不限距離，不能越子。",
    "red": {
     "simp": "车",
     "trad": "俥",
@@ -638,9 +660,11 @@
     "top": "bronze 車",
     "top_zh": "金文車",
     "top_zh_hans": "金文車",
+    "top_yue": "金文車",
     "story": "A chariot seen from above, two wheels on one axle and a pole running forward to the yoke. 俥 is a modern variant for the red side, 車 with a person (亻) added; it has no ancient forms, so its top shows 車. On the board, 車 is read jū / geoi1, not chē.",
     "story_zh": "從上方俯看的一輛戰車，一條軸上兩個輪，車轅向前伸到軛。俥是紅方用的現代異體，在車旁加上亻；它沒有古字形，所以頂面用車。作為棋子，車讀 jū / geoi1，不讀 chē。",
     "story_zh_hans": "从上方俯看的一辆战车，一条轴上两个轮，车辕向前伸到轭。俥是红方用的现代异体，在車旁加上亻；它没有古字形，所以顶面用車。作为棋子，车读 jū / geoi1，不读 chē。",
+    "story_yue": "從上方俯看的一輛戰車，一條軸上兩個輪，車轅向前伸到軛。俥是紅方用的現代異體，在車旁加上亻；它沒有古字形，所以頂面用車。作為棋子，車讀 jū / geoi1，不讀 chē。",
     "saying": {
      "text": "车水马龙",
      "trad": "車水馬龍",
@@ -649,6 +673,7 @@
      "meaning": "Carriages flowing like water, horses like dragons: a street full of traffic. Here Mandarin says chē; Cantonese keeps the chess reading, geoi1.",
      "meaning_zh": "車如流水，馬如游龍，形容街上車馬往來不絕。這裏普通話讀 chē；粵語仍讀棋子的 geoi1。",
      "meaning_zh_hans": "车如流水，马如游龙，形容街上车马往来不绝。这里普通话读 chē；粤语仍读棋子的 geoi1。",
+     "meaning_yue": "車如流水，馬如游龍，形容街上車馬往來不絕。這裏普通話讀 chē；粵語仍讀棋子的 geoi1。",
      "hant": "車水馬龍",
      "hans": "车水马龙"
     },
@@ -755,9 +780,11 @@
     "top": "oracle-bone 車",
     "top_zh": "甲骨文車",
     "top_zh_hans": "甲骨文車",
+    "top_yue": "甲骨文車",
     "story": "In oracle bone the chariot is drawn from above, both wheels with their spokes, the axle between them and the pole out in front.",
     "story_zh": "甲骨文的車是從上方畫的：兩個輪連同輪輻，中間的車軸，還有伸在前面的車轅。",
     "story_zh_hans": "甲骨文的车是从上方画的：两个轮连同轮辐，中间的车轴，还有伸在前面的车辕。",
+    "story_yue": "甲骨文的車是從上方畫的：兩個輪連同輪輻，中間的車軸，還有伸在前面的車轅。",
     "saying": {
      "text": "前車之鑑",
      "trad": "前車之鑑",
@@ -766,6 +793,7 @@
      "meaning": "The cart that overturned ahead is a warning to the one behind: learn from other people's mistakes. In Taiwan it is read qián jū.",
      "meaning_zh": "前面翻倒的車，是後車的警示：要從別人的錯誤中學習。台灣讀作 qián jū。",
      "meaning_zh_hans": "前面翻倒的车，是后车的警示：要从别人的错误中学习。台湾读作 qián jū。",
+     "meaning_yue": "前面翻倒的車，是後車的警示：要從別人的錯誤中學習。台灣讀作 qián jū。",
      "hant": "前車之鑑",
      "hans": "前车之鉴"
     },
@@ -865,6 +893,7 @@
    "rule": "One point straight, then one diagonally outward. Any piece on that first point blocks the horse's leg.",
    "rule_zh": "先直走一點，再向外斜走一點。第一點上有任何棋子，便擋住了馬腿。",
    "rule_zh_hans": "先直走一点，再向外斜走一点。第一点上有任何棋子，便挡住了马腿。",
+   "rule_yue": "先直走一點，再向外斜走一點。第一點上有任何棋子，便擋住了馬腿。",
    "move_saying": "ma-zou-ri",
    "red": {
     "simp": "马",
@@ -874,9 +903,11 @@
     "top": "bronze 馬",
     "top_zh": "金文馬",
     "top_zh_hans": "金文馬",
+    "top_yue": "金文馬",
     "story": "傌 once meant 'to scold'. It was borrowed for the red horse to tell the two sides apart, its meaning ignored, and it has no ancient forms, so its top shows 馬.",
     "story_zh": "傌字本解作「罵」。借來作紅方的馬，只為分開兩方，與字義無關；它沒有古字形，所以頂面用馬。",
     "story_zh_hans": "傌字本解作“骂”。借来作红方的马，只为分开两方，与字义无关；它没有古字形，所以顶面用馬。",
+    "story_yue": "傌字本解作「罵」。借來作紅方的馬，只為分開兩方，與字義無關；它沒有古字形，所以頂面用馬。",
     "saying": {
      "text": "马到成功",
      "trad": "馬到成功",
@@ -885,6 +916,7 @@
      "meaning": "Victory the moment the warhorse arrives, meaning success without delay.",
      "meaning_zh": "戰馬一到，便告成功，比喻一出手就成功。",
      "meaning_zh_hans": "战马一到，便告成功，比喻一出手就成功。",
+     "meaning_yue": "戰馬一到，便告成功，比喻一出手就成功。",
      "hant": "馬到成功",
      "hans": "马到成功"
     },
@@ -991,9 +1023,11 @@
     "top": "oracle-bone 馬",
     "top_zh": "甲骨文馬",
     "top_zh_hans": "甲骨文馬",
+    "top_yue": "甲骨文馬",
     "story": "A horse drawn on end, facing left, its mane flying. The four dots at the foot of 馬 are still its legs, though they look like fire (灬).",
     "story_zh": "豎着畫的一匹馬，面朝左，鬃毛飛揚。馬字底下的四點，至今仍是馬腿，雖然看來像火（灬）。",
     "story_zh_hans": "竖着画的一匹马，面朝左，鬃毛飞扬。馬字底下的四点，至今仍是马腿，虽然看来像火（灬）。",
+    "story_yue": "豎着畫的一匹馬，面朝左，鬃毛飛揚。馬字底下的四點，至今仍是馬腿，雖然看來像火（灬）。",
     "saying": {
      "text": "塞翁失馬",
      "trad": "塞翁失馬",
@@ -1002,6 +1036,7 @@
      "meaning": "The old man on the frontier lost his horse. In full the saying goes on, 焉知非福: who can tell it isn't a blessing?",
      "meaning_zh": "邊塞的老翁丟了馬。全句是「塞翁失馬，焉知非福」：壞事也可能變成好事。",
      "meaning_zh_hans": "边塞的老翁丢了马。全句是“塞翁失马，焉知非福”：坏事也可能变成好事。",
+     "meaning_yue": "邊塞的老翁丟了馬。全句是「塞翁失馬，焉知非福」：壞事也可能變成好事。",
      "hant": "塞翁失馬",
      "hans": "塞翁失马"
     },
@@ -1100,6 +1135,7 @@
    "rule": "Moves like the chariot, but captures by leaping exactly one piece, its screen.",
    "rule_zh": "走法與車相同，但吃子時必須恰好隔着一子跳過去吃。",
    "rule_zh_hans": "走法与车相同，但吃子时必须恰好隔着一子跳过去吃。",
+   "rule_yue": "走法與車相同，但吃子時必須恰好隔着一子跳過去吃。",
    "red": {
     "simp": "炮",
     "trad": "炮",
@@ -1108,9 +1144,11 @@
     "top": "oracle-bone 火",
     "top_zh": "甲骨文火",
     "top_zh_hans": "甲骨文火",
+    "top_yue": "甲骨文火",
     "story": "Before gunpowder, 炮 was a cook's word, written with fire (火) and 包 for the sound. The early dictionary 說文 defines it as roasting meat with the hair still on. The top is 火 in oracle bone, a few tongues of flame, easily mistaken for 山, mountain.",
     "story_zh": "火藥出現以前，炮是廚房用字，從火，包表音。早期字典《說文》解作「毛炙肉」，即連毛燒烤的肉。頂面是甲骨文的火，幾簇火苗，很容易錯認作山字。",
     "story_zh_hans": "火药出现以前，炮是厨房用字，从火，包表音。早期字典《说文》解作“毛炙肉”，即连毛烧烤的肉。顶面是甲骨文的火，几簇火苗，很容易错认作山字。",
+    "story_yue": "火藥出現以前，炮是廚房用字，從火，包表音。早期字典《說文》解作「毛炙肉」，即連毛燒烤的肉。頂面是甲骨文的火，幾簇火苗，很容易錯認作山字。",
     "saying": {
      "text": "如法炮制",
      "trad": "如法炮製",
@@ -1119,6 +1157,7 @@
      "meaning": "Prepare it by the recipe, the way it has always been done. Here 炮 is páo, its old meaning: to roast, or to prepare a medicine.",
      "meaning_zh": "依照方子炮製，照現成的方法去做。這裏的炮讀 páo，用的是古義：烘烤，或炮製藥材。",
      "meaning_zh_hans": "依照方子炮制，照现成的方法去做。这里的炮读 páo，用的是古义：烘烤，或炮制药材。",
+     "meaning_yue": "依照方子炮製，照現成的方法去做。這裏的炮讀 páo，用的是古義：烘烤，或炮製藥材。",
      "hant": "如法炮製",
      "hans": "如法炮制"
     },
@@ -1230,9 +1269,11 @@
     "top": "oracle-bone 石",
     "top_zh": "甲骨文石",
     "top_zh_hans": "甲骨文石",
+    "top_yue": "甲骨文石",
     "story": "Before it was a cannon, this piece was a catapult, and its name is written with stone (石) and 包. 砲 has no ancient forms, so its top shows 石, whose oldest form is a hanging stone chime.",
     "story_zh": "這枚棋子在成為火炮之前，原是一台投石機，所以字從石，包表音。砲字沒有古字形，所以頂面用石；石字最古老的字形，是一塊懸掛的石磬。",
     "story_zh_hans": "这枚棋子在成为火炮之前，原是一台投石机，所以字从石，包表音。砲字没有古字形，所以顶面用石；石字最古老的字形，是一块悬挂的石磬。",
+    "story_yue": "這枚棋子在成為火炮之前，原是一台投石機，所以字從石，包表音。砲字沒有古字形，所以頂面用石；石字最古老的字形，是一塊懸掛的石磬。",
     "saying": {
      "text": "一炮而紅",
      "trad": "一炮而紅",
@@ -1241,6 +1282,7 @@
      "meaning": "One shot, and famous overnight.",
      "meaning_zh": "一炮便紅，一夜之間成了名。",
      "meaning_zh_hans": "一炮便红，一夜之间成了名。",
+     "meaning_yue": "一炮便紅，一夜之間成了名。",
      "hant": "一炮而紅",
      "hans": "一炮而红"
     },
@@ -1345,6 +1387,7 @@
    "rule": "One point forward. Across the river, also one point sideways. Never back.",
    "rule_zh": "每次向前一點。過河後也可橫走一點。永不後退。",
    "rule_zh_hans": "每次向前一点。过河后也可横走一点。永不后退。",
+   "rule_yue": "每次向前一點。過河後也可橫走一點。永不後退。",
    "red": {
     "simp": "兵",
     "trad": "兵",
@@ -1353,9 +1396,11 @@
     "top": "oracle-bone 兵",
     "top_zh": "甲骨文兵",
     "top_zh_hans": "甲骨文兵",
+    "top_yue": "甲骨文兵",
     "story": "Two hands gripping an axe or an adze. 兵 meant the weapon first, and only later the soldier who carries it; the story that it is 丘 over 八 is folk etymology.",
     "story_zh": "雙手緊握一把斧或錛。兵字先指兵器，後來才指拿兵器的人；說它由丘和八組成，只是民間字源。",
     "story_zh_hans": "双手紧握一把斧或锛。兵字先指兵器，后来才指拿兵器的人；说它由丘和八组成，只是民间字源。",
+    "story_yue": "雙手緊握一把斧或錛。兵字先指兵器，後來才指拿兵器的人；說它由丘和八組成，只是民間字源。",
     "saying": {
      "text": "兵贵神速",
      "trad": "兵貴神速",
@@ -1364,6 +1409,7 @@
      "meaning": "In war, speed is everything.",
      "meaning_zh": "用兵貴在神速。",
      "meaning_zh_hans": "用兵贵在神速。",
+     "meaning_yue": "用兵貴在神速。",
      "hant": "兵貴神速",
      "hans": "兵贵神速"
     },
@@ -1452,9 +1498,11 @@
     "top": "bronze 卒",
     "top_zh": "金文卒",
     "top_zh_hans": "金文卒",
+    "top_yue": "金文卒",
     "story": "A garment (衣) with one extra stroke, and scholars disagree about why: some read it as sewing finished, others as a soldier's uniform. Its oracle-bone form is disputed, so the top uses the bronze one.",
     "story_zh": "衣字上加一筆，至於為甚麼，學者意見不一：有人認為指縫製完成，有人認為指士兵的制服。甲骨文字形有爭議，所以頂面用金文。",
     "story_zh_hans": "衣字上加一笔，至于为甚么，学者意见不一：有人认为指缝制完成，有人认为指士兵的制服。甲骨文字形有争议，所以顶面用金文。",
+    "story_yue": "衣字上加一筆，至於為甚麼，學者意見不一：有人認為指縫製完成，有人認為指士兵的制服。甲骨文字形有爭議，所以頂面用金文。",
     "saying": {
      "text": "過河卒子",
      "trad": "過河卒子",
@@ -1463,6 +1511,7 @@
      "meaning": "A soldier that has crossed the river can only press on, never back. It began as a xiangqi saying.",
      "meaning_zh": "過了河的卒子只能向前，不能回頭。本是象棋俗語。",
      "meaning_zh_hans": "过了河的卒子只能向前，不能回头。本是象棋俗语。",
+     "meaning_yue": "過了河的卒子只能向前，不能回頭。本是象棋俗語。",
      "hant": "過河卒子",
      "hans": "过河卒子"
     },
@@ -1649,7 +1698,8 @@
    "pinyin": "dāng tóu pào",
    "en": "Central cannon. 炮二平五 sets a cannon on the middle file, aimed at the enemy general. In everyday speech the name means a frontal attack.",
    "en_zh": "中炮。炮二平五把炮擺到中路，瞄準對方主帥。日常說話裏，這個名字比喻迎頭痛擊。",
-   "en_zh_hans": "中炮。炮二平五把炮摆到中路，瞄准对方主帅。日常说话里，这个名字比喻迎头痛击。"
+   "en_zh_hans": "中炮。炮二平五把炮摆到中路，瞄准对方主帅。日常说话里，这个名字比喻迎头痛击。",
+   "en_yue": "中炮。炮二平五把炮擺到中路，瞄準對方主帥。日常說話裏，這個名字比喻迎頭痛擊。"
   },
   {
    "name": "屏风马",
@@ -1657,7 +1707,8 @@
    "pinyin": "píng fēng mǎ",
    "en": "Screen horses, the usual reply: both horses come out, 馬八進七 then 馬二進三.",
    "en_zh": "最常見的應法：兩馬齊出，先馬八進七，再馬二進三。",
-   "en_zh_hans": "最常见的应法：两马齐出，先马八进七，再马二进三。"
+   "en_zh_hans": "最常见的应法：两马齐出，先马八进七，再马二进三。",
+   "en_yue": "最常見的應法：兩馬齊出，先馬八進七，再馬二進三。"
   },
   {
    "name": "仙人指路",
@@ -1665,7 +1716,8 @@
    "pinyin": "xiān rén zhǐ lù",
    "en": "The immortal points the way. Instead of a big piece, a single soldier takes the first step, 兵三進一 or 兵七進一.",
    "en_zh": "不動大子，先挺一兵：兵三進一或兵七進一。",
-   "en_zh_hans": "不动大子，先挺一兵：兵三进一或兵七进一。"
+   "en_zh_hans": "不动大子，先挺一兵：兵三进一或兵七进一。",
+   "en_yue": "不動大子，先挺一兵：兵三進一或兵七進一。"
   },
   {
    "name": "飞象局",
@@ -1673,7 +1725,8 @@
    "pinyin": "fēi xiàng jú",
    "en": "Flying elephant. The elephant flies to the middle file, 相三進五 or 相七進五, for a quiet, solid start.",
    "en_zh": "把象飛到中路，相三進五或相七進五，開局安靜而穩健。",
-   "en_zh_hans": "把象飞到中路，相三进五或相七进五，开局安静而稳健。"
+   "en_zh_hans": "把象飞到中路，相三进五或相七进五，开局安静而稳健。",
+   "en_yue": "把象飛到中路，相三進五或相七進五，開局安靜而穩健。"
   }
  ],
  "river": {
@@ -1938,70 +1991,80 @@
    "talk": "check",
    "def": "An attack on the enemy general, called out aloud as 將軍, literally 'command the army'. It must be answered at once.",
    "def_zh": "攻擊對方的主帥，要高聲喊出「將軍」，字面意思是「統領軍隊」。被將軍的一方必須立即應將。",
-   "def_zh_hans": "攻击对方的主帅，要高声喊出“将军”，字面意思是“统领军队”。被将军的一方必须立即应将。"
+   "def_zh_hans": "攻击对方的主帅，要高声喊出“将军”，字面意思是“统领军队”。被将军的一方必须立即应将。",
+   "def_yue": "攻擊對方的主帥，要高聲喊出「將軍」，字面意思是「統領軍隊」。被將軍的一方必須立即應將。"
   },
   {
    "id": "checkmate",
    "talk": "checkmate",
    "def": "Check with no way out, and the game is over. The general himself is never taken.",
    "def_zh": "被將軍而無路可走，棋局便結束。主帥本身從不真的被吃掉。",
-   "def_zh_hans": "被将军而无路可走，棋局便结束。主帅本身从不真的被吃掉。"
+   "def_zh_hans": "被将军而无路可走，棋局便结束。主帅本身从不真的被吃掉。",
+   "def_yue": "被將軍而無路可走，棋局便結束。主帥本身從不真的被吃掉。"
   },
   {
    "id": "capture",
    "talk": "capture",
    "def": "Moving onto an enemy piece's point and taking it off the board. Both languages call it eating: 吃 in Mandarin, 食 in Cantonese.",
    "def_zh": "走到對方棋子所在的點，把它從棋盤上拿走。兩種語言都用表示「進食」的字：普通話說吃，粵語說食。",
-   "def_zh_hans": "走到对方棋子所在的点，把它从棋盘上拿走。两种语言都用表示“进食”的字：普通话说吃，粤语说食。"
+   "def_zh_hans": "走到对方棋子所在的点，把它从棋盘上拿走。两种语言都用表示“进食”的字：普通话说吃，粤语说食。",
+   "def_yue": "走到對方棋子所在的點，把它從棋盤上拿走。兩種語言都用表示「進食」的字：普通話說吃，粵語說食。"
   },
   {
    "id": "draw",
    "talk": "draw",
    "def": "A game neither side wins, by agreement or because neither can still force mate.",
    "def_zh": "不分勝負的棋局：經雙方同意，或雙方都已無法將死對方。",
-   "def_zh_hans": "不分胜负的棋局：经双方同意，或双方都已无法将死对方。"
+   "def_zh_hans": "不分胜负的棋局：经双方同意，或双方都已无法将死对方。",
+   "def_yue": "不分勝負的棋局：經雙方同意，或雙方都已無法將死對方。"
   },
   {
    "id": "play-chess",
    "talk": "play chess",
    "def": "To play a game. Mandarin puts the pieces down, 下棋; Cantonese catches them, 捉棋.",
    "def_zh": "下一盤棋。普通話說下棋，是「放下棋子」；粵語說捉棋，是「捉住棋子」。",
-   "def_zh_hans": "下一盘棋。普通话说下棋，是“放下棋子”；粤语说捉棋，是“捉住棋子”。"
+   "def_zh_hans": "下一盘棋。普通话说下棋，是“放下棋子”；粤语说捉棋，是“捉住棋子”。",
+   "def_yue": "下一盤棋。普通話說下棋，是「放下棋子」；粵語說捉棋，是「捉住棋子」。"
   },
   {
    "id": "first-move",
    "talk": "the classic first move",
    "def": "Cannon two to five: red's cannon slides from file 2 to the middle file, 5, and aims straight at the enemy general. No first move is more common.",
    "def_zh": "炮二平五：紅方的炮從二路橫移到中間的五路，直指對方主帥。這是最常見的第一步。",
-   "def_zh_hans": "炮二平五：红方的炮从二路横移到中间的五路，直指对方主帅。这是最常见的第一步。"
+   "def_zh_hans": "炮二平五：红方的炮从二路横移到中间的五路，直指对方主帅。这是最常见的第一步。",
+   "def_yue": "炮二平五：紅方的炮從二路橫移到中間的五路，直指對方主帥。這是最常見的第一步。"
   },
   {
    "id": "river",
    "river": true,
    "def": "The empty band across the middle of the board, written 楚河 漢界, the Chu River and the Han Border. It remembers the war between Chu and Han, 206 to 202 BC.",
    "def_zh": "棋盤中間空出的一行，寫着「楚河　漢界」，名字來自公元前 206 至前 202 年的楚漢相爭。",
-   "def_zh_hans": "棋盘中间空出的一行，写着“楚河　汉界”，名字来自公元前 206 至前 202 年的楚汉相争。"
+   "def_zh_hans": "棋盘中间空出的一行，写着“楚河　汉界”，名字来自公元前 206 至前 202 年的楚汉相争。",
+   "def_yue": "棋盤中間空出的一行，寫着「楚河　漢界」，名字來自公元前 206 至前 202 年的楚漢相爭。"
   },
   {
    "id": "ma-zou-ri",
    "mark": "馬走日",
    "def": "'The horse goes along a 日': corner to corner across a 1 × 2 box, the shape of the character.",
    "def_zh": "馬走「日」字：從 1 × 2 方格的一角走到對角，正是日字的形狀。",
-   "def_zh_hans": "马走“日”字：从 1 × 2 方格的一角走到对角，正是日字的形状。"
+   "def_zh_hans": "马走“日”字：从 1 × 2 方格的一角走到对角，正是日字的形状。",
+   "def_yue": "馬走「日」字：從 1 × 2 方格的一角走到對角，正是日字的形狀。"
   },
   {
    "id": "xiang-zou-tian",
    "mark": "象走田",
    "def": "'The elephant goes along a 田': corner to corner across a 2 × 2 box, the shape of the character.",
    "def_zh": "象走「田」字：從 2 × 2 方格的一角走到對角，正是田字的形狀。",
-   "def_zh_hans": "象走“田”字：从 2 × 2 方格的一角走到对角，正是田字的形状。"
+   "def_zh_hans": "象走“田”字：从 2 × 2 方格的一角走到对角，正是田字的形状。",
+   "def_yue": "象走「田」字：從 2 × 2 方格的一角走到對角，正是田字的形狀。"
   },
   {
    "id": "ma-hou-pao",
    "mark": "馬後炮",
    "def": "The horse-and-cannon mate: the cannon gives check over its own horse, and the horse seals the exits. In everyday speech, help that arrives after it was needed.",
    "def_zh": "馬炮配合的殺法：炮隔着自己的馬將軍，馬封住主帥的出路。日常說話裏，指事後才來的幫助。",
-   "def_zh_hans": "马炮配合的杀法：炮隔着自己的马将军，马封住主帅的出路。日常说话里，指事后才来的帮助。"
+   "def_zh_hans": "马炮配合的杀法：炮隔着自己的马将军，马封住主帅的出路。日常说话里，指事后才来的帮助。",
+   "def_yue": "馬炮配合的殺法：炮隔着自己的馬將軍，馬封住主帥的出路。日常說話裏，指事後才來的幫助。"
   },
   {
    "id": "guo-he-zu-zi",
@@ -2012,7 +2075,8 @@
    "mark": "象棋",
    "def": "Chinese chess: two armies of sixteen pieces on a board of 9 × 10 points, split by a river.",
    "def_zh": "中國象棋：雙方各十六子，在 9 × 10 個交叉點的棋盤上對弈，中間以河界分隔。",
-   "def_zh_hans": "中国象棋：双方各十六子，在 9 × 10 个交叉点的棋盘上对弈，中间以河界分隔。"
+   "def_zh_hans": "中国象棋：双方各十六子，在 9 × 10 个交叉点的棋盘上对弈，中间以河界分隔。",
+   "def_yue": "中國象棋：雙方各十六子，在 9 × 10 個交叉點的棋盤上對弈，中間以河界分隔。"
   },
   {
    "id": "palace",
@@ -2029,7 +2093,8 @@
    ],
    "def": "The box of nine points at each end of the board, crossed by an X. The general and his advisors never leave it.",
    "def_zh": "棋盤兩端各有一個由九個點組成、畫上交叉斜線的方框。主帥和士永不離開。",
-   "def_zh_hans": "棋盘两端各有一个由九个点组成、画上交叉斜线的方框。主帅和士永不离开。"
+   "def_zh_hans": "棋盘两端各有一个由九个点组成、画上交叉斜线的方框。主帅和士永不离开。",
+   "def_yue": "棋盤兩端各有一個由九個點組成、畫上交叉斜線的方框。主帥和士永不離開。"
   },
   {
    "id": "stalemate",
@@ -2046,7 +2111,8 @@
    ],
    "def": "Having no legal move on your turn. In xiangqi it loses the game; in Western chess it would be a draw.",
    "def_zh": "輪到自己走時無子可動。在象棋中算輸；在國際象棋中則是和局。",
-   "def_zh_hans": "轮到自己走时无子可动。在象棋中算输；在国际象棋中则是和局。"
+   "def_zh_hans": "轮到自己走时无子可动。在象棋中算输；在国际象棋中则是和局。",
+   "def_yue": "輪到自己走時無子可動。在象棋中算輸；在國際象棋中則是和局。"
   },
   {
    "id": "perpetual-check",
@@ -2063,7 +2129,8 @@
    ],
    "def": "Checking again and again without end. It is forbidden, and the side giving the checks must change course or lose.",
    "def_zh": "一再反覆將軍，沒完沒了。這是禁止的：將軍的一方必須變着，否則判負。",
-   "def_zh_hans": "一再反复将军，没完没了。这是禁止的：将军的一方必须变着，否则判负。"
+   "def_zh_hans": "一再反复将军，没完没了。这是禁止的：将军的一方必须变着，否则判负。",
+   "def_yue": "一再反覆將軍，沒完沒了。這是禁止的：將軍的一方必須變着，否則判負。"
   },
   {
    "id": "face-off",
@@ -2084,7 +2151,8 @@
    ],
    "def": "The two generals on one file with nothing between them, face to face. No move may leave them so.",
    "def_zh": "兩帥在同一直線上，中間沒有棋子相隔，面對面。任何走法都不能造成這種局面。",
-   "def_zh_hans": "两帅在同一直线上，中间没有棋子相隔，面对面。任何走法都不能造成这种局面。"
+   "def_zh_hans": "两帅在同一直线上，中间没有棋子相隔，面对面。任何走法都不能造成这种局面。",
+   "def_yue": "兩帥在同一直線上，中間沒有棋子相隔，面對面。任何走法都不能造成這種局面。"
   },
   {
    "id": "first",
@@ -2099,7 +2167,8 @@
    ],
    "def": "First, ahead of the other. The side that moves first is 先手, the first hand, and the word has come to mean holding the initiative.",
    "def_zh": "在前，領先。下棋時先走的一方叫「先手」，後來也比喻搶先取得主動。",
-   "def_zh_hans": "在前，领先。下棋时先走的一方叫“先手”，后来也比喻抢先取得主动。"
+   "def_zh_hans": "在前，领先。下棋时先走的一方叫“先手”，后来也比喻抢先取得主动。",
+   "def_yue": "在前，領先。下棋時先走的一方叫「先手」，後來也比喻搶先取得主動。"
   },
   {
    "id": "eat",
@@ -2114,7 +2183,8 @@
    ],
    "def": "To eat. In Mandarin it is the word for a capture: a piece taken is a piece eaten. Cantonese reads 吃 as hek3, but at the board players say 食 sik6, which means to eat as well.",
    "def_zh": "進食。普通話下棋，把對方的棋子拿走叫「吃」。粵語「吃」讀 hek3，但下棋時說「食」（sik6），也是吃的意思。",
-   "def_zh_hans": "进食。普通话下棋，把对方的棋子拿走叫“吃”。粤语“吃”读 hek3，但下棋时说“食”（sik6），也是吃的意思。"
+   "def_zh_hans": "进食。普通话下棋，把对方的棋子拿走叫“吃”。粤语“吃”读 hek3，但下棋时说“食”（sik6），也是吃的意思。",
+   "def_yue": "進食。普通話下棋，把對方的棋子拿走叫「吃」。粵語「吃」讀 hek3，但下棋時說「食」（sik6），也是吃的意思。"
   },
   {
    "id": "trapped",
@@ -2129,7 +2199,8 @@
    ],
    "def": "Hemmed in, with nowhere to go. Stalemate is 困斃, trapped to death, and the side left with no legal move loses.",
    "def_zh": "被圍困，走投無路。象棋的「困斃」就是困死：輪到走棋卻無子可動的一方，便算輸。",
-   "def_zh_hans": "被围困，走投无路。象棋的“困毙”就是困死：轮到走棋却无子可动的一方，便算输。"
+   "def_zh_hans": "被围困，走投无路。象棋的“困毙”就是困死：轮到走棋却无子可动的一方，便算输。",
+   "def_yue": "被圍困，走投無路。象棋的「困斃」就是困死：輪到走棋卻無子可動的一方，便算輸。"
   },
   {
    "id": "stop",
@@ -2144,7 +2215,8 @@
    ],
    "def": "To stop. Checking the same way again and again must stop, and the side giving the checks changes course or loses.",
    "def_zh": "停止。同樣的將軍不可一再重複：將軍的一方必須變着，否則判負。",
-   "def_zh_hans": "停止。同样的将军不可一再重复：将军的一方必须变着，否则判负。"
+   "def_zh_hans": "停止。同样的将军不可一再重复：将军的一方必须变着，否则判负。",
+   "def_yue": "停止。同樣的將軍不可一再重複：將軍的一方必須變着，否則判負。"
   },
   {
    "id": "oracle-bone",
@@ -2163,7 +2235,8 @@
    ],
    "def": "The oldest Chinese writing, carved on turtle shells and ox bones for divination in the late Shang dynasty, about 1250–1050 BC.",
    "def_zh": "最古老的漢字，商代晚期（約公元前 1250 至前 1050 年）刻在龜甲和獸骨上，用於占卜。",
-   "def_zh_hans": "最古老的汉字，商代晚期（约公元前 1250 至前 1050 年）刻在龟甲和兽骨上，用于占卜。"
+   "def_zh_hans": "最古老的汉字，商代晚期（约公元前 1250 至前 1050 年）刻在龟甲和兽骨上，用于占卜。",
+   "def_yue": "最古老的漢字，商代晚期（約公元前 1250 至前 1050 年）刻在龜甲和獸骨上，用於占卜。"
   },
   {
    "id": "bronze-script",
@@ -2180,7 +2253,8 @@
    ],
    "def": "Inscriptions cast into ritual bronze vessels, mostly of the Western Zhou dynasty (about 1046–771 BC).",
    "def_zh": "鑄在青銅禮器上的銘文，主要屬西周（約公元前 1046 至前 771 年）。",
-   "def_zh_hans": "铸在青铜礼器上的铭文，主要属西周（约公元前 1046 至前 771 年）。"
+   "def_zh_hans": "铸在青铜礼器上的铭文，主要属西周（约公元前 1046 至前 771 年）。",
+   "def_yue": "鑄在青銅禮器上的銘文，主要屬西周（約公元前 1046 至前 771 年）。"
   },
   {
    "id": "seal-script",
@@ -2197,7 +2271,8 @@
    ],
    "def": "The script the state of Qin made standard when it unified China in 221 BC. Seal carvers still cut it today.",
    "def_zh": "秦於公元前 221 年統一中國時定為標準的字體。今天刻印章，仍然用它。",
-   "def_zh_hans": "秦于公元前 221 年统一中国时定为标准的字体。今天刻印章，仍然用它。"
+   "def_zh_hans": "秦于公元前 221 年统一中国时定为标准的字体。今天刻印章，仍然用它。",
+   "def_yue": "秦於公元前 221 年統一中國時定為標準的字體。今天刻印章，仍然用它。"
   },
   {
    "id": "regular-script",
@@ -2214,7 +2289,8 @@
    ],
    "def": "The script that has been the standard since about the 4th century AD, and the one children learn at school. The site's own characters are set in a regular-script font.",
    "def_zh": "約公元四世紀以來的標準字體，也是學校教的字體。本網站的漢字以楷書字型排印。",
-   "def_zh_hans": "约公元四世纪以来的标准字体，也是学校教的字体。本网站的汉字以楷书字体排印。"
+   "def_zh_hans": "约公元四世纪以来的标准字体，也是学校教的字体。本网站的汉字以楷书字体排印。",
+   "def_yue": "約公元四世紀以來的標準字體，也是學校教的字體。本網站的漢字以楷書字型排印。"
   },
   {
    "id": "simplified",
@@ -2233,7 +2309,8 @@
    ],
    "def": "The forms used in mainland China and Singapore since the 1950s and 60s. On every piece's rim, the simplified character stands beside its Mandarin reading.",
    "def_zh": "中國內地和新加坡自 1950、60 年代起使用的字形。每枚棋子的邊上，簡體字都配着普通話讀音。",
-   "def_zh_hans": "中国内地和新加坡自 1950、60 年代起使用的字形。每枚棋子的边上，简体字都配着普通话读音。"
+   "def_zh_hans": "中国内地和新加坡自 1950、60 年代起使用的字形。每枚棋子的边上，简体字都配着普通话读音。",
+   "def_yue": "中國內地和新加坡自 1950、60 年代起使用的字形。每枚棋子的邊上，簡體字都配着普通話讀音。"
   },
   {
    "id": "traditional",
@@ -2252,7 +2329,8 @@
    ],
    "def": "The forms used in Hong Kong, Macau and Taiwan, and in older writing everywhere. On every piece's rim, the traditional character stands beside its Cantonese reading.",
    "def_zh": "香港、澳門和台灣使用的字形，也見於各地的舊文獻。每枚棋子的邊上，繁體字都配着粵語讀音。",
-   "def_zh_hans": "香港、澳门和台湾使用的字形，也见于各地的旧文献。每枚棋子的边上，繁体字都配着粤语读音。"
+   "def_zh_hans": "香港、澳门和台湾使用的字形，也见于各地的旧文献。每枚棋子的边上，繁体字都配着粤语读音。",
+   "def_yue": "香港、澳門和台灣使用的字形，也見於各地的舊文獻。每枚棋子的邊上，繁體字都配着粵語讀音。"
   },
   {
    "id": "pinyin",
@@ -2269,7 +2347,8 @@
    ],
    "def": "The standard way of writing Mandarin in the Latin alphabet, with tone marks over the vowels: mā má mǎ mà.",
    "def_zh": "以拉丁字母拼寫普通話的標準方案，聲調符號標在元音上：mā má mǎ mà。",
-   "def_zh_hans": "以拉丁字母拼写普通话的标准方案，声调符号标在元音上：mā má mǎ mà。"
+   "def_zh_hans": "以拉丁字母拼写普通话的标准方案，声调符号标在元音上：mā má mǎ mà。",
+   "def_yue": "以拉丁字母拼寫普通話的標準方案，聲調符號標在元音上：mā má mǎ mà。"
   },
   {
    "id": "jyutping",
@@ -2286,7 +2365,8 @@
    ],
    "def": "The Linguistic Society of Hong Kong's way of writing Cantonese in the Latin alphabet (1993), with the tone as a number from 1 to 6.",
    "def_zh": "香港語言學學會（1993 年）制定的粵語拉丁字母拼寫方案，聲調以 1 至 6 的數字表示。",
-   "def_zh_hans": "香港语言学学会（1993 年）制定的粤语拉丁字母拼写方案，声调以 1 至 6 的数字表示。"
+   "def_zh_hans": "香港语言学学会（1993 年）制定的粤语拉丁字母拼写方案，声调以 1 至 6 的数字表示。",
+   "def_yue": "香港語言學學會（1993 年）制定的粵語拉丁字母拼寫方案，聲調以 1 至 6 的數字表示。"
   },
   {
    "id": "mandarin",
@@ -2305,7 +2385,8 @@
    ],
    "def": "Standard Chinese, the common language of mainland China, Taiwan and Singapore. Its readings sit above the characters on this site.",
    "def_zh": "標準漢語，中國內地、台灣和新加坡的通用語言。本網站把它的讀音標在漢字上方。",
-   "def_zh_hans": "标准汉语，中国内地、台湾和新加坡的通用语言。本网站把它的读音标在汉字上方。"
+   "def_zh_hans": "标准汉语，中国内地、台湾和新加坡的通用语言。本网站把它的读音标在汉字上方。",
+   "def_yue": "標準漢語，中國內地、台灣和新加坡的通用語言。本網站把它的讀音標在漢字上方。"
   },
   {
    "id": "cantonese",
@@ -2322,7 +2403,8 @@
    ],
    "def": "The language of Guangdong, Hong Kong and Macau, with six tones. Its readings sit below the characters on this site.",
    "def_zh": "廣東、香港和澳門的語言，有六個聲調。本網站把它的讀音標在漢字下方。",
-   "def_zh_hans": "广东、香港和澳门的语言，有六个声调。本网站把它的读音标在汉字下方。"
+   "def_zh_hans": "广东、香港和澳门的语言，有六个声调。本网站把它的读音标在汉字下方。",
+   "def_yue": "廣東、香港和澳門的語言，有六個聲調。本網站把它的讀音標在漢字下方。"
   },
   {
    "id": "idiom",
@@ -2339,7 +2421,8 @@
    ],
    "def": "A fixed phrase, usually four characters long and often drawn from an old story. The sayings under the pieces are idioms and proverbs of this kind.",
    "def_zh": "固定的詞組，通常四個字，多出自古代故事。棋子底面的四字句，就是這一類成語和俗語。",
-   "def_zh_hans": "固定的词组，通常四个字，多出自古代故事。棋子底面的四字句，就是这一类成语和俗语。"
+   "def_zh_hans": "固定的词组，通常四个字，多出自古代故事。棋子底面的四字句，就是这一类成语和俗语。",
+   "def_yue": "固定的詞組，通常四個字，多出自古代故事。棋子底面的四字句，就是這一類成語和俗語。"
   }
  ],
  "notation": {

@@ -502,7 +502,7 @@ export function fact(f, C) {
       : t("The cannon now faces the {piece} with nothing between them."), { piece: nm(f.general) });
     case "opening": {
       // the gloss as it reads for the move played (asPlayed): never the book's move when its mirror is on the board
-      const o = f.opening, name = C.hans ? o.name : o.trad, gloss = asPlayed(C.en ? o.en : (C.hans && o.en_zh_hans) || o.en_zh, f.as);
+      const o = f.opening, name = C.hans ? o.name : o.trad, gloss = asPlayed(C.en ? o.en : (C.hans && o.en_zh_hans) || (C.yue && o.en_yue) || o.en_zh, f.as);
       return fill(t("It opens with {name} ({reading}). {gloss}"), { name, reading: o.pinyin, gloss });
     }
     case "develops": return fill(t("It brings the {piece} out. From home it could reach {before}; now it reaches {after}."),

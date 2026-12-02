@@ -40,8 +40,10 @@ export function tap(state, x, y, { pos, you, canMove, legal }) {
 /** A hint has come: its piece is shown, ready for the one tap that plays it, and any card closes. */
 export const hinted = (state, m) => ({ sel: { x: m.from.x, y: m.from.y }, card: false, play: null });
 
-// a field in the page's language: English, Traditional (the "_zh" fields) or Simplified ("_zh_hans")
-const zh = (o, f, lang) => (lang === "zh-Hans" && o[f + "_zh_hans"]) || (lang === "zh-Hant" && o[f + "_zh"]) || o[f];
+// a field in the page's language: English, Traditional (the "_zh" fields), Simplified ("_zh_hans") or Cantonese
+// ("_yue", else the Traditional)
+const zh = (o, f, lang) => (lang === "zh-Hans" && o[f + "_zh_hans"]) || (lang === "yue-Hant" && o[f + "_yue"]) ||
+  ((lang === "zh-Hant" || lang === "yue-Hant") && o[f + "_zh"]) || o[f];
 // the start of a story, as the card has room for: its first sentence, or two when the first is only a few words
 // ("Its origin is contested.")
 function first(s, lang) {
@@ -52,7 +54,7 @@ function first(s, lang) {
 }
 
 /**
- * What the card for `side`'s `kind` says, in `lang` ("en", "zh-Hant", "zh-Hans"): {id, side, char, pinyin, jyutping,
+ * What the card for `side`'s `kind` says, in `lang` ("en", "zh-Hant", "zh-Hans", "yue-Hant"): {id, side, char, pinyin, jyutping,
  * top (what the top shows), story (its first sentence), rule, saying ({text, pinyin, jyutping, def}, for the horse and
  * the elephant), guide (the move diagram's spec)}. data: data/set.json; guide: data/move-guide.json.
  */

@@ -170,7 +170,11 @@ window.XQ_HEAR = (() => {
   const t = s => T[s] || s;
   const tr = t;
   // a data field in the page's language; the English word itself stays English, so each card is bilingual
-  const zh = (o, f) => (LANG === "zh-Hans" && o[f + "_zh_hans"]) || (LANG === "zh-Hant" && o[f + "_zh"]) || o[f];
+  const zh = (o, f) => (LANG === "zh-Hans" && o[f + "_zh_hans"]) || (LANG === "yue-Hant" && o[f + "_yue"]) ||
+    ((LANG === "zh-Hant" || LANG === "yue-Hant") && o[f + "_zh"]) || o[f];
+  // the readings' order, top first: Jyutping leads on the Cantonese pages (src/i18n.py sets html[data-readings]), so
+  // there a word's Cantonese row comes before its Mandarin one
+  const JP_FIRST = /^jyutping/.test(document.documentElement.dataset.readings || "");
   // the site's one close mark, as the play page's panels draw it
   const XICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>';
   const HEAR = window.XQ_HEAR;
@@ -192,7 +196,9 @@ window.XQ_HEAR = (() => {
   const word = (trad, simp) => `<div class="tc-big"><b lang="${ZH}">${esc(big(trad, simp))}</b>${dash(big(trad, simp), HANS ? trad : simp)}</div>`;
   const line = (k, reading, said, named, w = "") => !reading ? "" : `<div class="tc-reading"><span class="tc-label">${esc(tr(k === "cmn" ? "Mandarin" : "Cantonese"))}</span>` +
     `<span class="tc-rd">${w}${esc(reading)}</span>${HEAR && said ? HEAR.button(k, said, named, reading) : ""}</div>`;
-  const lines = (trad, simp, py, jp) => `<div class="tc-readings">${line("cmn", py, simp || trad, big(trad, simp))}${line("yue", jp, trad, big(trad, simp))}</div>`;
+  // (the Cantonese pages lead with Cantonese's line: JP_FIRST)
+  const lines = (trad, simp, py, jp) => { const l = [line("cmn", py, simp || trad, big(trad, simp)), line("yue", jp, trad, big(trad, simp))];
+    return `<div class="tc-readings">${(JP_FIRST ? l.reverse() : l).join("")}</div>`; };
   const join = r => Array.isArray(r) ? r.join(" ") : r;
   const entry = html => `<div class="tc-entry">${html}</div>`;  // the word and its lines: side by side on a phone on its side
   let data = null;
@@ -231,9 +237,10 @@ window.XQ_HEAR = (() => {
       const t = data.talk.find(x => x.en === g.talk);
       // each language its own word: Mandarin's 吃, Cantonese's 食
       const w = (x, lang) => `<b class="tc-word" lang="${lang}">${esc(x)}</b>`;
-      return { en: t.en, kind: "", def: zh(g, "def"), body: `<div class="tc-readings">` +
-        line("cmn", t.mandarin[1], t.mandarin[0], t.mandarin[0], w(t.mandarin[0], "zh-Hans")) +
-        line("yue", t.cantonese[1], t.cantonese[0], t.cantonese[0], w(t.cantonese[0], "zh-Hant")) + `</div>` };
+      // (the Cantonese pages lead with Cantonese's line: JP_FIRST)
+      const ls = [line("cmn", t.mandarin[1], t.mandarin[0], t.mandarin[0], w(t.mandarin[0], "zh-Hans")),
+        line("yue", t.cantonese[1], t.cantonese[0], t.cantonese[0], w(t.cantonese[0], "zh-Hant"))];
+      return { en: t.en, kind: "", def: zh(g, "def"), body: `<div class="tc-readings">` + (JP_FIRST ? ls.reverse() : ls).join("") + `</div>` };
     }
     if (g.mark) {
       const m = data.site_marks.find(x => x.text === g.mark);

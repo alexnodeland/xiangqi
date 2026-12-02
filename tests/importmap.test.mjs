@@ -8,7 +8,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 
 const dir = p => new URL("../" + p, import.meta.url);
-const pages = ["", "zh-hant/", "zh-hans/"].flatMap(d => readdirSync(dir("docs/" + d)).filter(f => f.endsWith(".html")).map(f => "docs/" + d + f));
+const pages = ["", "zh-hant/", "zh-hans/", "yue/"].flatMap(d => readdirSync(dir("docs/" + d)).filter(f => f.endsWith(".html")).map(f => "docs/" + d + f));
 
 test("every page's import map comes before any module script or preload", () => {
   let maps = 0;

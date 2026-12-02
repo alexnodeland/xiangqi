@@ -72,7 +72,7 @@ def test_the_files_are_bundled_small_and_the_site_copy_is_the_manifests():
 
 
 def test_each_recording_is_credited_on_the_sources_page():
-    for d in ("", "zh-hant/", "zh-hans/"):
+    for d in ("", "zh-hant/", "zh-hans/", "yue/"):
         html = (DOCS / d / "sources.html").read_text(encoding="utf-8")
         assert 'id="src-recordings"' in html, d
         for e in MANIFEST["yue"]:
