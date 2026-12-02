@@ -236,11 +236,11 @@ p{max-width:66ch}
 .ways-foot[open] summary{background:none}
 .ways-foot .waymenu{top:auto;bottom:calc(100% + 6px);left:0;right:auto}
 @media(hover:hover){.ways-foot summary:hover{background:none;color:var(--ink)}}
-/* over a page's head slab the bar is the slab's; as soon as anything scrolls under it, it is the page's glass, so no
-   text passes behind its links (bar.js adds .under) */
+/* over a page's head slab the bar is the slab's; as soon as anything scrolls under it, it is the page's own ground, opaque, so
+   no text shows behind its links (a 92 % glass let the hero's buttons ghost through in WebKit) (bar.js adds .under) */
 .site-nav.under:not(.past):has(~ main > section.slab:first-of-type){--bar-ink:var(--ink);--bar-mute:var(--mute);--bar-wash:var(--edge-08);
-  --bar-cur:var(--bronze);--bar-brand:var(--mark);--focus:var(--bronze);background:color-mix(in srgb,var(--bg) 92%,transparent);
-  backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px);border-bottom-color:var(--rule)}
+  --bar-cur:var(--bronze);--bar-brand:var(--mark);--focus:var(--bronze);background:var(--bg);
+  backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom-color:var(--rule)}
 
 /* --- the reading stack: pinyin over each character, Jyutping under it, as on the pieces' rims ---------------- */
 .say{display:inline-flex;align-items:flex-end;gap:.14em;font-family:var(--kai);line-height:1}
