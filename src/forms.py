@@ -16,9 +16,9 @@ drawn by hand:
            line, then the brush (thin strokes thickened along their skeleton, heavy ones eroded, a cast blob kept). So
            one form follows the next without jumping in size, and the line visibly thickens from knife to cast, evens
            out, and comes to the brush: that difference is part of what the hero shows.
-           Each form, the kaishu too, also gets its stroke lines (its skeleton, split where strokes meet, each drawn
-           from its top or left end, in order from the top, then the left), which the page draws in, one after
-           another, to write the form.
+           Each form, the kaishu too, also gets its stroke lines (its skeleton, split where strokes meet, gathered
+           into strokes placed by hand: the kaishu's in its standard order, the ancient forms' in a reconstructed one,
+           ANCIENT_ORDER), which the page draws in, one after another, to write the form.
   RUBBINGS the forms behind the chapters' marks, shown faint (as found: the tracing's own weights).
   WELLS    every form the tray's well floors show (src/glyphs.py LINEAGE, read from its source, so the Learn page's
            wells and the printed floors are one list), for the Learn page, where a piece lifted from its well shows
@@ -86,7 +86,7 @@ SLIVER = 0.06 * KAI_SIZE  # units: a piece of skeleton between two joins shorter
 # 2026-12-01 at https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?WORD=象: 丿 ㇇ 丨 ㇕ 丨 一 丿 ㇁ 丿 丿 丿 ㇏.
 # Each stroke is placed by hand on this font's own glyph as the points it passes through, in the order it is written
 # (thousandths of an em from the text's start and baseline, y down); the skeleton's pieces are given to the stroke
-# they lie along. The ancient forms have no standard order: theirs is drawn from the top, then from the left.
+# they lie along. The ancient forms have no standard order: theirs is reconstructed (ANCIENT_ORDER, below).
 KAI_ORDER = [
     ("丿", [(428, -812), (415, -709), (258, -574), (98, -506)]),
     ("㇇", [(415, -708), (662, -698), (559, -588)]),
@@ -103,6 +103,55 @@ KAI_ORDER = [
     ("㇏", [(546, -177), (957, -42)]),
 ]
 KAI_FIT = 0.06 * KAI_SIZE  # units: every piece of the kaishu's skeleton lies this close to the stroke it is given
+# The ancient forms have no attested stroke order: nobody recorded how a knife cut the oracle bone's elephant,
+# how the bronze's mould was drawn, or how a seal hand wrote. These orders are RECONSTRUCTIONS, placed by hand
+# as the kaishu's are (the points each stroke passes through, in the order and direction it is written; sheet
+# units, y down), each stroke one continuous line through its skeleton's pieces. The oracle-bone elephant,
+# drawn on end (trunk at the top, feet to the left): the trunk from its curled tip down to the head; the
+# head's outline; the face and the tusk out of it; the body as one line down its belly, across its rump and up
+# its back; the two legs out of the body; the tail and its tuft. The bronze and the seal, which the kaishu
+# grew out of, follow the order the kaishu keeps for the same parts (top to bottom, left to right, outer
+# before inner, each long curve one stroke): the top's 丿 and its hook; the head (its left, its top and right,
+# its middle, its foot); then the body: the first 丿, the spine, the 丿s, the short 丿 at the right, and the ㇏
+# (the seal's right-hand hook stands for it).
+ANCIENT_ORDER = {
+    "xiang-oracle": [
+        ("trunk", [(580, 470), (534, 222), (700, 240), (880, 380), (960, 620), (1100, 740), (1298, 812)]),
+        ("head", [(1298, 812), (1430, 830), (1475, 950), (1440, 1060), (1302, 1074), (1256, 1028)]),
+        ("face and tusk", [(1298, 812), (1270, 920), (1256, 1026), (1230, 1028), (1100, 930), (982, 838)]),
+        ("body", [(1230, 1028), (1034, 1088), (1040, 1400), (1054, 1668), (1232, 1740), (1290, 1400), (1300, 1076)]),
+        ("front leg", [(1034, 1088), (820, 1030), (634, 978)]),
+        ("hind leg", [(1052, 1668), (850, 1645), (654, 1630)]),
+        ("tail", [(1232, 1742), (1130, 1870), (1026, 1972), (1040, 2070), (1056, 2168), (1114, 2172)]),
+        ("tuft", [(1016, 1972), (830, 1962), (652, 1950)]),
+        ("tuft", [(1016, 1972), (920, 2040), (816, 2110)]),
+        ("tuft", [(1054, 2168), (994, 2210)]),
+    ],
+    "xiang-bronze": [
+        ("㇇", [(314, 340), (800, 300), (1346, 338), (1290, 560), (1150, 852)]),
+        ("丨", [(668, 686), (666, 786), (680, 1000), (712, 1194)]),
+        ("㇕", [(668, 786), (900, 820), (1150, 852), (1158, 940), (1050, 1100), (920, 1210)]),
+        ("一", [(712, 1194), (918, 1212)]),
+        ("丿", [(710, 1194), (520, 1400), (320, 1598)]),
+        ("㇁", [(920, 1212), (1040, 1330), (1134, 1486), (1220, 1700), (1268, 1944), (1268, 2184)]),
+        ("丿", [(1134, 1486), (850, 1650), (550, 1806)]),
+        ("丿", [(1254, 1958), (1050, 2030), (842, 2104)]),
+        ("丿", [(1640, 766), (1400, 860), (1158, 942)]),
+        ("㇏", [(1270, 1946), (1480, 2020), (1682, 2096)]),
+    ],
+    "xiang-seal": [
+        ("丿", [(668, 207), (851, 322), (700, 520), (560, 620), (402, 924)]),
+        ("㇇", [(852, 322), (1200, 280), (1480, 270), (1530, 400), (1400, 470), (1150, 530), (1078, 671)]),
+        ("丨", [(1065, 682), (800, 700), (660, 800), (680, 940), (990, 1012)]),
+        ("㇕", [(1079, 672), (1450, 690), (1560, 820), (1500, 930), (1209, 954)]),
+        ("丨", [(1066, 683), (1060, 860), (990, 1012)]),
+        ("丿", [(989, 1109), (700, 1230), (433, 1332)]),
+        ("㇁", [(990, 1012), (990, 1108), (1101, 1281), (1209, 1449), (1199, 1494), (1100, 1850), (1000, 2192)]),
+        ("丿", [(1101, 1282), (760, 1450), (421, 1616)]),
+        ("丿", [(1198, 1495), (850, 1760), (505, 2034)]),
+        ("㇏", [(1209, 1449), (1400, 1470), (1558, 1529), (1530, 1780), (1502, 2023)]),
+    ],
+}
 
 checks = []
 
@@ -287,11 +336,16 @@ def along(pts, line):
 
 
 def in_order(pieces, order, x, y):
-    """The kaishu's skeleton pieces gathered into its strokes, in its standard order: each piece to the stroke it lies
-    along (KAI_ORDER, placed on the glyph by hand), each stroke one line through its pieces in the direction it is
-    written. Returns the lines and the worst distance of a piece from its stroke (units)."""
+    """The kaishu's skeleton pieces gathered into its strokes, in its standard order (KAI_ORDER, in thousandths of an
+    em from the text's start (x) and baseline (y)): see gather()."""
     k = KAI_SIZE / 1000
-    guides = [[(x + gx * k, y + gy * k) for gx, gy in pts] for _, pts in order]
+    return gather(pieces, [[(x + gx * k, y + gy * k) for gx, gy in pts] for _, pts in order])
+
+
+def gather(pieces, guides):
+    """A form's skeleton pieces gathered into its strokes: each piece to the stroke it lies along (the guides, placed on
+    the form by hand, in sheet units), each stroke one line through its pieces in the direction it is written. Returns
+    the lines and the worst distance of a piece from its stroke (units)."""
     strokes = [[] for _ in guides]
     worst = 0.0
     for ln in pieces:
@@ -300,7 +354,9 @@ def in_order(pieces, order, x, y):
         i = int(np.argmin(mean))
         worst = max(worst, mean[i])
         (_, a0), (_, a1) = fits[i][0], fits[i][-1]
-        strokes[i].append((min(a0, a1), ln if a0 <= a1 else ln[::-1]))
+        # in order of where each piece's middle lies along the stroke: a short spur at a corner (the ㇇'s overhang)
+        # comes before the long run past it, so the line never ends with a flick back
+        strokes[i].append(((a0 + a1) / 2, ln if a0 <= a1 else ln[::-1]))
     lines = []
     for parts in strokes:
         pts = [p for _, ln in sorted(parts, key=lambda t: t[0]) for p in ln]
@@ -377,7 +433,13 @@ for fid, (char, script) in LINEAGE.items():
     h, w = mask.shape
     x0, y0 = CX - w / PX / 2, CY - h / PX / 2
     polys = outline(mask, x0, y0)
-    lines, reveal = stroke_lines(mask, x0, y0, after)
+    pieces, reveal = stroke_lines(mask, x0, y0, after, merge=False)
+    order = ANCIENT_ORDER[fid]
+    lines, fit = gather(pieces, [pts for _, pts in order])
+    check("%s in its reconstructed order" % fid, all(lines) and fit <= KAI_FIT,
+          "%d strokes, each with its pieces (%d pieces); the farthest piece %.0f units from its stroke (at most %.0f)"
+          % (sum(1 for ln in lines if ln), len(pieces), fit, KAI_FIT))
+    lines = [[(round(x, 1), round(y, 1)) for x, y in ln] for ln in lines if ln]
     bx0, by0, bx1, by1 = bounds(polys)
     forms[fid] = {"char": char, "script": script, "file": "%s-%s.svg" % (char, script), "use": "lineage",
                   "stroke_before": round(before, 1), "stroke": round(after, 1), "lines": lines, "reveal": reveal,

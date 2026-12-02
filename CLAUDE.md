@@ -76,20 +76,36 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - **The head** is the brown page head: "A chess set you learn to read." (the H1; 象棋 is the brand and the H1's
     hidden name), one sentence, Learn the pieces and Build it; and **象 grows up**, the site's one orchestrated
     moment. The character at monument size sits on the board's palace (the 米字格 children write in), with its
-    readings and a scale of four stops (oracle bone, bronze, seal, today; the dates are the glossary's). On load it
-    writes the oracle-bone elephant, then the bronze, the seal and the kaishu, once, in about 4 s, each along its
-    own stroke lines (a mask over the real outline), the one before receding. Then a hand scrubs the scale or taps a
-    stop, and the arrow keys move along it. On the oracle stop, "Stand it up" turns the elephant written on end, as a
+    readings and a scale of four stops (oracle bone, bronze, seal, today; the dates are the glossary's). It cycles
+    (Alex, 2026-12-02): it writes the oracle-bone elephant, then the bronze, the seal and the kaishu, each along its
+    own stroke lines (a mask over the real outline) in about 2.5 s and held 1.5 s (the kaishu 2.6 s), the one before
+    receding, then the oracle bone again as the kaishu recedes, for as long as the head is on screen and the tab
+    shown (paused otherwise; a hold draws no frames). A hand takes it over (a tap on a stop, a drag along the scale,
+    the arrow keys, Stand it up) and the cycle goes on from that stop about 8 s after the last touch. The strokes run
+    in order: the kaishu's in the MOE standard order, each in its own direction; the ancient forms' in a
+    RECONSTRUCTED order (there is none attested: `src/forms.py` ANCIENT_ORDER, placed by hand as the kaishu's are,
+    each stroke one continuous line, the bronze and the seal following the kaishu's order for the same parts), each
+    form's check that every piece of its skeleton is gathered into a stroke. On the oracle stop, "Stand it up" turns the elephant written on end, as a
     reading aid that is never the default. Reduced motion or no script: the kaishu. The forms are `src/forms.py`'s
     (`just art`: the three traced forms, each brought to its script's weight; the stroke lines; the kaishu's from its
-    own glyph, `fonts/LXGWWenKaiTC-Regular-xiang.ttf`, in the MOE standard order), sheeted by `src/face_web.py` into
+    own glyph, `fonts/LXGWWenKaiTC-Regular-xiang.ttf`, in the MOE standard order; a stroke's pieces in the order their
+    middles lie along it, so a spur at a corner never ends the line with a flick back), sheeted by `src/face_web.py` into
     `docs/data/forms.svg` and written inline into the page between its forms markers by `src/i18n.py`
     (`with_forms()`, which `just i18n --check` holds); the kaishu is the font's own, set where forms.py measured it.
   - **One object, one scroll** (`js/story.js`, Alex 2026-12-01): after the head the page is the real set on a stage
     that stays on screen (sticky, `.story-stage`) while the chapters' words pass it, and the set moves through its real
     states as the reader scrolls. **The scroll is the only clock**: each block names the span of the timeline it plays
-    (`data-t="from to"`), and where it stands against a line a fifth of the stage down sets T (0 to 7); the set is
-    loops.js `SHOTS.story` drawn by `stand()`, a frame a hundredth of T: 0 the case closed on the table (its faces are
+    (`data-t="from to"`, T 0 to 7) and plays it while its words are held on the screen (sticky), from held to let go,
+    never past its half's stage leaving (a block without words, the close, as it passes a line a fifth of the stage
+    down); between two blocks the set holds while one's words leave and the next's come. story.js measures that
+    geometry once and again only when a box of the story changes size (ResizeObserver; the layout is in svh, so a
+    phone's toolbar moves nothing), and maps `scrollY` to T with no layout read in a frame; a frame is drawn only when
+    T, the box, the shade or the hand changed, at T itself, never rounded (DIRECTION.md "Performance"). The set is
+    loops.js `SHOTS.story` drawn by `stand()` from the **light models** (`docs/models/lite`, `just lite`:
+    `src/lite_models.py`, Blender's decimate of the committed models, each part to a share of its triangles, half A's
+    tray body whole for its round wells; 0.8 M triangles a pass instead of 3.5 M, 1.9 MB instead of 6; lite.json holds
+    each to its full model's sha-256, `tests/test_objects.py`; the chariot taken apart is the full sliced one), a frame
+    a hundredth of T: 0 the case closed on the table (its faces are
     the case's outside); 1 opened on its hinge, trays up, the pieces in half A's wells and the guide in the lid; 2 the
     pieces carried out and set on the table beside it, red to the left, the wells' lineage bare and seen close; 3 the open board
     turned over in the hands (briefly on edge, its shadow lighter), face up on its feet; 4 the pieces arcing onto their
@@ -97,18 +113,23 @@ site use the custom domain, and `tests/test_site.py` holds that.
     file by file, never a colour between two, `uWipe` in the slots' shaders); the red chariot lifted off and set
     on the table beside the board, and taken apart as it was printed (below) and closed again (5 to 6), with quiet
     leaders to "2.6 mm / Steel disc" and "8.6 mm / Magnet" while it's apart (`.leaders`, placed each frame from
-    loops.js `marks()`; hidden below 480 px), **in the reader's hand** while it's held (`.hand`: Turn it over, the arrow keys on it, or a sideways drag on the
+    loops.js `marks()`; hidden below 480 px and on a phone on its side, where they'd pass the screen's edge), **in the reader's hand** while it's held (`.hand`: Turn it over, the arrow keys on it, or a sideways drag on the
     set; WCAG 2.5.7), set back; and a slow orbit (6 to 7) as the colophon comes. The camera's poses are in the shot
     (`views`), in a square frame that every box keeps whole (stand()'s `aspect: 1`, as the stills' `object-fit:
     contain`). **Two halves round the river** (each a `.story-half`; `.story` alone is the Learn card's paragraph): Learn
     and Play in `#story`, the river slab between (nothing ever over it), Design, Build and the close in `.story-b`; each half has its own stage, and the one live canvas moves to the
-    half on screen (the other half, while on screen, shows its current frame, copied: at the river both are set up). **The head is option B** (Alex's choice): `#story` starts a quarter of its stage up the head, and
-    the case, closed and high in its first frame, rests across the head's lower edge, half on the slab and half on the
-    page, its shadow on both (the head's 象 is 18 svh shorter on a wide screen to leave it the first screen; on a
-    phone the stacked head is taller than a screen, so it comes with the first scroll). The chapters keep their marks,
+    half on screen (the other half, while on screen, shows its current frame, copied: at the river both are set up). **The case rests under the head** (Alex, 2026-12-02: the case over the card's edge read as a glitch on
+    his iPhone): the stage begins just under the head's card, the case shut and filling its first frame, and the story
+    moves the moment the case is in sight: from then to the first words held, the lead (T 0 to 0.4: it comes round and
+    its lid lifts), so there is no still stretch under the head. The chapters keep their marks,
     rubbings, headings, sentences and one button each; their one picture is the stage. On a wide screen the stage
     stands over the right six files with the words held on the first three; on a phone it's the top of the screen on
-    the ground's own colour, the words held under it (on a tall enough one).
+    the ground's own colour (40 svh, 38 under 600 px tall), the words held under it, whole: **the stage and a chapter's
+    mark, heading, sentences and button are on the screen together for the whole of its part** (Alex, 2026-12-02), at
+    320 x 568 up, in EN, 繁 and 简, the mark beside its heading at a phone's display size, Build's Turn it over beside
+    its button; on a phone on its side the words stand beside the stage. Where the stage stands beside the words (wide,
+    on its side) the last chapter of a half leaves it room to stay until its words have gone. Check a change at the
+    phone sizes and on its side, with the live set in (the hand's row) and a saved design (Design's note).
   - **Graceful by construction:** the page is whole with no script. Each stage holds a still of each of its states
     (`.poster[data-at]`: `docs/img/story/s<n>.webp`, the object alone with alpha, and `s<n>-shadow.webp`, its shadow as
     a mask site.css fills with `--obj-shade`), the nearest shown as the reader scrolls, crossfading; only the first loads
@@ -116,7 +137,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     (`uv run --script src/story_posters.py`: Chromium draws each named state with stand(), with its catcher and
     without, and `src/objects_web.py` packs them), so a still and the live set it gives way to are the same picture;
     run it after any change to the story shot or the states the page names. Reduced motion: the stills only. Save-Data
-    or a 2G/3G `effectiveType`: the stills too; three.js and the models (about 5.6 MB) load only on a fast line, once
+    or a 2G/3G `effectiveType`: the stills too; three.js and the models (about 3 MB: the light models 2.4 MB of it, the full ones were 6) load only on a fast line, once
     the page is idle, and the live set fades in. Where `navigator.connection` is missing (Safari, Firefox) the page's
     own first downloads judge the line (the document's and the first still's resource timing: a round trip over
     300 ms or under 2 Mbps keeps the stills; proved in Chromium with the property removed: none on Fast 3G, the set at
@@ -140,12 +161,16 @@ site use the custom domain, and `tests/test_site.py` holds that.
     same pose (`APART`, `CLEAR_CAMERA`, held equal by `tests/test_objects.py`). The original video
     (`media/explode.mp4`, render/animate.py) is still the earlier explode: re-rendering it is open.
   - **Objects on other pages** (`.obj[data-shot]`, the Build page's explode): story.js plays the shot's loop calmly by
-    the clock while the object is the page's most visible and on screen, in the reader's design, its poster (a still of
-    render/objects.py's in `docs/img/obj/`, or the page's own drawing) until then; given back off screen. Held by the
+    the clock while the object is the page's most visible and on screen, in the reader's design, its poster (the page's
+    own drawing, as the Build page's; or a still of render/objects.py's, which src/objects_web.py packs into
+    `docs/img/obj/`: no page stands one on a still now) until then; given back off screen. Held by the
     page's pause button (`data-held`, the `xq:hold` event), its clock stops. With reduced motion, or on a slow line, it
     stays its poster, but for a reader with a design whose poster is a still (the first theme's: one piece's model, about
     0.6 MB with three.js, so the colours follow theirs), and then with reduced motion as one frame, never moving; a
-    drawn poster (the Build page's) is in the reader's design already. A page that stands one needs three.js's import
+    drawn poster (the Build page's) is in the reader's design already. In a box much wider than its own frame (the
+    Build page's 2:1 drawing), a shot with a `fit` (loops.js `SHOTS.explode.fit`) fills the drawing's extent: stand()
+    measures the piece apart and held as the camera sees it and zooms and shifts the view (`setViewOffset`) so it is the
+    box's height and stands on the drawing's piece, its leaders where the drawing's words are. A page that stands one needs three.js's import
     map in its head (as index.html has) and `js/story.js` as a module; its `.leaders` markup (index.html's) is optional. The explode is not
     among renders.js's `LIVE` loops: animate.py's video and its passes are the earlier explode.
   - **Every model stands on the page as an object** (`.obj`, DIRECTION.md "Objects on the substrate"): a clear canvas
@@ -158,7 +183,11 @@ site use the custom domain, and `tests/test_site.py` holds that.
     `tests/test_studio.py`). A Blender still of an object (render/objects.py: the same camera and light, Khronos PBR
     Neutral, a transparent film with a shadow catcher, rendered with the catcher seen and not) is packed the same way
     into `docs/img/obj/` by src/objects_web.py; a still whose box isn't its frame's shape is contained in it, and a
-    view that passes its stage's edge fades there (`.story-obj > canvas`), never a straight cut.
+    view that passes its stage's edge fades there (`.story-obj > canvas`), never a straight cut. Its budget (loops.js
+    `stand()`): at most 1.5 pixels a CSS pixel on a touch screen, 2 elsewhere, always 4x multisampled (2026-12-02: at
+    1.5 without it the board's grid and inscriptions broke into dashes, which no pass after the fact can join; free on
+    a GPU, about a third of a megapixel); a software renderer (SwiftShader, where the GPU is blocklisted: asked once a
+    page by the renderer's name) at 1 and without multisampling, each sample of which it pays for on the CPU.
   - Keep it that way: anything more belongs on the page a chapter leads to. Old anchors go where their content went
     (the head script: `#board` to the Build page, `#play` to the guide, `#downloads` to Build).
   - `tests/test_site.py` holds the story (the halves, spans, stills, hooks), `tests/test_objects.py` the light, the
@@ -221,8 +250,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
   class="langs">` dropdown whose button shows 中 / EN, the page's language the brighter; `src/i18n.py` points its
   links at the same page in each language and names its button. On a phone (640 px and below) it shows only the other
   language's mark and is a direct switch, following the panel's own link (`bar.js`, so terms.js keeps the place).
-  Keep the bar the same on every page (a test holds it). The footer is a colophon (the 象棋 mark, one line, the links
-  as a quiet index of three rows, the small print), restyled from the same markup on every page.
+  Keep the bar the same on every page (a test holds it). The footer is a colophon (the 象棋 mark and its one line; one
+  quiet row of links: the code, the release, a print to report, the sources and credits; the licences, folded on a phone
+  beside the colourway line, open under the row on a wider screen), restyled from the same markup on every page.
   - **The mode** (`docs/js/bar.js`, every page; `tests/bar.test.mjs`): light is the red side, dark the black. The bar's
     general is the two generals drawn as printed in the reader's colours (piece.js `icon()`, each in a `.face`), the
     one shown the page's mode; a tap turns the coin edge-on and over (flat, `.turning`: WebKit drew a 3-D flip's far

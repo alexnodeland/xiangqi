@@ -70,6 +70,30 @@ def test_story_waits_for_a_fast_line_and_motion():
     assert json.loads((DOCS / "data" / "studio.json").read_text(encoding="utf-8"))["themes"]
 
 
+def test_the_story_draws_its_light_models():
+    """The landing page's set is drawn from the light models (src/lite_models.py, docs/models/lite: a few hundred
+    thousand triangles a pass, not 3.5 million), each made from the full model as it is now (lite.json records its
+    sha-256, so a full model remade by `just site` without `just lite` fails here), every piece and the board, each
+    with fewer triangles; the chariot taken apart is the full sliced one."""
+    import hashlib
+    lite = DOCS / "models" / "lite"
+    rec = json.loads((lite / "lite.json").read_text(encoding="utf-8"))
+    kinds = ["general", "advisor", "elephant", "chariot", "horse", "canon", "soldier"]
+    assert sorted(rec) == sorted(["board"] + ["%s-%s" % (s, k) for s in ("red", "black") for k in kinds])
+    for name, r in rec.items():
+        full = (DOCS / "models" / (name + ".glb")).read_bytes()
+        stale = "%s changed since its light model: just lite" % name
+        assert r["source"] == "sha256:" + hashlib.sha256(full).hexdigest(), stale
+        assert (lite / (name + ".glb")).exists(), name
+        before, after = r["triangles"]
+        assert after < before, name
+    assert sum(r["triangles"][1] for r in rec.values()) < 0.3 * sum(r["triangles"][0] for r in rec.values())
+    loops = (DOCS / "js" / "loops.js").read_text(encoding="utf-8")
+    story = loops[loops.index("  story: {"):loops.index('  "anatomy-side": {')]
+    assert 'model("lite/" + n)' in story and 'lite("board")' in story
+    assert "printed(\"red\"" in story
+
+
 def test_the_explode_is_the_print():
     """The explode is the chariot as the printer makes it (Alex, 2026-12-01): src/slice_pieces.py cuts it at the two
     print pauses src/pieces.py makes (and its build report records, where built), into three sections; loops.js PRINTED

@@ -376,8 +376,6 @@ p{max-width:66ch}
 .obj .poster :is(img,i){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .obj .poster i{background:var(--obj-shade);-webkit-mask:center/cover no-repeat;mask:center/cover no-repeat}
 .obj.is-in .poster{opacity:0}
-/* the explode's still (render/objects.py; the Build page's .obj[data-shot=explode]): its shadow's mask */
-.poster.explode i{-webkit-mask-image:url(../img/obj/explode-shadow.webp);mask-image:url(../img/obj/explode-shadow.webp)}
 .obj > canvas{transition:opacity .45s ease}
 .obj:not(.is-in) > canvas{opacity:0}
 /* --- a loupe: a close look at a surface (a rim, a well floor, the guide), cropped round like the pieces, not a
@@ -436,7 +434,7 @@ p{max-width:66ch}
 @media(min-width:1024px){.hero{grid-template-areas:none}
   .hero-words{display:block;grid-column:1/5;grid-row:1}
   .lin{grid-column:5/10;grid-row:1;margin:0}
-  /* room in the first screen for the case resting across the head's lower edge (the story's start, below) */
+  /* the head ends above the first screen's foot, so the story under it (the case, shut on the table) is near */
   .lin{--lin-h:calc(var(--monument) - 70px - 18svh)}
   .hero .lin figcaption{min-height:4.4em}
   .phead:has(.hero){padding-bottom:calc(var(--band-y) * .9)}}
@@ -582,47 +580,76 @@ video.wide{width:100%;border-radius:var(--r-2xl);background:var(--media);margin-
 .story-half .ch-learn,.story-half .ch-play{--span:200svh}
 .story-half .ch-design{--span:140svh}
 .story-close{height:85svh}
-/* the story's start (Alex's choice, the head's option B): its stage begins a quarter of itself up the head, so the case,
-   closed, high in its first frame, rests across the head's lower edge, half on the slab and half on the page, its
-   shadow falling on both (its first frame holds it at a quarter of the stage down); on a phone the stage keeps its
-   ground off the head until it sticks */
-#story{--over:calc(var(--stage-h) * .245);margin-top:calc(-1 * var(--over));pointer-events:none}
-#story > .story-stage{z-index:3}
-/* nothing of the story but the set lies over the head: its words begin below it, and its box lets the head's own
-   controls (the stops, the buttons) take their taps */
-#story > :not(.story-stage){pointer-events:auto}
-#story > .ch-learn{margin-top:var(--over)}
+/* the story's start: below the head, never over it (Alex, 2026-12-02: the case hanging over the card's lower edge read
+   as a glitch on his iPhone). The stage begins just under the head's card, the case shut on the table in it, and the
+   story moves the moment the case is in view: from its first sight to the Learn words held under or beside it, the case
+   comes round and begins to open (js/story.js, the lead) */
+#story{margin-top:clamp(10px,1.6vw,22px)}
 .story-stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
 @media(min-width:1024px){
   .story-stage > .wrap{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut)}
   .story-obj{grid-column:4/10;margin-right:calc(-1 * min(4vw,48px))}
   .story-half .chapter > .wrap{min-height:calc(var(--span) - 2 * var(--band-y))}
   .story-half .chapter .ch-words{grid-column:1/4;align-self:start;position:sticky;top:calc(var(--nav-h) + 12svh)}
-
 }
+/* --- a phone (and a tablet held upright): the stage is the top of the screen, on the ground's own colour, and a
+   chapter's words are held under it, whole, for as long as its part of the story plays: the bar, the stage (40 svh, 38
+   on a short screen) and the words share the screen, so the mark, the heading, the sentences and the button are all on
+   it together while the set moves (Alex, 2026-12-02: "the call to action and the full content for that section should
+   fit on the screen"). The mark sits beside its heading at a phone's display size, the gaps close up, and the words
+   come right after the stage. Each block is as long as its part of the story plus its words, which are held from the
+   moment the stage is (js/story.js maps each part to the scroll while its words are held) ------------------------ */
 @media(max-width:1023px){
-  .story-half{--stage-h:44svh}
-  /* the stage's ground (words pass under it): below the part that lies over the head, and whole once it sticks
-     (story.js .stuck), so the head's buttons are never painted over, with the script or before it */
+  .story-half{--stage-h:40svh;--words-gap:10px;--mark-fs:clamp(54px,16vw,64px)}
+  /* the stage's ground: the words pass under it */
   .story-stage{isolation:isolate}
   .story-stage::before{background:var(--ground)}
-  #story > .story-stage:not(.stuck)::before{top:var(--over)}
-  .story-half .chapter{--span:150svh}
-  .story-half .ch-learn,.story-half .ch-play{--span:180svh}
-  .story-half .ch-design{--span:120svh}
-  .story-half > :nth-child(2){padding-top:calc(var(--stage-h) + var(--band-y))}  /* each half's first words start under its stage */
-  #story > .ch-learn{padding-top:calc(var(--stage-h) - var(--over) + var(--band-y))}
+  .story-half .chapter{--span:170svh;padding-block:12px 28px}
+  .story-half .ch-play{--span:190svh}
+  .story-half .ch-design{--span:150svh}
+  .story-half > :nth-child(2){padding-top:calc(var(--stage-h) + var(--words-gap))}  /* each half's first words start under its stage */
+  .story-half .chapter > .wrap{min-height:var(--span)}
+  .story-half .ch-words{display:block;position:sticky;top:calc(var(--nav-h) + var(--stage-h) + var(--words-gap))}
+  .story-half .ch-body{display:flex;flex-wrap:wrap;align-items:center;gap:12px var(--sp-3)}
+  .story-half .ch-body > *{margin:0;flex:1 1 100%}
+  .story-half .ch-body > :is(.hand,.btns){flex:0 0 auto}
+  .story-half .ch-body p{font-size:var(--fs-md);line-height:1.5}
+  .story-half .ch-body .status{font-size:var(--fs-sm);line-height:1.4}
+  .story-half .ch-body .xq-note{font-size:var(--fs-sm);line-height:1.4}
+  .story-half .head{flex-direction:row;align-items:flex-end;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px}
+  .story-half .head h2{font-size:clamp(26px,7.4vw,32px);margin:0 0 .12em}
+  .story-half .chapter .say.mark.disp,.story-half .chapter .head .rub{font-size:var(--mark-fs)}
+  .story-half .hand .hint{display:none}  /* the button turns it; the drag needs no line on a phone */
 }
-/* a phone tall enough to hold them: each chapter's words held under the stage while it plays (on a short one they
-   scroll by as text does) */
-@media(max-width:1023px) and (min-height:700px){
-  .story-half .ch-words{display:block;position:sticky;top:calc(var(--nav-h) + var(--stage-h) + 12px)}
-  .story-half .ch-body{display:block}
-  .story-half .ch-body p{margin:14px 0 0}
-  .story-half .ch-body .btns{margin-top:16px}
-  .story-half .chapter > .wrap{min-height:calc(var(--span) - 2 * var(--band-y))}
+@media(max-width:1023px) and (max-height:600px){.story-half{--stage-h:38svh;--words-gap:8px;--mark-fs:clamp(50px,15vw,56px)}
+  .story-half .head{margin-bottom:8px}
+  .story-half .ch-body{row-gap:8px}
+  .story-half .ch-body p{font-size:var(--fs-ui);line-height:1.45}}
+/* a phone on its side: too short for the words under the stage, so they stand beside it, as on a wide screen */
+@media(max-width:1023px) and (max-height:500px) and (orientation:landscape){
+  .story-half{--stage-h:calc(100svh - var(--nav-h));--mark-fs:clamp(44px,8vh,56px)}
+  .story-stage::before{background:none}
+  .story-stage > .wrap{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);column-gap:var(--gut)}
+  .story-obj{grid-column:2}
+  .story-half > :nth-child(2){padding-top:12px}
+  .story-half .chapter .g9{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);column-gap:var(--gut);align-items:start}
+  .story-half .ch-words{grid-column:1;top:calc(var(--nav-h) + 10px)}
+  .story-half .ch-body p{font-size:var(--fs-ui);line-height:1.42}
+  .story-half .leaders{display:none}  /* no room past the stage's edge; the words say it, as on a phone held upright */
 }
-@media(max-width:1023px) and (max-height:699px){.story-half{--stage-h:38svh}}
+@media(max-width:1023px) and (max-height:340px) and (orientation:landscape){
+  .story-half{--mark-fs:40px}
+  .story-half .head{margin-bottom:6px}
+  .story-half .head h2{font-size:22px}
+  .story-half .ch-body{row-gap:6px}
+  .story-half .ch-body p{font-size:var(--fs-sm);line-height:1.38}
+  .story-half .ch-body :is(.status,.xq-note){font-size:var(--fs-xs)}
+}
+/* where the stage stands beside the words (a wide screen, a phone on its side) it is taller than they are: the last
+   chapter of a half leaves the stage room to stay until its words have gone, so the set and the words leave together */
+@media(min-width:1024px),(max-width:1023px) and (max-height:500px) and (orientation:landscape){
+  .story-half > .chapter:last-child{padding-bottom:calc(var(--stage-h) * .45)}
+}
 /* --- the river: a full-width band of a deeper brown between the story's two halves, 楚河 on one bank and 漢界 on the
    other, as on the board (src/i18n.py turns 漢 into 汉 on the Simplified pages). The nine files stop at the river,
    but for the two at the edges, which run through ------------------------------------------------------------- */

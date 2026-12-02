@@ -22,6 +22,22 @@ const ROOT = document.documentElement.dataset.root || "";
 // any other screen at no more than 2
 const coarse = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
 const ratio = () => Math.min(typeof devicePixelRatio === "number" ? devicePixelRatio : 1, coarse() ? 1.5 : 2);
+// a software renderer (where a GPU is on the browser's blocklist, Chrome draws WebGL with SwiftShader, on the CPU):
+// asked once a page, of a throwaway context. Such a renderer draws the standing objects at one pixel a CSS pixel and
+// without multisampling, each sample of which it pays for on the CPU (2026-12-02: a phone-sized frame of the story
+// took half a second there with them)
+let soft = null;
+const software = () => {
+  if (soft !== null) return soft;
+  soft = false;
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2") || document.createElement("canvas").getContext("webgl");
+    const info = gl && gl.getExtension("WEBGL_debug_renderer_info");
+    soft = !!info && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+    if (gl) gl.getExtension("WEBGL_lose_context")?.loseContext();
+  } catch (e) { /* no answer: a GPU */ }
+  return soft;
+};
 const S = 0.001, T = 8.0, WELL_D = 4.8, PIECE_H = 9.0, R_K = 3.5;  // out/board/report.json
 const FPS = 24;
 // the loops, as render/animate.py makes them: the scene's lights and world, the camera, and what moves
@@ -117,6 +133,10 @@ export const SHOTS = {
     // reaches about this far (metres)
     clearCamera: [[0.030, -0.0823, 0.0647], [0, 0, 0.0195], 55], reach: 0.06,
     aspect: 1.25,  // render/objects.py's still (1600 x 1280): a box of any shape shows all of it
+    // in a box much wider than that (the Build page's, the drawing's 2:1), the piece apart fills the drawing's extent:
+    // its height the box's, standing where the drawing's piece stands (a little over a quarter in from the left), its
+    // leaders to the right where the drawing's words are (stand(): fitted at the frame it's apart and held)
+    fit: { at: 85, wide: 1.6, x: 0.27, y: 0.5, h: 0.9 },
     async build({ root, dress, zUp }) {
       const P = await printed("black", dress, zUp), h = new THREE.Group();
       h.position.z = PIECE_HH * S; h.add(P.g); root.add(h);
@@ -134,8 +154,12 @@ export const SHOTS = {
     camera: [[0, -0.44, 0.44], [0, 0, 0], 45],
     async build({ root, dress, zUp, cells, slotMat, sweep = [] }) {
       const ss = (a, b, t) => { const u = Math.max(0, Math.min(1, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
+      // the set from its light models (docs/models/lite, src/lite_models.py): a piece here is 25 to 120 pixels across,
+      // and the full ones are 7 million triangles a frame (2026-12-02); the chariot taken apart is seen close, and is
+      // the full sliced one (printed())
+      const lite = n => model("lite/" + n);
       const B = new THREE.Group(); root.add(B);
-      const board = zUp(await model("board")); dress(board); B.add(board);
+      const board = zUp(await lite("board")); dress(board); B.add(board);
       const halfB = board.getObjectByName("halfB");
       // each piece's well, its place beside the board, and its point: the k-th of a side and kind in each
       const byKind = list => { const m = new Map(); for (const e of list) { const k = e.side + e.kind; m.set(k, [...(m.get(k) || []), e]); } return m; };
@@ -144,7 +168,7 @@ export const SHOTS = {
       const ps = await Promise.all(cells.map(async c => {
         const k = c.side + c.kind, i = seen.get(k) || 0; seen.set(k, i + 1);
         const st = starts.get(k)[i], a = aside[c.side]++;
-        const g = new THREE.Group(), p = zUp(await model(`${c.side}-${c.kind.toLowerCase()}`)); dress(p); g.add(p); root.add(g);
+        const g = new THREE.Group(), p = zUp(await lite(`${c.side}-${c.kind.toLowerCase()}`)); dress(p); g.add(p); root.add(g);
         // stored upright in half A's wells of the case turned trays up (x mirrored); beside it on the table, red to the
         // left and black to the right, four by four; on its point on the face of the board standing on its feet
         const well = [-c.x, c.y, T - WELL_D + PIECE_H / 2, 0];
@@ -206,7 +230,9 @@ export const SHOTS = {
       // where the chariot is taken apart: on the table beside the board (its centre at its half height), the camera
       // three-quarters above it, the board out of the picture behind
       const X1 = [-0.245, 0.0, PIECE_H / 2 * S], XT = [X1[0], X1[1], 0.0195];
-      const views = [[0, [0.416, -0.566, 0.246], [0.0453, -0.1133, -0.1097], 50], [1, [0, -0.316, 0.325], [0, -0.005, 0], 45],
+      // the case shut, three-quarters from the right, filling the frame a little above its middle (it rests on the page
+      // under the head's card, and shows with the first scroll on a wide screen, whose stage is a screen tall)
+      const views = [[0, [0.25, -0.40, 0.25], [0, -0.06, -0.036], 50], [1, [0, -0.316, 0.325], [0, -0.005, 0], 45],
         // the pieces out, the wells bare: down close over half A's lineage (Learn ends there), then back for Play
         [1.72, [0, -0.215, 0.235], [0, -0.06, 0], 45], [2.02, [0, -0.215, 0.235], [0, -0.06, 0], 45],
         [2.3, [0, -0.36, 0.47], [0, -0.01, 0], 40], [3, [0, -0.36, 0.47], [0, -0.01, 0], 40], [4, [0, -0.356, 0.325], [0, -0.008, 0], 48],
@@ -555,11 +581,14 @@ export const RIG = { key: [-2.45, 1.18, 0.8], fill: [0.9, 0.25, 0.28], rim: [2.6
  * dispose()}. at(p) draws the loop p of the way through (0 to 1): its progress, set by whatever drives it (the reader's
  * scroll), never a timer of its own. shade: the shadow's [r, g, b, a] (0-1, sRGB), the page's --obj-shade.
  */
-export async function stand(canvas, { shot, mats, off = new Set(), studio, cells, sweep, shade = [0.16, 0.09, 0.03, 0.46], pixelRatio = ratio(), keep = false }) {
+export async function stand(canvas, { shot, mats, off = new Set(), studio, cells, sweep, shade = [0.16, 0.09, 0.03, 0.46], pixelRatio = ratio(), keep = false, antialias = true }) {
   const D = SHOTS[shot];
-  // in a phone's budget: a capped pixel ratio, multisampling only off a touch screen (a page keeps one live view, and
-  // iOS's web-content process was killed by too much WebGL, 2026-12-01)
-  const r = new THREE.WebGLRenderer({ canvas, antialias: !coarse(), alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: keep });
+  // in a phone's budget: a capped pixel ratio (a page keeps one live view, and iOS's web-content process was killed by
+  // too much WebGL, 2026-12-01), but multisampled on a phone too: at 1.5 pixels a CSS pixel the board's hairlines (its
+  // grid, its inscriptions) fell between the samples and broke into dashes, which no pass after the fact can join; the
+  // story's canvas is about a third of a megapixel on a phone, and its light models left the budget for it
+  if (software()) { antialias = false; pixelRatio = Math.min(pixelRatio, 1); }
+  const r = new THREE.WebGLRenderer({ canvas, antialias, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: keep });
   r.setClearColor(0x000000, 0);
   r.toneMapping = THREE.NeutralToneMapping;
   r.shadowMap.enabled = true;
@@ -644,6 +673,25 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
     camera.fov = 2 * Math.atan(Math.tan(half) / Math.min(aspect, frame)) * 180 / Math.PI;
     camera.updateProjectionMatrix();
   };
+  // a shot with a fit (D.fit), in a box wider than D.fit.wide: the object at frame fit.at measured as the camera sees it,
+  // and the view zoomed and shifted so its box is fit.h of the canvas's height, centred at (fit.x, fit.y)
+  const fitTo = (w, h) => {
+    camera.clearViewOffset();
+    const Fi = D.fit;
+    if (!Fi || w / h < Fi.wide) return;
+    if (motion.frame) motion.frame(Fi.at);
+    cameraAt(Fi.at);
+    root.updateMatrixWorld(true); camera.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(root), v = new THREE.Vector3();
+    let x0 = 1, x1 = -1, y0 = 1, y1 = -1;
+    for (let i = 0; i < 8; i++) {
+      v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(camera);
+      x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
+    }
+    const z = Fi.h * 2 / Math.max(1e-3, y1 - y0), vw = w / z, vh = h / z;
+    const px = ((x0 + x1) / 2 + 1) / 2 * w, py = (1 - (y0 + y1) / 2) / 2 * h;
+    camera.setViewOffset(w, h, px - Fi.x * vw, py - Fi.y * vh, vw, vh);
+  };
   let W = 0, H = 0, F = 1;
   const draw = f => {
     F = f;
@@ -653,9 +701,12 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
     catcher.material.opacity = shadeA * 0.8 * (motion.shadow ? motion.shadow(f) : 1);
     r.render(scene, camera);
   };
+  // the scene's programs compiled where the browser can do it off the main thread (KHR_parallel_shader_compile), before
+  // the first frame: the set is built while the reader may be scrolling, and its first frame was the build's longest task
+  if (r.compileAsync) { cameraAt(1); lit(); await r.compileAsync(scene, camera).catch(() => {}); }
   return {
     frames: D.frames,
-    size(w, h) { w = Math.min(w, 2048); h = Math.min(h, 2048); if (w === W && h === H) return; W = w; H = h; r.setPixelRatio(pixelRatio); r.setSize(w, h, false); aim(w / h); draw(F); },
+    size(w, h) { w = Math.min(w, 2048); h = Math.min(h, 2048); if (w === W && h === H) return; W = w; H = h; r.setPixelRatio(pixelRatio); r.setSize(w, h, false); aim(w / h); fitTo(w, h); draw(F); },
     /** Draw frame f (1 to frames). */
     frame: draw,
     /** Draw the loop p of the way through (0 to 1). */

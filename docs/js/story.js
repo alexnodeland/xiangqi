@@ -5,16 +5,16 @@
 // aside and taken apart, which the reader can turn in hand (Build), and the set turned slowly round under the colophon.
 // The story is in two halves around the river, each with a stage of its own (.story-obj); the one live set is drawn
 // in whichever is on screen. The scroll is the only clock: each block names the span of the timeline it plays
-// (data-t="from to"), and its place on the screen sets the set's state (loops.js stand(), a frame a hundredth of it).
+// (data-t="from to") and plays it while its words are held on the screen (loops.js stand(), a frame a hundredth of it,
+// from the light models, docs/models/lite); a frame is drawn only when something in it changed.
 // Graceful by construction: the page is whole before any of this arrives. Each stage holds a still of each of its
 // states (img/story/s<n>.webp, the live renderer's own frames, src/story_posters.py), the nearest shown as the reader
 // scrolls, crossfading; only the first loads with the page, the others as they near. With reduced motion, the stills
-// only. On a connection that saves data or is slow (2G, 3G), the stills too; three.js and the models (about 5.6 MB)
+// only. On a connection that saves data or is slow (2G, 3G), the stills too; three.js and the models (about 3 MB)
 // load only on a fast one, once the page is idle, and the live set fades in over the still of the state it opens on.
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const conn = navigator.connection;
 // navigator.connection is Chromium's alone: where it's missing (Safari, Firefox) nothing says the line is slow, and the
-// set still waits for an idle moment
 // set still waits for an idle moment, and the page's own first downloads (the document, the first still) say how fast
 // the line is: a round trip over 300 ms, or under about 2 Mbps, is a slow one
 const measured = () => {
@@ -32,41 +32,76 @@ const stages = [...document.querySelectorAll(".story-obj")].map(el => ({
   el, story: el.closest(".story-half"),
   posters: [...el.querySelectorAll(".poster[data-at]")].map(p => ({ el: p, at: +p.dataset.at, img: p.querySelector("img") })) }));
 const stage = stages[0] && stages[0].el;
-const blocks = [...document.querySelectorAll(".story-half [data-t]")].map(el => ({ el, t: el.dataset.t.split(" ").map(Number) }));
+const blocks = [...document.querySelectorAll(".story-half [data-t]")].map(el => ({ el, t: el.dataset.t.split(" ").map(Number),
+  words: el.querySelector(".ch-words") }));
 
-// --- where the reader is: the timeline at a line near the stage's top (so a block's part of the story begins once its
-// words have come up the screen, and the closed case is seen closed as it arrives) -----------------------------------
-let T = 0;
-const line = () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 59) + stage.clientHeight * 0.2;
-function timeline() {
-  const mid = line();
-  let t = blocks.length ? blocks[0].t[0] : 0;
-  for (const { el, t: [a, b] } of blocks) {
-    const q = el.getBoundingClientRect();
-    if (mid < q.top) break;  // not reached yet: the last block's end holds
-    t = mid >= q.bottom ? b : a + (b - a) * (mid - q.top) / Math.max(1, q.height);
+// --- where the reader is. Nothing here reads the layout as the page scrolls (DIRECTION.md, "Performance": a frame is
+// a few sums on scrollY): the story's geometry is measured once, and again only when its boxes change size (fonts
+// in, a phone turned, the hand's row shown), into G, in the document's coordinates. Each block plays its part of the
+// timeline while its words are held on the screen (sticky): from the moment they're held to the moment they're let
+// go, so the words, their button and the set are on the screen together for the whole of it; between two blocks the
+// set holds while one's words leave and the next's come. A block with no words (the close) plays as it passes a line
+// a fifth of the stage down. Before the first, the lead: from the moment the case comes into sight under the head to
+// the moment the first words are held, the set comes round and begins to open, so the story moves as soon as there's
+// anything of it to see -----------------------------------------------------------------------------------------------
+const LEAD = 0.4;  // the part of the timeline the lead plays (the case shut, then its lid lifting)
+let T = 0, G = null;
+const docBox = (el, y) => { const r = el.getBoundingClientRect(); return { top: r.top + y, bottom: r.bottom + y }; };
+function measure() {
+  const y = scrollY, vh = innerHeight;
+  const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 59;
+  const halves = stages.map(s => { const b = docBox(s.story, y); return { top: b.top, bottom: b.bottom, h: s.el.clientHeight }; });
+  const line = nav + halves[0].h * 0.2;
+  const spans = blocks.map(({ el, t: [a, b], words }) => {
+    // and never past the moment its half's stage is let go (its foot meets the half's): the set plays only while it's held
+    const h = halves[stages.findIndex(s => s.story.contains(el))] || halves[0], gone = h.bottom - h.h - nav;
+    const cs = words && getComputedStyle(words);
+    if (cs && cs.position === "sticky" && cs.display !== "contents") {
+      // held from when its top meets its sticky line to when its box's foot pushes it on
+      const box = docBox(words.parentElement, y), top = parseFloat(cs.top) || 0, y0 = box.top - top;
+      return { a, b, y0, y1: Math.max(y0 + 1, Math.min(gone, box.bottom - words.offsetHeight - top)) };
+    }
+    const box = docBox(el, y), y0 = box.top - line;
+    return { a, b, y0, y1: Math.max(y0 + 1, Math.min(gone, box.bottom - line)) };
+  });
+  // the lead: from the case's first sight (a quarter of the first stage in from its top, where it rests under
+  // the head) to the first words held
+  const first = spans[0], seen0 = halves[0].top + halves[0].h * 0.25 - vh;
+  const lead = first && first.y0 > Math.max(0, seen0) + 1 ? { y0: Math.max(0, seen0), y1: first.y0, a: first.a, b: first.a + LEAD } : null;
+  if (lead) first.a = lead.b;
+  G = { vh, nav, line, halves, spans, lead };
+}
+function timeline(y) {
+  const { spans, lead } = G;
+  if (!spans.length) return 0;
+  if (lead && y < lead.y1) return lead.a + (lead.b - lead.a) * Math.max(0, (y - lead.y0) / (lead.y1 - lead.y0));
+  let t = lead ? lead.b : spans[0].a;
+  for (const s of spans) {
+    if (y < s.y0) break;  // not reached yet: the last one's end holds
+    t = y >= s.y1 ? s.b : s.a + (s.b - s.a) * (y - s.y0) / (s.y1 - s.y0);
   }
   return t;
 }
-// the half on screen: the one whose story holds that line, or else the nearer
-function current() {
-  const mid = line();
+// a stage's box on the screen (its top and foot, in the viewport): sticky at the bar's foot within its half
+const stageAt = (i, y) => { const h = G.halves[i], top = Math.min(Math.max(h.top, y + G.nav), h.bottom - h.h) - y; return [top, top + h.h]; };
+// the half on screen: the one whose story holds the line, or else the nearer
+function current(y) {
+  const mid = y + G.line;
   let best = stages[0], d = Infinity;
-  for (const s of stages) {
-    const q = s.story.getBoundingClientRect(), e = mid < q.top ? q.top - mid : mid > q.bottom ? mid - q.bottom : 0;
-    if (e < d) { d = e; best = s; }
-  }
+  stages.forEach((s, i) => { const h = G.halves[i], e = mid < h.top ? h.top - mid : mid > h.bottom ? mid - h.bottom : 0; if (e < d) { d = e; best = s; } });
   return best;
 }
+// a stage on screen, or not; near enough to build the set for (half a screen away); near enough to fetch its stills
+const seen = (s, y) => { const [a, b] = stageAt(stages.indexOf(s), y); return b > 0 && a < G.vh; };
+const nearby = (s, y) => { const [a, b] = stageAt(stages.indexOf(s), y); return b > -G.vh / 2 && a < G.vh * 1.5; };
 
 // --- the stills: each stage's nearest state, crossfading (and only loaded as it nears) ------------------------------
-function still(s, t) {
+function still(s, t, y) {
   let best = s.posters[0];
   for (const p of s.posters) if (Math.abs(p.at - t) < Math.abs(best.at - t)) best = p;
   // fetched only once its stage is within two screens: this one, and then its neighbours, so the next is in hand before
   // it's needed (src/i18n.py points data-src at ../ on the Chinese pages)
-  const near = s.el.getBoundingClientRect().top < 2 * innerHeight;
-  if (near) {
+  if (stageAt(stages.indexOf(s), y)[0] < 2 * G.vh) {
     const i = s.posters.indexOf(best), load = p => { if (p.img && !p.img.getAttribute("src") && p.img.dataset.src) p.img.src = p.img.dataset.src; };
     load(best);
     if (best.img.complete) s.posters.slice(Math.max(0, i - 1), i + 2).forEach(load);
@@ -78,27 +113,24 @@ function still(s, t) {
 }
 
 // --- the live set ------------------------------------------------------------------------------------------------------
+// A frame is drawn only when what it shows changed (the timeline's place, the box, the shade, the hand): after the
+// scroll stops, nothing more is drawn until the next input
 let live = null, gen = 0, raf = 0;
-// a stage on screen, or not
-const seen = s => { const r = s.el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
-// near enough to build the set for (half a screen away)
-const nearby = s => { const r = s.el.getBoundingClientRect(); return r.bottom > -innerHeight / 2 && r.top < innerHeight * 1.5; };
 // the half off screen gives its frame back (its still stands for it again)
 const unghost = s => { if (s.ghost) { s.ghost.width = s.ghost.height = 0; s.ghost.remove(); s.ghost = null; } if (!live || live.at !== s) s.el.classList.remove("is-in"); };
 const draw = () => {
   raf = 0;
-  T = timeline();
-  // the first stage, once stuck below the bar, lays its ground whole (before, not over the head)
-  const first = stage.parentElement.parentElement, nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 59;
-  first.classList.toggle("stuck", first.getBoundingClientRect().top <= nav + 1);
-  const on = current(), any = stages.some(nearby);
-  for (const s of stages) if (!live || s !== on) still(s, T);
-  for (const s of stages) if (!seen(s)) unghost(s);
+  if (!G) measure();
+  const y = scrollY;
+  T = timeline(y);
+  const on = current(y), any = stages.some(s => nearby(s, y));
+  for (const s of stages) if (!live || s !== on) still(s, T, y);
+  for (const s of stages) if (!seen(s, y)) unghost(s);
   sleep(any);
   if (!live) return;
   if (live.at !== on) {  // the set goes to the half on screen; the half it leaves keeps its last frame, as it was
     const was = live.at;
-    if (was && seen(was)) {
+    if (was && seen(was, y)) {
       const g = was.ghost || (was.ghost = Object.assign(document.createElement("canvas"), { className: "ghost" }));
       g.setAttribute("aria-hidden", "true");
       live.l.frame(live.f || 1);  // drawn and copied in one task, while the canvas still holds it
@@ -110,21 +142,25 @@ const draw = () => {
     on.el.append(live.canvas);
     live.at = on;
     live.fit();
+    live.f = null;
     requestAnimationFrame(() => on.el.classList.add("is-in"));
   }
-  live.f = 1 + Math.round(T * 100);
-  live.l.frame(live.f);
-  leaders(on.el, live.l);
-  // a half on screen without the set (the other side of the river) shows its frame as it is now, not its still: at the
-  // river both halves are at the same state, set up for a game
-  for (const s of stages) {
-    if (s === on || !seen(s)) continue;
-    const g = s.ghost || (s.ghost = Object.assign(document.createElement("canvas"), { className: "ghost" }));
-    g.setAttribute("aria-hidden", "true");
-    if (g.width !== live.canvas.width || g.height !== live.canvas.height) { g.width = live.canvas.width; g.height = live.canvas.height; }
-    const x = g.getContext("2d"); x.clearRect(0, 0, g.width, g.height); x.drawImage(live.canvas, 0, 0);
-    if (g.parentElement !== s.el) s.el.append(g);
-    s.el.classList.add("is-in");
+  const f = 1 + T * 100;
+  if (f !== live.f) {  // the timeline's own place, never rounded to a frame: a scroll of a few pixels moves the set
+    live.f = f;
+    live.l.frame(f);
+    leaders(on.el, live.l);
+    // a half on screen without the set (the other side of the river) shows its frame as it is now, not its still: at the
+    // river both halves are at the same state, set up for a game
+    for (const s of stages) {
+      if (s === on || !seen(s, y)) continue;
+      const g = s.ghost || (s.ghost = Object.assign(document.createElement("canvas"), { className: "ghost" }));
+      g.setAttribute("aria-hidden", "true");
+      if (g.width !== live.canvas.width || g.height !== live.canvas.height) { g.width = live.canvas.width; g.height = live.canvas.height; }
+      const x = g.getContext("2d"); x.clearRect(0, 0, g.width, g.height); x.drawImage(live.canvas, 0, 0);
+      if (g.parentElement !== s.el) s.el.append(g);
+      s.el.classList.add("is-in");
+    }
   }
   hand.update();
 };
@@ -137,7 +173,7 @@ function sleep(any) {
     if (asleep) { asleep = false; wake(); }
     return;
   }
-  if (live && !napping) napping = setTimeout(() => { napping = null; if (!stages.some(nearby)) { asleep = true; letGo(); } }, 1500);
+  if (live && !napping) napping = setTimeout(() => { napping = null; if (!G) measure(); if (!stages.some(s => nearby(s, scrollY))) { asleep = true; letGo(); } }, 1500);
 }
 function letGo() {
   if (!live) return;
@@ -149,7 +185,17 @@ function letGo() {
 let wake = () => {};
 const ask = () => { if (stage && !raf) raf = requestAnimationFrame(draw); };  // no stage on this page: no story
 addEventListener("scroll", ask, { passive: true });
-addEventListener("resize", ask);
+// the geometry again once a box of the story changes size (a font in, the words' hand row shown, a turned phone); the
+// window's height alone (a phone's toolbar) moves no box, as the story is laid out in svh
+const remeasure = () => { G = null; ask(); };
+addEventListener("resize", () => { if (G) G.vh = innerHeight; ask(); }, { passive: true });
+if (stage) {
+  const ro = new ResizeObserver(remeasure);
+  stages.forEach(s => ro.observe(s.story));
+  blocks.forEach(b => b.words && ro.observe(b.words));
+  const main = document.querySelector("main");
+  if (main) ro.observe(main);  // anything above the story that grows or shrinks moves it
+}
 
 // --- the explode's leaders: hairlines from the disc and the magnet to where the print stops for them, only while the
 // parts are apart (a stage's or an object's .leaders; loops.js stand() marks()) -----------------------------------
@@ -262,7 +308,7 @@ async function build() {
   const my = gen;
   const ROOT = document.documentElement.dataset.root || "";
   cells = cells || fetch(ROOT + "renders/fold/cells.json").then(r => r.json());
-  const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=119d3bf5c9"), look(), cells]);
+  const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=8f68a372b9"), look(), cells]);
   if (my !== gen) return;
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
@@ -270,7 +316,7 @@ async function build() {
   if (my !== gen) { l.dispose(); return; }
   live = { l, canvas, at: null };
   live.fit = () => { const el = (live.at || stages[0]).el; l.size(Math.max(1, el.clientWidth), Math.max(1, el.clientHeight)); };
-  if (!resized) { resized = new ResizeObserver(() => { if (live) { live.fit(); live.l.frame(1 + Math.round(T * 100)); } }); resized.observe(stage); }
+  if (!resized) { resized = new ResizeObserver(() => { if (live) { live.fit(); live.f = null; ask(); } }); resized.observe(stage); }
   hand.start(canvas);
   draw();
 }
@@ -281,7 +327,7 @@ addEventListener("xqdesign:change", () => {
   build().catch(() => {});
 });
 // the mode or the reader's colours changed: the shadow's shade with them
-const reshade = () => { if (live) { const c = shadeOf(stage); if (c) { live.l.shade(c); ask(); } } };
+const reshade = () => { if (live) { const c = shadeOf(stage); if (c) { live.l.shade(c); live.f = null; ask(); } } };
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", reshade);
 new MutationObserver(reshade).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme", "data-mode"] });
 
@@ -292,7 +338,7 @@ if (stage) {
     const go = () => idle(() => { if (!slow() && !live) build().catch(err => { console.warn("story", err); stage.classList.add("is-still"); }); });
     wake = () => { if (!live) go(); };
     // built once the page has settled, and only with a stage near the screen (on a phone the head comes first)
-    const settle = () => { if (stages.some(nearby)) go(); else asleep = true; };
+    const settle = () => { if (!G) measure(); if (stages.some(s => nearby(s, scrollY))) go(); else asleep = true; };
     if (document.readyState === "complete") settle(); else addEventListener("load", settle, { once: true });
   }
 }
@@ -318,7 +364,7 @@ if (stage) {
   };
   const play = async el => {
     const my = ++tok;
-    const [{ stand }, L] = await Promise.all([import("./loops.js?v=119d3bf5c9"), look()]);
+    const [{ stand }, L] = await Promise.all([import("./loops.js?v=8f68a372b9"), look()]);
     if (my !== tok) return;
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");
