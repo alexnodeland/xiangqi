@@ -120,9 +120,15 @@ test("every moving picture is in a figure, so its script gives it a pause (WCAG 
     const before = body.slice(0, m.index);
     assert.ok(before.lastIndexOf("<figure") > before.lastIndexOf("</figure>"), `${m[1]}: not in a figure`);
   }
-  assert.match(SCRIPT, /document\.querySelectorAll\("video\[data-loop\]"\)\.forEach/);
-  assert.match(SCRIPT, /document\.querySelectorAll\("\.obj\[data-shot\]"\)\.forEach/, "a standing object gets its pause once it moves");
-  assert.match(SCRIPT, /saveData/, "a slow or metered line keeps the stills");
+  // the pause is the site's (js/pause.js, site.css .loopbtn), loaded before the page's own script
+  const pause = read("docs/js/pause.js"), zh = JSON.parse(read("data/i18n/zh-Hant.json")).js;
+  assert.match(HTML, /<script src="js\/pause\.js\?v=[0-9a-f]+"><\/script>\n<script>\n\{/);
+  assert.match(pause, /document\.querySelectorAll\("figure video\[data-loop\]"\)\.forEach/);
+  assert.match(pause, /document\.querySelectorAll\("figure \.obj\[data-shot\]"\)\.forEach/, "a standing object gets its pause once it moves");
+  assert.match(pause, /saveData/, "a slow or metered line keeps the stills");
+  for (const [, s] of pause.matchAll(/\bt\("([^"]+)"\)/g)) assert.ok(s in zh, `"${s}" has no "js" translation`);
+  assert.match(read("docs/css/site.css"), /\.loopbtn\{position:absolute;/, "one pause button, the site's");
+  assert.doesNotMatch(CSS, /^\.loopbtn\{/m, "and not the page's own");
 });
 
 test("the rail is one component: Learn's and Build's chapters share site.css's rail and its script", () => {

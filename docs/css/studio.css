@@ -15,7 +15,7 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 .shead .wrap{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--sp-3);position:relative;z-index:0}
 .shead .head{display:contents}
 .shead .say.disp{color:var(--line);margin-bottom:-.06em}
-.shead h1{color:var(--line);margin:var(--sp-2) 0 0}
+.shead h1{font:400 var(--fs-h1)/1.12 var(--kai);max-width:none;color:var(--line);margin:var(--sp-2) 0 0}
 .shead .lede{margin:0;max-width:60ch}
 .shead .rub{z-index:-1;font-size:var(--fs-disp);height:2.6em;left:-.9em;top:-.7em;fill:var(--rubbing-brown)}
 @media(min-width:760px){
@@ -123,7 +123,7 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 /* --- the controls ---------------------------------------------------------------------------------------------- */
 .psec{padding-block:var(--sp-5) clamp(26px,3vw,40px)}
 .psec:first-child{padding-top:0}
-.psec + .psec{border-top:1px solid var(--rule)}
+.psec + .psec{border-top:1px solid var(--hairline)}
 .psec h2{font-size:clamp(26px,2.4vw,32px);margin-bottom:.35em}
 .psec h3{font-size:var(--fs-body);line-height:1.3;margin:0}
 .pnote{color:var(--ink-soft);font-size:var(--fs-ui);line-height:1.55;margin:0 0 var(--sp-4)}
@@ -170,7 +170,7 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 /* the rack: the chosen part, then Bambu's catalogue a line at a time, the lines as the one toggle */
 .rack{margin-top:var(--sp-5)}
 .rackhead{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;align-items:center;padding:12px 0;margin-bottom:var(--sp-3);
-  border-top:1px solid var(--rule)}
+  border-top:1px solid var(--hairline)}
 .rackhead .spool{grid-row:1/3}
 .pfor{font:700 var(--fs-md)/1.3 var(--kai);margin:0;max-width:none}
 .pfor .cn{font:400 var(--fs-ui)/1.3 var(--sans);color:var(--ink-soft)}

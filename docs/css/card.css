@@ -4,16 +4,9 @@
    (2.664cqw of a side's width is 7.4 pt of 98 mm); on a phone the card keeps a readable size and grows taller
    instead. Paper colours in both themes: it is a picture of the print. The page's own chrome (its head, the print
    button, the labels) is the token contract's, site.css's */
-/* the head: the site's page head, its rubbing (將 in seal script) large at the slab's right, cropped by its edges */
-.cphead{padding-bottom:clamp(40px,5vw,80px)}
-.cphead > .rub{--rub-h:clamp(300px,40vw,560px);right:max(-5vw,-80px);bottom:-24%;z-index:0}
-.cphead .wrap{position:relative;z-index:1}
-.cp-words{display:grid;gap:clamp(14px,1.8vw,22px);justify-items:start}
-.cp-words .head{margin:0;gap:12px}
-.cphead .say.mark.disp{color:var(--on-face)}
-.cp-words h1{color:var(--on-face)}
-.cp-words .lede{margin:0;max-width:60ch;color:var(--on-face-soft)}
-@media(min-width:1024px){.cp-words{grid-column:1/7}}
+/* the head: the site's page head (site.css .phead), its rubbing (將 in seal script) large at the slab's right, cropped by
+   its edges */
+.cphead{--rub-h:clamp(300px,40vw,560px);--rub-r:max(-5vw,-80px);--rub-b:-24%}
 .cardtools{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
 .cardtools p{margin:0;max-width:56ch;color:var(--ink-soft);font-size:var(--fs-ui)}
 .cardnote{margin:clamp(28px,4vw,48px) 0 0;font:400 var(--fs-ui)/1.4 var(--kai);color:var(--ink-soft)}
@@ -85,4 +78,4 @@
 
 /* the setting of the words (copy pass 2): prose, the card's own included, never ends on one short word or a lone
    character (a side still fits its card in all three languages: checked with page.pdf()) */
-.cp-words .lede,.cardtools p,.cardnote,.card{text-wrap:pretty}  /* (a rule's sentence runs in after its title, in its div) */
+.cphead .lede,.cardtools p,.cardnote,.card{text-wrap:pretty}  /* (a rule's sentence runs in after its title, in its div) */

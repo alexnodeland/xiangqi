@@ -220,6 +220,17 @@ site use the custom domain, and `tests/test_site.py` holds that.
     (above), a `.pic` (`--r-pic`, `--sh-pic`, no frame) only what really is a rectangle (a screen, a printed card), a
     close look at a surface a round `.loupe`, position marks (`.pm`) mean a choice only, buttons have light (`--sh-btn`, a 1 px lift), and kaishu
     from 30 px is set at 400.
+  - **One component system** (site.css): one page head (`.phead`: the face slab, the mark at display size over its
+    rubbing, the title at `--fs-title`, the lede, then a status and buttons; the words in `.ph-words` keep to six files
+    on a wide screen; a page sets only its rubbing's place, `--rub-h`, `--rub-r`, `--rub-t` or `--rub-b`, in its own
+    hook class: Learn `.lhead`, Build `.bhead`, Sources `.srchead`, the rules card `.cphead`, 404 inline; the landing
+    page's and the studio's heads are the same slab, composed their own way); a display mark (`.say.disp`) keeps its size
+    on a phone; one toggle (`.seg`: buttons as radios or pressed, or native radios as `label > input + span`, the chosen
+    edged in `--chosen-edge`); one round button (`.round-btn`: a tool named by its icon, 44 px, outlined in `--edge`);
+    one pause (`.loopbtn`, `js/pause.js`); a slab in a column with no inset (`.slab.in-col`); a 2D object's shadow
+    (`--sh-obj`, `--shade-obj`, `--shade-obj-soft`, `--obj-edge`); one hairline for a divider that is no control's
+    edge (`--hairline`; a control's edge is `--edge`, at 3:1). The old aliases `--board2`, `--blk`, `--rule`, `--hair`
+    and `--chip` are gone.
 - **The site is the board** (DIRECTION.md, 2026-12-01): every chrome colour comes from the token contract at the top
   of `site.css` (`--face`, `--on-face`, `--on-face-soft`, `--reading`, `--case`; `--ground`, `--ground-2`, `--ink`,
   `--ink-soft`, `--mark-ink`, `--rubbing`, `--edge`; `--act`, `--on-act`, `--act-edge`; `--tex`) or is derived from it
@@ -255,7 +266,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
     fold and the two loops stand on the page (`.lp-obj[data-shot]`, above: "Objects on other pages"), no videos. The
     viewer steps through every still of the set (`#gallery`, out of sight; with a design it stands a pixel square
     at the chapter's top so renders.js recolours it).
-  - **Every moving picture has its pause** (WCAG 2.2.2): a `.loopbtn` on its figure holds a video, the live loop over
+  - **Every moving picture has its pause** (WCAG 2.2.2; the site's: `js/pause.js`, site.css `.loopbtn`, loaded before
+    the page's own script): a `.loopbtn` on its figure holds a video, the live loop over
     it (loops.js) or a standing object by the class `held`, which shows the still (`data-held` and the `xq:hold`
     event are there for the scripts that draw them). Reduced motion, Save-Data and 2G / 3G keep stills.
   - **Every picture takes the reader's design:** the page carries the `xq-look` head script (the cached look before
@@ -470,7 +482,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     it by its box (`--bw` from `--bh`, which each layout sets; tests/board-face.test.mjs holds it), and the strip's
     rows trade what they hold (before a game the lede and the choices' control with Start; during one the context
     row and Hint, Take back and Moves).
-    - **The board as an object:** no frame, its own body its edge, a soft warm shadow on the page (`--sh-board`), its
+    - **The board as an object:** no frame, its own body its edge, a soft warm shadow on the page (site.css `--sh-obj`, the shadow of any 2D object on the page), its
       pieces discs with a shadow of their own (play.js `SHADOW`), a move gliding (`--glide`), a capture lifting the
       taken piece off onto its pile (`lift()`, `.flyer`). The piles (`#taken-them` at the computer's end, `#taken-mine`
       at the reader's: down the board's left edge on a wide screen, one row under it on a phone) are worked out from

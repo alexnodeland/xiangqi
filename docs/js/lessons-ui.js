@@ -276,8 +276,8 @@ function openingStep() {
   lineEl.innerHTML = `<p class="sb-move"><b>${esc(fill(STEP.n, { n: step, all: steps.length }))}</b> ` +
     `<button type="button" class="sb-nt" aria-expanded="false" aria-controls="sb-gloss">${stack}<span class="sr">${esc(r.text)}</span></button> ${esc(cap(said))}</p>` +
     `<p class="sb-gloss" id="sb-gloss" hidden>${gloss}</p>` +
-    `<div class="sb-btns"><button type="button" class="sb-prev" aria-label="${esc(t("Previous move"))}"${step <= 1 ? " disabled" : ""}>${ARROW(0)}</button>` +
-    `<button type="button" class="sb-next" aria-label="${esc(t("Next move"))}"${step >= steps.length ? " disabled" : ""}>${ARROW(1)}</button>` +
+    `<div class="sb-btns"><button type="button" class="round-btn sb-prev" aria-label="${esc(t("Previous move"))}"${step <= 1 ? " disabled" : ""}>${ARROW(0)}</button>` +
+    `<button type="button" class="round-btn sb-next" aria-label="${esc(t("Next move"))}"${step >= steps.length ? " disabled" : ""}>${ARROW(1)}</button>` +
     `<button type="button" class="btn line small sb-back">${esc(t("Back to the tips"))}</button></div>`;
   capEl.innerHTML = opCap(op.o);
 }

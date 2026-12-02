@@ -19,11 +19,9 @@
 /* the chapters breathe: more room between them than the site's bands */
 .bprint,.bpause,.bcase{padding-block:clamp(64px,9vw,148px)}
 
-/* --- the head: the site's page head; its rubbing (兵, the soldier, in oracle bone) large at the slab's right, cropped
-   by its edges -------------------------------------------------------------------------------------------------- */
-.bhead{padding-bottom:clamp(44px,6vw,92px)}
-.bhead > .rub{--rub-h:clamp(340px,46vw,640px);right:max(-6vw,-90px);bottom:-22%;z-index:0}
-.bhead .wrap{position:relative;z-index:1}
+/* --- the head: the site's page head (site.css .phead); its rubbing (兵, the soldier, in oracle bone) large at the slab's
+   right, cropped by its edges ----------------------------------------------------------------------------------- */
+.bhead{--rub-h:clamp(340px,46vw,640px);--rub-r:max(-6vw,-90px);--rub-b:-22%}
 /* the slab's hairlines, as Learn's head has the board's: a piece cut through, as it stands on the bed, its pockets,
    its axis, its height, and the two pauses running out across the slab, under the rubbing */
 .bgrid{position:absolute;z-index:0;pointer-events:none;right:1%;top:calc(var(--nav-h) + 4%);width:min(52%,760px);height:auto;aspect-ratio:2600/1300}
@@ -32,14 +30,6 @@
 .bgrid .bg-axis{stroke-dasharray:18 6 3 6}
 .bgrid .bg-n{font:400 34px/1 var(--kai);fill:var(--on-face);fill-opacity:.3}
 @media(max-width:767px){.bgrid{right:-30%;top:auto;bottom:4%;width:110%}}
-.bh-words{display:grid;gap:clamp(14px,1.8vw,22px);justify-items:start}
-.bh-words .head{margin:0;gap:12px}
-.bhead .say.mark.disp{color:var(--on-face)}
-.bh-words h1{color:var(--on-face)}
-.bh-words .lede{margin:0;max-width:52ch;color:var(--on-face-soft)}
-.bh-words .status{margin:0}
-.bh-words .btns{margin-top:6px}
-@media(min-width:1024px){.bh-words{grid-column:1/7}}
 
 /* --- 開局: what to gather, then the prints in order -------------------------------------------------------------- */
 .bp-top{row-gap:14px;align-items:end}
@@ -290,23 +280,9 @@
   .bc-next p{grid-column:1/5}.bc-next .btns{grid-column:5/9;justify-self:end}}
 
 /* --- the loops: 16:9 from the first paint, before a poster or a frame says so (they load as they near the screen);
-   each with its pause (WCAG 2.2.2), a round button at the picture's foot: always there on a touch screen, and with
-   a mouse while the picture is hovered or holds the focus, or while the loop is held ---------------------------- */
+   each with its pause (site.css .loopbtn, js/pause.js) ------------------------------------------------------------ */
 @media(prefers-reduced-motion:no-preference){video[data-loop]{aspect-ratio:16/9;height:auto}}
 .obj video,.loupe video{display:block;width:100%}
-.has-loop{position:relative}
-.loopbtn{position:absolute;left:10px;bottom:10px;z-index:2;width:44px;height:44px;padding:0;border:1px solid var(--edge);border-radius:50%;display:grid;place-items:center;
-  background:color-mix(in srgb,var(--ground) 84%,transparent);color:var(--ink);box-shadow:var(--sh-1);cursor:pointer;
-  transition:opacity var(--t-hand) var(--ease),background-color var(--t-hand) var(--ease)}
-.loopbtn svg{width:18px;height:18px;fill:currentColor}
-figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
-.loupe > .loopbtn{left:50%;bottom:8px;transform:translateX(-50%)}
-@media(hover:hover) and (pointer:fine){.has-loop:not(:hover):not(:focus-within):not(.held) .loopbtn{opacity:0}}
-/* held: the still, not the motion. A live loop's canvas (js/loops.js, over its video) and a standing object's
-   (js/story.js) give way to the still under them until the loop is played again */
-.held > canvas,.held > .obj > canvas{visibility:hidden}
-.held > .obj .poster{opacity:1}
-.held > .obj .leaders{visibility:hidden}
 .bx-explode figcaption,.bc-fold figcaption,.bc-loops figcaption{font:400 var(--fs-ui)/1.4 var(--kai);color:var(--ink-soft);margin-top:var(--sp-2)}
 
 /* --- a reader's design: a picture of the set not in it yet is grey, never in the wrong colours (js/renders.js fades the

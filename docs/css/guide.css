@@ -3,32 +3,25 @@
    rules unscoped, and every Learn rule scoped to the Learn page's own classes). Tokens, type, the bar, the footer, the
    buttons, the slab, the river, the one toggle and the position marks come from site.css. */
 
-/* --- the head: the face slab, the page's mark at display size, its rubbing (象 in bronze, the oldest form that cast
-   it) rising behind the title and cut by the slab's edge, the title and the lede */
-.lhead > .wrap{position:relative;z-index:0}
-.lhead .rub{z-index:-1;height:clamp(360px,50vw,720px);right:4%;top:-5%}
-@media(max-width:640px){.lhead .rub{right:-30%;top:auto;bottom:-14%}}
+/* --- the head: the site's page head (site.css .phead); its rubbing (象 in bronze, the oldest form that cast it) rising
+   behind the title and cut by the slab's edge, and the playing face entering from the slab's edge in hairlines */
+.lhead{--rub-h:clamp(360px,50vw,720px);--rub-r:4%;--rub-t:-5%}
+@media(max-width:640px){.lhead{--rub-r:-30%;--rub-t:auto;--rub-b:-14%}}
 .lgrid{display:none}
 @media(min-width:768px){.lgrid{display:block;position:absolute;z-index:-2;right:-80px;top:-90px;height:calc(100% + 180px);width:auto;aspect-ratio:600/900}
   .lgrid path{fill:none;stroke:var(--on-face);stroke-opacity:.16;stroke-width:1;vector-effect:non-scaling-stroke}}
-.lhead .head{gap:clamp(6px,1vw,14px);margin:0}
-.lhead .say.mark.disp{font-size:var(--fs-disp);color:var(--on-face)}
-.lhead .say .py{color:var(--reading)}.lhead .say .jp{color:var(--on-face-soft)}
-.lhead h1{font:400 clamp(40px,4.8vw,70px)/1.06 var(--kai);color:var(--on-face);max-width:12em}
-.lhead .lede{max-width:54ch;margin:clamp(14px,1.8vw,24px) 0 clamp(4px,1vw,12px);color:var(--on-face-soft)}
 
 /* --- the chapters: on a wide screen each sits on the board's nine files, its words and pictures on files 2 to 9, the
    first file kept for the rail; each opens on its mark at display size over its rubbing (its oldest form, faint, rising
    behind and beside the mark, toward the page's open side) */
-/* a hairline on the page (the old --rule, from the contract) */
-.lbody{position:relative;--hair:color-mix(in srgb,var(--ink) 14%,transparent)}
+.lbody{position:relative}
 .lc{position:relative;overflow:clip}
 .lc > .wrap{position:relative;z-index:0}
 @media(min-width:1024px){
   .lc > .wrap{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut)}
   .lc > .wrap > *{grid-column:2/-1}}
 .lc .head{position:relative;margin:0 0 clamp(18px,2.4vw,34px);gap:clamp(8px,1vw,14px)}
-.lc .say.mark.disp{font-size:var(--fs-disp);color:var(--mark-ink)}
+.lc .say.mark.disp{color:var(--mark-ink)}
 .lc .head .rub{z-index:-1;font-size:var(--fs-disp);height:2.3em;left:1.1em;top:-.55em}
 .lc .head .marks{gap:clamp(10px,1.6vw,22px)}
 .lc .head .slash{font-size:clamp(40px,4.5vw,64px);color:var(--ink-soft)}
@@ -111,11 +104,7 @@
 .pw-head .en{font:400 var(--fs-lede)/1.2 var(--kai);color:var(--ink-soft)}
 .pw-head .rule{grid-column:1/-1;margin:0;font-size:var(--fs-lede);line-height:1.55;max-width:60ch}
 .pw-nav{display:flex;gap:6px}
-.pw-nav button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--edge);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;
-  transition:border-color var(--t-hand) var(--ease),background-color var(--t-hand) var(--ease)}
 .pw-nav svg{width:18px;height:18px}
-@media(hover:hover){.pw-nav button:hover{border-color:var(--ink);background:var(--edge-08)}}
-.pw-nav button:active{background:var(--edge-08)}
 .pw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:start}
 .pw-l,.pw-r{display:grid;gap:clamp(22px,2.6vw,34px);align-content:start;min-width:0}
 .pw-slot{width:min(100%,480px);justify-self:center}
@@ -156,7 +145,7 @@
 .lc .side{display:grid;gap:12px;align-content:start;max-width:60ch}
 .lc .side h4{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font:400 var(--fs-body)/1.3 var(--sans)}
 .lc .side h4 .c{font:400 clamp(40px,3.6vw,52px)/1 var(--kai);letter-spacing:.04em}
-.lc .side.red h4 .c{color:var(--red)}.lc .side.black h4 .c{color:var(--blk)}
+.lc .side.red h4 .c{color:var(--red)}.lc .side.black h4 .c{color:var(--ink)}
 .sd-top{margin:0;font-size:var(--fs-sm);color:var(--ink-soft)}
 .lc .story{margin:0}
 .lc .saying{margin:0;border-left:2px solid var(--edge);padding-left:14px}
@@ -251,9 +240,9 @@ table.talk{margin-top:clamp(18px,2.4vw,30px);font-size:var(--fs-body);max-width:
 table.talk thead th{font:700 var(--fs-sm)/1.2 var(--kai);color:var(--ink-soft);padding:0 14px 12px 0;border-bottom:1px solid var(--edge);vertical-align:bottom}
 table.talk thead .md{color:var(--bronze)}
 table.talk tbody th{font:400 var(--fs-body)/1.35 var(--sans);color:var(--ink);text-align:left;padding:10px 14px 10px 0;vertical-align:middle}
-table.talk td{padding:10px 14px;vertical-align:middle;border-bottom:1px solid var(--hair)}
-table.talk tbody th{border-bottom:1px solid var(--hair)}
-table.talk td.cn{border-left:1px solid var(--hair)}
+table.talk td{padding:10px 14px;vertical-align:middle;border-bottom:1px solid var(--hairline)}
+table.talk tbody th{border-bottom:1px solid var(--hairline)}
+table.talk td.cn{border-left:1px solid var(--hairline)}
 .tk{display:inline-grid;justify-items:start;row-gap:3px}
 .tk b{font:400 clamp(26px,2.4vw,32px)/1.1 var(--kai);color:var(--ink);letter-spacing:.04em}
 .tk .tr{font-size:var(--fs-sm);line-height:1.2;white-space:nowrap}
@@ -263,7 +252,7 @@ table.talk .off .rd{font-size:var(--fs-sm)}
   .lc-talk table.talk tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 14px;padding:14px 0}
   .lc-talk table.talk tbody th{grid-column:1/-1;padding:0;border:0;font-size:var(--fs-ui)}
   .lc-talk table.talk td,.lc-talk table.talk td:first-child{grid-column:auto;padding:0;border:0;opacity:1;font-size:inherit}
-  .lc-talk table.talk td.cn{border-left:1px solid var(--hair);padding-left:14px}
+  .lc-talk table.talk td.cn{border-left:1px solid var(--hairline);padding-left:14px}
   .tk b{font-size:26px}}
 
 /* --- first strategy: across the river, a two-column read: the tips down the left, each a row a fingertip tall, the
@@ -306,9 +295,7 @@ table.talk .off .rd{font-size:var(--fs-sm)}
 .sb-nt[aria-expanded=true]{border-color:var(--ink)}
 .sb-gloss{margin:0;font-size:var(--fs-sm);color:var(--ink-soft)}.sb-gloss b{color:var(--ink);font:700 var(--fs-body)/1 var(--kai)}
 .sb-btns{display:flex;gap:var(--sp-2);align-items:center}
-.sb-btns .sb-prev,.sb-btns .sb-next{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--edge);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
 .sb-btns svg{width:18px;height:18px}.sb-btns button:disabled{opacity:var(--disabled);cursor:default}
-@media(hover:hover){.sb-btns :is(.sb-prev,.sb-next):not(:disabled):hover{border-color:var(--ink)}}
 .sb-btns .sb-back{margin-left:auto}
 @media(max-width:1023px){
   .sg{grid-template-columns:minmax(0,1fr)}
@@ -317,7 +304,7 @@ table.talk .off .rd{font-size:var(--fs-sm)}
   .sb-cap{margin-top:6px;text-align:center;font-size:var(--fs-sm)}
   .sb-line{justify-items:center}.sb-move{justify-content:center}}
 /* the way on, after the last chapter: the set played, designed and built; then where everything here comes from */
-.onward{margin-top:clamp(56px,7vw,104px);padding-top:clamp(26px,3vw,40px);border-top:1px solid var(--hair)}
+.onward{margin-top:clamp(56px,7vw,104px);padding-top:clamp(26px,3vw,40px);border-top:1px solid var(--hairline)}
 .onward-h{margin:0;font:400 clamp(28px,3vw,40px)/1.2 var(--kai);color:var(--ink)}
 .onward .btns{margin-top:20px}
 .coda{margin:clamp(22px,3vw,34px) 0 0}
@@ -354,7 +341,6 @@ table.talk .off .rd{font-size:var(--fs-sm)}
 @media(prefers-reduced-motion:reduce){.rm .hl,.rm .hl .hl-n{transition:none!important}}
 
 /* --- the boards' drawing: every 2D board on the site (the landing page and the play page load this file for them) --- */
-.chip{display:grid;place-items:center;background:var(--chip);color:var(--white);font:700 var(--fs-md)/1.2 var(--kai);text-align:center}
 .mg{grid-row:span 2;width:calc(var(--w) * .9px);height:auto;display:block}
 /* each card's board (js/try-moves.js). The marks are the lid guide's symbols in the board's own cream and bronze,
    told apart by shape. The field keeps the board's size before the board is drawn. */

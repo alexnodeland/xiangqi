@@ -1,26 +1,20 @@
 /* The Sources page's own parts (docs/sources.html); tokens, type, bar, footer, buttons and the slab come from site.css.
    The bibliography is written by src/refs.py (just i18n). */
 
-/* --- the head: the face slab, the page's mark 出處 at display size, its rubbing (車 in bronze) rising behind the title
-   and cut by the slab's edge, the title and the lede (the Learn page's head, the same pattern) */
-.shead > .wrap{position:relative;z-index:0}
-.shead .rub{z-index:-1;height:clamp(400px,52vw,760px);right:-12%;top:0}
-.shead .head{gap:clamp(6px,1vw,14px);margin:0}
-.shead .say.mark.disp{font-size:var(--fs-disp);color:var(--on-face)}
-.shead .say .py{color:var(--reading)}.shead .say .jp{color:var(--on-face-soft)}
-.shead h1{font:400 clamp(40px,4.8vw,70px)/1.06 var(--kai);color:var(--on-face)}
-.shead .lede{max-width:54ch;margin:clamp(14px,1.8vw,24px) 0 clamp(4px,1vw,12px);color:var(--on-face-soft)}
+/* --- the head: the site's page head (site.css .phead), the page's mark 出處 over its rubbing (車 in bronze) rising behind
+   the title and cut by the slab's edge */
+.srchead{--rub-h:clamp(400px,52vw,760px);--rub-r:-12%;--rub-t:0px}
 
 /* --- the bibliography, annotated: by what each source supports, each group's name and how the site used its kind of
    source on the first three of the board's files, its entries beside them on the other six (under 1024 px, one
    column); each entry hangs from its title (the link), who publishes it, its licence where the site reuses its
    material, and what the site used it for, indented under the title */
-.bib{display:grid;gap:clamp(40px,5vw,72px);--hair:color-mix(in srgb,var(--ink) 14%,transparent)}
+.bib{display:grid;gap:clamp(40px,5vw,72px)}
 .bib-g{display:grid;grid-template-columns:minmax(0,1fr);gap:10px var(--gut);align-items:start}
 .bib-g h3{font:400 clamp(28px,2.8vw,36px)/1.15 var(--kai);margin:0;scroll-margin-top:90px}
 .bib-how{margin:0 0 8px;font-size:var(--fs-ui);line-height:1.55;color:var(--ink-soft);max-width:40ch}
 .bib-list{list-style:none;margin:0;padding:0}
-.bib-e{position:relative;padding:14px 0 15px 1.7em;border-top:1px solid var(--hair);scroll-margin-top:90px}
+.bib-e{position:relative;padding:14px 0 15px 1.7em;border-top:1px solid var(--hairline);scroll-margin-top:90px}
 .bib-e:first-child{border-top:0;padding-top:4px}
 .bib-t{display:block;margin-left:-1.7em;font:700 var(--fs-body)/1.35 var(--kai);color:var(--ink);text-decoration:underline;
   text-decoration-color:var(--edge);text-underline-offset:4px;transition:text-decoration-color var(--t-hand) var(--ease)}
@@ -46,4 +40,4 @@
 /* the play page's engine, its licence and its source: the notice the play page carried */
 .credit-note{margin:0;max-width:66ch;color:var(--mute);font-size:var(--fs-sm)}
 /* the setting of the words (copy pass 2): prose never ends on one short word or a lone character */
-.shead .lede,.bib-how,.bib-use,.credit-note{text-wrap:pretty}
+.srchead .lede,.bib-how,.bib-use,.credit-note{text-wrap:pretty}

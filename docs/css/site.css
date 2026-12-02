@@ -59,19 +59,16 @@
      xq-mat-* class); nothing without it, and the page is finished without it */
   /* the names the other pages still use (phase 2 moves them onto the contract): each is the contract's */
   --bg:var(--ground);--tile:var(--ground-2);--mute:var(--ink-soft);--mark:var(--mark-ink);
-  --board:var(--face);--board2:color-mix(in oklab,var(--face),#fff 8%);--board3:var(--face-lo);
+  --board:var(--face);--board3:var(--face-lo);
   --line:var(--on-face);--line2:var(--on-face-soft);--bronze-lt:var(--reading);
-  --pm:var(--edge);--btn-edge:var(--edge);--media:var(--ground-2);
-  --rule:color-mix(in oklab,var(--ink) 12%,var(--ground));
-  /* the readings on the page (Mandarin's bronze) and the red side's pieces are the contract's --bronze and --red,
-     fitted to the table; the black's */
-  --blk:var(--ink);
+  --pm:var(--edge);--btn-edge:var(--edge);
+  /* a divider on the page that is not a control's edge (a control's edge is --edge, at 3:1 or more): a hairline */
+  --hairline:color-mix(in srgb,var(--ink) 14%,transparent);
   /* white (on the play page's own dark panels; on the face, emphasis is --on-face-strong); the line at five strengths, for hovers, borders and
-     outlines on the face; the anatomy chip */
+     outlines on the face */
   --white:#fff;--line-12:color-mix(in srgb,var(--on-face) 12%,transparent);
   --line-18:color-mix(in srgb,var(--on-face) 18%,transparent);--line-22:color-mix(in srgb,var(--on-face) 22%,transparent);
   --line-50:color-mix(in srgb,var(--on-face) 50%,transparent);
-  --chip:#8a6a2f;
   /* a slider's handle and track, the dim behind a dialog or an overlay */
   --puck:var(--act);
   --track:var(--edge);--scrim:rgba(20,12,4,.82);--veil:rgba(30,18,8,.6);--veil-strong:rgba(30,18,8,.85);
@@ -81,6 +78,8 @@
   --kai:"LXGW WenKai TC","Noto Sans",serif;--sans:"Noto Sans","LXGW WenKai TC",system-ui,sans-serif;
   --fs-xs:13px;--fs-sm:14px;--fs-ui:15px;--fs-md:16px;--fs-body:17px;--fs-lede:clamp(17px,1.5vw,19px);
   --fs-h3:clamp(20px,1.9vw,23px);--fs-h2:clamp(30px,3.4vw,40px);--fs-h1:clamp(30px,3.5vw,46px);
+  /* a page's title in its head (the landing page's and every other's) */
+  --fs-title:clamp(40px,4.8vw,70px);
   /* a chapter's or a page's mark at display size; the hero's ancient form at monument size */
   --fs-disp:clamp(72px,9vw,132px);--monument:clamp(300px,60vh,680px);
   /* space */
@@ -96,6 +95,14 @@
   /* an object standing on the page (.obj): its shadow's colour, warm, and deeper and stronger on the dark page; the
      fade at a stage's edges, where its canvas ends and the page goes on */
   --obj-shade:light-dark(color-mix(in srgb,var(--shade) 58%,transparent),color-mix(in srgb,#000 74%,transparent));
+  /* a drawn object lying on the page (a 2D board, a piece, a piece flying to its pile): its shadow, warm, from the page's
+     own shade and deeper on the dark page: the contact and the soft fall (--shade-obj, --shade-obj-soft, for drop-shadows
+     and SVG floods), and its box-shadow (--sh-obj); on the light table the object's body and the table are near in tone,
+     so its edge is held by the faintest contact of shade all round (--obj-edge), which the dark table doesn't need */
+  --shade-obj:light-dark(color-mix(in srgb,var(--shade) 46%,transparent),color-mix(in srgb,var(--shade) 92%,transparent));
+  --shade-obj-soft:light-dark(color-mix(in srgb,var(--shade) 30%,transparent),color-mix(in srgb,var(--shade) 80%,transparent));
+  --obj-edge:light-dark(color-mix(in srgb,var(--shade) 18%,transparent),transparent);
+  --sh-obj:0 0 0 1px var(--obj-edge),0 1px 1px var(--shade-obj-soft),0 4px 10px -4px var(--shade-obj),14px 30px 60px -22px var(--shade-obj);
   /* shadows: a lift, a chip, a card, a popover or menu, a sheet from the bottom; the hairlines round a swatch or panel */
   --sh-0:0 1px 2px rgba(20,10,0,.25);--sh-1:0 1px 3px rgba(20,10,0,.3);--sh-2:0 4px 14px rgba(20,10,0,.15);
   --sh-pop:0 12px 32px rgba(20,10,0,.38);--sh-sheet:0 -12px 32px rgba(20,10,0,.28);
@@ -157,7 +164,7 @@ p{max-width:66ch}
    in brown. The 58 px and the 1 px rule stay in both, so nothing below it moves ------------------------------- */
 .site-nav{--bar-ink:var(--ink);--bar-mute:var(--mute);--bar-wash:var(--edge-08);--bar-cur:var(--bronze);--bar-brand:var(--mark);
   position:sticky;top:0;z-index:50;color:var(--bar-ink);background:color-mix(in srgb,var(--bg) 92%,transparent);
-  backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--rule);
+  backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--hairline);
   transition:background-color .26s var(--ease),border-color .26s var(--ease)}
 .site-nav:not(.past):has(~ main > section.brown:first-of-type){--bar-ink:var(--line);--bar-mute:var(--line2);--bar-wash:var(--face-wash);
   --bar-cur:var(--bronze-lt);--bar-brand:var(--line);--focus:var(--focus-on-dark);background:var(--board);border-bottom-color:var(--board);
@@ -240,7 +247,7 @@ p{max-width:66ch}
    no text shows behind its links (a 92 % glass let the hero's buttons ghost through in WebKit) (bar.js adds .under) */
 .site-nav.under:not(.past):has(~ main > section.slab:first-of-type){--bar-ink:var(--ink);--bar-mute:var(--mute);--bar-wash:var(--edge-08);
   --bar-cur:var(--bronze);--bar-brand:var(--mark);--focus:var(--bronze);background:var(--bg);
-  backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom-color:var(--rule)}
+  backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom-color:var(--hairline)}
 
 /* --- the reading stack: pinyin over each character, Jyutping under it, as on the pieces' rims ---------------- */
 .say{display:inline-flex;align-items:flex-end;gap:.14em;font-family:var(--kai);line-height:1}
@@ -286,6 +293,16 @@ p{max-width:66ch}
 .seg button{min-height:44px;padding:10px 16px;border:1.5px solid var(--btn-edge);border-radius:var(--r-pill);background:transparent;color:var(--ink);
   font:700 var(--fs-ui)/1 var(--kai);cursor:pointer}
 .seg button[aria-pressed=true],.seg button[aria-checked=true]{background:var(--board);border-color:var(--chosen-edge);color:var(--line)}
+/* the same toggle on native radios (label > input + span: the play page's side and level), so the arrow keys move along
+   the row as a radio group's do, with no script */
+.seg label{position:relative;display:inline-flex;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.seg label > input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg label > input + span{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border:1.5px solid var(--btn-edge);
+  border-radius:var(--r-pill);font:700 var(--fs-ui)/1 var(--kai);color:var(--ink);background:transparent;
+  transition:background-color var(--t-hand) var(--ease),border-color var(--t-hand) var(--ease),color var(--t-hand) var(--ease)}
+@media(hover:hover){.seg label > input:hover + span{border-color:var(--bronze)}}
+.seg label > input:checked + span{background:var(--face);border-color:var(--chosen-edge);color:var(--on-face)}
+.seg label > input:focus-visible + span{outline:2px solid var(--focus);outline-offset:3px}
 
 /* --- the rail: a long page's chapters (the Learn and Build pages). Their marks set upright, as a column of characters
    is, on the first file, each with its name beside it, small and upright too; it stays in view beside the chapters
@@ -293,7 +310,7 @@ p{max-width:66ch}
    end). The chapter in view takes the position marks (docs/js/rail.js marks it). Under 1024 px, or under 621 px tall,
    it is the compact index under the bar: the chapter in view, and the list as a sheet. A page keeps its chapters off
    the first file on a wide screen */
-.rail-body{position:relative;--rail-hair:color-mix(in srgb,var(--ink) 14%,transparent)}
+.rail-body{position:relative}
 .rail-pin{position:sticky;top:calc(var(--nav-h) + 26px);z-index:3;pointer-events:none}
 /* the rail and the chapters share one grid cell, so the rail stays beside them and stops where they end */
 @media(min-width:1024px) and (min-height:621px){.rail-body{display:grid;grid-template-columns:minmax(0,1fr)}
@@ -316,12 +333,12 @@ p{max-width:66ch}
 .rail-list a[aria-current] .rk{color:var(--mark-ink)}
 .rail-list a[aria-current].pm::after{opacity:1;inset:0}
 @media(hover:hover){.rail-list a:hover,.rail-list a:hover .rk{color:var(--ink)}}
-.rail-list .rail-src{margin-top:clamp(4px,1vh,10px);padding-top:clamp(8px,1.2vh,14px);border-top:1px solid var(--rail-hair)}
+.rail-list .rail-src{margin-top:clamp(4px,1vh,10px);padding-top:clamp(8px,1.2vh,14px);border-top:1px solid var(--hairline)}
 .rail-list .rail-src .rk{font-size:min(clamp(20px,1.7vw,24px),3vh)}
 /* (a desktop too short for the rail takes the compact index too) */
 @media(max-width:1023px),(max-height:620px){
   html:has(.rail-pin){scroll-padding-top:calc(var(--nav-h) + 62px)}
-  .rail-pin{top:var(--nav-h);z-index:45;height:auto;margin:0;pointer-events:auto;background:var(--ground);border-bottom:1px solid var(--rail-hair)}
+  .rail-pin{top:var(--nav-h);z-index:45;height:auto;margin:0;pointer-events:auto;background:var(--ground);border-bottom:1px solid var(--hairline)}
   .rail-pin > .wrap{display:block}
   .rail{position:relative;margin:0;justify-self:stretch}
   .rail-now{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;
@@ -342,18 +359,34 @@ p{max-width:66ch}
   .rail-list a.pm::after{display:none}
   .rail-list .rail-src{margin:4px 0 0;padding-top:4px}}
 
-/* --- the page head: board brown, the mark at display size with its rubbing behind it, the title and the lede. A
-   rubbing is a chapter's or a head's character in its oldest form, at monumental size, in the ground's own tone and
-   cropped by an edge, like a rubbing seen close up (docs/data/forms.svg, src/forms.py) ---------------------------- */
+/* --- the page head, one pattern: the face slab running up under the bar, the page's mark at display size over its
+   rubbing, the title and the lede, then a status and buttons where the page has them (Learn, Build, Sources, the rules
+   card, 404; the landing page's head is the same slab with 象 growing up in it, and the studio's sets the same parts
+   compact, its mark beside the title, so the set is in the first screen). A rubbing is a chapter's or a head's
+   character in its oldest form, at monumental size, in the ground's own tone and cropped by an edge, like a rubbing
+   seen close up (docs/data/forms.svg, src/forms.py); each page places its own (--rub-h its height, --rub-r and
+   --rub-t or --rub-b its place), in the words' box or the slab's. On a wide screen the words keep to the first six
+   of the nine files (.ph-words), and the slab is the bottom of the head by one band's space ------------------------ */
 .phead,.chapter{position:relative;overflow:clip}
 .say.disp{font-size:var(--fs-disp);margin-left:-.04em}
 .rub{position:absolute;z-index:0;height:var(--rub-h,64vh);width:auto;aspect-ratio:1;fill:var(--rubbing);pointer-events:none}
 .brown .rub{fill:var(--rubbing-brown)}
+.phead > .wrap:not(.hero){position:relative;z-index:1}
+.phead .rub{right:var(--rub-r,auto);top:var(--rub-t,auto);bottom:var(--rub-b,auto)}
+.phead .wrap .rub{z-index:-1}  /* a rubbing in the words' box lies under them */
+.phead .head{margin:0;gap:clamp(6px,1vw,14px)}
+.phead h1{font:400 var(--fs-title)/1.06 var(--kai);color:var(--on-face);max-width:12em}
+.phead .lede{max-width:54ch;margin:clamp(14px,1.8vw,22px) 0 0;color:var(--on-face-soft)}
+.phead .status{margin-top:clamp(14px,1.8vw,22px)}
+@media(min-width:1024px){.ph-words{grid-column:1/7}}
 
 /* --- a slab: a flat surface of the board's face, standing in from the page's sides, soft-cornered, with a warm
    shadow under it and the material's texture, barely. The page head that is a slab runs up under the bar, which shows it through */
 .slab{margin-inline:var(--slab-x);border-radius:var(--r-slab);background:var(--tex,none),var(--face);box-shadow:var(--sh-slab);
   padding-left:max(calc(var(--pad) - var(--slab-x)),env(safe-area-inset-left,0px));padding-right:max(calc(var(--pad) - var(--slab-x)),env(safe-area-inset-right,0px))}
+/* a slab inside a column (a card over the play page's board) stands in nothing: the column is its inset, and its padding
+   is its own */
+.slab.in-col{margin-inline:0}
 .phead.slab{border-radius:0 0 var(--r-slab) var(--r-slab);margin-top:calc(-1 * var(--nav-h));padding-top:calc(var(--nav-h) + var(--band-top))}
 
 /* --- a picture: a soft-cornered rectangle, no frame: only for what really is one (a screen, a printed card) */
@@ -378,6 +411,21 @@ p{max-width:66ch}
 .obj.is-in .poster{opacity:0}
 .obj > canvas{transition:opacity .45s ease}
 .obj:not(.is-in) > canvas{opacity:0}
+/* --- a moving picture's pause (WCAG 2.2.2; js/pause.js gives every loop and live object in a figure one): the site's
+   round button at the picture's foot, always there on a touch screen, and with a mouse while the picture is hovered
+   or holds the focus, or while it is held. Held, the still, not the motion: a live loop's canvas (js/loops.js, over
+   its video) and a standing object's (js/story.js) give way to the still under them until it is played again */
+.has-loop{position:relative}
+.loopbtn{position:absolute;left:10px;bottom:10px;z-index:2;width:44px;height:44px;padding:0;border:1px solid var(--edge);border-radius:50%;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--ground) 84%,transparent);color:var(--ink);box-shadow:var(--sh-1);cursor:pointer;
+  transition:opacity var(--t-hand) var(--ease),background-color var(--t-hand) var(--ease)}
+.loopbtn svg{width:18px;height:18px;fill:currentColor}
+figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
+.loupe > .loopbtn{left:50%;bottom:8px;transform:translateX(-50%)}
+@media(hover:hover) and (pointer:fine){.has-loop:not(:hover):not(:focus-within):not(.held) .loopbtn{opacity:0}}
+.held > canvas,.held > .obj > canvas{visibility:hidden}
+.held > .obj .poster{opacity:1}
+.held > .obj .leaders{visibility:hidden}
 /* --- a loupe: a close look at a surface (a rim, a well floor, the guide), cropped round like the pieces, not a
    rectangle; it sits flat on the ground with the object's shade under its lower right edge */
 .loupe{position:relative;aspect-ratio:1;border-radius:50%;overflow:hidden;isolation:isolate;
@@ -393,7 +441,7 @@ p{max-width:66ch}
 .hero-words .lede{grid-area:lede}
 .hero-words .btns{grid-area:btns}
 .hero-title{margin:0}
-.hero-title .tag{display:block;font:700 clamp(40px,4.8vw,70px)/1.06 var(--kai);color:var(--line);max-width:11em}
+.hero-title .tag{display:block;font:700 var(--fs-title)/1.06 var(--kai);color:var(--line);max-width:11em}
 .hero-words .lede{margin:clamp(16px,2vw,26px) 0 0}
 .lin{--lin-h:min(var(--monument),42svh,96vw);grid-area:lin;margin:24px 0 0;display:grid;justify-items:center}
 .lin-say{display:grid;justify-items:center;row-gap:6px;font-size:var(--fs-disp)}
@@ -463,6 +511,14 @@ p{max-width:66ch}
 .btn.line{background:transparent;color:var(--ink);border-color:var(--btn-edge)}
 @media(hover:hover){.btn.line:hover{border-color:var(--bronze)}}
 .btn.line:active{border-color:var(--bronze)}
+/* a round button: a tool named by its icon (the play page's marks ? and menu ⋯, Learn's card arrows and an opening's
+   steps), a fingertip across, outlined at 3:1; open, it is chosen, as the one toggle's chosen option is */
+.round-btn{width:44px;height:44px;flex:none;padding:0;border:1.5px solid var(--btn-edge);border-radius:50%;background:transparent;color:var(--ink);
+  display:grid;place-items:center;cursor:pointer;transition:border-color var(--t-hand) var(--ease),background-color var(--t-hand) var(--ease)}
+.round-btn svg{width:20px;height:20px}
+@media(hover:hover){.round-btn:not(:disabled):hover{border-color:var(--bronze)}}
+.round-btn:disabled{opacity:var(--disabled);cursor:default}
+.round-btn[aria-expanded=true]{background:var(--face);border-color:var(--chosen-edge);color:var(--on-face)}
 /* every button the same when it can't be used: faded, still, with no hover */
 .btn:disabled,.btn[aria-disabled=true]{opacity:var(--disabled);cursor:default;transform:none}
 @media(hover:hover){.btn.line:disabled:hover{border-color:var(--btn-edge)}}
@@ -488,17 +544,6 @@ p{max-width:66ch}
 .picker button .xq-pc{width:100%;height:100%}
 .picker button[aria-pressed=true]{border-color:var(--bronze-lt);transform:translateY(-2px)}
 
-/* --- loops and sections ------------------------------------------------------------------------------------ */
-/* a card of its own below the hero (it used to hang from the band with a flat top, which read as cut off) */
-video.wide{width:100%;border-radius:var(--r-2xl);background:var(--media);margin-top:clamp(20px,3vw,40px)}
-.layers{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
-.layers video,.media video{width:100%;border-radius:var(--r-xl);background:var(--media)}
-.facts{display:grid;gap:20px}
-.fact{display:grid;grid-template-columns:58px minmax(0,1fr);gap:var(--sp-4);align-items:start}
-.fact .ic{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:700 28px/1 var(--kai);background:var(--board);color:var(--line)}
-.fact b{font:700 19px/1.3 var(--kai)}
-.fact p{margin:.2em 0 0;color:var(--mute)}
-.boardview{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
 /* --- the landing page's chapters: four, in the bar's order, in two halves around the river (reading and playing above
    it, designing and building below), each its words in one column: its mark at display size over its rubbing, a
    heading, one to three sentences, ONE button to its page. Their one picture is the stage's, the set itself (below).
@@ -508,7 +553,7 @@ video.wide{width:100%;border-radius:var(--r-2xl);background:var(--media);margin-
 .chapter .head{order:1;position:relative;margin:0;gap:14px}
 .ch-body p{order:2;margin:0}
 .ch-body .btns{order:4;margin:0}
-.chapter .say.mark.disp{font-size:var(--fs-disp);color:var(--mark)}
+.chapter .say.mark.disp{color:var(--mark)}
 @media(max-width:640px){.pm{--pm-g:5px;--pm-a:10px}}
 /* the rubbing: the chapter's character in its oldest form, behind and beside its mark and never under the heading or
    the words: its foot on the mark's, it rises above it and spreads toward the page's outer edge, which may cut it (a
@@ -667,21 +712,6 @@ video.wide{width:100%;border-radius:var(--r-2xl);background:var(--media);margin-
 .river .say .py{color:var(--bronze-lt)}.river .say .jp{color:var(--line2)}
 .river .say:nth-of-type(1){grid-column:2/5;justify-self:center}.river .say:nth-of-type(2){grid-column:6/9;justify-self:center}
 
-/* --- the Build page: each step beside the picture of what it makes, above it on a phone ------------------------- */
-.bstep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:center}
-.bstep.flip{grid-template-columns:minmax(0,.9fr) minmax(0,1fr)}
-.bvis{margin:0}
-.bvis img,.bvis video{width:100%;height:auto;border-radius:var(--r-xl);background:var(--media)}
-.bvis figcaption{font:400 var(--fs-ui)/1.4 var(--kai);color:var(--mute);margin-top:var(--sp-2)}
-@media(max-width:900px){.bstep,.bstep.flip{grid-template-columns:minmax(0,1fr)}.bstep .bvis{order:-1}}
-/* the gallery's first picture across two columns: five fill two rows of three, or of two */
-.gallery.lead figure:first-child{grid-column:span 2}
-.gallery.lead figure:first-child img{aspect-ratio:auto;height:100%;min-height:0}
-@media(max-width:640px){.gallery.lead figure:first-child{grid-column:auto}.gallery.lead figure:first-child img{aspect-ratio:16/10;height:auto}}
-.list{margin:0;padding:0;list-style:none;display:grid;gap:10px}
-.list li{padding-left:26px;position:relative}
-.list li::before{content:"";position:absolute;left:4px;top:.62em;width:9px;height:9px;border-radius:50%;background:var(--bronze)}
-
 /* the fold control: a bronze puck on a brown track, with the three positions named */
 .fold{margin-top:var(--sp-4);display:grid;grid-template-columns:auto minmax(0,1fr) 4ch;align-items:center;gap:6px 14px}
 .fold label{font:700 var(--fs-ui)/1 var(--kai)}
@@ -695,20 +725,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;border:0;
   background:var(--puck);box-shadow:var(--sh-1),0 0 0 1.5px var(--act-edge)}
 
-/* gallery, with an image viewer */
-.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.gallery figure{margin:0}
-.gallery button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:var(--r-lg);overflow:hidden}
-.gallery img{width:100%;aspect-ratio:16/10;object-fit:cover;transition:transform .35s}
-@media(hover:hover){.gallery button:hover img{transform:scale(1.03)}}
-.gallery button:active img{transform:scale(1.03)}
-.gallery figcaption{font:400 var(--fs-ui)/1.4 var(--kai);color:var(--mute);margin-top:var(--sp-2)}
-/* a piece, part by part, and the board's face (the Build page's Up close, render/anatomy.py): square views four across
-   (two on a phone), each with what it carries; small renders, so no viewer; the rim's turn a square loop */
-.gallery.parts{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:28px}
-.gallery.parts img,.gallery.parts video{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:var(--r-lg);background:var(--media)}
-.gallery.parts b{display:block;color:var(--ink);font:700 var(--fs-md)/1.3 var(--kai)}
-.gallery.parts figcaption p{margin:.2em 0 0}
 dialog.viewer{border:0;padding:0;background:transparent;max-width:min(1400px,94vw);max-height:92vh;color:var(--line)}
 dialog.viewer::backdrop{background:var(--scrim);backdrop-filter:blur(4px)}
 dialog.viewer img{max-height:82vh;width:auto;margin:0 auto;border-radius:var(--r-lg)}
@@ -725,33 +741,9 @@ dialog.viewer .xclose{margin-right:-10px}
 .rules b{font:700 18px/1.35 var(--kai)}
 .rules p{margin:.15em 0 0;color:var(--mute);font-size:var(--fs-md)}
 
-/* print it: the files in the order to print them */
-.intro{color:var(--mute);margin-bottom:26px;font-size:var(--fs-lede)}  /* a light band's lede */
-.steps{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-3);counter-reset:step}
-.steps li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:18px;align-items:center;background:var(--bg);border:1px solid var(--rule);
-  border-radius:var(--r-lg);padding:16px 18px;counter-increment:step}
-.steps li::before{content:counter(step);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--board);color:var(--line);font:700 20px/1 var(--kai)}
-.steps h3{margin:0 0 .15em;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
-.steps h3 small{font:400 var(--fs-sm)/1 var(--sans);color:var(--mute)}
-.steps p{margin:0;color:var(--mute);font-size:var(--fs-ui)}
-.steps .btn{font:700 var(--fs-sm)/1.2 var(--sans);justify-self:end}
-.steps .btn .fname{min-width:0;overflow-wrap:anywhere}
-/* each file's picture beside it (on a phone above it); a file with no picture lets its words take the space */
-.steps li{grid-template-columns:52px 128px minmax(0,1fr) auto}
-.steps .thumb{grid-column:2;grid-row:1;width:128px;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:var(--r-md);background:var(--media)}
-.steps li > div{grid-column:3;grid-row:1}
-.steps li > .btn{grid-column:4;grid-row:1}
-.steps li:not(:has(.thumb)) > div{grid-column:2/4}
-.also{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:18px}
-.also span{font:700 var(--fs-ui)/1 var(--kai);margin-right:var(--sp-1)}
-.also .btn{font:700 var(--fs-sm)/1.2 var(--sans);padding:10px 16px}  /* file names, set in the body's face */
-
-.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
-.cols.loops{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:640px){.cols.loops{grid-template-columns:minmax(0,1fr)}}
 .scroll{overflow-x:auto;align-self:center}
 table{border-collapse:collapse;width:100%;font-size:var(--fs-ui)}
-th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--rule);vertical-align:baseline}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--hairline);vertical-align:baseline}
 th{font:700 var(--fs-sm)/1.2 var(--kai);color:var(--mute)}
 td.zh{white-space:nowrap}
 td.zh span{font:700 20px/1.3 var(--kai)}
@@ -823,7 +815,7 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
 .foot .lic summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;color:var(--mute);font-size:var(--fs-xs);
   text-decoration:underline;text-underline-offset:3px;list-style:none}
 .foot .lic summary::-webkit-details-marker{display:none}
-.foot .legal{margin:0;border-top:1px solid var(--rule);padding-top:10px;font-size:var(--fs-xs);max-width:none}
+.foot .legal{margin:0;border-top:1px solid var(--hairline);padding-top:10px;font-size:var(--fs-xs);max-width:none}
 .foot .legal a{font-size:var(--fs-xs);color:var(--mute);text-decoration:underline}
 .foot .ways-foot{display:none}
 @media(min-width:641px){.foot .lic > summary{display:none}.foot .lic{margin-top:6px}}
@@ -832,20 +824,15 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
   .foot .ways-foot summary{max-width:100%}.foot .ways-foot .ways-now{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .foot .lic{flex:0 0 auto}.foot .lic[open]{flex:1 1 100%}.foot .legal{margin-bottom:6px}}
 
-@media(max-width:900px){.layers,.boardview,.play{grid-template-columns:minmax(0,1fr)}.gallery,.gallery.parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.cols,.gallery{grid-template-columns:minmax(0,1fr)}.picker{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-  .picker .side-label{grid-column:1/-1;margin-top:var(--sp-1)}.say.mark{font-size:38px}.brand span{display:none}
-  .steps li{grid-template-columns:40px minmax(0,1fr);gap:var(--sp-3)}.steps li::before{width:36px;height:36px;font-size:var(--fs-body);grid-row:2}
-  .steps .thumb{grid-column:1/-1;grid-row:1;width:100%;aspect-ratio:16/7}
-  .steps li > div,.steps li:not(:has(.thumb)) > div{grid-column:2;grid-row:2}
-  .steps li:not(:has(.thumb))::before{grid-row:1}.steps li:not(:has(.thumb)) > div{grid-row:1}
-  .steps li > .btn{grid-column:1/-1;grid-row:auto;justify-self:stretch;justify-content:center}}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.picker{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+  .picker .side-label{grid-column:1/-1;margin-top:var(--sp-1)}.say.mark:not(.disp){font-size:38px}.brand span{display:none}}
 @media(max-width:400px){.tools{gap:10px}.now{gap:10px}.now .what{font-size:var(--fs-ui)}.tools button{padding:9px 13px}}
 @media(max-width:359px){.tools button{padding:9px 12px}.tools button .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 @media(max-width:640px){.site-nav nav{gap:0;margin-right:-6px}.site-nav nav a{font-size:var(--fs-sm);padding:8px 7px}
   /* the talk table becomes a list on a phone: the English, then the two ways to say it side by side */
   table.talk thead{display:none}table.talk,table.talk tbody{display:block}
-  table.talk tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--rule)}
+  table.talk tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--hairline)}
   .brown table.talk tr{border-color:var(--line-22)}
   table.talk td{border:0;padding:0;white-space:normal}table.talk td:first-child{grid-column:1/-1;font-size:var(--fs-sm);opacity:.85}
   table.talk td.zh span{font-size:19px}table.talk td.zh i{white-space:nowrap}}
@@ -858,8 +845,7 @@ a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent
   .site-nav nav a,.langs summary{position:relative}
   .site-nav nav a::after,.langs summary::before{content:"";position:absolute;inset:-8px -1px}
   input[type=range]{height:44px}
-  /* the Learn page's section pills and the footer's links: a fingertip tall */
-  .secnav a{position:relative}.secnav a::after{content:"";position:absolute;inset:-6px -2px}
+  /* the footer's links: a fingertip tall */
   .foot .fnav a{padding-block:9px}
   input[type=range]::-webkit-slider-thumb{width:30px;height:30px;margin-top:-12px}
   input[type=range]::-moz-range-thumb{width:30px;height:30px}

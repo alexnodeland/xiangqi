@@ -19,18 +19,7 @@
    ground, a head with its title and the ×, sliding in from the right over the column's middle beside a wide board
    and up from the bottom on a phone. The ending is a card over the board, which it is about. Every one closes the
    same way: the site's ×, Escape, a tap elsewhere, the focus back to what opened it. */
-.play-band{--hair:color-mix(in oklab,var(--ink) 16%,transparent);--glide:420ms;--ease-glide:cubic-bezier(.45,.05,.2,1);
-  /* a thing on the table: its shadow, warm, from the page's own shade; deeper on the dark page */
-  --pshade:light-dark(color-mix(in srgb,var(--shade) 46%,transparent),color-mix(in srgb,var(--shade) 92%,transparent));
-  --pshade-soft:light-dark(color-mix(in srgb,var(--shade) 30%,transparent),color-mix(in srgb,var(--shade) 80%,transparent));
-  /* (on the light table the board's body and the table are near in tone, so its edge is held by the faintest contact
-     of shade all round, which the dark table doesn't need) */
-  --pedge:light-dark(color-mix(in srgb,var(--shade) 18%,transparent),transparent);
-  /* the edge of a chosen option: --chosen-edge is the face itself on the light page, which a light face (Ink and jade's)
-     leaves at 1.3:1 on its ground; the face taken most of the way to the ink holds 3:1 on any ground the engine makes
-     (the shared .seg needs the same: see the report) */
-  --chosen-ring:light-dark(color-mix(in oklab,var(--face),var(--ink) 78%),var(--chosen-edge));
-  --sh-board:0 0 0 1px var(--pedge),0 1px 1px var(--pshade-soft),0 4px 10px -4px var(--pshade),14px 30px 60px -22px var(--pshade);
+.play-band{--glide:420ms;--ease-glide:cubic-bezier(.45,.05,.2,1);
   padding-top:0;padding-bottom:var(--band-y)}
 /* the stage takes a little more of a wide screen than a reading page's measure: the board as tall as it can be and
    the panel beside it with its title on one line */
@@ -69,11 +58,11 @@
    taken piece lifts off onto its pile (.flyer). In 3D the model is the object, and the drawing's shadow goes. */
 .play-obj{margin:0;position:relative}
 .play-board{position:relative;width:100%;grid-area:auto}  /* not the guide card's "board" area */
-.play-field{cursor:default;border-radius:var(--r-xs);box-shadow:var(--sh-board);transition:box-shadow .26s var(--ease)}
+.play-field{cursor:default;border-radius:var(--r-xs);box-shadow:var(--sh-obj);transition:box-shadow .26s var(--ease)}
 .play-field::after{content:"";position:absolute;inset:0;z-index:4;border-radius:var(--r-xs);pointer-events:none;
   box-shadow:inset 1px 1px 0 color-mix(in srgb,var(--white) 30%,transparent),inset -1px -1px 0 color-mix(in srgb,var(--shade) 22%,transparent)}
-.play-field .sh1{flood-color:var(--pshade)}
-.play-field .sh2{flood-color:var(--pshade-soft)}
+.play-field .sh1{flood-color:var(--shade-obj)}
+.play-field .sh2{flood-color:var(--shade-obj-soft)}
 .play-field .pc{transition:transform var(--glide) var(--ease-glide),opacity .24s}
 .play-hits button{cursor:pointer}
 .play-field.is3d{box-shadow:none}
@@ -85,10 +74,10 @@
 .taken{position:absolute;z-index:1;display:flex;--tk:clamp(24px,2.8vw,42px);--tk-step:-.3;pointer-events:none}
 .taken[hidden]{display:none}
 .tk{flex:none;width:var(--tk);height:var(--tk);margin:0;transform:rotate(var(--tk-r,0deg));
-  filter:drop-shadow(1px 2px 1.5px var(--pshade)) drop-shadow(3px 5px 5px var(--pshade-soft));transition:opacity .12s}
+  filter:drop-shadow(1px 2px 1.5px var(--shade-obj)) drop-shadow(3px 5px 5px var(--shade-obj-soft));transition:opacity .12s}
 .tk .xq-pc{display:block;width:100%;height:100%}
 .tk.landing{opacity:0;transition:none}
-.flyer{position:fixed;z-index:90;pointer-events:none;filter:drop-shadow(5px 12px 10px var(--pshade))}
+.flyer{position:fixed;z-index:90;pointer-events:none;filter:drop-shadow(5px 12px 10px var(--shade-obj))}
 .flyer .xq-pc{display:block;width:100%;height:100%}
 
 /* --- the title: small, in the strip (the mark, 下棋 with its pinyin and 捉棋 with its Jyutping, and the H1); the lede
@@ -110,7 +99,7 @@
   transition:border-color var(--t-hand) var(--ease),background-color var(--t-hand) var(--ease)}
 .setup-btn .who{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .setup-btn .chev{width:15px;height:15px;color:var(--bronze);transition:transform var(--t-hand) var(--ease)}
-.setup-btn[aria-expanded=true]{border-color:var(--chosen-ring)}
+.setup-btn[aria-expanded=true]{border-color:var(--chosen-edge)}
 .setup-btn[aria-expanded=true] .chev{transform:rotate(180deg)}
 @media(hover:hover){.setup-btn:hover{border-color:var(--bronze)}}
 .pre-act .start{flex:none;justify-content:center}
@@ -131,17 +120,9 @@
 .setup{display:grid;gap:16px}
 .choice{border:0;margin:0;padding:0;min-width:0}
 .choice legend{font:700 var(--fs-md)/1.3 var(--kai);color:var(--ink);padding:0;margin-bottom:8px}
-/* side and level: the one toggle (site.css .seg) on native radios, so the arrow keys move along each row */
-.setup .seg label{position:relative;display:inline-flex;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.setup .seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.setup .pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border:1.5px solid var(--edge);border-radius:var(--r-pill);
-  font:700 var(--fs-ui)/1 var(--kai);color:var(--ink);background:transparent;
-  transition:background-color var(--t-hand) var(--ease),border-color var(--t-hand) var(--ease),color var(--t-hand) var(--ease)}
+/* side and level: the one toggle on native radios (site.css .seg label), so the arrow keys move along each row; the
+   side's general beside its name */
 .setup .pill .xq-pc{width:24px;height:24px;margin:-4px 0 -4px -8px;flex:none}
-@media(hover:hover){.setup .seg input:hover + .pill{border-color:var(--bronze)}}
-.setup .seg input:checked + .pill{background:var(--face);border-color:var(--chosen-ring);color:var(--on-face)}
-.play-band .seg button[aria-pressed=true]{border-color:var(--chosen-ring)}
-.setup .seg input:focus-visible + .pill{outline:2px solid var(--focus);outline-offset:3px}
 /* the chosen option's line, under its row */
 .said{display:none;margin:8px 0 0;font-size:var(--fs-sm);line-height:1.4;color:var(--ink-soft)}
 .choice:has(input[value=red]:checked) .said[data-for=red],.choice:has(input[value=black]:checked) .said[data-for=black],
@@ -157,8 +138,8 @@
 .style .t{font:700 var(--fs-md)/1 var(--kai)}
 .style .seg button{font-size:var(--fs-ui);min-width:52px;justify-content:center;transition:background-color var(--t-hand) var(--ease),border-color var(--t-hand) var(--ease)}
 @media(hover:hover){.style .seg button[aria-pressed=false]:hover{border-color:var(--bronze)}}
-/* (pressed while chosen: the face a shade lighter, the alias site.css's block still names) */
-.style .seg button[aria-pressed=true]:active{background:var(--board2)}
+/* (pressed while chosen: the face a shade lighter) */
+.style .seg button[aria-pressed=true]:active{background:var(--face-wash)}
 .style-note{margin:0;font-size:var(--fs-sm);color:var(--ink-soft);flex-basis:100%}
 
 .who{margin:0;font-size:var(--fs-ui);color:var(--ink-soft)}
@@ -183,7 +164,7 @@
 .moves li{display:grid;grid-template-columns:2.2em calc(var(--ch) * 4 + 10px) 2em calc(var(--ch) * 4 + 10px) 2em;gap:0 6px;
   align-items:center;font-size:var(--fs-body);padding:1px 4px}
 .moves .mhead{position:sticky;top:0;z-index:1;background:var(--ground);font:700 var(--fs-xs)/1.6 var(--sans);color:var(--ink-soft);padding-top:var(--sp-1);
-  border-bottom:1px solid var(--hair)}
+  border-bottom:1px solid var(--hairline)}
 .moves .mhead span{padding-left:var(--sp-1)}
 .moves .n{color:var(--ink-soft);font-size:var(--fs-sm);text-align:right}
 .moves .mv{min-width:0}
@@ -267,7 +248,7 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .play-field .view-home svg{position:static;width:18px;height:18px}
 @media(hover:hover){.view-home:hover{background:var(--veil-strong)}}
 .view-home:active{background:var(--veil-strong)}
-.view-home:focus-visible{outline:3px solid var(--white);outline-offset:2px}
+.view-home:focus-visible{outline:3px solid var(--focus-on-dark);outline-offset:2px}
 .view-home[hidden],.load3d[hidden]{display:none}
 
 /* --- the advisor (js/advisor.js) ------------------------------------------------------------------------------------
@@ -291,7 +272,7 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .adv-more[hidden]{display:none}
 .adv-small{font-size:var(--fs-xs);color:var(--on-face-soft)}
 .adv-link{display:inline-flex;align-items:center;min-height:44px;color:var(--reading);font-size:14.5px}
-.adv button:focus-visible,.adv a:focus-visible,.adv .term:focus-visible{outline:2px solid var(--white);outline-offset:2px}
+.adv button:focus-visible,.adv a:focus-visible,.adv .term:focus-visible{outline:2px solid var(--focus-on-dark);outline-offset:2px}
 .line-nums{position:absolute;inset:0;z-index:4;pointer-events:none}
 .line-nums span{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:var(--xq-back,#2e1a0a);border:2px solid var(--xq-accent,#dcb873);
   color:var(--xq-mark,#efe4cf);font:700 var(--fs-xs)/20px var(--sans);text-align:center}
@@ -332,7 +313,7 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .tray-view.is-panel .nt{color:var(--ink)}
 .tray-view.is-panel .adv-x{color:var(--ink)}
 .tray-view.is-panel :is(.linehead,.linebtns){background:var(--ground-2)}
-.tray-view.is-panel .linehead{border-bottom-color:var(--hair)}
+.tray-view.is-panel .linehead{border-bottom-color:var(--hairline)}
 .tray-view.is-panel :is(.linehead .rv-sum,.keyview .kf-h){color:var(--ink-soft)}
 .tray-view.is-panel .linehead .rv-sym{color:var(--bronze)}
 .tray-view.is-panel .btn.ghost{color:var(--ink);border-color:var(--edge)}
@@ -372,29 +353,24 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 
 /* --- the bar of a game: who's who and the level, 2D / 3D, the marks (?) and the menu (⋯) -------------------------- */
 .hud-turn{display:none}
-.round-btn{width:44px;height:44px;flex:none;padding:0;border:1.5px solid var(--edge);border-radius:50%;background:transparent;color:var(--ink);
-  display:grid;place-items:center;cursor:pointer;transition:border-color var(--t-hand) var(--ease),background-color var(--t-hand) var(--ease)}
-.round-btn svg{width:20px;height:20px}
 .menu-btn svg{fill:currentColor}
-@media(hover:hover){.round-btn:hover{border-color:var(--bronze)}}
-.round-btn[aria-expanded=true]{background:var(--face);border-color:var(--chosen-ring);color:var(--on-face)}
 .gmenu{position:relative;flex:none}
-.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:70;min-width:260px;background:var(--ground-2);border:1px solid var(--hair);
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:70;min-width:260px;background:var(--ground-2);border:1px solid var(--hairline);
   border-radius:var(--r-lg);box-shadow:var(--sh-pop);padding:var(--sp-2);display:grid;gap:2px;
   overflow-y:auto;overscroll-behavior:contain}  /* its height stops at the screen's foot (play.js) */
 .menu[hidden],.mi[hidden]{display:none}
 .menu > .menu-x{justify-self:end;margin:-4px -4px -6px 0;color:var(--ink)}  /* the site's ×, as the tray's */
-.menu .style{display:flex;justify-content:space-between;padding:4px 6px 8px 12px;border-bottom:1px solid var(--hair);margin-bottom:var(--sp-1)}
+.menu .style{display:flex;justify-content:space-between;padding:4px 6px 8px 12px;border-bottom:1px solid var(--hairline);margin-bottom:var(--sp-1)}
 .mi{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;border-radius:var(--r-md);background:none;color:var(--ink);
   font:700 var(--fs-md)/1.2 var(--kai);text-align:left;cursor:pointer}
 .mi svg{width:17px;height:17px;flex:none}
 /* the menu's foot: two quiet links away from the game (Learn's Reading a move, the computer's notice on Sources) */
 a.mi{text-decoration:none}
 .mi.quiet{font:400 var(--fs-sm)/1.2 var(--sans);color:var(--ink-soft)}
-.mi:not(.quiet) + .mi.quiet{margin-top:var(--sp-1);border-top:1px solid var(--hair);border-top-left-radius:0;border-top-right-radius:0}
+.mi:not(.quiet) + .mi.quiet{margin-top:var(--sp-1);border-top:1px solid var(--hairline);border-top-left-radius:0;border-top-right-radius:0}
 @media(hover:hover){.mi:hover{background:var(--ground)}}
 .mi:active{background:var(--ground)}
-.menu .xq-note{margin:4px 0 0;padding:8px 12px 4px;border-top:1px solid var(--hair)}
+.menu .xq-note{margin:4px 0 0;padding:8px 12px 4px;border-top:1px solid var(--hairline)}
 /* 2D / 3D: in the bar beside a wide board, in the choices and the menu on a phone */
 .menu .menu-style{display:none}
 
@@ -435,7 +411,6 @@ a.mi{text-decoration:none}
 .ending{position:absolute;z-index:6;left:50%;top:50%;width:min(92%,440px);max-height:calc(100% - 16px);overflow:auto;transform:translate(-50%,-50%);
   border-radius:var(--r-xl);padding:clamp(14px,2vw,24px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px clamp(12px,2vw,22px);
   align-items:start;isolation:isolate;box-shadow:var(--sh-pop),var(--sh-slab);animation:rise .36s var(--ease) both}
-.ending.slab{margin-inline:0}
 .ending[hidden]{display:none}
 .ending .rub{z-index:-1;height:210%;left:-30%;top:-60%;fill:var(--rubbing-brown)}
 .end-x{position:absolute;top:4px;right:4px;z-index:2;color:var(--on-face)}
