@@ -16,6 +16,8 @@ globalThis.window = globalThis;
 globalThis.document = { documentElement: { dataset: {} } };
 globalThis.matchMedia = () => ({ matches: false });
 const { diagram, grid, icon, piece, X, Y, VIEWBOX } = await import("../docs/js/try-moves.js");
+// the well floor is js/charcard.js's (the character card's too): the page imports it beside try-moves.js
+const CC = await import("../docs/js/charcard.js"), { stopsOf } = CC;
 
 test("the move guide's data covers the seven pieces, in the lid's order, on their own grids", () => {
   assert.deepEqual(GUIDE.pieces.map(d => d.id), ["general", "advisor", "elephant", "horse", "chariot", "cannon", "soldier"]);
@@ -63,9 +65,11 @@ test("the Learn page's widget: a tray of fourteen wells and one card per piece a
   const fetchStub = async url => ({ json: async () => files[url] });
   const M = { diagram, grid, icon, piece, X, Y, VIEWBOX, mount: (target, kind) => mounted.push(kind) };
   // the cards are strings built apart from the page's wiring: the script hands its builders back to the test
-  const run = new Function("document", "window", "fetch", "matchMedia", "location", "history", "addEventListener", "__M",
-    script.replace(/import\("\.\/" \+ R \+ "js\/try-moves\.js\?v=[0-9a-f]+"\)/, "Promise.resolve(__M)") + "\n;return { cardOf, startOf, trayOf, stopsOf };");
-  const { cardOf, startOf, trayOf, stopsOf } = run(doc, {}, fetchStub, () => ({ matches: false }), { hash: "" }, { replaceState() {} }, () => {}, M);
+  assert.match(script, /import\("\.\/" \+ R \+ "js\/charcard\.js\?v=[0-9a-f]+"\)/, "the well floor's module, by a ./ path");
+  const run = new Function("document", "window", "fetch", "matchMedia", "location", "history", "addEventListener", "__M", "__CC",
+    script.replace(/import\("\.\/" \+ R \+ "js\/try-moves\.js\?v=[0-9a-f]+"\)/, "Promise.resolve(__M)")
+      .replace(/import\("\.\/" \+ R \+ "js\/charcard\.js\?v=[0-9a-f]+"\)/, "Promise.resolve(__CC)") + "\n;return { cardOf, startOf, trayOf };");
+  const { cardOf, startOf, trayOf } = run(doc, {}, fetchStub, () => ({ matches: false }), { hash: "" }, { replaceState() {} }, () => {}, M, CC);
   for (let i = 0; i < 20 && !els.pw.innerHTML.includes("tray"); i++) await new Promise(r => setTimeout(r, 5));
 
   // the tray: each kind in the data's order, black's well over red's (as the board has them), then the starting

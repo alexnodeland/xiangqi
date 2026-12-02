@@ -40,6 +40,7 @@ import { card as cardOf, closing, focusAfter, hinted as hintedState, look, readi
 import { ideasOfChoice } from "./advise.js?v=9a46da5882";
 import * as advisor from "./advisor.js?v=3f873a6235";
 import * as review from "./review.js?v=09acf8d15e";
+import { hook } from "./charcard.js?v=2fe1b9f4ab";
 
 const HANS = LANG === "zh-Hans";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
@@ -876,7 +877,8 @@ function gloss(np, p) {
   const fn = n => (EN ? n : NUM[n - 1]);
   const mine = np.side === you, yours = n => { const x = np.side === "red" ? 9 - n : n - 1; return fn(flip() ? x + 1 : 9 - x); };
   return np.parts.map(q => {
-    const ch = `<b lang="${ZH_LANG}">${esc(q.text)}</b>`;
+    // the piece's character opens its character card (js/charcard.js): the side and kind are the move's own
+    const ch = q.role === "piece" && p ? hook(q.text, p.side, p.kind) : `<b lang="${ZH_LANG}">${esc(q.text)}</b>`;
     let say;
     if (q.role === "piece") say = name(p);
     else if (q.role === "from") say = mine ? fill(t("file {n} (counted from your right)"), { n: fn(q.n) }) : fill(SIDE_COUNT.from[np.side], { n: fn(q.n), m: yours(q.n) });

@@ -39,3 +39,38 @@ test("the running head: shown once the head is gone, the compact index's button,
   // it is placed only when the bar's own size changes, never on a scroll
   assert.doesNotMatch(BAR.slice(BAR.indexOf("// --- the running head"), BAR.indexOf("// --- leaving for another")), /addEventListener\("scroll"/);
 });
+
+test("the character card: every piece's character, its words translated, one module on every page that needs it", async () => {
+  globalThis.window = globalThis.window || globalThis;
+  globalThis.document = globalThis.document || { documentElement: { dataset: {} } };
+  const CC = await import("../docs/js/charcard.js"), SET = JSON.parse(read("docs/data/set.json"));
+  // each side's character names its side and kind, as data/set.json has them (Simplified 车 马 炮 are both sides': black's
+  // by default, the page that knows saying which)
+  for (const p of SET.pieces) for (const k of ["red", "black"]) {
+    assert.deepEqual(CC.CHARS[p[k].trad], [p.id, k], `${p[k].trad}`);
+    assert.equal(CC.CHARS[p[k].simp][0], p.id, `${p[k].simp}`);
+  }
+  assert.equal(Object.keys(CC.CHARS).length, 18);
+  // what it says is translated
+  const zh = JSON.parse(read("data/i18n/zh-Hant.json")).js, src = read("docs/js/charcard.js");
+  const said = [...src.matchAll(/\bt\("([^"]+)"\)/g)].map(m => m[1]);
+  assert.ok(said.length >= 10);
+  for (const s of said) assert.ok(s in zh, `"${s}" has no "js" translation`);
+  // a character as a button: its side and kind, a dialog it opens
+  assert.match(CC.hook("馬"), /^<button type="button" class="xc" lang="zh-Hant" aria-haspopup="dialog" aria-expanded="false" data-c="馬" data-side="black" data-kind="horse">馬<\/button>$/);
+  assert.match(CC.hook("马", "red", "horse"), /data-side="red" data-kind="horse"/);
+  // the well floor: a stop for each script, then today's, and the lifted piece
+  const horse = SET.pieces.find(p => p.id === "horse"), floor = CC.floor(horse.black, "black", "horse");
+  assert.equal((floor.match(/class="ls pm"/g) || []).length, CC.stopsOf(horse.black).length);
+  assert.match(floor, /class="lw-piece"[^>]*><svg class="xq-pc"/);
+  // its close and its Escape come first (a panel it lies over stays open), and the forms load only when it opens
+  assert.match(src, /W\.addEventListener\("keydown", e => \{ if \(e\.key === "Escape" && card && !card\.hidden\) \{ e\.preventDefault\(\); e\.stopImmediatePropagation\(\); close\(\); \} \}, true\);/);
+  assert.match(src, /class="xclose" aria-label="\$\{esc\(t\("Close"\)\)\}">\$\{XICON\}<\/button>/);
+  assert.equal((src.match(/fetch\(/g) || []).length, 2, "the forms and the pieces, fetched when a card first opens");
+  // the pages: Learn's cards (the well floor and their words), Play's moves, Build and Sources
+  assert.match(read("docs/guide.html"), /CC\.grow\(card\.querySelector\("\.lw"\), pg\[0\]\[k\]\);\n      CC\.scan\(card,/);
+  assert.match(read("docs/guide.html"), /\n  CC\.scan\(document\.querySelector\("main"\)\);\n/, "Learn's tables, once built");
+  assert.match(src, /\.tip,\.opening,/, "a row that is a control keeps its job");
+  assert.match(read("docs/js/play.js"), /import \{ hook \} from "\.\/charcard\.js\?v=[0-9a-f]+";/);
+  for (const page of ["print.html", "sources.html"]) assert.match(read("docs/" + page), /<script type="module" src="js\/charcard\.js\?v=[0-9a-f]+"><\/script>/, page);
+});

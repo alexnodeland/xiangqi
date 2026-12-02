@@ -176,14 +176,15 @@ def rewrite_urls(soup):
 ASSETS = ["css/site.css", "css/materials.css", "css/guide.css", "css/studio.css", "css/card.css", "css/play.css",
           "css/sources.css", "css/build.css", "js/terms.js", "js/studio.js", "js/studio-download.js",
           "js/try-moves.js", "js/play.js", "js/lessons-ui.js", "js/piece.js", "js/bar.js", "data/tops.svg",
-          "js/story.js", "data/forms.svg", "js/rail.js", "js/pause.js"]
+          "js/story.js", "data/forms.svg", "js/rail.js", "js/pause.js", "js/charcard.js"]
 
 
 # a module's own imports, stamped the same way: the page names the module by its hash, but the files it imports would
 # otherwise be served from a cache, old, beside the new module (try-moves.js needs moves.js's newest exports). In order:
 # a module stamped here is stamped into the ones after it as it will be served, so one run settles every hash. play.js
 # names its worker, play-worker.js, the same way.
-MODULE_IMPORTS = {"js/piece.js": [], "js/try-moves.js": ["js/moves.js", "js/design.js", "js/piece.js"],
+MODULE_IMPORTS = {"js/piece.js": [], "js/charcard.js": ["js/piece.js"],
+                  "js/try-moves.js": ["js/moves.js", "js/design.js", "js/piece.js"],
                   "js/play3d.js": ["js/board3d.js", "js/design.js"],
                   "js/advise.js": ["js/moves.js"], "js/advisor.js": ["js/advise.js", "js/moves.js"],
                   "js/play-state.js": ["js/moves.js"],
@@ -191,7 +192,7 @@ MODULE_IMPORTS = {"js/piece.js": [], "js/try-moves.js": ["js/moves.js", "js/desi
                   "js/lessons-ui.js": ["js/try-moves.js", "js/lessons.js"],
                   "js/review.js": ["js/moves.js", "js/advise.js"],
                   "js/play.js": ["js/moves.js", "js/try-moves.js", "js/play-worker.js", "js/play3d.js", "js/advise.js",
-                                 "js/advisor.js", "js/play-state.js", "js/review.js"],
+                                 "js/advisor.js", "js/play-state.js", "js/review.js", "js/charcard.js"],
                   "js/studio.js": ["js/design.js", "js/piece.js"],
                   "js/loops.js": ["js/design.js"], "js/renders.js": ["js/design.js", "js/loops.js"],
                   "js/story.js": ["js/design.js", "js/loops.js"],
@@ -200,7 +201,8 @@ MODULE_IMPORTS = {"js/piece.js": [], "js/try-moves.js": ["js/moves.js", "js/desi
 
 # data a module names by its address, stamped the same way: the printed board face and the tops' glyphs every 2D
 # board and every piece standing alone draw from (src/face_web.py), named for every page's <use> elements
-MODULE_DATA = {"js/try-moves.js": ["data/board-face.svg"], "js/piece.js": ["data/tops.svg"]}
+MODULE_DATA = {"js/try-moves.js": ["data/board-face.svg"], "js/piece.js": ["data/tops.svg"],
+               "js/charcard.js": ["data/forms.svg"]}
 
 
 def digest(text):

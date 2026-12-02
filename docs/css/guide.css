@@ -109,33 +109,8 @@
 .start .pw-slot{width:min(100%,480px)}
 /* the well floor, close: round as the well, sunk into the page, in the case's colour with the lineage in the face's,
    as the tray prints it; the piece lifted from it stands beside it, its shadow on the page */
-.pw .lw{margin:0;display:grid;justify-items:center;gap:14px}
-.pw .lw-floor{position:relative;width:min(100%,400px);aspect-ratio:1}
-.pw .lw-floor .loupe{width:100%;height:100%}
-.pw .lw-art{display:block;width:100%;height:100%;border-radius:50%;cursor:default}
-.pw .lw.drawn .lw-art{cursor:pointer}
-.pw .lw-floor .loupe::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
-  box-shadow:inset 0 0 0 1.5px color-mix(in oklab,var(--face-lo) 60%,transparent),
-    inset 0 clamp(9px,1.5vw,15px) 0 0 color-mix(in oklab,var(--face-lo) 62%,var(--xq-body,#D3B7A7)),
-    inset 0 clamp(16px,2.4vw,26px) 22px -4px color-mix(in srgb,var(--shade) 42%,transparent),
-    inset 0 -2px 0 0 color-mix(in oklab,var(--xq-body,#D3B7A7),var(--white) 28%),
-    0 -2px 0 0 color-mix(in oklab,var(--ground),var(--white) 42%),0 1px 0 0 color-mix(in oklab,var(--ground),var(--shade) 18%)}
-.pw .lw-fl{fill:var(--xq-body,#D3B7A7)}
-.pw .lw-forms,.pw .lw-kai{fill:var(--xq-field,#6F5034)}
-.pw .lw-kai{font:400 1480px/1 "LXGW WenKai TC",var(--kai);text-anchor:middle;dominant-baseline:central}
-.pw .lw-piece{position:absolute;right:-12%;bottom:9%;width:29%;transform-origin:0 0;filter:drop-shadow(0 14px 12px var(--sh-float))}
-.pw .lw-piece .xq-pc{width:100%;height:auto}
-.pw .lw-stops{display:flex;justify-content:center;gap:clamp(2px,.6vw,8px);width:min(100%,460px);margin-top:6px}
-.pw .ls{flex:1 1 0;min-width:0;min-height:44px;display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 2px;border:0;background:none;color:var(--ink-soft);
-  cursor:pointer;text-align:center;border-radius:var(--r-sm)}
-.pw .ls .nm{font:700 var(--fs-sm)/1.2 var(--kai)}
-.pw .ls .dt{font-size:12px;line-height:1.3}
-.pw .ls[aria-checked=true] .nm{color:var(--ink)}
-@media(hover:hover){.pw .ls:hover .nm{color:var(--ink)}}
-.pw .ls.pm{--pm-g:0px;--pm-a:8px;--pm-w:1.5px;--pm-c:var(--mark-ink)}
-.pw .ls.pm::after{opacity:0;inset:-4px}
-.pw .ls.pm[aria-checked=true]::after{opacity:1;inset:0}
-.pw .lw figcaption{font:400 var(--fs-sm)/1.45 var(--kai);color:var(--ink-soft);text-align:center;max-width:40ch}
+.pw .lw-floor{width:min(100%,400px)}
+.pw .lw-stops{width:min(100%,460px)}
 /* the side lifted: its character with its readings, its top, its character's story, the saying underneath, and the
    other side, one tap away */
 .lc .side{display:grid;gap:12px;align-content:start;max-width:60ch}
@@ -160,7 +135,7 @@
 .lc .msay .say{font-size:40px;color:var(--ink)}
 .lc .gloss{margin:.45em 0 0;font-size:var(--fs-ui);color:var(--ink-soft)}
 /* a 2D board is a drawn object: it stands on the page with a soft warm shadow under it, no frame */
-.lbody .try-field svg,.lbody .board svg{filter:drop-shadow(6px 14px 16px var(--sh-float))}
+.lbody .try-field svg,.lbody .board svg{filter:drop-shadow(6px 14px 16px var(--shade-obj))}
 .lbody .try-board{margin:0;max-width:none}
 .lbody .try-say{margin-top:16px}
 .lbody .try-say > .try-line{border-left-color:var(--edge)}

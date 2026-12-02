@@ -157,7 +157,7 @@ p{max-width:66ch}
 /* (in :where(), so the ring weighs no more than :focus-visible itself: a control's own corner, set later, keeps its
    shape under the ring, and a text link's ring takes the small corner) */
 :where(a,button,input,select,summary,[tabindex]):focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:var(--r-xs)}
-:where(.brown,.river,.termcard,.langmenu,dialog.viewer) :where(a,button,input,select,summary,[tabindex]):focus-visible{outline-color:var(--focus-on-dark)}
+:where(.brown,.river,.termcard,.cc,.langmenu,dialog.viewer) :where(a,button,input,select,summary,[tabindex]):focus-visible{outline-color:var(--focus-on-dark)}
 
 /* --- the bar: light. Over a brown head (the first section of its page) it is the head's own brown and reads as part
    of it; once the head has scrolled away (terms.js adds .past) it is the paper ground with a hairline and the brand
@@ -814,6 +814,65 @@ td.zh i{font-style:normal;margin-left:.35em;opacity:.85}
 .brown th{color:var(--line2)}
 .brown th,.brown td{border-color:var(--line-22)}
 
+/* --- a well floor (js/charcard.js: Learn's piece cards and the character card): the floor of a piece's well, round as
+   the well, in the case's colour with the forms in the face's, as the tray prints them, its character writing its
+   lineage (sunk: its wall and lip as box shadows); a stop for each script; the piece lifted out beside it */
+.lw{margin:0;display:grid;justify-items:center;gap:14px}
+.lw-floor{position:relative;aspect-ratio:1}
+.lw-floor .loupe{width:100%;height:100%}
+.lw-art{display:block;width:100%;height:100%;border-radius:50%;cursor:default}
+.lw.drawn .lw-art{cursor:pointer}
+.lw-floor .loupe::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  box-shadow:inset 0 0 0 1.5px color-mix(in oklab,var(--face-lo) 60%,transparent),
+    inset 0 clamp(9px,1.5vw,15px) 0 0 color-mix(in oklab,var(--face-lo) 62%,var(--xq-body,#D3B7A7)),
+    inset 0 clamp(16px,2.4vw,26px) 22px -4px color-mix(in srgb,var(--shade) 42%,transparent),
+    inset 0 -2px 0 0 color-mix(in oklab,var(--xq-body,#D3B7A7),var(--white) 28%),
+    0 -2px 0 0 color-mix(in oklab,var(--ground),var(--white) 42%),0 1px 0 0 color-mix(in oklab,var(--ground),var(--shade) 18%)}
+.lw-fl{fill:var(--xq-body,#D3B7A7)}
+.lw-forms,.lw-kai{fill:var(--xq-field,#6F5034)}
+.lw-kai{font:400 1480px/1 "LXGW WenKai TC",var(--kai);text-anchor:middle;dominant-baseline:central}
+.lw-piece{position:absolute;right:-12%;bottom:9%;width:29%;transform-origin:0 0;filter:drop-shadow(0 14px 12px var(--shade-obj))}
+.lw-piece .xq-pc{width:100%;height:auto}
+.lw-stops{display:flex;justify-content:center;gap:clamp(2px,.6vw,8px);width:100%;margin-top:6px}
+.lw .ls{flex:1 1 0;min-width:0;min-height:44px;display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 2px;border:0;background:none;color:var(--ink-soft);
+  cursor:pointer;text-align:center;border-radius:var(--r-sm)}
+.lw .ls .nm{font:700 var(--fs-sm)/1.2 var(--kai)}
+.lw .ls .dt{font-size:12px;line-height:1.3}
+.lw .ls[aria-checked=true] .nm{color:var(--ink)}
+@media(hover:hover){.lw .ls:hover .nm{color:var(--ink)}}
+.lw .ls.pm{--pm-g:0px;--pm-a:8px;--pm-w:1.5px;--pm-c:var(--mark-ink)}
+.lw .ls.pm::after{opacity:0;inset:-4px}
+.lw .ls.pm[aria-checked=true]::after{opacity:1;inset:0}
+.lw figcaption{font:400 var(--fs-sm)/1.45 var(--kai);color:var(--ink-soft);text-align:center;max-width:40ch}
+
+/* --- the character card (js/charcard.js): a piece's character anywhere (in a sentence, a move's notation, a label) is
+   a button in the sentence's own type, marked as a dictionary word is, and opens the one card: the board's dark card,
+   as the dictionary's, holding the character with its readings, its side and kind, its well floor writing its lineage
+   and the stops, and the way to its whole entry on Learn. It lies over everything, and closes as every panel does */
+.xc{position:relative;display:inline;margin:0;padding:0 1px;border:0;border-radius:var(--r-xs);background:none;color:inherit;font:inherit;
+  line-height:inherit;cursor:pointer;text-decoration:underline dotted 1.5px;text-decoration-color:var(--bronze);text-underline-offset:4px}
+.xc::after{content:"";position:absolute;inset:-12px -8px}  /* a fingertip round one character */
+@media(hover:hover){.xc:hover{background:color-mix(in srgb,var(--bronze) 14%,transparent)}}
+.xc[aria-expanded=true]{background:color-mix(in srgb,var(--bronze) 14%,transparent)}
+:where(.brown,.adv,.readout:not(.inline)) .xc{text-decoration-color:var(--bronze-lt)}
+.cc{position:fixed;z-index:121;left:8px;top:8px;width:min(330px,calc(100vw - 16px));max-height:calc(100svh - 16px);overflow:auto;
+  overscroll-behavior:contain;padding:12px 16px 12px;border-radius:var(--r-lg);background:var(--board3);color:var(--line);border:1px solid var(--line-18);
+  box-shadow:var(--sh-pop);font:var(--fs-ui)/1.5 var(--sans);animation:pop .14s ease-out}
+.cc[hidden]{display:none}
+.cc > .xclose{position:absolute;top:2px;right:2px;color:var(--line)}
+.cc-head{display:flex;align-items:center;gap:14px;margin:0 40px 4px 0}
+.cc-say{font-size:44px;color:var(--on-face-strong);flex:none}
+.cc-say b{font-weight:400}.cc-say .py{color:var(--reading)}.cc-say .jp{color:var(--on-face-soft)}
+.cc-h{margin:0;font:700 var(--fs-md)/1.25 var(--kai);color:var(--on-face-strong)}
+.cc .lw{gap:4px}
+.cc .lw-floor{width:min(100%,190px)}
+.cc .lw .ls{color:var(--on-face-soft);padding:6px 2px}
+.cc .lw .ls[aria-checked=true] .nm{color:var(--on-face-strong)}
+@media(hover:hover){.cc .lw .ls:hover .nm{color:var(--on-face-strong)}}
+.cc .lw .ls.pm{--pm-c:var(--on-face)}
+.cc .lw figcaption{color:var(--on-face-soft)}
+.cc-link{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--line);text-underline-offset:3px;font-size:var(--fs-ui)}
+
 /* --- dictionary popovers: a marked word, and the one card it opens ----------------------------------------- */
 .term{text-decoration:underline dotted 1.5px;text-decoration-color:var(--bronze);text-underline-offset:4px;cursor:help;border-radius:var(--r-xs)}
 .brown .term{text-decoration-color:var(--bronze-lt)}
@@ -898,7 +957,7 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
   .brown table.talk tr{border-color:var(--line-22)}
   table.talk td{border:0;padding:0;white-space:normal}table.talk td:first-child{grid-column:1/-1;font-size:var(--fs-sm);opacity:.85}
   table.talk td.zh span{font-size:19px}table.talk td.zh i{white-space:nowrap}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation-duration:0s!important}.termcard{animation:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation-duration:0s!important}.termcard,.cc{animation:none}}
 
 /* touch: a swipe up or down over a 3-D view scrolls the page (a sideways drag turns it); no grey flash on tap; no
    double-tap zoom on controls; and fingertip-sized targets where the drawn control is smaller than a finger */

@@ -198,7 +198,7 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .readout .say .py{color:var(--reading)}
 .readout .say .jp{color:var(--on-face-soft)}
 .readout .ro-gloss{margin:8px 0 0;font-size:14.5px;line-height:1.6}
-.readout .ro-gloss b{font-family:var(--kai);font-size:1.15em}
+.readout .ro-gloss b,.readout .ro-gloss .xc{font-family:var(--kai);font-size:1.15em;font-weight:700}
 .readout .ro-gloss .dot{color:var(--on-face-soft)}
 .readout .ro-plain{margin:6px 0 0;font-size:14.5px;color:var(--on-face-soft)}
 .readout .ro-btns{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:10px}

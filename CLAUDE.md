@@ -357,8 +357,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
   kind's two wells, black's over red's as on the board, named under them, and the starting position last; every well is
   a piece sunk in the page (`.well`, at least 44 px at 320 px), the chosen one in the position marks. A piece chosen is
   lifted: it leaves its well, which shows the lineage tile printed on its floor, and flies to its card. The card holds
-  its name and rule, its well floor close up (`.lw`: round, in the case's colour with the forms in the face's, as the
-  tray prints them) writing its character's lineage (`grow()`: each script's form written along its stroke lines, the
+  its name and rule, its well floor close up (`.lw`, js/charcard.js's `floor()`, as the character card's: round, in the
+  case's colour with the forms in the face's, as the tray prints them) writing its character's lineage (`grow()`: each script's form written along its stroke lines, the
   one before receding, then today's kaishu by its tone; the floor a `.loupe`, its wall and lip box shadows; a stop for
   each, a radio group; reduced motion shows today's at once; a tap on the floor writes it again), the side's words (character, readings, top, story, the saying
   underneath, each footnote; the other side one tap away), its board to try (`mount(slot, kind)`, re-mounted on each
@@ -669,6 +669,21 @@ site use the custom domain, and `tests/test_site.py` holds that.
     `smooth()` and the flyover's linear turn were skipped silently, and the flyover eased in and out until the
     re-render in the first theme. `tests/test_animate.py` runs the script for its keys (no render, about 7 s,
     skipped without Blender and the built models) and forbids the old access everywhere.
+- **The character card** (`docs/js/charcard.js`, site.css `.xc`, `.cc`, `.lw`; `tests/cohesion.test.mjs`; DIRECTION.md
+  "Tying it together"): a piece's character anywhere opens one card: the board's dark card, as the dictionary's, with
+  the character and its readings, its side and kind, its well floor writing its lineage stroke by stroke (the stops
+  too) and "Meet the … on Learn" (`guide.html#<id>`, `#black-<id>`). The module owns the well floor (`floor()`,
+  `grow()`, `stopsOf()`, `lineage()`, `forms()`: Learn's piece cards import it beside try-moves.js and draw theirs with
+  it) and the marking: `scan(root, skip)` makes a button (`.xc`) of a piece's character standing alone in an English
+  sentence or leading a move's notation (馬八進七), skipping headings, links, buttons, dictionary words, reading stacks,
+  anything aria-hidden and `[data-cc=off]` (Learn's "its 將 is jiāng", the verb); never in Chinese prose, where a lone
+  馬 or 將 is a word of the sentence; `hook(c, side, kind)` is a page's own (Play's read-out marks the move's piece
+  with its side, as Simplified 车 马 炮 are both sides'). `CHARS` is the eighteen characters, held to set.json. It loads
+  on Learn (with the cards), Play (play.js), Build and Sources (a module tag); it scans `main` when the page is idle,
+  Learn's script scans it again once its tables are built and each card as it is built (a scan marks only what isn't
+  yet; a tip's or an opening's row is a control of its own and keeps its job); the forms and set.json load with the first card opened. The card closes as every panel does (its
+  ×, Escape, a tap elsewhere; the focus back to the character), and its Escape and taps come first, so Play's tray
+  view under it stays open.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it.
