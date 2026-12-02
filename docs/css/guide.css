@@ -1,66 +1,374 @@
-/* The Learn page's own parts; tokens, type, bar, footer and buttons come from site.css. */
-.gtitle{display:flex;align-items:flex-end;gap:clamp(16px,2.4vw,30px);flex-wrap:wrap}
-.gtitle .say{font-size:clamp(64px,8vw,96px);color:var(--line)}
-.gtitle h1{font:700 var(--fs-h1)/1.1 var(--kai);color:var(--line);padding-bottom:.35em}
-@media(max-width:640px){.gtitle{flex-direction:column;align-items:flex-start;gap:6px}}  /* the title under its 象棋, in every language */
+/* The Learn page (docs/guide.html): the playing face and the lid's guide. Its own parts first; then, from "each card's
+   board" down, the 2D boards' drawing, which the landing page and the play page load this file for too (keep those
+   rules unscoped, and every Learn rule scoped to the Learn page's own classes). Tokens, type, the bar, the footer, the
+   buttons, the slab, the river, the one toggle and the position marks come from site.css. */
+
+/* --- the head: the face slab, the page's mark at display size, its rubbing (象 in bronze, the oldest form that cast
+   it) rising behind the title and cut by the slab's edge, the title and the lede */
+.lhead > .wrap{position:relative;z-index:0}
+.lhead .rub{z-index:-1;height:clamp(360px,50vw,720px);right:4%;top:-5%}
+@media(max-width:640px){.lhead .rub{right:-30%;top:auto;bottom:-14%}}
+.lgrid{display:none}
+@media(min-width:768px){.lgrid{display:block;position:absolute;z-index:-2;right:-80px;top:-90px;height:calc(100% + 180px);width:auto;aspect-ratio:600/900}
+  .lgrid path{fill:none;stroke:var(--on-face);stroke-opacity:.16;stroke-width:1;vector-effect:non-scaling-stroke}}
+.lhead .head{gap:clamp(6px,1vw,14px);margin:0}
+.lhead .say.mark.disp{font-size:var(--fs-disp);color:var(--on-face)}
+.lhead .say .py{color:var(--reading)}.lhead .say .jp{color:var(--on-face-soft)}
+.lhead h1{font:400 clamp(40px,4.8vw,70px)/1.06 var(--kai);color:var(--on-face);max-width:12em}
+.lhead .lede{max-width:54ch;margin:clamp(14px,1.8vw,24px) 0 clamp(4px,1vw,12px);color:var(--on-face-soft)}
+
+/* --- the chapters: on a wide screen each sits on the board's nine files, its words and pictures on files 2 to 9, the
+   first file kept for the rail; each opens on its mark at display size over its rubbing (its oldest form, faint, rising
+   behind and beside the mark, toward the page's open side) */
+/* a hairline on the page (the old --rule, from the contract) */
+.lbody{position:relative;--hair:color-mix(in srgb,var(--ink) 14%,transparent)}
+.lc{position:relative;overflow:clip}
+.lc > .wrap{position:relative;z-index:0}
+@media(min-width:1024px){
+  .lc > .wrap{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut)}
+  .lc > .wrap > *{grid-column:2/-1}}
+.lc .head{position:relative;margin:0 0 clamp(18px,2.4vw,34px);gap:clamp(8px,1vw,14px)}
+.lc .say.mark.disp{font-size:var(--fs-disp);color:var(--mark-ink)}
+.lc .head .rub{z-index:-1;font-size:var(--fs-disp);height:2.3em;left:1.1em;top:-.55em}
+.lc .head .marks{gap:clamp(10px,1.6vw,22px)}
+.lc .head .slash{font-size:clamp(40px,4.5vw,64px);color:var(--ink-soft)}
+:where(.lbody) p{color:var(--ink)}
+.lbody .note{font-size:var(--fs-sm);line-height:1.55;color:var(--ink-soft);max-width:72ch}
+.lbody .rd{font-size:var(--fs-ui);color:var(--ink-soft)}
+
+/* --- the rail: the chapters' marks set upright, as a column of characters is, on the first file, each with its name
+   beside it, small and upright too; it stays in view beside the chapters (sticky in the grid cell it shares with them,
+   so it stops where they end) and goes under the river as it passes. The chapter in view takes the position marks.
+   Under 1024 px, or under 621 px tall, it is the compact index under the bar: the chapter in view, and the list as a
+   sheet */
+.rail-pin{position:sticky;top:calc(var(--nav-h) + 26px);z-index:3;pointer-events:none}
+/* the rail and the chapters share one grid cell, so the rail stays beside them and stops where they end */
+@media(min-width:1024px) and (min-height:621px){.lbody{display:grid;grid-template-columns:minmax(0,1fr)}
+  .rail-pin,.lchs{grid-area:1/1;min-width:0}.rail-pin{align-self:start}}
+.rail-pin > .wrap{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut)}
+.rail{grid-column:1;pointer-events:auto;justify-self:start;margin-top:clamp(20px,2.4vw,40px)}
+.rail-now{display:none}
+.rail-list{list-style:none;margin:0;padding:0;display:grid;gap:min(12px,1.2vh);justify-items:start}
+.rail-list a{position:relative;display:flex;align-items:flex-start;gap:5px;padding:8px 10px 8px 8px;color:var(--ink-soft);text-decoration:none;
+  border-radius:var(--r-sm);transition:color var(--t-hand) var(--ease)}
+.rail-list .rk{display:flex;flex-direction:column;align-items:center;gap:.1em;font-size:min(clamp(24px,2.1vw,30px),3.6vh);color:var(--ink-soft);
+  transition:color var(--t-hand) var(--ease)}
+.rail .say b,.rail-now .say b{font-weight:400}
+.rail .say :is(.py,.jp){display:none}  /* the marks' readings are the chapters' own, there; the rail shows the characters */
+.rail-list .rl{writing-mode:vertical-rl;font:400 13.5px/1.15 var(--sans);letter-spacing:.02em;padding-top:3px;white-space:nowrap}
+:root:not([lang=en]) .rail-list .rl{text-orientation:upright;font-family:var(--kai);font-size:var(--fs-sm);letter-spacing:.04em}
+.rail-list a.pm{--pm-g:0px;--pm-a:9px;--pm-w:1.5px;--pm-c:var(--mark-ink)}
+.rail-list a.pm::after{opacity:0;inset:-6px}
+.rail-list a[aria-current]{color:var(--ink)}
+.rail-list a[aria-current] .rk{color:var(--mark-ink)}
+.rail-list a[aria-current].pm::after{opacity:1;inset:0}
+@media(hover:hover){.rail-list a:hover,.rail-list a:hover .rk{color:var(--ink)}}
+.rail-list .rail-src{margin-top:clamp(4px,1vh,10px);padding-top:clamp(8px,1.2vh,14px);border-top:1px solid var(--hair)}
+.rail-list .rail-src .rk{font-size:min(clamp(20px,1.7vw,24px),3vh)}
+.lbody .river{position:relative;z-index:4}
+/* (a desktop too short for the rail takes the compact index too) */
+@media(min-width:1024px) and (max-height:620px){.sg-board{top:calc(var(--nav-h) + 62px)}}
+@media(max-width:1023px),(max-height:620px){
+  html{scroll-padding-top:calc(var(--nav-h) + 62px)}
+  .rail-pin{top:var(--nav-h);z-index:45;height:auto;margin:0;pointer-events:auto;background:var(--ground);border-bottom:1px solid var(--hair)}
+  .rail-pin > .wrap{display:block}
+  .rail{position:relative;margin:0;justify-self:stretch}
+  .rail-now{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;
+    font:inherit;text-align:left}
+  .rn-mark{display:inline-flex;flex-direction:row;gap:.06em;font-size:26px;color:var(--mark-ink);flex:none}
+  .rn-name{flex:1;min-width:0;font:700 var(--fs-ui)/1.25 var(--kai);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rn-all{display:inline-flex;align-items:center;gap:4px;flex:none;font-size:var(--fs-sm);color:var(--ink-soft)}
+  .rn-all svg{width:18px;height:18px;transition:transform var(--t-hand) var(--ease)}
+  .rail.open .rn-all svg{transform:rotate(180deg)}
+  .rail-list{display:none;position:absolute;left:calc(-1 * var(--sp-2));right:calc(-1 * var(--sp-2));top:calc(100% + 1px);gap:2px;justify-items:stretch;padding:8px;
+    background:var(--ground);border-radius:0 0 var(--r-xl) var(--r-xl);box-shadow:var(--sh-pop)}
+  .rail.open .rail-list{display:grid}
+  .rail-list a{align-items:center;gap:14px;min-height:48px;padding:6px 12px}
+  .rail-list :is(.rk,.rl){writing-mode:horizontal-tb}
+  .rail-list .rk{flex-direction:row;gap:.06em;font-size:24px;min-width:2.4em}
+  .rail-list .rl{font:700 var(--fs-ui)/1.2 var(--kai);padding:0;max-block-size:none}
+  .rail-list a[aria-current]{background:var(--ground-2)}
+  .rail-list a.pm::after{display:none}
+  .rail-list .rail-src{margin:4px 0 0;padding-top:4px}}
+
+/* --- how to play: the goal as a reading column, then the rules in a minute on the board's files, each opened by its
+   character; then the seven kinds of piece, each a link to its well, and the notes */
+.gplay{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(30px,4vw,56px)}
+.gplay h3{font:400 clamp(24px,2.4vw,30px)/1.2 var(--kai);margin-bottom:.55em}
+.goal{max-width:64ch}
+.goal .first{font-size:var(--fs-lede);line-height:1.6}
+.lc .rules{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(18px,2.2vw,30px) clamp(24px,3vw,44px)}
+.lc .rules li{grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+.lc .rules .ic{width:auto;height:auto;border-radius:0;background:none;color:var(--mark-ink);font:400 clamp(36px,3.4vw,46px)/1 var(--kai);padding-top:2px}
+.lc .rules b{font:700 var(--fs-body)/1.35 var(--kai)}
+.lc .rules p{margin:.25em 0 0;color:var(--ink);font-size:var(--fs-md)}
+@media(min-width:720px){.lc .rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.lc .rules{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.seven{margin-top:clamp(36px,4.4vw,64px)}
+.seven h3{font:400 clamp(22px,2.2vw,28px)/1.2 var(--kai);margin-bottom:.7em}
+.seven-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));gap:10px}
+.seven-row a{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 10px 6px 6px;border-radius:var(--r-pill);color:var(--ink);text-decoration:none;
+  transition:background-color var(--t-hand) var(--ease)}
+.seven-row .xq-pc{width:44px;height:44px;flex:none;filter:drop-shadow(0 3px 3px color-mix(in srgb,var(--shade) 30%,transparent))}
+.seven-row b{display:block;font:700 var(--fs-ui)/1.2 var(--kai)}
+.seven-row span span{font:400 var(--fs-sm)/1.2 var(--kai);color:var(--ink-soft)}
+@media(hover:hover){.seven-row a:hover{background:var(--ground-2)}}
+.seven-row a:active{background:var(--ground-2)}
+.gnotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:4px clamp(24px,3vw,44px);margin-top:clamp(22px,2.6vw,34px)}
+.gnotes .note{margin:0}
+
+/* --- the pieces: the tray of wells (each kind's two, black's over red's as on the board, named under them; the
+   starting position last), sunk into the page as the case's tray is into its body; a piece lifted leaves its well
+   showing the lineage printed on its floor, and the card under the tray shows it: the floor close up, writing its
+   character's forms one after another, the piece itself set beside it, and the board to try it on */
+.pintro{margin:0;max-width:62ch;font-size:var(--fs-lede)}
+.pw{margin-top:clamp(18px,2.2vw,28px)}
+.pw:empty{min-height:980px}  /* the tray and the starting position, until the script builds them */
+.pw .tray{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(4px,.9vw,14px);padding:clamp(14px,1.8vw,24px) clamp(10px,1.4vw,22px) clamp(10px,1.2vw,16px);
+  background:var(--ground-2);border-radius:var(--r-2xl);
+  box-shadow:inset 0 2px 5px color-mix(in srgb,var(--shade) 16%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--shade) 8%,transparent)}
+.pw .kind{display:grid;justify-items:center;align-content:start;gap:clamp(6px,.8vw,10px);min-width:0}
+.pw .tray{--well:88px}
+.pw .well{position:relative;width:min(100%,var(--well));aspect-ratio:1;border:0;padding:0;border-radius:50%;cursor:pointer;
+  background:color-mix(in oklab,var(--ground-2),var(--shade) 9%);
+  box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--face-lo) 45%,transparent),inset 0 5px 0 0 color-mix(in oklab,var(--ground-2),var(--face-lo) 34%),
+    inset 0 8px 9px -2px color-mix(in srgb,var(--shade) 34%,transparent),
+    0 -1.5px 0 0 color-mix(in oklab,var(--ground-2),var(--white) 45%),0 1px 0 0 color-mix(in oklab,var(--ground-2),var(--shade) 14%)}
+.pw .well .xq-pc{position:absolute;inset:6%;width:88%;height:88%;filter:drop-shadow(0 2px 2px color-mix(in srgb,var(--shade) 45%,transparent));
+  transition:transform .32s var(--ease),opacity .32s var(--ease)}
+.pw .well .wf{position:absolute;inset:5%;border-radius:50%;overflow:hidden;opacity:0;transition:opacity .32s var(--ease)}
+.pw .well .wf img{width:100%;height:100%}
+@media(hover:hover){.pw .well:not([aria-checked=true]):hover .xq-pc{transform:translateY(-3%)}}
+.pw .well[aria-checked=true] .xq-pc{transform:translateY(-16%) scale(1.06);opacity:0}
+.pw .well[aria-checked=true] .wf{opacity:1}
+.pw .well.pm{--pm-g:2px;--pm-a:9px;--pm-w:1.5px;--pm-c:var(--mark-ink)}
+.pw .well.pm::after{opacity:0;inset:calc(-1 * (var(--pm-g) + var(--pm-a)) - 6px)}
+.pw .well.pm[aria-checked=true]::after{opacity:1;inset:calc(-1 * (var(--pm-g) + var(--pm-a)))}
+.pw .kn{display:grid;justify-items:center;gap:1px;text-align:center;font:700 var(--fs-sm)/1.2 var(--kai);color:var(--ink);margin-top:2px}
+.pw .kn span{font-weight:400;color:var(--ink-soft);letter-spacing:.06em}
+/* the starting position: the board, as a well of its own shape */
+.pw .well.ws{width:min(90%,calc(var(--well) * .9));aspect-ratio:1/2.3;border-radius:var(--r-lg);display:grid;place-items:center}
+.pw .well.ws svg{width:62%;height:auto}
+.pw .well.ws .kb{fill:var(--xq-field,#6F5034)}.pw .well.ws .kl{fill:none;stroke:var(--xq-line,#F7E6DE);stroke-width:1.4}
+.pw-card{margin-top:clamp(26px,3.4vw,48px);touch-action:pan-y}
+.pw-card.in-r{animation:pw-in-r .22s ease-out}.pw-card.in-l{animation:pw-in-l .22s ease-out}
+@keyframes pw-in-r{from{opacity:.35;transform:translateX(18px)}}@keyframes pw-in-l{from{opacity:.35;transform:translateX(-18px)}}
+.pw-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px 16px;margin-bottom:clamp(18px,2.4vw,32px)}
+.pw-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;min-width:0}
+.pw-head h3{font:400 clamp(32px,3.6vw,48px)/1.08 var(--kai);margin:0}
+.pw-head .en{font:400 var(--fs-lede)/1.2 var(--kai);color:var(--ink-soft)}
+.pw-head .rule{grid-column:1/-1;margin:0;font-size:var(--fs-lede);line-height:1.55;max-width:60ch}
+.pw-nav{display:flex;gap:6px}
+.pw-nav button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--edge);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;
+  transition:border-color var(--t-hand) var(--ease),background-color var(--t-hand) var(--ease)}
+.pw-nav svg{width:18px;height:18px}
+@media(hover:hover){.pw-nav button:hover{border-color:var(--ink);background:var(--edge-08)}}
+.pw-nav button:active{background:var(--edge-08)}
+.pw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:start}
+.pw-l,.pw-r{display:grid;gap:clamp(22px,2.6vw,34px);align-content:start;min-width:0}
+.pw-slot{width:min(100%,480px);justify-self:center}
+.pw-say{margin:0;font-size:var(--fs-lede);max-width:34ch}
+.pw-grid.start{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}
+.start .pw-slot{width:min(100%,480px)}
+/* the well floor, close: round as the well, sunk into the page, in the case's colour with the lineage in the face's,
+   as the tray prints it; the piece lifted from it stands beside it, its shadow on the page */
+.pw .lw{margin:0;display:grid;justify-items:center;gap:14px}
+.pw .lw-floor{position:relative;width:min(100%,400px);aspect-ratio:1}
+.pw .lw-floor .loupe{width:100%;height:100%}
+.pw .lw-art{display:block;width:100%;height:100%;border-radius:50%;cursor:default}
+.pw .lw.drawn .lw-art{cursor:pointer}
+.pw .lw-floor .loupe::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  box-shadow:inset 0 0 0 1.5px color-mix(in oklab,var(--face-lo) 60%,transparent),
+    inset 0 clamp(9px,1.5vw,15px) 0 0 color-mix(in oklab,var(--face-lo) 62%,var(--xq-body,#D3B7A7)),
+    inset 0 clamp(16px,2.4vw,26px) 22px -4px color-mix(in srgb,var(--shade) 42%,transparent),
+    inset 0 -2px 0 0 color-mix(in oklab,var(--xq-body,#D3B7A7),var(--white) 28%),
+    0 -2px 0 0 color-mix(in oklab,var(--ground),var(--white) 42%),0 1px 0 0 color-mix(in oklab,var(--ground),var(--shade) 18%)}
+.pw .lw-fl{fill:var(--xq-body,#D3B7A7)}
+.pw .lw-forms,.pw .lw-kai{fill:var(--xq-field,#6F5034)}
+.pw .lw-kai{font:400 1480px/1 "LXGW WenKai TC",var(--kai);text-anchor:middle;dominant-baseline:central}
+.pw .lw-piece{position:absolute;right:-12%;bottom:9%;width:29%;transform-origin:0 0;filter:drop-shadow(0 14px 12px var(--sh-float))}
+.pw .lw-piece .xq-pc{width:100%;height:auto}
+.pw .lw-stops{display:flex;justify-content:center;gap:clamp(2px,.6vw,8px);width:min(100%,460px);margin-top:6px}
+.pw .ls{flex:1 1 0;min-width:0;min-height:44px;display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 2px;border:0;background:none;color:var(--ink-soft);
+  cursor:pointer;text-align:center;border-radius:var(--r-sm)}
+.pw .ls .nm{font:700 var(--fs-sm)/1.2 var(--kai)}
+.pw .ls .dt{font-size:12px;line-height:1.3}
+.pw .ls[aria-checked=true] .nm{color:var(--ink)}
+@media(hover:hover){.pw .ls:hover .nm{color:var(--ink)}}
+.pw .ls.pm{--pm-g:0px;--pm-a:8px;--pm-w:1.5px;--pm-c:var(--mark-ink)}
+.pw .ls.pm::after{opacity:0;inset:-4px}
+.pw .ls.pm[aria-checked=true]::after{opacity:1;inset:0}
+.pw .lw figcaption{font:400 var(--fs-sm)/1.45 var(--kai);color:var(--ink-soft);text-align:center;max-width:40ch}
+/* the side lifted: its character with its readings, its top, its character's story, the saying underneath, and the
+   other side, one tap away */
+.lc .side{display:grid;gap:12px;align-content:start;max-width:60ch}
+.lc .side h4{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font:400 var(--fs-body)/1.3 var(--sans)}
+.lc .side h4 .c{font:400 clamp(40px,3.6vw,52px)/1 var(--kai);letter-spacing:.04em}
+.lc .side.red h4 .c{color:var(--red)}.lc .side.black h4 .c{color:var(--blk)}
+.sd-top{margin:0;font-size:var(--fs-sm);color:var(--ink-soft)}
+.lc .story{margin:0}
+.lc .saying{margin:0;border-left:2px solid var(--edge);padding-left:14px}
+.lc .saying p{margin:.15em 0 0;font-size:var(--fs-md)}
+.sy-h{font:700 var(--fs-md)/1.4 var(--kai)}
+.sy-h .s{font:400 24px/1.2 var(--kai);letter-spacing:.1em;margin-left:.2em}
+.sy-r{color:var(--ink-soft)}
+.sd-other{justify-self:start;display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:4px 16px 4px 5px;border:1.5px solid var(--edge);border-radius:var(--r-pill);
+  background:transparent;color:var(--ink);font:700 var(--fs-ui)/1.2 var(--kai);cursor:pointer;transition:border-color var(--t-hand) var(--ease),background-color var(--t-hand) var(--ease)}
+.sd-other .xq-pc{width:36px;height:36px;flex:none}
+@media(hover:hover){.sd-other:hover{border-color:var(--ink);background:var(--edge-08)}}
+.sd-other:active{background:var(--edge-08)}
+/* how it moves, under its board: the lid's diagram and the saying that names the move */
+.lc .move{margin:0}
+.lc .how{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 24px;align-items:center}
+.lc .msay .say{font-size:40px;color:var(--ink)}
+.lc .gloss{margin:.45em 0 0;font-size:var(--fs-ui);color:var(--ink-soft)}
+/* a 2D board is a drawn object: it stands on the page with a soft warm shadow under it, no frame */
+.lbody .try-field svg,.lbody .board svg{filter:drop-shadow(6px 14px 16px var(--sh-float))}
+.lbody .try-board{margin:0;max-width:none}
+.lbody .try-say{margin-top:16px}
+.lbody .try-say > .try-line{border-left-color:var(--edge)}
+/* the starting position's pieces each lift their own: one stop for the keyboard, the arrow keys between them; a ring
+   of the board's cream outside the rim shows the one under the pointer or the focus, against the field */
 .board{aspect-ratio:225/246}  /* keeps the board's place until its code draws it */
 .board svg{display:block;width:100%;height:auto}
-/* the starting position's pieces each choose themselves in the card: a ring shows the one under the pointer or the focus */
-.board .bp{cursor:pointer;outline:none}.board .bp .ring{fill:none;stroke:transparent;stroke-width:6}
-.board .bp:focus-visible .ring{stroke:var(--xq-accent,var(--bronze))}
-@media(hover:hover){.board .bp:hover .ring{stroke:var(--xq-accent,var(--bronze))}}
-.chip{display:grid;place-items:center;background:var(--chip);color:var(--white);font:700 var(--fs-md)/1.2 var(--kai);text-align:center}
-/* the sections, as a bar under the site's: on a phone it stays at the top as the page scrolls */
-.secnav{background:var(--bg);border-bottom:1px solid var(--rule)}
-.secnav .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0;overscroll-behavior-x:contain}
-.secnav .wrap::-webkit-scrollbar{display:none}
-.secnav a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--rule);border-radius:var(--r-pill);padding:6px 14px;font:400 var(--fs-ui)/1.3 var(--kai)}
-.secnav a[aria-current]{border-color:var(--bronze);color:var(--bronze);font-weight:700}
-@media(hover:hover){.secnav a:hover{border-color:var(--bronze)}}
-@media(max-width:900px){.secnav{position:sticky;top:var(--nav-h);z-index:45}html{scroll-padding-top:calc(var(--nav-h) + 64px)}
-  .secnav a{padding:6px 12px;font-size:14.5px}}
+.board .bp{cursor:pointer;outline:none}.board .bp .ring{fill:none;stroke:transparent;stroke-width:7}
+.board .bp:focus-visible .ring{stroke:var(--xq-focus,#efe4cf)}
+@media(hover:hover){.board .bp:hover .ring{stroke:var(--xq-focus,#efe4cf);stroke-opacity:.55}}
+@media(max-width:1023px){
+  .pw .tray{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:clamp(14px,3vw,22px)}
+  .pw .tray{--well:64px}
+  .pw-grid,.pw-grid.start{grid-template-columns:minmax(0,1fr)}
+  .pw-l,.pw-r{display:contents}
+  .pw-grid .lw{order:1}.pw-grid .pw-slot{order:2}.pw-grid .move{order:3}.pw-grid .side{order:4}
+  .pw-grid.start .pw-slot{order:1}.pw-grid.start .pw-say{order:2;justify-self:center;text-align:center}
+  .pw .lw-floor{width:min(78%,340px)}
+  .pw-slot{width:min(100%,460px)}}
+@media(min-width:560px) and (max-width:1023px){.pw .tray{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:480px){.pw-head h3{font-size:30px}.pw-head .en{font-size:var(--fs-md)}.lc .msay .say{font-size:34px}}
+@media(prefers-reduced-motion:reduce){.pw-card.in-r,.pw-card.in-l{animation:none}}
 
-/* how to play */
-.gplay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,60px);align-items:start}
-.gplay h3{font-size:clamp(22px,2.2vw,26px);margin-bottom:.5em}
-.gplay p{color:var(--mute)}
+/* --- what folds away (the board's marks, the notes on the table talk): a <details> whose summary turns its › */
+.lc details.more{margin-top:clamp(14px,1.8vw,22px)}
+.lc details.more > summary{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none;font:700 var(--fs-ui)/1.3 var(--kai);color:var(--ink)}
+.lc details.more > summary::-webkit-details-marker{display:none}
+.lc details.more > summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);
+  transition:transform var(--t-hand) var(--ease);flex:none}
+.lc details.more[open] > summary::before{transform:rotate(45deg)}
+.lc details.more > :not(summary){margin-top:8px}
 
-/* first strategy (js/lessons-ui.js): the tips, with the four openings after the Opening group's, beside one board,
-   which stays in view as they scroll (on a phone, above them, compact); a tip shows on the board while pointed at, and
-   stays once chosen; an opening plays on it */
-.sg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:clamp(28px,4vw,64px);align-items:start;margin-top:22px}
+/* --- reading a move: the move set as a monument, each character a button over the role it plays, its rubbing (炮 in
+   seal) standing behind it, with what it says and the examples under it, beside the board, so a character lit shows
+   on the board at once (on a phone: the move, what it says, the board, the examples). The one lit takes the board's
+   marks; the one kept lit, the position marks */
+.rm{position:relative;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"move board" "say board" "ex board" "note board";
+  grid-template-rows:auto auto auto 1fr;column-gap:clamp(28px,4vw,64px);row-gap:20px;align-items:start}
+.rm-move{grid-area:move;display:flex;flex-wrap:nowrap;gap:clamp(2px,.8vw,12px);margin:0 0 clamp(4px,1vw,14px) -8px;
+  min-height:calc(clamp(64px,7.6vw,120px) * 1.5 + 50px)}
+.rm-ch{position:relative;color:var(--mark-ink);background:none;border:0;border-radius:var(--r-lg);padding:10px clamp(3px,.7vw,10px) 12px;cursor:pointer;
+  display:grid;justify-items:center;align-content:end;row-gap:8px;font-family:var(--kai);transition:color var(--t-hand) var(--ease)}
+.rm-ch > .c{display:grid;justify-items:center;row-gap:.06em;font-size:clamp(64px,7.6vw,120px);line-height:1}
+.rm-ch b{font-weight:400}
+.rm-ch .py,.rm-ch .jp{font-size:max(15px,.13em);font-weight:400;white-space:nowrap}
+.rm-ch .py{color:var(--bronze)}.rm-ch .jp{color:var(--ink-soft)}
+.rm-ch .rl{font:400 var(--fs-sm)/1.2 var(--sans);color:var(--ink-soft);padding:2px 10px;border-radius:var(--r-pill);transition:background-color var(--t-hand) var(--ease)}
+.rm-ch.on .rl{background:var(--ground-2);color:var(--ink);font-weight:700}
+@media(hover:hover){.rm-ch:hover{color:var(--ink)}}
+.rm-ch.pm{--pm-g:0px;--pm-a:16px;--pm-w:2px;--pm-c:var(--mark-ink)}
+.rm-ch.pm::after{opacity:0;inset:-8px}
+.rm-ch.pm[aria-pressed=true]::after{opacity:1;inset:0}
+.rm-say{grid-area:say;margin:0;min-height:3.4em;font-size:var(--fs-lede);line-height:1.55;max-width:56ch}
+.rm-say > b{font:400 28px/1 var(--kai);margin-right:.2em}
+.rm-board{grid-area:board;width:100%;max-width:440px;justify-self:end;margin:0}
+.rm-ex{grid-area:ex;min-height:48px}
+.rm-ex button{font-size:19px;letter-spacing:.06em}
+.rm-ex button[aria-checked=true]{background:var(--face);border-color:var(--chosen-edge);color:var(--on-face)}
+.rm-note{grid-area:note;margin:clamp(6px,1.5vw,18px) 0 0}
+@media(max-width:900px){
+  .rm{grid-template-columns:minmax(0,1fr);grid-template-areas:"move" "say" "board" "ex" "note";grid-template-rows:none}
+  .rm-board{justify-self:center}
+  .rm-ch > .c{font-size:clamp(58px,17vw,120px)}
+  .rm-move{min-height:calc(clamp(58px,17vw,120px) * 1.5 + 50px);justify-content:center;margin-left:0}
+  .rm-ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:400px){.rm-ch{padding-inline:1px}.rm-ex button{padding:8px 8px;font-size:17px}}
+
+/* --- table talk: a ledger in the two spoken languages, each phrase as the pieces' rims set a word: Mandarin's reading
+   (bronze) over its characters, Cantonese's (warm grey) under them; a phone gives each phrase its own row */
+.talk-in{max-width:62ch}
+table.talk{margin-top:clamp(18px,2.4vw,30px);font-size:var(--fs-body);max-width:940px}
+@media(min-width:641px){table.talk thead th:first-child{width:34%}}
+table.talk thead th{font:700 var(--fs-sm)/1.2 var(--kai);color:var(--ink-soft);padding:0 14px 12px 0;border-bottom:1px solid var(--edge);vertical-align:bottom}
+table.talk thead .md{color:var(--bronze)}
+table.talk tbody th{font:400 var(--fs-body)/1.35 var(--sans);color:var(--ink);text-align:left;padding:10px 14px 10px 0;vertical-align:middle}
+table.talk td{padding:10px 14px;vertical-align:middle;border-bottom:1px solid var(--hair)}
+table.talk tbody th{border-bottom:1px solid var(--hair)}
+table.talk td.cn{border-left:1px solid var(--hair)}
+.tk{display:inline-grid;justify-items:start;row-gap:3px}
+.tk b{font:400 clamp(26px,2.4vw,32px)/1.1 var(--kai);color:var(--ink);letter-spacing:.04em}
+.tk .tr{font-size:var(--fs-sm);line-height:1.2;white-space:nowrap}
+.md .tk .tr{color:var(--bronze)}.cn .tk .tr{color:var(--ink-soft)}
+table.talk .off .rd{font-size:var(--fs-sm)}
+@media(max-width:640px){
+  .lc-talk table.talk tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 14px;padding:14px 0}
+  .lc-talk table.talk tbody th{grid-column:1/-1;padding:0;border:0;font-size:var(--fs-ui)}
+  .lc-talk table.talk td,.lc-talk table.talk td:first-child{grid-column:auto;padding:0;border:0;opacity:1;font-size:inherit}
+  .lc-talk table.talk td.cn{border-left:1px solid var(--hair);padding-left:14px}
+  .tk b{font-size:26px}}
+
+/* --- first strategy: across the river, a two-column read: the tips down the left, each a row a fingertip tall, the
+   chosen one in the position marks, beside one board that stays in view; on a phone the board, compact, stays under
+   the index while the tips scroll under it */
+.sg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,4.4vw,72px);align-items:start}
 .sg-tips{min-width:0}
-.sg-group + .sg-group{margin-top:clamp(20px,2.4vw,30px)}
-.strategy h3{font-size:20px;margin:0 0 .5em;display:flex;align-items:baseline;gap:10px}
-.strategy h3 span{font:400 var(--fs-ui)/1 var(--sans);color:var(--mute)}
-.strategy ul{margin:0;padding:0;list-style:none;display:grid;gap:var(--sp-1)}
-.strategy ul + ul{margin-top:var(--sp-1)}
-.tip,.opening{font-size:15.5px;color:var(--mute);border-radius:var(--r-md);padding:8px 12px 9px;border:1.5px solid transparent;cursor:pointer;transition:background .15s,border-color .15s}
-.tip-b{display:block;background:none;border:0;padding:0;margin:0 0 .1em;text-align:left;color:var(--ink);font:700 var(--fs-body)/1.35 var(--kai);cursor:pointer}
-@media(hover:hover){.tip:hover,.opening:hover{background:var(--tile)}}
-.tip.on,.opening.on{background:var(--tile);border-color:var(--bronze)}
-:is(.tip,.opening):has(.tip-b[aria-pressed=true]){box-shadow:inset 4px 0 0 var(--bronze)}  /* the one chosen, while another is pointed at */
+.sg-group + .sg-group{margin-top:clamp(36px,4.4vw,60px)}
+.sg-phase{margin-bottom:clamp(20px,2.4vw,30px)}
+.sg-phase [aria-checked=true]{background:var(--face);border-color:var(--chosen-edge);color:var(--on-face)}
+.sg-group[hidden]{display:none}
+.sg-phase:not([hidden]) ~ .sg-group{margin-top:0}
+.strategy .sg h3{font:400 clamp(24px,2.4vw,30px)/1.2 var(--kai);margin:0 0 .45em;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+.strategy .sg h3 span{font:400 var(--fs-ui)/1 var(--sans);color:var(--ink-soft)}
+.strategy ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.ops-h{margin:clamp(14px,1.8vw,22px) 0 .4em;font:700 var(--fs-ui)/1.3 var(--kai);color:var(--ink-soft)}
+.tip,.opening{position:relative;min-height:44px;padding:13px 16px 14px;border-radius:var(--r-md);font-size:var(--fs-ui);color:var(--ink-soft);
+  transition:background-color var(--t-hand) var(--ease)}
+.tip-b{display:block;background:none;border:0;padding:0;margin:0 0 .15em;text-align:left;color:var(--ink);font:700 var(--fs-body)/1.35 var(--kai);cursor:pointer}
+.tip-b::after{content:"";position:absolute;inset:0;border-radius:var(--r-md)}  /* the whole row is the button's */
+.tip .term,.opening .term{position:relative;z-index:1}
+.tip.on,.opening.on{background:var(--ground-2)}
+.tip.pm,.opening.pm{--pm-g:0px;--pm-a:10px;--pm-w:1.5px;--pm-c:var(--mark-ink)}
+.tip.pm::after,.opening.pm::after{opacity:0;inset:-4px}
+:is(.tip,.opening).pm:has(.tip-b[aria-pressed=true])::after{opacity:1;inset:0}
 .tip.named{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:start}
 .tip.named > div{grid-row:span 2}
 .tip.named .say{font-size:34px;margin:0;color:var(--ink)}
-/* an opening is a tip whose heading is its name, with its pinyin beside it */
-.opening .tip-b b{font-size:20px}
-.opening .tip-b .rd{font:400 var(--fs-ui)/1 var(--sans);margin-left:6px}
-.sg-board{position:sticky;top:calc(var(--nav-h) + 22px);min-width:0}
-.sg-board .try-board{margin:0}
-.sb-cap{margin:12px 0 0;min-height:1.6em;font-size:var(--fs-md);color:var(--mute)}
-.sb-cap b{color:var(--ink);font:700 var(--fs-body)/1.35 var(--kai)}
+.opening .tip-b b{font-size:22px;font-weight:400}
+.opening .tip-b .rd{font:400 var(--fs-ui)/1 var(--sans);margin-left:8px}
+.sg-board{position:sticky;top:calc(var(--nav-h) + 26px);min-width:0}
+.sb-cap{margin:18px 0 0;min-height:1.6em;font-size:var(--fs-md);color:var(--ink-soft)}
+.sg-board .try-board{max-width:540px}
+.sb-cap b{color:var(--ink);font:400 clamp(22px,2.2vw,28px)/1.3 var(--kai)}
 .sb-line{margin-top:var(--sp-2);display:grid;gap:var(--sp-2)}
 .sb-line[hidden]{display:none}
-.sb-move{margin:0;font-size:15.5px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
-.sb-nt{background:var(--bg);border:1.5px solid var(--rule);border-radius:var(--r-md);padding:4px 10px 5px;cursor:pointer;color:var(--ink)}
+.sb-move{margin:0;font-size:var(--fs-ui);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.sb-nt{background:transparent;border:1.5px solid var(--edge);border-radius:var(--r-md);padding:4px 10px 5px;cursor:pointer;color:var(--ink)}
 .sb-nt .say{font-size:26px}
-.sb-nt[aria-expanded=true]{border-color:var(--bronze)}
-.sb-gloss{margin:0;font-size:14.5px;color:var(--mute)}.sb-gloss b{color:var(--ink);font:700 var(--fs-body)/1 var(--kai)}
+.sb-nt[aria-expanded=true]{border-color:var(--ink)}
+.sb-gloss{margin:0;font-size:var(--fs-sm);color:var(--ink-soft)}.sb-gloss b{color:var(--ink);font:700 var(--fs-body)/1 var(--kai)}
 .sb-btns{display:flex;gap:var(--sp-2);align-items:center}
-.sb-btns .sb-prev,.sb-btns .sb-next{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.sb-btns .sb-prev,.sb-btns .sb-next{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--edge);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
 .sb-btns svg{width:18px;height:18px}.sb-btns button:disabled{opacity:var(--disabled);cursor:default}
+@media(hover:hover){.sb-btns :is(.sb-prev,.sb-next):not(:disabled):hover{border-color:var(--ink)}}
 .sb-btns .sb-back{margin-left:auto}
+@media(max-width:1023px){
+  .sg{grid-template-columns:minmax(0,1fr)}
+  .sg-board{order:-1;top:calc(var(--nav-h) + 51px);z-index:5;background:var(--ground);padding:8px 0 6px;margin-inline:-4px;padding-inline:var(--sp-1)}
+  .sg-board .try-board{width:min(100%,calc(34svh * .81));margin-inline:auto}
+  .sb-cap{margin-top:6px;text-align:center;font-size:var(--fs-sm)}
+  .sb-line{justify-items:center}.sb-move{justify-content:center}}
+/* the way on, after the last chapter: the set played, designed and built; then where everything here comes from */
+.onward{margin-top:clamp(56px,7vw,104px);padding-top:clamp(26px,3vw,40px);border-top:1px solid var(--hair)}
+.onward-h{margin:0;font:400 clamp(28px,3vw,40px)/1.2 var(--kai);color:var(--ink)}
+.onward .btns{margin-top:20px}
+.coda{margin:clamp(22px,3vw,34px) 0 0}
 /* the board's marks: a line's arrows as the play page draws them, numbered; a cannon's jump; a palace; the generals'
    file; each piece's worth */
 .sb-field .hint .ar{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}
@@ -72,118 +380,6 @@
 .sb-field .val circle{fill:var(--xq-accent,#dcb873);stroke:var(--xq-back,#2e1a0a)}.sb-field .val text{fill:var(--xq-back,#2e1a0a);font-size:28px}
 .sb-field .sb-palace{fill:var(--xq-accent,#dcb873);opacity:.2}
 .sb-field .sb-face{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:7;stroke-dasharray:16 14;stroke-linecap:round}
-@media(max-width:900px){
-  .sg{grid-template-columns:minmax(0,1fr)}
-  .sg-board{order:-1;top:calc(var(--nav-h) + 52px);z-index:5;background:var(--bg);padding:6px 0 4px;margin-inline:-4px;padding-inline:var(--sp-1)}
-  .sg-board .try-board{width:min(100%,calc(36svh * .81));margin-inline:auto;padding:6px}
-  .sb-cap{margin-top:6px;text-align:center;font-size:14.5px}
-  .sb-line{justify-items:center}.sb-move{justify-content:center}}
-
-/* the pieces: a picker over one card (built from the data). The card's board sits first and at one height for every
-   piece, so choosing another never moves it; how the piece moves and its two sides follow, the stories folded away. */
-.pintro{margin:0 0 6px;color:var(--mute)}
-.pw{margin-top:18px}
-.pw-pick{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--sp-2);max-width:600px}
-.pw-pick button{aspect-ratio:1;border-radius:50%;border:2.5px solid transparent;padding:0;background:var(--tile);cursor:pointer;overflow:hidden;
-  transition:transform .15s,border-color .15s;box-shadow:var(--sh-0)}
-.pw-pick button .xq-pc{width:100%;height:100%}
-.pw-pick button svg{width:100%;height:100%;display:block}
-.pw-pick .kb{fill:var(--xq-field,#6F5034)}.pw-pick .kl{fill:none;stroke:var(--xq-line,#F7E6DE);stroke-width:1.6}
-.pw-pick button[aria-selected=true]{border-color:var(--bronze);transform:translateY(-2px)}
-@media(hover:hover){.pw-pick button:hover{transform:translateY(-2px)}}
-.pw-card{margin-top:14px;border:1px solid var(--rule);border-radius:var(--r-xl);padding:clamp(14px,2vw,24px);background:var(--bg);touch-action:pan-y}
-.pw-card.in-r{animation:pw-in-r .22s ease-out}.pw-card.in-l{animation:pw-in-l .22s ease-out}
-@keyframes pw-in-r{from{opacity:.35;transform:translateX(18px)}}@keyframes pw-in-l{from{opacity:.35;transform:translateX(-18px)}}
-/* one line for every card, so the board under it never moves: the name (and its characters, where there's room) and
-   the arrows */
-.pw-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;min-height:46px}
-.pw-title{display:flex;align-items:baseline;gap:14px;min-width:0;white-space:nowrap;overflow:hidden}
-.pw-head h3{font-size:clamp(22px,2.6vw,30px);margin:0;overflow:hidden;text-overflow:ellipsis}
-.pw-head .en{font:400 var(--fs-body)/1 var(--kai);color:var(--mute)}
-.pw-nav{display:flex;gap:6px}
-.pw-nav button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
-.pw-nav button svg{width:18px;height:18px}
-@media(hover:hover){.pw-nav button:hover{border-color:var(--bronze)}}
-.pw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);grid-template-areas:"text slot";gap:clamp(20px,3vw,44px);margin-top:var(--sp-3);align-items:start}
-.pw-slot{grid-area:slot;min-width:0}
-.pw-text{grid-area:text;display:grid;gap:20px;align-content:start;min-width:0}
-.pw-say{margin:0;color:var(--mute)}
-.pw .move{display:block;margin:0}
-.pw .try-board{margin-top:0}
-.pw-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.pw-toggle{display:none;gap:6px}
-@media(hover:hover){.pw-toggle button:hover,.sb-btns :is(.sb-prev,.sb-next):not(:disabled):hover{border-color:var(--bronze)}}
-.pw-toggle button{flex:1;min-height:44px;border-radius:var(--r-pill);border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);font:700 var(--fs-ui)/1 var(--kai);cursor:pointer}
-.pw-toggle button[aria-pressed=true]{background:var(--board);border-color:var(--chosen-edge);color:var(--line)}
-.sd-head{display:grid;grid-template-columns:64px minmax(0,1fr);gap:var(--sp-3);align-items:center}
-.sd-head .topimg{width:64px;height:64px}
-.sd-top{margin:.25em 0 0;font-size:var(--fs-sm);color:var(--mute)}
-details.sd-more{border-top:1px solid var(--rule)}
-details.sd-more summary{cursor:pointer;padding:10px 0;font:700 15.5px/1.3 var(--kai);list-style:none;display:flex;align-items:center;gap:var(--sp-2)}
-details.sd-more summary::-webkit-details-marker{display:none}
-details.sd-more summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--bronze);border-bottom:2px solid var(--bronze);transform:rotate(-45deg);transition:transform .15s;flex:none}
-details.sd-more[open] summary::before{transform:rotate(45deg)}
-details.sd-more summary .s{font:700 18px/1.2 var(--kai);letter-spacing:.1em}
-.sd-story{display:grid;grid-template-columns:96px minmax(0,1fr);gap:var(--sp-3);align-items:start;padding-bottom:var(--sp-3)}
-.sd-story figure{margin:0}.sd-story .lin{width:96px;height:auto;border-radius:var(--r-md);display:block}
-.sd-story figcaption{font-size:12.5px;color:var(--mute);margin-top:var(--sp-1)}
-.side .saying{margin-bottom:var(--sp-3)}
-details.pw-key{margin-top:18px;border-top:1px solid var(--rule)}
-details.pw-key summary{cursor:pointer;padding:12px 0;font:700 var(--fs-md)/1.3 var(--kai);color:var(--bronze)}
-details.pw-key[open] summary{margin-bottom:var(--sp-2)}
-@media(max-width:900px){
-  .pw-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"slot" "text"}
-  .pw-slot{width:100%;max-width:460px;justify-self:center}
-  .pw-toggle{display:flex}
-  .pw-sides{grid-template-columns:minmax(0,1fr)}
-  .pw-sides[data-show=red] .side.black,.pw-sides[data-show=black] .side.red{display:none}}
-@media(max-width:480px){.pw-head .en{display:none}}
-@media(max-width:400px){.pw-pick{gap:5px}}
-@media(prefers-reduced-motion:reduce){.pw-card.in-r,.pw-card.in-l{animation:none}}
-/* how it moves (js/try-moves.js): the lid's diagram with the saying and rule beside it, then the line and Start again,
-   and the board to the right; on a phone the board follows the rule, and the line follows the board */
-.move{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);
-  grid-template-areas:"how board" "say board" "reset board" ". board";grid-template-rows:auto auto auto 1fr;
-  column-gap:clamp(24px,4vw,56px);align-items:start;margin-bottom:30px}
-.how{grid-area:how;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;gap:14px 24px;align-items:start}
-.mg{grid-row:span 2;width:calc(var(--w) * .9px);height:auto;display:block}
-.msay .say{font-size:40px;color:var(--ink)}
-.gloss{margin:.45em 0 0;font-size:15.5px;color:var(--mute)}
-.rule{margin:0;font-size:var(--fs-body);max-width:60ch}
-.side{background:var(--tile);border-radius:var(--r-lg);padding:14px 16px 4px;display:grid;gap:10px;align-content:start}
-.side h4{margin:0;font:700 18px/1.3 var(--kai);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
-.side h4 .c{font:700 32px/1 var(--kai)}
-.red .c{color:var(--red)}.black .c{color:var(--blk)}
-.rd{font-size:var(--fs-ui);color:var(--mute)}
-.story{margin:0;font-size:15.5px}
-.saying{border-left:3px solid var(--bronze);padding-left:var(--sp-3)}
-.saying p{margin:.15em 0 0;font-size:var(--fs-ui)}
-.note{font-size:14.5px;color:var(--mute);max-width:calc(66ch * 17 / 14.5)}
-/* reading a move (js/lessons-ui.js): the move large, what its characters say and the examples on the left, the board
-   on the right; on a phone the move, what it says, the board and the examples, in that order */
-.rm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);grid-template-areas:"move board" "say board" "ex board" "note board";
-  grid-template-rows:auto auto auto 1fr;column-gap:clamp(28px,5vw,80px);row-gap:18px;margin-top:22px;align-items:start}
-.rm-move{grid-area:move;display:flex;flex-wrap:wrap;gap:clamp(2px,.8vw,10px);min-height:calc(clamp(54px,8.4vw,112px) * 1.6 + 46px)}
-.rm-ch{color:var(--ink);background:none;border:2px solid transparent;border-radius:var(--r-lg);padding:8px clamp(4px,.9vw,12px) 10px;cursor:pointer;
-  display:grid;justify-items:center;align-content:end;row-gap:6px;font-family:var(--kai);transition:background .15s,border-color .15s}
-.rm-ch > .c{display:grid;justify-items:center;row-gap:.08em;font-size:clamp(54px,8.4vw,112px);line-height:1}
-.rm-ch b{font-weight:700}
-.rm-ch .py,.rm-ch .jp{font-size:max(14px,.18em);font-weight:400;white-space:nowrap}
-.rm-ch .py{color:var(--bronze)}.rm-ch .jp{color:var(--mute)}
-.rm-ch .rl{font:400 var(--fs-sm)/1.2 var(--sans);color:var(--mute)}
-@media(hover:hover){.rm-ch:hover{background:var(--bg);border-color:var(--rule)}}
-.rm-ch.on{background:var(--bg);border-color:var(--bronze)}
-.rm-ch[aria-pressed=true]{box-shadow:inset 0 -4px 0 var(--bronze)}
-.rm-ch.on .rl{color:var(--bronze);font-weight:700}
-.rm-say{grid-area:say;margin:0;min-height:3.4em;font-size:var(--fs-body);line-height:1.55;max-width:66ch;color:var(--ink)}
-.rm-say > b{font:700 24px/1 var(--kai);margin-right:.2em}.rm-say .rd{color:var(--mute)}
-.rm-board{grid-area:board;width:100%;max-width:440px;justify-self:end;margin:0}
-.rm-ex{grid-area:ex;display:flex;flex-wrap:wrap;gap:10px;min-height:48px}
-.rm-ex button{min-height:48px;padding:8px 18px;border-radius:var(--r-pill);border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);
-  font:700 20px/1 var(--kai);letter-spacing:.06em;cursor:pointer}
-.rm-ex button[aria-selected=true]{background:var(--board);border-color:var(--chosen-edge);color:var(--line)}
-@media(hover:hover){.rm-ex button:hover{border-color:var(--bronze)}}
-.rm-note{grid-area:note;margin:clamp(6px,1.5vw,18px) 0 0}
 /* the board's marks: the move's arrow always; what a character says only while it is lit */
 .rm-field .mv-ar .ar{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;transition:stroke-width .15s}
 .rm-field .mv-ar .ah{fill:var(--xq-accent,#dcb873)}
@@ -204,19 +400,10 @@ details.pw-key[open] summary{margin-bottom:var(--sp-2)}
 .rm .way circle{fill:var(--xq-accent,#dcb873)}
 .rm .way text{fill:var(--xq-back,#2e1a0a);font:700 42px var(--kai);text-anchor:middle;dominant-baseline:central}
 @media(prefers-reduced-motion:reduce){.rm .hl,.rm .hl .hl-n{transition:none!important}}
-@media(max-width:900px){
-  .rm{grid-template-columns:minmax(0,1fr);grid-template-areas:"move" "say" "board" "ex" "note";grid-template-rows:none}
-  .rm-board{justify-self:center;max-width:460px}
-  .rm-ch > .c{font-size:clamp(50px,16vw,112px)}
-  .rm-move{min-height:calc(clamp(50px,16vw,112px) * 1.6 + 46px)}
-  .rm-ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:400px){.rm-ch{padding-inline:2px}.rm-ex button{padding:8px 10px;font-size:18px}}
 
-/* the table talk's Chinese */
-td.zh{font:700 20px/1.4 var(--kai);white-space:nowrap}
-/* the page's last line (a .note): where everything on it comes from, on the Sources page */
-.coda{margin:clamp(28px,4vw,44px) 0 0;padding-top:var(--sp-3);border-top:1px solid var(--rule)}
-
+/* --- the boards' drawing: every 2D board on the site (the landing page and the play page load this file for them) --- */
+.chip{display:grid;place-items:center;background:var(--chip);color:var(--white);font:700 var(--fs-md)/1.2 var(--kai);text-align:center}
+.mg{grid-row:span 2;width:calc(var(--w) * .9px);height:auto;display:block}
 /* each card's board (js/try-moves.js). The marks are the lid guide's symbols in the board's own cream and bronze,
    told apart by shape. The field keeps the board's size before the board is drawn. */
 .try-board{grid-area:board;width:100%}
@@ -282,11 +469,6 @@ td.zh{font:700 20px/1.4 var(--kai);white-space:nowrap}
 .xq-no-river :is(.try-field,.board) .face .river,.xq-no-palace :is(.try-field,.board) .face .palace,
 .xq-no-numbers :is(.try-field,.board) .face .numbers,.xq-no-talk :is(.try-field,.board) .face .talk{display:none}
 
-@media(max-width:900px){.gplay,.anat{grid-template-columns:minmax(0,1fr)}
-  .move{grid-template-columns:minmax(0,1fr);grid-template-areas:"how" "board" "say" "reset";grid-template-rows:none}
-  .try-board{margin-top:22px;max-width:460px;justify-self:center}.mg{width:calc(var(--w) * .75px)}}
-@media(max-width:640px){
-  .how{column-gap:var(--sp-4)}.msay + .rule{grid-column:1/-1}
-  .anat .row{grid-template-columns:88px minmax(0,1fr)}.anat .view{width:88px;height:88px}
-  .msay .say{font-size:34px}.mg{width:calc(var(--w) * .62px)}}
-@media(max-width:359px){.how{grid-template-columns:minmax(0,1fr)}.mg{grid-row:auto}}
+@media(max-width:900px){.try-board{margin-top:22px;max-width:460px;justify-self:center}.mg{width:calc(var(--w) * .75px)}}
+@media(max-width:640px){.mg{width:calc(var(--w) * .62px)}}
+@media(max-width:359px){.lc .how{grid-template-columns:minmax(0,1fr)}.mg{grid-row:auto}}

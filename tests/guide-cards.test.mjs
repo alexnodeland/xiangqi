@@ -49,14 +49,14 @@ test("the site draws every diagram, with every mark and arrow the lid has", () =
   }
 });
 
-test("the Learn page's widget: one card per piece, built from the data, each with its diagram, rule, board's place and both sides", async () => {
+test("the Learn page's widget: a tray of fourteen wells and one card per piece and side, built from the data, each with its well floor, diagram, rule, board's place and words", async () => {
   const html = read("docs/guide.html");
   const script = html.match(/<script>\n\{\n([\s\S]*?)\n\}\n<\/script>/)[1];
   assert.match(script, /import\("\.\/" \+ R \+ "js\/try-moves\.js\?v=[0-9a-f]+"\)/, "the module is imported by a ./ path");
   // the page, as far as the script touches it before its data arrives: a stand-in that records what's written
   const node = () => ({ innerHTML: "", children: [], dataset: {}, style: {}, classList: { add() {}, remove() {}, toggle() {} },
     setAttribute() {}, addEventListener() {}, querySelector: () => node(), querySelectorAll: () => [], insertAdjacentHTML() {}, scrollIntoView() {} });
-  const els = { pw: node(), open: node(), secnav: null }, mounted = [];
+  const els = { pw: node(), open: node(), seven: node(), secnav: null }, mounted = [];
   const doc = { documentElement: { dataset: {} }, body: node(), getElementById: id => (id in els ? els[id] : node()),
     querySelector: () => node(), querySelectorAll: () => [] };
   const files = { "data/set.json": SET, "data/move-guide.json": GUIDE };
@@ -64,44 +64,59 @@ test("the Learn page's widget: one card per piece, built from the data, each wit
   const M = { diagram, grid, icon, piece, X, Y, VIEWBOX, mount: (target, kind) => mounted.push(kind) };
   // the cards are strings built apart from the page's wiring: the script hands its builders back to the test
   const run = new Function("document", "window", "fetch", "matchMedia", "location", "history", "addEventListener", "__M",
-    script.replace(/import\("\.\/" \+ R \+ "js\/try-moves\.js\?v=[0-9a-f]+"\)/, "Promise.resolve(__M)") + "\n;return { cardOf, startOf };");
-  const { cardOf, startOf } = run(doc, {}, fetchStub, () => ({ matches: false }), { hash: "" }, { replaceState() {} }, () => {}, M);
-  for (let i = 0; i < 20 && !els.pw.innerHTML.includes("pw-pick"); i++) await new Promise(r => setTimeout(r, 5));
+    script.replace(/import\("\.\/" \+ R \+ "js\/try-moves\.js\?v=[0-9a-f]+"\)/, "Promise.resolve(__M)") + "\n;return { cardOf, startOf, trayOf, stopsOf };");
+  const { cardOf, startOf, trayOf, stopsOf } = run(doc, {}, fetchStub, () => ({ matches: false }), { hash: "" }, { replaceState() {} }, () => {}, M);
+  for (let i = 0; i < 20 && !els.pw.innerHTML.includes("tray"); i++) await new Promise(r => setTimeout(r, 5));
 
-  // the picker: the starting position, then each piece in the data's order, each carrying the piece's name as its id,
-  // so #horse lands on it; the card starts at the starting position, with no board mounted
-  assert.deepEqual([...els.pw.innerHTML.matchAll(/role="tab" id="([\w-]+)" data-p="(\w+)"/g)].map(m => m[2]),
-    ["start", ...SET.pieces.map(p => p.id)]);
-  assert.deepEqual([...els.pw.innerHTML.matchAll(/role="tab" id="([\w-]+)"/g)].slice(1).map(m => m[1]), SET.pieces.map(p => p.id));
+  // the tray: each kind in the data's order, black's well over red's (as the board has them), then the starting
+  // position; red's well carries the piece's name as its id (so #horse lands on it) and black's black-<name>; one
+  // radio group, every well named; no board mounted until a piece is lifted
+  const tray = trayOf(SET, M);
+  assert.equal(els.pw.innerHTML.indexOf(tray), 0, "the tray heads the widget");
+  assert.deepEqual([...tray.matchAll(/role="radio" class="well[^"]*" id="([\w-]+)" data-p="(\w+)"/g)].map(m => m[1]),
+    [...SET.pieces.flatMap(p => ["black-" + p.id, p.id]), "pw-start"]);
+  assert.equal((tray.match(/role="radiogroup"/g) || []).length, 1);
+  assert.equal((tray.match(/role="radio"[^>]*aria-label="[^"]+"/g) || []).length, 15, "every well named");
   assert.deepEqual(mounted, [], "no piece's board until one is chosen");
-  // the starting position is try-moves.js's board, the printed face and all, with the 32 pieces on it
+  // the starting position is try-moves.js's board, the printed face and all, with the 32 pieces on it, a named group
+  // with one stop for the keyboard
   const start = startOf(SET, M);
-  assert.ok(start.includes(`<div class="board" id="board" aria-label="The board in its starting position"><svg viewBox="${VIEWBOX}" role="img">`), start.slice(0, 300));
+  assert.ok(start.includes(`<div class="board" id="board"><svg viewBox="${VIEWBOX}" role="group" aria-label="The board in its starting position">`), start.slice(0, 400));
   for (const f of ["field", "lines", "river", "palace", "numbers", "talk"]) assert.match(start, new RegExp(`<use class="${f}"`));
   assert.equal((start.match(/class="bp"/g) || []).length, 32, "the starting position: 32 pieces, each choosing itself");
+  assert.equal((start.match(/class="bp" tabindex="0"/g) || []).length, 1, "one stop for the keyboard");
 
+  const forms = read("docs/data/forms.svg");
+  const SCRIPT = { "oracle bone": "oracle", bronze: "bronze", seal: "seal" };
   for (const p of SET.pieces) {
-    const g = GUIDE.pieces.find(x => x.id === p.id), body = cardOf(SET, p, g, M), at = s => body.indexOf(s), id = p.id;
-    assert.ok(at(`<h3>${p.en}</h3>`) >= 0, id + " name");
-    assert.equal((body.match(/<svg class="mg"/g) || []).length, 1, id + " diagram");
-    assert.equal((body.match(/<p class="rule">/g) || []).length, 1, id + " rule, stated once");
-    assert.ok(body.includes(p.rule.replace(/'/g, "&#39;")), id + " rule text");
-    // the board's place comes first, so it sits at one height for every piece
-    assert.ok(at('<div class="pw-slot">') >= 0 && at('<div class="pw-slot">') < at('<svg class="mg"'), id + " board first");
-    assert.ok(at('<div class="side red">') > at('<p class="rule">') && at('<div class="side black">') > at('<div class="side red">'), id + " sides after the rule");
-    // the saying that names the move, with its readings, where the data records one
-    const sy = p.move_saying && SET.glossary.find(x => x.id === p.move_saying);
-    assert.equal(body.includes('class="msay"'), !!sy, id + " saying");
-    if (sy) assert.ok(body.includes(`<span class="sr">${sy.mark}, `), id + " saying " + sy.mark);
-    // each side: its top, character and readings in view; its story with the lineage tile, and its saying, one tap away;
-    // and every footnote its data cites
+    const g = GUIDE.pieces.find(x => x.id === p.id), id = p.id;
     for (const k of ["red", "black"]) {
-      const d = p[k], i = at(`<div class="side ${k}">`), part = body.slice(i, body.indexOf("</details></div>", i));
-      // the top is the printed piece, named by what its top shows
-      assert.ok(part.includes(icon({ side: k, kind: id }, d.top, "topimg")) && part.includes(d.pinyin) && part.includes(d.jyutping), `${id} ${k} head`);
-      assert.equal((part.match(/<details class="sd-more">/g) || []).length, 2, `${id} ${k} story and saying folded`);
-      assert.ok(part.includes(`img/lineage/${k}-`) && part.includes(d.saying.text), `${id} ${k} tile and saying`);
-      for (const key of Object.keys(d.refs || {})) assert.ok(part.includes(`data-term="fn:${id}/${k}/${key}"`), `${id} ${k} footnote ${key}`);
+      const d = p[k], body = cardOf(SET, p, g, M, k), at = s => body.indexOf(s), who = `${id} ${k}`;
+      assert.ok(at(`<h3>${p.en}</h3>`) >= 0, who + " name");
+      assert.equal((body.match(/<svg class="mg"/g) || []).length, 1, who + " diagram");
+      assert.equal((body.match(/<p class="rule">/g) || []).length, 1, who + " rule, stated once");
+      assert.ok(body.includes(p.rule.replace(/'/g, "&#39;")), who + " rule text");
+      // the board's place heads its column, so it sits at one height for every piece
+      assert.ok(at('<div class="pw-r"><div class="pw-slot">') >= 0 && at('<div class="pw-slot">') < at('<svg class="mg"'), who + " board first");
+      // the saying that names the move, with its readings, where the data records one
+      const sy = p.move_saying && SET.glossary.find(x => x.id === p.move_saying);
+      assert.equal(body.includes('class="msay"'), !!sy, who + " saying");
+      if (sy) assert.ok(body.includes(`<span class="sr">${sy.mark}, `), who + " saying " + sy.mark);
+      // the side lifted: its top, character and readings, its story and its saying; the other side one tap away; and
+      // every footnote its data cites
+      const i = at(`<div class="side ${k}">`), part = body.slice(i);
+      assert.ok(i > 0 && !body.includes(`<div class="side ${k === "red" ? "black" : "red"}">`), who + " one side");
+      assert.ok(part.includes(d.pinyin) && part.includes(d.jyutping) && part.includes(d.saying.text) && part.includes(d.story.replace(/'/g, "&#39;")), who + " words");
+      assert.ok(part.includes(`class="sd-other" data-side="${k === "red" ? "black" : "red"}"`), who + " the other side");
+      for (const key of Object.keys(d.refs || {})) assert.ok(body.includes(`data-term="fn:${id}/${k}/${key}"`), `${who} footnote ${key}`);
+      // the well floor: a stop for each script its lineage sources name, in their order, then today's; each stop's
+      // forms are on the forms sheet as well forms (red's elephant: 木 and 目, each in its place)
+      const st = stopsOf(d), lin = (d.refs && d.refs.lineage) || [];
+      assert.deepEqual(st.map(s => s.script), [...["oracle bone", "bronze", "seal"].filter(s => lin.some(f => f.script === s)), "today"], who + " stops");
+      assert.equal((body.match(/class="ls pm"/g) || []).length, st.length, who + " stop buttons");
+      for (const s of st.slice(0, -1)) for (const c of s.chars) {
+        assert.match(forms, new RegExp(`<path id="f-well-[a-z-]+" data-char="${c}" data-script="${SCRIPT[s.script]}" data-use="well"`), `${who}: ${c} ${s.script}`);
+      }
     }
   }
   assert.deepEqual(SET.pieces.filter(p => p.move_saying).map(p => p.id).sort(), ["elephant", "horse"]);

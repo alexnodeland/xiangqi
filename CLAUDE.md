@@ -143,29 +143,50 @@ site use the custom domain, and `tests/test_site.py` holds that.
   links at the same page in each language and names its button. Keep the bar the same on every page (a test holds
   it). The footer is a colophon (the 象棋 mark, one line, the links as a quiet index of three rows, the small print),
   restyled from the same markup on every page.
-- **The Learn page** (`docs/guide.html`) runs: intro, how to play (`#play`), the pieces (`#pieces`), reading a move
-  (`#reading`), first strategy with the four openings (`#strategy`), table talk (`#table-talk`), and a last line
-  (`.note.coda`) to the Sources page. What a top, rim, underside and the board carry is on the Build page
-  (`print.html#parts`), and the Sources have a page of their own (`sources.html`); the head script forwards the old
-  `#set`, `#sources` and `#src-…` there, before the language redirect. A section bar under the site's bar
-  links them and, on phones, stays at the top. Keep those ids: the play page, the advisor, Build and the home page
-  link to them. Every section is built the same way: the one `.wrap` (one left edge, the page's full width for its
-  tables, boards and grids), a `.head` with its mark (a reading stack from `data/set.json` site_marks: 將軍, 棋子,
-  棋譜, 兵法, 下棋/捉棋, 出處; each a dictionary word, recorded in `ref/sayings-and-talk.md`) over its h2, and prose at one measure (66ch; `.note` the same width at its smaller
-  size). A mark never repeats its heading's Chinese.
-- **The pieces widget** (the guide's `#pieces`): a picker (the starting position, then the seven pieces) over one card,
-  and ONE board on the page. The starting position's pieces choose themselves in the card; a piece's card holds its
-  name, its board to try (`mount(slot, kind)`, re-mounted on each choice, so only one board exists at a time), the lid's
-  diagram and rule, and its two sides (top, character, readings; the story and the underside saying folded in
-  `<details>`; a Red/Black toggle on phones, two columns on wider screens). The board comes first in the card and at
-  one height for every piece, so switching never moves it. A tap on the picker or a piece on the board (which opens on
-  that piece's side), a touch swipe anywhere on the card (the board answers only taps, so a swipe never moves a
-  piece; the card pans only vertically), the arrow keys on the picker and the address all choose: `#horse` (the
-  advisor's "in the guide" links) lands on the horse, `#pieces` only scrolls and keeps the piece chosen, and the
-  address follows the choice by `replaceState`. The studio-colours note sits above the picker, by the pictures that
-  follow the design; never put one by a render. The inline script builds it only after `data/set.json`, `data/move-guide.json` and
-  `docs/js/try-moves.js` have all loaded (without try-moves.js the cards still show the rule and both sides); the card
-  builders (`cardOf`, `startOf`) are strings apart from the wiring, which the test runs.
+- **The Learn page** (`docs/guide.html`, V2 2026-12-01: the playing face and the lid's guide) runs: the head (the face
+  slab: 象棋 at display size over its rubbing, 象 in bronze; the title and the lede), how to play (`#play`), the pieces
+  (`#pieces`), reading a move (`#reading`), table talk (`#table-talk`), then the river (楚河 漢界: learning to read the
+  set above it, playing it well below), first strategy with the four openings (`#strategy`), and the way on (Play,
+  Design, Build) with a last line (`.note.coda`) to the Sources page. What a top, rim, underside and the board carry is
+  on the Build page (`print.html#parts`), and the Sources have a page of their own (`sources.html`); the head script
+  forwards the old `#set`, `#sources` and `#src-…` there, before the language redirect. Keep the section ids: the play
+  page, the advisor, Build and the home page link to them.
+  - **The rail** (`nav.rail#secnav` in `.rail-pin`, sharing one grid cell of `.lbody` with the chapters, `.lchs`, so
+    it is sticky beside them and stops where they end): the chapters' marks set upright on the first of the nine files
+    (each a reading stack of `.c` characters, so the Simplified pages convert them as they convert every mark), each
+    with its short name beside it in one vertical line (upright on the Chinese pages), and 出處 at its foot; it passes
+    under the river. The chapter in view (the script's
+    IntersectionObserver sets `aria-current`) takes the position marks. Under 1024 px, or on a screen under 621 px
+    tall, it is the compact index under the bar: the chapter in view and a Chapters button that opens the list (Escape, a tap elsewhere or a link closes
+    it). It is one `<nav>` of plain links.
+  - **Each chapter** (`section.lc`) sits on files 2 to 9 from 1024 px and opens on its mark at display size over its
+    rubbing (`svg.rub`: 將 seal, 車 oracle, 炮 seal, 馬 oracle, 兵 oracle; the head's 象 bronze over the board's last
+    files, palace and river gap in on-face hairlines, `.lgrid`; only attested forms, from
+    `docs/data/forms.svg`, written in by `with_forms()`), a reading stack from `data/set.json` site_marks (each a
+    dictionary word, recorded in `ref/sayings-and-talk.md`), over its h2. No two neighbours share a composition. Body
+    prose is `--ink`; `.note` is the caption colour.
+- **The pieces widget** (the guide's `#pieces`): the tray of wells over one card, and ONE board on the page. The tray
+  (`.tray`, a radio group, one Tab stop, the arrow keys along the kinds and between the sides, Home and End) holds each
+  kind's two wells, black's over red's as on the board, named under them, and the starting position last; every well is
+  a piece sunk in the page (`.well`, at least 44 px at 320 px), the chosen one in the position marks. A piece chosen is
+  lifted: it leaves its well, which shows the lineage tile printed on its floor, and flies to its card. The card holds
+  its name and rule, its well floor close up (`.lw`: round, in the case's colour with the forms in the face's, as the
+  tray prints them) writing its character's lineage (`grow()`: each script's form written along its stroke lines, the
+  one before receding, then today's kaishu by its tone; the floor a `.loupe`, its wall and lip box shadows; a stop for
+  each, a radio group; reduced motion shows today's at once; a tap on the floor writes it again), the side's words (character, readings, top, story, the saying
+  underneath, each footnote; the other side one tap away), its board to try (`mount(slot, kind)`, re-mounted on each
+  choice) and the lid's diagram with its saying. The forms are `src/forms.py`'s WELLS (every form a well floor shows,
+  read from `src/glyphs.py` LINEAGE; red's elephant its composed 木 and 目 as two forms in place), in
+  `docs/data/forms.svg`, which the page fetches with the first piece lifted (stamped by `just i18n`). The starting
+  position is the card until a piece is lifted: try-moves.js's board with the 32 pieces, a named group with one Tab
+  stop, the arrow keys to the nearest piece that way, Enter or Space lifting it, a cream ring outside the rim for the
+  focus. A tap on a well or a piece on the board, a touch swipe on the card (the board answers only taps), the card's
+  arrows and the address all choose: `#horse` lands on red's horse and `#black-horse` on black's, `#pieces` only
+  scrolls and keeps the piece chosen, and the address follows the choice by `replaceState`; a piece lifted from the
+  tray brings its card into view. The studio-colours note sits above the tray. The inline script builds it only after
+  `data/set.json`, `data/move-guide.json` and `docs/js/try-moves.js` have all loaded (without try-moves.js the cards
+  still show the rule and the words); the builders (`trayOf`, `cardOf`, `startOf`, `stopsOf`) are strings apart from
+  the wiring, which the test runs. How to play ends on the seven kinds, each a link to its well.
   - **The diagram is the lid's.** `data/move-guide.json` is read by `src/guide.py` and drawn by try-moves.js
     `diagram()`. When you change it, `out/board/guide.json` and `guide-preview.png` must stay byte-identical unless
     the lid is meant to change.
@@ -174,10 +195,12 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - **A saying** sits beside the diagram only where one is sourced (`move_saying` in `data/set.json`; the search is
     in `ref/sayings-and-talk.md`).
   - **Tests:** `tests/moves.test.mjs` holds the rules and every line a board can say. `tests/guide-cards.test.mjs`
-    runs the card builders against the data (seven cards in data order, one diagram and rule each, both sides with
-    every footnote, no board until a piece is chosen). Both fail when a `t("…")` string has no "js" translation.
+    runs the builders against the data (the tray's fourteen wells in data order, black's over red's, then the
+    starting position; a card for each piece and side, one diagram and rule each, every footnote, a stop for each
+    script its lineage names, each on the forms sheet; no board until a piece is chosen). Both fail when a `t("…")`
+    string has no "js" translation.
   - **Caching:** `src/i18n.py` stamps try-moves.js's own import of moves.js, as it stamps the pages' assets.
-  - **Old links:** `#try` and `#shapes` forward to `#pieces`; each piece's id lands on it.
+  - **Old links:** `#try` and `#shapes` forward to `#pieces`; each piece's id lands on it (red's; `black-<id>` black's).
 - **Reading a move** (the guide's `#reading`, `docs/js/lessons.js` + `docs/js/lessons-ui.js`): one move written large,
   each character a button (pinyin above, Jyutping below, its role under it: piece, file, verb, number) that lights up
   on a board what it says: the piece on its point; the file, counted one by one from the mover's own right; the verb's
@@ -191,8 +214,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
   with the reader at red; the test fails when play.js stops saying one of those words, so change both together.
 - **The strategy board** (the guide's `#strategy`, the same two modules, positions in `data/lessons.json`): the tips
   (Opening, Attack, Defence: a heading and one line each) beside ONE board, sticky on the right on a wide screen and
-  compact above them on a phone. A tip shows while the mouse is on it and stays once tapped, clicked or reached by the
-  keyboard; the first shows until then. Each tip's board is a curated position (a FEN, or a line of moves from the
+  compact above them on a phone (a two-column read: each tip a row a fingertip tall, the chosen one in the position
+  marks). The game's three parts are one toggle above the list (`.sg-phase`, a radio group), one part showing at a time
+  (without the script all three show); choosing one shows its tips and its first tip on the board. A tip shows while the mouse or the keyboard is on it and stays once tapped, clicked, or pressed with Enter
+  or Space; the first shows until then, and moving off the list or Escape shows the one chosen again. Each tip's board is a curated position (a FEN, or a line of moves from the
   opening) with marks: numbered move arrows, dashed covers, a cannon's jump, squares, targets, everything a piece can
   and can't do (`reach`, from moves.js), a palace, the generals' file, each piece's worth. The four openings are items
   of the Opening group after its tips (`li.opening` in `#open`, built from `set.json` "openings"), and work as a tip
@@ -200,8 +225,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
   its pinyin), what it is under it; the mouse on one shows its whole line on the board at once (`showOpening()`), and
   choosing one (a tap, a click, Enter or Space) plays its moves there, numbered, in the play page's line player's words,
   each move's notation a button that opens its reading, with prev/next and Back to the tips under the board. The one
-  difference: the keyboard reaching an opening doesn't play it (Back and Escape return the keyboard to its button, and
-  Tab would switch lines), and while a line plays neither the mouse nor the keyboard passing over an item changes the
+  difference: the keyboard reaching an opening shows its line but doesn't play it (Back and Escape return the keyboard to
+  its button, and Tab would switch lines), and while a line plays neither the mouse nor the keyboard passing over an item changes the
   board; choosing another item leaves the line, as do Back and Escape (`leaveOpening()`). On a phone, the line under
   the sticky board makes it taller, and the browser's scroll anchoring would slide the chosen row under it: playOpening
   brings the row back out. Truth is tested, not drawn: `tipBoard()` throws on a position no game reaches (`illegal()`), a

@@ -175,7 +175,8 @@ def rewrite_urls(soup):
 
 ASSETS = ["css/site.css", "css/materials.css", "css/guide.css", "css/studio.css", "css/card.css", "css/play.css",
           "css/sources.css", "js/viewer.js", "js/terms.js", "js/studio.js", "js/studio-download.js", "js/try-moves.js",
-          "js/play.js", "js/lessons-ui.js", "js/piece.js", "data/tops.svg", "js/story.js"]
+          "js/play.js", "js/lessons-ui.js", "js/piece.js", "data/tops.svg", "js/story.js",
+          "data/forms.svg"]
 
 
 # a module's own imports, stamped the same way: the page names the module by its hash, but the files it imports would

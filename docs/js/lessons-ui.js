@@ -133,11 +133,11 @@ function show(i, animate = true) {
   const e = ex(i);
   root.querySelector(".rm-move").innerHTML = e.np.parts.map(q => {
     const cs = e.chars.filter(c => c.role === q.role);
-    return `<button type="button" class="rm-ch" data-role="${q.role}" aria-pressed="false">` +
+    return `<button type="button" class="rm-ch pm" data-role="${q.role}" aria-pressed="false">` +
       cs.map(c => `<span class="c"><span class="py">${esc(c.py)}</span><b lang="${ZH}">${esc(c.ch)}</b><span class="jp">${esc(c.jp)}</span></span>`).join("") +
       `<span class="rl">${esc(ROLE[q.role])}</span><span class="sr">${EN ? ": " : "："}${esc(say(e.np, q))}</span></button>`;
   }).join("");
-  root.querySelectorAll(".rm-ex button").forEach((b, k) => { b.setAttribute("aria-selected", String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+  root.querySelectorAll(".rm-ex button").forEach((b, k) => { b.setAttribute("aria-checked", String(k === i)); b.tabIndex = k === i ? 0 : -1; });
   board(e);
   light(null);
   if (animate) playOnce(e);
@@ -305,24 +305,51 @@ function leaveOpening() {
   tipsEl.querySelector(`.opening[data-o="${i}"] .tip-b`).focus();
 }
 
+// the game's three parts, one at a time: choosing one shows its tips, and its first tip on the board
+function phase(g, focus) {
+  const bs = [...tipsEl.querySelectorAll(".sg-phase [role=radio]")];
+  bs.forEach((b, k) => { b.setAttribute("aria-checked", String(k === g)); b.tabIndex = k === g ? 0 : -1; });
+  tipsEl.querySelectorAll(".sg-group").forEach(el => { el.hidden = +el.dataset.g !== g; });
+  const first = tipsEl.querySelector(`.sg-group[data-g="${g}"] .tip`);
+  if (first) pin(first.dataset.tip);
+  if (focus) bs[g].focus();
+}
+
 function wireStrategy() {
-  // every item, a tip or an opening, shows on the board while the mouse is on it (unless an opening is playing), and
-  // stays once tapped, clicked, or pressed with Enter or Space: a tip pinned, an opening played move by move under the
-  // board; the first tip is showing until then. A tip also stays once the keyboard reaches it, unless an opening is
-  // playing; an opening plays only when pressed (reached, it would replay as Back returns the keyboard to it, and Tab
-  // from one would switch to the next). Choosing another item leaves the line; so do Back and Escape.
+  const ph = tipsEl.querySelector(".sg-phase");
+  if (ph) {
+    tipsEl.querySelectorAll(".sg-group").forEach(el => { el.hidden = el.dataset.g !== "0"; });
+    ph.addEventListener("click", e => { const b = e.target.closest("[role=radio]"); if (b) phase(+b.dataset.g); });
+    ph.addEventListener("keydown", e => {
+      const n = ph.children.length, at = [...ph.children].findIndex(b => b.getAttribute("aria-checked") === "true");
+      const to = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: n - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      phase((to + n) % n, true);
+    });
+  }
+  // every item, a tip or an opening, shows on the board while the mouse or the keyboard is on it (unless an opening is
+  // playing), and stays once tapped, clicked, or pressed with Enter or Space: a tip pinned, an opening played move by
+  // move under the board; the first tip is showing until then. Moving off the list, or Escape, shows the one chosen
+  // again. An opening plays only when pressed (reached, it would replay as Back returns the keyboard to it). Choosing
+  // another item leaves the line; so do Back and Escape.
+  const back = () => { if (!op) { showing = null; showTip(held || lessons.tips[0].id); } };
   tipsEl.addEventListener("pointerover", e => { const li = itemOf(e.target); if (li && e.pointerType === "mouse" && !op) showItem(keyOf(li)); });
-  tipsEl.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !op) showTip(held || lessons.tips[0].id); });
+  tipsEl.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") back(); });
   tipsEl.addEventListener("click", e => {
     const li = itemOf(e.target);
     if (!li || e.target.closest(".term")) return;
     if (li.classList.contains("opening")) playOpening(+li.dataset.o); else pin(li.dataset.tip);
   });
   tipsEl.addEventListener("focusin", e => {
-    const li = e.target.closest(".tip-b") && e.target.closest(".tip");
-    if (li && e.target.matches(":focus-visible") && !op) pin(li.dataset.tip);
+    const li = e.target.closest(".tip-b") && itemOf(e.target);
+    if (li && e.target.matches(":focus-visible") && !op) showItem(keyOf(li));
   });
-  sb.parentElement.addEventListener("keydown", e => { if (e.key === "Escape" && op) { e.preventDefault(); leaveOpening(); } });
+  tipsEl.addEventListener("focusout", e => { if (!tipsEl.contains(e.relatedTarget)) back(); });
+  sb.parentElement.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (op) { e.preventDefault(); leaveOpening(); } else if (showing !== (held || lessons.tips[0].id)) { e.preventDefault(); back(); }
+  });
   lineEl.addEventListener("click", e => {
     if (e.target.closest(".sb-prev") && op.step > 1) { op.step--; openingStep(); lineEl.querySelector(op.step > 1 ? ".sb-prev" : ".sb-next").focus(); }
     else if (e.target.closest(".sb-next") && op.step < op.steps.length) { op.step++; openingStep(); lineEl.querySelector(op.step < op.steps.length ? ".sb-next" : ".sb-prev").focus(); }
@@ -341,7 +368,7 @@ if (root) {
     lessons = l;
     root.querySelector(".rm-ex").innerHTML = EXAMPLES.map((_, i) => {
       const e = ex(i);
-      return `<button type="button" role="tab" data-i="${i}" aria-selected="false" lang="${ZH}"><b>${esc(e.text)}</b></button>`;
+      return `<button type="button" role="radio" data-i="${i}" aria-checked="false" lang="${ZH}"><b>${esc(e.text)}</b></button>`;
     }).join("");
     wire();
     show(0, false);
