@@ -1511,7 +1511,7 @@ function load3d() {
     note.hidden = false;
     note.textContent = t("Loading the 3D board…");
     const box = field.querySelector(".play3d");
-    loading3d = import("./play3d.js?v=85d2b264ea").then(m => m.start(box, {
+    loading3d = import("./play3d.js?v=45d410267b").then(m => m.start(box, {
       root: ROOT, reduced: REDUCE.matches, onTap: (x, y) => choose(x, y, false), onFrame: numbers,
       onProgress: f => { note.textContent = fill(t("Loading the 3D board: {p}%"), { p: Math.round(f * 100) }); },
     })).then(v => { view3d = v; v.draw(marks()); note.hidden = true; return v; }, e => { note.hidden = true; loading3d = null; throw e; });

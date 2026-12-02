@@ -14,6 +14,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { meshSlot } from "./design.js?v=68579c4db5";
 
 const ROOT = document.documentElement.dataset.root || "";
@@ -105,6 +106,9 @@ export const SHOTS = {
     shadow: { angle: 0.35, radius: 24 }, world: [[0.80, 0.78, 0.74], 0.6], plane: 4,
     lights: [[[0.25, -0.45, 0.6], [40, 0, 25], 45, 0.6], [[-0.5, 0.1, 0.4], [-20, -60, 0], 14, 0.8], [[0.0, 0.3, 0.7], [-25, 0, 0], 14, 0.8]],
     camera: [[0.0, -0.13, 0.062], [0, 0, 0.025], 55],
+    // standing free on the page (stand()), in a 5:4 box: closer, and nothing of it touching the picture's edge
+    // (render/objects.py CLEAR_CAMERA, held equal); its shadow reaches about this far (metres)
+    clearCamera: [[0.0, -0.106, 0.054], [0, 0, 0.0215], 55], reach: 0.06,
     /** One piece, the black chariot, comes apart into its layers (glyph, top disc, side text, body, the coin saying
      * underneath, and the steel disc and magnet sealed inside), turns a full turn while apart, comes back together,
      * flips to its underside and back: animate.py explode()'s keys, eased as Blender's. Its layers are the model's own
@@ -349,6 +353,111 @@ export async function loop(canvas, { shot, mats, off = new Set(), studio, cells,
       ctx.drawImage(renderer.domElement, 0, 0, canvas.width, canvas.height);
     },
     dispose() { if (composer) composer.dispose(); scene.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); },
+  };
+}
+
+// --- standing on the page ------------------------------------------------------------------------------------------
+// A loop as an object on the page (DIRECTION.md, "Objects on the substrate"): the same scene and motion, on a clear
+// canvas with no table, only the object's own shadow falling on the page (a catcher in the page's shade, --obj-shade),
+// under the light every object on the site stands in (RIG: the key high at the viewer's upper left and a little
+// behind, held against the camera, so shadows fall to the lower right; a low fill from the right, a faint rim from
+// behind; the studio's room all round), with three's NeutralToneMapping, as js/viewer.js draws its models and
+// render/objects.py renders the stills that stand for them (its RIG, held equal by a test).
+export const RIG = { key: [-2.45, 1.18, 0.8], fill: [0.9, 0.25, 0.28], rim: [2.6, 0.45, 0.42], room: 0.6 };
+/**
+ * A loop standing on the page, drawn into its own canvas: {frames, size(w, h), frame(f), at(p), shade(rgba),
+ * dispose()}. at(p) draws the loop p of the way through (0 to 1): its progress, set by whatever drives it (the reader's
+ * scroll), never a timer of its own. shade: the shadow's [r, g, b, a] (0-1, sRGB), the page's --obj-shade.
+ */
+export async function stand(canvas, { shot, mats, off = new Set(), studio, cells, shade = [0.16, 0.09, 0.03, 0.46], pixelRatio = Math.min(devicePixelRatio || 1, 2) }) {
+  const D = SHOTS[shot];
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: true });
+  r.setClearColor(0x000000, 0);
+  r.toneMapping = THREE.NeutralToneMapping;
+  r.shadowMap.enabled = true;
+  r.shadowMap.type = THREE.VSMShadowMap;
+  const scene = new THREE.Scene(), root = new THREE.Group();
+  root.rotation.x = -Math.PI / 2;  // Blender's z up becomes three's y up
+  scene.add(root);
+  const pm = new THREE.PMREMGenerator(r);
+  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = RIG.room;
+  const slotMat = {};
+  for (const g of ["board", "red", "black"]) mats[g].forEach((m, i) => {
+    slotMat[g + (i + 1)] = new THREE.MeshStandardMaterial({ color: new THREE.Color(m.hex), roughness: m.roughness, metalness: m.metalness });
+  });
+  const steel = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(0.62, 0.62, 0.64, THREE.LinearSRGBColorSpace), roughness: 0.25, metalness: 1 });
+  const dress = o => o.traverse(m => {
+    if (!m.isMesh) return;
+    const k = meshSlot(m.name, studio, off);
+    m.material = k ? slotMat[k.group + k.slot] : m.material.metalness === 1 ? m.material : steel;
+    m.castShadow = true;
+  });
+  const zUp = obj => { const g = new THREE.Group(); obj.rotation.x = Math.PI / 2; g.add(obj); return g; };
+  const motion = await D.build({ root, dress, zUp, cells });
+  root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  // the catcher: the table, seen only where a shadow falls on it
+  const reach = D.reach || 0.3;
+  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(reach * 14, reach * 14),
+    new THREE.ShadowMaterial({ transparent: true, depthWrite: false, toneMapped: false }));
+  catcher.rotation.x = -Math.PI / 2;
+  catcher.receiveShadow = true;
+  catcher.renderOrder = -1;
+  scene.add(catcher);
+  const setShade = ([cr, cg, cb, ca]) => { catcher.material.color.setRGB(cr, cg, cb, THREE.SRGBColorSpace); catcher.material.opacity = ca * 0.8; };
+  setShade(shade);
+  const light = (c, v) => { const l = new THREE.DirectionalLight(c, v); scene.add(l, l.target); return l; };
+  const key = light(0xffffff, RIG.key[2]), fill = light(0xfff1e2, RIG.fill[2]), rim = light(0xffffff, RIG.rim[2]);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.radius = 16;
+  key.shadow.blurSamples = 20;
+  key.shadow.bias = -0.0004;
+  Object.assign(key.shadow.camera, { left: -reach * 1.6, right: reach * 1.6, bottom: -reach * 1.6, top: reach * 1.6, near: reach * 0.5, far: reach * 14 });
+  key.shadow.camera.updateProjectionMatrix();
+  // the camera, as loop()'s: Blender's lens across the frame's width
+  const [loc, tgt, lens] = D.clearCamera || D.camera, three = v => new THREE.Vector3(v[0], v[2], -v[1]);
+  const camera = new THREE.PerspectiveCamera(30, 16 / 9, D.near ?? 0.005, 20);
+  const toThree = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
+  const look = three(tgt);
+  const cameraAt = f => {
+    if (motion.camera) {
+      const { loc: l, euler } = motion.camera(f);
+      camera.position.copy(three(l));
+      camera.quaternion.copy(toThree).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...euler, "ZYX")));
+      return;
+    }
+    const a = motion.orbit ? motion.orbit(f) : 0, c = Math.cos(a), sn = Math.sin(a);
+    camera.position.copy(three([loc[0] * c - loc[1] * sn, loc[0] * sn + loc[1] * c, loc[2]]));
+    camera.lookAt(look);
+  };
+  // the rig against the camera's bearing, aimed at the target on the table
+  const lit = () => {
+    const o = camera.position.clone().sub(look), base = Math.atan2(o.x, o.z), d = reach * 6;
+    for (const [l, [az, el]] of [[key, RIG.key], [fill, RIG.fill], [rim, RIG.rim]]) {
+      const a = base + az;
+      l.position.set(look.x + d * Math.cos(el) * Math.sin(a), d * Math.sin(el), look.z + d * Math.cos(el) * Math.cos(a));
+      l.target.position.set(look.x, 0, look.z);
+    }
+  };
+  const aim = aspect => { camera.aspect = aspect; camera.fov = 2 * Math.atan(Math.tan(Math.atan(18 / lens)) / aspect) * 180 / Math.PI; camera.updateProjectionMatrix(); };
+  let W = 0, H = 0, F = 1;
+  const draw = f => {
+    F = f;
+    if (motion.frame) motion.frame(f);
+    cameraAt(f);
+    lit();
+    r.render(scene, camera);
+  };
+  return {
+    frames: D.frames,
+    size(w, h) { if (w === W && h === H) return; W = w; H = h; r.setPixelRatio(pixelRatio); r.setSize(w, h, false); aim(w / h); draw(F); },
+    /** Draw frame f (1 to frames). */
+    frame: draw,
+    /** Draw the loop p of the way through (0 to 1). */
+    at(p) { draw(1 + Math.max(0, Math.min(1, p)) * (D.frames - 1)); },
+    shade(rgba) { setShade(rgba); draw(F); },
+    dispose() { scene.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); r.dispose(); },
   };
 }
 

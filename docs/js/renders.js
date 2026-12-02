@@ -211,7 +211,7 @@ const loopsShown = new Map();  // video -> {poster, dataPoster, controls, url}
 export const LIVE = new Set(["fold", "flyover", "assemble", "explode", "anatomy-side"]);
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let loops = null;
-const liveLoops = () => loops || (loops = import("./loops.js?v=cd0cf17a27").catch(e => { loops = null; throw e; }));  // not kept if it fails
+const liveLoops = () => loops || (loops = import("./loops.js?v=1fc95a14fb").catch(e => { loops = null; throw e; }));  // not kept if it fails
 
 function still(v, url) {
   let s = loopsShown.get(v);

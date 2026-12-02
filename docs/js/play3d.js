@@ -69,10 +69,16 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, onFra
   if (halfA) halfA.rotation.x = 0;  // open flat, as the studio's full set
   dress(board);
   for (const s of Object.values(source)) dress(s);
+  // every piece casts its shadow on the face, and the board its own on the page under it
+  board.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  for (const s of Object.values(source)) s.traverse(o => { if (o.isMesh) o.castShadow = true; });
 
   // --- the stage ----------------------------------------------------------------------------------------------------
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0);  // clear: the board stands on whatever is under it
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.VSMShadowMap;
   renderer.toneMapping = THREE.NeutralToneMapping;  // as the studio: a filament's colour stays close to its swatch
   const canvas = renderer.domElement;
   canvas.style.touchAction = "pan-y";
@@ -82,9 +88,48 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, onFra
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.6;
-  const key = new THREE.DirectionalLight(0xffffff, 0.8);
-  key.position.set(1, 2, 1.5);
-  scene.add(key, board);
+  // the light every object on the site stands in (js/loops.js RIG, render/objects.py): the key high at the reader's
+  // upper left and a little behind the board, so shadows fall to the lower right; a low fill from the right and a faint
+  // rim from behind; set against the reader's own side, which the camera keeps to within a little turn
+  const key = new THREE.DirectionalLight(0xffffff, 0.8), fill = new THREE.DirectionalLight(0xfff1e2, 0.28), rim = new THREE.DirectionalLight(0xffffff, 0.42);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.radius = 8;
+  key.shadow.blurSamples = 16;
+  key.shadow.bias = -0.0003;
+  Object.assign(key.shadow.camera, { left: -0.2, right: 0.2, bottom: -0.2, top: 0.2, near: 0.05, far: 2 });
+  key.shadow.camera.updateProjectionMatrix();
+  scene.add(key, key.target, fill, fill.target, rim, rim.target, board);
+  const RIG = [[key, -2.45, 1.18], [fill, 0.9, 0.25], [rim, 2.6, 0.45]];
+  const rig = () => {
+    const base = side === "black" ? Math.PI : 0;
+    for (const [l, az, el] of RIG) {
+      const a = base + az;
+      l.position.set(0.6 * Math.cos(el) * Math.sin(a), FACE + 0.6 * Math.sin(el), 0.6 * Math.cos(el) * Math.cos(a));
+      l.target.position.set(0, FACE, 0);
+    }
+  };
+  // the board's shadow falls on what it stands on, in the page's shade (site.css --obj-shade, read off a probe)
+  const lowest = new THREE.Box3().setFromObject(board).min.y;
+  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2),
+    new THREE.ShadowMaterial({ transparent: true, depthWrite: false, toneMapped: false }));
+  catcher.rotation.x = -Math.PI / 2;
+  catcher.position.y = lowest;
+  catcher.receiveShadow = true;
+  catcher.renderOrder = -1;
+  scene.add(catcher);
+  const probe = document.createElement("span");
+  probe.className = "obj-shade";
+  probe.setAttribute("aria-hidden", "true");
+  el.appendChild(probe);
+  const shade = () => {
+    const c = getComputedStyle(probe).color, srgb = c.startsWith("color("), n = (c.match(/[\d.]+/g) || []).map(Number);
+    if (n.length < 3) return;
+    const k = srgb ? 1 : 1 / 255;
+    catcher.material.color.setRGB(n[0] * k, n[1] * k, n[2] * k, THREE.SRGBColorSpace);
+    catcher.material.opacity = (n.length > 3 ? n[3] : 1) * 0.8;
+  };
+  shade();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 6);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
@@ -111,6 +156,7 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, onFra
     return { theta: Math.PI / 2 - view.elev, phi: azimuth(), fov: view.fov, P: view.dist * Math.tan(THREE.MathUtils.degToRad(view.fov) / 2), tz: view.tz };
   }
   function apply(p) {
+    rig();
     const { w, h } = size();
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -489,6 +535,10 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, onFra
     request();
   };
   addEventListener("xqdesign:change", restyle);
+  // the mode or the reader's colours changed: the board's shadow takes the page's shade again
+  const reshade = () => { shade(); request(); };
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", reshade);
+  new MutationObserver(reshade).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme", "data-mode"] });
   addEventListener("storage", e => { if (e.key === null || ["xq-studio", "xq-original"].includes(e.key)) restyle(); });
   el.view3d = api;  // the page's transitions and its checks reach the board through its element
   return api;

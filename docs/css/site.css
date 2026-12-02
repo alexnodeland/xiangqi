@@ -94,6 +94,9 @@
   --r-xs:4px;--r-sm:8px;--r-md:12px;--r-lg:14px;--r-xl:18px;--r-2xl:22px;--r-pill:999px;
   /* a picture's soft corner; a slab's; how far a slab stands in from the page's sides */
   --r-pic:20px;--r-slab:34px;--slab-x:clamp(8px,1.4vw,20px);
+  /* an object standing on the page (.obj): its shadow's colour, warm, and deeper and stronger on the dark page; the
+     fade at a stage's edges, where its canvas ends and the page goes on */
+  --obj-shade:light-dark(color-mix(in srgb,var(--shade) 58%,transparent),color-mix(in srgb,#000 74%,transparent));
   /* shadows: a lift, a chip, a card, a popover or menu, a sheet from the bottom; the hairlines round a swatch or panel */
   --sh-0:0 1px 2px rgba(20,10,0,.25);--sh-1:0 1px 3px rgba(20,10,0,.3);--sh-2:0 4px 14px rgba(20,10,0,.15);
   --sh-pop:0 12px 32px rgba(20,10,0,.38);--sh-sheet:0 -12px 32px rgba(20,10,0,.28);--puck-shine:rgba(255,255,255,.18);
@@ -249,8 +252,33 @@ p{max-width:66ch}
   padding-left:max(calc(var(--pad) - var(--slab-x)),env(safe-area-inset-left,0px));padding-right:max(calc(var(--pad) - var(--slab-x)),env(safe-area-inset-right,0px))}
 .phead.slab{border-radius:0 0 var(--r-slab) var(--r-slab);margin-top:calc(-1 * var(--nav-h));padding-top:calc(var(--nav-h) + var(--band-top))}
 
-/* --- a picture: a soft-cornered object in the renders' light, no frame (the 3D stages, a live board, a loop) */
+/* --- a picture: a soft-cornered rectangle, no frame: only for what really is one (a screen, a printed card) */
 .pic{border-radius:var(--r-pic);box-shadow:var(--sh-pic);overflow:hidden;isolation:isolate}
+/* --- an object (DIRECTION.md, "Objects on the substrate"): a model or render of the set standing free on the page's
+   ground or on a face slab, with no frame, box, backdrop or radius. The canvas or the image is clear; the object's
+   own shadow falls on the page (a catcher in the live views, js/viewer.js, js/loops.js; a transparent film in the
+   stills), in --obj-shade, which the views read through .obj-shade. Its room is its box: the object and the space its
+   shadow needs, so nothing about it is cropped */
+.obj{position:relative;background:none;border-radius:0;box-shadow:none;overflow:visible;isolation:auto}
+.obj > canvas,.obj > img,.obj > video{display:block;background:none}
+.obj-shade{position:absolute;width:0;height:0;overflow:hidden;color:var(--obj-shade);pointer-events:none}
+/* a still stands for a live view until it comes (render/objects.py, the same camera and light): the object alone, and
+   its shadow, a mask the page fills with its own shade; both cover the box as the live camera does (its height
+   fixed, its sides cropped). The view fades in over it, and it goes */
+.obj .poster{position:absolute;inset:0;pointer-events:none;transition:opacity .45s ease}
+.obj .poster :is(img,i){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.obj .poster i{background:var(--obj-shade);-webkit-mask:center/cover no-repeat;mask:center/cover no-repeat}
+.obj.is-in .poster{opacity:0}
+.obj > canvas{transition:opacity .45s ease}
+.obj:not(.is-in) > canvas{opacity:0}
+.poster.piece i{-webkit-mask-image:url(../img/obj/piece-shadow.webp);mask-image:url(../img/obj/piece-shadow.webp)}
+.poster.board-open i{-webkit-mask-image:url(../img/obj/board-open-shadow.webp);mask-image:url(../img/obj/board-open-shadow.webp)}
+.poster.explode i{-webkit-mask-image:url(../img/obj/explode-shadow.webp);mask-image:url(../img/obj/explode-shadow.webp)}
+/* --- a loupe: a close look at a surface (a rim, a well floor, the guide), cropped round like the pieces, not a
+   rectangle; it sits flat on the ground with the object's shade under its lower right edge */
+.loupe{position:relative;aspect-ratio:1;border-radius:50%;overflow:hidden;isolation:isolate;
+  box-shadow:0 18px 32px -20px var(--obj-shade),inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent)}
+.loupe > img,.loupe > canvas,.loupe > video{display:block;width:100%;height:100%;object-fit:cover}
 
 /* --- the landing page's head: 象 grows up. The character at monument size changes from the oracle-bone elephant
    through bronze and seal to the kaishu, on a scale of four stops under it; it plays once on load, then a hand
@@ -331,12 +359,15 @@ p{max-width:66ch}
 .btn:disabled,.btn[aria-disabled=true]{opacity:var(--disabled);cursor:default;transform:none}
 @media(hover:hover){.btn.line:disabled:hover{border-color:var(--btn-edge)}}
 
-/* the live piece (the landing page's Learn chapter): a flat plate of the board's face, a soft picture (.pic); the
+/* the live piece (the landing page's Learn chapter): an object standing on the page (.obj), its shadow on it; the
    piece's name and the turn under it, then the picker, whose chosen piece takes the position marks */
-.stage{position:relative;aspect-ratio:1/1;background:var(--tex,none),var(--face)}
+.stage{position:relative;aspect-ratio:1/1}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
 .stage canvas:active{cursor:grabbing}
-.stage .hint{position:absolute;left:14px;bottom:12px;display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-xs);color:var(--line2);opacity:.85;pointer-events:none}
+.stage .hint{position:absolute;left:14px;bottom:12px;display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-xs);color:var(--ink-soft);pointer-events:none}
+.stage .loading{color:var(--ink-soft)}
+/* a hint or a caption inside a view takes the colour of what the object stands on: the ground, or a face slab */
+.slab .obj :is(.hint,.loading){color:var(--on-face-soft)}
 .stage .hint svg{width:15px;height:15px}
 .loading{position:absolute;inset:0;display:grid;place-items:center;font-size:var(--fs-sm);color:var(--line2)}
 .loading::before{content:"";width:22px;height:22px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;
@@ -385,8 +416,6 @@ video.wide{width:100%;border-radius:var(--r-2xl);background:var(--media);margin-
 .fact p{margin:.2em 0 0;color:var(--mute)}
 .boardview{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
 .boardstage{position:relative;aspect-ratio:16/9;color:var(--mute)}
-/* the board's still under the spinner, from the first paint, until the model has come (viewer.js removes it) */
-.boardstage .still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
 .boardstage .loading::before,.boardstage .loading span{position:relative;z-index:1}
 .boardstage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
 .boardstage canvas:active{cursor:grabbing}
@@ -404,6 +433,10 @@ video.wide{width:100%;border-radius:var(--r-2xl);background:var(--media);margin-
 @media(max-width:640px){.pm{--pm-g:5px;--pm-a:10px}}
 .ch-vis video{display:block;width:100%;height:100%;aspect-ratio:16/9;object-fit:cover;background:var(--media)}
 .ch-pic{max-width:min(440px,100%);margin-inline:auto}
+/* the Play chapter's board, drawn from above, standing on the page with the shadow every object casts (lower right) */
+.ch-pic.obj .try-board{filter:drop-shadow(6px 14px 16px var(--sh-float))}
+/* the Build chapter's piece coming apart, standing free: its box the loop's own frame */
+.ch-obj{aspect-ratio:5/4}
 .ch-board .ch-ar .ar{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
 .ch-board .ch-ar .ah{fill:var(--xq-accent,#dcb873)}
 /* the rubbing: the chapter's character in its oldest form, behind and beside its mark and never under the heading or
@@ -412,10 +445,8 @@ video.wide{width:100%;border-radius:var(--r-2xl);background:var(--media);margin-
 .chapter > .wrap{position:relative;z-index:0}  /* the rubbings lie under everything in it */
 .chapter .head .rub{z-index:-1;font-size:var(--fs-disp);height:2.1em;left:0;top:-.55em;transform:translateX(-50%)}
 @media(min-width:1024px){:is(.ch-play,.ch-build) .head .rub{left:2.25em;transform:none}}
-/* Design's picture is the board itself, floating on the ground with its own soft shadow (no plate: the board is the
-   object); its still, until the model comes, a soft picture */
-.ch-design .boardstage canvas{filter:drop-shadow(0 24px 22px var(--sh-float))}
-.ch-design .boardstage .still{border-radius:var(--r-pic);box-shadow:var(--sh-pic)}
+/* Design's picture is the board itself, standing on the ground with its own shadow (.obj; no plate: the board is the
+   object); its still, until the model comes, the same, rendered */
 @media(min-width:1024px){
   .chapter .g9{display:grid;gap:0 var(--gut);align-items:start}
   .ch-words,.ch-body{display:block}
@@ -438,7 +469,6 @@ video.wide{width:100%;border-radius:var(--r-2xl);background:var(--media);margin-
   .ch-design .boardstage{aspect-ratio:4/3}
   /* Build: the loop cropped close round the piece on the first five files, the words beside it */
   .ch-build .ch-vis{grid-column:1/6}
-  .ch-build .ch-vis video{aspect-ratio:5/4}
   .ch-build .ch-words{grid-column:7/10;align-self:center}
 }
 

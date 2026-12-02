@@ -77,16 +77,32 @@ site use the custom domain, and `tests/test_site.py` holds that.
     ground), and on a phone each runs mark, heading, sentences, picture, button.
   - **Every picture is drawn live**, so it follows the reader's studio design: the piece to turn (`viewer.js` finds
     `#pieceStage`, `#pieceNow`, `#picker`, `#flipBtn` by id; the chosen piece takes the position marks), a board
-    after 炮二平五 and 馬八進七 drawn by `try-moves.js` (`#playBoard`, so the home page loads guide.css), and the
-    folding board's viewer (`#boardStage`, `#foldRange`, with the board's still under its spinner until it comes).
-    Only Build's exploded piece is a render (`data-render`, its poster from the first paint).
+    after 炮二平五 and 馬八進七 drawn by `try-moves.js` (`#playBoard`, so the home page loads guide.css), the
+    folding board's viewer (`#boardStage`, `#foldRange`), and Build's piece coming apart (`.obj[data-shot=explode]`,
+    `story.js`: loops.js `stand()`, the explode loop standing on the page).
+  - **Every model stands on the page as an object** (`.obj`, DIRECTION.md "Objects on the substrate"): a clear canvas
+    with no frame, box or radius, and only the object's own shadow on the page, on a three.js ShadowMaterial catcher
+    at its foot in the page's shade (`--obj-shade`, read off an `.obj-shade` probe, so it follows the mode and the
+    design). **One light for every object**, live or rendered: the key high at the viewer's upper left and a little
+    behind, held against the camera, so every shadow falls to the lower right; a low fill from the right and a faint
+    rim from behind; the studio's room (RoomEnvironment 0.6) all round; NeutralToneMapping. viewer.js `KEY`, loops.js
+    `RIG`, play3d.js `RIG` and render/objects.py `RIG` are the same numbers (`tests/test_objects.py`). The board folds
+    as the real case closes on a table: trays up, half B over half A (viewer.js `setFold`).
+  - **Each object is a still first**: render/objects.py renders the scene its live view first draws (same camera,
+    same light; Khronos PBR Neutral is three's NeutralToneMapping) on a transparent film with a shadow catcher, twice
+    (with the catcher seen, and not), and src/objects_web.py makes `docs/img/obj/<shot>.webp` (the object alone,
+    alpha) and `<shot>-shadow.webp` (the shadow as a quarter-size alpha mask, which site.css fills with
+    `--obj-shade` in `.poster.<shot> i`). The live view fades in over it (`.is-in`). `story.js` loads three.js and the
+    models only near the screen, on an idle moment, with motion allowed and no Save-Data or 2G/3G
+    (`navigator.connection`; Safari and Firefox have none, so they load on idle); otherwise the still stays.
   - Keep it that way: anything more belongs on the page a chapter leads to. Old anchors go where their content went
     (the head script: `#board` to the Build page, `#play` to the guide, `#downloads` to Build).
   - `tests/test_site.py` holds the story, and `tests/test_face_web.py` holds the forms and the hero.
   - **The polish is shared** (site.css's header, POLISH): a board surface is a `.slab` (lit by `--lit` from the upper
     left, `var(--tex, var(--grain))`, `--sh-slab`, `--r-slab`, standing `--slab-x` in from the page's sides; the head
-    that is one runs up under the bar, which is transparent over it), a picture is a `.pic` (`--r-pic`, `--sh-pic`,
-    no frame), position marks (`.pm`) mean a choice only, buttons have light (`--sh-btn`, a 1 px lift), and kaishu
+    that is one runs up under the bar, which is transparent over it), a model or render of the set is an `.obj`
+    (above), a `.pic` (`--r-pic`, `--sh-pic`, no frame) only what really is a rectangle (a screen, a printed card), a
+    close look at a surface a round `.loupe`, position marks (`.pm`) mean a choice only, buttons have light (`--sh-btn`, a 1 px lift), and kaishu
     from 30 px is set at 400.
 - **The site is the board** (DIRECTION.md, 2026-12-01): every chrome colour comes from the token contract at the top
   of `site.css` (`--face`, `--on-face`, `--on-face-soft`, `--reading`, `--case`; `--ground`, `--ground-2`, `--ink`,

@@ -515,5 +515,10 @@ def test_landing_page_tells_one_story():
             assert len(ch.select(".ch-vis")) == 1, (page, ch["id"])
             assert [a["href"] for a in words.select(".btn")] == [href[ch["id"]]], (page, ch["id"])
         for hook in ("#pieceStage", "#pieceNow", "#picker", "#flipBtn", "#boardStage", "#foldRange", "#foldOut",
-                     "#playBoard", "video[data-render=explode]"):
+                     "#playBoard", ".obj[data-shot=explode]"):
             assert soup.select_one(hook), (page, hook)
+        # every model or render of the set stands on the page as an object, its still the one its live view starts on
+        for el in soup.select("#pieceStage, #boardStage, [data-shot]"):
+            assert "obj" in el["class"] and "pic" not in el["class"], (page, el.get("id") or el.get("data-shot"))
+            img = el.select_one(".poster img")
+            assert img and img["src"].endswith(".webp") and "/obj/" in img["src"], (page, el.get("id"))
