@@ -420,8 +420,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
 - **The Learn page** (`docs/guide.html`, V2 2026-12-01: the playing face and the lid's guide) runs: the head (the face
   slab: 象棋 at display size over its rubbing, 象 in bronze; the title and the lede), how to play (`#play`), the pieces
   (`#pieces`), reading a move (`#reading`), table talk (`#table-talk`), then the river (楚河 漢界: learning to read the
-  set above it, playing it well below), first strategy with the four openings (`#strategy`), and the way on (Play,
-  Design, Build) with a last line (`.note.coda`) to the Sources page. What a top, rim, underside and the board carry is
+  set above it, playing it well below), and first strategy with the four openings (`#strategy`), the last chapter, which
+  ends into the footer (Alex, 2026-12-02: the way on to Play, Design and Build and its line to Sources were "big"; the
+  bar, the rail's 出處 and the footer's Sources & credits lead there). What a top, rim, underside and the board carry is
   on the Build page (`print.html#parts`), and the Sources have a page of their own (`sources.html`); the head script
   forwards the old `#set`, `#sources` and `#src-…` there, before the language redirect. Keep the section ids: the play
   page, the advisor, Build and the home page link to them.
@@ -465,7 +466,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
   tray brings its card into view. The studio-colours note sits above the tray. The inline script builds it only after
   `data/set.json`, `data/move-guide.json` and `docs/js/try-moves.js` have all loaded (without try-moves.js the cards
   still show the rule and the words); the builders (`trayOf`, `cardOf`, `startOf`, `stopsOf`) are strings apart from
-  the wiring, which the test runs. How to play ends on the seven kinds, each a link to its well.
+  the wiring, which the test runs.
   - **The diagram is the lid's.** `data/move-guide.json` is read by `src/guide.py` and drawn by try-moves.js
     `diagram()`. When you change it, `out/board/guide.json` and `guide-preview.png` must stay byte-identical unless
     the lid is meant to change.

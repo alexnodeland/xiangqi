@@ -323,7 +323,7 @@ def test_old_try_links_reach_the_pieces():
 def test_old_sources_links_reach_the_sources_page():
     """The Learn page's Sources (#sources, and each entry's #src-…) became a page of its own, sources.html: nothing
     links the old anchors, a link from elsewhere to guide.html#sources or #src-… is forwarded there (to the same entry),
-    before the language redirect, and every page's footer and the Learn page's last line lead to it."""
+    before the language redirect, and every page's footer and the Learn page's rail lead to it."""
     forward = ('else if(/^#(sources|src-[\\w-]+)$/.test(location.hash))location.replace("sources.html"+'
                '(location.hash==="#sources"?"":location.hash))')
     for path in pages() + [DOCS / "404.html", ROOT / "README.md"]:
@@ -335,7 +335,7 @@ def test_old_sources_links_reach_the_sources_page():
         html = (DOCS / d / "guide.html").read_text(encoding="utf-8")
         at, redirect = html.find(forward), html.find('id="lang-redirect"')
         assert at > 0 and (redirect < 0 or at < redirect), d
-        assert 'id="sources"' not in html and 'class="note coda"' in html and 'href="sources.html"' in html, d
+        assert 'id="sources"' not in html and 'href="sources.html"' in html, d
         assert 'id="sources"' in (DOCS / d / "sources.html").read_text(encoding="utf-8"), d
     for path in [*sorted(DOCS.glob("*.html")), *sorted(DOCS.glob("zh-*/*.html"))]:
         foot = re.search(r'<nav aria-label="Source">(.*?)</nav>', path.read_text(encoding="utf-8"), re.S)

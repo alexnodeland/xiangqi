@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="css/site.css?v=aebcd3492d">
 <link rel="stylesheet" href="css/materials.css?v=9a2517a6fd">
 <script type="module" src="js/bar.js?v=d32151b803"></script>
-<link rel="stylesheet" href="css/guide.css?v=abd6439097">
+<link rel="stylesheet" href="css/guide.css?v=f79cdc0826">
 </head>
 <body>
 <svg id="xq-defs0" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="xq-lin0" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.17302 0.58204 0.05876 0 0.2281 0.17821 0.59951 0.06052 0 0.10032 0.19897 0.66935 0.06757 0 -0.03435 0 0 0 1 0"/></filter></defs></svg>
@@ -45,8 +45,8 @@
 
 <!-- the Learn page, the playing face and the lid's guide, in a learner's order: how to win; the pieces (a tray of
      wells: lift one out and its well floor writes its character's lineage, and its card shows how it moves on its
-     board); reading a move; the table talk; then, across the river, first strategy and the openings, and the way on
-     to Play, Design and Build, and to the Sources page (sources.html, which the cards' footnotes link to). A rail of
+     board); reading a move; the table talk; then, across the river, first strategy and the openings, the last chapter
+     (the Sources page, sources.html, is the rail's last link and the footer's; the cards' footnotes link to it). A rail of
      the chapters' marks stays beside them on a wide screen, and a compact index above them on a phone -->
 <section class="band brown phead slab top lhead"><div class="wrap">
   <!-- the playing face entering from the slab's edge: the board's last files and ranks, its palace and the river's
@@ -96,8 +96,6 @@
       </ol>
     </div>
   </div>
-  <!-- the seven pieces, each a link to its well in the next chapter (built by the script after the page) -->
-  <div class="seven"><h3>Seven kinds of piece</h3><ul class="seven-row" id="seven"></ul></div>
   <div class="gnotes">
     <p class="note">Print <a href="rules-card.html">the rules card</a> and the rules travel with the set: it is cut to lie on the pieces inside the closed lid.</p>
     <p class="note">The rules sink in fastest over a real game. <a href="play.html">Play the computer</a>, and the board marks every point a piece may reach; any move you regret, you can take back.</p>
@@ -189,12 +187,6 @@
       <p class="sb-cap" aria-live="polite"></p>
       <div class="sb-line" hidden></div>
     </div>
-  </div>
-  <!-- the way on: the set, played, designed and built; and where everything on this page comes from -->
-  <div class="onward">
-    <p class="onward-h">Now play it, then make it yours.</p>
-    <div class="btns"><a class="btn dark" href="play.html">Play the computer</a><a class="btn line" href="studio.html">Design your set</a><a class="btn line" href="print.html">Build your own</a></div>
-    <p class="note coda">Every reading, ancient form and saying on this page comes from somewhere you can check, and <a href="sources.html">Sources</a> lists them all.</p>
   </div>
 </div></section>
 </div>
@@ -424,9 +416,6 @@ Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/tr
   const cell = (w, r, up) => `<span class="tk${up ? " up" : ""}"${up ? "" : ' lang="zh-Hant"'}>${up ? `<span class="tr">${esc(r)}</span>` : ""}<b lang="${up ? "zh-Hans" : "zh-Hant"}">${esc(w)}</b>${up ? "" : `<span class="tr">${esc(r)}</span>`}</span>`;
   document.querySelector("#talk tbody").innerHTML = D.talk.map(x => `<tr${x.on_board ? "" : ' class="off"'}><th scope="row">${esc(x.en)}${x.on_board ? "" : ` <span class="rd">${esc(t("(not on the board)"))}</span>`}</th>` +
     `<td class="md">${cell(x.mandarin[0], x.mandarin[1], true)}</td><td class="cn">${cell(x.cantonese[0], x.cantonese[1], false)}</td></tr>`).join("");
-  // the seven kinds under How to play, each a link to its well
-  document.getElementById("seven").innerHTML = pieces.map(([p]) => `<li><a href="#${p.id}">${M ? M.icon({ side: "red", kind: p.id }) : ""}` +
-    `<span><b>${esc(EN ? p.en.replace(/ \/.*/, "") : name(p))}</b>${EN ? `<span lang="zh-Hant">${esc(p.red.trad)}</span>` : ""}</span></a></li>`).join("");
   // the four openings, after the Opening group's tips and chosen as a tip is (js/lessons-ui.js plays the one chosen on
   // the strategy board): each its name in the page's script (as the board's caption names it) with its pinyin, the
   // item's button, and what it is

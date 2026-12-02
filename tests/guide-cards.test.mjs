@@ -58,7 +58,7 @@ test("the Learn page's widget: a tray of fourteen wells and one card per piece a
   // the page, as far as the script touches it before its data arrives: a stand-in that records what's written
   const node = () => ({ innerHTML: "", children: [], dataset: {}, style: {}, classList: { add() {}, remove() {}, toggle() {} },
     setAttribute() {}, addEventListener() {}, querySelector: () => node(), querySelectorAll: () => [], insertAdjacentHTML() {}, scrollIntoView() {} });
-  const els = { pw: node(), open: node(), seven: node(), secnav: null }, mounted = [];
+  const els = { pw: node(), open: node(), secnav: null }, mounted = [];
   const doc = { documentElement: { dataset: {} }, body: node(), getElementById: id => (id in els ? els[id] : node()),
     querySelector: () => node(), querySelectorAll: () => [] };
   const files = { "data/set.json": SET, "data/move-guide.json": GUIDE };
