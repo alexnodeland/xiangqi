@@ -146,9 +146,13 @@ test("the rail is one component: Learn's and Build's chapters share site.css's r
     const ids = [...rail.matchAll(/<a class="pm" href="#([\w-]+)">/g)].map(m => m[1]);
     assert.ok(ids.length >= 3, page);
     for (const id of ids) assert.match(html, new RegExp(`id="${id}"`), `${page}: #${id}`);
-    const first = rail.match(/<span class="rn-name">([^<]+)<\/span>/)[1], firstName = rail.match(/<span class="t rl">([^<]+)<\/span>/)[1];
-    assert.equal(first, firstName, page);
+    // the compact index is the bar's running head (js/bar.js), not a strip of the rail's own
+    assert.doesNotMatch(rail, /rail-now|rn-name/, page);
   }
+  const bar = read("docs/js/bar.js"), rail = read("docs/js/rail.js");
+  assert.match(bar, /rh\.setAttribute\("aria-controls", railList\.id\)/, "the running head opens the rail's list");
+  assert.match(rail, /new CustomEvent\("xq:chapter"/, "the rail says which chapter is in view");
+  assert.match(bar, /addEventListener\("xq:chapter"/, "and the running head shows it");
 });
 
 test("every picture of the set takes a reader's design, and none shows the wrong colours while it waits", () => {

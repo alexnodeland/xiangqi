@@ -29,12 +29,8 @@
 .lbody .note{font-size:var(--fs-sm);line-height:1.55;color:var(--ink-soft);max-width:72ch}
 .lbody .rd{font-size:var(--fs-ui);color:var(--ink-soft)}
 
-/* --- the rail is the site's (site.css .rail, docs/js/rail.js); Learn's own: the river passes over it, a short
-   desktop's strategy board sits under the compact index, and the scroll stops clear of it (this file is the home and
-   play pages' boards' too, which keep that padding as they had it) */
+/* --- the rail is the site's (site.css .rail, docs/js/rail.js); Learn's own: the river passes over it */
 .lbody .river{position:relative;z-index:4}
-@media(min-width:1024px) and (max-height:620px){.sg-board{top:calc(var(--nav-h) + 62px)}}
-@media(max-width:1023px),(max-height:620px){html{scroll-padding-top:calc(var(--nav-h) + 62px)}}
 
 /* --- how to play: the goal as a reading column, then the rules in a minute on the board's files, each opened by its
    character; then the seven kinds of piece, each a link to its well, and the notes */
@@ -299,7 +295,7 @@ table.talk .off .rd{font-size:var(--fs-sm)}
 .sb-btns .sb-back{margin-left:auto}
 @media(max-width:1023px){
   .sg{grid-template-columns:minmax(0,1fr)}
-  .sg-board{order:-1;top:calc(var(--nav-h) + 51px);z-index:5;background:var(--ground);padding:8px 0 6px;margin-inline:-4px;padding-inline:var(--sp-1)}
+  .sg-board{order:-1;top:var(--nav-h);z-index:5;background:var(--ground);padding:8px 0 6px;margin-inline:-4px;padding-inline:var(--sp-1)}
   .sg-board .try-board{width:min(100%,calc(34svh * .81));margin-inline:auto}
   .sb-cap{margin-top:6px;text-align:center;font-size:var(--fs-sm)}
   .sb-line{justify-items:center}.sb-move{justify-content:center}}

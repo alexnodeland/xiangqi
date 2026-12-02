@@ -11,6 +11,8 @@
 // - The language: on a phone the mark is a direct switch to the other language, with no panel.
 // - The bar itself: over a page's head slab it is the slab's, and it turns to the page's glass the moment anything
 //   scrolls under it, so no text passes behind its links.
+// - The running head: once the page's head has gone, where the reader is (the chapter in view, or the page's mark), as
+//   a book's; where a long page's rail is the compact index, its button.
 // - And, being on every page, the site's one toggle (.seg) as a radio group: its arrow keys and its tab stop.
 // design.js loads only when it is needed: a design saved whose look isn't cached yet, or the colourways opened.
 const T = window.XQ_T || {}, t = s => T[s] || s;
@@ -65,6 +67,104 @@ if (bar) {
   const under = () => { busy = false; bar.classList.toggle("under", scrollY > 1); };
   addEventListener("scroll", () => { if (!busy) { busy = true; requestAnimationFrame(under); } }, { passive: true });
   under();
+}
+
+// --- the running head: where the reader is, as a book's running head --------------------------------------------
+// Once the page's head has gone up under the bar, the bar shows beside the brand the chapter in view (a long page's
+// rail: its mark in kaishu with its readings, and its name), or, on a page without one, the chapter in view of a page
+// of chapters (the landing page's), else the page's own mark. The rail, the heads and the bar tell one story: the
+// chapter is the rail's (js/rail.js marks it and says so with xq:chapter). Where the rail is the compact index (under
+// 1024 px, or a short screen) the running head is its button and opens the list under the bar; on a phone, with no
+// room beside the page links, it shows only then, and the links give way to it while it shows.
+const navbar = bar && bar.querySelector(".navbar"), brand = navbar && navbar.querySelector(".brand");
+const links = navbar && navbar.querySelector(":scope > nav"), main = document.querySelector("main");
+const rail = document.querySelector("nav.rail"), railList = rail && rail.querySelector(".rail-list");
+const COMPACT = matchMedia("(max-width: 1023px), (max-height: 620px)");
+const CHEV = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8"/></svg>';
+if (navbar && brand && links && main && "IntersectionObserver" in window) {
+  const head = [...main.children].find(e => e.matches("section, div"));
+  const rh = document.createElement(railList ? "button" : "span");
+  rh.className = "rh";
+  if (railList) {
+    rh.type = "button";
+    rh.setAttribute("aria-controls", railList.id);
+    rh.setAttribute("aria-expanded", "false");
+  } else rh.setAttribute("aria-hidden", "true");
+  rh.innerHTML = `<span class="say rh-mark" lang="zh-Hant" aria-hidden="true"></span><span class="rh-name"></span>` +
+    (railList ? `<span class="rh-all" aria-hidden="true">${CHEV}</span>` : "");
+  brand.after(rh);
+  // the site's pages at the index's foot: on a phone the links give way to the running head, so every page stays one
+  // tap away from anywhere in the page, the one shown marked as the bar marks it (site.css shows the row on a phone)
+  if (railList) {
+    const li = document.createElement("li"), nav = document.createElement("nav");
+    li.className = "rail-pages";
+    nav.setAttribute("aria-label", links.getAttribute("aria-label") || "Site");
+    nav.innerHTML = [...links.querySelectorAll("a")].map(a => a.outerHTML).join("");
+    li.appendChild(nav); railList.appendChild(li);
+  }
+  const mark = rh.querySelector(".rh-mark"), name = rh.querySelector(".rh-name");
+  const text = el => { if (!el) return ""; const c = el.cloneNode(true); c.querySelectorAll(".sr").forEach(x => x.remove()); return c.textContent.replace(/\s+/g, " ").trim(); };
+  // a mark as the running head sets it: its characters with their readings, nothing else of the stack it came from
+  let shown = "";
+  // the name goes where too little of it would show (the mark says it, and the button's name is whole)
+  const fit = () => { rh.classList.remove("rh-noname"); if (name.scrollWidth > name.clientWidth && name.clientWidth < 56) rh.classList.add("rh-noname"); };
+  const show = (say, n) => {
+    const m = [...(say ? say.querySelectorAll(":scope > .c") : [])].map(c => c.outerHTML).join("");
+    if (m + "|" + n === shown) return;
+    const first = !shown;
+    shown = m + "|" + n;
+    mark.innerHTML = m; name.textContent = n;
+    if (say && say.lang) mark.lang = say.lang;
+    if (!first) { rh.classList.remove("rh-new"); void rh.offsetWidth; rh.classList.add("rh-new"); }  // the next chapter comes in
+    if (railList) rh.setAttribute("aria-label", `${rail.getAttribute("aria-label")}: ${n}`);
+    fit();
+  };
+  // the chapter: the rail's, or a page of chapters' (the landing page), or the page's own mark
+  if (rail) {
+    const fromLink = a => a && show(a.querySelector(".rk"), text(a.querySelector(".rl")));
+    fromLink(rail.querySelector(".rail-list a[aria-current]") || rail.querySelector(".rail-list a"));
+    document.addEventListener("xq:chapter", e => fromLink(e.detail && e.detail.link));
+  } else {
+    const chapters = [...main.querySelectorAll("section[id]")].filter(s => s !== head && s.querySelector(".head .say.mark"));
+    if (chapters.length >= 2) {
+      const from = s => show(s.querySelector(".head .say.mark"), text(s.querySelector(".head :is(h2,h1)")));
+      from(chapters[0]);
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) from(e.target); }), { rootMargin: "-40% 0px -55% 0px" });
+      chapters.forEach(s => io.observe(s));
+    } else {
+      const say = main.querySelector(".phead .say.mark") || main.querySelector(".say.mark");
+      const cur = links.querySelector("a[aria-current]");
+      show(say, cur ? text(cur) : text(main.querySelector("h1")));
+    }
+  }
+  // where it sits: from the brand to the page links (or, on a phone, where the links give way, to the general); laid out
+  // again only when the bar's own size changes
+  const place = () => {
+    const nb = navbar.getBoundingClientRect(), b = brand.getBoundingClientRect(), mode = navbar.querySelector(".mode");
+    const swap = PHONE.matches;
+    const right = swap ? (mode ? mode.getBoundingClientRect().left + 2 : nb.right) : links.getBoundingClientRect().left - 14;
+    navbar.style.setProperty("--rh-l", Math.round(b.right - nb.left + 12) + "px");
+    document.body.style.setProperty("--rh-x", Math.round(b.right + 12) + "px");  // where the compact index's sheet opens
+    navbar.style.setProperty("--rh-r", Math.round(nb.right - right) + "px");
+    bar.classList.toggle("rh-tight", right - b.right < 64);
+    fit();
+  };
+  const mode = () => {
+    const index = !!railList && COMPACT.matches;
+    rh.classList.toggle("is-index", index);
+    bar.classList.toggle("rh-swap", index && PHONE.matches);
+    if (railList) { rh.tabIndex = index ? 0 : -1; rh.toggleAttribute("aria-hidden", !index); }
+    place();
+  };
+  [COMPACT, PHONE].forEach(q => q.addEventListener && q.addEventListener("change", mode));
+  if ("ResizeObserver" in window) new ResizeObserver(place).observe(navbar);
+  if (document.fonts) document.fonts.ready.then(place);
+  mode();
+  // shown once the page's head has gone up under the bar
+  if (head) {
+    new IntersectionObserver(([e]) => bar.classList.toggle("rh-on", !e.isIntersecting && e.boundingClientRect.top < 0),
+      { rootMargin: `-${bar.offsetHeight}px 0px 0px 0px` }).observe(head);
+  }
 }
 
 // --- the language on a phone: the mark is the other language, one tap away ------------------------------------------

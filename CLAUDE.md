@@ -291,6 +291,16 @@ site use the custom domain, and `tests/test_site.py` holds that.
   Keep the bar the same on every page (a test holds it). The footer is a colophon (the 象棋 mark and its one line; one
   quiet row of links: the code, the release, a print to report, the sources and credits; the licences, folded on a phone
   beside the colourway line, open under the row on a wider screen), restyled from the same markup on every page.
+  - **The running head** (`docs/js/bar.js`, site.css `.rh`; DIRECTION.md "Tying it together"): once the page's head has
+    gone up under the bar (bar.js's own IntersectionObserver on main's first section, `.rh-on`), the bar says where the
+    reader is, beside the brand, as a book's running head: the chapter in view (a rail's, from rail.js's `xq:chapter`;
+    on a page of chapters with no rail, the landing page, `section[id]`s with a mark, by its own observer), else the
+    page's own mark with the current page's name, in kaishu with its readings. It is placed from the brand to the page
+    links (`--rh-l`, `--rh-r`, measured only when the bar's size changes) and drops its name where too little of it
+    would show. Where a rail is the compact index it is that index's button (`.is-index`); on a phone (640 px and
+    below), where there is no room beside the page links, it shows only then and the links give way to it while it
+    shows (`.rh-swap`), coming back at the top. It never moves the bar, and needs no translation of its own (the
+    rail's and the heads' words). Past the head the bar is the page's ground, opaque, never glass.
   - **The mode** (`docs/js/bar.js`, every page; `tests/bar.test.mjs`): light is the red side, dark the black. The bar's
     general is the two generals drawn as printed in the reader's colours (piece.js `icon()`, each in a `.face`), the
     one shown the page's mode; a tap turns the coin edge-on and over (flat, `.turning`: WebKit drew a 3-D flip's far
@@ -318,9 +328,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
     files (each a reading stack of `.c` characters, so the Simplified pages convert them as they convert every mark),
     each with its short name beside it in one vertical line (upright on the Chinese pages), and a page's way on at its
     foot (`.rail-src`: 出處 here); on Learn it passes under the river. The chapter in view (rail.js's
-    IntersectionObserver sets `aria-current`) takes the position marks. Under 1024 px, or on a screen under 621 px
-    tall, it is the compact index under the bar: the chapter in view and a Chapters button that opens the list
-    (Escape, a tap elsewhere or a link closes it). It is one `<nav>` of plain links. A page with a rail keeps its
+    IntersectionObserver sets `aria-current` and says so with the `xq:chapter` event) takes the position marks. Under
+    1024 px, or on a screen under 621 px tall, it is the compact index, which takes no room of its own: the bar's
+    running head is its button and the list opens as a sheet from under the bar (Escape, a tap elsewhere or a link
+    closes it; Escape gives the keyboard back to the button). It is one `<nav>` of plain links. A page with a rail keeps its
     chapters off the first file from 1024 px.
   - **Each chapter** (`section.lc`) sits on files 2 to 9 from 1024 px and opens on its mark at display size over its
     rubbing (`svg.rub`: 將 seal, 車 oracle, 炮 seal, 馬 oracle, 兵 oracle; the head's 象 bronze over the board's last

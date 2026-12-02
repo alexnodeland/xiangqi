@@ -161,14 +161,13 @@ p{max-width:66ch}
 
 /* --- the bar: light. Over a brown head (the first section of its page) it is the head's own brown and reads as part
    of it; once the head has scrolled away (terms.js adds .past) it is the paper ground with a hairline and the brand
-   in brown. The 58 px and the 1 px rule stay in both, so nothing below it moves ------------------------------- */
+   in brown, opaque, so nothing ghosts behind its links or the running head. The 58 px and the 1 px rule stay in
+   both, so nothing below it moves ------------------------------- */
 .site-nav{--bar-ink:var(--ink);--bar-mute:var(--mute);--bar-wash:var(--edge-08);--bar-cur:var(--bronze);--bar-brand:var(--mark);
-  position:sticky;top:0;z-index:50;color:var(--bar-ink);background:color-mix(in srgb,var(--bg) 92%,transparent);
-  backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--hairline);
+  position:sticky;top:0;z-index:50;color:var(--bar-ink);background:var(--bg);border-bottom:1px solid var(--hairline);
   transition:background-color .26s var(--ease),border-color .26s var(--ease)}
 .site-nav:not(.past):has(~ main > section.brown:first-of-type){--bar-ink:var(--line);--bar-mute:var(--line2);--bar-wash:var(--face-wash);
-  --bar-cur:var(--bronze-lt);--bar-brand:var(--line);--focus:var(--focus-on-dark);background:var(--board);border-bottom-color:var(--board);
-  backdrop-filter:none;-webkit-backdrop-filter:none}
+  --bar-cur:var(--bronze-lt);--bar-brand:var(--line);--focus:var(--focus-on-dark);background:var(--board);border-bottom-color:var(--board)}
 /* over a slab (the landing page's head) the bar is transparent: the slab's own surface shows through */
 .site-nav:not(.past):has(~ main > section.slab:first-of-type){background:transparent;border-bottom-color:transparent}
 .navbar{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:calc(var(--nav-h) - 1px)}
@@ -246,8 +245,38 @@ p{max-width:66ch}
 /* over a page's head slab the bar is the slab's; as soon as anything scrolls under it, it is the page's own ground, opaque, so
    no text shows behind its links (a 92 % glass let the hero's buttons ghost through in WebKit) (bar.js adds .under) */
 .site-nav.under:not(.past):has(~ main > section.slab:first-of-type){--bar-ink:var(--ink);--bar-mute:var(--mute);--bar-wash:var(--edge-08);
-  --bar-cur:var(--bronze);--bar-brand:var(--mark);--focus:var(--bronze);background:var(--bg);
-  backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom-color:var(--hairline)}
+  --bar-cur:var(--bronze);--bar-brand:var(--mark);--focus:var(--bronze);background:var(--bg);border-bottom-color:var(--hairline)}
+
+/* --- the running head (js/bar.js): once the page's head has gone up under the bar, the bar says where the reader is,
+   beside the brand, as a book's running head does: the chapter in view (a long page's rail, or a page of chapters),
+   else the page's own mark, in kaishu with its readings, and its name. Where the rail is the compact index it is the
+   index's button (.is-index), opening the list under the bar; on a phone, where there is no room beside the page
+   links, it shows only then, and the links give way to it while it shows (.rh-swap). It never moves the bar */
+.navbar{position:relative}
+.rh{position:absolute;top:0;bottom:0;left:var(--rh-l,0);right:var(--rh-r,0);display:flex;align-items:center;gap:9px;min-width:0;margin:0;
+  padding:0 0 0 12px;border:0;background:none;color:var(--bar-ink);font:inherit;text-align:left;pointer-events:none;
+  opacity:0;visibility:hidden;transform:translateY(5px);
+  transition:opacity var(--t-hand) var(--ease),transform var(--t-hand) var(--ease),visibility 0s linear var(--t-hand)}
+.rh::before{content:"";position:absolute;left:0;top:50%;height:24px;margin-top:-12px;border-left:1px solid var(--hairline)}
+.site-nav.rh-on .rh{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.site-nav.rh-tight .rh{display:none}
+.rh-mark{flex:none;font-size:20px;color:var(--bar-brand);gap:.08em}
+.rh-mark .py,.rh-mark .jp{font-size:10px;letter-spacing:0}
+.rh-name{min-width:0;font:400 var(--fs-sm)/1.2 var(--sans);color:var(--bar-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root:not([lang=en]) .rh-name{font-family:var(--kai)}
+.rh.rh-noname .rh-name{display:none}
+.rh-all{display:none;flex:none;color:var(--bar-mute)}
+.rh-all svg{display:block;width:16px;height:16px;transition:transform var(--t-hand) var(--ease)}
+.rh.is-index{pointer-events:auto;cursor:pointer;border-radius:var(--r-sm)}
+.rh.is-index .rh-all{display:block}
+.rh.is-index[aria-expanded=true] .rh-all svg{transform:rotate(180deg)}
+@media(hover:hover){.rh.is-index:hover .rh-name{color:var(--bar-ink)}}
+.rh.rh-new .rh-mark,.rh.rh-new .rh-name{animation:rh-in .22s var(--ease)}
+@keyframes rh-in{from{opacity:0;transform:translateY(4px)}}
+/* a phone: the running head only as the compact index, the page links giving way to it while it shows */
+.site-nav .navbar > nav{transition:opacity var(--t-hand) var(--ease),visibility 0s linear 0s}
+@media(max-width:640px){.rh:not(.is-index){display:none}
+  .site-nav.rh-on.rh-swap .navbar > nav{opacity:0;visibility:hidden;transition:opacity var(--t-hand) var(--ease),visibility 0s linear var(--t-hand)}}
 
 /* --- the reading stack: pinyin over each character, Jyutping under it, as on the pieces' rims ---------------- */
 .say{display:inline-flex;align-items:flex-end;gap:.14em;font-family:var(--kai);line-height:1}
@@ -317,13 +346,12 @@ p{max-width:66ch}
   .rail-pin,.rail-chs{grid-area:1/1;min-width:0}.rail-pin{align-self:start}}
 .rail-pin > .wrap{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut)}
 .rail{grid-column:1;pointer-events:auto;justify-self:start;margin-top:clamp(20px,2.4vw,40px)}
-.rail-now{display:none}
 .rail-list{list-style:none;margin:0;padding:0;display:grid;gap:min(12px,1.2vh);justify-items:start}
 .rail-list a{position:relative;display:flex;align-items:flex-start;gap:5px;padding:8px 10px 8px 8px;color:var(--ink-soft);text-decoration:none;
   border-radius:var(--r-sm);transition:color var(--t-hand) var(--ease)}
 .rail-list .rk{display:flex;flex-direction:column;align-items:center;gap:.1em;font-size:min(clamp(24px,2.1vw,30px),3.6vh);color:var(--ink-soft);
   transition:color var(--t-hand) var(--ease)}
-.rail .say b,.rail-now .say b{font-weight:400}
+.rail .say b{font-weight:400}
 .rail .say :is(.py,.jp){display:none}  /* the marks' readings are the chapters' own, there; the rail shows the characters */
 .rail-list .rl{writing-mode:vertical-rl;font:400 13.5px/1.15 var(--sans);letter-spacing:.02em;padding-top:3px;white-space:nowrap}
 :root:not([lang=en]) .rail-list .rl{text-orientation:upright;font-family:var(--kai);font-size:var(--fs-sm);letter-spacing:.04em}
@@ -335,21 +363,16 @@ p{max-width:66ch}
 @media(hover:hover){.rail-list a:hover,.rail-list a:hover .rk{color:var(--ink)}}
 .rail-list .rail-src{margin-top:clamp(4px,1vh,10px);padding-top:clamp(8px,1.2vh,14px);border-top:1px solid var(--hairline)}
 .rail-list .rail-src .rk{font-size:min(clamp(20px,1.7vw,24px),3vh)}
-/* (a desktop too short for the rail takes the compact index too) */
+/* (a desktop too short for the rail takes the compact index too). The compact index takes no room of its own: the bar's
+   running head is its button (js/bar.js), and the list opens as a sheet from under the bar, at the running head on a
+   wide enough screen (--rh-x, the running head's left edge) and across a phone */
 @media(max-width:1023px),(max-height:620px){
-  html:has(.rail-pin){scroll-padding-top:calc(var(--nav-h) + 62px)}
-  .rail-pin{top:var(--nav-h);z-index:45;height:auto;margin:0;pointer-events:auto;background:var(--ground);border-bottom:1px solid var(--hairline)}
+  .rail-pin{position:static;height:0;margin:0}
   .rail-pin > .wrap{display:block}
   .rail{position:relative;margin:0;justify-self:stretch}
-  .rail-now{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;
-    font:inherit;text-align:left}
-  .rn-mark{display:inline-flex;flex-direction:row;gap:.06em;font-size:26px;color:var(--mark-ink);flex:none}
-  .rn-name{flex:1;min-width:0;font:700 var(--fs-ui)/1.25 var(--kai);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .rn-all{display:inline-flex;align-items:center;gap:4px;flex:none;font-size:var(--fs-sm);color:var(--ink-soft)}
-  .rn-all svg{width:18px;height:18px;transition:transform var(--t-hand) var(--ease)}
-  .rail.open .rn-all svg{transform:rotate(180deg)}
-  .rail-list{display:none;position:absolute;left:calc(-1 * var(--sp-2));right:calc(-1 * var(--sp-2));top:calc(100% + 1px);gap:2px;justify-items:stretch;padding:8px;
-    background:var(--ground);border-radius:0 0 var(--r-xl) var(--r-xl);box-shadow:var(--sh-pop)}
+  .rail-list{display:none;position:fixed;z-index:45;top:var(--nav-h);left:max(calc(var(--rh-x,16px) - 12px),8px);width:min(380px,calc(100vw - 16px));
+    max-height:calc(100svh - var(--nav-h) - 12px);overflow:auto;overscroll-behavior:contain;gap:2px;justify-items:stretch;padding:8px;
+    background:var(--ground);border:1px solid var(--hairline);border-top:0;border-radius:0 0 var(--r-xl) var(--r-xl);box-shadow:var(--sh-pop)}
   .rail.open .rail-list{display:grid}
   .rail-list a{align-items:center;gap:14px;min-height:48px;padding:6px 12px}
   .rail-list :is(.rk,.rl){writing-mode:horizontal-tb}
@@ -358,6 +381,15 @@ p{max-width:66ch}
   .rail-list a[aria-current]{background:var(--ground-2)}
   .rail-list a.pm::after{display:none}
   .rail-list .rail-src{margin:4px 0 0;padding-top:4px}}
+/* the site's pages at the index's foot (js/bar.js): on a phone, where the bar's links give way to the running head, a
+   quiet row of them, the one shown marked as the bar marks it, so no page is ever more than a tap away */
+.rail-pages{display:none}
+@media(max-width:640px){.rail-list{left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));width:auto}
+  .rail-list .rail-pages{display:block;margin:4px 0 0;padding-top:4px;border-top:1px solid var(--hairline)}
+  .rail-pages nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 4px;padding:0 4px}
+  .rail-list .rail-pages a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;gap:0;color:var(--ink-soft);background:none;
+    font:400 var(--fs-ui)/1.2 var(--sans);border-radius:var(--r-sm)}
+  .rail-list .rail-pages a[aria-current]{color:var(--ink);background:none;box-shadow:inset 0 -2px 0 var(--bronze);border-radius:0}}
 
 /* --- the page head, one pattern: the face slab running up under the bar, the page's mark at display size over its
    rubbing, the title and the lede, then a status and buttons where the page has them (Learn, Build, Sources, the rules
