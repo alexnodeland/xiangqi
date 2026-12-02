@@ -421,6 +421,36 @@ p{max-width:66ch}
 .slab.in-col{margin-inline:0}
 .phead.slab{border-radius:0 0 var(--r-slab) var(--r-slab);margin-top:calc(-1 * var(--nav-h));padding-top:calc(var(--nav-h) + var(--band-top))}
 
+/* --- moving between pages: the site's pages are one board turned, not separate documents (cross-document view
+   transitions where the browser has them; elsewhere a page simply loads). The bar holds still; the head's slab, its mark,
+   its title, its words and its rubbing go over into the next page's (the landing page's 象 is its rubbing: the
+   character recedes into the next page's slab, or rises out of it), the words always over the rubbing, as they lie at
+   rest; everything else crossfades quickly. About 300 ms, eased out, and none
+   with reduced motion. js/bar.js lets go of the head's names when the page is left from below its head, so nothing flies
+   in from off the screen, and a page arriving at a place in it (an address with #…) lets go of its own */
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+.site-nav{view-transition-name:xq-bar}
+.phead.slab{view-transition-name:xq-head}
+.phead .say.mark.disp{view-transition-name:xq-mark}
+.phead h1{view-transition-name:xq-title}
+.phead .lede{view-transition-name:xq-lede}.phead .status{view-transition-name:xq-status}.phead .btns{view-transition-name:xq-btns}
+.phead .rub,.phead .lin-box{view-transition-name:xq-rub}
+:root:has(:target) :is(.phead.slab,.phead .say.mark.disp,.phead h1,.phead .lede,.phead .status,.phead .btns,.phead .rub,.phead .lin-box){view-transition-name:none}
+::view-transition-group(*){animation-duration:.3s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}
+/* words keep their size as they go over (only the slab and the rubbing grow or shrink): each image at its own size */
+::view-transition-old(xq-mark),::view-transition-new(xq-mark),::view-transition-old(xq-title),::view-transition-new(xq-title),
+::view-transition-old(xq-lede),::view-transition-new(xq-lede),::view-transition-old(xq-status),::view-transition-new(xq-status),
+::view-transition-old(xq-btns),::view-transition-new(xq-btns){inline-size:auto;block-size:auto}
+/* and words never show twice: the old title, words and buttons go in the first 110 ms, the new come in over the rest,
+   with no overlap (the slab, the rubbing and the mark go over the whole time) */
+::view-transition-old(xq-title),::view-transition-old(xq-lede),::view-transition-old(xq-status),::view-transition-old(xq-btns){
+  animation:xq-out .11s ease-in both;mix-blend-mode:normal}
+::view-transition-new(xq-title),::view-transition-new(xq-lede),::view-transition-new(xq-status),::view-transition-new(xq-btns){
+  animation:xq-in .19s .11s cubic-bezier(.2,.7,.2,1) both;mix-blend-mode:normal}
+@keyframes xq-out{to{opacity:0}}
+@keyframes xq-in{from{opacity:0}}
+
 /* --- a picture: a soft-cornered rectangle, no frame: only for what really is one (a screen, a printed card) */
 .pic{border-radius:var(--r-pic);box-shadow:var(--sh-pic);overflow:hidden;isolation:isolate}
 /* --- an object (DIRECTION.md, "Objects on the substrate"): a model or render of the set standing free on the page's

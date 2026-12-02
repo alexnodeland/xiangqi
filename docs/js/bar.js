@@ -167,6 +167,19 @@ if (navbar && brand && links && main && "IntersectionObserver" in window) {
   }
 }
 
+// --- leaving for another of the site's pages (cross-document view transitions: site.css names the bar and the head's
+// slab, mark, title and rubbing): the head goes over into the next page's only from a page whose head is still well on
+// screen; left from further down, the head lets go of its names, so nothing flies in from off the screen, and only the
+// bar holds. A page come back to from the history (the back-forward cache) takes its names back
+const HEAD_PARTS = ".say.mark.disp, h1, .lede, .status, .btns, .rub, .lin-box";
+const headParts = () => { const h = document.querySelector("main > .phead"); return h ? [h, ...h.querySelectorAll(HEAD_PARTS)] : []; };
+addEventListener("pageswap", e => {
+  if (!e.viewTransition) return;
+  const h = document.querySelector("main > .phead");
+  if (h && h.getBoundingClientRect().bottom < innerHeight * 0.35) headParts().forEach(el => { el.style.viewTransitionName = "none"; });
+});
+addEventListener("pagereveal", () => headParts().forEach(el => { el.style.viewTransitionName = ""; }));
+
 // --- the language on a phone: the mark is the other language, one tap away ------------------------------------------
 // (the panel's own link is followed, so terms.js keeps the reader's place and their choice)
 document.querySelectorAll(".site-nav details.langs").forEach(d => {

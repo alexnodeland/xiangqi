@@ -301,6 +301,19 @@ site use the custom domain, and `tests/test_site.py` holds that.
     below), where there is no room beside the page links, it shows only then and the links give way to it while it
     shows (`.rh-swap`), coming back at the top. It never moves the bar, and needs no translation of its own (the
     rail's and the heads' words). Past the head the bar is the page's ground, opaque, never glass.
+  - **Pages turn into each other** (cross-document view transitions; site.css, `tests/cohesion.test.mjs`): with
+    `@view-transition{navigation:auto}` inside `prefers-reduced-motion:no-preference` (so never with reduced motion, and
+    a browser without them simply loads the page), the bar holds still (`xq-bar`) and the head's slab, mark, title,
+    words and rubbing go over into the next page's (`xq-head`, `xq-mark`, `xq-title`, `xq-lede`, `xq-status`,
+    `xq-btns`, `xq-rub`), the words over the rubbing as at rest; the landing page's 象 (`.lin-box`) is its rubbing, so
+    the character recedes into the next page's slab or rises out of it. About 300 ms, eased out; words never show
+    twice (the old ones go in the first 110 ms, the new come in over the rest, and none is scaled), while the slab, the
+    rubbing and the mark morph throughout. Names are unique in a
+    document or the browser drops the transition: one head, one of each part in it. A page left from below its head
+    lets go of the head's names (bar.js, `pageswap`), and a page arriving at an address with `#…` lets go of its own
+    (`:root:has(:target)`), so nothing flies in from off the screen. The landing page's set is one WebGL canvas (the
+    home page's), so its piece can't travel into Learn's well without a stand-in element there: left for the home page.
+    Chromium and WebKit (27.2) both play it; WebKit's screenshots wait for it to end, so film it as video.
   - **The mode** (`docs/js/bar.js`, every page; `tests/bar.test.mjs`): light is the red side, dark the black. The bar's
     general is the two generals drawn as printed in the reader's colours (piece.js `icon()`, each in a `.face`), the
     one shown the page's mode; a tap turns the coin edge-on and over (flat, `.turning`: WebKit drew a 3-D flip's far
