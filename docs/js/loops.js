@@ -15,7 +15,7 @@ import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { meshSlot } from "./design.js?v=ca60d10b52";
+import { meshSlot } from "./design.js?v=c8fe28595e";
 
 const ROOT = document.documentElement.dataset.root || "";
 // a phone's budget for WebGL: a touch screen draws at no more than 1.5 pixels a CSS pixel and without multisampling,
@@ -210,7 +210,6 @@ export const SHOTS = {
         m.customProgramCacheKey = () => "wipe";
       }
       const put = (m, l) => { m.color.copy(l.c); m.roughness = l.r; m.metalness = l.m; };
-      const SWEEP = [4.04, 0.188, 0.55];  // from, each colourway's share of T, the part of it held before the next wipes in
       const colour = t => {
         const n = looks.length - 1, k = Math.floor((t - SWEEP[0]) / SWEEP[1]);
         if (k < 0 || k >= n) { for (const [key, m] of Object.entries(slotMat)) put(m, (k < 0 ? looks[0] : looks[n])[key] || base[key]); wipe.value = -1; return; }
@@ -587,6 +586,10 @@ export async function loop(canvas, { shot, mats, off = new Set(), studio, cells,
 // render/objects.py renders stills (its RIG, held equal by a test); the landing page's stills are this renderer's own
 // frames (src/story_posters.py).
 export const RIG = { key: [-2.45, 1.18, 0.8], fill: [0.9, 0.25, 0.28], rim: [2.6, 0.45, 0.42], room: 0.6 };
+// the story's colorway sweep (the Design chapter): from T, each colorway's share of T, the part of it held before the
+// next wipes in; the set leaves the reader's own colors a held share after the start and is back in them at the end
+// (story.js reads it, so the chapter's "Shown in your studio colors" steps aside while it isn't so)
+export const SWEEP = [4.04, 0.188, 0.55];
 /**
  * A loop standing on the page, drawn into its own canvas: {frames, size(w, h), frame(f), at(p), shade(rgba),
  * dispose()}. at(p) draws the loop p of the way through (0 to 1): its progress, set by whatever drives it (the reader's

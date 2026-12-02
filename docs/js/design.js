@@ -21,7 +21,19 @@
 export const STORE = "xq-studio", LOOK = "xq-look", ORIGINAL = "xq-original";
 // the reader's own design, kept while the bar's themes show one of the studio's instead
 export const OWN = "xq-own";
-export const VERSION = 2;  // of the cached look; a different one is computed afresh (2: the chrome, the mode)
+export const VERSION = 3;  // of the cached look; a different one is computed afresh (2: the chrome, the mode; 3: running text and watermarks)
+// The version before, still painted at first paint (its colors are near enough), its two missing tokens filled from what
+// it has until the look is read afresh and cached again: a returning reader sees one small shift, never the site's own
+// colors first (Alex, 2026-12-02: no flash)
+export const PREVIOUS = 2;
+/** A cached look as this version paints it: itself, or the previous version's with the slab's running text taken from
+ * its lines and its rubbing from the old recipe (9 % of the lines in the face). */
+export function carried(l) {
+  if (!l || l.v !== PREVIOUS || !l.vars || !l.vars["--face"]) return l;
+  const v = l.vars;
+  return { ...l, vars: { ...v, "--on-face-prose": v["--on-face-prose"] || v["--on-face"],
+    "--face-rubbing": v["--face-rubbing"] || `color-mix(in oklab,${v["--on-face"]} 9%,${v["--face"]})` } };
+}
 export const GROUPS = ["board", "red", "black"];
 // how each line's plastic catches the light: [roughness, metalness]; a custom colour prints like PLA Basic. The studio's
 // own table (studio.js FINISH), as board3d.js's is: tests/design.test.mjs holds all three equal.
@@ -244,25 +256,53 @@ export function fit(fg, bgs, floor, aim = floor) {
 // filaments' own colours; what is drawn on them moves (fit()) until it reads.
 
 /** The tokens on the face (the same in light and dark: the slab is the board) and on the page (light-dark() pairs). */
-export const FACE_TOKENS = ["face", "on-face", "on-face-soft", "on-face-strong", "reading", "case", "face-lo", "face-edge", "face-wash",
-  "face-lo-wash"];
+export const FACE_TOKENS = ["face", "on-face", "on-face-soft", "on-face-prose", "on-face-strong", "reading", "case", "face-lo", "face-edge",
+  "face-wash", "face-lo-wash", "face-rubbing"];
 export const PAGE_TOKENS = ["ground", "ground-2", "colophon", "ink", "ink-soft", "mark-ink", "rubbing", "edge", "act", "on-act", "act-edge",
   "act-hover", "bronze", "red"];
 export const CHROME = [...FACE_TOKENS, ...PAGE_TOKENS].map(k => "--" + k).concat("--tex-damp");
+// What each kind of writing reaches on what it sits on (WCAG 2 contrast), for any design a reader can make (Alex,
+// 2026-12-02: "this stuff is hard to read"): long reading text (ledes, paragraphs, notes) 7:1, as AAA asks of body
+// text; secondary text (captions, readings, small print) 5:1, a margin over AA's 4.5; a control's words and the lines'
+// own color on the slab 4.5:1; display type (marks, headings from 30 px), outlines and edges 3:1. Where no color can
+// reach a floor on a surface (a mid-tone face tops out near 5:1, against black or white), the writing is whichever of
+// black and white reads best there.
+export const FLOOR = { prose: 7, soft: 5, ui: 4.5, display: 3 };
+// A watermark (a rubbing, the Build head's drawing) is the other way round: the surface it lies on moved in OKLCH
+// lightness toward what is written there, just far enough to be seen (aim) and never past max, so no design can make
+// one loud and a word that crosses one loses little (the layout keeps all but display type off them).
+export const WATERMARK = { min: 1.1, aim: 1.2, max: 1.3 };
+// Running text is the writing's own hue made calm: its OKLCH chroma held to this, on a light surface (dark writing) and
+// on a dark one (light writing), so a paragraph in a saturated filament (Gold, a red) reads as that color's ink on its
+// paper rather than as a lamp. Display type, marks, links and rules keep the filament's own color.
+export const CALM = { light: 0.05, dark: 0.045 };
 // the surfaces the page's text, marks and outlines sit on: the table, its alternate, and the colophon
 const SURFACES = ["ground", "ground-2", "colophon"];
 /** Every pair a reader reads, [where, fg, bg, WCAG floor]; each is also held to 3:1 under protanopia and deuteranopia. */
 export const PAIRS = [
-  // the slab's text on the face, and on its shade (popovers, menus, the play page's panels); an outline control's edge
-  // on both; the lines' colour on a hovered or pressed thing on each
-  ...["face", "face-lo"].flatMap(f => ["on-face", "on-face-soft", "on-face-strong", "reading"].map(k => ["face", k, f, 4.5])),
-  ["face", "face-edge", "face", 3], ["face", "face-edge", "face-lo", 3],
-  ["face", "on-face", "face-wash", 4.5], ["face", "on-face", "face-lo-wash", 4.5],
-  // the ink at 7:1 on the table and its alternate, 4.5:1 on the colophon's small print
-  ...SURFACES.flatMap(g => [["page", "ink", g, g === "colophon" ? 4.5 : 7], ["page", "ink-soft", g, 4.5], ["page", "mark-ink", g, 3],
-    ["page", "edge", g, 3], ["page", "bronze", g, 4.5], ["page", "red", g, 4.5]]),
-  ["page", "act-edge", "ground", 3], ["page", "act-edge", "ground-2", 3], ["page", "on-act", "act", 4.5], ["page", "on-act", "act-hover", 4.5],
+  // the slab's text on the face and on its shade (popovers, menus, the play page's panels): the lines' color at 4.5,
+  // the slab's running text at 7, its secondary text and readings at 5, its emphasis at 4.5; and on its rubbing the
+  // lines' color at 3 (what crosses one there is the mark at display size)
+  ...["face", "face-lo"].flatMap(f => [["face", "on-face", f, FLOOR.ui], ["face", "on-face-prose", f, FLOOR.prose],
+    ["face", "on-face-soft", f, FLOOR.soft], ["face", "on-face-strong", f, FLOOR.ui], ["face", "reading", f, FLOOR.soft]]),
+  ["face", "on-face", "face-rubbing", FLOOR.display],
+  // the slab's secondary color on a hovered or pressed thing too (the bar's links and the language switch over a head)
+  ["face", "on-face-soft", "face-wash", FLOOR.ui],
+  // an outline control's edge on the slab and its shade; the lines' color on a hovered or pressed thing on each
+  ["face", "face-edge", "face", FLOOR.display], ["face", "face-edge", "face-lo", FLOOR.display],
+  ["face", "on-face", "face-wash", FLOOR.ui], ["face", "on-face", "face-lo-wash", FLOOR.ui],
+  // the ink at 7:1 on the table and its alternate, 5:1 on the colophon's small print; secondary text, the bronze
+  // (readings, links) and the red at 5, marks and outlines at 3
+  ...SURFACES.flatMap(g => [["page", "ink", g, g === "colophon" ? FLOOR.soft : FLOOR.prose], ["page", "ink-soft", g, FLOOR.soft],
+    ["page", "mark-ink", g, FLOOR.display], ["page", "edge", g, FLOOR.display], ["page", "bronze", g, FLOOR.soft], ["page", "red", g, FLOOR.soft]]),
+  // and every word at its floor on a rubbing it may cross
+  ["page", "ink", "rubbing", FLOOR.prose], ["page", "ink-soft", "rubbing", FLOOR.soft], ["page", "mark-ink", "rubbing", FLOOR.display],
+  ["page", "bronze", "rubbing", FLOOR.soft], ["page", "red", "rubbing", FLOOR.soft],
+  ["page", "act-edge", "ground", FLOOR.display], ["page", "act-edge", "ground-2", FLOOR.display], ["page", "on-act", "act", FLOOR.ui],
+  ["page", "on-act", "act-hover", FLOOR.ui],
 ];
+/** The watermarks, [where, token, the surface it lies on]: each held between WATERMARK.min and max against it. */
+export const WATERMARKS = [["face", "face-rubbing", "face"], ["page", "rubbing", "ground"]];
 // the site's own two colours on the page, kept as near as they read: Mandarin's bronze (the readings, the focus ring)
 // and the red side's red
 export const BRAND = { bronze: ["#7A5A20", "#D6B26A"], red: ["#A8261C", "#FF8B7C"] };
@@ -295,6 +335,33 @@ const away = (surface, writing, by) => {
 const wash = (surface, writing) => [0.12, 0.09, 0.06].map(k => mix(surface, writing, k)).find(c => reads(writing, c, 4.5)) ||
   away(surface, writing, 0.05);
 
+/** A color made calm for running text: its OKLCH chroma held to `cap`, its lightness and hue kept. */
+export const calm = (c, cap) => { const [l, ch, h] = oklch(c); return ch <= cap ? c : fromOklch([l, cap, h]); };
+/** The calm cap for writing on a surface: CALM.dark for light writing on a darker surface, CALM.light for dark on paler. */
+export const calmFor = (writing, surface) => CALM[oklch(writing)[0] > oklch(surface)[0] ? "dark" : "light"];
+
+/**
+ * A watermark on a surface: the surface's color (or the chroma and hue given) moved in OKLCH lightness toward what is
+ * written there, step by step, to the first that reaches WATERMARK.aim against the surface; never past WATERMARK.max.
+ * A surface at the end of the scale with no room that way goes the other way.
+ */
+export function watermark(surface, writing, ch = oklch(surface).slice(1)) {
+  const [l0] = oklch(surface), toward = oklch(writing)[0] >= l0 ? 1 : -1;
+  for (const dir of [toward, -toward]) {
+    let kept = null;
+    for (let s = 0.002; s <= 0.5; s += 0.002) {
+      const l = l0 + dir * s;
+      if (l < 0 || l > 1) break;
+      const c = fromOklch([l, ...ch]), k = contrast(c, surface);
+      if (k > WATERMARK.max) break;
+      kept = c;
+      if (k >= WATERMARK.aim) return c;
+    }
+    if (kept && contrast(kept, surface) >= WATERMARK.min) return kept;
+  }
+  return surface;  // (no surface in sRGB reaches here; the tests hold it)
+}
+
 // One side of the page from one piece ([body, top, glyph] materials) in one mode, on a board of [case, face].
 function side(piece, mode, kase, face) {
   const [body, top, glyph] = piece.map(x => x.hex), lt = oklch(top)[0], lg = oklch(glyph)[0];
@@ -305,40 +372,55 @@ function side(piece, mode, kase, face) {
   const [, hc, hh] = [paper, kase, face].map(oklch).find(c => c[1] >= 0.02) || [0, 0, 0];
   // the board's hue for the rubbing: the face's; where it is white, grey or black, the writing's, then the table's
   const [, rc, rh] = [face, writing, paper].map(oklch).find(c => c[1] >= 0.03) || [0, 0, 0];
-  const onAct = fit(top, body, 4.5);
+  // the running text: the writing made calm (display type, the marks, keeps the writing itself)
+  const quiet = calm(writing, CALM[mode]);
+  const onAct = fit(top, body, FLOOR.ui);
   const at = gl => {
     const ground = fromOklch([gl, Math.min(hc, g.C), hh]), ground2 = fromOklch([gl + g.step, Math.min(hc, g.C), hh]);
-    const colophon = mix(ground, kase, g.colophon), on = [ground, ground2, colophon], ink = fit(writing, [ground, ground2, [colophon, 4.5]], 7);
+    const colophon = mix(ground, kase, g.colophon);
+    // a rubbing: the table a step toward the writing, in the board's hue, faint by construction
+    const rubbing = watermark(ground, quiet, [Math.min(rc, light ? 0.04 : 0.03), rh]);
+    // what the page's words sit on: the table, its alternate, the colophon, and a rubbing a word may cross
+    const on = [ground, ground2, colophon, rubbing];
+    const ink = fit(quiet, [ground, ground2, rubbing, [colophon, FLOOR.soft]], FLOOR.prose);
     return {
-      ground, "ground-2": ground2, colophon, ink, "ink-soft": fit(mix(ink, ground, 0.4), on, 4.5), "mark-ink": fit(writing, on, 3, 4.5),
-      rubbing: fromOklch([gl + (light ? -0.075 : 0.075), Math.min(rc, light ? 0.04 : 0.03), rh]), edge: fit(mix(ink, ground, 0.6), on, 3),
+      ground, "ground-2": ground2, colophon, ink, "ink-soft": fit(mix(ink, ground, 0.4), on, FLOOR.soft),
+      "mark-ink": fit(writing, on, FLOOR.display, FLOOR.ui), rubbing, edge: fit(mix(ink, ground, 0.6), [ground, ground2, colophon], FLOOR.display),
       // a button is the piece's rim: its body, written in its top's colour, as the rim's readings are printed
-      act: body, "on-act": onAct, "act-edge": fit(body, [ground, ground2], 3), "act-hover": away(body, onAct, 0.06),
-      bronze: fit(BRAND.bronze[light ? 0 : 1], on, 4.5), red: fit(BRAND.red[light ? 0 : 1], on, 4.5),
+      act: body, "on-act": onAct, "act-edge": fit(body, [ground, ground2], FLOOR.display), "act-hover": away(body, onAct, 0.06),
+      // the readings and links' bronze and the red side's red: secondary text, at 5:1
+      bronze: fit(BRAND.bronze[light ? 0 : 1], on, FLOOR.soft), red: fit(BRAND.red[light ? 0 : 1], on, FLOOR.soft),
     };
   };
-  // the lightness that keeps the most of the board's true colours (the writing as ink and as marks, the body as its own
-  // edge); the first of the list on a tie
-  const kept = t => (t.ink === writing) + (t["mark-ink"] === writing) + (t["act-edge"] === body);
+  // the lightness that keeps the most of the board's true colors (the writing, calm, as ink and itself as marks, the
+  // body as its own edge); the first of the list on a tie
+  const kept = t => (t.ink === quiet) + (t["mark-ink"] === writing) + (t["act-edge"] === body);
   return g.L.map(at).reduce((best, t) => kept(t) > kept(best) ? t : best);
 }
 
 /** Every chrome token's colour for a design's materials: {face: {token: hex}, light, dark, mat}. */
 export function palette(m) {
   const face = m.board[1].hex, line = m.board[2].hex, kase = m.board[0].hex;
-  // the slab's shade (popovers, menus, the play page's panels): the face a step away from its lines
-  const onFace = fit(line, face, 4.5), lo = away(face, onFace, 0.1), slab = [face, lo];
+  // the slab's shade (popovers, menus, the play page's panels): the face a step away from its lines; its rubbing (and
+  // the Build head's drawing): the face a step toward them, in a little of their hue (as the old 9 % of the lines was),
+  // faint by construction. Only the mark at display size crosses one (the layout keeps every other word off them: the
+  // readability pass proves it), so the lines' color holds 3:1 on it; the slab's other words hold their floors on the
+  // face and its shade
+  const onFace = fit(line, face, FLOOR.ui), lo = away(face, onFace, 0.1), rub = watermark(face, onFace, oklch(mix(face, onFace, 0.09)).slice(1));
+  const slab = [face, lo];
   return {
     face: {
-      face, "on-face": reads(onFace, slab, 4.5) ? onFace : fit(line, slab, 4.5), "on-face-soft": fit(mix(line, face, 0.3), slab, 4.5),
+      face, "on-face": fit(line, [face, lo, [rub, FLOOR.display]], FLOOR.ui),
+      // the slab's running text (a page head's lede, its note): its lines made calm; its secondary text
+      "on-face-prose": fit(calm(line, calmFor(onFace, face)), slab, FLOOR.prose), "on-face-soft": fit(mix(line, face, 0.3), [...slab, [wash(face, onFace), FLOOR.ui]], FLOOR.soft),
       // pinyin and Jyutping on the slab: its lines warmed by the pieces' body, as the readings were bronze on brown
-      reading: fit(mix(line, m.red[0].hex, 0.45), slab, 4.5), case: kase, "face-lo": lo,
+      reading: fit(mix(line, m.red[0].hex, 0.45), slab, FLOOR.soft), case: kase, "face-lo": lo, "face-rubbing": rub,
       // an outline control's edge on the slab, and the wash of a thing hovered or pressed on it and on its shade
-      "face-edge": fit(mix(onFace, face, 0.35), slab, 3), "face-wash": wash(face, onFace), "face-lo-wash": wash(lo, onFace),
+      "face-edge": fit(mix(onFace, face, 0.35), [face, lo], FLOOR.display), "face-wash": wash(face, onFace), "face-lo-wash": wash(lo, onFace),
       // emphasis on the slab (the chosen stop, a hover, the focus ring): white or black, whichever reads more strongly on it
       // (where neither reads, the lines' own colour, which does)
-      "on-face-strong": ["#FFFFFF", "#000000"].filter(c => reads(c, slab, 4.5)).sort((x, y) => contrast(y, face) - contrast(x, face))[0] ||
-        fit(line, slab, 4.5),
+      "on-face-strong": ["#FFFFFF", "#000000"].filter(c => reads(c, [face, lo], FLOOR.ui)).sort((x, y) => contrast(y, face) - contrast(x, face))[0] ||
+        fit(line, [face, lo], FLOOR.ui),
     },
     light: side(m.red, "light", kase, face), dark: side(m.black, "dark", kase, face), mat: MATS[m.board[1].line] || "basic",
   };
@@ -352,14 +434,34 @@ export function chrome(m) {
     ...PAGE_TOKENS.map(k => ["--" + k, `light-dark(${p.light[k]}, ${p.dark[k]})`]), ["--tex-damp", texDamp(p.face.face)]]);
 }
 
-/** Each pair of a palette as drawn: {where (face, light or dark), fg, bg, floor, wcag, protan, deutan, ok}. */
+/** Of black and white, the one that reads best on every surface given (the least of WCAG and both color-blind sights). */
+export const extreme = bgs => {
+  const worst = c => Math.min(...[].concat(bgs).map(s => [].concat(s)[0]).map(b => Math.min(contrast(c, b), cvdContrast(c, b, "protan"), cvdContrast(c, b, "deutan"))));
+  return worst("#000000") >= worst("#FFFFFF") ? "#000000" : "#FFFFFF";
+};
+
+/**
+ * Each pair of a palette as drawn: {where (face, light or dark), fg, bg, floor, wcag, protan, deutan, ok, reach}. A
+ * pair is ok at its floor (WCAG, and 3:1 as a protanope and a deuteranope see it); or, where no color reads at the
+ * token's floors on all its surfaces (neither black nor white does), when the token is whichever of them reads best
+ * there (reach: true). And each watermark, with its contrast against what it lies on, ok within WATERMARK.
+ */
 export function audit(p) {
   const rows = [];
-  for (const [where, fg, bg, floor] of PAIRS) {
-    for (const w of where === "face" ? ["face"] : ["light", "dark"]) {
-      const t = p[w], a = t[fg], b = t[bg], r = { where: w, fg, bg, floor, wcag: contrast(a, b),
-        protan: cvdContrast(a, b, "protan"), deutan: cvdContrast(a, b, "deutan") };
-      rows.push({ ...r, ok: r.wcag >= floor && r.protan >= CVD_FLOOR && r.deutan >= CVD_FLOOR });
+  for (const w of ["face", "light", "dark"]) {
+    const t = p[w], pairs = PAIRS.filter(([where]) => where === (w === "face" ? "face" : "page"));
+    for (const fg of [...new Set(pairs.map(r => r[1]))]) {
+      const mine = pairs.filter(r => r[1] === fg), top = Math.max(...mine.map(r => r[3])), on = mine.map(r => [t[r[2]], r[3]]);
+      const none = !reads("#000000", on, top) && !reads("#FFFFFF", on, top), reach = none && t[fg] === extreme(on);
+      for (const [, , bg, floor] of mine) {
+        const a = t[fg], b = t[bg], r = { where: w, fg, bg, floor, wcag: contrast(a, b), protan: cvdContrast(a, b, "protan"),
+          deutan: cvdContrast(a, b, "deutan"), reach };
+        rows.push({ ...r, ok: reach || (r.wcag >= floor && r.protan >= CVD_FLOOR && r.deutan >= CVD_FLOOR) });
+      }
+    }
+    for (const [where, k, bg] of WATERMARKS.filter(([where]) => where === (w === "face" ? "face" : "page"))) {
+      const c = contrast(t[k], t[bg]);
+      rows.push({ where: w, fg: k, bg, floor: WATERMARK.min, wcag: c, watermark: true, ok: c >= WATERMARK.min && c <= WATERMARK.max });
     }
   }
   return rows;
@@ -459,7 +561,7 @@ const cachedLook = () => {
   if (!s) return null;
   try {
     const l = JSON.parse(store.get(LOOK) || "null");
-    return l && l.v === VERSION && l.key === keyOf(s) ? l : null;
+    return l && (l.v === VERSION || l.v === PREVIOUS) && l.key === keyOf(s) ? carried(l) : null;
   } catch (e) { return null; }
 };
 
@@ -554,8 +656,9 @@ export function start() {
     store.set(ORIGINAL, state.original ? null : "1");
     refresh();
   });
-  // the data, to read the design afresh: not for no design, nor for one whose cached look is the site's own
+  // the data, to read the design afresh: not for no design, nor for one whose cached look is the site's own (in this
+  // version: the previous version's is read afresh and cached again)
   const c = cachedLook();
-  started = (store.get(STORE) && !(c && !c.custom) ? load() : Promise.resolve(state)).then(() => { refresh(); return state; }, () => state);
+  started = (store.get(STORE) && !(c && !c.custom && c.v === VERSION) ? load() : Promise.resolve(state)).then(() => { refresh(); return state; }, () => state);
   return started;
 }

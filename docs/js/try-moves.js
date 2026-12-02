@@ -33,10 +33,16 @@ export const REDUCE = matchMedia("(prefers-reduced-motion: reduce)");
 export function lookNow(storage, root, win) {
   let s, l, o;
   try { s = storage.getItem("xq-studio"); l = s && JSON.parse(storage.getItem("xq-look") || "null"); o = storage.getItem("xq-original"); } catch (e) { return null; }
-  if (!l || l.v !== 2 || !l.custom || l.key !== s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&")) return null;
+  // this version's look, or the one before with its two new tokens filled (as the head script does: design.js carried())
+  if (!l || (l.v !== 3 && l.v !== 2) || !l.custom || l.key !== s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&")) return null;
   if (!root.classList.contains("xq-saved")) {
     root.className += " xq-saved " + (o ? "xq-orig" : l.cls);
-    if (!o) for (const k in l.vars) root.style.setProperty(k, l.vars[k]);
+    const v = l.vars || {};
+    if (!o) for (const k in v) root.style.setProperty(k, v[k]);
+    if (!o && l.v === 2 && v["--face"]) {
+      root.style.setProperty("--on-face-prose", v["--on-face-prose"] || v["--on-face"]);
+      root.style.setProperty("--face-rubbing", v["--face-rubbing"] || `color-mix(in oklab,${v["--on-face"]} 9%,${v["--face"]})`);
+    }
   }
   if (!o && l.defs && !win.document.getElementById("xq-defs")) win.document.body.insertAdjacentHTML("afterbegin", l.defs);
   return l;
@@ -46,12 +52,12 @@ export // whether a saved design needs design.js: any but one whose cached look 
 const wanted = storage => {
   try {
     const s = storage.getItem("xq-studio"), l = s && JSON.parse(storage.getItem("xq-look") || "null");
-    return !!s && !(l && l.v === 2 && !l.custom && l.key === s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&"));
+    return !!s && !(l && l.v === 3 && !l.custom && l.key === s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&"));
   } catch (e) { return false; }
 };
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: no design */ }
-const withDesign = () => import("./design.js?v=ca60d10b52").then(m => m.start()).catch(() => {});
+const withDesign = () => import("./design.js?v=c8fe28595e").then(m => m.start()).catch(() => {});
 if (store && wanted(store)) {
   lookNow(store, document.documentElement, window);
   withDesign();

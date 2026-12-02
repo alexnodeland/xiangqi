@@ -52,7 +52,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
   `tests/test_studio.py` holds the themes to the catalogue (and to 3:1 contrast for every inlay) and the mesh names
   to the models. A catalogue colour is its code, never its hex: several share one (Jade White and Ivory White are
   both #FFFFFF).
-  - **The page is the set's configurations** (V2, 2026-12-01): the face slab head (設計 over the chariot's oracle
+  - **The page is the set's configurations** (V2, 2026-12-01): the face slab head (設計 beside the chariot's oracle
     rubbing); the set standing on the ground as an `.obj` (studio.js: a clear canvas, main's `RIG`, a ShadowMaterial
     catcher and a soft contact shade under the board's footprint or the piece), held beside the controls on a wide
     screen and docked as a strip under the bar on a phone once scrolled past; the board's printed face as its poster
@@ -130,7 +130,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
     pieces carried out and set on the table beside it, red to the left, the wells' lineage bare and seen close; 3 the open board
     turned over in the hands (briefly on edge, its shadow lighter), face up on its feet; 4 the pieces arcing onto their
     points, set up; then the colourway through the studio's themes and home (4 to 5: each held, the next wiping across
-    file by file, never a colour between two, `uWipe` in the slots' shaders); the red chariot lifted off and set
+    file by file, never a color between two, `uWipe` in the slots' shaders; loops.js `SWEEP` times it, and the Design
+    chapter's "Shown in your studio colors" steps aside, `.away`, while the set wears another colorway); the red chariot lifted off and set
     on the table beside the board, and taken apart as it was printed (below) and closed again (5 to 6), with quiet
     leaders to "2.6 mm / Steel disc" and "8.6 mm / Magnet" while it's apart (`.leaders`, placed each frame from
     loops.js `marks()`; hidden below 480 px and on a phone on its side, where they'd pass the screen's edge), **in the reader's hand** while it's held (`.hand`: Turn it over, the arrow keys on it, or a sideways drag on the
@@ -256,8 +257,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
     (above), a `.pic` (`--r-pic`, `--sh-pic`, no frame) only what really is a rectangle (a screen, a printed card), a
     close look at a surface a round `.loupe`, position marks (`.pm`) mean a choice only, buttons have light (`--sh-btn`, a 1 px lift), and kaishu
     from 30 px is set at 400.
-  - **One component system** (site.css): one page head (`.phead`: the face slab, the mark at display size over its
-    rubbing, the title at `--fs-title`, the lede, then a status and buttons; the words in `.ph-words` keep to six files
+  - **One component system** (site.css): one page head (`.phead`: the face slab, the mark at display size, its
+    rubbing past the words (below 1024 px beside the mark at the slab's top right, adding no height), the title at `--fs-title`, the lede, then a status and buttons; the words in `.ph-words` keep to six files
     on a wide screen; a page sets only its rubbing's place, `--rub-h`, `--rub-r`, `--rub-t` or `--rub-b`, in its own
     hook class: Learn `.lhead`, Build `.bhead`, Sources `.srchead`, the rules card `.cphead`, 404 inline; the landing
     page's and the studio's heads are the same slab, composed their own way); a display mark (`.say.disp`) keeps its size
@@ -268,15 +269,44 @@ site use the custom domain, and `tests/test_site.py` holds that.
     edge (`--hairline`; a control's edge is `--edge`, at 3:1). The old aliases `--board2`, `--blk`, `--rule`, `--hair`
     and `--chip` are gone.
 - **The site is the board** (DIRECTION.md, 2026-12-01): every chrome colour comes from the token contract at the top
-  of `site.css` (`--face`, `--on-face`, `--on-face-soft`, `--reading`, `--case`; `--ground`, `--ground-2`, `--ink`,
-  `--ink-soft`, `--mark-ink`, `--rubbing`, `--edge`; `--act`, `--on-act`, `--act-edge`; `--tex`) or is derived from it
-  with `color-mix`. Light mode is the red piece and dark mode the black; the face is the slabs in both. Its defaults
+  of `site.css` (`--face`, `--on-face`, `--on-face-soft`, `--on-face-prose`, `--reading`, `--case`, `--face-rubbing`;
+  `--ground`, `--ground-2`, `--ink`, `--ink-soft`, `--mark-ink`, `--rubbing`, `--edge`; `--act`, `--on-act`,
+  `--act-edge`; `--tex`) or is derived from it with `color-mix`. Light mode is the red piece and dark mode the black; the face is the slabs in both. Its defaults
   are the first theme's filaments, in one marked block that `design.js` `defaultLook()` will compute and a test will
   hold. The older names (`--board`, `--line`, `--bg`, `--tile`, …) are aliases of the contract until phase 2 moves
   the other pages onto it. There is no paper anywhere.
+- **Readable in any design** (Alex, 2026-12-02, on his iPhone: "this stuff is hard to read"). Every design a reader
+  can make is held, by `design.js` `FLOOR`, `WATERMARK` and `CALM` and the sweep in `tests/chrome.test.mjs` (the five
+  themes, designs built to break it, a thousand seeded random ones, both modes):
+  - **Floors:** running text (ledes, paragraphs, notes: `--ink` on the page, `--on-face-prose` on the slab) 7:1 on
+    every surface it sits on; secondary text (`--ink-soft`, `--on-face-soft`, `--reading`, the bronze) 5:1; the lines'
+    color and a control's words 4.5:1; display type (marks and section headings from 24 px, `.head > h2` in
+    `--mark-ink`; `--on-face` on the slab), outlines and edges 3:1; every pair at 3:1 as a protanope and a deuteranope
+    see it too. Where no color can reach a floor (a mid-tone face tops out near 5:1), black or white, whichever reads
+    best; the test counts them. Captions, meta lines, labels and the colophon are secondary; a paragraph or a list of
+    explanations is running text (Build's lists, Learn's tips and openings, the studio's notes, Sources' groups).
+  - **Calm running text:** the writing's own hue with its OKLCH chroma held to `CALM`, so a long paragraph in Gold or a
+    red reads as ink on its paper; headings, marks, links and rules keep the filament's own color.
+  - **Watermarks:** a rubbing (`--rubbing` on the page, `--face-rubbing` on the slab, which the Build head's drawing
+    and Learn's head hairlines share) is the surface a step toward what is written on it, held to 1.1-1.3:1, never a
+    filament's color or an opacity (a test holds every `.rub`, `.bgrid` and `.lgrid` rule to the two tokens).
+  - **Never under a word:** a chapter's rubbing sits beside its mark at the mark's height (on a phone's landing page,
+    in the band above the heading beside it), Learn's heads in a grid column that begins where the marks end; a page
+    head's rubbing below 1024 px sits beside the mark at the slab's top right, from under the bar to the mark's foot,
+    cut by the slab's edge, and adds no height (the Build drawing is hidden there; Alex: no blank stretches); above
+    1024 px it is past the words. Only display type crosses a rubbing. Play's ending card has none.
+  - **Extensions:** on Alex's phone a dark-mode extension's dynamic theme (its colors match Dark Reader's formulas to
+    a couple of RGB units; which extension it is wasn't confirmed) turned the rubbings cream and the buttons' fills
+    brown; every page says `<meta name="color-scheme" content="light dark">` and `<meta name="darkreader-lock">`
+    (Dark Reader honors the lock; a test holds both), and the layout keeps words clear whatever repaints them. Alex
+    runs Noir in Safari, which leaves a site with a built-in dark mode alone but doesn't publish how it tells
+    (getnoir.app/faq); site.css says it in every way an extension can read: the `color-scheme` property, a
+    `prefers-color-scheme` media query that sets the side shown while the reader hasn't chosen (guarded so a choice
+    wins; tests/bar.test.mjs allows that rule alone), and the page's ground on `html`.
 - **The Build page is the inside of the object** (`docs/print.html`, its own `docs/css/build.css`; the V2 design,
   2026-12-01): the site's page head (製作 over 兵 in oracle bone, and in the slab's hairlines a piece cut through as
-  it stands on the bed, its pockets and the two pause heights: `.bgrid`), then the site's rail (開局 棋子 楚河, and
+  it stands on the bed, its pockets and the two pause heights: `.bgrid`; below 1024 px the rubbing beside the mark at
+  the slab's top right and no drawing), then the site's rail (開局 棋子 楚河, and
   the rules card at its foot) beside three chapters on files 2 to 9, each with one large moment.
   - **開局, the prints** (`#order`): the kit as drawings to one scale with their counts (81 magnets, 77 discs, 4
     bumpers: `src/board.py`'s hardware; the five filaments as spools, the release's own, `--pla-*`; the hotends), then
@@ -406,12 +436,12 @@ site use the custom domain, and `tests/test_site.py` holds that.
     running head is its button and the list opens as a sheet from under the bar (Escape, a tap elsewhere or a link
     closes it; Escape gives the keyboard back to the button). It is one `<nav>` of plain links. A page with a rail keeps its
     chapters off the first file from 1024 px.
-  - **Each chapter** (`section.lc`) sits on files 2 to 9 from 1024 px and opens on its mark at display size over its
-    rubbing (`svg.rub`: 將 seal, 車 oracle, 炮 seal, 馬 oracle, 兵 oracle; the head's 象 bronze over the board's last
+  - **Each chapter** (`section.lc`) sits on files 2 to 9 from 1024 px and opens on its mark at display size beside its
+    rubbing (`svg.rub`, in the head's second grid column, at the marks' height: 將 seal, 車 oracle, 炮 seal, 馬 oracle, 兵 oracle; the head's 象 bronze over the board's last
     files, palace and river gap in on-face hairlines, `.lgrid`; only attested forms, from
     `docs/data/forms.svg`, written in by `with_forms()`), a reading stack from `data/set.json` site_marks (each a
     dictionary word, recorded in `ref/sayings-and-talk.md`), over its h2. No two neighbours share a composition. Body
-    prose is `--ink`; `.note` is the caption colour.
+    prose is `--ink`; `.note` is the caption color; the h2 is display type, `--mark-ink`.
 - **The pieces widget** (the guide's `#pieces`): the tray of wells over one card, and ONE board on the page. The tray
   (`.tray`, a radio group, one Tab stop, the arrow keys along the kinds and between the sides, Home and End) holds each
   kind's two wells, black's over red's as on the board, named under them, and the starting position last; every well is
@@ -649,9 +679,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
     `readDesign()`; lit as the studio lights the set).
   - **First paint:** the `<script id="xq-look">` in the head of every page (the same script on each, a test holds it)
     applies the reader's mode (`xq-mode`) and the cached look (root classes, custom properties, the filters' markup);
-    try-moves.js `lookNow()` does the same for a page without it. The look's version is 2 (the chrome, the mode):
+    try-moves.js `lookNow()` does the same for a page without it. The look's version is 3 (2: the chrome, the mode; 3: running
+    text and watermarks):
     `design.js` `VERSION` and every check of it (the head script, try-moves.js, terms.js, story.js, bar.js)
-    move together, and `tests/chrome.test.mjs` finds every check in docs/js and holds it equal.
+    move together, and `tests/chrome.test.mjs` finds every check in docs/js and holds it equal. At first paint (the
+    head script, `lookNow()`, terms.js's loader, `cachedLook()`) a look of the version before (`PREVIOUS`) is painted
+    too, its missing tokens filled from what it has (`carried()`), and design.js reads it afresh and caches it again:
+    a returning reader sees one small shift, never the site's own colors first (Alex, 2026-12-02: no flash).
   - **Showing a design at once:** `design.js` `applyDesign(stored)` saves a design as the studio does, caches its
     look, repaints the chrome and fires `xqdesign:change` (detail: its state) and a same-tab storage event; it turns
     "Show the original" off when the design changes. The studio calls it as each colour is picked; the bar's colourway

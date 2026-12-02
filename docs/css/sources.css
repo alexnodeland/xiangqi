@@ -12,7 +12,7 @@
 .bib{display:grid;gap:clamp(40px,5vw,72px)}
 .bib-g{display:grid;grid-template-columns:minmax(0,1fr);gap:10px var(--gut);align-items:start}
 .bib-g h3{font:400 clamp(28px,2.8vw,36px)/1.15 var(--kai);margin:0;scroll-margin-top:90px}
-.bib-how{margin:0 0 8px;font-size:var(--fs-ui);line-height:1.55;color:var(--ink-soft);max-width:40ch}
+.bib-how{margin:0 0 8px;font-size:var(--fs-ui);line-height:1.55;color:var(--ink);max-width:40ch}  /* running text, 7:1 */
 .bib-list{list-style:none;margin:0;padding:0}
 .bib-e{position:relative;padding:14px 0 15px 1.7em;border-top:1px solid var(--hairline);scroll-margin-top:90px}
 .bib-e:first-child{border-top:0;padding-top:4px}

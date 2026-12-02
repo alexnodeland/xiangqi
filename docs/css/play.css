@@ -90,10 +90,11 @@
 .play-title .say .py,.play-title .say .jp{font-size:10.5px}
 .play-title .slash{font:400 18px/1 var(--kai);color:var(--ink-soft);align-self:center}
 .play-band .play-title h1{font-size:clamp(20px,1.9vw,26px);line-height:1.2;margin:0 0 2px;white-space:nowrap}
-.lede{margin:0;font-size:var(--fs-ui);line-height:1.5;color:var(--ink-soft);max-width:44ch;align-self:start;padding-top:4px}
+.lede{margin:0;font-size:var(--fs-ui);line-height:1.5;color:var(--ink);max-width:44ch;align-self:start;padding-top:4px}
 .lede[hidden],.pre-act[hidden]{display:none}
 .dock-art{display:none;position:relative;overflow:clip;pointer-events:none}
-.dock-art .rub{height:120%;width:auto;left:12%;top:-6%;fill:var(--rubbing);opacity:.7}
+/* (its rubbing whole inside the zone: a rubbing is cut only by an outer edge, never by a flat line mid-page) */
+.dock-art .rub{left:0;top:0;width:100%;height:100%;fill:var(--rubbing)}
 /* before a game: the choices' control (the side's disc, side and level, a chevron) and Start, one row */
 .pre-act{display:flex;align-items:center;gap:10px;min-width:0}
 .setup-btn{flex:1;min-width:0;display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 14px 0 12px;border:1.5px solid var(--edge);
@@ -287,7 +288,7 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .pcard .say{font-size:40px;color:var(--on-face)}
 .pcard .say .py{color:var(--reading)}
 .pcard .say .jp{color:var(--on-face-soft)}
-.pcard .pc-story{font-size:var(--fs-sm);color:var(--on-face-soft)}
+.pcard .pc-story{font-size:var(--fs-sm);color:var(--on-face-prose)}
 .pcard .pc-story b{color:var(--on-face);font-weight:700}
 .pcard .pc-move{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-3);align-items:start;margin-top:var(--sp-2)}
 .pcard .mg{width:min(120px,34vw);height:auto;display:block}
@@ -295,7 +296,7 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .pcard .pc-say{display:grid;gap:2px}
 .pcard .pc-say .say{font-size:26px}
 .pcard .pc-gloss{font-size:13.5px;color:var(--on-face-soft)}
-.pcard .pc-rule{font-size:14.5px}
+.pcard .pc-rule{font-size:14.5px;color:var(--on-face-prose)}  /* a sentence: running text, 7:1 (design.js FLOOR) */
 /* a narrow card: the column beside the lid's diagram is too narrow for the saying and the rule together (the elephant's
    and the horse's ran to 300 px there), so the saying stands beside the diagram and the rule runs across under them;
    on a short phone the head closes up too. A card never scrolls inside itself (play.js fitTray: it grows over the
@@ -341,7 +342,7 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .tray-view.is-panel .adv-x{color:var(--ink)}
 .tray-view.is-panel :is(.linehead,.linebtns){background:var(--ground-2)}
 .tray-view.is-panel .linehead{border-bottom-color:var(--hairline)}
-.tray-view.is-panel :is(.linehead .rv-sum,.keyview .kf-h){color:var(--ink-soft)}
+.tray-view.is-panel .linehead .rv-sum{color:var(--ink-soft)}.tray-view.is-panel .keyview .kf-h{color:var(--ink)}
 .tray-view.is-panel .linehead .rv-sym{color:var(--bronze)}
 .tray-view.is-panel .btn.ghost{color:var(--ink);border-color:var(--edge)}
 @media(hover:hover){.tray-view.is-panel .btn.ghost:hover{background:transparent;border-color:var(--bronze)}}
@@ -350,7 +351,7 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .tray-view .hinttop{display:flex;align-items:flex-start;gap:10px}
 .tray-view .hinttop .btn{flex:none}
 .tray-view .hintline{border-left:3px dashed var(--reading);padding-left:var(--sp-3);font-size:15.5px;margin:0;min-width:0}
-.tray-view .hintwhy{margin:8px 0 0;font-size:14.5px}
+.tray-view .hintwhy{margin:8px 0 0;font-size:14.5px;color:var(--on-face-prose)}
 .tray-view .hintbtns{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:10px}
 .tray-view .hintnext{margin:8px 0 0;font-size:var(--fs-sm);color:var(--on-face-soft)}
 .tray-view .nt{color:var(--on-face)}
@@ -376,7 +377,7 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .keyview .kv-h{font:700 var(--fs-body)/1.3 var(--kai);margin:2px 0 10px}
 .keyview .play-key{margin:0}
 .keyview .try-key li{color:var(--on-face);font-size:var(--fs-sm)}
-.keyview .kf-h{color:var(--on-face-soft)}
+.keyview .kf-h{color:var(--on-face-prose)}  /* the key's sentences: running text */
 
 /* --- the bar of a game: who's who and the level, 2D / 3D, the marks (?) and the menu (⋯) -------------------------- */
 .hud-turn{display:none}
@@ -431,7 +432,7 @@ a.mi{text-decoration:none}
 /* (Hint can't be used; Take back still can, and stays as it is) */
 
 /* the ending: a card of the board's face over the board, the board dimmed a little round it: the result as its mark
-   (將死 with its readings) over a rubbing of 將, who won, how, the review's counts, Play again and Review the game,
+   (將死 with its readings), who won, how, the review's counts, Play again and Review the game,
    Moves and Take back quietly, and the site's ×, which leaves the result in the context row */
 .play-obj:has(> .ending:not([hidden]))::after{content:"";position:absolute;inset:0;z-index:5;border-radius:var(--r-xs);pointer-events:none;
   background:color-mix(in srgb,var(--ground) 38%,transparent)}
@@ -439,7 +440,6 @@ a.mi{text-decoration:none}
   border-radius:var(--r-xl);padding:clamp(14px,2vw,24px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px clamp(12px,2vw,22px);
   align-items:start;isolation:isolate;box-shadow:var(--sh-pop),var(--sh-slab);animation:rise .36s var(--ease) both}
 .ending[hidden]{display:none}
-.ending .rub{z-index:-1;height:210%;left:-30%;top:-60%;fill:var(--rubbing-brown)}
 .end-x{position:absolute;top:4px;right:4px;z-index:2;color:var(--on-face)}
 .end-mark{display:block;color:var(--on-face)}
 .end-mark .say{font-size:clamp(46px,4.6vw,76px);color:var(--on-face)}
@@ -636,7 +636,7 @@ button.nt.chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-heig
 .hud-ctx[data-state=piece] .ctx-top{cursor:pointer}
 .ctx-sub{font-size:14.5px;line-height:20px;color:var(--ink-soft);display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
 .ctx-sub .tgt{display:inline-flex;align-items:center;gap:var(--sp-1);color:var(--ink);font-family:var(--kai);font-weight:700}
-.ctx-why{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ctx-why{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}  /* the hint's reason: running text */
 .ctx-more{flex:none;display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 4px 0 8px;margin:-12px -4px -12px 0;border:0;background:none;color:var(--bronze);
   font:700 14.5px/1 var(--sans);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .ctx-flash{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:var(--fs-ui)}

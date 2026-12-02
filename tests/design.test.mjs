@@ -163,11 +163,19 @@ test("each page's head applies the cached look before the first paint, and only 
   assert.deepEqual(themed.cls, ["xq-mat-basic", "xq-saved", "xq-theme", "xq-tops-black", "xq-tops-red"]);
   assert.deepEqual(themed.props, look.vars);
   assert.equal(themed.defs, look.defs);
+  // the look the version before cached (a returning reader's): painted at once, with the two tokens it lacks filled from
+  // what it has, as design.js carried() does, so nothing flashes in the site's own colors before design.js reads it again
+  const older = { ...look, v: D.PREVIOUS, vars: Object.fromEntries(Object.entries(look.vars).filter(([k]) => !["--on-face-prose", "--face-rubbing"].includes(k))) };
+  const prev = head("docs/guide.html", { "xq-studio": STRONG, "xq-look": JSON.stringify(older) });
+  assert.deepEqual(prev.cls, themed.cls);
+  assert.deepEqual(prev.props, D.carried(older).vars);
+  assert.equal(prev.props["--on-face-prose"], look.vars["--on-face"]);
+  assert.match(prev.props["--face-rubbing"], /^color-mix\(in oklab,#[0-9A-F]{6} 9%,#[0-9A-F]{6}\)$/);
   // the reader chose "Show the original": the note stays (to turn it back), nothing else
   const orig = head("docs/guide.html", { "xq-studio": STRONG, "xq-look": json, "xq-original": "1" });
   assert.deepEqual([orig.cls, orig.props, orig.defs], [["xq-orig", "xq-saved"], {}, null]);
   // no design, a look for another design, an old look, a corrupt look, the default design: nothing at all
-  const none = [{}, { "xq-look": json }, { "xq-studio": DEFAULT, "xq-look": json }, { "xq-studio": STRONG, "xq-look": json.replace('"v":2', '"v":1') },
+  const none = [{}, { "xq-look": json }, { "xq-studio": DEFAULT, "xq-look": json }, { "xq-studio": STRONG, "xq-look": json.replace(`"v":${D.VERSION}`, `"v":${D.PREVIOUS - 1}`) },
     { "xq-studio": STRONG, "xq-look": "{not json" }, { "xq-studio": DEFAULT, "xq-look": JSON.stringify(D.resolve(DEFAULT, STUDIO, CATALOGUE)) }];
   for (const s of none) assert.deepEqual(head("docs/index.html", s), { cls: [], props: {}, defs: null }, JSON.stringify(s).slice(0, 60));
   // the reader's light or dark, before the first paint, with or without a design; anything else is the system's

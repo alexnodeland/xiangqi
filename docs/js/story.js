@@ -50,6 +50,11 @@ const blocks = [...document.querySelectorAll(".story-half [data-t]")].map(el => 
 // are held, the set comes round and begins to open, so the story moves as soon as there's anything of it to see -----
 const LEAD = 0.4;  // the part of the timeline the lead plays (the case shut, then its lid lifting)
 let T = 0, G = null, tallest = 0;
+// the Design chapter's note ("Shown in your studio colors"), which is true of the set except while it sweeps through
+// the studio's other colorways: there it steps aside (Alex's phone, 2026-12-02: Ink and jade on the board over it).
+// The span of T it is away for is the live set's (build(), from loops.js SWEEP)
+const swept = document.querySelector("#design .xq-note");
+let sweepSpan = null;
 const docBox = (el, y) => { const r = el.getBoundingClientRect(); return { top: r.top + y, bottom: r.bottom + y }; };
 function measure() {
   const y = scrollY, vh = innerHeight;
@@ -211,6 +216,7 @@ const draw = () => {
     }
   }
   hand.update();
+  if (swept && sweepSpan) swept.classList.toggle("away", T > sweepSpan[0] && T < sweepSpan[1]);
 };
 // the set's WebGL given back once no stage has been within half a screen for a moment (the colophon), and built again
 // as one comes back: a page holds no WebGL it isn't showing (2026-12-01: iOS's web-content process was killed)
@@ -229,6 +235,7 @@ function letGo() {
   live.l.dispose(); live.canvas.remove();
   for (const st of stages) { st.el.classList.remove("is-in"); unghost(st); }
   live = null;
+  if (swept) swept.classList.remove("away");  // the stills are in the reader's colors, or the note's own
 }
 let wake = () => {};
 const ask = () => { if (stage && !raf) raf = requestAnimationFrame(draw); };  // no stage on this page: no story
@@ -319,13 +326,13 @@ const hand = (() => {
 const wanted = storage => {
   try {
     const s = storage.getItem("xq-studio"), l = s && JSON.parse(storage.getItem("xq-look") || "null");
-    return !!s && !(l && l.v === 2 && !l.custom && l.key === s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&"));
+    return !!s && !(l && l.v === 3 && !l.custom && l.key === s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&"));
   } catch (e) { return false; }
 };
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: no design */ }
 let started = null;
-const design = () => import("./design.js?v=ca60d10b52");
+const design = () => import("./design.js?v=c8fe28595e");
 const begin = () => started || (started = design().then(D => D.start().then(() => D)));
 if (store && wanted(store)) begin().catch(() => {});
 else if (store) {  // a design made in the studio in another tab, while this page is open
@@ -357,8 +364,10 @@ async function build() {
   const my = gen;
   const ROOT = document.documentElement.dataset.root || "";
   cells = cells || fetch(ROOT + "renders/fold/cells.json").then(r => r.json());
-  const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=bfb306851f"), look(), cells]);
+  const [{ stand, SWEEP }, L, c] = await Promise.all([import("./loops.js?v=df31b490ff"), look(), cells]);
   if (my !== gen) return;
+  // while the set wears the studio's other colorways, from the first wipe out of the reader's own to the last back in
+  sweepSpan = [SWEEP[0] + SWEEP[1] * SWEEP[2], SWEEP[0] + SWEEP[1] * (L.sweep.length + 1)];
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   const l = await stand(canvas, { shot: "story", mats: L.mats, off: L.off, studio: L.studio, cells: c, sweep: L.sweep, shade: shadeOf(stage) });
@@ -464,7 +473,7 @@ if (stage) {
     const fold = el.dataset.shot === "fold";  // its pieces in their wells (the cells), as the story's
     if (fold) cells = cells || fetch((document.documentElement.dataset.root || "") + "renders/fold/cells.json").then(r => r.json())
       .catch(e => { cells = null; throw e; });
-    const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=bfb306851f"), look(), fold ? cells : null]);
+    const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=df31b490ff"), look(), fold ? cells : null]);
     if (my !== tok) return;
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");

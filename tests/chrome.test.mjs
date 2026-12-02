@@ -25,13 +25,21 @@ const ADVERSARIAL = {
   "both dark pieces, pale face": { board: ["10100", "10201", "10101"], red: ["11101", "10101", "11602"], black: ["11101", "11602", "10101"] },
   "scarlet on black, dark mode": { board: ["10101", "10101", "11200"], red: ["11200", "10100", "11200"], black: ["11200", "10101", "11200"] },
   "green on red": { board: ["10200", "10200", "#2e8b57"], red: ["#2e8b57", "10200", "#2e8b57"], black: ["10200", "#2e8b57", "10200"] },
+  "face and lines all but equal": { board: ["10802", "#6f5034", "#735538"], red: ["#6f5034", "#735538", "#6f5034"], black: ["#735538", "#6f5034", "#735538"] },
+  "black on black": { board: ["#000000", "#000000", "#000000"], red: ["#000000", "#000000", "#000000"], black: ["#000000", "#000000", "#000000"] },
+  "white on white": { board: ["#ffffff", "#ffffff", "#ffffff"], red: ["#ffffff", "#ffffff", "#ffffff"], black: ["#ffffff", "#ffffff", "#ffffff"] },
+  "saturated yellow lines on white": { board: ["#ffe600", "10100", "#ffe600"], red: ["#ffe600", "10100", "#ffe600"], black: ["#ffe600", "#ffe600", "10100"] },
+  "saturated yellow lines on black": { board: ["10101", "10101", "#ffe600"], red: ["#ffe600", "#ffe600", "10101"], black: ["#ffe600", "10101", "#ffe600"] },
+  "a mid-tone face (Bronze) with Gold lines": { board: ["10801", "10801", "13405"], red: ["13405", "13404", "10200"], black: ["13405", "11101", "13405"] },
+  "pure blue face, red lines": { board: ["#0000ff", "#0000ff", "#ff0000"], red: ["#ff0000", "#0000ff", "#ff0000"], black: ["#0000ff", "#ff0000", "#0000ff"] },
 };
-// a seeded generator, so a failing random design is the same design next run
-function* random(n, seed = 7) {
+// a seeded generator, so a failing random design is the same design next run: a quarter of its colors custom (any
+// hex), the rest the catalog's, or all the catalog's (custom = 0)
+function* random(n, seed = 7, custom = 0.25) {
   let s = seed;
   const r = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
   const codes = CATALOGUE.colours.map(e => e.code);
-  const colour = () => r() < 0.75 ? codes[Math.floor(r() * codes.length)] : "#" + Math.floor(r() * 0xffffff).toString(16).padStart(6, "0");
+  const colour = () => r() >= custom ? codes[Math.floor(r() * codes.length)] : "#" + Math.floor(r() * 0xffffff).toString(16).padStart(6, "0");
   for (let i = 0; i < n; i++) yield { board: [colour(), colour(), colour()], red: [colour(), colour(), colour()], black: [colour(), colour(), colour()] };
 }
 const fails = d => D.audit(D.palette(mats(d))).filter(r => !r.ok)
@@ -91,19 +99,72 @@ test("every pair reads on the studio's themes, on designs built to break it, and
   for (const d of random(400)) assert.deepEqual(fails(d), [], JSON.stringify(d));
   // and every pair the contract names is checked
   const checked = new Set(D.PAIRS.map(p => p[1]));
-  for (const k of ["on-face", "on-face-soft", "on-face-strong", "reading", "ink", "ink-soft", "mark-ink", "edge", "act-edge", "on-act", "bronze", "red"]) {
+  for (const k of ["on-face", "on-face-soft", "on-face-prose", "on-face-strong", "reading", "ink", "ink-soft", "mark-ink", "edge", "act-edge",
+    "on-act", "bronze", "red"]) {
     assert.ok(checked.has(k), k);
   }
-  // the slab's text on the face and on its shade; the button's text on its fill and pressed
-  for (const k of ["on-face-soft", "on-face-strong", "reading"]) assert.deepEqual(D.PAIRS.filter(p => p[1] === k).map(p => p[2]), ["face", "face-lo"], k);
+  // the slab's text on the face and on its shade, and the lines' color (the mark) on its rubbing too; the button's
+  // text on its fill and pressed
+  const on = k => D.PAIRS.filter(p => p[1] === k).map(p => p[2]);
+  for (const k of ["on-face-prose", "reading"]) assert.deepEqual(on(k), ["face", "face-lo"], k);
+  assert.deepEqual(on("on-face-soft"), ["face", "face-lo", "face-wash"]);
+  assert.deepEqual(on("on-face-strong"), ["face", "face-lo"]);
   // the lines' colour on a hovered or pressed thing too, and an outline control's edge on the slab and its shade
-  assert.deepEqual(D.PAIRS.filter(p => p[1] === "on-face").map(p => p[2]), ["face", "face-lo", "face-wash", "face-lo-wash"]);
-  assert.deepEqual(D.PAIRS.filter(p => p[1] === "face-edge").map(p => p[2]), ["face", "face-lo"]);
-  assert.deepEqual(D.PAIRS.filter(p => p[1] === "on-act").map(p => p[2]), ["act", "act-hover"]);
-  // the page's text, marks and outlines are checked on every surface they sit on: the table, its alternate, the colophon
-  for (const k of ["ink", "ink-soft", "mark-ink", "edge", "bronze", "red"]) {
-    assert.deepEqual(D.PAIRS.filter(p => p[1] === k).map(p => p[2]), ["ground", "ground-2", "colophon"], k);
+  assert.deepEqual(on("on-face"), ["face", "face-lo", "face-rubbing", "face-wash", "face-lo-wash"]);
+  assert.deepEqual(on("face-edge"), ["face", "face-lo"]);
+  assert.deepEqual(on("on-act"), ["act", "act-hover"]);
+  // the page's text and marks are checked on every surface they sit on: the table, its alternate, the colophon and a
+  // rubbing they may cross; its outlines on the first three
+  for (const k of ["ink", "ink-soft", "mark-ink", "bronze", "red"]) assert.deepEqual(on(k), ["ground", "ground-2", "colophon", "rubbing"], k);
+  assert.deepEqual(on("edge"), ["ground", "ground-2", "colophon"]);
+  // at the floors: running text 7, secondary 5, the lines and controls' words 4.5, display type and outlines 3
+  const floor = (k, bg) => D.PAIRS.find(p => p[1] === k && p[2] === bg)[3];
+  assert.deepEqual([floor("ink", "ground"), floor("on-face-prose", "face"), floor("ink-soft", "ground"), floor("reading", "face"),
+    floor("on-face", "face"), floor("mark-ink", "ground"), floor("edge", "ground"), floor("bronze", "ground")], [7, 7, 5, 5, 4.5, 3, 3, 5]);
+});
+
+test("readable by construction, for any design a reader can make (Alex, 2026-12-02: \"this stuff is hard to read\")", t => {
+  // the studio's themes, the designs built to break it, 600 random designs of the catalog's own filaments and 400 with
+  // custom colors among them, each in light and dark: every pair at its floor (or, where no color can reach it, black
+  // or white, whichever reads best), every watermark between 1.1 and 1.3:1, running text calm
+  const designs = [...STUDIO.themes.map(th => [th.id, th]), ...Object.entries(ADVERSARIAL),
+    ...[...random(600, 23, 0)].map((d, i) => ["catalog " + i, d]), ...[...random(400, 29)].map((d, i) => ["custom " + i, d])];
+  let reached = 0, pairs = 0, marks = 0;
+  const reachedBy = new Map();
+  for (const [name, d] of designs) {
+    const m = mats(d), p = D.palette(m), rows = D.audit(p);
+    assert.deepEqual(rows.filter(r => !r.ok).map(r => `${r.where} ${r.fg} on ${r.bg}: ${r.wcag.toFixed(2)}, floor ${r.floor}`), [], name);
+    pairs += rows.filter(r => !r.watermark).length; marks += rows.filter(r => r.watermark).length;
+    for (const r of rows.filter(r => r.reach && r.bg === "face")) { reached++; reachedBy.set(r.fg, (reachedBy.get(r.fg) || 0) + 1); }
+    // the watermarks: each the surface it lies on, moved in lightness only
+    for (const [w, k, bg] of [["face", "face-rubbing", "face"], ["light", "rubbing", "ground"], ["dark", "rubbing", "ground"]]) {
+      const c = D.contrast(p[w][k], p[w][bg]);
+      assert.ok(c >= D.WATERMARK.min && c <= D.WATERMARK.max, `${name}: ${w} ${k} ${p[w][k]} on ${p[w][bg]} at ${c.toFixed(3)}`);
+    }
+    // the slab's rubbing: the face with a little of its lines' hue (the old 9 %), a step toward them in lightness
+    const [fl] = D.oklch(p.face.face), [, tc, th] = D.oklch(D.mix(p.face.face, D.fit(m.board[2].hex, p.face.face, 4.5), 0.09));
+    const [rl, rc, rh] = D.oklch(p.face["face-rubbing"]);
+    if (tc > 0.02 && rc > 0.02) assert.ok(Math.abs(((rh - th + 540) % 360) - 180) < 6, `${name}: the slab's rubbing keeps the face's hue`);
+    assert.ok(rl !== fl, name);
+    // running text is calm: the writing's chroma held to CALM (black or white where it had to go that far)
+    for (const [w, k] of [["light", "ink"], ["dark", "ink"], ["face", "on-face-prose"]]) {
+      const [, c] = D.oklch(p[w][k]);
+      assert.ok(c <= Math.max(D.CALM.light, D.CALM.dark) + 0.004, `${name}: ${w} ${k} ${p[w][k]} at chroma ${c.toFixed(3)}`);
+    }
   }
+  // the share of designs whose slab can't carry 7:1 in any color (a mid-tone face): said, not hidden
+  t.diagnostic(`${designs.length} designs x light and dark: ${pairs} pairs at their floors, ${marks} watermarks in 1.1-1.3:1; ` +
+    `${reached} face pairs at black or white because no color reaches the floor (${[...reachedBy].map(([k, n]) => `${k} ${n}`).join(", ") || "none"})`);
+  // the first theme and Cinnabar and gold (Alex's phone): the slab's running text is the lines' own hue, calm, at 7:1
+  for (const id of ["cocoa", "cinnabar"]) {
+    const p = D.palette(mats(STUDIO.themes.find(th => th.id === id)));
+    assert.ok(D.contrast(p.face["on-face-prose"], p.face.face) >= 7, id);
+    assert.ok(!["#000000", "#FFFFFF"].includes(p.face["on-face-prose"]), `${id}: a color of its own`);
+  }
+  // Cinnabar's dark page: long text a calm gold, its headings and marks the Gold itself
+  const cin = D.palette(mats(STUDIO.themes.find(th => th.id === "cinnabar")));
+  assert.equal(cin.dark["mark-ink"], "#F4A925");
+  assert.ok(D.oklch(cin.dark.ink)[1] <= D.CALM.dark + 0.002 && Math.abs(D.oklch(cin.dark.ink)[2] - D.oklch("#F4A925")[2]) < 8);
 });
 
 test("the board's own colours stay true: the face, the case, the buttons, and whatever already reads", () => {
@@ -118,8 +179,10 @@ test("the board's own colours stay true: the face, the case, the buttons, and wh
       const [body, top, glyph] = piece.map(x => x.hex), lt = D.oklch(top)[0], lg = D.oklch(glyph)[0];
       const writing = lt === lg || (w === "light" ? lt > lg : lt < lg) ? glyph : top;
       const on = [p[w].ground, p[w]["ground-2"], p[w].colophon];
-      if (D.reads(writing, on, 3)) assert.equal(p[w]["mark-ink"], writing, `${w} mark ${tag}`);
-      if (D.reads(writing, on, 7)) assert.equal(p[w].ink, writing, `${w} ink ${tag}`);
+      const rub = p[w].rubbing, quiet = D.calm(writing, D.CALM[w]);
+      if (D.reads(writing, [...on, rub], 3)) assert.equal(p[w]["mark-ink"], writing, `${w} mark ${tag}`);
+      // running text is the writing made calm, itself where that reads
+      if (D.reads(quiet, [on[0], on[1], rub, [on[2], 5]], 7)) assert.equal(p[w].ink, quiet, `${w} ink ${tag}`);
       if (D.reads(body, on.slice(0, 2), 3)) assert.equal(p[w]["act-edge"], body, `${w} button edge ${tag}`);
       if (D.reads(top, body, 4.5)) assert.equal(p[w]["on-act"], top, `${w} button text ${tag}`);
     }
@@ -143,7 +206,7 @@ test("the page is the table: light mode the red piece's side at L 0.80-0.88, dar
       if (!src) assert.ok(got[1] < 0.006, `${w} ground neutral ${tag}`);
       // the rubbing is there, and faint
       const k = D.contrast(p[w].rubbing, p[w].ground);
-      assert.ok(k > 1.1 && k < 1.6, `${w} rubbing at ${k.toFixed(2)} ${tag}`);
+      assert.ok(k >= D.WATERMARK.min && k <= D.WATERMARK.max, `${w} rubbing at ${k.toFixed(2)} ${tag}`);
     }
   }
   // Cocoa: a black writing on a tan table in light mode (the renders' table), Beige writing on a warm black in dark mode
@@ -156,8 +219,8 @@ test("the page is the table: light mode the red piece's side at L 0.80-0.88, dar
 test("the chrome's custom properties: the contract's names, the face's as colours, the page's as light-dark() pairs", () => {
   const v = D.chrome(mats(STUDIO.themes[2]));
   assert.deepEqual(Object.keys(v), D.CHROME);
-  assert.deepEqual(D.CHROME, ["--face", "--on-face", "--on-face-soft", "--on-face-strong", "--reading", "--case", "--face-lo", "--face-edge",
-    "--face-wash", "--face-lo-wash", "--ground",
+  assert.deepEqual(D.CHROME, ["--face", "--on-face", "--on-face-soft", "--on-face-prose", "--on-face-strong", "--reading", "--case", "--face-lo",
+    "--face-edge", "--face-wash", "--face-lo-wash", "--face-rubbing", "--ground",
     "--ground-2", "--colophon", "--ink", "--ink-soft", "--mark-ink", "--rubbing", "--edge", "--act", "--on-act", "--act-edge", "--act-hover",
     "--bronze", "--red", "--tex-damp"]);
   for (const k of D.FACE_TOKENS) assert.match(v["--" + k], /^#[0-9A-F]{6}$/, k);
@@ -204,7 +267,10 @@ test("the cached look's version is the one every first-paint check names", () =>
   for (const f of sites) {
     const found = [...read(f).matchAll(/\bl\.v ?[!=]== ?(\d+)/g)].map(m => +m[1]);
     if (f.endsWith(".html")) assert.ok(found.length, f);
-    for (const v of found) { assert.equal(v, D.VERSION, f); n++; }
+    // this version, or at first paint the one before as well (design.js carried(): no flash for a returning reader)
+    for (const v of found) { assert.ok(v === D.VERSION || v === D.PREVIOUS, `${f}: version ${v}`); n++; }
+    if (found.length) assert.ok(found.includes(D.VERSION), f);
+    if (f.endsWith(".html")) assert.deepEqual([...new Set(found)].sort(), [D.PREVIOUS, D.VERSION].sort(), `${f}: the first paint takes the look before`);
   }
   assert.ok(n >= 13, `${n} checks of the version`);
 });
@@ -293,4 +359,85 @@ test("the mode is the reader's choice where kept, else the system's; applying it
   // site.css turns :root[data-theme] into the color-scheme that picks every light-dark() pair
   const css = read("docs/css/site.css");
   assert.ok(css.includes(":root[data-theme=light]{color-scheme:light}") && css.includes(":root[data-theme=dark]{color-scheme:dark}"));
+});
+
+// --- readable whatever paints the page ---------------------------------------------------------------------------------
+
+test("every page says it draws its own light and dark, so a dark-mode extension leaves it alone", () => {
+  // Alex's phone, 2026-12-02: a dark-mode extension's dynamic theme (its colors match Dark Reader's formulas) turned the
+  // faint rubbings cream under the words and the buttons brown; the site has its own dark mode, and Dark Reader honors
+  // the lock (whether his extension does is not proved here)
+  const pages = readdirSync(new URL("../docs/", import.meta.url)).filter(f => f.endsWith(".html"));
+  for (const dirName of ["", "zh-hant/", "zh-hans/"]) {
+    for (const f of pages) {
+      const path = "docs/" + dirName + f;
+      let html;
+      try { html = read(path); } catch (e) { if (dirName) continue; throw e; }
+      const head = html.slice(0, html.indexOf("</head>"));
+      // (the generated pages write their attributes in another order, and close the tag)
+      assert.match(head, /<meta (?=[^>]*\bname="color-scheme")(?=[^>]*\bcontent="light dark")[^>]*>/, path);
+      assert.match(head, /<meta name="darkreader-lock"\s*\/?>/, path);
+    }
+  }
+});
+
+test("a rubbing or a drawing in a slab is a watermark: the watermark tokens, never a filament's color or an opacity", () => {
+  // every rule that paints a decorative layer (a rubbing, the Build head's drawing, Learn's head hairlines) paints it
+  // in --rubbing (on the page) or --face-rubbing (on the slab), which design.js holds to 1.1-1.3:1 on what they lie on
+  const css = readdirSync(new URL("../docs/css/", import.meta.url)).filter(f => f.endsWith(".css"))
+    .map(f => [f, read("docs/css/" + f).replace(/\/\*[\s\S]*?\*\//g, "")]);
+  let n = 0;
+  for (const [f, text] of css) {
+    for (const m of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!/(^|[\s,>])\.(rub|bgrid|lgrid)\b/.test(m[1])) continue;
+      for (const d of m[2].matchAll(/(?:^|;)\s*(fill|stroke)\s*:\s*([^;]+)/g)) {
+        n++;
+        assert.match(d[2].trim(), /^(none|var\(--(face-)?rubbing\))$/, `${f}: ${m[1].trim()} ${d[1]}:${d[2]}`);
+      }
+      assert.doesNotMatch(m[2], /(^|;)\s*(opacity|fill-opacity|stroke-opacity)\s*:/, `${f}: ${m[1].trim()} fades a watermark`);
+    }
+  }
+  assert.ok(n >= 6, `${n} watermark paints`);
+});
+
+test("below 1024 px a page head's rubbing adds no height: beside the mark at the slab's top right, the drawing hidden", () => {
+  // Alex, 2026-12-02: a room at the slab's foot for the rubbing left a blank stretch under the buttons. The head is as
+  // tall as its words: nothing pads a page head for its rubbing, which is placed from the head's top (under the bar, to
+  // the mark's foot, 1.58em of a mark at display size) and cut by the slab's right edge; the Build head's drawing is
+  // hidden there. (The readability pass measures each head against main's, 320 to 428 px, in three languages.)
+  const css = f => read("docs/css/" + f).replace(/\/\*[\s\S]*?\*\//g, "");
+  const media = (text, q) => [...text.matchAll(/@media\(([^)]*)\)\{((?:[^{}]|\{[^{}]*\})*)\}/g)].filter(m => m[1] === q).map(m => m[2]).join("");
+  const site = css("site.css"), phone = media(site, "max-width:1023px");
+  for (const f of readdirSync(new URL("../docs/css/", import.meta.url)).filter(f => f.endsWith(".css"))) {
+    assert.doesNotMatch(css(f), /--rub-room/, f);
+    for (const m of css(f).matchAll(/([^{}]*\.phead[^{}]*)\{([^{}]*)\}/g)) {
+      if (/:has\([^)]*\.rub/.test(m[1])) assert.doesNotMatch(m[2], /padding/, `${f}: ${m[1].trim()} pads a head for its rubbing`);
+    }
+  }
+  const rule = phone.match(/\.phead > \.rub,\.phead > \.wrap > \.rub\{([^}]*)\}/);
+  assert.ok(rule, "the phone rule for a head's rubbing");
+  assert.match(rule[1], /right:-[\d.]+em/); assert.match(rule[1], /height:calc\(1\.58em \+ var\(--band-top\) - 10px\)/);
+  assert.match(phone, /\.phead > \.rub\{top:calc\(var\(--nav-h\) \+ 10px\)\}/);
+  assert.match(phone, /\.phead > \.wrap > \.rub\{top:calc\(10px - var\(--band-top\)\)\}/);
+  assert.match(media(css("build.css"), "max-width:1023px"), /\.bgrid\{display:none\}/);
+});
+
+test("a chapter's rubbing lies wholly inside its chapter: cut only by an outer edge, never by a flat line mid-page", () => {
+  // Alex, 2026-12-02 (iPhone, home): Play's ancient 將 was cut by a flat line at its chapter's top until it scrolled
+  // under the stage. Outside a page head (whose rubbing the slab's own rounded edge may cut), no rule places a rubbing
+  // above or below its box: no negative top or bottom, no transform. (The readability pass checks every rubbing's ink
+  // against its clipping box in the browser, every page, 320 to 1440 px, three languages.)
+  const HEADS = /\.(phead|lhead|bhead|cphead|srchead|shead)\b/;
+  let n = 0;
+  for (const f of readdirSync(new URL("../docs/css/", import.meta.url)).filter(f => f.endsWith(".css"))) {
+    const text = read("docs/css/" + f).replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const m of text.matchAll(/([^{}]*\.rub\b[^{}]*)\{([^{}]*)\}/g)) {
+      const sel = m[1].trim().split(",").filter(s => /\.rub\b/.test(s) && !HEADS.test(s));
+      if (!sel.length) continue;
+      n++;
+      assert.doesNotMatch(m[2], /(^|;)\s*(top|bottom)\s*:\s*(-|calc\(\s*-)/, `${f}: ${sel.join(",")} rises out of its box`);
+      assert.doesNotMatch(m[2], /(^|;)\s*transform\s*:/, `${f}: ${sel.join(",")} is moved by a transform`);
+    }
+  }
+  assert.ok(n >= 5, `${n} chapter and panel rubbing rules`);
 });

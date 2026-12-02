@@ -23,7 +23,7 @@ const T = window.XQ_T || {}, t = s => T[s] || s;
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: the system's mode, no design */ }
 const root = document.documentElement, bar = document.querySelector(".site-nav");
-const design = () => import("./design.js?v=ca60d10b52");
+const design = () => import("./design.js?v=c8fe28595e");
 const PHONE = matchMedia("(max-width: 640px)");
 
 // --- the mode ------------------------------------------------------------------------------------------------------
@@ -205,7 +205,7 @@ document.querySelectorAll(".site-nav details.langs .langmenu").forEach(menu => {
 const wanted = storage => {
   try {
     const s = storage.getItem("xq-studio"), l = s && JSON.parse(storage.getItem("xq-look") || "null");
-    return !!s && !(l && l.v === 2 && !l.custom && l.key === s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&"));
+    return !!s && !(l && l.v === 3 && !l.custom && l.key === s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&"));
   } catch (e) { return false; }
 };
 if (store && wanted(store)) design().then(D => D.start()).catch(() => {});

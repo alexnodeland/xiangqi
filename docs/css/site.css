@@ -43,18 +43,25 @@
      OKLCH lightness only, so the face, the case and the buttons' Bronze stay true. The ground: the table at L 0.84 in
      the Beige's hue, and at L 0.20 in the case's (the black top has none). Every other colour of the chrome derives
      from these; no component names a colour of its own */
-  --face:#6F5034;--on-face:#F7E6DE;--on-face-soft:#DEC8B8;--on-face-strong:#FFFFFF;--reading:#D7CCAE;--case:#D3B7A7;--face-lo:#523519;
-  --face-edge:#C6AF9F;--face-wash:#7E6147;--face-lo-wash:#64482F;
+  --face:#6F5034;--on-face:#F7E6DE;--on-face-soft:#F9E2D2;--on-face-prose:#FFFAF8;--on-face-strong:#FFFFFF;--reading:#E0D5B7;--case:#D3B7A7;
+  --face-lo:#523519;--face-edge:#C6AF9F;--face-wash:#7E6147;--face-lo-wash:#64482F;--face-rubbing:#7B5C42;
   --ground:light-dark(#D7C7BF,#211209);--ground-2:light-dark(#E4D4CC,#2C1C13);--colophon:light-dark(#D7C5BC,#2D1D13);
-  --ink:light-dark(#1E1D1C,#F7E6DE);--ink-soft:light-dark(#59534F,#9A8980);--mark-ink:light-dark(#1E1D1C,#F7E6DE);
-  --rubbing:light-dark(#C6AE99,#322418);--edge:light-dark(#756D68,#7A685E);
+  --ink:light-dark(#1E1D1C,#F7E6DE);--ink-soft:light-dark(#48423E,#A4938A);--mark-ink:light-dark(#1E1D1C,#F7E6DE);
+  --rubbing:light-dark(#CDB4A0,#322417);--edge:light-dark(#756D68,#7A685E);
   --act:light-dark(#847D48,#847D48);--on-act:light-dark(#190E09,#11100F);--act-edge:light-dark(#78713C,#847D48);--act-hover:light-dark(#968F5A,#968F5A);
-  --bronze:light-dark(#6E4F12,#D6B26A);--red:light-dark(#A22017,#FF8B7C);
-  /* derived: the warm dark the shadows are made of; an outline control's edge on the face; a rubbing on the face (the
-     face's shade for popovers and menus, --face-lo, and the button pressed, --act-hover, are the contract's: each a
-     step away from what is written on it, so it only ever reads better) */
+  --bronze:light-dark(#5A3E00,#D6B26A);--red:light-dark(#8B0000,#FF8B7C);
+  /* what each is for (design.js FLOOR, WATERMARK, CALM: Alex, 2026-12-02, "this stuff is hard to read"): running text
+     (--ink on the page, --on-face-prose on the slab: ledes, paragraphs, notes) at 7:1 on every surface it sits on, the
+     writing's own hue made calm; secondary text (--ink-soft, --on-face-soft, --reading) at 5:1; the lines' color and
+     a control's words at 4.5:1; display type (--mark-ink for marks and headings on the page, --on-face on the slab),
+     outlines and edges at 3:1, the filament's own color. A rubbing (--rubbing on the page, --face-rubbing on the slab,
+     which the Build head's drawing shares) is a watermark: 1.1-1.3:1 against what it lies on, a step toward what is
+     written there, never under a word but a mark at display size, which holds 3:1 on it (the page's words hold their
+     floors on its rubbing too).
+     derived: the warm dark the shadows are made of (the face's shade for popovers and menus, --face-lo, and the button
+     pressed, --act-hover, are the contract's: each a step away from what is written on it, so it only ever reads
+     better) */
   --shade:color-mix(in oklab,var(--face),#000 62%);
-  --rubbing-brown:color-mix(in oklab,var(--on-face) 9%,var(--face));
   /* texture: the material of the face's filament line, barely (docs/css/materials.css sets --tex by the root's
      xq-mat-* class); nothing without it, and the page is finished without it */
   /* the names the other pages still use (phase 2 moves them onto the contract): each is the contract's */
@@ -127,6 +134,15 @@
   --ease:cubic-bezier(.2,.7,.2,1);--t-hand:200ms;
   --pad:max(5vw,16px);--nav-h:59px}  /* the bar: 58 px and its 1 px rule */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* the site's own dark mode, said in every way a dark-mode extension can read before it repaints a page: the color-scheme
+   meta in each head, the property above, and here the system's preference as a media query, which sets the side the
+   page shows while the reader hasn't chosen one (what light-dark() does already, said outright); the page's ground on
+   the root, which is also the canvas a phone shows past the page's ends. Noir (Safari) leaves a site with a built-in
+   dark mode alone but doesn't publish how it tells (getnoir.app/faq; its App Store notes); Dark Reader honors
+   <meta name="darkreader-lock"> (Alex's phone, 2026-12-02: an extension recolored the site's own dark mode) */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark}}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light}}
+html{background-color:var(--bg)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 12px)}
 body{background:var(--bg);color:var(--ink);font:var(--fs-body)/1.65 var(--sans);overflow-x:clip;margin:0}
@@ -146,12 +162,15 @@ h1,h2,h3,h4{font-family:var(--kai);font-weight:700;margin:0;letter-spacing:0;tex
 /* one size for a page's title wherever it sits, a brown title band or a light one */
 h1{font-size:var(--fs-h1);line-height:1.12}
 h2{font-size:var(--fs-h2);line-height:1.15;margin-bottom:.5em}
+/* a section's heading is display type: the writing's own color on the page (--mark-ink, 3:1 and more), the lines' on
+   the slab; the words under it are the calm --ink */
+.head > h2{color:var(--mark-ink)}.brown .head > h2{color:inherit}
 /* the brush at display size reads finer than bold: titles and headings from 30 px, and every mark at display size */
 h1,h2,.say.disp b,.river .say b{font-weight:400}
 h3{font-size:var(--fs-h3);line-height:1.25;margin-bottom:.35em}
 p{max-width:66ch}
 /* a lede never ends on one short word or a lone character (copy pass 2 set each page's; this is every page's) */
-.lede{font-size:var(--fs-lede);color:var(--line2);text-wrap:pretty}
+.lede{font-size:var(--fs-lede);color:var(--on-face-prose);text-wrap:pretty}
 .mute{color:var(--mute)}
 .small{font-size:var(--fs-sm)}
 /* one focus ring for everything a hand or a key can reach: bronze on the light bands, white on the brown */
@@ -187,8 +206,9 @@ p{max-width:66ch}
 .langs{position:relative;flex:none}
 .langs summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:var(--bar-ink);
   border-radius:var(--r-sm);padding:var(--sp-2) 6px;min-width:44px;min-height:44px;user-select:none;font:400 var(--fs-ui)/1 var(--kai);white-space:nowrap}
-.langs summary .sl{opacity:.45}
-:root[lang=en] .langs summary .zh,:root:not([lang=en]) .langs summary .en{opacity:.62}
+/* (the other language and the slash in the bar's secondary color, which holds its floor on the bar's ground, the slab
+   and the slab's wash; an opacity dimmed them below it: 3.6:1 and 2.6:1 on a pressed summary) */
+.langs summary .sl,:root[lang=en] .langs summary .zh,:root:not([lang=en]) .langs summary .en{color:var(--bar-mute)}
 .langs[open] summary{background:var(--bar-wash)}
 .langs summary::-webkit-details-marker{display:none}
 /* the menu: a title row with its × (terms.js adds it), then a row for each language (English, 简体中文, 繁體中文, and as
@@ -420,13 +440,23 @@ p{max-width:66ch}
 .phead,.chapter{position:relative;overflow:clip}
 .say.disp{font-size:var(--fs-disp);margin-left:-.04em}
 .rub{position:absolute;z-index:0;height:var(--rub-h,64vh);width:auto;aspect-ratio:1;fill:var(--rubbing);pointer-events:none}
-.brown .rub{fill:var(--rubbing-brown)}
+.brown .rub{fill:var(--face-rubbing)}
 .phead > .wrap:not(.hero){position:relative;z-index:1}
 .phead .rub{right:var(--rub-r,auto);top:var(--rub-t,auto);bottom:var(--rub-b,auto)}
 .phead .wrap .rub{z-index:-1}  /* a rubbing in the words' box lies under them */
 .phead .head{margin:0;gap:clamp(6px,1vw,14px)}
+/* below 1024 px a head's words run the slab's width, so its rubbing sits beside the mark at the slab's top right: from
+   just under the bar to the foot of the mark (a mark is 2.14em wide and 1.58em tall at its size, in every language), so
+   the bar, the readings, the title and every word below are clear of it, and the slab's right edge cuts it like a
+   rubbing. The slab is no taller than its words (Alex, 2026-12-02: the rubbing under the note and the buttons, and then
+   no blank room for it at the foot) */
+@media(max-width:1023px){
+  .phead > .rub,.phead > .wrap > .rub{font-size:var(--fs-disp);left:auto;bottom:auto;right:-.3em;height:calc(1.58em + var(--band-top) - 10px)}
+  .phead > .rub{top:calc(var(--nav-h) + 10px)}
+  .phead > .wrap > .rub{top:calc(10px - var(--band-top))}
+}
 .phead h1{font:400 var(--fs-title)/1.06 var(--kai);color:var(--on-face);max-width:12em}
-.phead .lede{max-width:54ch;margin:clamp(14px,1.8vw,22px) 0 0;color:var(--on-face-soft)}
+.phead .lede{max-width:54ch;margin:clamp(14px,1.8vw,22px) 0 0;color:var(--on-face-prose)}
 .phead .status{margin-top:clamp(14px,1.8vw,22px)}
 @media(min-width:1024px){.ph-words{grid-column:1/7}}
 
@@ -572,8 +602,8 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
   .hero .lin figcaption{min-height:4.4em}
   .phead:has(.hero){padding-bottom:calc(var(--band-y) * .9)}}
 @media(min-width:641px) and (max-width:1023px){.lin{--lin-h:min(var(--monument),32svh,80vw)}}
-.status{margin:18px 0 0;font-size:var(--fs-ui);color:var(--line2);border-left:3px solid var(--bronze-lt);padding-left:var(--sp-3)}
-.band:not(.brown) .status{color:var(--mute);border-left-color:var(--bronze)}
+.status{margin:18px 0 0;font-size:var(--fs-ui);color:var(--on-face-prose);border-left:3px solid var(--bronze-lt);padding-left:var(--sp-3)}
+.band:not(.brown) .status{color:var(--ink);border-left-color:var(--bronze)}
 .band:not(.brown) .head .slash{color:var(--mute)}
 .btns{display:flex;gap:var(--sp-3);flex-wrap:wrap;margin-top:26px}
 .btn{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border-radius:var(--r-pill);font:700 var(--fs-md)/1 var(--kai);text-decoration:none;
@@ -638,13 +668,16 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
 .chapter .head{order:1;position:relative;margin:0;gap:14px}
 .ch-body p{order:2;margin:0}
 .ch-body .btns{order:4;margin:0}
+/* the Design chapter's note after its button: while the set sweeps through the studio's other colorways it steps
+   aside (js/story.js), and the room it keeps is at the chapter's foot, not between the words and the button */
+.ch-body .xq-note{order:5}
 .chapter .say.mark.disp{color:var(--mark)}
 @media(max-width:640px){.pm{--pm-g:5px;--pm-a:10px}}
-/* the rubbing: the chapter's character in its oldest form, behind and beside its mark and never under the heading or
-   the words: its foot on the mark's, it rises above it and spreads toward the page's outer edge, which may cut it (a
-   band's edge never does) */
+/* the rubbing: the chapter's character in its oldest form, beside its mark at the mark's height (a mark is two
+   characters, 2.14em at its size, in every language), so it never lies under a reading, the heading or the words, and
+   the page's edge may cut it (Alex, 2026-12-02: a rubbing under the readings made them hard to read) */
 .chapter > .wrap{position:relative;z-index:0}  /* the rubbings lie under everything in it */
-.chapter .head .rub{z-index:-1;font-size:var(--fs-disp);height:2.1em;left:0;top:-.55em;transform:translateX(-50%)}
+.chapter .head .rub{z-index:-1;font-size:var(--fs-disp);height:1.6em;left:2.26em;top:0}
 @media(min-width:1024px){
   .chapter .g9{display:grid;gap:0 var(--gut);align-items:start}
   .ch-words,.ch-body{display:block}
@@ -765,6 +798,8 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
   .story-half .head{flex-direction:row;align-items:flex-end;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px}
   .story-half .head h2{font-size:clamp(26px,7.4vw,32px);margin:0 0 .12em}
   .story-half .chapter .say.mark.disp,.story-half .chapter .head .rub{font-size:var(--mark-fs)}
+  /* the heading sits beside the mark here: the rubbing keeps to the band above it, the height of a character */
+  .story-half .chapter .head .rub{height:.9em}
   .story-half .hand .hint{display:none}  /* the button turns it; the drag needs no line on a phone */
 }
 @media(max-width:1023px) and (max-height:600px){.story-half{--stage-h:38svh;--words-gap:8px;--mark-fs:clamp(50px,15vw,56px)}
@@ -786,7 +821,7 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
 @media(max-width:1023px) and (max-height:340px) and (orientation:landscape){
   .story-half{--mark-fs:40px}
   .story-half .head{margin-bottom:6px}
-  .story-half .head h2{font-size:22px}
+  .story-half .head h2{font-size:22px;color:var(--ink)}  /* under 24 px a heading is body-size: the running text's 7:1, not display type's 3 */
   .story-half .ch-body{row-gap:6px}
   .story-half .ch-body p{font-size:var(--fs-sm);line-height:1.38}
   .story-half .ch-body :is(.status,.xq-note){font-size:var(--fs-xs)}
@@ -839,7 +874,7 @@ dialog.viewer .xclose{margin-right:-10px}
 
 /* how to play */
 .play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,64px);align-items:start}
-.play .lede{color:var(--mute)}
+.play .lede{color:var(--ink)}
 .rules{margin:0;padding:0;list-style:none;display:grid;gap:14px}
 .rules li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:var(--sp-3);align-items:start}
 .rules .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--board);color:var(--line);font:700 var(--fs-body)/1 var(--kai)}
@@ -966,7 +1001,7 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
 .tc-word{font:700 22px/1.2 var(--kai);color:var(--on-face-strong)}
 .tc-rd{color:var(--line2);align-self:center}
 .tc-alt{font:400 var(--fs-sm)/1.2 var(--kai);color:var(--line2);align-self:center;display:inline-flex;gap:var(--sp-2)}
-.tc-def{margin:10px 0 0;color:var(--line2);font-size:14.5px;max-width:none;text-wrap:pretty}
+.tc-def{margin:10px 0 0;color:var(--on-face-prose);font-size:14.5px;max-width:none;text-wrap:pretty}
 
 /* --- the colophon: short. The 象棋 mark and its one line; one quiet row of what a reader may still want (the code, the
    release, a print to report, the sources and credits: the bar has the pages and the look); on a phone the licenses
@@ -1058,6 +1093,8 @@ a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent
 img.xq-lin{clip-path:circle(47.83%);filter:url(#xq-lin0)}
 .xq-tiles img.xq-lin{filter:url(#xq-lin)}
 .xq-note{display:none;margin:10px 0 0;font-size:var(--fs-sm);line-height:1.5;color:var(--mute)}
+/* the landing page's Design note, while the set sweeps through the studio's other colorways (js/story.js) */
+.xq-note{transition:opacity var(--t-hand) var(--ease),visibility var(--t-hand)}.xq-note.away{opacity:0;visibility:hidden}
 .xq-saved .xq-note{display:block}
 .xq-note .xq-was,.xq-orig .xq-note .xq-now{display:none}
 .xq-orig .xq-note .xq-was{display:inline}

@@ -153,10 +153,16 @@ test("the mode is site.css's to show: data-theme picks every light-dark() pair, 
   assert.ok(css.includes(":root[data-theme=dark] .look-chip .coin .face+.face{visibility:visible}"));
   assert.ok(css.includes("@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .look-chip .coin .face{visibility:hidden}"));
   // and nothing else asks the system which mode it is in, which a reader's choice would not reach (the toggle inside the
-  // look is checked by bar.js from the mode shown, never by a media query)
+  // look is checked by bar.js from the mode shown, never by a media query): but the general's coin, and the side the page
+  // shows while the reader hasn't chosen one (the color-scheme a dark-mode extension reads, guarded so that a reader's
+  // choice still wins)
   for (const f of readdirSync(new URL("../docs/css/", import.meta.url))) {
     const c = read("docs/css/" + f).replace(/\/\*[\s\S]*?\*\//g, "");
-    for (const m of c.matchAll(/@media[^{]*prefers-color-scheme[^{]*\{([^{}]*)\{/g)) assert.match(m[1], /\.look-chip \.coin/, f);
+    for (const m of c.matchAll(/@media[^{]*prefers-color-scheme:(dark|light)[^{]*\{([^{}]*)\{([^{}]*)\}/g)) {
+      if (/\.look-chip \.coin/.test(m[2])) continue;
+      assert.equal(m[2], `:root:not([data-theme=${m[1] === "dark" ? "light" : "dark"}])`, f);
+      assert.equal(m[3], `color-scheme:${m[1]}`, f);
+    }
   }
   assert.match(read("docs/js/bar.js"), /b\.setAttribute\("aria-checked", String\(b\.dataset\.mode === shown\(\)\)\)/);
 });

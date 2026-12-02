@@ -244,7 +244,7 @@ document.querySelectorAll("details.langs").forEach(d => {
   const own = () => {
     try {
       const s = localStorage, d = s.getItem("xq-studio"), l = d && JSON.parse(s.getItem("xq-look") || "null");
-      return !!(l && l.v === 2 && l.custom && !s.getItem("xq-original") &&
+      return !!(l && (l.v === 3 || l.v === 2) && l.custom && !s.getItem("xq-original") &&  // (the one before too: design.js carried())
         l.key === d.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&"));
     } catch (e) { return false; }
   };
@@ -277,7 +277,7 @@ document.querySelectorAll("details.langs").forEach(d => {
       map.textContent = JSON.stringify(THREE_MAP);
       document.head.append(map);
     }
-    import("./renders.js?v=a2f24fbf66").then(m => m.start({ forAll: RENDERS_FOR_ALL })).catch(() => videos().forEach(release));
+    import("./renders.js?v=2790595fa9").then(m => m.start({ forAll: RENDERS_FOR_ALL })).catch(() => videos().forEach(release));
   };
   if (want()) go();
   else {  // a design saved or shown later: on this page (design.js) or in another tab (the studio's)
