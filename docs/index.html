@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="css/materials.css?v=9a2517a6fd">
 <script type="module" src="js/bar.js?v=528ed5bc4d"></script>
 <link rel="stylesheet" href="css/guide.css?v=4f79f756db">
-<style>/* the loops are 16:9 from the first paint, before a poster or a frame says so (they load as they near the screen); with reduced motion they keep the poster's shape until played, as they always have */@media(prefers-reduced-motion:no-preference){video[data-loop]{aspect-ratio:16/9;height:auto}}</style>
+<style>/* the loops are 16:9 from the first paint, before a poster or a frame says so (they load as they near the screen); with reduced motion they keep the poster's shape until played, as they always have */@media(prefers-reduced-motion:no-preference){video[data-loop]{aspect-ratio:16/9;height:auto}}/* a reader's design: a still of the story not in it yet is grey, never in the wrong colours (js/renders.js fades it in recoloured; s5, mid-sweep, is the studio's third theme for everyone) */:root.xq-saved:not(.xq-orig) .story-obj .poster img[data-render]:not([src^="blob:"]):not([data-own-colours]){filter:grayscale(1);opacity:.6;transition:filter .45s ease,opacity .45s ease}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -256,11 +256,11 @@
 <div class="story-half" id="story">
   <div class="story-stage"><div class="wrap">
     <div class="obj story-obj" id="storyObj" role="img" aria-label="The set itself. Its case lies shut on the table, then opens on the pieces in their wells and the guide in the lid. The pieces come out, the board turns over, and a game is set up.">
-      <div class="poster s0 on" data-at="0"><i></i><img src="img/story/s0.webp" alt="" width="1200" height="1200" decoding="async"></div>
-      <div class="poster s1" data-at="1"><i></i><img data-src="img/story/s1.webp" alt="" width="1200" height="1200" decoding="async"></div>
-      <div class="poster s2" data-at="2"><i></i><img data-src="img/story/s2.webp" alt="" width="1200" height="1200" decoding="async"></div>
-      <div class="poster s3" data-at="3"><i></i><img data-src="img/story/s3.webp" alt="" width="1200" height="1200" decoding="async"></div>
-      <div class="poster s4" data-at="4"><i></i><img data-src="img/story/s4.webp" alt="" width="1200" height="1200" decoding="async"></div>
+      <div class="poster s0 on" data-at="0"><i></i><img src="img/story/s0.webp" alt="" width="1200" height="1200" decoding="async" data-render="story-s0"></div>
+      <div class="poster s1" data-at="1"><i></i><img data-src="img/story/s1.webp" alt="" width="1200" height="1200" decoding="async" data-render="story-s1"></div>
+      <div class="poster s2" data-at="2"><i></i><img data-src="img/story/s2.webp" alt="" width="1200" height="1200" decoding="async" data-render="story-s2"></div>
+      <div class="poster s3" data-at="3"><i></i><img data-src="img/story/s3.webp" alt="" width="1200" height="1200" decoding="async" data-render="story-s3"></div>
+      <div class="poster s4" data-at="4"><i></i><img data-src="img/story/s4.webp" alt="" width="1200" height="1200" decoding="async" data-render="story-s4"></div>
     </div>
   </div></div>
 <section class="band chapter ch-learn" id="learn" data-t="0 2"><div class="wrap g9">
@@ -293,11 +293,11 @@
 <div class="story-half story-b">
   <div class="story-stage"><div class="wrap">
     <div class="obj story-obj" role="img" aria-label="The set takes on other colours. Then one chariot is lifted out and taken apart the way it was printed, around its steel disc and its magnet.">
-      <div class="poster s4 on" data-at="4"><i></i><img data-src="img/story/s4.webp" alt="" width="1200" height="1200" decoding="async"></div>
+      <div class="poster s4 on" data-at="4"><i></i><img data-src="img/story/s4.webp" alt="" width="1200" height="1200" decoding="async" data-render="story-s4"></div>
       <div class="poster s5" data-at="4.5"><i></i><img data-src="img/story/s5.webp" alt="" width="1200" height="1200" decoding="async"></div>
-      <div class="poster s8" data-at="5"><i></i><img data-src="img/story/s8.webp" alt="" width="1200" height="1200" decoding="async"></div>
-      <div class="poster s6" data-at="5.63"><i></i><img data-src="img/story/s6.webp" alt="" width="1200" height="1200" decoding="async"></div>
-      <div class="poster s7" data-at="6.4"><i></i><img data-src="img/story/s7.webp" alt="" width="1200" height="1200" decoding="async"></div>
+      <div class="poster s8" data-at="5"><i></i><img data-src="img/story/s8.webp" alt="" width="1200" height="1200" decoding="async" data-render="story-s8"></div>
+      <div class="poster s6" data-at="5.63"><i></i><img data-src="img/story/s6.webp" alt="" width="1200" height="1200" decoding="async" data-render="story-s6"></div>
+      <div class="poster s7" data-at="6.4"><i></i><img data-src="img/story/s7.webp" alt="" width="1200" height="1200" decoding="async" data-render="story-s7"></div>
       <div class="leaders" aria-hidden="true"><svg class="ld-lines"><line data-for="disc"/><line data-for="magnet"/></svg><span class="ld" data-for="disc"><b class="t">2.6 mm</b><span class="t">Steel disc</span></span><span class="ld" data-for="magnet"><b class="t">8.6 mm</b><span class="t">Magnet</span></span></div>
     </div>
   </div></div>
@@ -336,7 +336,7 @@
   <details class="lic"><summary><span class="t">Licences</span></summary><p class="legal">The Chinese pages are translated from the English; corrections are welcome on <a href="https://github.com/alexnodeland/xiangqi/issues">GitHub</a>. A remix of <a href="https://makerworld.com/models/153096">“Chinese Chess w/magnets!” by Josh-3D</a>. Models, renders and guide text: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Code: MIT, except the play page's engine and the script that runs it (GPL). Fonts: LXGW WenKai and Noto (OFL). Glyph tracings: public domain.</p></details>
 </div></footer>
 
-<script src="js/terms.js?v=ff0437c637" defer></script>
-<script type="module" src="js/story.js?v=1f0498fe61"></script>
+<script src="js/terms.js?v=ed2125735e" defer></script>
+<script type="module" src="js/story.js?v=27da5bbec4"></script>
 </body>
 </html>

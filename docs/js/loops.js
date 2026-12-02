@@ -48,6 +48,10 @@ export const SHOTS = {
     frames: 7 * FPS, exposure: -0.7, gain: 0.90, world: [[0.80, 0.78, 0.74], 0.6], plane: 4,
     lights: [[[0.25, -0.45, 0.6], [40, 0, 25], 45, 0.6], [[-0.5, 0.1, 0.4], [-20, -60, 0], 14, 0.8], [[0.0, 0.3, 0.7], [-25, 0, 0], 14, 0.8]],
     camera: [[0.36, -0.46, 0.40], [0, 0.0, 0.01], 50],
+    // standing free on the page (stand(), the Build page's .obj[data-shot=fold]): drawn back so the lid's whole sweep
+    // stays in a 16:9 box, as its still (src/story_posters.py) frames it; the near plane far enough out that the face's
+    // inlays, flush with it, don't fight it for the depth (WebKit's buffer is coarser than Chromium's)
+    clearCamera: [[0.42, -0.56, 0.46], [0, 0, 0.014], 53], aspect: 16 / 9, near: 0.05,
     // half B about the hinge (degrees), by frame: animate.py fold()'s keys, eased as Blender's Bezier keys
     keys: n => [[1, 0], [Math.floor(0.15 * n), 0], [Math.floor(0.45 * n), -180], [Math.floor(0.62 * n), -180], [Math.floor(0.90 * n), 0], [n, 0]],
     /** The open case turned over (trays up), the pieces upside down in half A's wells; half B folds about the hinge. */
@@ -69,6 +73,7 @@ export const SHOTS = {
     frames: 8 * FPS, exposure: -0.7, gain: 0.87, world: [[0.80, 0.78, 0.74], 0.6], plane: 4,
     lights: [[[0.25, -0.45, 0.6], [40, 0, 25], 45, 0.6], [[-0.5, 0.1, 0.4], [-20, -60, 0], 14, 0.8], [[0.0, 0.3, 0.7], [-25, 0, 0], 14, 0.8]],
     camera: [[0, -0.36, 0.17], [0, 0, 0], 40],
+    clearCamera: [[0, -0.5, 0.24], [0, 0, -0.02], 48], aspect: 16 / 9, near: 0.05,  // standing free: the whole board at every turn
     /** The board set up for a game, standing on its feet; the camera on a pivot at the centre, one turn. */
     async build({ root, dress, zUp }) {
       const lift = new THREE.Group(); lift.position.z = R_K * S; root.add(lift);
@@ -89,6 +94,8 @@ export const SHOTS = {
     frames: 8 * FPS, exposure: -0.7, gain: 0.89, world: [[0.80, 0.78, 0.74], 0.6], plane: 4,
     lights: [[[0.25, -0.45, 0.6], [40, 0, 25], 45, 0.6], [[-0.5, 0.1, 0.4], [-20, -60, 0], 14, 0.8], [[0.0, 0.3, 0.7], [-25, 0, 0], 14, 0.8]],
     camera: [[0.26, -0.40, 0.33], [0, 0, 0.035], 42],
+    // standing free: held still (not the loop's drift in and out), wide enough for the pieces at their highest
+    clearCamera: [[0.30, -0.47, 0.39], [0, 0.012, 0.014], 38], aspect: 16 / 9, near: 0.05,
     /** All 32 pieces hover above the board, settle onto their points front ranks first, hold, and lift away; the
      * camera drifts in as they settle and back out as they lift. animate.py assemble()'s keys, eased as Blender's. */
     async build({ root, dress, zUp }) {
@@ -641,7 +648,7 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
   const look = three(tgt);
   let lensNow = lens;
   const cameraAt = f => {
-    if (motion.camera) {
+    if (motion.camera && !D.clearCamera) {  // a loop's own moving camera, but where it stands free: its clear one
       const { loc: l, euler, tgt: g, lens: n } = motion.camera(f);
       if (g) {  // a camera with a target and a lens of its own
         camera.position.copy(three(l)); look.copy(three(g)); camera.up.set(0, 1, 0); camera.lookAt(look);
@@ -720,6 +727,8 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
     },
     /** A piece the reader holds (the shot's own, if it has one): turned by yaw radians, and over or not. */
     hand(yaw, over) { if (motion.hand) { motion.hand(yaw, over); draw(F); } },
+    /** The scene as drawn, for a still's passes (src/story_posters.py, which keeps the drawing): null otherwise. */
+    inside: keep ? { scene, renderer: r, camera, catcher, slotMat } : null,
     /** Give it all back: geometry, materials, the room's light, and the context itself. */
     dispose() {
       scene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); } });

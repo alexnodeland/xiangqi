@@ -308,7 +308,7 @@ async function build() {
   const my = gen;
   const ROOT = document.documentElement.dataset.root || "";
   cells = cells || fetch(ROOT + "renders/fold/cells.json").then(r => r.json());
-  const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=8f68a372b9"), look(), cells]);
+  const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=c067358438"), look(), cells]);
   if (my !== gen) return;
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
@@ -331,6 +331,19 @@ const reshade = () => { if (live) { const c = shadeOf(stage); if (c) { live.l.sh
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", reshade);
 new MutationObserver(reshade).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme", "data-mode"] });
 
+// a reader's design the stills can't be shown in here (no WebGL2; the renders refused): a still still grey after its
+// stage has been on screen for eight seconds is shown as it is, in the set's own colours, as the Build page's are
+if (stage && store && wanted(store) && "IntersectionObserver" in window) {
+  const waits = new Map();
+  const own = new IntersectionObserver(es => es.forEach(({ target: el, isIntersecting: on }) => {
+    clearTimeout(waits.get(el));
+    if (on) waits.set(el, setTimeout(() => el.querySelectorAll(".poster img[data-render]").forEach(img => {
+      if (!img.src.startsWith("blob:")) img.dataset.ownColours = "";
+    }), 8000));
+  }));
+  stages.forEach(s => own.observe(s.el));
+}
+
 if (stage) {
   draw();
   if (!reduced && !slow()) {
@@ -343,32 +356,39 @@ if (stage) {
   }
 }
 
-// --- the set's loops standing on other pages (the Build page's explode: .obj[data-shot]) --------------------------
+// --- the set's loops standing on other pages (the Build page's explode, fold, flyover and settling set: .obj[data-shot])
 // Each is a loop of loops.js standing on the page (stand()), played calmly by the clock while it's the page's most
-// visible one and on screen, in the reader's design (its stand-in shows until then and after: a still,
-// render/objects.py's, or a drawing in the page's own colours, as the Build page's explode is); given back (its WebGL
-// with it) once it leaves the screen. Held (the page's pause button: data-held and the xq:hold event), its clock stops
-// and the stand-in shows. With reduced motion, or on a slow line, it stays its stand-in, but for a reader with a
-// design whose stand-in is a still (the first theme's): then it comes, with reduced motion as one frame, never moving.
+// visible one and on screen, in the reader's design (its stand-in shows until then and after: a still of the frame it
+// starts from, src/story_posters.py's, which js/renders.js shows in the reader's design; or a drawing in the page's own
+// colours, as the Build page's explode is); given back (its WebGL with it) once it leaves the screen, and only one at a
+// time. Held (the page's pause button: data-held and the xq:hold event), its clock stops and the stand-in shows. With
+// reduced motion, or on a slow line, it stays its stand-in, but for a reader with a design whose stand-in is a still
+// nothing recolours (the first theme's): then it comes, with reduced motion as one frame, never moving.
 {
   const objs = [...document.querySelectorAll(".obj[data-shot]")];
-  const KEYS = { explode: 85 };  // the stills' own frames: the chariot apart and held (render/objects.py)
+  // the stills' own frames: the chariot apart and held (render/objects.py); the lid upright, the board set up, the
+  // pieces settling (src/story_posters.py LOOPS)
+  const KEYS = { explode: 85, fold: 50, flyover: 1, assemble: 85 };
   const FPS = 24;
   let on = null, made = null, tok = 0, clock = 0;
   const vis = new Map(objs.map(el => [el, 0]));
   // a stand-in drawn in the page's colours (no image: the Build page's explode) already wears the reader's design
-  const designed = el => !!store && wanted(store) && !!el.querySelector(".poster img");
+  // (a still js/renders.js recolours, data-render, is in the reader's design too, from its passes)
+  const designed = el => !!store && wanted(store) && !!el.querySelector(".poster img:not([data-render])");
   const stop = () => {
     tok++; cancelAnimationFrame(clock);
     if (made) { made.ac.abort(); made.ro.disconnect(); made.l.dispose(); made.canvas.remove(); made.el.classList.remove("is-in"); made = null; }
   };
   const play = async el => {
     const my = ++tok;
-    const [{ stand }, L] = await Promise.all([import("./loops.js?v=8f68a372b9"), look()]);
+    const fold = el.dataset.shot === "fold";  // its pieces in their wells (the cells), as the story's
+    if (fold) cells = cells || fetch((document.documentElement.dataset.root || "") + "renders/fold/cells.json").then(r => r.json())
+      .catch(e => { cells = null; throw e; });
+    const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=c067358438"), look(), fold ? cells : null]);
     if (my !== tok) return;
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");
-    const l = await stand(canvas, { shot: el.dataset.shot, mats: L.mats, off: L.off, studio: L.studio, shade: shadeOf(el) });
+    const l = await stand(canvas, { shot: el.dataset.shot, mats: L.mats, off: L.off, studio: L.studio, cells: c, shade: shadeOf(el) });
     if (my !== tok) { l.dispose(); return; }
     el.append(canvas);
     const fit = () => l.size(Math.max(1, el.clientWidth), Math.max(1, el.clientHeight));

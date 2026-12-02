@@ -1,0 +1,63 @@
+{
+ "shot": "obj-assemble",
+ "w": 1200,
+ "h": 675,
+ "rough": [
+  0.26,
+  0.5,
+  0.88
+ ],
+ "encoding": "sqrt(x / (1 + x)), 8 bits",
+ "lut": {
+  "n": 33,
+  "lo": -12.0,
+  "hi": 6.0
+ },
+ "slots": [
+  "board1",
+  "board2",
+  "board3",
+  "red1",
+  "red2",
+  "red3",
+  "black1",
+  "black2",
+  "black3"
+ ],
+ "features": [
+  "side",
+  "saying",
+  "river",
+  "palace",
+  "numbers",
+  "talk",
+  "lineage",
+  "guide"
+ ],
+ "flat": null,
+ "key": 85,
+ "alpha": true,
+ "bytes": {
+  "diff.webp": 12290,
+  "bg.webp": 46124,
+  "alpha.webp": 2554,
+  "gloss-lo.webp": 13678,
+  "gcol-lo.webp": 7556,
+  "gloss-mid.webp": 13308,
+  "gcol-mid.webp": 6020,
+  "gloss-hi.webp": 12000,
+  "gcol-hi.webp": 4164,
+  "slots-board.webp": 11164,
+  "slots-red.webp": 6114,
+  "slots-black.webp": 5068,
+  "feat-a.webp": 3050,
+  "feat-b.webp": 2154,
+  "feat-c.webp": 74,
+  "lut.png": 6068,
+  "total": 151386
+ },
+ "probe": [
+  600,
+  337
+ ]
+}
