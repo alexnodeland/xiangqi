@@ -91,6 +91,12 @@ colours:
 audio:
     python3 -I src/audio.py
 
+# Hear it on a phone: WebKit with touch, 20 taps on each Hear button of a character card and two dictionary cards,
+# with iOS's focus loss, late voiceschanged and the audio's events between; the card must stay open and every sound
+# start inside its tap (needs Playwright's WebKit; not part of check)
+hear-check:
+    uv run --script src/hear_check.py
+
 # what Hear it's device voice is given for each card line, so it says the line's reading (homophones from Unihan for
 # a character whose reading isn't its default): docs/data/say.json and data/unihan-readings.json; after just i18n
 # (needs the network once, for Unihan.zip; the outputs are checked in)

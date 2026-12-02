@@ -67,4 +67,5 @@ def test_the_chess_readings_a_voice_would_get_wrong_are_spoken_as_homophones():
     terms = (ROOT / "docs" / "js" / "terms.js").read_text(encoding="utf-8")
     named = 'const label = c ? t(LABEL.rec).replace("{w}", w).replace("{by}", c.by) : t(LABEL[k]).replace("{w}", w);'
     assert named in terms, "the label names the character (w), never the homophone (text)"
-    assert "if (!c && !text) return \"\";" in terms, "no safe text and no recording: no button"
+    empty = "if (!c && !text) return '<span class=\"hear-cell\"></span>';"
+    assert empty in terms, "no safe text and no recording: no button (an empty cell keeps the line's columns)"

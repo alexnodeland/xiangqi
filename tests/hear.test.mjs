@@ -18,16 +18,22 @@ function hear(voices, T = {}, clips = null, say = SAY) {
   const buttons = [];
   const window = { speechSynthesis: S, XQ_T: T };
   // a stand-in <audio> (and its <source>s) that records what it was asked to play
-  const el = tag => tag === "audio" ? { kids: [], appendChild(k) { this.kids.push(k); },
-    play() { log.push(["play", this.kids.map(k => k.src + " " + k.type)]); return Promise.resolve(); }, pause() { log.push(["pause"]); } } : {};
+  const el = tag => tag === "audio" ? { kids: [], on: {}, appendChild(k) { this.kids.push(k); }, addEventListener(t, f) { this.on[t] = f; },
+    play() { log.push(["play", this.kids.map(k => k.src + " " + k.type)]); media.push(this); return Promise.resolve(); },
+    pause() { log.push(["pause"]); if (this.on.pause) this.on.pause(); } } : {};
+  const media = [];
   const document = { querySelectorAll: () => buttons, documentElement: { dataset: { root: "../" } }, createElement: el };
   function SpeechSynthesisUtterance(text) { this.text = text; }
   // the recordings' list, as docs/data/audio.json gives it
   const fetch = async url => { log.push(["fetch", url]); const d = url.endsWith("say.json") ? say : clips; return { ok: !!d, json: async () => d }; };
   const H = new Function("window", "document", "SpeechSynthesisUtterance", "addEventListener", "fetch", block + "\nreturn window.XQ_HEAR;")(
     window, document, SpeechSynthesisUtterance, () => {}, fetch);
-  return { H, log, listeners, S, buttons };
+  return { H, log, listeners, S, buttons, media };
 }
+// a stand-in button: what a card's markup would give, wired as wire() wires it
+const btn = data => ({ dataset: { ...data }, listeners: {}, cls: new Set(), addEventListener(t, f) { this.listeners[t] = f; },
+  classList: { toggle(c, on) { on ? this.o.cls.add(c) : this.o.cls.delete(c); }, remove(c) { this.o.cls.delete(c); }, o: null } });
+const wired = (H, data) => { const b = btn(data); b.classList.o = b; H.wire({ querySelectorAll: () => [b] }); return b; };
 const V = (name, lang, extra = {}) => ({ name, lang, localService: true, default: false, ...extra });
 // what the voice is given for a line (docs/data/say.json, src/sayas.py): the real file, as the site has it
 const SAY = JSON.parse(read("docs/data/say.json"));
@@ -50,11 +56,12 @@ test("a button for each reading, only where a voice is, named for the character 
   const { H, listeners, buttons } = hear(voices, { "Hear {w} in Mandarin (synthetic voice)": "聽「{w}」的普通話讀音（合成語音）" });
   await H.ready;
   // the piece's jiàng, which 将 alone would not get from a voice: its homophone 匠 is spoken, the label names 將
-  assert.match(H.button("cmn", "将", "將", "jiàng"), /^<button type="button" class="hear-b" data-hear="cmn" data-say="匠" aria-label="聽「將」的普通話讀音（合成語音）" title="聽「將」的普通話讀音（合成語音）"><svg[^>]*aria-hidden="true">/);
+  assert.match(H.button("cmn", "将", "將", "jiàng"), /^<span class="hear-cell"><button type="button" class="hear-b" data-hear="cmn" data-say="匠" aria-label="聽「將」的普通話讀音（合成語音）" title="聽「將」的普通話讀音（合成語音）"><svg[^>]*aria-hidden="true">/);
   assert.match(H.button("yue", "將", "將", "zoeng3"), /data-hear="yue" data-say="醬" aria-label="Hear 將 in Cantonese \(synthetic voice\)" title="[^"]+" hidden>/, "no Cantonese voice yet: hidden");
   assert.match(H.button("yue", "車", "車", "geoi1"), /data-say="居"/);
-  assert.equal(H.button("yue", "相", "相", "soeng3"), "", "no homophone with that one reading: no button rather than a wrong sound");
-  assert.equal(H.button("cmn", "将", "將", "qiāng"), "", "a line the site doesn't show: nothing to say safely");
+  // an empty cell, so the line keeps its three columns (the Cantonese pages put this line first)
+  assert.equal(H.button("yue", "相", "相", "soeng3"), '<span class="hear-cell"></span>', "no homophone with that one reading: no button rather than a wrong sound");
+  assert.equal(H.button("cmn", "将", "將", "qiāng"), '<span class="hear-cell"></span>', "a line the site doesn't show: nothing to say safely");
   // voiceschanged: every button on the page checked again
   const b = { dataset: { hear: "yue" }, hidden: true };
   buttons.push(b);
@@ -75,7 +82,14 @@ test("a tap says the word, slowly, in the voice's language, and stops what was p
   assert.deepEqual(log.slice(-2), [["cancel"], ["speak", "居", "zh-HK", 0.8, "Sinji"]], "the text as given: the line's homophones are chosen at build time");
   S.speaking = true; H.stop();
   assert.deepEqual(log.at(-1), ["cancel"]);
-  const none = hear([]);
+  // no voices listed yet (iOS can answer empty until it has spoken): the language by its tag, not silence
+  const early = hear([]);
+  assert.equal(early.H.can("yue"), true);
+  assert.equal(early.H.say("醬", "yue"), true);
+  assert.deepEqual(early.log.at(-1), ["speak", "醬", "zh-HK", 0.8, undefined]);
+  // voices listed, none for the language: no button, no sound
+  const none = hear([V("Samantha", "en-US")]);
+  assert.equal(none.H.can("cmn"), false);
   assert.equal(none.H.say("吃", "cmn"), false, "no voice, no sound");
   assert.deepEqual(none.log.filter(x => x[0] !== "fetch"), []);
 });
@@ -85,20 +99,19 @@ test("a person's recording, where one is bundled in the line's reading: named fo
     "帥": { jyutping: "seoi3", ogg: "audio/yue/5e25.ogg", mp3: "audio/yue/5e25.mp3", by: "Luilui6666", use: true },
     "馬": { jyutping: "maa5", ogg: "audio/yue/99ac.ogg", mp3: "audio/yue/99ac.mp3", by: "Luilui6666", use: true },
     "吃": { jyutping: "hek3", ogg: "audio/yue/5403.ogg", mp3: "audio/yue/5403.mp3", by: "Luilui6666", use: false } } };
-  const { H, log } = hear([], {}, clips);
+  const { H, log } = hear([V("Samantha", "en-US")], {}, clips);
   await H.ready;
   assert.deepEqual(log, [["fetch", "../data/audio.json"], ["fetch", "../data/say.json"]], "the lists, once; no clip until a tap");
   const rec = H.button("yue", "帥", "帥", "seoi3");
-  assert.match(rec, /class="hear-b rec" data-hear="yue" data-say="帥" data-ogg="audio\/yue\/5e25\.ogg" data-mp3="audio\/yue\/5e25\.mp3" aria-label="Hear 帥 in Cantonese, recorded by Luilui6666" title="Hear 帥 in Cantonese, recorded by Luilui6666">/);
+  assert.match(rec, /^<span class="hear-cell"><span class="hear-rec" aria-hidden="true">recorded<\/span><button type="button" class="hear-b rec" data-hear="yue" data-say="帥" data-ogg="audio\/yue\/5e25\.ogg" data-mp3="audio\/yue\/5e25\.mp3" aria-label="Hear 帥 in Cantonese, recorded by Luilui6666" title="Hear 帥 in Cantonese, recorded by Luilui6666">/);
   assert.doesNotMatch(rec, / hidden>/, "a recording needs no device voice");
   assert.match(H.button("yue", "傌", "傌", "maa5"), /data-mp3="audio\/yue\/99ac\.mp3"/, "red's 傌, recorded as the 馬 it reads as");
-  assert.equal(H.button("yue", "帥", "帥", "seot1"), "", "a recording plays only in the reading its line shows");
-  assert.match(H.button("yue", "吃", "吃", "hek3"), /\(synthetic voice\)/, "a clip not yet heard stays off the cards");
+  assert.equal(H.button("yue", "帥", "帥", "seot1"), '<span class="hear-cell"></span>', "a recording plays only in the reading its line shows");
+  assert.match(H.button("yue", "吃", "吃", "hek3"), /\(synthetic voice\)" title="[^"]+" hidden>/, "a clip not yet heard stays off the cards (and this device has no Cantonese voice)");
+  assert.doesNotMatch(H.button("yue", "吃", "吃", "hek3"), /hear-rec/, "only a recording says recorded");
   assert.match(H.button("cmn", "帅", "帥", "shuài"), /Mandarin \(synthetic voice\)/, "no Mandarin recordings: the device's voice");
   // a tap plays one <audio> holding both files, the browser choosing (one play(), inside the tap), from the page's root
-  const b = { dataset: { hear: "yue", say: "帥", ogg: "audio/yue/5e25.ogg", mp3: "audio/yue/5e25.mp3" }, listeners: {},
-    addEventListener(t, f) { this.listeners[t] = f; } };
-  H.wire({ querySelectorAll: () => [b] });
+  const b = wired(H, { hear: "yue", say: "帥", ogg: "audio/yue/5e25.ogg", mp3: "audio/yue/5e25.mp3" });
   b.listeners.click();
   assert.deepEqual(log.at(-1), ["play", ['../audio/yue/5e25.ogg audio/ogg; codecs="opus"', "../audio/yue/5e25.mp3 audio/mpeg"]]);
   assert.equal(log.filter(x => x[0] === "play").length, 1, "one play()");
@@ -119,9 +132,15 @@ test("the cards set their readings as Pleco does: the word large, its other scri
   assert.doesNotMatch(TERMS, /tone-?colou?r|\.t[1-6]\b/, "no tone colors");
   assert.match(TERMS, /if \(HEAR\) HEAR\.wire\(card\);/);
   assert.match(TERMS, /function hide\(\) \{\n    if \(HEAR\) HEAR\.stop\(\);/);
-  // a tap in the card is the card's: WebKit never focuses a tapped button, so the word's blur must not close it
-  assert.match(TERMS, /t\.addEventListener\("blur", e => \{ if \(!card\.contains\(e\.relatedTarget\) && !pressing\) hideT = setTimeout\(hide, 120\); \}\);/);
-  assert.match(TERMS, /card\.addEventListener\("pointerdown", \(\) => \{ pressing = true; clearTimeout\(hideT\); \}\);/);
+  // what closes a dictionary card: its ×, Escape, a tap elsewhere, or focus moving to another element outside it. Focus
+  // that goes nowhere never closes it: iOS takes focus from the word to nothing a beat after a button in the card is
+  // tapped, and that closed the card and cut its word off (Alex, 2026-12-02)
+  assert.match(TERMS, /t\.addEventListener\("blur", e => \{ const to = e\.relatedTarget; if \(to && to !== t && !card\.contains\(to\)\) hideT = setTimeout\(hide, 120\); \}\);/);
+  assert.match(TERMS, /card\.addEventListener\("focusout", e => \{ const to = e\.relatedTarget; if \(to && !card\.contains\(to\) && to !== current\) hideT = setTimeout\(hide, 120\); \}\);/);
+  assert.doesNotMatch(TERMS, /\bpressing\b/, "no timing flag between the tap and the focus change");
+  // nothing the Hear tap sets off (voiceschanged, the audio's events, speech ending) touches the card: recheck() only
+  // shows or hides buttons, and the audio's and the utterance's handlers only light or unlight the button
+  assert.doesNotMatch(block, /\bhide\(|termcard|close\(/, "the Hear module never closes a card");
   // the character card: the character large, its other script, Mandarin (simplified) and Cantonese (traditional) lines;
   // stopped when it closes
   assert.match(CC, /<div class="cc-head"><b class="cc-c" lang="\$\{ZH\}">\$\{esc\(ch\(d\)\)\}<\/b>\$\{other\(d\)\}/);
@@ -132,4 +151,52 @@ test("the cards set their readings as Pleco does: the word large, its other scri
   const js = JSON.parse(read("data/i18n/zh-Hant.json")).js;
   for (const s of ["Mandarin", "Cantonese", "Hear {w} in Mandarin (synthetic voice)", "Hear {w} in Cantonese (synthetic voice)",
     "Hear {w} in Cantonese, recorded by {by}", "simplified", "traditional"]) assert.ok(s in js, s);
+});
+
+test("Hear starts inside the tap: no await, no .then, between the click and speak() or play() (iOS speaks only there)", () => {
+  const body = name => { const i = block.indexOf(`const ${name} = `); return block.slice(i, block.indexOf("\n  };", i) + 5); };
+  assert.match(block, /const tap = b => \{ if \(b\.dataset\.mp3\) play\(b\); else say\(b\.dataset\.say, b\.dataset\.hear, b\); \};/);
+  assert.match(block, /b\.addEventListener\("click", \(\) => tap\(b\)\);/);
+  const say = body("say"), play = body("play");
+  assert.ok(say.includes("S.speak(u);") && play.includes("const p = a.play();"));
+  for (const [name, src, call] of [["say", say, "S.speak(u);"], ["play", play, "const p = a.play();"]]) {
+    const before = src.slice(0, src.indexOf(call));
+    assert.doesNotMatch(before, /\bawait\b|\.then\(|setTimeout|requestAnimationFrame|queueMicrotask/, name + ": nothing deferred before it sounds");
+  }
+  // and run: a click speaks before the click's handler has returned, in the same task
+  const { H, log } = hear([V("Tingting", "zh-CN")]);
+  const b = wired(H, { hear: "cmn", say: "匠" });
+  b.listeners.click();
+  assert.deepEqual(log.filter(x => x[0] === "speak"), [["speak", "匠", "zh-CN", 0.8, "Tingting"]], "spoken synchronously, inside the click");
+  const r = hear([V("Sinji", "zh-HK")]);
+  const rb = wired(r.H, { hear: "yue", say: "帥", ogg: "audio/yue/5e25.ogg", mp3: "audio/yue/5e25.mp3" });
+  rb.listeners.click();
+  assert.equal(r.log.filter(x => x[0] === "play").length, 1, "played synchronously, inside the click");
+});
+
+test("a button is lit only while it sounds, the same for a voice and a recording, and back at rest after", () => {
+  const { H, S, media } = hear([V("Tingting", "zh-CN"), V("Sinji", "zh-HK")]);
+  let spoken = null;
+  const speak = S.speak; S.speak = u => { spoken = u; speak(u); };
+  const m = wired(H, { hear: "cmn", say: "匠" });
+  m.listeners.click();
+  assert.ok(m.cls.has("on"), "lit as it speaks");
+  spoken.onend();
+  assert.ok(!m.cls.has("on"), "at rest when the voice ends");
+  m.listeners.click(); spoken.onerror();
+  assert.ok(!m.cls.has("on"), "at rest when the voice fails");
+  const y = wired(H, { hear: "yue", say: "帥", ogg: "audio/yue/5e25.ogg", mp3: "audio/yue/5e25.mp3" });
+  y.listeners.click();
+  assert.ok(y.cls.has("on"), "a recording lit as it plays");
+  media.at(-1).on.ended();
+  assert.ok(!y.cls.has("on"), "at rest when it ends");
+  y.listeners.click(); m.listeners.click();
+  assert.ok(!y.cls.has("on") && m.cls.has("on"), "another tap: the first lets go");
+  H.stop();
+  assert.ok(!m.cls.has("on"), "a closed card leaves nothing lit");
+  // no fill marks a recording any more: a quiet word does, and the lit state is the only fill
+  const css = read("docs/css/site.css");
+  assert.doesNotMatch(css, /\.hear-b\.rec\{/);
+  assert.match(css, /\.hear-b\.on\{background:/);
+  assert.match(css, /\.hear-rec\{/);
 });

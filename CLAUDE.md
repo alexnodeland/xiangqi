@@ -861,11 +861,22 @@ site use the custom domain, and `tests/test_site.py` holds that.
   the character card's character beside its lines over the floor.
 - **Hear it** (Alex, 2026-12-02; `docs/js/terms.js` `window.XQ_HEAR`, site.css `.hear-b`, `tests/hear.test.mjs`): each
   reading line's button says the word in that language, in the device's own voice (the Web Speech API: nothing
-  downloads), and its name says so ("Hear 將 in Mandarin (synthetic voice)"). A button shows only where a voice is
-  (Mandarin zh-CN, else zh-TW; Cantonese zh-HK or yue), checked as each card is built and again on `voiceschanged`; the
-  speech starts inside the tap (iOS), at rate 0.8, nothing plays by itself, and a card that closes stops it. Headless
-  browsers have no voices; the tests and the browser checks stand speechSynthesis in. A press inside the dictionary card
-  is the card's (`pressing`): WebKit never focuses a tapped button, so the word's blur must not close it.
+  downloads), and its name says so ("Hear 將 in Mandarin (synthetic voice)"). A button shows where a voice is (Mandarin
+  zh-CN, else zh-TW; Cantonese zh-HK or yue), or where the device lists no voices yet (iOS can answer an empty list until
+  it has spoken: the utterance then goes by its `lang` alone); it is hidden only where voices are listed and none fits,
+  checked as each card is built and again on `voiceschanged` (which never redraws a card). **The sound starts inside the
+  tap** (iOS speaks and plays only there): `tap()` calls `speak()` or `play()` directly, with nothing awaited between;
+  the lists it needs (say.json, audio.json) load with the page. The button is lit (`.hear-b.on`) only while it sounds,
+  from the start to the end or an error, a stop or another tap, the same for a voice and a recording; nothing plays by
+  itself, at rate 0.8, and a card that closes stops it. **Only its ×, Escape, a tap elsewhere or focus moving to another
+  element closes a dictionary card**: focus that goes nowhere never does (Alex, 2026-12-02, on his iPhone: "I hear the
+  first beginning of the voice, and then it quickly closes the popover" — iOS takes focus from the word to nothing a
+  beat after a button in the card is tapped, and the old blur rule closed the card 120 ms later and cancelled the
+  speech). Headless browsers have no voices; the tests and the browser checks stand speechSynthesis in.
+  `tests/hear.test.mjs` holds the sound to its tap (no await, .then or timer before `speak()`/`play()`, and a run that
+  speaks before the click handler returns) and the close rules; `just hear-check` (WebKit with touch, not part of
+  check) taps each Hear button 20 times on a character card and two dictionary cards with iOS's focus loss, a late
+  `voiceschanged` and the audio's events between, and fails on main's old rule.
 - **What the voice is given** (`src/sayas.py`, `just sayas` after `just i18n`; `docs/data/say.json`,
   `data/unihan-readings.json`, `tests/test_sayas.py`): a voice reads a character in its own commonest reading (車 alone is
   chē / ce1, never the chess's jū / geoi1), so each line's text is worked out from Unihan: a character is spoken as it is
@@ -878,7 +889,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
 - **Recordings** (Alex, 2026-12-02: bundle real recordings; `data/audio.json`, `src/audio.py`, `just audio`,
   `docs/audio/yue/`, `docs/data/audio.json`): a card's Cantonese button plays a person's recording where one is bundled
   for that word in the reading its line shows, and says whose voice it is ("Hear 帥 in Cantonese, recorded by
-  Luilui6666"; a quiet tint tells the button apart); it fetches the clip only at the tap (Ogg Opus where the browser
+  Luilui6666", and a quiet word, "recorded", beside it: never a fill, which read as a button stuck down); it fetches the
+  clip only at the tap (Ogg Opus where the browser
   plays it, else MP3, else the device's voice). Every clip is Luilui6666's, for Lingua Libre on Wikimedia Commons, and
   its file page's wikitext carries `{{cc-0}}` (read per file: the API shows only the first licence); downloads come only
   from upload.wikimedia.org, checked against the Commons sha1, cached in `out/audio/`; outputs are checked in, so CI

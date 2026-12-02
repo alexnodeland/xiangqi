@@ -71,10 +71,11 @@ document.querySelectorAll("details.langs").forEach(d => {
 })();
 
 // Hear it (Alex, 2026-12-02): a dictionary card and a character card each say their word aloud, in Mandarin and in
-// Cantonese, in the device's own voices (the Web Speech API, so nothing downloads). A button shows only where the device
-// has a voice for its language: Mandarin zh-CN (else zh-TW), Cantonese zh-HK or yue. The voices arrive late
-// (voiceschanged), so the buttons on the page are checked again then, and each card checks as it is built. Nothing
-// plays by itself, the speech starts inside the tap (iOS speaks only there), and a card that closes stops it. A voice
+// Cantonese, in the device's own voices (the Web Speech API, so nothing downloads). A button shows where the device has
+// a voice for its language (Mandarin zh-CN, else zh-TW; Cantonese zh-HK or yue) or lists no voices yet; the voices
+// arrive late (voiceschanged), so the buttons on the page are checked again then, and each card checks as it is built.
+// Nothing plays by itself, the sound starts inside the tap (iOS speaks and plays only there), the button is lit only
+// while it sounds, and a card that closes stops it; nothing Hear does ever closes a card. A voice
 // reads a character in its own commonest reading (車 alone is chē / ce1, never the chess's jū / geoi1), so the voice is
 // given what src/sayas.py worked out from Unihan for the line (docs/data/say.json): each character as it is where the
 // line's reading is its only one or its default, else a common homophone with that one reading (將 jiàng: 匠, zoeng3:
@@ -99,27 +100,44 @@ window.XQ_HEAR = (() => {
   const NOVELTY = /^(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/;  // macOS's character voices, after the plain ones
   const score = v => (/enhanced|premium/i.test(v.name) ? 4 : 0) - (NOVELTY.test(v.name) ? 4 : 0) + (v.localService ? 1 : 0) + (v.default ? 1 : 0);
   const norm = l => String(l || "").replace(/_/g, "-").toLowerCase();
+  // the device's voices; none listed yet (iOS can answer an empty list until it has spoken once) counts as unknown, not
+  // as none: then the language is spoken by its tag alone
+  const voices = () => { try { return (S && S.getVoices()) || []; } catch (e) { return []; } };
   const voice = k => {
-    if (!S || typeof SpeechSynthesisUtterance !== "function") return null;
-    let all = [];
-    try { all = S.getVoices() || []; } catch (e) { return null; }
     for (const tag of TAGS[k]) {
-      const hits = all.filter(v => { const l = norm(v.lang); return l === tag || l.startsWith(tag + "-"); });
+      const hits = voices().filter(v => { const l = norm(v.lang); return l === tag || l.startsWith(tag + "-"); });
       if (hits.length) return hits.sort((a, b) => score(b) - score(a))[0];
     }
     return null;
   };
-  let audio = null;
+  const LANG_OF = { cmn: "zh-CN", yue: "zh-HK" };
+  const can = k => !!S && typeof SpeechSynthesisUtterance === "function" && (!voices().length || !!voice(k));
+  // the button sounding is lit from the start to the end (or an error, a stop, another tap), then back at rest; a
+  // voice that never says it has ended lets go after a while
+  let lit = null, litT = 0;
+  const light = (b, on) => {
+    clearTimeout(litT);
+    if (lit && lit !== b) lit.classList.remove("on");
+    b.classList.toggle("on", on);
+    lit = on ? b : null;
+    if (on) litT = setTimeout(() => light(b, false), 8000);
+  };
+  let audio = null, utter = null;
   const stop = () => {
     if (audio) { try { audio.pause(); } catch (e) { /* none */ } audio = null; }
     try { if (S && (S.speaking || S.pending)) S.cancel(); } catch (e) { /* none */ }
+    utter = null;
+    if (lit) light(lit, false);
   };
-  const say = (text, k) => {
-    const v = voice(k);
-    if (!v || !text) return false;
+  // spoken at once, inside the tap that asked (iOS speaks only there): nothing is awaited between the tap and speak()
+  const say = (text, k, b) => {
+    if (!text || !can(k)) return false;
     stop();
-    const u = new SpeechSynthesisUtterance(text);
-    u.voice = v; u.lang = v.lang; u.rate = 0.8;
+    const u = utter = new SpeechSynthesisUtterance(text);  // held, so nothing collects it mid-word
+    const v = voice(k);
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : LANG_OF[k]; u.rate = 0.8;
+    if (b) { light(b, true); u.onend = u.onerror = () => { if (utter === u) { utter = null; if (lit === b) light(b, false); } }; }
     S.speak(u);
     return true;
   };
@@ -135,32 +153,40 @@ window.XQ_HEAR = (() => {
       src.src = ROOT + f; src.type = type;
       a.appendChild(src);
     }
+    const off = () => { if (audio === a) { audio = null; if (lit === b) light(b, false); } };
+    a.addEventListener("ended", off); a.addEventListener("pause", off);
+    light(b, true);
     const p = a.play();
-    if (p && p.catch) p.catch(() => { if (audio === a) { audio = null; say(b.dataset.say, b.dataset.hear); } });
+    if (p && p.catch) p.catch(() => { if (audio === a) { audio = null; light(b, false); say(b.dataset.say, b.dataset.hear, b); } });
   };
-  // its name says what it speaks, and whose voice: a person's recording, or the device's synthetic one
+  // its name says what it speaks, and whose voice: a person's recording, or the device's synthetic one; a recording
+  // also says so in a quiet word beside it (never by a fill, which read as a button stuck down: Alex, 2026-12-02)
   const LABEL = { cmn: "Hear {w} in Mandarin (synthetic voice)", yue: "Hear {w} in Cantonese (synthetic voice)",
     rec: "Hear {w} in Cantonese, recorded by {by}" };
-  /** One button, as markup, for the end of a reading's line (Pleco's way: each reading its own speaker): k "cmn" or
+  /** One cell, as markup, for the end of a reading's line (Pleco's way: each reading its own speaker): k "cmn" or
    * "yue", said the word in the script its voice is given, named what its label calls it (the character, never the
    * homophone spoken for it), reading the line's own. A recording plays only in the reading the line shows; with
-   * neither a recording nor a safe text there is no button; hidden where there is no voice, until a voice comes. */
+   * neither a recording nor a safe text the cell is empty (no button rather than a wrong sound); the button is hidden
+   * where the device lists voices but none for the language, until one comes. */
   const button = (k, said, named, reading) => { const c = clipOf(k, said, reading), w = named || said, text = textOf(k, said, reading);
-    if (!c && !text) return "";
+    if (!c && !text) return '<span class="hear-cell"></span>';
     const label = c ? t(LABEL.rec).replace("{w}", w).replace("{by}", c.by) : t(LABEL[k]).replace("{w}", w);
-    return `<button type="button" class="hear-b${c ? " rec" : ""}" data-hear="${k}" data-say="${esc(text)}"` +
+    return `<span class="hear-cell">${c ? `<span class="hear-rec" aria-hidden="true">${esc(t("recorded"))}</span>` : ""}` +
+      `<button type="button" class="hear-b${c ? " rec" : ""}" data-hear="${k}" data-say="${esc(text)}"` +
       (c ? ` data-ogg="${esc(c.ogg)}" data-mp3="${esc(c.mp3)}"` : "") +
-      ` aria-label="${esc(label)}" title="${esc(label)}"${c || voice(k) ? "" : " hidden"}>${ICON}</button>`; };
-  // each button speaks at its own tap, inside the tap, before anything else can close its card
+      ` aria-label="${esc(label)}" title="${esc(label)}"${c || can(k) ? "" : " hidden"}>${ICON}</button></span>`; };
+  // each button speaks at its own tap, inside the tap (no await, no .then, between the tap and speak() or play())
+  const tap = b => { if (b.dataset.mp3) play(b); else say(b.dataset.say, b.dataset.hear, b); };
   const wire = root => root.querySelectorAll(".hear-b:not([data-wired])").forEach(b => {
     b.dataset.wired = "1";
-    b.addEventListener("click", () => b.dataset.mp3 ? play(b) : say(b.dataset.say, b.dataset.hear));
+    b.addEventListener("click", () => tap(b));
   });
-  const recheck = () => document.querySelectorAll(".hear-b").forEach(b => { b.hidden = !(b.dataset.mp3 || voice(b.dataset.hear)); });
+  // voices that come late show their buttons; nothing else changes (a card never redraws, or closes, for them)
+  const recheck = () => document.querySelectorAll(".hear-b").forEach(b => { b.hidden = !(b.dataset.mp3 || can(b.dataset.hear)); });
   if (S && typeof S.addEventListener === "function") S.addEventListener("voiceschanged", recheck);
   else if (S) S.onvoiceschanged = recheck;
   addEventListener("pagehide", stop);
-  return { button, wire, stop, say, voice, recheck, ready };
+  return { button, wire, stop, say, voice, can, recheck, ready, tap };
 })();
 
 (() => {
@@ -312,7 +338,10 @@ window.XQ_HEAR = (() => {
     // focus opens the card only from the keyboard: a tap focuses the word too, and opening on that focus let the
     // tap's own click close the card again, so a phone needed two taps
     t.addEventListener("focus", () => { if (!refocus && t.matches(":focus-visible")) show(t); });
-    t.addEventListener("blur", e => { if (!card.contains(e.relatedTarget) && !pressing) hideT = setTimeout(hide, 120); });
+    // focus that leaves for another element outside the card (the keyboard's Tab) closes it; focus that goes nowhere
+    // never does: iOS takes focus from the word to nothing a beat after a button in the card is tapped (a Hear tap
+    // closed the card and cut its word off: Alex, 2026-12-02), and a tap elsewhere is pointerdown's to handle
+    t.addEventListener("blur", e => { const to = e.relatedTarget; if (to && to !== t && !card.contains(to)) hideT = setTimeout(hide, 120); });
     t.addEventListener("click", e => { e.preventDefault(); clearTimeout(showT); current === t && !card.hidden ? hide() : show(t); });
     t.addEventListener("keydown", e => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); current === t ? hide() : show(t); }
@@ -329,7 +358,6 @@ window.XQ_HEAR = (() => {
     wireAll(n);
   }))).observe(document.body, { childList: true, subtree: true });
   let refocus = false;  // Escape hands focus back to the word without reopening its card
-  let pressing = false;  // a pointer is down inside the card
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && current) { const t = current; hide(); refocus = true; t.focus({ preventScroll: true }); refocus = false; }
   });
@@ -343,12 +371,9 @@ window.XQ_HEAR = (() => {
     const a = document.activeElement;
     if (e.pointerType === "mouse" && !(card.contains(a) && a.matches(":focus-visible"))) hideT = setTimeout(hide, 260);
   });
-  card.addEventListener("focusout", e => { if (!card.contains(e.relatedTarget) && e.relatedTarget !== current && !pressing) hideT = setTimeout(hide, 120); });
-  // a press inside the card is the card's: WebKit doesn't focus a tapped button, so the focus leaves the word for
-  // nowhere, and the card would close under the finger (and stop what Hear it began)
-  card.addEventListener("pointerdown", () => { pressing = true; clearTimeout(hideT); });
-  addEventListener("pointerup", () => setTimeout(() => { pressing = false; }), true);
-  addEventListener("pointercancel", () => { pressing = false; }, true);
+  card.addEventListener("focusout", e => { const to = e.relatedTarget; if (to && !card.contains(to) && to !== current) hideT = setTimeout(hide, 120); });
+  // a press inside the card is the card's: whatever close was on its way (a mouse leaving) is called off
+  card.addEventListener("pointerdown", () => clearTimeout(hideT));
   document.addEventListener("pointerdown", e => { if (current && !e.target.closest(".term") && !e.target.closest("#termcard")) hide(); });
   addEventListener("scroll", () => { if (current) place(current); }, { passive: true });
   addEventListener("resize", () => { if (current) place(current); });

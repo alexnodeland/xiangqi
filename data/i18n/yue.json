@@ -549,6 +549,7 @@
   "Hear {w} in Mandarin (synthetic voice)": "聽「{w}」嘅普通話讀音（合成語音）",
   "Hear {w} in Cantonese (synthetic voice)": "聽「{w}」嘅廣東話讀音（合成語音）",
   "Hear {w} in Cantonese, recorded by {by}": "聽「{w}」嘅廣東話讀音（{by} 錄音）",
+  "recorded": "=zh-Hant",
   "simplified": "=zh-Hant",
   "Lineage of {c}: {scripts}": "{c}嘅字形演變：{scripts}",
   "(not on the board)": "（棋盤上冇）",
