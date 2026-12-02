@@ -6,7 +6,7 @@
 // character says is the play page's own wording (play.js gloss()), word for word, with the reader sitting at red
 // (tests/lessons.test.mjs checks the words are still play.js's).
 import * as TM from "./try-moves.js?v=c9a470e304";
-import { EXAMPLES, VALUE, example, opening, record, tipBoard, track } from "./lessons.js?v=5c96f18003";
+import { EXAMPLES, VALUE, example, opening, record, tipBoard, track } from "./lessons.js?v=f67d335f3f";
 
 const { ROOT, LANG, EN, NUM, NAME, REDUCE, t, fill, esc, X, Y, grid, arrow, MARK } = TM;
 const HANS = LANG === "zh-Hans", ZH = HANS ? "zh-Hans" : "zh-Hant";

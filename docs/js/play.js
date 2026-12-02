@@ -11,8 +11,11 @@
 //   what the computer has taken by its side of the board, what the reader has taken by theirs. The piles are worked
 //   out from the position on show, so a take-back, a line or a replay shows the table as it stood.
 // - A tap on any piece before a game starts it (with the side and level chosen, Red and Learning until changed) and
-//   shows that piece's moves: there is no dead board. At the end, the head's slab comes back as the ending: who won,
-//   how, Play again, and the review.
+//   shows that piece's moves: there is no dead board. At the end a card of the board's face lies over the board: who
+//   won, how, Play again, and the review.
+// - The page is one screen (play.css): the board and a compact strip. Everything else is summoned and closes the same
+//   way (the site's ×, Escape, a tap elsewhere, the focus back to what opened it): the choices (setupOpen()), the
+//   score sheet (openList()), the marks, the cards, the notes, the review (the tray's views) and the ending.
 // - Or in 3D (play3d.js, the studio's model in the reader's studio colours), chosen with the 2D / 3D switch and kept in
 //   localStorage "xq-play-style". Nothing of the 3D board loads until it's chosen. Both draw the same marks() and send
 //   taps to the same choose(); the hidden button grid stays the keyboard's and the screen reader's board in both. The
@@ -33,7 +36,7 @@
 // (tests/moves.test.mjs checks every one).
 import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=5b13de99b0";
 import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=c9a470e304";
-import { card as cardOf, closing, focusAfter, hinted as hintedState, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=c401a78aa3";
+import { card as cardOf, closing, focusAfter, hinted as hintedState, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=98fd234cc7";
 import { ideasOfChoice } from "./advise.js?v=9a46da5882";
 import * as advisor from "./advisor.js?v=ae6896f32a";
 import * as review from "./review.js?v=2ceae9a567";
@@ -467,24 +470,25 @@ function trayOpen(kind, el, onClose = null, at = null, over = false) {
   views = r.stack;
   show(v);
 }
+// The page's one disclosure model (play.css, at its top): what explains something brief (a piece's card, a move read
+// out, a hint's why, the advisor's whole note) is a popover grown from the context-row line it explains, over it; a
+// panel (the board's marks, a line or the review, like the choices and the score sheet) is a sheet in the panels' one
+// style. Nothing opens inline, and the board never moves.
+const POP = new Set(["card", "readout", "hintwhy", "why"]);
 function show(v) {
   view = v;
   $("game").classList.add("viewing");
   renderEnding();  // (the ending steps aside for a view)
+  trayView.dataset.kind = v.kind;
+  trayView.classList.toggle("is-pop", POP.has(v.kind));
+  trayView.classList.toggle("is-panel", !POP.has(v.kind));
   trayView.classList.remove("sheet", "over-board", "on-top");
   trayView.removeAttribute("style");
   trayView.replaceChildren(v.el);
   trayView.hidden = false;
   trayView.scrollTop = 0;
   trayHome.setAttribute("aria-hidden", "true");
-  roomForReview();
   fitTray();
-}
-// On a phone the board gives the review room (play.css .reviewing): while the review is on show, or a line or a move's
-// read-out opened from it; home (or anything else) gives the board back.
-function roomForReview() {
-  const on = !!view && (view.kind === "review" || ((view.kind === "line" || view.kind === "readout") && !!reviewing && reviewing.g === game && !!over()));
-  $("game").classList.toggle("reviewing", on);
 }
 /**
  * Close the view of `kind` (any, if null). `back`: the reader closed it (onClose is told), and the view it was opened
@@ -508,7 +512,6 @@ function trayClose(kind = null, back = true) {
   trayView.classList.remove("sheet", "over-board", "on-top");
   trayView.removeAttribute("style");
   trayHome.removeAttribute("aria-hidden");
-  roomForReview();
   if (had && !view) { const b = hudCtx.querySelector("button"); if (b) b.focus({ preventScroll: true }); else focusPoint(); }
 }
 // One close, whatever asks for it (a view's ×, Escape, a tap on an empty point or off the panel): the view on show
@@ -537,7 +540,7 @@ trayView.addEventListener("click", e => { if (e.target.closest(".adv-x")) closeO
 // menu, or on what the tap itself took away
 document.addEventListener("click", e => {
   if (!view || !document.contains(e.target) || trayEl.contains(e.target) || field.contains(e.target)) return;
-  if (e.target.closest("#termcard, .gmenu, #menu-btn, #key-btn, #ending, .nt[data-mv], #hint, #line-prev, #line-next")) return;
+  if (e.target.closest("#termcard, .gmenu, #menu-btn, #key-btn, #ending, #setup-btn, #setup-pop, #scrim, #moves-btn, #record, .nt[data-mv], #hint, #line-prev, #line-next")) return;
   closeOne();
 });
 // a view taller than the tray opens over what's below it in the stage, as far as the stage's bottom (or the window's,
@@ -551,7 +554,14 @@ const SHORT = matchMedia("(max-width: 900px) and (orientation: portrait) and (ma
 const WIDE = matchMedia("(min-width: 901px) and (min-height: 521px), (min-width: 1101px)");
 function fitTray() {
   if (!view) return;
-  if (WIDE.matches) {  // beside a wide board a view takes its room in the panel's column and the list gives way
+  // a panel: beside a wide board over the column's middle, the context row staying; on a phone a sheet from the bottom
+  if (!POP.has(view.kind)) {
+    trayView.classList.remove("over-board", "on-top", "sheet");
+    trayView.removeAttribute("style");
+    trayHome.removeAttribute("aria-hidden");
+    return;
+  }
+  if (WIDE.matches) {  // a popover beside a wide board grows up from the line it explains, over it
     trayView.classList.remove("over-board", "on-top", "sheet");
     trayView.removeAttribute("style");
     return;
@@ -583,7 +593,7 @@ addEventListener("scroll", fitTray, { passive: true });
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape" || e.defaultPrevented) return;
   const tc = document.getElementById("termcard");
-  if ((tc && !tc.hidden) || !$("menu").hidden || $("record").classList.contains("open")) return;
+  if ((tc && !tc.hidden) || !$("menu").hidden || $("record").classList.contains("open") || !$("setup-pop").hidden) return;
   closeOne();
 }, true);
 // the live region: everything said in one frame goes as one announcement, so none is cut off by the next
@@ -727,7 +737,7 @@ function after(text, byYou) {
   if (!end && side === you && !cues.enemy && !cues.told && !selected) {
     cues.told = true;
     keepCues();
-    flash = esc(t("Tap one of the computer's pieces to see how it moves."));
+    flash = esc(t("Lift one of the computer's pieces, too, to see how it moves."));
     said.push(t("Choose one of the computer's pieces to see how it moves."));
   }
   if (!byYou) said.push(verdictLine());
@@ -840,7 +850,6 @@ function record() {
   requestAnimationFrame(() => { movesEl.scrollTop = movesEl.scrollHeight; latestJump(); });  // once the stage has its size
   $("mtip").hidden = !!cues.read || !game.moves.length;
   latestJump();
-  strip();
   keep();
 }
 // "Latest move": back to the end of the list when the reader has scrolled away from it
@@ -963,6 +972,7 @@ function onKey(e) {
 // --- starting, taking back, starting again --------------------------------------------------------------------------
 function preview() {  // before a game: the opening, turned to the side the reader has chosen
   you = setup.elements.side.value;
+  whoNow();
   game = fresh();
   selected = shown = better = null;
   quiet();
@@ -973,12 +983,11 @@ function preview() {  // before a game: the opening, turned to the side the read
   showAdv();
 }
 
-// A game on is the page's stage: one screen below the site's bar (see play.css), the setup's heading and words gone.
-// Where the board moves to take its place in the stage (on a phone the head above it folds away), it slides there from
-// where it was, so the piece just tapped stays under the hand's eye (a FLIP on the board; none with reduced motion).
+// A game on: the strip's before-a-game rows (the lede, the choices' control, Start) give way to the game's, in the same
+// places, so the board never moves (see play.css).
 function start(e, kept = null) {
   if (e) e.preventDefault();
-  const obj = field.closest(".play-obj"), was = started ? null : obj.getBoundingClientRect();
+  setupClose(false);
   you = setup.elements.side.value;
   level = setup.elements.level.value;
   started = true;
@@ -987,27 +996,21 @@ function start(e, kept = null) {
   reviewProg = "";
   $("game").classList.add("on");
   $("play").classList.add("gamemode");
-  setup.hidden = true;
+  $("lede").hidden = true;
+  $("pre-act").hidden = true;
   playing.hidden = false;
-  who.textContent = fill(t("{side} · {level}"), { side: SIDE_NAME[you], level: LEVEL_NAME[level] });
-  who.title = fill(t("You play {side}, against the computer at {level}."), { side: SIDE_NAME[you], level: LEVEL_NAME[level] });
+  newBtn.hidden = false;
   preview();
+  showAdv();
   // a game kept for this tab (a change of language reloads the page): its moves again, as far as they're legal
   if (kept) for (const s of kept) { const m = fromIccs(s); if (!m || !legal(game, m.from.x, m.from.y, m.x, m.y)) break; game = move(game, m.from.x, m.from.y, m.x, m.y); }
   draw();
   record();
   engine().postMessage({ warm: true });  // the worker and its opening book load now, behind the reader's first move
   toStage();
-  if (was && !REDUCE.matches && obj.animate) {
-    const now = obj.getBoundingClientRect(), k = was.width / now.width;
-    if (Math.abs(was.top - now.top) > 2 || Math.abs(k - 1) > 0.01) {
-      obj.animate([{ transform: `translate(${was.left - now.left}px, ${was.top - now.top}px) scale(${k})`, transformOrigin: "0 0" },
-        { transform: "none", transformOrigin: "0 0" }], { duration: 420, easing: "cubic-bezier(.45, .05, .2, 1)" });
-    }
-  }
   focusPoint();
   if (kept && game.moves.length) { after(spoken(game.moves.length - 1, game.moves[game.moves.length - 1]), toMove(game) !== you); reviewOn(); return; }
-  if (you === "red") { flash = esc(t("Red moves first: tap one of your pieces.")); render(); announce(t("Your move. Red moves first: choose one of your pieces.")); controls(); }
+  if (you === "red") { flash = esc(t("Red moves first.")); render(); announce(t("Your move. Red moves first: choose one of your pieces.")); controls(); }
   else { render(); announce(t("The computer is thinking…")); ask("move"); }
 }
 // the stage's top at the top of the window, under the site's bar
@@ -1037,19 +1040,23 @@ function back() {
   else advise();
 }
 
+// New game (the menu's): back to before a game, the choices open, the focus on the side chosen
 function again() {
   stop();
   started = false;
   forget();
   closeMenu();
   closeList();
+  trayClose(null, false);
   $("game").classList.remove("on", "ended");
   $("play").classList.remove("gamemode");
-  setup.hidden = false;
+  $("lede").hidden = false;
+  $("pre-act").hidden = false;
   playing.hidden = true;
+  newBtn.hidden = true;
   preview();
   window.scrollTo({ top: 0, behavior: "instant" });
-  setup.querySelector("input:checked").focus({ preventScroll: true });
+  setupOpen();
 }
 // Play again (the ending's): the same side and level, a new game at once, the focus on the board
 function playAgain() {
@@ -1059,6 +1066,41 @@ function playAgain() {
   closeList();
   start(null);
 }
+
+// --- the choices (side, level, board, advisor), behind one control before a game: a popover beside the board on a wide
+// screen, a sheet from the bottom with a scrim on a phone; the site's ×, Escape, a tap off it (the scrim) close it and
+// the focus goes back to the control. Changing a choice redraws the board before the game (preview), never during one.
+const setupBtn = $("setup-btn"), setupPop = $("setup-pop"), scrim = $("scrim");
+function whoNow() {
+  const side = setup.elements.side.value, lv = setup.elements.level.value;
+  who.textContent = fill(t("{side} · {level}"), { side: SIDE_NAME[side], level: LEVEL_NAME[lv] });
+  setupBtn.title = fill(t("You play {side}, against the computer at {level}."), { side: SIDE_NAME[side], level: LEVEL_NAME[lv] });
+  $("setup-disc").className = `disc ${side}`;
+}
+function setupOpen() {
+  setupPop.hidden = false;
+  scrim.hidden = false;
+  setupBtn.setAttribute("aria-expanded", "true");
+  const c = setup.querySelector("input:checked");
+  if (c) c.focus({ preventScroll: true });
+}
+// back: the focus to the control that opened it (not when a game starting takes it to the board)
+function setupClose(back = true) {
+  if (setupPop.hidden) return;
+  const had = setupPop.contains(document.activeElement);
+  setupPop.hidden = true;
+  scrim.hidden = true;
+  setupBtn.setAttribute("aria-expanded", "false");
+  if (back && had) focusTo("setup");
+}
+setupBtn.addEventListener("click", () => (setupPop.hidden ? setupOpen() : setupClose()));
+$("setup-x").addEventListener("click", () => setupClose());
+scrim.addEventListener("click", () => setupClose());
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !setupPop.hidden) { e.preventDefault(); setupClose(); } });
+document.addEventListener("pointerdown", e => {
+  if (!setupPop.hidden && !setupPop.contains(e.target) && !setupBtn.contains(e.target) && !scrim.contains(e.target)) setupClose(false);
+});
+$("start").addEventListener("click", () => start(null));
 
 // --- the game kept for this tab: a change of language (the bar's switch) loads the other page, which picks it up ------
 const KEEP = "xq-play-game";
@@ -1075,8 +1117,8 @@ function kept() {
   return null;
 }
 
-// --- the stage's menu (⋯), the strip of the last moves, and the list as a sheet on a phone -------------------------
-const menuBtn = $("menu-btn"), menuEl = $("menu"), recordEl = $("record"), stripEl = $("strip"), movesBtn = $("moves-btn");
+// --- the stage's menu (⋯) and the score sheet ---------------------------------------------------------------------
+const menuBtn = $("menu-btn"), menuEl = $("menu"), recordEl = $("record"), movesBtn = $("moves-btn");
 function closeMenu() { menuEl.hidden = true; menuBtn.setAttribute("aria-expanded", "false"); }
 menuBtn.addEventListener("click", () => {
   const opening = menuEl.hidden;
@@ -1092,13 +1134,8 @@ menuEl.addEventListener("click", e => { if (e.target.closest(".mi")) closeMenu()
 // and when the keyboard's focus leaves it (Tab past its last item, Shift+Tab before its first)
 menuEl.closest(".gmenu").addEventListener("focusout", e => { if (!menuEl.hidden && e.relatedTarget && !e.target.closest(".gmenu").contains(e.relatedTarget)) closeMenu(); });
 // "How to read a move" and "The board's marks" open in the tray, from the page's own words below the stage
-$("how-read").addEventListener("click", () => {
-  const el = document.createElement("div");
-  el.className = "helpview";
-  el.innerHTML = `<button type="button" class="adv-x" aria-label="${esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button>` +
-    `<p>${document.querySelector(".play-note").innerHTML}</p>`;
-  trayOpen("help", el);
-});
+// How to read a move: the score sheet, whose foot says how moves are written and links to Learn's Reading a move
+$("how-read").addEventListener("click", () => { listOpener = "menu-btn"; openList(); });
 // the board's marks, in their four families (the page keeps them, hidden, below the stage): from the ? beside the
 // board, which puts them away again, or from the menu
 function openKey() {
@@ -1112,11 +1149,10 @@ function openKey() {
 }
 $("show-key").addEventListener("click", openKey);
 $("key-btn").addEventListener("click", openKey);
-// on a phone the list is a sheet from the bottom, opened from the strip or Moves
-const sheetMode = matchMedia("(max-width: 900px) and (orientation: portrait)");
+// the score sheet: a panel, from the right beside a wide board (it stays while you play) and from the bottom on a phone
 function openList() {
   recordEl.classList.add("open");
-  [stripEl, movesBtn].forEach(b => b.setAttribute("aria-expanded", "true"));
+  movesBtn.setAttribute("aria-expanded", "true");
   const now = recordEl.querySelector(".latest");
   if (now) now.scrollIntoView({ block: "nearest" });
   $("record-x").focus({ preventScroll: true });
@@ -1124,28 +1160,20 @@ function openList() {
 function closeList() {
   if (!recordEl.classList.contains("open")) return;
   recordEl.classList.remove("open");
-  [stripEl, movesBtn].forEach(b => b.setAttribute("aria-expanded", "false"));
+  movesBtn.setAttribute("aria-expanded", "false");
 }
-// the list's opener (the strip or Moves) gets the focus back when its × or Escape closes it
+// the list's opener (Moves, the ending's, the menu's How to read a move) gets the focus back when its × or Escape closes it
 let listOpener = null;
-[stripEl, movesBtn].forEach(b => b.addEventListener("click", () => {
-  if (recordEl.classList.contains("open")) closeList(); else { listOpener = b.id; openList(); }
-}));
+movesBtn.addEventListener("click", () => {
+  if (recordEl.classList.contains("open")) closeList(); else { listOpener = movesBtn.id; openList(); }
+});
 $("record-x").addEventListener("click", () => { closeList(); focusTo("list", listOpener); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && recordEl.classList.contains("open")) { closeList(); focusTo("list", listOpener); } });
+// a tap off it closes the sheet on a phone, where it lies over the game; beside a wide board it stays while you play
 document.addEventListener("pointerdown", e => {
-  if (recordEl.classList.contains("open") && !recordEl.contains(e.target) && !e.target.closest("#strip, #moves-btn")) closeList();
+  if (WIDE.matches || !recordEl.classList.contains("open") || recordEl.contains(e.target) || e.target.closest("#moves-btn, #end-moves, .gmenu")) return;
+  closeList();
 });
-// the strip: the last two rows of the record, in one line
-function strip() {
-  if (!words()) return;
-  const from = Math.max(0, game.moves.length - (game.moves.length % 2 ? 3 : 4)), parts = [];
-  for (let i = from; i < game.moves.length; i++) {
-    parts.push((i % 2 === 0 ? `<span class="sn">${i / 2 + 1}.</span>` : "") + `<span class="sm${i === game.moves.length - 1 ? " latest" : ""}" lang="${ZH_LANG}">${esc(notation(game.positions[i], game.moves[i], W))}</span>`);
-  }
-  stripEl.innerHTML = parts.length ? parts.join(" ") : `<span class="sn">${esc(t("No moves yet"))}</span>`;
-  stripEl.setAttribute("aria-label", fill(t("Moves: {n}. Open the list."), { n: game.moves.length }));
-}
 
 // --- the advisor ---------------------------------------------------------------------------------------------------
 // On at Learning and off at the other levels until the reader sets the switch, which is then kept.
@@ -1156,7 +1184,7 @@ try { advChoice = localStorage.getItem(ADV); } catch (e) { /* private mode: by l
 const advOn = () => (advChoice ? advChoice === "on" : (started ? level : setup.elements.level.value) === "learning");
 function showAdv() {
   advBtns.forEach(b => b.setAttribute("aria-pressed", String((b.dataset.adv === "on") === advOn())));
-  $("ideas-again").hidden = !advOn();
+  $("ideas-again").hidden = !advOn() || !started;
 }
 function setAdv(v) {
   advChoice = v;
@@ -1519,7 +1547,7 @@ function ctxState() {
   const pos = current(game), p = selected && pieceAt(pos, selected.x, selected.y);
   if (p) return { kind: "piece", p };
   const end = over();
-  if (end) return { kind: "result", end };
+  if (end) return endShut === game ? { kind: "result", end } : null;  // (while the ending's card is up, it says it)
   if (inCheck(pos, toMove(game))) return { kind: "check", side: toMove(game) };
   const r = verdictNow();
   return r ? { kind: "verdict", r } : null;
@@ -1578,7 +1606,8 @@ const CTX = {
   result: ({ end }) => {
     const r = resultTerm(end);
     return `<span class="term ctx-badge" data-term="${r.term}" tabindex="0"><span class="sr">${esc(r.chars)}</span>${stackOf(r.chars, r.py, r.jp)}</span>` +
-      `<div class="ctx-body"><p class="ctx-text"><button type="button" class="btn dark small" data-k="review" id="review-game">${esc(t("Review the game"))}${CHEV}</button></p>` +
+      `<div class="ctx-body"><p class="ctx-text ctx-end"><button type="button" class="btn dark small" data-k="again" id="ctx-again">${AGAIN_ICON}${esc(t("Play again"))}</button>` +
+      `<button type="button" class="btn line small" data-k="review" id="review-game">${esc(t("Review the game"))}</button></p>` +
       (reviewProg ? `<p class="ctx-sub">${esc(reviewProg)}</p>` : "") + "</div>";
   },
 };
@@ -1590,6 +1619,7 @@ hudCtx.addEventListener("click", e => {
   else if (k === "hintwhy") hintFull();
   else if (k === "close") closeOne();
   else if (k === "review") reviewTheGame();
+  else if (k === "again") playAgain();
   else if (k === "verdict") { const r = verdictNow(); if (r) readout({ pos: game.positions[r.ply], m: r.move, ply: r.ply }); }
   else if (k === "checkwhy") {
     const w = advisor.warnings(current(game), game.moves[game.moves.length - 1] || null).find(q => q.kind === "check");
@@ -1599,14 +1629,12 @@ hudCtx.addEventListener("click", e => {
 function noteOpen(el, onClose) {
   if (ctxNote) noteClose();
   ctxNote = { el, onClose };
-  $("game").classList.add("noting");  // (at the end, the advisor's note on how it ended shows over the ending)
   renderCtx();
 }
 function noteClose() {
   const n = ctxNote;
   if (!n) return;
   ctxNote = null;
-  $("game").classList.remove("noting");
   if (n.onClose) n.onClose();
   renderCtx();
 }
@@ -1618,6 +1646,9 @@ function noteClose() {
 // steps aside while a view (the review, a move read out) is on show.
 const endEl = $("ending");
 let summed = null;  // the review's counts for a finished game: {g, html}
+const REVIEW_ICON = '<svg class="rv-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6L17 17"/></svg>';
+const MOVES_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10M3 5h.5M3 10h.5M3 15h.5"/></svg>';
+const BACK_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5L3 10l5 5"/><path d="M3.5 10H12a5 5 0 0 1 0 10h-1"/></svg>';
 const AGAIN_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8.5A6 6 0 1 1 5 13.5"/><path d="M4 4v4.5h4.5"/></svg>';
 function howLine(end) {
   const won = end.winner === you;
@@ -1630,10 +1661,11 @@ function howLine(end) {
     material: t("Neither side has a piece left that can cross the river, so neither can checkmate."),
   }[end.why];
 }
+let endShut = null;  // the game whose ending card the reader closed (the context row keeps its result)
 function renderEnding() {
   const end = started && over();
   $("game").classList.toggle("ended", !!end);
-  if (!end || view) { endEl.hidden = true; return; }
+  if (!end || view || endShut === game) { endEl.hidden = true; return; }
   const sum = summed && summed.g === game ? summed.html : reviewing && reviewing.g === game ? reviewing.sum : "";
   const key = [game.moves.length, end.why, end.winner, reviewProg, sum].join("|");
   if (endEl.dataset.key === key && !endEl.hidden) return;
@@ -1641,15 +1673,16 @@ function renderEnding() {
   endEl.dataset.key = key;
   const r = resultTerm(end), head = end.winner ? (end.winner === you ? t("You win.") : t("The computer wins.")) : t("A draw.");
   endEl.innerHTML = `<svg class="rub" viewBox="0 0 2000 2000" aria-hidden="true"><use href="#f-jiang-seal"/></svg>` +
+    `<button type="button" class="adv-x end-x" id="end-x" aria-label="${esc(t("Close"))}">${CLOSE_X}</button>` +
     // (the mark is the result's word with its readings, not a term card: a card opened by a resting mouse would lie
     // over Play again)
     `<span class="end-mark"><span class="sr">${esc(r.chars)}</span>${stackOf(r.chars, r.py, r.jp)}</span>` +
     `<div class="end-words"><h2 class="end-h">${esc(head)}</h2><p class="end-how">${esc(howLine(end))}</p>` +
     (sum || reviewProg ? `<p class="end-sum">${sum || esc(reviewProg)}</p>` : "") + `</div>` +
-    `<div class="btns end-btns"><button type="button" class="btn solid" id="play-again">${AGAIN_ICON}<span>${esc(t("Play again"))}</span></button>` +
-    `<button type="button" class="btn ghost" id="end-review">${esc(t("Review the game"))}</button>` +
-    `<span class="end-links"><button type="button" class="linkbtn end-moves" id="end-moves" aria-controls="record" aria-expanded="false">${esc(t("Moves"))}</button>` +
-    (game.moves.length > floor() ? `<button type="button" class="linkbtn end-back" id="end-back">${esc(t("Take back"))}</button>` : "") + `</span></div>`;
+    `<div class="end-btns"><button type="button" class="btn solid" id="play-again">${AGAIN_ICON}<span>${esc(t("Play again"))}</span></button>` +
+    `<button type="button" class="btn ghost" id="end-review" aria-label="${esc(t("Review the game"))}">${REVIEW_ICON}<span class="rv-t" aria-hidden="true">${esc(t("Review"))}</span></button>` +
+    `<button type="button" class="btn ghost end-ico" id="end-moves" aria-controls="record" aria-expanded="false" aria-label="${esc(t("Moves"))}" title="${esc(t("Moves"))}">${MOVES_ICON}</button>` +
+    `<button type="button" class="btn ghost end-ico" id="end-back" aria-label="${esc(t("Take back"))}" title="${esc(t("Take back"))}"${game.moves.length > floor() ? "" : " disabled"}>${BACK_ICON}</button></div>`;
   endEl.hidden = false;
   if (had && $(had)) $(had).focus({ preventScroll: true });
 }
@@ -1657,9 +1690,17 @@ endEl.addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.id === "play-again") playAgain();
+  else if (b.id === "end-x") endClose();
   else if (b.id === "end-review") reviewTheGame();
   else if (b.id === "end-back") { back(); focusTo("hint"); }
   else if (b.id === "end-moves") { listOpener = b.id; openList(); }
+});
+function endClose() { endShut = game; renderEnding(); renderCtx(); focusTo("end"); }
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || e.defaultPrevented || endEl.hidden || view || !menuEl.hidden || recordEl.classList.contains("open") || !setupPop.hidden) return;
+  const tc = document.getElementById("termcard");
+  if (tc && !tc.hidden) return;
+  endClose();
 });
 // with the advisor on, the reader's moves were reviewed as the game went: their counts come to the ending at once
 function summarise() {
@@ -1782,13 +1823,6 @@ styleBtns.forEach(b => b.addEventListener("click", () => {
 }));
 
 build();
-// the head's height, for the board under it before a game (play.css --head-h: on a phone the board takes what's left)
-// and the ending's, for the board over it on a phone (--end-h)
-const headEl = document.querySelector(".play-head");
-if (window.ResizeObserver) {
-  if (headEl) new ResizeObserver(() => $("game").style.setProperty("--head-h", `${Math.round(headEl.offsetHeight)}px`)).observe(headEl);
-  new ResizeObserver(() => { if (endEl.offsetHeight) $("game").style.setProperty("--end-h", `${Math.round(endEl.offsetHeight)}px`); }).observe(endEl);
-}
 advisor.init({
   t, fill, esc, cap, en: EN, hans: HANS, name, plain, where, you: () => you, announce, chev: CHEV,
   advisor: side => (words() ? W.pieces[side].advisor : side === "red" ? "仕" : "士"),
@@ -1798,8 +1832,10 @@ advisor.init({
 }, () => draw());
 preview();
 try { if (localStorage.getItem(STYLE) === "3d") setStyle("3d"); } catch (e) { /* private mode: 2D */ }
-setup.addEventListener("change", preview);
+// a choice before a game redraws the board (the choices are only to hand then: New game comes back to them)
+setup.addEventListener("change", () => { if (!started) preview(); else whoNow(); });
 setup.addEventListener("submit", start);
+newBtn.hidden = true;
 hintBtn.addEventListener("click", () => { if (yourTurn()) { announce(t("Looking for a good move…")); ask("hint"); } });
 backBtn.addEventListener("click", back);
 newBtn.addEventListener("click", again);

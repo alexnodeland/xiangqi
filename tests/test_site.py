@@ -433,8 +433,10 @@ def test_play_page_has_the_advisor():
         assert bar.select_one("[data-style=\"3d\"]") and bar.select_one("#menu-btn[aria-controls=menu]"), page
         assert [b.get("id") for b in bar.select("#menu .mi")] == ["ideas-again", "how-read", "show-key", "new"], page
         assert bar.select("#menu [data-adv]"), page
-        # the engine's credit stays in the page (GPL), below the stage
-        assert "xqwlight" in str(soup.select_one(".credit")).lower(), page
+        # the engine's credit is the Sources page's; the play page names the GPL in the colophon's licence line, and
+        # holds no prose of its own beyond the strip
+        assert "GPL" in soup.select_one(".legal").get_text(), page
+        assert not soup.select_one(".credit, .below, .play-note"), page
         # the HUD: the turn row, and the tray's home the context row, with one view at a time over it; what's said goes
         # to the one live region, so the rows that change with every tap don't speak themselves
         tray = soup.select_one("#tray")

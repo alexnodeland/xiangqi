@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="css/materials.css?v=9a2517a6fd">
 <script type="module" src="js/bar.js?v=528ed5bc4d"></script>
 <link rel="stylesheet" href="css/guide.css?v=fe71175771">
-<link rel="stylesheet" href="css/play.css?v=03e3bb4bd8">
+<link rel="stylesheet" href="css/play.css?v=e3400ebd46">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -39,20 +39,18 @@
 </div></header>
 
 <main>
-<!-- the game: the board lying on the page (an object, no frame), the pieces each side has taken beside it, and the
-     panel. Before a game the panel opens with the page's head (a slab of the board's face: the mark, its rubbing, the
-     title and the lede) over the choices; a tap on one of the reader's pieces, or Start, begins the game, the head
-     folds away and the panel becomes the game's. At the end the head's slab comes back as the ending. -->
+<!-- the game, one screen: the board lying on the page (an object, no frame) with the pieces each side has taken
+     beside it, and a compact strip: the title, whose move, one thing at a time, the buttons and the tools. Everything
+     else is summoned and closes the same way (the site's ×, Escape, a tap elsewhere, focus back): the choices (side,
+     level, board, advisor), the score sheet, the board's marks, a piece's card, a hint's or the advisor's whole note,
+     the review and the ending, which lies over the board. Below the screen, only the colophon. -->
 <section class="band play-band" id="play"><div class="wrap">
   <div class="game" id="game">
-    <div class="head play-head slab brown"><svg class="rub" viewBox="0 0 2000 2000" aria-hidden="true"><use href="#f-jiang-seal"/></svg>
-      <div class="couplet" aria-hidden="true"><span class="say mark disp" lang="zh-Hans"><span class="c"><span class="py">xià</span><b>下</b></span><span class="c"><span class="py">qí</span><b>棋</b></span></span><span class="say mark disp" lang="zh-Hant"><span class="c"><b>捉</b><span class="jp">zuk1</span></span><span class="c"><b>棋</b><span class="jp">kei2</span></span></span></div>
-      <div class="head-words"><h1>Play the computer.</h1>
-        <p class="lede">A whole game against the computer, here in your browser. Tap one of your pieces, then one of the marked points to move it there.</p></div>
-    </div>
+    <div class="head play-title"><span class="say mark pair" lang="zh-Hans" aria-hidden="true"><span class="c"><span class="py">xià</span><b>下</b></span><span class="c"><span class="py">qí</span><b>棋</b></span></span><span class="slash" aria-hidden="true">/</span><span class="say mark pair" lang="zh-Hant" aria-hidden="true"><span class="c"><b>捉</b><span class="jp">zuk1</span></span><span class="c"><b>棋</b><span class="jp">kei2</span></span></span>
+      <h1>Play the computer.</h1></div>
+    <div class="dock-art" aria-hidden="true"><svg class="rub" viewBox="0 0 2000 2000"><use href="#f-jiang-seal"/></svg></div>
 
     <div class="gbar" id="gbar">
-      <p class="who" id="who"></p>
       <div class="style bar-style" role="group" aria-label="Board"><span class="seg"><button type="button" data-style="2d" aria-pressed="true">2D</button><button type="button" data-style="3d" aria-pressed="false">3D</button></span></div>
       <button type="button" class="round-btn key-btn" id="key-btn" aria-label="The board's marks" aria-controls="tray-view" aria-expanded="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.6 7.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M10 15h.01"/></svg></button>
       <div class="gmenu">
@@ -74,9 +72,19 @@
       <div class="taken" id="taken-them" hidden></div>
       <div class="try-field play-field" id="field"></div>
       <div class="taken" id="taken-mine" hidden></div>
-    </div></figure></div>
+    </div>
+      <!-- the end of a game: a card of the board's face over the board, the result as its mark -->
+      <div class="ending slab brown" id="ending" hidden></div>
+    </figure></div>
 
-    <div class="panel">
+    <!-- before a game: what to do, the choices behind one control, and Start -->
+    <p class="lede" id="lede">Lift one of your pieces, and the board marks every point it may reach.</p>
+    <div class="pre-act" id="pre-act">
+      <button type="button" class="setup-btn" id="setup-btn" aria-controls="setup-pop" aria-expanded="false"><span class="disc red" id="setup-disc" aria-hidden="true"></span><span class="who" id="who"></span><svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button>
+      <button type="button" class="btn dark start" id="start"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg><span class="t tl">Start the game</span><span class="t ts">Start</span></button>
+    </div>
+    <div class="setup-pop" id="setup-pop" role="dialog" aria-labelledby="setup-h" hidden>
+      <div class="pop-head"><p class="pop-h" id="setup-h">Your game</p><button type="button" class="adv-x" id="setup-x" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>
       <form class="setup" id="setup">
         <fieldset class="choice"><legend class="t">You play</legend>
           <div class="seg seg-r">
@@ -97,16 +105,18 @@
         <div class="go"><button type="submit" class="btn dark start"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg><span class="t">Start the game</span></button>
           <p class="xq-note"><span class="xq-now">Shown in your studio colours. <a href="studio.html">Change them</a> · <button type="button" class="xq-toggle">Show the original</button></span><span class="xq-was">Shown in the original colours. <button type="button" class="xq-toggle">Show your studio colours</button></span></p></div>
       </form>
+    </div>
+    <div class="scrim" id="scrim" hidden></div>
 
-      <div class="playing" id="playing" hidden>
-        <div class="record" id="record">
+    <!-- the score sheet: a panel (from the right beside a wide board, from the bottom on a phone) -->
+    <div class="record" id="record">
           <div class="rhead"><h2 class="rh">Moves</h2><button type="button" class="adv-x rec-x" id="record-x" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>
           <p class="mtip" id="mtip" hidden>Tap a move to read it</p>
           <ol class="moves" id="moves"></ol>
+          <p class="mnote">Each move is written in four characters, as players write it. <a href="guide.html#reading">How to read a move</a></p>
           <button type="button" class="latest-btn" id="latest-btn" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg><span class="t">Latest move</span></button>
         </div>
-        <div class="hud-turn" id="hud-turn"></div>
-        <div class="tray" id="tray">
+    <div class="tray" id="tray">
           <div class="tray-home" id="tray-home"><div class="hud-ctx" id="hud-ctx"></div></div>
           <div class="tray-view" id="tray-view" hidden>
             <div class="linebox" id="linebox" hidden>
@@ -122,22 +132,16 @@
           </div>
           <p class="sr" id="tray-live" aria-live="polite"></p>
         </div>
-        <button type="button" class="strip" id="strip" aria-controls="record" aria-expanded="false"></button>
+    <div class="playing" id="playing" hidden>
+        <div class="hud-turn" id="hud-turn"></div>
         <div class="controls">
           <button type="button" class="btn line" id="hint"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 15.5h5M8.5 18h3M10 2.5a5.5 5.5 0 0 0-3.2 10c.5.4.7.9.7 1.5h5c0-.6.2-1.1.7-1.5a5.5 5.5 0 0 0-3.2-10z"/></svg><span class="t">Hint</span></button>
           <button type="button" class="btn line" id="back"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5L3 10l5 5"/><path d="M3.5 10H12a5 5 0 0 1 0 10h-1"/></svg><span class="t">Take back</span></button>
           <button type="button" class="btn line moves-btn" id="moves-btn" aria-controls="record" aria-expanded="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10M3 5h.5M3 10h.5M3 15h.5"/></svg><span class="t">Moves</span></button>
         </div>
-        <!-- the end of a game: the head's slab again, with the result as its mark -->
-        <div class="ending slab brown" id="ending" hidden></div>
-      </div>
     </div>
   </div>
 
-  <div class="below">
-    <p class="play-note">Written the way players write them: <span class="term" data-term="first-move">炮二平五</span> is the cannon on file 2 moving across to file 5. Each side numbers the files 一 to 九 from its own right (many books write black's as 1 to 9). <a href="guide.html#reading">How to read a move</a></p>
-    <p class="credit mute small">The computer is <a href="https://github.com/xqbase/xqwlight">XQWLight</a> by Morning Yellow (xqbase.com), free software under the <a href="vendor/xqwlight-6221733/LICENSE">GNU GPL, version 2 or later</a>, as is the short script that runs it here. It runs in your browser, unchanged from <a href="vendor/xqwlight-6221733/README.md">its published source</a>, and only once you start a game.</p>
-  </div>
 
   <!-- the board's marks, in four families: opened as a sheet from the ? beside the board, or the menu -->
   <div class="try-key play-key" id="play-key" hidden>
@@ -178,7 +182,7 @@
   <details class="lic"><summary><span class="t">Licences</span></summary><p class="legal">The Chinese pages are translated from the English; corrections are welcome on <a href="https://github.com/alexnodeland/xiangqi/issues">GitHub</a>. A remix of <a href="https://makerworld.com/models/153096">“Chinese Chess w/magnets!” by Josh-3D</a>. Models, renders and guide text: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Code: MIT, except the play page's engine and the script that runs it (GPL). Fonts: LXGW WenKai and Noto (OFL). Glyph tracings: public domain.</p></details>
 </div></footer>
 
-<script type="module" src="js/play.js?v=7f2f4e7aea"></script>
+<script type="module" src="js/play.js?v=ab5509559d"></script>
 <script src="js/terms.js?v=767796e41e" defer></script>
 </body>
 </html>

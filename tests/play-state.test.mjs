@@ -209,6 +209,12 @@ test("closing gives the focus back: the hint to Hint, the Moves sheet to what op
   assert.equal(focusAfter("list", only("strip"), null), "strip");
   // the menu: its ⋯
   assert.equal(focusAfter("menu", all), "menu-btn");
+  // the choices: the control that opens them, else Start; the ending's card: Play again in the context row, else Review
+  assert.equal(focusAfter("setup", all), "setup-btn");
+  assert.equal(focusAfter("setup", only("start")), "start");
+  assert.equal(focusAfter("end", all), "ctx-again");
+  assert.equal(focusAfter("end", only("review-game")), "review-game");
+  assert.equal(focusAfter("end", () => false), "board");
   // and play.js sends each of them there: the hint's × and Escape, the sheet's × and Escape, the menu's × and Escape
   const play = readFileSync(new URL("../docs/js/play.js", import.meta.url), "utf8");
   assert.match(play, /else if \(what === "hint"\) \{[^]*?focusTo\("hint"\)/);
