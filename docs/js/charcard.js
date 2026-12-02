@@ -279,8 +279,9 @@ function close(back = true) {
 function place(from) {
   const r = from.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight, m = 8, bar = 60;
   const x = Math.max(m, Math.min(innerWidth - w - m, r.left + r.width / 2 - w / 2));
-  const below = r.bottom + 10, above = r.top - 10 - h;
-  const y = below + h <= innerHeight - m || above < bar ? Math.min(below, Math.max(bar, innerHeight - h - m)) : above;
+  // under the bar where the screen has the room; on a phone on its side, where it hasn't, over the bar, whole
+  const below = r.bottom + 10, above = r.top - 10 - h, top = h > innerHeight - bar - m ? m : bar;
+  const y = below + h <= innerHeight - m || above < top ? Math.min(below, Math.max(top, innerHeight - h - m)) : above;
   card.style.left = Math.round(x) + "px"; card.style.top = Math.round(Math.max(m, y)) + "px";
 }
 async function open(btn) {

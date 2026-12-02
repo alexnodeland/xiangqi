@@ -1016,7 +1016,6 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
 .tc-readings .tc-word{font:700 20px/1.2 var(--kai);margin-right:8px}
 .tc-side{display:flex;align-items:baseline;gap:12px}
 .tc-side .tc-label{min-width:4.6em}
-.tc-side ~ .tc-side{margin-top:10px}
 .hear-b{position:relative;display:grid;place-items:center;width:36px;height:36px;margin:0;padding:0;
   border:1px solid color-mix(in oklab,var(--line) 58%,transparent);border-radius:50%;background:none;color:var(--line);
   cursor:pointer;transition:background-color var(--t-hand) var(--ease)}
@@ -1030,6 +1029,19 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
 .cc-c{font:400 44px/1.1 var(--kai);color:var(--on-face-strong);flex:none}
 .cc-head .tc-dash{flex:none;align-self:flex-end;margin-bottom:6px}
 .cc .tc-readings{margin:4px 0 8px}
+.tc-piece + .tc-piece{margin-top:10px}
+/* a phone on its side: the word beside its lines, a piece's two sides side by side, the character card's character
+   beside its lines over the floor, so every card is whole on a short screen (none scrolls inside itself) */
+@media(orientation:landscape) and (max-height:520px){
+  .termcard{max-width:min(560px,calc(100vw - 16px))}
+  .tc-entry{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:20px;align-items:center}
+  .tc-pieces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+  .tc-piece + .tc-piece{margin-top:0}
+  .cc-body{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:20px;align-items:center}
+  .cc-body > :not(.cc-head):not(.tc-readings){grid-column:1 / -1}
+  .cc .cc-head{margin:0}
+  .cc .tc-readings{margin:0 36px 0 0}
+}
 
 /* --- the colophon: short. The 象棋 mark and its one line; one quiet row of what a reader may still want (the code, the
    release, a print to report, the sources and credits: the bar has the pages and the look); on a phone the licenses

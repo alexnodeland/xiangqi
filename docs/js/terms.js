@@ -187,6 +187,7 @@ window.XQ_HEAR = (() => {
     `<span class="tc-rd">${w}${esc(reading)}</span>${HEAR && said ? HEAR.button(k, said, named, reading) : ""}</div>`;
   const lines = (trad, simp, py, jp) => `<div class="tc-readings">${line("cmn", py, simp || trad, big(trad, simp))}${line("yue", jp, trad, big(trad, simp))}</div>`;
   const join = r => Array.isArray(r) ? r.join(" ") : r;
+  const entry = html => `<div class="tc-entry">${html}</div>`;  // the word and its lines: side by side on a phone on its side
   let data = null;
   const loaded = fetch(ROOT + "data/set.json").then(r => r.json()).then(d => { data = d; }).catch(() => {});
 
@@ -215,9 +216,9 @@ window.XQ_HEAR = (() => {
     if (g.piece) {
       const p = data.pieces.find(x => x.id === g.piece);
       // each side its character, and its two readings
-      const side = (label, d) => `<div class="tc-side"><span class="tc-label">${esc(t(label))}</span>${word(d.trad, d.simp)}</div>` +
-        lines(d.trad, d.simp, d.pinyin, d.jyutping);
-      return { en: p.en, kind: t("piece"), body: side("Red", p.red) + side("Black", p.black), def: zh(p, "rule") };
+      const side = (label, d) => `<div class="tc-piece"><div class="tc-side"><span class="tc-label">${esc(t(label))}</span>${word(d.trad, d.simp)}</div>` +
+        lines(d.trad, d.simp, d.pinyin, d.jyutping) + `</div>`;
+      return { en: p.en, kind: t("piece"), body: `<div class="tc-pieces">${side("Red", p.red)}${side("Black", p.black)}</div>`, def: zh(p, "rule") };
     }
     if (g.talk) {
       const t = data.talk.find(x => x.en === g.talk);
@@ -229,19 +230,19 @@ window.XQ_HEAR = (() => {
     }
     if (g.mark) {
       const m = data.site_marks.find(x => x.text === g.mark);
-      return { en: "", kind: "", body: word(m.text, m.hans) + lines(m.text, m.hans, join(m.pinyin), join(m.jyutping)), def: zh(g, "def") };
+      return { en: "", kind: "", body: entry(word(m.text, m.hans) + lines(m.text, m.hans, join(m.pinyin), join(m.jyutping))), def: zh(g, "def") };
     }
     if (g.saying) {
       const [pid, side] = g.saying.split("/");
       const sy = data.pieces.find(x => x.id === pid)[side].saying;
-      return { en: "", kind: "", body: word(sy.hant, sy.hans) + lines(sy.hant, sy.hans, sy.pinyin, sy.jyutping), def: zh(sy, "meaning") };
+      return { en: "", kind: "", body: entry(word(sy.hant, sy.hans) + lines(sy.hant, sy.hans, sy.pinyin, sy.jyutping)), def: zh(sy, "meaning") };
     }
     if (g.river) {
       const [a, b] = [data.river.a, data.river.b];
       // its two banks as one word, 楚河漢界 [--汉-]
-      return { en: "the river", kind: "", def: zh(g, "def"), body: word(a[0] + b[0], a[0] + b[1]) + lines(a[0] + b[0], a[0] + b[1], a[1] + " " + b[2], a[2] + " " + b[3]) };
+      return { en: "the river", kind: "", def: zh(g, "def"), body: entry(word(a[0] + b[0], a[0] + b[1]) + lines(a[0] + b[0], a[0] + b[1], a[1] + " " + b[2], a[2] + " " + b[3])) };
     }
-    return { en: g.en, kind: "", body: word(g.trad, g.simp) + lines(g.trad, g.simp, join(g.pinyin), join(g.jyutping)), def: zh(g, "def") };
+    return { en: g.en, kind: "", body: entry(word(g.trad, g.simp) + lines(g.trad, g.simp, join(g.pinyin), join(g.jyutping))), def: zh(g, "def") };
   }
 
   let current = null, showT = 0, hideT = 0;

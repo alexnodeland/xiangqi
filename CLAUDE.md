@@ -804,7 +804,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
   uses, sets an entry; 2026-12-02): the characters large in the page's script, the other script beside them in Pleco's dash
   notation where it differs (`楚河漢界 [--汉-]`, `將 [将]`), then a line for each language: its name, its reading (tone
   marks and digits, never tone colors: Alex is red-green color-blind) and its own Hear it button. One sense to a card,
-  short, never scrolling.
+  short, never scrolling: on a phone on its side the word sits beside its lines, a piece's two sides side by side, and
+  the character card's character beside its lines over the floor.
 - **Hear it** (Alex, 2026-12-02; `docs/js/terms.js` `window.XQ_HEAR`, site.css `.hear-b`, `tests/hear.test.mjs`): each
   reading line's button says the word in that language, in the device's own voice (the Web Speech API: nothing
   downloads), and its name says so ("Hear 將 in Mandarin (synthetic voice)"). A button shows only where a voice is
