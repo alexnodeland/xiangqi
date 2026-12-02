@@ -69,7 +69,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
   with a 98 × 140 mm card to cut out: the lid's tray is 104.2 mm deep, so a whole A6 card can't lie flat on the pieces.
   Its piece lines and table talk come from `data/set.json`; its rules are the guide's "rules in a minute" sentences,
   some cut short at a sentence break, with their translations cut the same way. After any change, make its PDFs with
-  `page.pdf()` in all three languages: each side must fit its card.
+  `page.pdf()` in all three languages: each side must fit its card (check under print media that nothing in a card
+  overflows it: `.cardwrap` clips silently). The page wears the site's page head (將軍 over 將 in seal script); in
+  print everything but the cards' band (`main > :not(.cardband)`) is hidden.
 - **The landing page tells one story** (curiosity, experience, ownership, making; the V2 design, 2026-12-01).
   - **The head** is the brown page head: "A chess set you learn to read." (the H1; 象棋 is the brand and the H1's
     hidden name), one sentence, Learn the pieces and Build it; and **象 grows up**, the site's one orchestrated
@@ -173,14 +175,30 @@ site use the custom domain, and `tests/test_site.py` holds that.
   are the first theme's filaments, in one marked block that `design.js` `defaultLook()` will compute and a test will
   hold. The older names (`--board`, `--line`, `--bg`, `--tile`, …) are aliases of the contract until phase 2 moves
   the other pages onto it. There is no paper anywhere.
-- **The Build page shows every step beside what it makes** (`.bstep`, above it on a phone): each file's render in the
-  list (`PIC` in its script; the hinge test has none), the exploded piece by what to buy, the open case by the pauses,
-  and the finished case (`#board`: the board is the case, the fold loop, Up close, the flyover and assembly loops). Up
-  close ends with a piece part by part and the board's face (`#parts`, `.gallery.parts`: render/anatomy.py's top, the
-  rim turning live, the underside and the palace, each with what it carries and its term links; square, four across,
-  two on a phone; small renders, so no viewer), which the Learn page's "The set itself" was until 2026-12-01. Its
-  loops load as they near the screen (`data-poster`, an IntersectionObserver), so a phone doesn't download 3.4 MB of
-  video on arrival.
+- **The Build page is the inside of the object** (`docs/print.html`, its own `docs/css/build.css`; the V2 design,
+  2026-12-01): the site's page head (製作 over 兵 in oracle bone), then three chapters, each with one large moment.
+  - **開局, the prints** (`#downloads`): the kit as drawings to one scale with their counts (81 magnets, 77 discs, 4
+    bumpers: `src/board.py`'s hardware; the five filaments as spools, the release's own, `--pla-*`; the hotends), then
+    the five prints as points on one of the board's files (`#dl`, `li[data-file]`: the numeral 一 to 五 with its
+    readings, the object in one box and on one baseline, nozzle, time, pauses, the file). `PIC` in its script gives
+    each print its picture (the hinge test is drawn in the page). The studio makes the same files in the reader's
+    colours ("colour it first"), and its last step links here.
+  - **棋子, the pauses** (`#pauses`): the piece standing on the page (`.obj[data-shot=explode]`, `story.js`), then the
+    layer ruler (`#ruler`): a piece, or the board's two halves, cut through and hatched, to scale from `LR` in its
+    script (the measures of `src/pieces.py` and `src/board.py`), printed up to the height on its ruler; a finger
+    drags the ruler's column (`.lr-grip`), a mouse anywhere, the keyboard a layer at a time (`.lr-range`), the stops
+    choose a pause (`.seg`). The pauses' words are the page's own list (`#lrSay`), which is what shows without the
+    script. Type and handle are sized in screen pixels (`u`), the drawing in millimetres.
+  - **楚河, the case** (`#board`): the fold; the insides as round close looks (`.bc-lp`, crops of a still that open
+    it in the viewer); Up close (`#parts`: four loupes, a line each); the two loops; where to go while it prints. The
+    viewer steps through every still of the set (`#gallery`, out of sight; with a design it stands a pixel square
+    at the chapter's top so renders.js recolours it).
+  - **Every moving picture has its pause** (WCAG 2.2.2): a `.loopbtn` on its figure holds a video, the live loop over
+    it (loops.js) or the standing piece (story.js) by the class `held`, which shows the still (`data-held` and the
+    `xq:hold` event are there for the scripts that draw them). Reduced motion, Save-Data and 2G / 3G keep stills.
+  - `tests/build.test.mjs` holds the ruler to the CAD, every pause named to the builds', the kit to the hardware, the
+    spools to the catalogue, the script's strings to their translations, every moving picture to a pause and
+    build.css to the tokens (but for the set's own materials, `--pla-*` and `--metal-*`).
 - **The bar** links Learn, Play, Design and Build, the landing page's story in order (象棋 is home; Play is 下棋 in both
   Chinese bars), and each page's heading matches it: Learn the pieces, Design your set, Build your own. Down to 320 px
   they fit beside the brand and the language switch only because `site.css` tightens their spacing below 400 px: check

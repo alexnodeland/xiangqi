@@ -1,0 +1,289 @@
+/* The Build page (print.html): the inside of the object (DIRECTION.md, "The site is the board"). Its head is the
+   site's page head (site.css .phead); then three chapters, each with one large moment: what to gather and the five
+   prints in order, each a point on one of the board's files (the prints); the two pauses, each print cut through on
+   a ruler of its height (the ruler); and the board that is its own case (the fold), its insides and its surfaces as
+   round close looks. Colours are the token contract's (site.css) or mixed from it; pictures of the set are objects on
+   the ground (site.css .obj, .loupe). */
+
+/* the set's own filaments, as the release's files print them (the studio's first theme: data/studio.json, Bambu's
+   catalogue; Black softened as every drawing of the set on the site is): the kit's spools are a picture of these
+   files, so they keep them under any design. tests/build.test.mjs holds them to the data */
+.bprint{--pla-bronze:#847D48;--pla-beige:#F7E6DE;--pla-black:#1E1D1C;--pla-latte:#D3B7A7;--pla-cocoa:#6F5034}
+/* the hardware's own metals, as bought: steel, and the magnets' nickel plating (a design's ink may be red; steel is not) */
+.bprint,.bpause{--metal-steel:#9C9FA3;--metal-steel-hi:#C6C8CB;--metal-nickel:#B4B6B9;--metal-nickel-hi:#DADBDD}
+/* the drawings' materials: the metals; a lit edge, the line a drawing is inked in (the page's ink), a soft contact
+   shadow under each thing (the objects' shade, falling down and right, as the renders' light) */
+.bprint,.bpause{--steel:var(--metal-steel);--steel-hi:var(--metal-steel-hi);--nickel:var(--metal-nickel);--nickel-hi:var(--metal-nickel-hi);
+  --seam:color-mix(in oklab,var(--ink) 48%,var(--ground));--glint:color-mix(in oklab,var(--ground),var(--white) 72%);
+  --drawn:color-mix(in oklab,var(--ink) 82%,var(--ground));--contact:color-mix(in srgb,var(--obj-shade) 45%,transparent)}
+/* the chapters breathe: more room between them than the site's bands */
+.bprint,.bpause,.bcase{padding-block:clamp(64px,9vw,148px)}
+
+/* --- the head: the site's page head; its rubbing (兵, the soldier, in oracle bone) large at the slab's right, cropped
+   by its edges -------------------------------------------------------------------------------------------------- */
+.bhead{padding-bottom:clamp(44px,6vw,92px)}
+.bhead > .rub{--rub-h:clamp(340px,46vw,640px);right:max(-6vw,-90px);bottom:-22%;z-index:0}
+.bhead .wrap{position:relative;z-index:1}
+.bh-words{display:grid;gap:clamp(14px,1.8vw,22px);justify-items:start}
+.bh-words .head{margin:0;gap:12px}
+.bhead .say.mark.disp{color:var(--on-face)}
+.bh-words h1{color:var(--on-face)}
+.bh-words .lede{margin:0;max-width:52ch;color:var(--on-face-soft)}
+.bh-words .status{margin:0}
+.bh-words .btns{margin-top:6px}
+@media(min-width:1024px){.bh-words{grid-column:1/7}}
+
+/* --- 開局: what to gather, then the prints in order -------------------------------------------------------------- */
+.bp-top{row-gap:14px;align-items:end}
+.bp-top .head{margin:0}
+.bp-words p{margin:0 0 .7em;color:var(--ink)}
+.bp-words .bp-own{color:var(--ink-soft);font-size:var(--fs-ui)}
+@media(min-width:1024px){.bp-top .head{grid-column:1/5}.bp-words{grid-column:5/10}}
+
+/* the kit: what to buy, laid out on the page as on a bench, the hardware drawn to one scale (8 units a millimetre),
+   each with its count at display size; five things in a row, three and two at middle widths */
+.kit-h{margin:clamp(52px,6vw,88px) 0 clamp(14px,1.6vw,22px);font-size:var(--fs-h3)}
+.kit{list-style:none;margin:0;padding:0;display:grid;gap:clamp(32px,3.4vw,48px) var(--gut);grid-template-columns:repeat(2,minmax(0,1fr))}
+.kit > li{display:grid;align-content:start;justify-items:start}
+.kit > .k-pla{grid-column:1/-1;order:1}
+.k-draw{display:block;height:clamp(140px,14vw,196px);width:auto;max-width:100%;overflow:visible;margin:0 0 10px -4px}
+.k-n{margin:0;font:400 clamp(56px,6vw,84px)/.9 var(--kai);letter-spacing:-.01em;color:var(--mark-ink);font-variant-numeric:lining-nums}
+.k-name{margin:10px 0 0;font:700 var(--fs-md)/1.3 var(--kai);color:var(--ink)}
+.k-note{margin:4px 0 0;font-size:var(--fs-sm);line-height:1.5;color:var(--ink-soft);max-width:34ch}
+@media(min-width:640px){.kit{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .kit > li{grid-column:span 2}.kit > :is(.k-pla,.k-hot){grid-column:span 3;order:0}}
+@media(min-width:1100px){.kit{grid-template-columns:1fr 1.25fr 1.1fr 1.5fr 1fr}.kit > li,.kit > :is(.k-pla,.k-hot){grid-column:auto}}
+/* the drawings: flat colours and one ink, lit from the upper left */
+.k-shadow{fill:var(--contact)}
+.k-nickel{fill:var(--nickel)}.k-nickel-hi{fill:var(--nickel-hi)}
+.k-steel{fill:var(--steel)}.k-steel-hi{fill:var(--steel-hi)}
+:is(.k-nickel,.k-nickel-hi,.k-steel,.k-steel-hi,.k-block,.k-brass,.k-rubber,.k-sheet){stroke:var(--drawn);stroke-width:1.1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.k-seam{fill:none;stroke:var(--seam);stroke-width:1;vector-effect:non-scaling-stroke}
+.k-glint{fill:none;stroke:var(--glint);stroke-width:2;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.k-rubber{fill:color-mix(in srgb,var(--ink) 8%,transparent)}
+.k-sheet{fill:var(--ground-2);stroke-dasharray:4 3}
+.k-block{fill:var(--seam)}.k-brass{fill:var(--act)}
+.k-lbl{font:700 18px/1 var(--kai);fill:var(--ink);text-anchor:middle}
+/* the spools, in the release's own colours, and their names in slot order */
+.sp-flange{fill:var(--ground-2);stroke:var(--drawn);stroke-width:1.1;vector-effect:non-scaling-stroke}
+.sp-fil{stroke:var(--drawn);stroke-width:1;vector-effect:non-scaling-stroke}
+.sp-wind{fill:none;stroke:color-mix(in srgb,var(--pla-black) 16%,transparent);stroke-width:1;stroke-dasharray:1 3;vector-effect:non-scaling-stroke}
+:is(.p1,.p3,.b2) .sp-wind{stroke:color-mix(in srgb,var(--pla-beige) 26%,transparent)}
+.sp-hub{fill:var(--ground-2);stroke:var(--drawn);stroke-width:1.1;vector-effect:non-scaling-stroke}
+.sp-hole{fill:var(--ground);stroke:var(--drawn);stroke-width:1;vector-effect:non-scaling-stroke}
+.p1 .sp-fil,.sw.p1{fill:var(--pla-bronze);background:var(--pla-bronze)}
+.p2 .sp-fil,.sw.p2{fill:var(--pla-beige);background:var(--pla-beige)}
+.p3 .sp-fil,.sw.p3{fill:var(--pla-black);background:var(--pla-black)}
+.b1 .sp-fil,.sw.b1{fill:var(--pla-latte);background:var(--pla-latte)}
+.b2 .sp-fil,.sw.b2{fill:var(--pla-cocoa);background:var(--pla-cocoa)}
+.k-slots{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px 24px;font-size:var(--fs-sm)}
+.k-slots div{display:grid;gap:2px;align-content:start}
+.k-slots dt{font:700 var(--fs-sm)/1.4 var(--kai);color:var(--ink)}
+.k-slots dd{margin:0;display:flex;align-items:center;gap:8px;color:var(--ink-soft);line-height:1.4}
+.sw{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px var(--drawn)}
+
+/* the prints in order: points on one of the board's files. The file runs down the first column; each print's number
+   is the board's own numeral, in its reading stack, on it; then the thing it prints, standing on the page in one box
+   and on one baseline for all five, and its words: what it is, nozzle, time and pauses, and its file */
+.seq{list-style:none;margin:clamp(72px,9vw,136px) 0 0;padding:0;position:relative;--file:22px}
+.seq::before{content:"";position:absolute;left:var(--file);top:12px;bottom:30px;border-left:1px solid var(--edge)}
+.seq::after{content:"";position:absolute;left:calc(var(--file) - 6px);bottom:30px;width:13px;border-top:1px solid var(--edge)}
+.sq{position:relative;display:grid;grid-template-columns:calc(2 * var(--file)) minmax(0,1fr);column-gap:var(--gut);row-gap:14px;
+  padding-bottom:clamp(44px,6vw,92px)}
+.sq-no{grid-column:1;grid-row:1/3;justify-self:center;align-self:start;padding:6px 0;background:var(--ground);z-index:1}
+.sq-no .say{font-size:44px;color:var(--mark-ink)}
+.sq-no .say b{font-weight:400}
+.sq-obj{grid-column:2;margin:0;width:min(100%,520px);aspect-ratio:16/10;display:grid;align-items:end;justify-items:center}
+.sq-obj > img,.sq-obj > svg{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.sq-drawn > svg{padding:4% 7% 0}
+.sq-words{grid-column:2}
+.sq-words h3{margin:0 0 .25em;font-size:var(--fs-h3)}
+.sq-words > p{margin:0;color:var(--ink);max-width:46ch}
+.sq-spec{display:flex;flex-wrap:wrap;gap:8px 28px;margin:16px 0 0}
+.sq-spec div{display:grid;gap:1px}
+.sq-spec dt{font-size:var(--fs-xs);line-height:1.3;color:var(--ink-soft)}
+.sq-spec dd{margin:0;font:700 var(--fs-md)/1.3 var(--kai);color:var(--ink)}
+.sq-spec a{color:inherit;text-decoration-color:var(--edge)}
+.sq-dl{margin:18px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.sq-dl .btn{min-height:44px;padding:10px 18px}
+.sq-dl code{font:400 var(--fs-xs)/1.3 var(--sans);color:var(--ink-soft);overflow-wrap:anywhere}
+@media(min-width:1024px){
+  .seq{--file:calc((100% - 8 * var(--gut)) / 18)}
+  .sq{grid-template-columns:repeat(9,minmax(0,1fr));align-items:center;row-gap:0}
+  .sq-no{grid-column:1;grid-row:1}
+  .sq-obj{grid-column:2/6;grid-row:1;width:100%}
+  .sq-words{grid-column:6/10;grid-row:1}
+}
+/* the drawn hinge test: the coupon in the board's own colours, flat faces lit from the upper left */
+.k-hinge .h-top{fill:var(--case)}
+.k-hinge .h-side{fill:color-mix(in oklab,var(--case),var(--ink) 12%)}
+.k-hinge :is(.h-end,.h-kn){fill:color-mix(in oklab,var(--case),var(--ink) 20%)}
+.k-hinge .h-face{fill:var(--face)}
+.k-hinge :is(.h-top,.h-side,.h-end,.h-face){stroke:var(--drawn);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.k-hinge .h-kn{stroke:none}
+.k-hinge .h-pocket{fill:none;stroke:var(--drawn);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+
+.bp-more{display:grid;gap:18px}
+.bp-also{margin:0;display:grid;gap:6px}
+.bp-also dt{font:700 var(--fs-ui)/1.3 var(--kai);color:var(--ink);margin-bottom:2px}
+.bp-also dd{margin:0;font-size:var(--fs-sm);color:var(--ink-soft)}
+.bp-also a{font-weight:700;color:var(--ink);text-decoration-color:var(--edge)}
+.bp-card{margin:0;color:var(--ink-soft);font-size:var(--fs-ui)}
+@media(min-width:1024px){.bp-more{grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut)}
+  .bp-also{grid-column:2/5}.bp-card{grid-column:6/10}}
+
+/* --- 棋子: the two pauses. The words and the exploded piece, then the large moment: the ruler, each print cut through
+   at the height it has reached, the steel and the magnets above their open pockets at a pause --------------------- */
+.bpause .g9{row-gap:clamp(28px,4vw,56px)}
+.bx-explode{margin:0;width:min(100%,520px);justify-self:center}
+.bx-explode > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
+/* the standing piece's canvas fills its box and no more: drawn at the screen's pixel ratio, a canvas left in the flow
+   is taller than its box, which grows, and js/story.js sizes it again (site.css's .obj leaves it in the flow) */
+.bx-explode .obj > canvas{position:absolute;inset:0;width:100%;height:100%}
+.bx-words .head{margin:0 0 .6em}
+.bx-words p{margin:0;color:var(--ink);max-width:52ch}
+.bx-rules{list-style:none;margin:0;padding:0;display:grid;gap:14px var(--gut);font-size:var(--fs-ui);color:var(--ink-soft)}
+.bx-rules li{padding-left:18px;position:relative}
+.bx-rules li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--edge)}
+.bx-rules b{color:var(--ink);font-family:var(--kai)}
+@media(min-width:1024px){
+  .bx-words{grid-column:1/6;grid-row:1;align-self:center}
+  .bx-explode{grid-column:6/10;grid-row:1}
+  .lr{grid-column:1/10;grid-row:2}
+  .bx-rules{grid-column:1/10;grid-row:3;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.lr{position:relative;margin:0;display:grid;gap:16px}
+.lr-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
+.lr-face{margin:0;font-size:var(--fs-sm);color:var(--ink-soft)}
+.lr[data-what=piece] .lr-board,.lr[data-what=board] .lr-piece{display:none}
+.lr-stage{position:relative;touch-action:pan-y;cursor:ns-resize;user-select:none;-webkit-user-select:none;border-radius:var(--r-sm)}
+/* the ruler's column, where a finger drags the height (the rest of the drawing scrolls the page under a finger) */
+.lr-grip{position:absolute;left:0;top:0;bottom:0;width:72px;touch-action:none}
+/* the slider is the keyboard's way in: out of sight, its focus drawn round the drawing it moves */
+.lr-range{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);opacity:0}
+.lr:has(.lr-range:focus-visible) .lr-stage{outline:2px solid var(--focus);outline-offset:8px}
+.lr-svg{display:block;max-width:100%;height:auto;overflow:visible}
+.lr-svg + .lr-svg{margin-top:18px}
+/* the section: the cut hatched as a drawing's is, in the set's materials as the page's tokens carry them: the piece's
+   body the buttons' bronze, its top the board's line colour and its glyph the ink; the board the case, its face the
+   face; steel and nickel; a pocket the page itself showing through */
+.lr-scale path{fill:none;stroke:var(--ink-soft);stroke-width:1;vector-effect:non-scaling-stroke}
+.lr-scale path.mi{stroke:var(--edge)}
+.lr-scale text{font:400 calc(var(--u) * 12)/1 var(--sans);fill:var(--ink-soft);text-anchor:end}
+.lr-scale path.lr-mark{fill:var(--edge);stroke:none}.lr-scale path.lr-mark.on{fill:var(--ink)}
+.lr-bed{fill:none;stroke:var(--ink);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.lr-ghost{fill:none;stroke:var(--edge);stroke-width:1;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+.lr-edge{fill:none;stroke:var(--drawn);stroke-width:1.25;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.m-body.body-piece{fill:var(--act)}
+.m-body.body-board{fill:var(--case)}
+.m-top,.m-line{fill:var(--on-face)}
+.m-glyph{fill:var(--ink)}
+.m-field{fill:var(--face)}
+.m-air{fill:var(--ground)}
+.lr-hatch{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1;vector-effect:non-scaling-stroke}
+.m-cut{pointer-events:none}
+.m-steel{fill:var(--steel);stroke:var(--drawn);stroke-width:1.1;vector-effect:non-scaling-stroke}
+.m-mag{fill:var(--nickel);stroke:var(--drawn);stroke-width:1.1;vector-effect:non-scaling-stroke}
+.lr-arrow{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.lr-axis{fill:none;stroke:var(--ink-soft);stroke-width:1;stroke-dasharray:10 3 2 3;vector-effect:non-scaling-stroke}
+.lr-break{fill:none;stroke:var(--drawn);stroke-width:1.1;vector-effect:non-scaling-stroke}
+.lr-lbl{font:700 calc(var(--u) * 15)/1 var(--kai);fill:var(--ink)}
+.lr-lead{fill:none;stroke:var(--ink-soft);stroke-width:1;vector-effect:non-scaling-stroke}
+.lr-dot{fill:var(--ink-soft)}
+.lr-tag{font:700 calc(var(--u) * 14)/1 var(--kai);fill:var(--ink-soft)}
+.lr-lead.on{stroke:var(--ink)}.lr-dot.on,.lr-tag.on{fill:var(--ink)}
+.lr-layer .ln{fill:none;stroke:var(--act);stroke-width:2;vector-effect:non-scaling-stroke}
+.lr-layer .noz{fill:var(--steel-hi);stroke:var(--drawn);stroke-width:1.1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.lr-layer .thumb{fill:var(--act);stroke:var(--act-edge);stroke-width:1;vector-effect:non-scaling-stroke}
+.lr-z{font:700 calc(var(--u) * 13)/1 var(--sans);fill:var(--on-act);text-anchor:middle;font-variant-numeric:tabular-nums;pointer-events:none}
+.lr-layer .grip{fill:var(--act)}
+/* the pauses: stops under the drawing; their words in the caption */
+.lr-stops{display:flex;flex-wrap:wrap;gap:8px}
+.lr-stops button{display:inline-flex;align-items:baseline;gap:8px;font-weight:400;
+  transition:background-color var(--t-hand) var(--ease),border-color var(--t-hand) var(--ease),color var(--t-hand) var(--ease)}
+.lr-stops button b{font-weight:700;white-space:nowrap}
+.lr figcaption{min-height:4.5em;margin:0;font-size:var(--fs-ui);line-height:1.5;color:var(--ink);max-width:62ch}
+.lr figcaption b{font-family:var(--kai)}
+.lr-hint{color:var(--ink-soft)}
+.lr-say{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:var(--fs-ui)}
+.lr-say b{margin-right:.5em;font-family:var(--kai)}
+.lr-say i{display:none}
+.lr.live .lr-say,.lr:not(.live) :is(.lr-top,.lr-stage,.lr-stops,figcaption){display:none}
+
+/* --- 楚河: the board is the case. The words and the large moment, the fold; its insides as close looks; its surfaces
+   up close; the set settling and set up; then where to go while it prints ----------------------------------------- */
+.bcase .g9{row-gap:clamp(32px,4vw,60px)}
+.bc-words .head{margin:0 0 .6em}
+.bc-words p{margin:0}
+.bc-fold{margin:0}
+@media(min-width:1024px){.bc-words{grid-column:1/4;grid-row:1;align-self:center}.bc-fold{grid-column:4/10;grid-row:1}}
+/* the insides: round close looks, each part of a still of the set (a tap opens the whole still in the viewer) */
+.bc-in{list-style:none;margin:0;padding:0;display:grid;gap:28px var(--gut);grid-template-columns:minmax(0,1fr)}
+.bc-in li{display:grid;grid-template-columns:clamp(112px,30vw,168px) minmax(0,1fr);gap:16px 20px;align-items:center}
+.bc-in p,.bc-more li{margin:0;font-size:var(--fs-ui);color:var(--ink-soft)}
+.bc-in b,.bc-more b{color:var(--ink);font-family:var(--kai)}
+.bc-lp{padding:0;border:0;cursor:zoom-in;width:100%;background:var(--ground-2)}
+.loupe.bc-lp > img{position:absolute;left:50%;top:50%;width:calc(var(--lz) * 100%);max-width:none;height:auto;
+  transform:translate(calc(-1 * var(--lx)),calc(-1 * var(--ly)));object-fit:fill}
+@media(min-width:640px){.bc-in{grid-template-columns:repeat(3,minmax(0,1fr))}.bc-in li{grid-template-columns:minmax(0,1fr);justify-items:start}
+  .bc-in .loupe{width:min(100%,208px)}}
+@media(min-width:1024px){.bc-in{grid-column:1/10}}
+.bc-more{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+@media(min-width:1024px){.bc-more{grid-column:1/10;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gut)}}
+.bc-h{margin:clamp(20px,3vw,40px) 0 0;font-size:var(--fs-h3)}
+@media(min-width:1024px){.bc-h{grid-column:1/10}}
+/* up close: a piece part by part, and the board's face, each a loupe and a line of what it carries */
+.parts{list-style:none;margin:0;padding:0;display:grid;gap:30px var(--gut);grid-template-columns:repeat(2,minmax(0,1fr))}
+.parts li{display:grid;gap:12px;align-content:start}
+.parts .loupe{width:min(100%,180px)}
+.parts p{margin:0;font-size:var(--fs-sm);line-height:1.5;color:var(--ink-soft);max-width:30ch}
+.parts p b{display:block;color:var(--ink);font:700 var(--fs-md)/1.3 var(--kai);margin-bottom:.2em}
+.pt-loop{margin:0}
+.pt-loop video{width:100%;height:100%;object-fit:cover}
+@media(min-width:1024px){.parts{grid-column:1/10;grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* the viewer's stills: out of sight; for a reader's design, a pixel square at the chapter's top, so they are recoloured
+   as the chapter nears (js/renders.js recolours what comes near the screen) */
+.bcase .wrap{position:relative}
+.stills{display:none}
+:root.xq-saved:not(.xq-orig) .stills{display:block;position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;overflow:hidden;pointer-events:none;opacity:.01}
+:root.xq-saved:not(.xq-orig) .stills li{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden}
+.bc-loops{display:grid;gap:var(--gut);grid-template-columns:minmax(0,1fr)}
+.bc-loops figure{margin:0}
+@media(min-width:640px){.bc-loops{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1024px){.bc-loops{grid-column:1/10}}
+.bc-next{display:grid;gap:16px;justify-items:start;margin-top:clamp(16px,3vw,40px)}
+.bc-next p{margin:0;font:400 var(--fs-h3)/1.35 var(--kai);color:var(--ink);max-width:36ch}
+.bc-next .btns{margin:0}
+@media(min-width:1024px){.bc-next{grid-column:1/10;grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut);align-items:center}
+  .bc-next p{grid-column:1/6}.bc-next .btns{grid-column:6/10;justify-self:end}}
+
+/* --- the loops: 16:9 from the first paint, before a poster or a frame says so (they load as they near the screen);
+   each with its pause (WCAG 2.2.2), a round button at the picture's foot: always there on a touch screen, and with
+   a mouse while the picture is hovered or holds the focus, or while the loop is held ---------------------------- */
+@media(prefers-reduced-motion:no-preference){video[data-loop]{aspect-ratio:16/9;height:auto}}
+.obj video,.loupe video{display:block;width:100%}
+.has-loop{position:relative}
+.loopbtn{position:absolute;left:10px;bottom:10px;z-index:2;width:44px;height:44px;padding:0;border:1px solid var(--edge);border-radius:50%;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--ground) 84%,transparent);color:var(--ink);box-shadow:var(--sh-1);cursor:pointer;
+  transition:opacity var(--t-hand) var(--ease),background-color var(--t-hand) var(--ease)}
+.loopbtn svg{width:18px;height:18px;fill:currentColor}
+figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
+.loupe > .loopbtn{left:50%;bottom:8px;transform:translateX(-50%)}
+@media(hover:hover) and (pointer:fine){.has-loop:not(:hover):not(:focus-within):not(.held) .loopbtn{opacity:0}}
+/* held: the still, not the motion. A live loop's canvas (js/loops.js, over its video) and a standing object's
+   (js/story.js) give way to the still under them until the loop is played again */
+.held > canvas,.held > .obj > canvas{visibility:hidden}
+.held > .obj .poster{opacity:1}
+.bx-explode figcaption,.bc-fold figcaption,.bc-loops figcaption{font:400 var(--fs-ui)/1.4 var(--kai);color:var(--ink-soft);margin-top:var(--sp-2)}
+
+/* --- the viewer's steps: previous, where in the set, next --------------------------------------------------------- */
+dialog.viewer .bar{flex-wrap:nowrap}
+dialog.viewer .bar p{flex:1 1 auto;min-width:0}
+dialog.viewer .v-at{font:400 var(--fs-sm)/1 var(--sans);color:var(--on-face-soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+.v-step{width:44px;height:44px;flex:none;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer}
+.v-step svg{width:20px;height:20px}
+@media(hover:hover){.v-step:hover{background:color-mix(in srgb,currentColor 12%,transparent)}}
+.v-step:active{background:color-mix(in srgb,currentColor 12%,transparent)}
+
+/* a loupe that is a span (Up close) or a button (the insides) is a block, as site.css's is */
+span.loupe,button.loupe,figure.loupe{display:block;margin:0}

@@ -16,7 +16,8 @@ function marked() {
   const shots = new Set();
   for (const page of PAGES) {
     const html = read("docs/" + page);
-    for (const m of html.matchAll(/data-render="([a-z-]+)"/g)) shots.add(m[1]);
+    // a loop standing on the page (js/story.js, .obj[data-shot]) is the same shot in the reader's design
+    for (const m of html.matchAll(/data-(?:render|shot)="([a-z-]+)"/g)) shots.add(m[1]);
     const pic = html.match(/const PIC = (\{[^}]*\})/);
     if (pic) for (const f of Object.values(JSON.parse(pic[1]))) shots.add(f.slice(4, -4));
   }
