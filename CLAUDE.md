@@ -142,10 +142,11 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - **Objects on other pages** (`.obj[data-shot]`, the Build page's explode): story.js plays the shot's loop calmly by
     the clock while the object is the page's most visible and on screen, in the reader's design, its poster (a still of
     render/objects.py's in `docs/img/obj/`, or the page's own drawing) until then; given back off screen. Held by the
-    page's pause button (`data-held`, the `xq:hold` event), its clock stops. With reduced motion, or on a slow line, only
-    for a reader with a design (one piece's model, about 0.6 MB with three.js, so the colours follow theirs), and with
-    reduced motion as one frame, never moving. A page that stands one needs three.js's import map in its head (as
-    index.html has) and `js/story.js` as a module; its `.leaders` markup (index.html's) is optional. The explode is not
+    page's pause button (`data-held`, the `xq:hold` event), its clock stops. With reduced motion, or on a slow line, it
+    stays its poster, but for a reader with a design whose poster is a still (the first theme's: one piece's model, about
+    0.6 MB with three.js, so the colours follow theirs), and then with reduced motion as one frame, never moving; a
+    drawn poster (the Build page's) is in the reader's design already. A page that stands one needs three.js's import
+    map in its head (as index.html has) and `js/story.js` as a module; its `.leaders` markup (index.html's) is optional. The explode is not
     among renders.js's `LIVE` loops: animate.py's video and its passes are the earlier explode.
   - **Every model stands on the page as an object** (`.obj`, DIRECTION.md "Objects on the substrate"): a clear canvas
     with no frame, box or radius, and only the object's own shadow on the page, on a three.js ShadowMaterial catcher
@@ -176,14 +177,20 @@ site use the custom domain, and `tests/test_site.py` holds that.
   hold. The older names (`--board`, `--line`, `--bg`, `--tile`, …) are aliases of the contract until phase 2 moves
   the other pages onto it. There is no paper anywhere.
 - **The Build page is the inside of the object** (`docs/print.html`, its own `docs/css/build.css`; the V2 design,
-  2026-12-01): the site's page head (製作 over 兵 in oracle bone), then three chapters, each with one large moment.
-  - **開局, the prints** (`#downloads`): the kit as drawings to one scale with their counts (81 magnets, 77 discs, 4
+  2026-12-01): the site's page head (製作 over 兵 in oracle bone, and in the slab's hairlines a piece cut through as
+  it stands on the bed, its pockets and the two pause heights: `.bgrid`), then the site's rail (開局 棋子 楚河, and
+  the rules card at its foot) beside three chapters on files 2 to 9, each with one large moment.
+  - **開局, the prints** (`#order`): the kit as drawings to one scale with their counts (81 magnets, 77 discs, 4
     bumpers: `src/board.py`'s hardware; the five filaments as spools, the release's own, `--pla-*`; the hotends), then
     the five prints as points on one of the board's files (`#dl`, `li[data-file]`: the numeral 一 to 五 with its
     readings, the object in one box and on one baseline, nozzle, time, pauses, the file). `PIC` in its script gives
     each print its picture (the hinge test is drawn in the page). The studio makes the same files in the reader's
     colours ("colour it first"), and its last step links here.
-  - **棋子, the pauses** (`#pauses`): the piece standing on the page (`.obj[data-shot=explode]`, `story.js`), then the
+  - **棋子, the pauses** (`#pauses`): the piece taken apart as it was printed (`#bxDraw`: its three sections cut at the
+    pause heights, the steel disc and the magnet between them, drawn from `LR` in the page's colours: the first paint
+    and the reduced-motion and slow-line picture of `.obj[data-shot=explode]`, which js/story.js stands live over it
+    as it nears the screen, with its leaders; its pause button comes once it moves, at the picture's top left, clear of
+    the caption under it), then the
     layer ruler (`#ruler`): a piece, or the board's two halves, cut through and hatched, to scale from `LR` in its
     script (the measures of `src/pieces.py` and `src/board.py`), printed up to the height on its ruler; a finger
     drags the ruler's column (`.lr-grip`), a mouse anywhere, the keyboard a layer at a time (`.lr-range`), the stops
@@ -194,8 +201,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
     viewer steps through every still of the set (`#gallery`, out of sight; with a design it stands a pixel square
     at the chapter's top so renders.js recolours it).
   - **Every moving picture has its pause** (WCAG 2.2.2): a `.loopbtn` on its figure holds a video, the live loop over
-    it (loops.js) or the standing piece (story.js) by the class `held`, which shows the still (`data-held` and the
-    `xq:hold` event are there for the scripts that draw them). Reduced motion, Save-Data and 2G / 3G keep stills.
+    it (loops.js) or a standing object by the class `held`, which shows the still (`data-held` and the `xq:hold`
+    event are there for the scripts that draw them). Reduced motion, Save-Data and 2G / 3G keep stills.
+  - **Every picture takes the reader's design:** the page carries the `xq-look` head script (the cached look before
+    the first paint), every still and loop of the set is `data-render` (renders.js recolours it as it nears the
+    screen, a loop then plays live), and the drawings are in the page's colours. Until a picture has the design it is
+    grey, never the wrong colours (`build.css`); one still in the set's own colours after eight seconds on screen
+    says so ("In the set's own colours"). The kit's spools stay the release's filaments and say so.
   - `tests/build.test.mjs` holds the ruler to the CAD, every pause named to the builds', the kit to the hardware, the
     spools to the catalogue, the script's strings to their translations, every moving picture to a pause and
     build.css to the tokens (but for the set's own materials, `--pla-*` and `--metal-*`).
@@ -232,14 +244,16 @@ site use the custom domain, and `tests/test_site.py` holds that.
   on the Build page (`print.html#parts`), and the Sources have a page of their own (`sources.html`); the head script
   forwards the old `#set`, `#sources` and `#src-…` there, before the language redirect. Keep the section ids: the play
   page, the advisor, Build and the home page link to them.
-  - **The rail** (`nav.rail#secnav` in `.rail-pin`, sharing one grid cell of `.lbody` with the chapters, `.lchs`, so
-    it is sticky beside them and stops where they end): the chapters' marks set upright on the first of the nine files
-    (each a reading stack of `.c` characters, so the Simplified pages convert them as they convert every mark), each
-    with its short name beside it in one vertical line (upright on the Chinese pages), and 出處 at its foot; it passes
-    under the river. The chapter in view (the script's
+  - **The rail is the site's** (`site.css` `.rail`, `docs/js/rail.js`; the Build page has it too): `nav.rail#secnav`
+    in `.rail-pin`, sharing one grid cell of `.rail-body` (here `.lbody`) with the chapters, `.rail-chs` (here `.lchs`),
+    so it is sticky beside them and stops where they end: the chapters' marks set upright on the first of the nine
+    files (each a reading stack of `.c` characters, so the Simplified pages convert them as they convert every mark),
+    each with its short name beside it in one vertical line (upright on the Chinese pages), and a page's way on at its
+    foot (`.rail-src`: 出處 here); on Learn it passes under the river. The chapter in view (rail.js's
     IntersectionObserver sets `aria-current`) takes the position marks. Under 1024 px, or on a screen under 621 px
-    tall, it is the compact index under the bar: the chapter in view and a Chapters button that opens the list (Escape, a tap elsewhere or a link closes
-    it). It is one `<nav>` of plain links.
+    tall, it is the compact index under the bar: the chapter in view and a Chapters button that opens the list
+    (Escape, a tap elsewhere or a link closes it). It is one `<nav>` of plain links. A page with a rail keeps its
+    chapters off the first file from 1024 px.
   - **Each chapter** (`section.lc`) sits on files 2 to 9 from 1024 px and opens on its mark at display size over its
     rubbing (`svg.rub`: 將 seal, 車 oracle, 炮 seal, 馬 oracle, 兵 oracle; the head's 象 bronze over the board's last
     files, palace and river gap in on-face hairlines, `.lgrid`; only attested forms, from

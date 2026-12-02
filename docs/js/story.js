@@ -299,17 +299,19 @@ if (stage) {
 
 // --- the set's loops standing on other pages (the Build page's explode: .obj[data-shot]) --------------------------
 // Each is a loop of loops.js standing on the page (stand()), played calmly by the clock while it's the page's most
-// visible one and on screen, in the reader's design (the still, render/objects.py's, stands for it until then and
-// after); given back (its WebGL with it) once it leaves the screen. Held (the page's pause button: data-held and the
-// xq:hold event), its clock stops and the still shows. With reduced motion, or on a slow line, only for a reader with
-// a design (the still is the first theme's), and with reduced motion as one frame, the still's own, never moving.
+// visible one and on screen, in the reader's design (its stand-in shows until then and after: a still,
+// render/objects.py's, or a drawing in the page's own colours, as the Build page's explode is); given back (its WebGL
+// with it) once it leaves the screen. Held (the page's pause button: data-held and the xq:hold event), its clock stops
+// and the stand-in shows. With reduced motion, or on a slow line, it stays its stand-in, but for a reader with a
+// design whose stand-in is a still (the first theme's): then it comes, with reduced motion as one frame, never moving.
 {
   const objs = [...document.querySelectorAll(".obj[data-shot]")];
   const KEYS = { explode: 85 };  // the stills' own frames: the chariot apart and held (render/objects.py)
   const FPS = 24;
   let on = null, made = null, tok = 0, clock = 0;
   const vis = new Map(objs.map(el => [el, 0]));
-  const designed = () => !!store && wanted(store);
+  // a stand-in drawn in the page's colours (no image: the Build page's explode) already wears the reader's design
+  const designed = el => !!store && wanted(store) && !!el.querySelector(".poster img");
   const stop = () => {
     tok++; cancelAnimationFrame(clock);
     if (made) { made.ac.abort(); made.ro.disconnect(); made.l.dispose(); made.canvas.remove(); made.el.classList.remove("is-in"); made = null; }
@@ -352,9 +354,9 @@ if (stage) {
     stop(); on = best;
     // on a slow line too for a reader with a design of their own: the still is the first theme's, and one piece's
     // model (about 0.6 MB with three.js) is the price of showing them theirs
-    if (on) idle(() => { if (on === best && ((!slow() && !reduced) || designed())) play(best).catch(e => console.warn("object", best.dataset.shot, e)); });
+    if (on) idle(() => { if (on === best && ((!slow() && !reduced) || designed(best))) play(best).catch(e => console.warn("object", best.dataset.shot, e)); });
   };
-  if (objs.length && (!reduced || designed())) {
+  if (objs.length && (!reduced || objs.some(designed))) {
     const io = new IntersectionObserver(es => { for (const e of es) vis.set(e.target, e.isIntersecting ? e.intersectionRatio : 0); pick(); },
       { threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] });
     objs.forEach(el => io.observe(el));

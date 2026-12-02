@@ -120,6 +120,40 @@ test("every moving picture is in a figure, so its script gives it a pause (WCAG 
     const before = body.slice(0, m.index);
     assert.ok(before.lastIndexOf("<figure") > before.lastIndexOf("</figure>"), `${m[1]}: not in a figure`);
   }
-  assert.match(SCRIPT, /document\.querySelectorAll\("video\[data-loop\], \.obj\[data-shot\]"\)\.forEach/);
+  assert.match(SCRIPT, /document\.querySelectorAll\("video\[data-loop\]"\)\.forEach/);
+  assert.match(SCRIPT, /document\.querySelectorAll\("\.obj\[data-shot\]"\)\.forEach/, "a standing object gets its pause once it moves");
   assert.match(SCRIPT, /saveData/, "a slow or metered line keeps the stills");
+});
+
+test("the rail is one component: Learn's and Build's chapters share site.css's rail and its script", () => {
+  const site = read("docs/css/site.css"), guide = read("docs/css/guide.css");
+  assert.match(site, /\.rail-pin\{position:sticky;/); assert.match(site, /\.rail-list a\[aria-current\]\.pm::after\{opacity:1;inset:0\}/);
+  assert.doesNotMatch(guide.replace(/\/\*[\s\S]*?\*\//g, ""), /\.rail(-[a-z]+)?\b[^{]*\{/, "the rail's rules are site.css's alone");
+  for (const page of ["guide.html", "print.html"]) {
+    const html = read("docs/" + page);
+    assert.match(html, /<div class="[^"]*\brail-body\b[^"]*">\n(<!--[\s\S]*?-->\n)?<div class="rail-pin band-x"><div class="wrap">\n  <nav class="rail" id="secnav" aria-label="On this page">/, page);
+    assert.match(html, /<div class="[^"]*\brail-chs\b/, page);
+    assert.match(html, /<script src="js\/rail\.js\?v=[0-9a-f]+" defer><\/script>/, page);
+    assert.doesNotMatch(html, /getElementById\("secnav"\)/, page + ": no rail script of its own");
+    // every chapter the rail names is on the page, and the compact index opens on the first
+    const rail = html.slice(html.indexOf('<nav class="rail"'), html.indexOf("</nav>", html.indexOf('<nav class="rail"')));
+    const ids = [...rail.matchAll(/<a class="pm" href="#([\w-]+)">/g)].map(m => m[1]);
+    assert.ok(ids.length >= 3, page);
+    for (const id of ids) assert.match(html, new RegExp(`id="${id}"`), `${page}: #${id}`);
+    const first = rail.match(/<span class="rn-name">([^<]+)<\/span>/)[1], firstName = rail.match(/<span class="t rl">([^<]+)<\/span>/)[1];
+    assert.equal(first, firstName, page);
+  }
+});
+
+test("every picture of the set takes a reader's design, and none shows the wrong colours while it waits", () => {
+  // the look cached for the design, applied before the first paint: the same script as every page that draws the set
+  const look = s => s.match(/<script id="xq-look">[\s\S]*?<\/script>/)[0];
+  assert.equal(look(HTML), look(read("docs/guide.html")));
+  // every still and loop of the set on the page is one js/renders.js recolours, or a drawing in the page's colours
+  const body = HTML.slice(HTML.indexOf("<main>"), HTML.indexOf("</main>"));
+  for (const m of body.matchAll(/<(img|video)\b[^>]*>/g)) assert.match(m[0], /data-render="/, m[0].slice(0, 90));
+  assert.match(SCRIPT, /<img class="thumb" src="\$\{ROOT\}\$\{PIC\[f\]\}"[^>]* data-render=/);
+  // until it is recoloured a picture is grey, and one the renders never reach says it is in the set's own colours
+  assert.match(CSS, /:root\.xq-saved:not\(\.xq-orig\) main :is\(img\[data-render\]:not\(\[src\^="blob:"\]\),video\[data-render\]:not\(\[poster\^="blob:"\]\)\)[^{]*\{filter:grayscale\(1\)/);
+  assert.match(SCRIPT, /t\("In the set's own colours"\)/);
 });

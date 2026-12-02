@@ -24,6 +24,14 @@
 .bhead{padding-bottom:clamp(44px,6vw,92px)}
 .bhead > .rub{--rub-h:clamp(340px,46vw,640px);right:max(-6vw,-90px);bottom:-22%;z-index:0}
 .bhead .wrap{position:relative;z-index:1}
+/* the slab's hairlines, as Learn's head has the board's: a piece cut through, as it stands on the bed, its pockets,
+   its axis, its height, and the two pauses running out across the slab, under the rubbing */
+.bgrid{position:absolute;z-index:0;pointer-events:none;right:1%;top:calc(var(--nav-h) + 4%);width:min(52%,760px);height:auto;aspect-ratio:2600/1300}
+.bgrid :is(.bg-hair,.bg-dash,.bg-axis){fill:none;stroke:var(--on-face);stroke-opacity:.18;stroke-width:1;vector-effect:non-scaling-stroke}
+.bgrid .bg-dash{stroke-dasharray:6 6;stroke-opacity:.14}
+.bgrid .bg-axis{stroke-dasharray:18 6 3 6}
+.bgrid .bg-n{font:400 34px/1 var(--kai);fill:var(--on-face);fill-opacity:.3}
+@media(max-width:767px){.bgrid{right:-30%;top:auto;bottom:4%;width:110%}}
 .bh-words{display:grid;gap:clamp(14px,1.8vw,22px);justify-items:start}
 .bh-words .head{margin:0;gap:12px}
 .bhead .say.mark.disp{color:var(--on-face)}
@@ -38,7 +46,11 @@
 .bp-top .head{margin:0}
 .bp-words p{margin:0 0 .7em;color:var(--ink)}
 .bp-words .bp-own{color:var(--ink-soft);font-size:var(--fs-ui)}
-@media(min-width:1024px){.bp-top .head{grid-column:1/5}.bp-words{grid-column:5/10}}
+/* on a wide screen the chapters keep off the first file, which is the rail's (site.css .rail): eight files each */
+@media(min-width:1024px){
+  .bprint > .wrap{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut)}
+  .bprint > .wrap > *{grid-column:2/-1}
+  .bp-top{grid-template-columns:repeat(8,minmax(0,1fr))}.bp-top .head{grid-column:1/4}.bp-words{grid-column:4/9}}
 
 /* the kit: what to buy, laid out on the page as on a bench, the hardware drawn to one scale (8 units a millimetre),
    each with its count at display size; five things in a row, three and two at middle widths */
@@ -108,11 +120,11 @@
 .sq-dl .btn{min-height:44px;padding:10px 18px}
 .sq-dl code{font:400 var(--fs-xs)/1.3 var(--sans);color:var(--ink-soft);overflow-wrap:anywhere}
 @media(min-width:1024px){
-  .seq{--file:calc((100% - 8 * var(--gut)) / 18)}
-  .sq{grid-template-columns:repeat(9,minmax(0,1fr));align-items:center;row-gap:0}
+  .seq{--file:calc((100% - 7 * var(--gut)) / 16)}
+  .sq{grid-template-columns:repeat(8,minmax(0,1fr));align-items:center;row-gap:0}
   .sq-no{grid-column:1;grid-row:1}
-  .sq-obj{grid-column:2/6;grid-row:1;width:100%}
-  .sq-words{grid-column:6/10;grid-row:1}
+  .sq-obj{grid-column:2/5;grid-row:1;width:100%}
+  .sq-words{grid-column:5/9;grid-row:1}
 }
 /* the drawn hinge test: the coupon in the board's own colours, flat faces lit from the upper left */
 .k-hinge .h-top{fill:var(--case)}
@@ -129,17 +141,26 @@
 .bp-also dd{margin:0;font-size:var(--fs-sm);color:var(--ink-soft)}
 .bp-also a{font-weight:700;color:var(--ink);text-decoration-color:var(--edge)}
 .bp-card{margin:0;color:var(--ink-soft);font-size:var(--fs-ui)}
-@media(min-width:1024px){.bp-more{grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut)}
+@media(min-width:1024px){.bp-more{grid-template-columns:repeat(8,minmax(0,1fr));column-gap:var(--gut)}
   .bp-also{grid-column:2/5}.bp-card{grid-column:6/10}}
 
 /* --- 棋子: the two pauses. The words and the exploded piece, then the large moment: the ruler, each print cut through
    at the height it has reached, the steel and the magnets above their open pockets at a pause --------------------- */
 .bpause .g9{row-gap:clamp(28px,4vw,56px)}
-.bx-explode{margin:0;width:min(100%,520px);justify-self:center}
-.bx-explode > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
-/* the standing piece's canvas fills its box and no more: drawn at the screen's pixel ratio, a canvas left in the flow
-   is taller than its box, which grows, and js/story.js sizes it again (site.css's .obj leaves it in the flow) */
-.bx-explode .obj > canvas{position:absolute;inset:0;width:100%;height:100%}
+.bx-explode{margin:0;width:min(100%,520px);justify-self:center;display:grid;grid-template-columns:minmax(0,1fr)}
+/* the pause sits on the picture, never on the caption under it, however many lines that takes (three on a phone): at its
+   top left, the drawing's empty corner (under the underside, beside the magnet) and the live view's open table */
+.bx-explode > :is(.obj,.loopbtn){grid-area:1/1}.bx-explode > figcaption{grid-area:2/1}
+.bx-explode > .loopbtn{position:relative;left:auto;bottom:auto;align-self:start;justify-self:start;margin:10px 0 0 10px}
+/* the piece taken apart as it was printed, drawn (the ruler's measures and look): the live piece's stand-in (js/story.js
+   stands it over the drawing as it nears the screen; reduced motion and a slow line keep the drawing), in the reader's
+   design from the first paint */
+.bx-explode .ch-obj{aspect-ratio:auto}
+.obj .poster.bx-draw{position:relative;inset:auto}
+.bx-svg{display:block;width:100%;height:auto;overflow:visible}
+.bx-svg .lr-tag{font-size:calc(var(--u) * 12.5)}
+@media(max-width:480px){.bx-svg .lr-tag{font-size:calc(var(--u) * 10.5)}}
+.bx-svg .lr-bed{stroke-width:2}
 .bx-words .head{margin:0 0 .6em}
 .bx-words p{margin:0;color:var(--ink);max-width:52ch}
 .bx-rules{list-style:none;margin:0;padding:0;display:grid;gap:14px var(--gut);font-size:var(--fs-ui);color:var(--ink-soft)}
@@ -147,10 +168,10 @@
 .bx-rules li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--edge)}
 .bx-rules b{color:var(--ink);font-family:var(--kai)}
 @media(min-width:1024px){
-  .bx-words{grid-column:1/6;grid-row:1;align-self:center}
+  .bx-words{grid-column:2/6;grid-row:1;align-self:center}
   .bx-explode{grid-column:6/10;grid-row:1}
-  .lr{grid-column:1/10;grid-row:2}
-  .bx-rules{grid-column:1/10;grid-row:3;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lr{grid-column:2/10;grid-row:2}
+  .bx-rules{grid-column:2/10;grid-row:3;grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 .lr{position:relative;margin:0;display:grid;gap:16px}
 .lr-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
@@ -216,7 +237,7 @@
 .bc-words .head{margin:0 0 .6em}
 .bc-words p{margin:0}
 .bc-fold{margin:0}
-@media(min-width:1024px){.bc-words{grid-column:1/4;grid-row:1;align-self:center}.bc-fold{grid-column:4/10;grid-row:1}}
+@media(min-width:1024px){.bc-words{grid-column:2/5;grid-row:1;align-self:center}.bc-fold{grid-column:5/10;grid-row:1}}
 /* the insides: round close looks, each part of a still of the set (a tap opens the whole still in the viewer) */
 .bc-in{list-style:none;margin:0;padding:0;display:grid;gap:28px var(--gut);grid-template-columns:minmax(0,1fr)}
 .bc-in li{display:grid;grid-template-columns:clamp(112px,30vw,168px) minmax(0,1fr);gap:16px 20px;align-items:center}
@@ -227,11 +248,11 @@
   transform:translate(calc(-1 * var(--lx)),calc(-1 * var(--ly)));object-fit:fill}
 @media(min-width:640px){.bc-in{grid-template-columns:repeat(3,minmax(0,1fr))}.bc-in li{grid-template-columns:minmax(0,1fr);justify-items:start}
   .bc-in .loupe{width:min(100%,208px)}}
-@media(min-width:1024px){.bc-in{grid-column:1/10}}
+@media(min-width:1024px){.bc-in{grid-column:2/10}}
 .bc-more{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-@media(min-width:1024px){.bc-more{grid-column:1/10;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gut)}}
+@media(min-width:1024px){.bc-more{grid-column:2/10;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gut)}}
 .bc-h{margin:clamp(20px,3vw,40px) 0 0;font-size:var(--fs-h3)}
-@media(min-width:1024px){.bc-h{grid-column:1/10}}
+@media(min-width:1024px){.bc-h{grid-column:2/10}}
 /* up close: a piece part by part, and the board's face, each a loupe and a line of what it carries */
 .parts{list-style:none;margin:0;padding:0;display:grid;gap:30px var(--gut);grid-template-columns:repeat(2,minmax(0,1fr))}
 .parts li{display:grid;gap:12px;align-content:start}
@@ -240,22 +261,22 @@
 .parts p b{display:block;color:var(--ink);font:700 var(--fs-md)/1.3 var(--kai);margin-bottom:.2em}
 .pt-loop{margin:0}
 .pt-loop video{width:100%;height:100%;object-fit:cover}
-@media(min-width:1024px){.parts{grid-column:1/10;grid-template-columns:repeat(4,minmax(0,1fr))}}
-/* the viewer's stills: out of sight; for a reader's design, a pixel square at the chapter's top, so they are recoloured
-   as the chapter nears (js/renders.js recolours what comes near the screen) */
+@media(min-width:1024px){.parts{grid-column:2/10;grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* the viewer's stills: out of sight; for a reader's design, a pixel square at the chapter's foot, so they are
+   recoloured after the pictures a reader sees first (js/renders.js recolours what comes near the screen) */
 .bcase .wrap{position:relative}
 .stills{display:none}
-:root.xq-saved:not(.xq-orig) .stills{display:block;position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;overflow:hidden;pointer-events:none;opacity:.01}
+:root.xq-saved:not(.xq-orig) .stills{display:block;position:absolute;left:0;bottom:0;width:1px;height:1px;margin:0;padding:0;overflow:hidden;pointer-events:none;opacity:.01}
 :root.xq-saved:not(.xq-orig) .stills li{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden}
 .bc-loops{display:grid;gap:var(--gut);grid-template-columns:minmax(0,1fr)}
 .bc-loops figure{margin:0}
 @media(min-width:640px){.bc-loops{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:1024px){.bc-loops{grid-column:1/10}}
+@media(min-width:1024px){.bc-loops{grid-column:2/10}}
 .bc-next{display:grid;gap:16px;justify-items:start;margin-top:clamp(16px,3vw,40px)}
 .bc-next p{margin:0;font:400 var(--fs-h3)/1.35 var(--kai);color:var(--ink);max-width:36ch}
 .bc-next .btns{margin:0}
-@media(min-width:1024px){.bc-next{grid-column:1/10;grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut);align-items:center}
-  .bc-next p{grid-column:1/6}.bc-next .btns{grid-column:6/10;justify-self:end}}
+@media(min-width:1024px){.bc-next{grid-column:2/10;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:var(--gut);align-items:center}
+  .bc-next p{grid-column:1/5}.bc-next .btns{grid-column:5/9;justify-self:end}}
 
 /* --- the loops: 16:9 from the first paint, before a poster or a frame says so (they load as they near the screen);
    each with its pause (WCAG 2.2.2), a round button at the picture's foot: always there on a touch screen, and with
@@ -274,7 +295,22 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
    (js/story.js) give way to the still under them until the loop is played again */
 .held > canvas,.held > .obj > canvas{visibility:hidden}
 .held > .obj .poster{opacity:1}
+.held > .obj .leaders{visibility:hidden}
 .bx-explode figcaption,.bc-fold figcaption,.bc-loops figcaption{font:400 var(--fs-ui)/1.4 var(--kai);color:var(--ink-soft);margin-top:var(--sp-2)}
+
+/* --- a reader's design: a picture of the set not in it yet is grey, never in the wrong colours (js/renders.js fades the
+   recoloured still in over it on a cover that carries no data-render); one the renders couldn't reach is shown as it
+   is, with a word saying so (the page's script). The kit's spools stay the set's own, and say so */
+:root.xq-saved:not(.xq-orig) main :is(img[data-render]:not([src^="blob:"]),video[data-render]:not([poster^="blob:"])):not([data-own-colours]){filter:grayscale(1);opacity:.6;transition:filter .45s ease,opacity .45s ease}
+.own-c{position:absolute;left:8px;top:8px;z-index:3;padding:3px 9px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--ground) 86%,transparent);
+  color:var(--ink);font-size:var(--fs-xs);line-height:1.4;pointer-events:none}
+:is(.sq-obj,.bx-explode,.bc-fold,.bc-loops figure){position:relative}
+.own-c.under{position:static;grid-column:1;justify-self:start;align-self:start;margin-top:4px}
+@media(max-width:639px){.bc-in li > p{grid-column:2;grid-row:1 / span 2}}
+:root:not(.xq-saved) .own-c,:root.xq-orig .own-c{display:none}
+.k-yours{display:none}
+:root.xq-saved:not(.xq-orig) .k-yours{display:block}
+dialog.viewer.pending img{filter:grayscale(1);opacity:.7}
 
 /* --- the viewer's steps: previous, where in the set, next --------------------------------------------------------- */
 dialog.viewer .bar{flex-wrap:nowrap}
