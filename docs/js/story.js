@@ -29,10 +29,10 @@ const slow = () => conn ? !!(conn.saveData || /(^|-)(2g|3g)$/.test(conn.effectiv
 const idle = window.requestIdleCallback ? fn => requestIdleCallback(fn, { timeout: 2500 }) : fn => setTimeout(fn, 600);
 
 const stages = [...document.querySelectorAll(".story-obj")].map(el => ({
-  el, story: el.closest(".story"),
+  el, story: el.closest(".story-half"),
   posters: [...el.querySelectorAll(".poster[data-at]")].map(p => ({ el: p, at: +p.dataset.at, img: p.querySelector("img") })) }));
 const stage = stages[0] && stages[0].el;
-const blocks = [...document.querySelectorAll(".story [data-t]")].map(el => ({ el, t: el.dataset.t.split(" ").map(Number) }));
+const blocks = [...document.querySelectorAll(".story-half [data-t]")].map(el => ({ el, t: el.dataset.t.split(" ").map(Number) }));
 
 // --- where the reader is: the timeline at a line near the stage's top (so a block's part of the story begins once its
 // words have come up the screen, and the closed case is seen closed as it arrives) -----------------------------------

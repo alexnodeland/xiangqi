@@ -504,9 +504,9 @@ def test_landing_page_tells_one_story():
         assert len(head.select(".lin-scale [role=radio]")) == 4, page
         kids = [el for el in main.find_all(["section", "div"], recursive=False)]
         kinds = ["head" if "phead" in el.get("class", []) else "river" if "river" in el.get("class", []) else
-                 "story" if "story" in el.get("class", []) else el.name for el in kids]
+                 "story" if "story-half" in el.get("class", []) else el.name for el in kids]
         assert kinds == ["head", "story", "river", "story"], (page, kinds)
-        halves = main.select(":scope > .story")
+        halves = main.select(":scope > .story-half")
         ids = [[s.get("id") for s in h.select(":scope > section.chapter")] for h in halves]
         assert ids == [["learn", "game"], ["design", "build"]], (page, ids)
         river = main.select_one(":scope > .river")

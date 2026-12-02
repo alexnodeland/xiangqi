@@ -158,7 +158,7 @@
 .lc .side h4 .c{font:400 clamp(40px,3.6vw,52px)/1 var(--kai);letter-spacing:.04em}
 .lc .side.red h4 .c{color:var(--red)}.lc .side.black h4 .c{color:var(--blk)}
 .sd-top{margin:0;font-size:var(--fs-sm);color:var(--ink-soft)}
-.lc .story{margin:0;display:block}  /* not site.css's .story, the landing page's scroll story (a grid that would set the footnote on a line of its own) */
+.lc .story{margin:0}
 .lc .saying{margin:0;border-left:2px solid var(--edge);padding-left:14px}
 .lc .saying p{margin:.15em 0 0;font-size:var(--fs-md)}
 .sy-h{font:700 var(--fs-md)/1.4 var(--kai)}

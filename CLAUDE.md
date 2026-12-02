@@ -100,8 +100,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
     loops.js `marks()`; hidden below 480 px), **in the reader's hand** while it's held (`.hand`: Turn it over, the arrow keys on it, or a sideways drag on the
     set; WCAG 2.5.7), set back; and a slow orbit (6 to 7) as the colophon comes. The camera's poses are in the shot
     (`views`), in a square frame that every box keeps whole (stand()'s `aspect: 1`, as the stills' `object-fit:
-    contain`). **Two halves round the river**: Learn and Play in `#story`, the river slab between (nothing ever over
-    it), Design, Build and the close in `.story-b`; each half has its own stage, and the one live canvas moves to the
+    contain`). **Two halves round the river** (each a `.story-half`; `.story` alone is the Learn card's paragraph): Learn
+    and Play in `#story`, the river slab between (nothing ever over it), Design, Build and the close in `.story-b`; each half has its own stage, and the one live canvas moves to the
     half on screen (the other half, while on screen, shows its current frame, copied: at the river both are set up). **The head is option B** (Alex's choice): `#story` starts a quarter of its stage up the head, and
     the case, closed and high in its first frame, rests across the head's lower edge, half on the slab and half on the
     page, its shadow on both (the head's 象 is 18 svh shorter on a wide screen to leave it the first screen; on a
