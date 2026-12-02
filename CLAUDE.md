@@ -83,35 +83,58 @@ site use the custom domain, and `tests/test_site.py` holds that.
     own glyph, `fonts/LXGWWenKaiTC-Regular-xiang.ttf`, in the MOE standard order), sheeted by `src/face_web.py` into
     `docs/data/forms.svg` and written inline into the page between its forms markers by `src/i18n.py`
     (`with_forms()`, which `just i18n --check` holds); the kaishu is the font's own, set where forms.py measured it.
-  - **Four chapters** follow in the bar's order, in two halves around the river (a band of deeper brown, 楚河 and
-    漢界, the nine files stopping at it but for the two edge files): Learn it and Play it, then Design it and Build
-    it. Each chapter's words are one column (`.ch-words`: a mark at display size over its rubbing, a heading, one to
-    three sentences, ONE button to its page) beside ONE picture. No two neighbours share a composition (side, size,
-    ground), and on a phone each runs mark, heading, sentences, picture, button.
-  - **Every picture is drawn live**, so it follows the reader's studio design: the piece to turn (`viewer.js` finds
-    `#pieceStage`, `#pieceNow`, `#picker`, `#flipBtn` by id; the chosen piece takes the position marks), a board
-    after 炮二平五 and 馬八進七 drawn by `try-moves.js` (`#playBoard`, so the home page loads guide.css), the
-    folding board's viewer (`#boardStage`, `#foldRange`), and Build's piece coming apart (`.obj[data-shot=explode]`,
-    `story.js`: loops.js `stand()`, the explode loop standing on the page).
+  - **One object, one scroll** (`js/story.js`, Alex 2026-12-01): after the head the page is the real set on a stage
+    that stays on screen (sticky, `.story-stage`) while the chapters' words pass it, and the set moves through its real
+    states as the reader scrolls. **The scroll is the only clock**: each block names the span of the timeline it plays
+    (`data-t="from to"`), and where it stands against a line a fifth of the stage down sets T (0 to 7); the set is
+    loops.js `SHOTS.story` drawn by `stand()`, a frame a hundredth of T: 0 the case closed on the table (its faces are
+    the case's outside); 1 opened on its hinge, trays up, the pieces in half A's wells and the guide in the lid; 2 the
+    pieces carried out and set on the table beside it, red to the left, the wells' lineage bare and seen close; 3 the open board
+    turned over in the hands (briefly on edge, its shadow lighter), face up on its feet; 4 the pieces arcing onto their
+    points, set up; then the colourway through the studio's themes and home (4 to 5: each held, the next wiping across
+    file by file, never a colour between two, `uWipe` in the slots' shaders); the red chariot lifted off and held
+    over the table beside the board, apart into its layers with its steel disc and magnet and together again (5 to 6),
+    **in the reader's hand** while it's held (`.hand`: Turn it over, the arrow keys on it, or a sideways drag on the
+    set; WCAG 2.5.7), set back; and a slow orbit (6 to 7) as the colophon comes. The camera's poses are in the shot
+    (`views`), in a square frame that every box keeps whole (stand()'s `aspect: 1`, as the stills' `object-fit:
+    contain`). **Two halves round the river**: Learn and Play in `#story`, the river slab between (nothing ever over
+    it), Design, Build and the close in `.story-b`; each half has its own stage, and the one live canvas moves to the
+    half on screen (the other half, while on screen, shows its current frame, copied: at the river both are set up). **The head is option B** (Alex's choice): `#story` starts a quarter of its stage up the head, and
+    the case, closed and high in its first frame, rests across the head's lower edge, half on the slab and half on the
+    page, its shadow on both (the head's 象 is 18 svh shorter on a wide screen to leave it the first screen; on a
+    phone the stacked head is taller than a screen, so it comes with the first scroll). The chapters keep their marks,
+    rubbings, headings, sentences and one button each; their one picture is the stage. On a wide screen the stage
+    stands over the right six files with the words held on the first three; on a phone it's the top of the screen on
+    the ground's own colour, the words held under it (on a tall enough one).
+  - **Graceful by construction:** the page is whole with no script. Each stage holds a still of each of its states
+    (`.poster[data-at]`: `docs/img/story/s<n>.webp`, the object alone with alpha, and `s<n>-shadow.webp`, its shadow as
+    a mask site.css fills with `--obj-shade`), the nearest shown as the reader scrolls, crossfading; only the first loads
+    with the page, the others once their stage is within two screens. The stills are the live renderer's own frames
+    (`uv run --script src/story_posters.py`: Chromium draws each named state with stand(), with its catcher and
+    without, and `src/objects_web.py` packs them), so a still and the live set it gives way to are the same picture;
+    run it after any change to the story shot or the states the page names. Reduced motion: the stills only. Save-Data
+    or a 2G/3G `effectiveType`: the stills too; three.js and the models (about 5.6 MB) load only on a fast line, once
+    the page is idle, and the live set fades in. Where `navigator.connection` is missing (Safari, Firefox) the page's
+    own first downloads judge the line (the document's and the first still's resource timing: a round trip over
+    300 ms or under 2 Mbps keeps the stills; proved in Chromium with the property removed: none on Fast 3G, the set at
+    1.1 s unthrottled). On a phone the stage's ground (words pass under it) lies below the part over the head until it
+    sticks (`.stuck`), and `#story` lets taps through to the head's stops and buttons. Measured (Fast 3G + 4x CPU, 390 px): words, buttons and the first still at 2.2 s, the H1 in its font 4.6 s,
+    546 kB before any interaction, CLS 0.007, no models; unthrottled, the live set at 2.1 s.
   - **Every model stands on the page as an object** (`.obj`, DIRECTION.md "Objects on the substrate"): a clear canvas
     with no frame, box or radius, and only the object's own shadow on the page, on a three.js ShadowMaterial catcher
     at its foot in the page's shade (`--obj-shade`, read off an `.obj-shade` probe, so it follows the mode and the
     design). **One light for every object**, live or rendered: the key high at the viewer's upper left and a little
     behind, held against the camera, so every shadow falls to the lower right; a low fill from the right and a faint
-    rim from behind; the studio's room (RoomEnvironment 0.6) all round; NeutralToneMapping. viewer.js `KEY`, loops.js
-    `RIG`, play3d.js `RIG` and render/objects.py `RIG` are the same numbers (`tests/test_objects.py`; studio.js `RIG` is
-    held to loops.js's by `tests/test_studio.py`). The board folds
-    as the real case closes on a table: trays up, half B over half A (viewer.js `setFold`).
-  - **Each object is a still first**: render/objects.py renders the scene its live view first draws (same camera,
-    same light; Khronos PBR Neutral is three's NeutralToneMapping) on a transparent film with a shadow catcher, twice
-    (with the catcher seen, and not), and src/objects_web.py makes `docs/img/obj/<shot>.webp` (the object alone,
-    alpha) and `<shot>-shadow.webp` (the shadow as a quarter-size alpha mask, which site.css fills with
-    `--obj-shade` in `.poster.<shot> i`). The live view fades in over it (`.is-in`). `story.js` loads three.js and the
-    models only near the screen, on an idle moment, with motion allowed and no Save-Data or 2G/3G
-    (`navigator.connection`; Safari and Firefox have none, so they load on idle); otherwise the still stays.
+    rim from behind; the studio's room (RoomEnvironment 0.6) all round; NeutralToneMapping. loops.js `RIG`, play3d.js
+    `RIG`, studio.js's light and render/objects.py `RIG` are the same numbers (`tests/test_objects.py`,
+    `tests/test_studio.py`). A Blender still of an object (render/objects.py: the same camera and light, Khronos PBR
+    Neutral, a transparent film with a shadow catcher, rendered with the catcher seen and not) is packed the same way
+    into `docs/img/obj/` by src/objects_web.py; a still whose box isn't its frame's shape is contained in it, and a
+    view that passes its stage's edge fades there (`.story-obj > canvas`), never a straight cut.
   - Keep it that way: anything more belongs on the page a chapter leads to. Old anchors go where their content went
     (the head script: `#board` to the Build page, `#play` to the guide, `#downloads` to Build).
-  - `tests/test_site.py` holds the story, and `tests/test_face_web.py` holds the forms and the hero.
+  - `tests/test_site.py` holds the story (the halves, spans, stills, hooks), `tests/test_objects.py` the light, the
+    stills and the story's gating, and `tests/test_face_web.py` the forms and the hero.
   - **The polish is shared** (site.css's header, POLISH): a board surface is a `.slab` (lit by `--lit` from the upper
     left, `var(--tex, var(--grain))`, `--sh-slab`, `--r-slab`, standing `--slab-x` in from the page's sides; the head
     that is one runs up under the bar, which is transparent over it), a model or render of the set is an `.obj`
@@ -386,15 +409,17 @@ site use the custom domain, and `tests/test_site.py` holds that.
     A design equal to the first theme with nothing left off counts as none: no note, no classes, no custom
     properties. The parity is measured on the drawn boards against `play3d.js` `albedo()` (the live materials).
     Without a design every piece standing alone and every lineage tile shows the first theme too, and so do the
-    landing page's 3D models (viewer.js `FIRST`, by slot, lit as the studio lights the set; held to `readDesign()`).
+    landing page's set (story.js: design.js `materials()` of the studio's first theme, slot by slot, held to
+    `readDesign()`; lit as the studio lights the set).
   - **First paint:** the `<script id="xq-look">` in the heads of index.html, guide.html and play.html (the same script
     on each, a test holds it) applies the cached look (root classes, custom properties, the filters' markup);
     try-moves.js `lookNow()` does the same for a page without it. The play page's own marks (play.css), the HUD's turn
     disc and its pieces take the design too; its note sits under the 2D/3D switch.
-    `design.js` itself loads (by a dynamic import from try-moves.js and viewer.js) only when a design of the reader's
+    `design.js` itself loads (by a dynamic import from try-moves.js and story.js) only when a design of the reader's
     own is saved (`wanted()`: the studio saves its first theme the moment it opens, and that one, once its look is
     cached, needs nothing), or once the studio saves one in another tab: a reader without one loads nothing more.
-    viewer.js shows its models only once the design is read; without one, in the first theme at once.
+    story.js builds the live set only once the design is read (the models need design.js's slots, so a fast line's
+    live set loads it either way); without one, in the first theme.
   - **A piece is drawn as printed, never as a recoloured image:** `docs/js/piece.js` `piece()` (every board, through
     try-moves.js) and `icon()` (a piece standing alone: the Learn picker and cards, the play page's setup, tray, card
     and advisor, the landing and studio pickers, the rules card; class `xq-pc`) are its disc

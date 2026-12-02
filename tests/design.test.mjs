@@ -209,22 +209,28 @@ test("try-moves.js applies the same cached look for a page without the head scri
 });
 
 test("a reader without a design loads nothing more: design.js only when one is saved", () => {
-  for (const f of ["docs/js/try-moves.js", "docs/js/viewer.js"]) {
-    const src = read(f);
-    assert.doesNotMatch(src, /^\s*import\b[^(]*from\s*"\.\/design\.js/m, f + " imports design.js statically");
-    assert.match(src, /store = localStorage;/, f);
-    // one dynamic import, run with a design saved, or once the studio saves one in another tab
-    assert.equal(src.match(/import\("\.\/design\.js/g).length, 1, f);
-    assert.match(src, /const withDesign = \(\) => import\("\.\/design\.js\?v=[0-9a-f]{10}"\)/, f);
-    assert.deepEqual(src.match(/withDesign\(\)/g).length, 2, f);
-    assert.match(src, /if \(store && wanted\(store\)\) \{[^}]*?withDesign\(\)/, f);
-    assert.match(src, /if \(e\.key === "xq-studio" && wanted\(store\)\) \{ removeEventListener\("storage", first\); withDesign\(\); \}/, f);
-  }
+  const tm = read("docs/js/try-moves.js");
+  assert.doesNotMatch(tm, /^\s*import\b[^(]*from\s*"\.\/design\.js/m, "try-moves.js imports design.js statically");
+  assert.match(tm, /store = localStorage;/);
+  // one dynamic import, run with a design saved, or once the studio saves one in another tab
+  assert.equal(tm.match(/import\("\.\/design\.js/g).length, 1);
+  assert.match(tm, /const withDesign = \(\) => import\("\.\/design\.js\?v=[0-9a-f]{10}"\)/);
+  assert.deepEqual(tm.match(/withDesign\(\)/g).length, 2);
+  assert.match(tm, /if \(store && wanted\(store\)\) \{[^}]*?withDesign\(\)/);
+  assert.match(tm, /if \(e\.key === "xq-studio" && wanted\(store\)\) \{ removeEventListener\("storage", first\); withDesign\(\); \}/);
+  // the landing page's story: the same, and otherwise only for the live set's models (which load on a fast line alone)
+  const st = read("docs/js/story.js");
+  assert.doesNotMatch(st, /^\s*import\b/m, "story.js imports nothing statically");
+  assert.match(st, /store = localStorage;/);
+  assert.equal(st.match(/import\("\.\/design\.js/g).length, 1);
+  assert.match(st, /const design = \(\) => import\("\.\/design\.js\?v=[0-9a-f]{10}"\);/);
+  assert.match(st, /if \(store && wanted\(store\)\) begin\(\)/);
+  assert.match(st, /if \(e\.key === "xq-studio" && wanted\(store\)\) \{ removeEventListener\("storage", first\); begin\(\)/);
   // the same rule in both: a design is wanted unless none is saved or its cached look is the site's own
   const rule = f => read(f).match(/const wanted = storage => \{[\s\S]*?\n\};/)[0];
-  assert.equal(rule("docs/js/try-moves.js"), rule("docs/js/viewer.js"));
+  assert.equal(rule("docs/js/try-moves.js"), rule("docs/js/story.js"));
   // every importer names it by the same stamp, so a page never runs two copies
-  const stamps = ["docs/js/try-moves.js", "docs/js/viewer.js", "docs/js/studio.js", "docs/js/play3d.js"].map(f => read(f).match(/\.\/design\.js\?v=([0-9a-f]{10})/)[1]);
+  const stamps = ["docs/js/try-moves.js", "docs/js/story.js", "docs/js/studio.js", "docs/js/play3d.js"].map(f => read(f).match(/\.\/design\.js\?v=([0-9a-f]{10})/)[1]);
   assert.equal(new Set(stamps).size, 1, stamps.join(" "));
   // design.js does nothing on import, and never reaches for three.js
   const src = read("docs/js/design.js");
@@ -260,7 +266,6 @@ test("without a design the boards are the studio's first theme, as the 3D board 
   assert.match(tm, /const img = piece\(p\);/);
   assert.match(play, /g\.innerHTML = piece\(p\);/);
   assert.match(guide, /\$\{M\.piece\(\{ side: k, kind: id \}, X\(i\), Y\(j\)\)\}/);
-  assert.match(read("docs/index.html"), /\$\{piece\(p\)\}/);
   assert.doesNotMatch(tm + play + guide + read("docs/index.html"), /<image href/, "no board draws a top as an image");
 });
 

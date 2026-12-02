@@ -211,7 +211,7 @@ const loopsShown = new Map();  // video -> {poster, dataPoster, controls, url}
 export const LIVE = new Set(["fold", "flyover", "assemble", "explode", "anatomy-side"]);
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let loops = null;
-const liveLoops = () => loops || (loops = import("./loops.js?v=af963aff93").catch(e => { loops = null; throw e; }));  // not kept if it fails
+const liveLoops = () => loops || (loops = import("./loops.js?v=25de111cfe").catch(e => { loops = null; throw e; }));  // not kept if it fails
 
 function still(v, url) {
   let s = loopsShown.get(v);
@@ -257,8 +257,14 @@ function note() {
 
 // --- the page ------------------------------------------------------------------------------------------------------
 // one composite at a time: they share the context's canvas, size and texture units
-let gate = Promise.resolve();
-const serial = fn => (gate = gate.then(fn, fn));
+let gate = Promise.resolve(), queued = 0;
+// and the context given back once none is waiting: a page holds as few WebGL contexts as it can (iOS's web-content
+// process is killed with several); the next render makes it again
+const serial = fn => {
+  queued++;
+  const done = () => { if (--queued === 0 && gl) { gl.getExtension("WEBGL_lose_context")?.loseContext(); gl = prog = canvas = null; } };
+  return (gate = gate.then(fn, fn)).finally(done);
+};
 const manifests = new Map();
 const manifest = shot => manifests.get(shot) || manifests.set(shot, get(DIR(shot) + "manifest.json").then(r => r.json())
   .catch(e => { manifests.delete(shot); throw e; })).get(shot);  // a failure isn't kept: the next design tries again

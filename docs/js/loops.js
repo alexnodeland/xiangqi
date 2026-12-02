@@ -18,6 +18,10 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { meshSlot } from "./design.js?v=68579c4db5";
 
 const ROOT = document.documentElement.dataset.root || "";
+// a phone's budget for WebGL: a touch screen draws at no more than 1.5 pixels a CSS pixel and without multisampling,
+// any other screen at no more than 2
+const coarse = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+const ratio = () => Math.min(typeof devicePixelRatio === "number" ? devicePixelRatio : 1, coarse() ? 1.5 : 2);
 const S = 0.001, T = 8.0, WELL_D = 4.8, PIECE_H = 9.0, R_K = 3.5;  // out/board/report.json
 const FPS = 24;
 // the loops, as render/animate.py makes them: the scene's lights and world, the camera, and what moves
@@ -144,6 +148,144 @@ export const SHOTS = {
       };
     },
   },
+  story: {
+    // the landing page's one object (js/story.js): the whole set through its real states, driven by the reader's scroll
+    // (T from 0 to 7, frame 1 + 100 T): the case closed on the table; opened on its hinge, the pieces in their wells
+    // and the guide in the lid (1); the pieces taken out and set beside it, the wells' lineage bare (2); the open board
+    // turned over in the hands, face up on its feet (3); the pieces on their points, set up for a game (4); the
+    // colourway through the studio's themes and home (5); one piece lifted and taken apart (6); the set, turned slowly
+    // round (7). Seen in a square: the stills (src/story_posters.py) and the live view frame it the same.
+    frames: 701, aspect: 1, reach: 0.34, shadowMap: 1024,
+    camera: [[0, -0.44, 0.44], [0, 0, 0], 45],
+    async build({ root, dress, zUp, cells, slotMat, sweep = [] }) {
+      const ss = (a, b, t) => { const u = Math.max(0, Math.min(1, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
+      const B = new THREE.Group(); root.add(B);
+      const board = zUp(await model("board")); dress(board); B.add(board);
+      const halfB = board.getObjectByName("halfB");
+      // each piece's well, its place beside the board, and its point: the k-th of a side and kind in each
+      const byKind = list => { const m = new Map(); for (const e of list) { const k = e.side + e.kind; m.set(k, [...(m.get(k) || []), e]); } return m; };
+      const starts = byKind(START.map(([side, kind, x, y, rot]) => ({ side, kind, x, y, rot })));
+      const seen = new Map(), aside = { red: 0, black: 0 };
+      const ps = await Promise.all(cells.map(async c => {
+        const k = c.side + c.kind, i = seen.get(k) || 0; seen.set(k, i + 1);
+        const st = starts.get(k)[i], a = aside[c.side]++;
+        const g = new THREE.Group(), p = zUp(await model(`${c.side}-${c.kind.toLowerCase()}`)); dress(p); g.add(p); root.add(g);
+        // stored upright in half A's wells of the case turned trays up (x mirrored); beside it on the table, red to the
+        // left and black to the right, four by four; on its point on the face of the board standing on its feet
+        const well = [-c.x, c.y, T - WELL_D + PIECE_H / 2, 0];
+        const sgn = c.side === "red" ? -1 : 1, col = a % 4, row = Math.floor(a / 4);
+        const side = [sgn * (152 + 24 * col), 36 - 24 * row, PIECE_H / 2, 0];
+        const point = [st.x, st.y, R_K + T + PIECE_H / 2, st.rot];
+        return { g, p, well, side, point, out: (c.y + 103.5) / 69 * 0.6 + (c.side === "black") * 0.4, in: (Math.abs(st.y) - 34.5) / 69 };
+      }));
+      // the piece that comes apart: red's chariot on the near left corner, its layers the model's own nodes and its
+      // steel disc and magnet plain cylinders, as the explode loop has them
+      const X = ps.find(q => q.point[0] === FILES[0] && q.point[1] === -103.5);
+      const part = n => X.p.getObjectByName(`red-chariot-${n}`), text = part("text"), mm = text.scale.x;
+      const steel = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(0.62, 0.62, 0.64, THREE.LinearSRGBColorSpace), roughness: 0.25, metalness: 1 });
+      const cyl = (r, d, z) => { const h = new THREE.Group(), m = new THREE.Mesh(new THREE.CylinderGeometry(r * S, r * S, d * S, 64), steel);
+        m.rotation.x = Math.PI / 2; m.position.z = z * S; m.castShadow = true; h.add(m); h.visible = false; X.g.add(h); return h; };
+      const magnet = cyl(2.0, 6.0, -0.8), disc = cyl(6.35, 1.0, 2.7);
+      // the sweep: each slot's colour and finish from the reader's own through the themes and back
+      const base = Object.fromEntries(Object.entries(slotMat).map(([k, m]) => [k, { c: m.color.clone(), r: m.roughness, m: m.metalness }]));
+      const looks = [base, ...sweep.map(t => Object.fromEntries(["board", "red", "black"].flatMap(g => t[g].map((x, i) =>
+        [g + (i + 1), { c: new THREE.Color(x.hex), r: x.roughness, m: x.metalness }])))), base];
+      // never a colour between two colourways: each holds, and the next crosses the set file by file, a wipe along the
+      // board's files from the reader's left (its line stops between files, so a piece is always wholly one or the
+      // other). The slots' materials draw the next colourway left of the line (uWipe, in the world's x)
+      const wipe = { value: -1 };
+      for (const m of Object.values(slotMat)) {
+        const b = m.userData.next = { c: { value: new THREE.Color() }, r: { value: 0.5 }, m: { value: 0 } };
+        m.onBeforeCompile = sh => {
+          Object.assign(sh.uniforms, { uWipe: wipe, uNext: b.c, uNextR: b.r, uNextM: b.m });
+          sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vWX;")
+            .replace("#include <project_vertex>", "#include <project_vertex>\nvWX = (modelMatrix * vec4(transformed, 1.0)).x;");
+          sh.fragmentShader = sh.fragmentShader
+            .replace("#include <common>", "#include <common>\nvarying float vWX;\nuniform float uWipe, uNextR, uNextM;\nuniform vec3 uNext;")
+            .replace("vec4 diffuseColor = vec4( diffuse, opacity );", "vec4 diffuseColor = vec4( vWX < uWipe ? uNext : diffuse, opacity );")
+            .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nif (vWX < uWipe) roughnessFactor = uNextR;")
+            .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nif (vWX < uWipe) metalnessFactor = uNextM;");
+        };
+        m.customProgramCacheKey = () => "wipe";
+      }
+      const put = (m, l) => { m.color.copy(l.c); m.roughness = l.r; m.metalness = l.m; };
+      const SWEEP = [4.04, 0.188, 0.55];  // from, each colourway's share of T, the part of it held before the next wipes in
+      const colour = t => {
+        const n = looks.length - 1, k = Math.floor((t - SWEEP[0]) / SWEEP[1]);
+        if (k < 0 || k >= n) { for (const [key, m] of Object.entries(slotMat)) put(m, (k < 0 ? looks[0] : looks[n])[key] || base[key]); wipe.value = -1; return; }
+        const u = (t - SWEEP[0] - k * SWEEP[1]) / SWEEP[1], w = (u - SWEEP[2]) / (1 - SWEEP[2]);
+        for (const [key, m] of Object.entries(slotMat)) {
+          put(m, looks[k][key] || base[key]);
+          const b = looks[k + 1][key] || base[key], nx = m.userData.next;
+          nx.c.value.copy(b.c); nx.r.value = b.r; nx.m.value = b.m;
+        }
+        // the line between files j - 1 and j (j from 0 to 9, the board's edges beyond): none yet, then file by file
+        const j = w < 0 ? -1 : Math.min(10, Math.floor(w * 11)) - 1;
+        wipe.value = j < 0 ? -1 : j > 9 ? 1 : (j - 4.5) * 0.023;
+      };
+      const box = new THREE.Box3();
+      const at = (q, a, b, u, lift) => {  // a piece between two places, carried in an arc
+        const h = lift * Math.sin(Math.PI * u);
+        q.g.position.set((a[0] + (b[0] - a[0]) * u) * S, (a[1] + (b[1] - a[1]) * u) * S, (a[2] + (b[2] - a[2]) * u + h) * S);
+        q.g.rotation.set(0, 0, (a[3] + (b[3] - a[3]) * u) * Math.PI / 180);
+      };
+      // the camera by T: where it stands, what it looks at, its lens (Blender's mm across the square)
+      const orbit = a => [0.36 * Math.sin(a), -0.36 * Math.cos(a), 0.27];
+      // where the chariot comes apart: lifted off its point and held over the table beside the board, at the explode
+      // loop's height, the camera close and low as that loop's, the board out of the picture behind it
+      const X1 = [-0.245, 0.0, 0.022];
+      // the case closed, small and high in the frame: on the landing page it rests across the head's lower edge
+      const views = [[0, [0.416, -0.566, 0.246], [0.0453, -0.1133, -0.1097], 50], [1, [0, -0.316, 0.325], [0, -0.005, 0], 45],
+        // the pieces out, the wells bare: down close over half A's lineage (Learn ends there), then back for Play
+        [1.72, [0, -0.215, 0.235], [0, -0.06, 0], 45], [2.02, [0, -0.215, 0.235], [0, -0.06, 0], 45],
+        [2.3, [0, -0.36, 0.47], [0, -0.01, 0], 40], [3, [0, -0.36, 0.47], [0, -0.01, 0], 40], [4, [0, -0.356, 0.325], [0, -0.008, 0], 48],
+        [5, [-0.163, -0.331, 0.30], [0, -0.008, 0], 48], [5.2, [-0.26, -0.36, 0.30], [-0.13, -0.02, 0.02], 45],
+        [5.42, [X1[0], X1[1] - 0.115, X1[2] + 0.036], [X1[0], X1[1], X1[2] + 0.002], 45],
+        [5.85, [X1[0], X1[1] - 0.115, X1[2] + 0.036], [X1[0], X1[1], X1[2] + 0.002], 45], [6, [...orbit(0)], [0, 0, 0], 45]];
+      const lerp3 = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f);
+      let tilt = 0, yaw = 0, over = 0;
+      return {
+        frame: f => {
+          const t = (f - 1) / 100;
+          halfB.rotation.x = -Math.PI * (1 - ss(0.15, 0.95, t));
+          const flip = ss(2.36, 2.64, t);  // brief: on edge for a moment
+          B.rotation.set(0, Math.PI * (1 + flip), 0);
+          tilt = Math.abs(Math.sin(Math.PI * flip));
+          board.updateMatrixWorld(true); root.updateMatrixWorld(true);
+          box.setFromObject(board); B.position.z += -box.min.y;  // on the table, or lifted clear of it as it turns
+          for (const q of ps) {
+            if (t < 2) at(q, q.well, q.side, ss(1.05 + 0.55 * q.out, 1.4 + 0.55 * q.out, t), 46);
+            else at(q, q.side, q.point, ss(3.05 + 0.55 * q.in, 3.4 + 0.55 * q.in, t), 52);
+          }
+          // the chariot: lifted from its point and carried forward over the table in front of the board, apart there,
+          // together, and set back down on its point
+          const up = ss(5.08, 5.3, t) - ss(5.86, 6, t), k = ss(5.44, 5.58, t) - ss(5.72, 5.85, t);
+          X.g.position.x += (X1[0] - X.g.position.x) * up; X.g.position.y += (X1[1] - X.g.position.y) * up;
+          X.g.position.z += (X1[2] - X.g.position.z) * up;
+          for (const [n, d] of [["glyph", 16], ["disc", 9], ["bottom", -9]]) part(n).position.y = d * S * k;
+          text.scale.set(mm * (1 + 0.22 * k), mm, mm * (1 + 0.22 * k));
+          magnet.visible = disc.visible = k > 0.001;
+          magnet.position.z = -18 * S * k; disc.position.z = 5.5 * S * k;
+          // and in the reader's hand while it's held there: turned by a drag or the arrow keys, turned over by the button
+          const held = ss(5.32, 5.42, t) - ss(5.8, 5.88, t);
+          X.g.rotation.set(Math.PI * over * held, 0, 2 * Math.PI * ss(5.44, 5.85, t) + yaw * held, "ZYX");
+          colour(t);
+        },
+        // the board on edge as it turns over throws its shadow far: shorter and lighter then
+        shadow: () => 1 - 0.8 * tilt,
+        /** The chariot held aside (Build): turned by yaw radians, and over (1) or not (0). */
+        hand: (y, o) => { yaw = y; over = o; },
+        camera: f => {
+          const t = (f - 1) / 100;
+          if (t >= 6) { const a = (t - 6) * 2.2; return { loc: orbit(a), tgt: [0, 0, 0], lens: 45 }; }
+          let i = 0;
+          while (i < views.length - 2 && views[i + 1][0] <= t) i++;
+          const [ta, la, ga, na] = views[i], [tb, lb, gb, nb] = views[i + 1], u = ss(ta, tb, t);
+          return { loc: lerp3(la, lb, u), tgt: lerp3(ga, gb, u), lens: na + (nb - na) * u };
+        },
+      };
+    },
+  },
   "anatomy-side": {
     // render/anatomy.py's turning piece, the Build page's rim view: the black chariot standing on a shadow catcher (only its
     // shadow reaches the picture), laid on the lineage tiles' cream as src/site_assets.py lays the frames; one turn
@@ -234,7 +376,7 @@ void main() {
  * which supersamples a desktop's and matches a phone's screen. mats: the design's materials by slot ({board: [3],
  * red, black} of {hex, roughness, metalness}); off: the inscriptions left off; studio: data/studio.json.
  */
-export async function loop(canvas, { shot, mats, off = new Set(), studio, cells, pixelRatio = 2, gain }) {
+export async function loop(canvas, { shot, mats, off = new Set(), studio, cells, pixelRatio = ratio(), gain }) {
   const D = SHOTS[shot];
   if (!renderer) {
     renderer = new THREE.WebGLRenderer({ canvas: document.createElement("canvas"), antialias: false, alpha: false });
@@ -361,17 +503,20 @@ export async function loop(canvas, { shot, mats, off = new Set(), studio, cells,
 // canvas with no table, only the object's own shadow falling on the page (a catcher in the page's shade, --obj-shade),
 // under the light every object on the site stands in (RIG: the key high at the viewer's upper left and a little
 // behind, held against the camera, so shadows fall to the lower right; a low fill from the right, a faint rim from
-// behind; the studio's room all round), with three's NeutralToneMapping, as js/viewer.js draws its models and
-// render/objects.py renders the stills that stand for them (its RIG, held equal by a test).
+// behind; the studio's room all round), with three's NeutralToneMapping, as js/play3d.js draws the board and
+// render/objects.py renders stills (its RIG, held equal by a test); the landing page's stills are this renderer's own
+// frames (src/story_posters.py).
 export const RIG = { key: [-2.45, 1.18, 0.8], fill: [0.9, 0.25, 0.28], rim: [2.6, 0.45, 0.42], room: 0.6 };
 /**
  * A loop standing on the page, drawn into its own canvas: {frames, size(w, h), frame(f), at(p), shade(rgba),
  * dispose()}. at(p) draws the loop p of the way through (0 to 1): its progress, set by whatever drives it (the reader's
  * scroll), never a timer of its own. shade: the shadow's [r, g, b, a] (0-1, sRGB), the page's --obj-shade.
  */
-export async function stand(canvas, { shot, mats, off = new Set(), studio, cells, shade = [0.16, 0.09, 0.03, 0.46], pixelRatio = Math.min(devicePixelRatio || 1, 2) }) {
+export async function stand(canvas, { shot, mats, off = new Set(), studio, cells, sweep, shade = [0.16, 0.09, 0.03, 0.46], pixelRatio = ratio(), keep = false }) {
   const D = SHOTS[shot];
-  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: true });
+  // in a phone's budget: a capped pixel ratio, multisampling only off a touch screen (a page keeps one live view, and
+  // iOS's web-content process was killed by too much WebGL, 2026-12-01)
+  const r = new THREE.WebGLRenderer({ canvas, antialias: !coarse(), alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: keep });
   r.setClearColor(0x000000, 0);
   r.toneMapping = THREE.NeutralToneMapping;
   r.shadowMap.enabled = true;
@@ -394,8 +539,8 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
     m.castShadow = true;
   });
   const zUp = obj => { const g = new THREE.Group(); obj.rotation.x = Math.PI / 2; g.add(obj); return g; };
-  const motion = await D.build({ root, dress, zUp, cells });
-  root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  const motion = await D.build({ root, dress, zUp, cells, slotMat, sweep });
+  root.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   // the catcher: the table, seen only where a shadow falls on it
   const reach = D.reach || 0.3;
   const catcher = new THREE.Mesh(new THREE.PlaneGeometry(reach * 14, reach * 14),
@@ -404,13 +549,14 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
   catcher.receiveShadow = true;
   catcher.renderOrder = -1;
   scene.add(catcher);
-  const setShade = ([cr, cg, cb, ca]) => { catcher.material.color.setRGB(cr, cg, cb, THREE.SRGBColorSpace); catcher.material.opacity = ca * 0.8; };
+  let shadeA = 1;
+  const setShade = ([cr, cg, cb, ca]) => { catcher.material.color.setRGB(cr, cg, cb, THREE.SRGBColorSpace); shadeA = ca; catcher.material.opacity = ca * 0.8; };
   setShade(shade);
   const light = (c, v) => { const l = new THREE.DirectionalLight(c, v); scene.add(l, l.target); return l; };
   const key = light(0xffffff, RIG.key[2]), fill = light(0xfff1e2, RIG.fill[2]), rim = light(0xffffff, RIG.rim[2]);
   key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
-  key.shadow.radius = 16;
+  key.shadow.mapSize.set(D.shadowMap || 1024, D.shadowMap || 1024);
+  key.shadow.radius = D.shadowMap ? 10 : 16;
   key.shadow.blurSamples = 20;
   key.shadow.bias = -0.0004;
   Object.assign(key.shadow.camera, { left: -reach * 1.6, right: reach * 1.6, bottom: -reach * 1.6, top: reach * 1.6, near: reach * 0.5, far: reach * 14 });
@@ -420,9 +566,15 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
   const camera = new THREE.PerspectiveCamera(30, 16 / 9, D.near ?? 0.005, 20);
   const toThree = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
   const look = three(tgt);
+  let lensNow = lens;
   const cameraAt = f => {
     if (motion.camera) {
-      const { loc: l, euler } = motion.camera(f);
+      const { loc: l, euler, tgt: g, lens: n } = motion.camera(f);
+      if (g) {  // a camera with a target and a lens of its own
+        camera.position.copy(three(l)); look.copy(three(g)); camera.up.set(0, 1, 0); camera.lookAt(look);
+        if (n && n !== lensNow) { lensNow = n; aim(camera.aspect); }
+        return;
+      }
       camera.position.copy(three(l));
       camera.quaternion.copy(toThree).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...euler, "ZYX")));
       return;
@@ -440,13 +592,21 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
       l.target.position.set(look.x, 0, look.z);
     }
   };
-  const aim = aspect => { camera.aspect = aspect; camera.fov = 2 * Math.atan(Math.tan(Math.atan(18 / lens)) / aspect) * 180 / Math.PI; camera.updateProjectionMatrix(); };
+  // the lens across the frame's width (Blender's); a shot seen in a frame of its own shape (D.aspect) keeps all of that
+  // frame in any box, as its still does under object-fit: contain
+  const aim = aspect => {
+    const half = Math.atan(18 / lensNow), frame = D.aspect || aspect;
+    camera.aspect = aspect;
+    camera.fov = 2 * Math.atan(Math.tan(half) / Math.min(aspect, frame)) * 180 / Math.PI;
+    camera.updateProjectionMatrix();
+  };
   let W = 0, H = 0, F = 1;
   const draw = f => {
     F = f;
     if (motion.frame) motion.frame(f);
     cameraAt(f);
     lit();
+    catcher.material.opacity = shadeA * 0.8 * (motion.shadow ? motion.shadow(f) : 1);
     r.render(scene, camera);
   };
   return {
@@ -457,7 +617,14 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
     /** Draw the loop p of the way through (0 to 1). */
     at(p) { draw(1 + Math.max(0, Math.min(1, p)) * (D.frames - 1)); },
     shade(rgba) { setShade(rgba); draw(F); },
-    dispose() { scene.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); r.dispose(); },
+    /** A piece the reader holds (the shot's own, if it has one): turned by yaw radians, and over or not. */
+    hand(yaw, over) { if (motion.hand) { motion.hand(yaw, over); draw(F); } },
+    /** Give it all back: geometry, materials, the room's light, and the context itself. */
+    dispose() {
+      scene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); } });
+      if (scene.environment) scene.environment.dispose();
+      pm.dispose(); r.dispose(); r.forceContextLoss();
+    },
   };
 }
 

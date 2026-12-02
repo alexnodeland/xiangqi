@@ -18,7 +18,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { BOARD, FACE, GROUPS, PIECE_TOP, PIECE_Y, fill, meshSlot, playView, readDesign, tapPoint, toWorld } from "./board3d.js?v=296428378b";
 import { differs, marksFor, parse } from "./design.js?v=68579c4db5";
 
-// the same three.js and Draco decoder as the landing page and the studio (js/viewer.js, js/studio.js)
+// the same three.js and Draco decoder as the landing page and the studio (js/loops.js, js/studio.js)
 const DRACO = "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/";
 const MODEL = { cannon: "canon" };  // the models' file names
 const KINDS = ["general", "advisor", "elephant", "horse", "chariot", "cannon", "soldier"];
@@ -74,8 +74,10 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, onFra
   for (const s of Object.values(source)) s.traverse(o => { if (o.isMesh) o.castShadow = true; });
 
   // --- the stage ----------------------------------------------------------------------------------------------------
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  // in a phone's budget: no more than 2 pixels a CSS pixel, 1.5 and no multisampling on a touch screen
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  const renderer = new THREE.WebGLRenderer({ antialias: !coarse, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 2));
   renderer.setClearColor(0x000000, 0);  // clear: the board stands on whatever is under it
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.VSMShadowMap;
@@ -93,7 +95,7 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, onFra
   // rim from behind; set against the reader's own side, which the camera keeps to within a little turn
   const key = new THREE.DirectionalLight(0xffffff, 0.8), fill = new THREE.DirectionalLight(0xfff1e2, 0.28), rim = new THREE.DirectionalLight(0xffffff, 0.42);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(1024, 1024);
   key.shadow.radius = 8;
   key.shadow.blurSamples = 16;
   key.shadow.bias = -0.0003;
@@ -547,8 +549,9 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, onFra
 /** Whether this browser can draw WebGL at all. */
 export function webgl() {
   try {
-    const c = document.createElement("canvas");
-    return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl")));
+    const c = document.createElement("canvas"), g = window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl"));
+    if (g) g.getExtension("WEBGL_lose_context")?.loseContext();  // only asked: the context goes back at once
+    return !!g;
   } catch (e) {
     return false;
   }

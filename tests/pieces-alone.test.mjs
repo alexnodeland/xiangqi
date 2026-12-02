@@ -63,23 +63,25 @@ test("a lineage tile is round, as the well it lines: 11 mm of the 23 mm tile, in
 });
 
 test("the landing page's models wear the studio's first theme without a design, slot by slot as the studio has them", () => {
-  const src = read("docs/js/viewer.js");
-  const FIRST = new Function("return " + src.match(/const FIRST = (\{[\s\S]*?\});/)[1])();
-  const SLOTS = new Function("return " + src.match(/const SLOTS = (\[[\s\S]*?\]\]);/)[1])();
-  const slotOf = name => { for (const [re, group, slot] of SLOTS) { const m = name.match(re); if (m) return { group: group || m[1], slot }; } return null; };
-  const three = readDesign(null, STUDIO, CATALOGUE).slots;
+  // js/story.js gives the live set the first theme's materials (design.js materials() of the studio's first theme),
+  // which are the 3D board's (board3d.js readDesign() without a design), slot by slot
+  const src = read("docs/js/story.js");
+  assert.match(src, /return \{ mats: D\.materials\(theme\(studio\.themes\[0\]\), catalogue\), off: new Set\(\), studio, sweep \};/);
+  const first = { colours: Object.fromEntries(["board", "red", "black"].map(g => [g, [...STUDIO.themes[0][g]]])), off: new Set() };
+  const mats = D.materials(first, CATALOGUE), three = readDesign(null, STUDIO, CATALOGUE).slots;
   for (const g of ["board", "red", "black"]) {
-    assert.deepEqual(FIRST[g], three[g].map(m => [m.hex, m.roughness, m.metalness]), g);
+    assert.deepEqual(mats[g].map(m => [m.hex, m.roughness, m.metalness]), three[g].map(m => [m.hex, m.roughness, m.metalness]), g);
   }
+  // and every node of every model has the slot the studio gives it
   const names = file => {  // the node names in a .glb's JSON chunk
     const b = readFileSync(new URL("../docs/models/" + file, import.meta.url)), n = b.readUInt32LE(12);
     return JSON.parse(b.subarray(20, 20 + n).toString("utf8")).nodes.map(nd => nd.name).filter(Boolean);
   };
   let n = 0;
   for (const file of readdirSync(new URL("../docs/models/", import.meta.url)).filter(f => f.endsWith(".glb"))) {
-    for (const name of names(file)) { assert.deepEqual(slotOf(name), meshSlot(name, STUDIO), `${file}: ${name}`); n++; }
+    for (const name of names(file)) { if (/^(board|red|black)-/.test(name)) { assert.ok(meshSlot(name, STUDIO), `${file}: ${name}`); n++; } }
   }
   assert.ok(n > 60, `${n} nodes`);
   // and it lights them as the studio does, design or not
-  assert.match(src, /function light\(S\) \{\n {2}S\.renderer\.toneMapping = THREE\.NeutralToneMapping;/);
+  assert.match(read("docs/js/loops.js"), /r\.toneMapping = THREE\.NeutralToneMapping;/);
 });

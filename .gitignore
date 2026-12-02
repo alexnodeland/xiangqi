@@ -16,3 +16,4 @@ ref/parts/
 # the studio's base files: the Pages workflow copies them from the release
 docs/print/
 render/objects/
+render/story/

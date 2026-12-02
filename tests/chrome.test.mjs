@@ -195,7 +195,7 @@ test("site.css's token block is defaultLook()'s chrome: what every reader withou
 test("the cached look's version is the one every first-paint check names", () => {
   // step 2 (the mode toggle) rewrites the head script; VERSION and every check of it move together
   const sites = [["docs/index.html", /l\.v===(\d+)/g], ["docs/guide.html", /l\.v===(\d+)/g], ["docs/play.html", /l\.v===(\d+)/g],
-    ["docs/js/try-moves.js", /l\.v [!=]== (\d+)/g], ["docs/js/viewer.js", /l\.v === (\d+)/g], ["docs/js/terms.js", /l\.v === (\d+)/g]];
+    ["docs/js/try-moves.js", /l\.v [!=]== (\d+)/g], ["docs/js/story.js", /l\.v === (\d+)/g], ["docs/js/terms.js", /l\.v === (\d+)/g]];
   for (const [f, re] of sites) {
     const found = [...read(f).matchAll(re)].map(m => +m[1]);
     assert.ok(found.length, f);

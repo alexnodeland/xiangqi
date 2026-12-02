@@ -470,9 +470,8 @@ def test_vendored_engine_is_unmodified_and_loads_only_for_a_game():
 def test_play_page_loads_nothing_3d_until_it_is_chosen():
     """The play page's 3D board (js/play3d.js, with three.js, the Draco decoder and the .glb models) loads only when
     the reader chooses 3D: no play page loads three.js or a model by itself (its import map only names three.js),
-    play.js reaches play3d.js only through a dynamic import(), and three.js is imported by play3d.js and by the
-    landing page's and the studio's own scripts, and by loops.js (a design's live loops, js/renders.js), nothing
-    else."""
+    play.js reaches play3d.js only through a dynamic import(), and three.js is imported by play3d.js, the studio's own
+    script and loops.js (the live loops, js/renders.js, and the landing page's story, js/story.js), nothing else."""
     for page in ("play.html", "zh-hant/play.html", "zh-hans/play.html"):
         html = (DOCS / page).read_text(encoding="utf-8")
         assert not re.search(r'<script[^>]+src="[^"]*three', html), page
@@ -483,15 +482,16 @@ def test_play_page_loads_nothing_3d_until_it_is_chosen():
     assert re.search(r'import\("\./play3d\.js\?v=[0-9a-f]+"\)', play)
     importers = sorted(p.name for p in DOCS.glob("js/*.js")
                        if re.search(r'from\s+"three', p.read_text(encoding="utf-8")))
-    assert importers == ["loops.js", "play3d.js", "studio.js", "viewer.js"], importers
+    assert importers == ["loops.js", "play3d.js", "studio.js"], importers
 
 
 def test_landing_page_tells_one_story():
-    """The landing page (V2): the brown head with 象 growing up on its scale of four stops, then four chapters in the
-    bar's order, Learn and Play, the river (楚河, 漢界, the nine files), Design and Build. Each chapter is its words in
-    one column (a mark over a rubbing of a traced form, a heading, a button to its page) and ONE picture; and the
-    hooks the page's scripts find stay (viewer.js: the piece and the fold; the board the inline script draws; the
-    loop that renders.js recolours)."""
+    """The landing page (V2, one object): the brown head with 象 growing up on its scale of four stops, then the story
+    in two halves around the river (楚河, 漢界, the nine files): Learn and Play, then Design and Build and the close.
+    Each half is a stage holding the set (js/story.js) and its chapters, each chapter its words (a mark over a rubbing
+    of a traced form, a heading, a button to its page) and the span of the story it plays, the spans running on from 0
+    to 7 without a gap; each stage's stills are the states inside its spans, the story's first loaded with the page and
+    the others named for later, every one on disk with its shadow's mask; and Build's hand on the chariot is there."""
     from bs4 import BeautifulSoup
 
     for page in ("index.html", "zh-hant/index.html", "zh-hans/index.html"):
@@ -500,25 +500,38 @@ def test_landing_page_tells_one_story():
         head = main.select_one("section.phead")
         assert head and "brown" in head["class"] and head.select_one("h1"), page
         assert len(head.select(".lin-scale [role=radio]")) == 4, page
-        ids = [s.get("id") for s in main.select("section.chapter")]
-        assert ids == ["learn", "game", "design", "build"], (page, ids)
-        order = [el.get("id") or "river" for el in main.find_all(["section", "div"], recursive=False)
-                 if el.get("id") or "river" in el.get("class", [])]
-        assert order[order.index("game") + 1] == "river" and order[order.index("river") + 1] == "design", page
-        river = main.select_one(".river")
+        kids = [el for el in main.find_all(["section", "div"], recursive=False)]
+        kinds = ["head" if "phead" in el.get("class", []) else "river" if "river" in el.get("class", []) else
+                 "story" if "story" in el.get("class", []) else el.name for el in kids]
+        assert kinds == ["head", "story", "river", "story"], (page, kinds)
+        halves = main.select(":scope > .story")
+        ids = [[s.get("id") for s in h.select(":scope > section.chapter")] for h in halves]
+        assert ids == [["learn", "game"], ["design", "build"]], (page, ids)
+        river = main.select_one(":scope > .river")
         assert len(river.select("i.f")) == 9 and len(river.select(".say")) == 2, page
         href = {"learn": "guide.html", "game": "play.html", "design": "studio.html", "build": "print.html"}
+        spans = []
+        for h in halves:
+            blocks = h.select(":scope > [data-t]")
+            spans += [tuple(float(x) for x in b["data-t"].split()) for b in blocks]
+            lo, hi = float(blocks[0]["data-t"].split()[0]), float(blocks[-1]["data-t"].split()[1])
+            stage = h.select(":scope > .story-stage .story-obj")
+            assert len(stage) == 1 and stage[0].get("role") == "img" and stage[0].get("aria-label"), page
+            posters = stage[0].select(".poster[data-at]")
+            ats = [float(p["data-at"]) for p in posters]
+            assert ats == sorted(ats) and lo <= ats[0] and ats[-1] <= hi, (page, ats)
+            imgs = [p.select_one("img") for p in posters]
+            first = h is halves[0]  # only the story's first still loads with the page
+            assert bool(imgs[0].get("src")) == first, page
+            assert all(i.get("data-src") and not i.get("src") for i in imgs[first:]), page
+            for i in imgs:
+                name = (i.get("src") or i["data-src"]).split("img/story/")[1]
+                assert (DOCS / "img" / "story" / name).exists(), name
+                assert (DOCS / "img" / "story" / name.replace(".webp", "-shadow.webp")).exists(), name
+        assert spans[0][0] == 0 and all(a[1] == b[0] for a, b in zip(spans, spans[1:])), (page, spans)
         for ch in main.select("section.chapter"):
             words = ch.select_one(".ch-words")
             assert words.select_one(".head .say.mark") and words.select_one(".head h2"), (page, ch["id"])
             assert words.select_one(".head svg.rub use")["href"].startswith("#f-"), (page, ch["id"])
-            assert len(ch.select(".ch-vis")) == 1, (page, ch["id"])
-            assert [a["href"] for a in words.select(".btn")] == [href[ch["id"]]], (page, ch["id"])
-        for hook in ("#pieceStage", "#pieceNow", "#picker", "#flipBtn", "#boardStage", "#foldRange", "#foldOut",
-                     "#playBoard", ".obj[data-shot=explode]"):
-            assert soup.select_one(hook), (page, hook)
-        # every model or render of the set stands on the page as an object, its still the one its live view starts on
-        for el in soup.select("#pieceStage, #boardStage, [data-shot]"):
-            assert "obj" in el["class"] and "pic" not in el["class"], (page, el.get("id") or el.get("data-shot"))
-            img = el.select_one(".poster img")
-            assert img and img["src"].endswith(".webp") and "/obj/" in img["src"], (page, el.get("id"))
+            assert [a["href"] for a in words.select("a.btn")] == [href[ch["id"]]], (page, ch["id"])
+        assert soup.select_one("#build #handTurn") and soup.select_one("#build #handHint"), page

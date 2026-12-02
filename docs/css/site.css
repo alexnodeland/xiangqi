@@ -105,8 +105,6 @@
     0 28px 56px -28px light-dark(color-mix(in srgb,var(--shade) 52%,transparent),rgba(5,3,2,.85));
   --sh-slab:inset 0 0 0 1px var(--case),
     0 40px 80px -40px light-dark(color-mix(in srgb,var(--shade) 56%,transparent),rgba(5,3,2,.9));
-  /* a thing that floats on the ground by its own shape (the folding board): its soft shadow */
-  --sh-float:light-dark(color-mix(in srgb,var(--shade) 40%,transparent),rgba(5,3,2,.75));
   --sh-river:inset 0 1px 0 var(--line-12),var(--sh-slab);
   --sh-btn:inset 0 1px 0 color-mix(in srgb,var(--on-act) 20%,transparent),
     0 6px 14px -8px light-dark(color-mix(in srgb,var(--shade) 70%,transparent),rgba(5,3,2,.9));
@@ -221,7 +219,7 @@ p{max-width:66ch}
    they snap in (160 ms). One drawing, sized by --pm-g (the gap to the corner), --pm-a (an arm), --pm-w (its weight)
    and coloured by --pm-c --------------------------------------------------------------------------------------- */
 .pm{position:relative;--pm-g:10px;--pm-a:16px;--pm-w:1.5px;--pm-c:var(--pm)}
-:is(.pm,.ch-learn .picker button)::after{content:"";position:absolute;pointer-events:none;inset:calc(-1 * (var(--pm-g) + var(--pm-a)));
+.pm::after{content:"";position:absolute;pointer-events:none;inset:calc(-1 * (var(--pm-g) + var(--pm-a)));
   --k:linear-gradient(var(--pm-c) 0 0);--o:calc(var(--pm-a) - var(--pm-w));
   background:var(--k) left 0 top var(--o)/var(--pm-a) var(--pm-w),var(--k) left var(--o) top 0/var(--pm-w) var(--pm-a),
     var(--k) right 0 top var(--o)/var(--pm-a) var(--pm-w),var(--k) right var(--o) top 0/var(--pm-w) var(--pm-a),
@@ -273,9 +271,6 @@ p{max-width:66ch}
 .obj.is-in .poster{opacity:0}
 .obj > canvas{transition:opacity .45s ease}
 .obj:not(.is-in) > canvas{opacity:0}
-.poster.piece i{-webkit-mask-image:url(../img/obj/piece-shadow.webp);mask-image:url(../img/obj/piece-shadow.webp)}
-.poster.board-open i{-webkit-mask-image:url(../img/obj/board-open-shadow.webp);mask-image:url(../img/obj/board-open-shadow.webp)}
-.poster.explode i{-webkit-mask-image:url(../img/obj/explode-shadow.webp);mask-image:url(../img/obj/explode-shadow.webp)}
 /* --- a loupe: a close look at a surface (a rim, a well floor, the guide), cropped round like the pieces, not a
    rectangle; it sits flat on the ground with the object's shade under its lower right edge */
 .loupe{position:relative;aspect-ratio:1;border-radius:50%;overflow:hidden;isolation:isolate;
@@ -306,7 +301,7 @@ p{max-width:66ch}
 .lin-art .or{transform-box:view-box;transform-origin:1000px 1200px;transition:transform .5s cubic-bezier(.3,.7,.2,1)}
 .lin.stood .lin-art .or{transform:rotate(-90deg) scale(.86)}
 /* the scale as wide as the palace (the box's whole width), on the same axis as it and the readings */
-.lin-scale{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,max(var(--lin-h) * 5 / 6,340px));margin-top:clamp(12px,2.2vh,24px);
+.lin-scale{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,max(var(--lin-h) * 5 / 6,384px));margin-top:clamp(12px,2.2vh,24px);
   touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .lin-line{position:absolute;left:12.5%;right:12.5%;top:22px;border-top:1px solid var(--line-50)}
 .stop{position:relative;display:grid;justify-items:center;align-content:start;gap:2px;padding:44px 2px 2px;min-height:44px;background:none;border:0;
@@ -332,7 +327,11 @@ p{max-width:66ch}
 @media(min-width:1024px){.hero{grid-template-areas:none}
   .hero-words{display:block;grid-column:1/5;grid-row:1}
   .lin{grid-column:5/10;grid-row:1;margin:0}
-  .lin{--lin-h:calc(var(--monument) - 70px)}}
+  /* room in the first screen for the case resting across the head's lower edge (the story's start, below) */
+  .lin{--lin-h:calc(var(--monument) - 70px - 18svh)}
+  .hero .lin figcaption{min-height:4.4em}
+  .phead:has(.hero){padding-bottom:calc(var(--band-y) * .9)}}
+@media(min-width:641px) and (max-width:1023px){.lin{--lin-h:min(var(--monument),32svh,80vw)}}
 .status{margin:18px 0 0;font-size:var(--fs-ui);color:var(--line2);border-left:3px solid var(--bronze-lt);padding-left:var(--sp-3)}
 .band:not(.brown) .status{color:var(--mute);border-left-color:var(--bronze)}
 .band:not(.brown) .head .slash{color:var(--mute)}
@@ -361,31 +360,14 @@ p{max-width:66ch}
 .btn:disabled,.btn[aria-disabled=true]{opacity:var(--disabled);cursor:default;transform:none}
 @media(hover:hover){.btn.line:disabled:hover{border-color:var(--btn-edge)}}
 
-/* the live piece (the landing page's Learn chapter): an object standing on the page (.obj), its shadow on it; the
-   piece's name and the turn under it, then the picker, whose chosen piece takes the position marks */
-.stage{position:relative;aspect-ratio:1/1}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
-.stage canvas:active{cursor:grabbing}
-.stage .hint{position:absolute;left:14px;bottom:12px;display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-xs);color:var(--ink-soft);pointer-events:none}
-.stage .loading{color:var(--ink-soft)}
 /* a hint or a caption inside a view takes the colour of what the object stands on: the ground, or a face slab */
 .slab .obj :is(.hint,.loading){color:var(--on-face-soft)}
-.stage .hint svg{width:15px;height:15px}
 .loading{position:absolute;inset:0;display:grid;place-items:center;font-size:var(--fs-sm);color:var(--line2)}
 .loading::before{content:"";width:22px;height:22px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;
   animation:spin .9s linear infinite;margin-bottom:34px;grid-area:1/1}
 .loading span{grid-area:1/1;margin-top:28px;max-width:30ch;text-align:center}
 .loading.failed::before{display:none}.loading.failed span{margin-top:0}
 @keyframes spin{to{transform:rotate(360deg)}}
-/* one row always: the name wraps inside its own column, the button keeps its size (a long name used to push it
-   onto a line of its own) */
-.tools{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:18px}
-.tools button{display:inline-flex;align-items:center;gap:var(--sp-2);background:transparent;border:1.5px solid var(--btn-edge);color:var(--ink);
-  border-radius:var(--r-pill);padding:9px 16px;font:700 var(--fs-ui)/1 var(--kai);cursor:pointer;min-height:46px;transition:background-color .15s,border-color .15s;
-  flex:none;white-space:nowrap}
-@media(hover:hover){.tools button:hover{background:var(--edge-08);border-color:var(--bronze)}}
-.tools button:active{background:var(--edge-08);border-color:var(--bronze)}
-.tools button svg{width:16px;height:16px}
 .now{display:flex;align-items:flex-end;gap:14px;min-height:64px;flex:1 1 auto;min-width:0}
 .now .say{font-size:44px;color:var(--ink);flex:none}
 .now .what{font:400 var(--fs-md)/1.35 var(--kai);color:var(--mute);padding-bottom:6px;min-width:0}
@@ -398,13 +380,6 @@ p{max-width:66ch}
 .picker button:active{transform:translateY(-2px)}
 .picker button .xq-pc{width:100%;height:100%}
 .picker button[aria-pressed=true]{border-color:var(--bronze-lt);transform:translateY(-2px)}
-/* the landing page's picker: the pieces as printed, flat on the page; the chosen one takes the position marks */
-.ch-learn .picker{gap:12px 10px;margin-top:22px}
-.ch-learn .picker button{position:relative;border:0;background:none;box-shadow:none;overflow:visible;transform:none;
-  --pm-g:2px;--pm-a:7px;--pm-w:1.5px;--pm-c:var(--bronze)}
-.ch-learn .picker button::after{inset:calc(-1 * (var(--pm-g) + var(--pm-a)) - 6px);opacity:0}
-.ch-learn .picker button[aria-pressed=true]::after{inset:calc(-1 * (var(--pm-g) + var(--pm-a)));opacity:1}
-@media(hover:hover){.ch-learn .picker button:not([aria-pressed=true]):hover::after{opacity:.35}}
 
 /* --- loops and sections ------------------------------------------------------------------------------------ */
 /* a card of its own below the hero (it used to hang from the band with a flat top, which read as cut off) */
@@ -417,38 +392,22 @@ video.wide{width:100%;border-radius:var(--r-2xl);background:var(--media);margin-
 .fact b{font:700 19px/1.3 var(--kai)}
 .fact p{margin:.2em 0 0;color:var(--mute)}
 .boardview{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
-.boardstage{position:relative;aspect-ratio:16/9;color:var(--mute)}
-.boardstage .loading::before,.boardstage .loading span{position:relative;z-index:1}
-.boardstage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
-.boardstage canvas:active{cursor:grabbing}
-/* --- the landing page's story: four chapters in two halves around the river (reading and playing above it,
-   designing and building below), each its words in one column (its mark at display size over its rubbing, a
-   heading, one to three sentences, ONE button to its page) and ONE picture. No two neighbours share a composition:
-   the picture changes side, size and ground. On a phone each runs mark, heading, sentences, picture, button -------- */
+/* --- the landing page's chapters: four, in the bar's order, in two halves around the river (reading and playing above
+   it, designing and building below), each its words in one column: its mark at display size over its rubbing, a
+   heading, one to three sentences, ONE button to its page. Their one picture is the stage's, the set itself (below).
+   On a phone each runs mark, heading, sentences, button ---------------------------------------------------------- */
 .chapter .g9{display:flex;flex-direction:column;gap:20px}
 .ch-words,.ch-body{display:contents}
 .chapter .head{order:1;position:relative;margin:0;gap:14px}
 .ch-body p{order:2;margin:0}
-.ch-vis{order:3;min-width:0}
 .ch-body .btns{order:4;margin:0}
 .chapter .say.mark.disp{font-size:var(--fs-disp);color:var(--mark)}
 @media(max-width:640px){.pm{--pm-g:5px;--pm-a:10px}}
-.ch-vis video{display:block;width:100%;height:100%;aspect-ratio:16/9;object-fit:cover;background:var(--media)}
-.ch-pic{max-width:min(440px,100%);margin-inline:auto}
-/* the Play chapter's board, drawn from above, standing on the page with the shadow every object casts (lower right) */
-.ch-pic.obj .try-board{filter:drop-shadow(6px 14px 16px var(--sh-float))}
-/* the Build chapter's piece coming apart, standing free: its box the loop's own frame */
-.ch-obj{aspect-ratio:5/4}
-.ch-board .ch-ar .ar{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
-.ch-board .ch-ar .ah{fill:var(--xq-accent,#dcb873)}
 /* the rubbing: the chapter's character in its oldest form, behind and beside its mark and never under the heading or
    the words: its foot on the mark's, it rises above it and spreads toward the page's outer edge, which may cut it (a
    band's edge never does) */
 .chapter > .wrap{position:relative;z-index:0}  /* the rubbings lie under everything in it */
 .chapter .head .rub{z-index:-1;font-size:var(--fs-disp);height:2.1em;left:0;top:-.55em;transform:translateX(-50%)}
-@media(min-width:1024px){:is(.ch-play,.ch-build) .head .rub{left:2.25em;transform:none}}
-/* Design's picture is the board itself, standing on the ground with its own shadow (.obj; no plate: the board is the
-   object); its still, until the model comes, the same, rendered */
 @media(min-width:1024px){
   .chapter .g9{display:grid;gap:0 var(--gut);align-items:start}
   .ch-words,.ch-body{display:block}
@@ -456,24 +415,95 @@ video.wide{width:100%;border-radius:var(--r-2xl);background:var(--media);margin-
   .ch-words .ch-body{margin-top:20px}
   .ch-body p{margin:0 0 .8em}
   .ch-body .btns{margin-top:18px}
-  .chapter .ch-vis{grid-row:1}
-  /* Learn: the words on the first three files, the piece to turn across the other six */
-  .ch-learn .ch-words{grid-column:1/4}
-  .ch-learn .ch-vis{grid-column:4/10}
-  .ch-learn .stage{aspect-ratio:16/10}
-  /* Play: the board on the first four files, the words beside it */
-  .ch-play .ch-vis{grid-column:1/5}
-  .ch-play .ch-pic{max-width:none}
-  .ch-play .ch-words{grid-column:6/10;align-self:center}
-  /* Design: the words, then the board to fold, floating large across the other six files */
-  .ch-design .ch-words{grid-column:1/4;align-self:center}
-  .ch-design .ch-vis{grid-column:4/10}
-  .ch-design .boardstage{aspect-ratio:4/3}
-  /* Build: the loop cropped close round the piece on the first five files, the words beside it */
-  .ch-build .ch-vis{grid-column:1/6}
-  .ch-build .ch-words{grid-column:7/10;align-self:center}
 }
 
+/* --- the landing page as one object (js/story.js): one stage keeps the real set on screen while the chapters' words
+   pass it, and the set moves through its real states as the reader scrolls. On a wide screen the stage stands over
+   the right six files, its canvas clear, the chapters running under it with their words on the first three; each
+   block as tall as the part of the story it plays, its words held while it plays. On a phone the stage is the top of
+   the screen, on the ground's own colour so the words pass under it. Until the live set comes, the nearest state's
+   still (the object alone, its shadow a mask in the page's shade), crossfading */
+.story{position:relative;--stage-h:calc(100svh - var(--nav-h));display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:repeat(3,auto)}
+/* the stage spans its half's every row, so it stays on screen exactly as long as that half does, and never past it */
+.story-stage{grid-area:1/1/4/2;align-self:start;position:sticky;top:var(--nav-h);height:var(--stage-h);z-index:2;pointer-events:none;
+  padding-left:max(var(--pad),env(safe-area-inset-left,0px));padding-right:max(var(--pad),env(safe-area-inset-right,0px))}
+.story > :nth-child(2){grid-area:1/1}.story > :nth-child(3){grid-area:2/1}.story > :nth-child(4){grid-area:3/1}
+.story-stage > .wrap{height:100%}
+.story-obj{height:100%}
+/* the live set's canvas, and the last frame a half keeps when the set moves to the other (.ghost), fill the stage */
+.story-obj > canvas{position:absolute;inset:0;width:100%;height:100%}
+/* where the set passes the stage's edge (a close look), it fades there rather than being cut by a straight line */
+.story-obj > canvas{-webkit-mask:linear-gradient(90deg,transparent,currentcolor 5%,currentcolor 95%,transparent),linear-gradient(transparent,currentcolor 5%,currentcolor 95%,transparent);
+  -webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,currentcolor 5%,currentcolor 95%,transparent),linear-gradient(transparent,currentcolor 5%,currentcolor 95%,transparent);
+  mask-composite:intersect}
+.story-obj .poster{opacity:0;transition:opacity .4s ease}
+.story-obj .poster.on{opacity:1}
+.story-obj.is-in .poster{opacity:0}
+.story-obj .poster img{object-fit:contain}
+.story-obj .poster i{-webkit-mask-size:contain;mask-size:contain}
+/* the chariot held aside (Build): the set takes a sideways drag to turn it (a vertical one still scrolls the page) */
+.story-obj > canvas.held{pointer-events:auto;cursor:grab;touch-action:pan-y}
+.story-obj > canvas.held:active{cursor:grabbing}
+.hand{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3);margin:16px 0 0}
+.hand[hidden]{display:none}
+.hand .hint{font-size:var(--fs-sm);color:var(--ink-soft)}
+.hand .btn[aria-disabled=true]{opacity:var(--disabled);cursor:default;transform:none}
+.poster.s0 i{-webkit-mask-image:url(../img/story/s0-shadow.webp);mask-image:url(../img/story/s0-shadow.webp)}
+.poster.s1 i{-webkit-mask-image:url(../img/story/s1-shadow.webp);mask-image:url(../img/story/s1-shadow.webp)}
+.poster.s2 i{-webkit-mask-image:url(../img/story/s2-shadow.webp);mask-image:url(../img/story/s2-shadow.webp)}
+.poster.s3 i{-webkit-mask-image:url(../img/story/s3-shadow.webp);mask-image:url(../img/story/s3-shadow.webp)}
+.poster.s4 i{-webkit-mask-image:url(../img/story/s4-shadow.webp);mask-image:url(../img/story/s4-shadow.webp)}
+.poster.s5 i{-webkit-mask-image:url(../img/story/s5-shadow.webp);mask-image:url(../img/story/s5-shadow.webp)}
+.poster.s6 i{-webkit-mask-image:url(../img/story/s6-shadow.webp);mask-image:url(../img/story/s6-shadow.webp)}
+.poster.s7 i{-webkit-mask-image:url(../img/story/s7-shadow.webp);mask-image:url(../img/story/s7-shadow.webp)}
+.poster.s8 i{-webkit-mask-image:url(../img/story/s8-shadow.webp);mask-image:url(../img/story/s8-shadow.webp)}
+/* each block as long as its part of the story (the scroll is the set's only clock) */
+.story .chapter{--span:170svh;min-height:var(--span)}
+.story .ch-learn,.story .ch-play{--span:200svh}
+.story .ch-design{--span:140svh}
+.story-close{height:85svh}
+/* the story's start (Alex's choice, the head's option B): its stage begins a quarter of itself up the head, so the case,
+   closed, high in its first frame, rests across the head's lower edge, half on the slab and half on the page, its
+   shadow falling on both (its first frame holds it at a quarter of the stage down); on a phone the stage keeps its
+   ground off the head until it sticks */
+#story{--over:calc(var(--stage-h) * .245);margin-top:calc(-1 * var(--over));pointer-events:none}
+#story > .story-stage{z-index:3}
+/* nothing of the story but the set lies over the head: its words begin below it, and its box lets the head's own
+   controls (the stops, the buttons) take their taps */
+#story > :not(.story-stage){pointer-events:auto}
+#story > .ch-learn{margin-top:var(--over)}
+.story-stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+@media(min-width:1024px){
+  .story-stage > .wrap{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut)}
+  .story-obj{grid-column:4/10;margin-right:calc(-1 * min(4vw,48px))}
+  .story .chapter > .wrap{min-height:calc(var(--span) - 2 * var(--band-y))}
+  .story .chapter .ch-words{grid-column:1/4;align-self:start;position:sticky;top:calc(var(--nav-h) + 12svh)}
+
+}
+@media(max-width:1023px){
+  .story{--stage-h:44svh}
+  /* the stage's ground (words pass under it): below the part that lies over the head, and whole once it sticks
+     (story.js .stuck), so the head's buttons are never painted over, with the script or before it */
+  .story-stage{isolation:isolate}
+  .story-stage::before{background:var(--ground)}
+  #story > .story-stage:not(.stuck)::before{top:var(--over)}
+  .story .chapter{--span:150svh}
+  .story .ch-learn,.story .ch-play{--span:180svh}
+  .story .ch-design{--span:120svh}
+  .story > :nth-child(2){padding-top:calc(var(--stage-h) + var(--band-y))}  /* each half's first words start under its stage */
+  #story > .ch-learn{padding-top:calc(var(--stage-h) - var(--over) + var(--band-y))}
+}
+/* a phone tall enough to hold them: each chapter's words held under the stage while it plays (on a short one they
+   scroll by as text does) */
+@media(max-width:1023px) and (min-height:700px){
+  .story .ch-words{display:block;position:sticky;top:calc(var(--nav-h) + var(--stage-h) + 12px)}
+  .story .ch-body{display:block}
+  .story .ch-body p{margin:14px 0 0}
+  .story .ch-body .btns{margin-top:16px}
+  .story .chapter > .wrap{min-height:calc(var(--span) - 2 * var(--band-y))}
+}
+@media(max-width:1023px) and (max-height:699px){.story{--stage-h:38svh}}
 /* --- the river: a full-width band of a deeper brown between the story's two halves, 楚河 on one bank and 漢界 on the
    other, as on the board (src/i18n.py turns 漢 into 汉 on the Simplified pages). The nine files stop at the river,
    but for the two at the edges, which run through ------------------------------------------------------------- */
