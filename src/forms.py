@@ -6,7 +6,7 @@
 
     uv run --script src/forms.py        (`just art` runs it; `just i18n` turns its output into docs/data/forms.svg)
 
-Two kinds, both from the public-domain tracings in ref/glyphs/ (provenance in ref/glyphs/SOURCES.md); nothing is
+Three kinds, all from the public-domain tracings in ref/glyphs/ (provenance in ref/glyphs/SOURCES.md); nothing is
 drawn by hand:
   LINEAGE  象 as oracle bone, bronze and seal, for the landing page's hero ("象 grows up"), where they turn into the
            kaishu 象 the page sets in the site's own font (LXGW WenKai TC at 400: at display size the brush reads finer
@@ -20,6 +20,12 @@ drawn by hand:
            from its top or left end, in order from the top, then the left), which the page draws in, one after
            another, to write the form.
   RUBBINGS the forms behind the chapters' marks, shown faint (as found: the tracing's own weights).
+  WELLS    every form the tray's well floors show (src/glyphs.py LINEAGE, read from its source, so the Learn page's
+           wells and the printed floors are one list), for the Learn page, where a piece lifted from its well shows
+           its character growing up: each in a square, its ink fitted to one size and centred, as found (the
+           tracing's own weights), with its stroke lines (a few, WELL_FADED, are faded in instead).
+           Red's elephant is glyphs.py's composition (traced 木 and 目, placed as in CUHK E357): its two parts are two
+           forms, each already in its place, so the sheet holds only attested tracings.
 
 The kaishu's measures come from the font itself: fonts/LXGWWenKaiTC-Regular-xiang.ttf is the one glyph, as Google Fonts
 serves it to the site (OFL, fonts/LICENSE-LXGW-WenKai-TC.txt).
@@ -62,6 +68,15 @@ LINEAGE = {"xiang-oracle": ("象", "oracle"), "xiang-bronze": ("象", "bronze"),
 RUBBINGS = {"ma-oracle": ("馬", "oracle"), "jiang-seal": ("將", "seal"), "che-oracle": ("車", "oracle"),
             "bing-oracle": ("兵", "oracle")}
 RUB_BOX = 2000  # a rubbing fits a square this many units across
+# the wells' forms: in a square of RUB_BOX, the ink's longer side WELL_INK of it (the floor is round, so a form keeps
+# clear of its edge), and their ids (f-well-<char>-<script>: letters only, and 士/石, 木/目 apart)
+WELL_INK = 1300
+# the well forms that fade in rather than being written: their skeleton's lines leave some ink unwritten (卒 bronze
+# 0.44 %, 馬 bronze 1.6 %), or sit at the edge of the check (兵 oracle 0.20 %), where another build's raster libraries
+# could tip them either way; every other form must be covered by its lines (the check below)
+WELL_FADED = {("卒", "bronze"), ("馬", "bronze"), ("兵", "oracle")}
+WELL_ID = {"帥": "shuai", "將": "jiang", "士": "shi", "木": "mu", "目": "mu-eye", "象": "xiang", "車": "che",
+           "馬": "ma", "火": "huo", "炮": "pao", "石": "shi-stone", "兵": "bing", "卒": "zu"}
 SMOOTH = 1.2  # px of blur before the contour: rounds the raster's steps, well under a stroke's width
 TOL = 0.9  # units: the outline is simplified to within this (under half a pixel where the hero is largest)
 LINE_TOL = 2.0  # units: a stroke line is simplified to within this
@@ -394,6 +409,82 @@ for fid, (char, script) in RUBBINGS.items():
     shown.append((polys, [], (RUB_BOX, RUB_BOX)))
     check("rubbing in the box: " + fid, x0 >= -1 and y0 >= -1 and x1 <= RUB_BOX + 1 and y1 <= RUB_BOX + 1,
           "ink %.0f..%.0f x %.0f..%.0f" % (x0, x1, y0, y1))
+
+
+def glyphs_literal(name):
+    """A literal assigned at the top level of src/glyphs.py (a name or a tuple of names), read without running it."""
+    import ast
+    tree = ast.parse(open(os.path.join(ROOT, "src", "glyphs.py"), encoding="utf-8").read())
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for t in node.targets:
+                if getattr(t, "id", None) == name:
+                    return ast.literal_eval(node.value)
+                names = [getattr(e, "id", None) for e in getattr(t, "elts", [])]
+                if name in names:
+                    return ast.literal_eval(node.value)[names.index(name)]
+    raise KeyError("%s not found in src/glyphs.py" % name)
+
+
+def compose_xiang(px):
+    """Red's elephant as src/glyphs.py compose_xiang() makes it (traced oracle-bone 木 on the left, 目 stood on end to
+    its right: CUHK E357), from tracings rendered px across: the tree's mask and the eye's, each in its place on one
+    canvas."""
+    tilt, eh, ey0 = (glyphs_literal(n) for n in ("EYE_TILT", "EYE_H", "EYE_Y0"))
+    tree, eye = crop(raster("木", "oracle", px)), crop(raster("目", "oracle", px))
+    eye = crop(ndimage.rotate(eye.astype(float), tilt, reshape=True, order=1) > 0.5)
+    h = tree.shape[0]
+    eye = crop(ndimage.zoom(eye.astype(float), eh * h / eye.shape[0], order=1) > 0.5)
+    gap = int(0.03 * h)
+    a = np.zeros((h, tree.shape[1] + gap + eye.shape[1]), dtype=bool)
+    b = a.copy()
+    a[:, :tree.shape[1]] |= tree
+    y0 = int(ey0 * h)
+    b[y0:y0 + eye.shape[0], tree.shape[1] + gap:] |= eye[:h - y0]
+    return a, b
+
+
+def well_masks(char, script):
+    """A well form's ink, its longer side WELL_INK units: [(char, mask)], each on one canvas (相: its two parts)."""
+    if char == "相":
+        a, b = compose_xiang(1200)
+        a, b = compose_xiang(int(round(1200 * WELL_INK * PX / max((a | b).shape))))
+        ys, xs = np.nonzero(a | b)
+        box = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
+        return [("木", a[box]), ("目", b[box])]
+    probe = crop(raster(char, script, 1200))
+    return [(char, crop(raster(char, script, int(round(1200 * WELL_INK * PX / max(probe.shape))))))]
+
+
+WELLS = sorted({tuple(f) for fs in glyphs_literal("LINEAGE").values() for f in fs if isinstance(f, (list, tuple))})
+for whole_char, script in WELLS:
+    parts = well_masks(whole_char, script)
+    h, w = parts[0][1].shape
+    x0, y0 = (RUB_BOX - w / PX) / 2, (RUB_BOX - h / PX) / 2
+    for char, mask in parts:
+        fid = "well-%s-%s" % (WELL_ID[char], script)
+        polys = outline(mask, x0, y0)
+        lines, reveal = stroke_lines(mask, x0, y0, float(np.median(widths(mask))) / PX)
+        miss = covered(mask, x0, y0, lines, reveal)
+        written = (whole_char, script) not in WELL_FADED
+        if written:
+            check("strokes cover the form: " + fid, miss < 0.002,
+                  "%.2f%% of the ink left out by %d lines, a %d-unit pen" % (100 * miss, len(lines), reveal))
+        bx0, by0, bx1, by1 = bounds(polys)
+        forms[fid] = {"char": char, "script": script, "file": "%s-%s.svg" % (char, script), "use": "well",
+                      "polygons": [mapping(p) for p in polys]}
+        if written:
+            forms[fid].update(lines=lines, reveal=reveal)
+        if char != whole_char:
+            forms[fid]["part_of"] = whole_char
+        shown.append((polys, lines if written else [], (RUB_BOX, RUB_BOX)))
+        print("      %s: %d lines, %.2f%% of the ink left unwritten: %s" % (fid, len(lines), 100 * miss,
+                                                                         "written" if written else "faded in"))
+        check("well form in the box: " + fid, bx0 >= 0 and by0 >= 0 and bx1 <= RUB_BOX and by1 <= RUB_BOX,
+              "ink %.0f..%.0f x %.0f..%.0f" % (bx0, bx1, by0, by1))
+    ink = max((parts[0][1] | parts[-1][1]).shape) / PX
+    check("well form's size: %s %s" % (whole_char, script), abs(ink - WELL_INK) <= 4,
+          "%.0f units on its longer side (target %d)" % (ink, WELL_INK))
 
 # every traced form is a public-domain tracing that ref/glyphs/SOURCES.md records
 rows = open(os.path.join(GLY, "SOURCES.md"), encoding="utf-8").read().splitlines()
