@@ -289,12 +289,10 @@
    recoloured still in over it on a cover that carries no data-render); one the renders couldn't reach is shown as it
    is, with a word saying so (the page's script). The kit's spools stay the set's own, and say so */
 :root.xq-saved:not(.xq-orig) main :is(img[data-render]:not([src^="blob:"]),video[data-render]:not([poster^="blob:"])):not([data-own-colours]){filter:grayscale(1);opacity:.6;transition:filter .45s ease,opacity .45s ease}
-.own-c{position:absolute;left:8px;top:8px;z-index:3;padding:3px 9px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--ground) 86%,transparent);
-  color:var(--ink);font-size:var(--fs-xs);line-height:1.4;pointer-events:none}
+/* (the word itself is site.css's .own-c, the landing page's story's too: here, where it sits) */
 :is(.sq-obj,.bx-explode,.bc-fold,.bc-loops figure){position:relative}
 .own-c.under{position:static;grid-column:1;justify-self:start;align-self:start;margin-top:4px}
 @media(max-width:639px){.bc-in li > p{grid-column:2;grid-row:1 / span 2}}
-:root:not(.xq-saved) .own-c,:root.xq-orig .own-c{display:none}
 .k-yours{display:none}
 :root.xq-saved:not(.xq-orig) .k-yours{display:block}
 dialog.viewer.pending img{filter:grayscale(1);opacity:.7}

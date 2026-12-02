@@ -168,3 +168,27 @@ def test_the_prints_and_the_loops_stand_on_the_build_page():
         assert obj.stat().st_size + shadow.stat().st_size < 70_000, name
         url = "url(../img/obj/%s-shadow.webp)" % name
         assert "-webkit-mask-image:%s;mask-image:%s}" % (url, url) in css, name
+
+
+def test_a_still_not_in_the_readers_design_is_grey_then_says_so():
+    """The landing page's stills and the Build page's pictures share one rule set: grey until they are in the reader's
+    design (the story's in site.css's story block, not an inline style), and after eight seconds still grey, shown as
+    they are with one word saying so, site.css's .own-c, shown on the story's stage only over the still on show when it
+    is one of those."""
+    css = (DOCS / "css" / "site.css").read_text(encoding="utf-8")
+    build = (DOCS / "css" / "build.css").read_text(encoding="utf-8")
+    story = (DOCS / "js" / "story.js").read_text(encoding="utf-8")
+    grey = ':root.xq-saved:not(.xq-orig) .story-obj .poster img[data-render]:not([src^="blob:"])'
+    assert grey + ":not([data-own-colours]){filter:grayscale(1)" in css
+    assert css.index("grayscale(1)") > css.index(".story-obj{")
+    assert "<style>" not in (DOCS / "index.html").read_text(encoding="utf-8")
+    assert re.search(r"^\.own-c\{position:absolute;", css, re.M) and not re.search(r"^\.own-c\{", build, re.M)
+    # the word shows only over the still on show when it is one shown as it is, never over a recoloured one or the live
+    # set; and a still is marked only once it has had its source (a still waiting in data-src is never marked)
+    assert ".story-obj > .own-c{display:none}" in css
+    shown = ':root.xq-saved:not(.xq-orig) .story-obj:not(.is-in):has(.poster.on img[data-own-colours]'
+    assert shown + ':not([src^="blob:"])) > .own-c{display:block}' in css
+    assert 'if (timers.has(img) || !img.getAttribute("src") || img.src.startsWith("blob:")' in story
+    assert 'class="own-c">${t("In the set\'s own colours")}' in story
+    zh = json.loads((ROOT / "data" / "i18n" / "zh-Hant.json").read_text(encoding="utf-8"))["js"]
+    assert "In the set's own colours" in zh

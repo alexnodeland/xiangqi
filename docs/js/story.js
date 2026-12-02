@@ -331,17 +331,33 @@ const reshade = () => { if (live) { const c = shadeOf(stage); if (c) { live.l.sh
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", reshade);
 new MutationObserver(reshade).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme", "data-mode"] });
 
-// a reader's design the stills can't be shown in here (no WebGL2; the renders refused): a still still grey after its
-// stage has been on screen for eight seconds is shown as it is, in the set's own colours, as the Build page's are
+// a reader's design the stills can't be shown in here (no WebGL2; the renders refused): a still that has had its source
+// (still() gives it one as its stage nears) for eight seconds with its stage on screen, and is still not in the design
+// (js/renders.js's blob), is shown as it is, in the set's own colours, as the Build page's are; a still that never had
+// its source is never marked, so it stays grey until it is in the design. The word saying so lies on the stage, and
+// site.css shows it only while the still on show is one shown as it is (never over a recoloured one, nor the live set)
 if (stage && store && wanted(store) && "IntersectionObserver" in window) {
-  const waits = new Map();
+  const T = window.XQ_T || {}, t = s => T[s] || s;  // see src/i18n.py
+  const timers = new Map(), shown = new Set();
+  const mark = (el, img) => {
+    timers.delete(img);
+    if (!shown.has(el) || img.src.startsWith("blob:")) return;
+    img.dataset.ownColours = "";
+    if (!el.querySelector(":scope > .own-c")) el.insertAdjacentHTML("beforeend", `<span class="own-c">${t("In the set's own colours")}</span>`);
+  };
+  const arm = el => el.querySelectorAll(".poster img[data-render]").forEach(img => {
+    if (timers.has(img) || !img.getAttribute("src") || img.src.startsWith("blob:") || "ownColours" in img.dataset) return;
+    timers.set(img, setTimeout(() => mark(el, img), 8000));
+  });
+  const disarm = el => el.querySelectorAll(".poster img[data-render]").forEach(img => { clearTimeout(timers.get(img)); timers.delete(img); });
   const own = new IntersectionObserver(es => es.forEach(({ target: el, isIntersecting: on }) => {
-    clearTimeout(waits.get(el));
-    if (on) waits.set(el, setTimeout(() => el.querySelectorAll(".poster img[data-render]").forEach(img => {
-      if (!img.src.startsWith("blob:")) img.dataset.ownColours = "";
-    }), 8000));
+    if (on) { shown.add(el); arm(el); } else { shown.delete(el); disarm(el); }
   }));
-  stages.forEach(s => own.observe(s.el));
+  stages.forEach(s => {
+    own.observe(s.el);
+    // a still given its source (or its recoloured blob) while its stage is on screen: its eight seconds start then
+    new MutationObserver(() => { if (shown.has(s.el)) arm(s.el); }).observe(s.el, { subtree: true, attributes: true, attributeFilter: ["src"] });
+  });
 }
 
 if (stage) {

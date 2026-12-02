@@ -143,9 +143,11 @@ site use the custom domain, and `tests/test_site.py` holds that.
     three's NeutralToneMapping) and `src/passes_pack.py` packs them as Blender's (`docs/renders/story-s<n>/`, scored
     against the live drawing: dE 0.1-0.5 in the first theme, 0.2-0.7 strong), so js/renders.js recolours a still the
     moment story.js asks for it (it waits in `data-src`; renders.js recolours only stills the page has given a source,
-    so a stage's stack isn't rebuilt at once). Until then it is grey (index.html's inline style: `:root.xq-saved`),
+    so a stage's stack isn't rebuilt at once). Until then it is grey (site.css's story block: `:root.xq-saved`),
     never the first theme's colours; after eight seconds on screen still grey (no WebGL2, the renders refused) it shows
-    as it is (`data-own-colours`, story.js). `s5` (T 4.5, mid-sweep) wears the studio's third theme for every reader
+    as it is (`data-own-colours`, story.js: only a still that has had its source eight seconds; one still waiting in
+    `data-src` stays grey), and "In the set's own colours" lies on the stage (site.css `.own-c`, the Build page's word
+    too), shown only while the still on show is one of those: never over a recoloured still, nor the live set. `s5` (T 4.5, mid-sweep) wears the studio's third theme for every reader
     and has no passes and no grey. Measured (WebKit, 390x844 at DPR 3, a saved Ink-and-jade design, cold, headless Mac,
     no throttle): each still in the design 0.8-1.6 s after it's asked for; the live set at 1.2-1.3 s. Reduced
     motion: the stills only. Save-Data
@@ -279,7 +281,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
     the first paint), every still and loop of the set is `data-render` (renders.js recolours it as it nears the
     screen, a loop then plays live), and the drawings are in the page's colours. Until a picture has the design it is
     grey, never the wrong colours (`build.css`); one still in the set's own colours after eight seconds on screen
-    says so ("In the set's own colours"). The kit's spools stay the release's filaments and say so.
+    says so ("In the set's own colours", site.css `.own-c`, the landing page's story's word too). The kit's spools stay
+    the release's filaments and say so.
   - `tests/build.test.mjs` holds the ruler to the CAD, every pause named to the builds', the kit to the hardware, the
     spools to the catalogue, the script's strings to their translations, every moving picture to a pause and
     build.css to the tokens (but for the set's own materials, `--pla-*` and `--metal-*`).

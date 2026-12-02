@@ -473,6 +473,11 @@ p{max-width:66ch}
 .obj.is-in .poster{opacity:0}
 .obj > canvas{transition:opacity .45s ease}
 .obj:not(.is-in) > canvas{opacity:0}
+/* a picture of the set that a reader's design never reached (no WebGL2, or the renders refused): eight seconds on
+   screen and still grey, it is shown as it is, with this word on it (the Build page's script, js/story.js) */
+.own-c{position:absolute;left:8px;top:8px;z-index:3;padding:3px 9px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--ground) 86%,transparent);
+  color:var(--ink);font-size:var(--fs-xs);line-height:1.4;pointer-events:none}
+:root:not(.xq-saved) .own-c,:root.xq-orig .own-c{display:none}
 /* --- a moving picture's pause (WCAG 2.2.2; js/pause.js gives every loop and live object in a figure one): the site's
    round button at the picture's foot, always there on a touch screen, and with a mouse while the picture is hovered
    or holds the focus, or while it is held. Held, the still, not the motion: a live loop's canvas (js/loops.js, over
@@ -656,6 +661,14 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
 .story-obj .poster.on{opacity:1}
 .story-obj.is-in .poster{opacity:0}
 .story-obj .poster img{object-fit:contain}
+/* a reader's design: a still of the story not in it yet is grey, never in the wrong colours (js/renders.js fades it in
+   recoloured; s5, mid-sweep, is the studio's third theme for everyone and has no data-render); after eight seconds on
+   screen still grey, it is shown as it is (data-own-colours), and while the still on show is one of those, the word
+   on the stage says so (.own-c, js/story.js); never over a recoloured still, nor once the live set, in the design,
+   is in */
+:root.xq-saved:not(.xq-orig) .story-obj .poster img[data-render]:not([src^="blob:"]):not([data-own-colours]){filter:grayscale(1);opacity:.6;transition:filter .45s ease,opacity .45s ease}
+.story-obj > .own-c{display:none}
+:root.xq-saved:not(.xq-orig) .story-obj:not(.is-in):has(.poster.on img[data-own-colours]:not([src^="blob:"])) > .own-c{display:block}
 .story-obj .poster i{-webkit-mask-size:contain;mask-size:contain}
 /* the explode's leaders: where the print stops, hairlines to the steel disc and the magnet while the parts are apart
    (story.js places them each frame, from loops.js marks()); only where there's room: on a phone the words say it */
