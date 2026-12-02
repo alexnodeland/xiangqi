@@ -61,7 +61,7 @@ export const floor = (d, side, kind, note = "") => { const st = stopsOf(d), last
 
 // the forms: src/forms.py's (docs/data/forms.svg, stamped by src/i18n.py), fetched once, with the first floor written
 let sheet = null, runs = 0;
-export const forms = () => sheet || (sheet = fetch(R + "data/forms.svg?v=ff2df51e54").then(r => r.ok ? r.text() : Promise.reject())
+export const forms = () => sheet || (sheet = fetch(R + "data/forms.svg?v=9bb28f69c1").then(r => r.ok ? r.text() : Promise.reject())
   .then(text => {
     const doc = new DOMParser().parseFromString(text, "image/svg+xml"), by = new Map();
     const hold = document.createElementNS(NS, "svg");
@@ -70,18 +70,23 @@ export const forms = () => sheet || (sheet = fetch(R + "data/forms.svg?v=ff2df51
     const defs = hold.appendChild(document.createElementNS(NS, "defs"));
     for (const el of doc.querySelectorAll('path[data-use="well"]')) {
       defs.appendChild(document.importNode(el, true));
-      const lines = doc.querySelector(`[id="${el.id}-lines"]`), key = el.getAttribute("data-char") + "|" + el.getAttribute("data-script");
-      by.set(key, (by.get(key) || []).concat({ id: el.id, lines: lines && document.importNode(lines, true) }));
+      const strokes = doc.querySelector(`[id="${el.id}-strokes"]`), key = el.getAttribute("data-char") + "|" + el.getAttribute("data-script");
+      by.set(key, (by.get(key) || []).concat({ id: el.id, strokes }));
     }
     document.body.appendChild(hold);
     return by;
   }).catch(() => null));
 const SCRIPT = { "oracle bone": "oracle", bronze: "bronze", seal: "seal" };
+// a pen piece's length from its own path data (a point, then straight steps: src/face_web.py line_path), never asked of
+// a path the browser isn't drawing
+const lenOf = d => { const n = d.match(/-?\d+(\.\d+)?/g).map(Number); let l = 0; for (let i = 2; i + 1 < n.length; i += 2) l += Math.hypot(n[i], n[i + 1]); return l || 1; };
 
 /** The well floor written: one value draws everything, v from -1 (nothing yet) to the last stop (today), as the landing
- * page's 象 grows up: between two stops the next form is written in along its stroke lines while the one before
- * recedes, and today's kaishu, which has no stroke lines here, comes in by its tone. Without the forms the floor shows
- * today's character. A floor written again (another piece, another card) stops the writing before it. */
+ * page's 象 grows up: between two stops the next form is written in, stroke after stroke (src/strokes.py: each stroke's
+ * pen runs along its center line, clipped to its own part of the form, so a stroke half written is the first half of
+ * that stroke; a stroke's time follows its length, with a lift between), while the one before recedes, and today's
+ * kaishu, which has no strokes here, comes in by its tone. Without the forms the floor shows today's character. A floor
+ * written again (another piece, another card) stops the writing before it. */
 export function grow(fig, d) {
   const run = ++runs, st = stopsOf(d), N = st.length - 1;
   fig.dataset.run = run;
@@ -90,18 +95,24 @@ export function grow(fig, d) {
   const stops = [...fig.querySelectorAll(".ls")], group = fig.querySelector(".lw-stops");
   let v = N, at = N, raf = 0, layers = [], pens = [];
   const choose = i => { at = i; stops.forEach((s, k) => { s.setAttribute("aria-checked", String(k === i)); s.tabIndex = k === i ? 0 : -1; }); };
-  // how much of stop i is written (0..1): its pen's lines in order, or its tone where it has no pen
+  // how much of stop i is written (0..1): its strokes in order, each by its time; or its tone where it has no pen
   const write = (i, r) => {
     const p = pens[i];
     if (!p) return;
     if (r >= 1) { if (p.drawn !== 1) { layers[i].removeAttribute("mask"); p.drawn = 1; } return; }
     if (p.drawn === 1 || p.drawn === null) layers[i].setAttribute("mask", `url(#${p.id})`);
     p.drawn = r;
-    const len = r * p.total;
-    p.lines.forEach((ln, k) => {
-      const [s, l] = p.span[k], u = Math.max(0, Math.min(1, (len - s) / l));
-      ln.setAttribute("stroke-dashoffset", ((l + 1) * (1 - u)).toFixed(1));
-      ln.style.visibility = u > 0 ? "" : "hidden";  // a stroke not begun shows no round end
+    const now = r * p.ms;
+    p.strokes.forEach((s, k) => {
+      const [a, dur] = p.span[k], u = Math.max(0, Math.min(1, (now - a) / dur)), state = u <= 0 ? 0 : u >= 1 ? 2 : 1;
+      if (state !== s.state) { s.state = state; s.done.style.display = state === 2 ? "" : "none"; s.g.style.display = state === 1 ? "" : "none"; }
+      if (state !== 1) return;
+      const at = u * s.len;
+      for (const q of s.pieces) {
+        const shown = Math.max(0, Math.min(q.len, at - q.from));
+        q.p.setAttribute("stroke-dashoffset", (q.len + 1 - shown).toFixed(1));
+        q.p.style.visibility = shown > 0 ? "" : "hidden";  // a piece not begun shows no round end
+      }
     });
   };
   const draw = x => {
@@ -151,28 +162,49 @@ export function grow(fig, d) {
       const parts = found.flatMap(c => by.get(c + "|" + SCRIPT[s.script]) || []);
       for (const f of parts) { const u = g.appendChild(document.createElementNS(NS, "use")); u.setAttribute("href", "#" + f.id); }
       g.dataset.parts = parts.length;
-      // its pen: a mask that writes it along its stroke lines, where every part has them
-      if (REDUCE.matches || !parts.length || parts.some(f => !f.lines)) { pens[i] = null; return g; }
-      const m = art.appendChild(document.createElementNS(NS, "mask")), pen = m.appendChild(document.createElementNS(NS, "g"));
-      m.id = `lw-pen-${run}-${i}`;
-      Object.entries({ maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 2000, height: 2000 }).forEach(([a, b]) => m.setAttribute(a, b));
-      const reveal = Math.max(...parts.map(f => +f.lines.getAttribute("data-reveal")));
-      Object.entries({ fill: "none", stroke: "#fff", "stroke-width": reveal, "stroke-linecap": "round", "stroke-linejoin": "round" }).forEach(([a, b]) => pen.setAttribute(a, b));
-      const lines = parts.flatMap(f => [...f.lines.querySelectorAll("path")].map(q => pen.appendChild(q.cloneNode())));
-      const lens = lines.map(q => q.getTotalLength() || 1), gap = 0.12 * lens.reduce((a, b) => a + b, 0) / lens.length;
-      let run0 = 0;
-      const span = lens.map(l => { const s0 = [run0, l]; run0 += l + gap; return s0; });
-      lines.forEach((q, k) => q.setAttribute("stroke-dasharray", `${lens[k] + 1} ${lens[k] + 1}`));
-      pens[i] = { id: m.id, lines, span, total: run0 - gap, drawn: null };
+      // its pen: a mask holding, for each stroke (red's elephant: 木's, then 目's), its region, shown once the stroke is
+      // whole, and its pen pieces in a group clipped to the region, shown while it is being written
+      if (REDUCE.matches || !parts.length || parts.some(f => !f.strokes)) { pens[i] = null; return g; }
+      const mk = (tag, attrs, parent) => { const e = parent.appendChild(document.createElementNS(NS, tag)); Object.entries(attrs).forEach(([a, b]) => e.setAttribute(a, b)); return e; };
+      const m = mk("mask", { id: `lw-pen-${run}-${i}`, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 2000, height: 2000 }, art);
+      const strokes = [];
+      for (const q of parts.flatMap(f => [...f.strokes.children])) {
+        if (q.classList.contains("r")) {
+          const c = mk("clipPath", { id: `lw-c-${run}-${i}-${strokes.length}` }, art);
+          mk("path", { d: q.getAttribute("d"), "clip-rule": "evenodd" }, c);
+          const done = mk("path", { d: q.getAttribute("d"), fill: "#fff", "fill-rule": "evenodd" }, m);
+          const pg = mk("g", { "clip-path": `url(#${c.id})`, fill: "none", stroke: "#fff", "stroke-linecap": "round", "stroke-linejoin": "round" }, m);
+          done.style.display = pg.style.display = "none";
+          strokes.push({ done, g: pg, pieces: [], len: 0, state: 0 });
+        } else if (strokes.length) {
+          const s = strokes[strokes.length - 1], pp = mk("path", { d: q.getAttribute("d"), "stroke-width": q.dataset.w }, s.g);
+          const len = lenOf(q.getAttribute("d"));
+          pp.setAttribute("stroke-dasharray", `${len + 1} ${len + 1}`);
+          s.pieces.push({ p: pp, from: s.len, len });
+          s.len += len;
+        }
+      }
+      // a stroke's time follows its length (a short one still takes MIN), with a lift between; the form takes longer
+      // the more strokes it has
+      const n = strokes.length, ms = Math.max(1000, Math.min(2300, 400 + 130 * n)), lift = 50, MIN = 100;
+      const total = strokes.reduce((a, s) => a + s.len, 0), durs = strokes.map(s => Math.max(MIN, s.len * (ms - lift * (n - 1)) / (total || 1)));
+      const k = (ms - lift * (n - 1)) / durs.reduce((a, b) => a + b, 0);
+      let t0 = 0;
+      const span = durs.map(dd => { const sp = [t0, dd * k]; t0 += dd * k + lift; return sp; });
+      pens[i] = { id: m.id, strokes, span, ms, drawn: null };
       return g;
     });
     fig.classList.add("drawn");
-    // the writing, once: each script written in (0.65 s) and held (0.45 s, the first longer), then today's character
+    // hooks for the site's own checks: stop the writing and draw v = x; where each stroke of stop i ends
+    fig.xqWrite = x => { cancelAnimationFrame(raf); draw(x); };
+    fig.xqEnds = i => pens[i] ? pens[i].span.map(([a, dd]) => (a + dd) / pens[i].ms) : [];
+    // the writing, once: each script written in (its own time, by its strokes) and held (0.45 s, the first longer), then
+    // today's character
     play = () => {
       cancelAnimationFrame(raf);
       const keys = [[0, -1]];
       let t0 = 120;
-      for (let i = 0; i <= N; i++) { t0 += i === N ? 520 : 650; keys.push([t0, i]); t0 += i === 0 ? 700 : 420; if (i < N) keys.push([t0, i]); }
+      for (let i = 0; i <= N; i++) { t0 += i === N ? 520 : pens[i] ? pens[i].ms : 650; keys.push([t0, i]); t0 += i === 0 ? 700 : 420; if (i < N) keys.push([t0, i]); }
       const start = performance.now();
       const step = now => { if (!live()) return;
         const u = now - start;

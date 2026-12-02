@@ -77,21 +77,36 @@ site use the custom domain, and `tests/test_site.py` holds that.
     hidden name), one sentence, Learn the pieces and Build it; and **象 grows up**, the site's one orchestrated
     moment. The character at monument size sits on the board's palace (the 米字格 children write in), with its
     readings and a scale of four stops (oracle bone, bronze, seal, today; the dates are the glossary's). It cycles
-    (Alex, 2026-12-02): it writes the oracle-bone elephant, then the bronze, the seal and the kaishu, each along its
-    own stroke lines (a mask over the real outline) in about 2.5 s and held 1.5 s (the kaishu 2.6 s), the one before
-    receding, then the oracle bone again as the kaishu recedes, for as long as the head is on screen and the tab
-    shown (paused otherwise; a hold draws no frames). A hand takes it over (a tap on a stop, a drag along the scale,
-    the arrow keys, Stand it up) and the cycle goes on from that stop about 8 s after the last touch. The strokes run
-    in order: the kaishu's in the MOE standard order, each in its own direction; the ancient forms' in a
-    RECONSTRUCTED order (there is none attested: `src/forms.py` ANCIENT_ORDER, placed by hand as the kaishu's are,
-    each stroke one continuous line, the bronze and the seal following the kaishu's order for the same parts), each
-    form's check that every piece of its skeleton is gathered into a stroke. On the oracle stop, "Stand it up" turns the elephant written on end, as a
-    reading aid that is never the default. Reduced motion or no script: the kaishu. The forms are `src/forms.py`'s
-    (`just art`: the three traced forms, each brought to its script's weight; the stroke lines; the kaishu's from its
-    own glyph, `fonts/LXGWWenKaiTC-Regular-xiang.ttf`, in the MOE standard order; a stroke's pieces in the order their
-    middles lie along it, so a spur at a corner never ends the line with a flick back), sheeted by `src/face_web.py` into
-    `docs/data/forms.svg` and written inline into the page between its forms markers by `src/i18n.py`
-    (`with_forms()`, which `just i18n --check` holds); the kaishu is the font's own, set where forms.py measured it.
+    (Alex, 2026-12-02): it writes the oracle-bone elephant, then the bronze, the seal and the kaishu, stroke after
+    stroke, in about 3 s each (the kaishu 4.2 s) and held 1.5 s (the kaishu 2.6 s), the one before receding, then the
+    oracle bone again as the kaishu recedes, for as long as the head is on screen and the tab shown (paused otherwise;
+    a hold draws no frames). A hand takes it over (a tap on a stop, a drag along the scale, the arrow keys, Stand it
+    up) and the cycle goes on from that stop about 8 s after the last touch. **Each stroke is written as a hand makes
+    it** (Alex, 2026-12-02: the old skeleton pieces under one wide round pen read as "nubs of strokes";
+    `src/strokes.py`, the technique Hanzi Writer uses): a median (its center line, from where it starts to where it
+    ends), its own region of the form's ink, and a pen in pieces (each as wide as the ink needs there); the page runs
+    a round-capped line along the median clipped to the region, so a stroke half written is the first half of that
+    stroke in its own shape, and a written stroke is its region filled. A crossing belongs to the stroke written
+    first; a stroke that begins or ends at the side of one that goes on (a T) stops at its edge; where strokes only
+    meet, the first has the junction, and a fillet goes to the stroke that lands there. Each stroke takes time by its
+    length (a short one at least 170 ms), with a lift between (120 to 150 ms), each script its own hand. The order:
+    **the kaishu's is Hong Kong's standard order, looked up** (the EDB's 香港小學學習字詞表, which Taiwan's MOE
+    筆順學習網 agrees with: 撇 橫撇 豎 橫折 豎 橫 撇 彎鉤 撇 撇 撇 捺, sources and names in `src/forms.py` KAI_ORDER; only
+    the order is taken from them, the strokes are the font's own glyph cut by hand-placed medians); the ancient
+    forms' a RECONSTRUCTED order (there is none attested: ANCIENT_ORDER, guides placed by hand, each stroke the
+    skeleton's path along its guide, the bronze and the seal following the kaishu's order for the same parts). The
+    page never claims an ancient order is attested. On the oracle stop, "Stand it up" turns the elephant written on
+    end, as a reading aid that is never the default. Reduced motion or no script: the kaishu; until the font is in,
+    the kaishu fades in rather than being cut by strokes made for its glyph. The forms are `src/forms.py`'s (`just
+    art`: the three traced forms, each brought to its script's weight; the kaishu's from its own glyph,
+    `fonts/LXGWWenKaiTC-Regular-xiang.ttf`; every form's strokes, with checks that the ink is all given to strokes,
+    each median starts and ends in its own region, the regions as the page clips them cover the ink, and no ancient
+    stroke is a stub), sheeted by `src/face_web.py` into `docs/data/forms.svg` (`f-<form>-strokes`: each stroke a
+    region path, class r, data-n its name, then its pen pieces, data-w their widths) and written inline into the page
+    between its forms markers by `src/i18n.py` (`data-strokes` names the forms;
+    `with_forms()`, which `just i18n --check` holds); the kaishu is the font's own, set where forms.py measured it.
+    `tests/test_face_web.py` pins the writing: the kaishu's 12 strokes in that order and direction, every stroke
+    starting and ending in its own region, the regions covering the ink, no ancient stroke under `STUB_FLOOR`.
   - **One object, one scroll** (`js/story.js`, Alex 2026-12-01): after the head the page is the real set on a stage
     that stays on screen (sticky, `.story-stage`) while the chapters' words pass it, and the set moves through its real
     states as the reader scrolls. **The scroll is the only clock**: each block names the span of the timeline it plays
@@ -384,8 +399,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
   a piece sunk in the page (`.well`, at least 44 px at 320 px), the chosen one in the position marks. A piece chosen is
   lifted: it leaves its well, which shows the lineage tile printed on its floor, and flies to its card. The card holds
   its name and rule, its well floor close up (`.lw`, js/charcard.js's `floor()`, as the character card's: round, in the
-  case's colour with the forms in the face's, as the tray prints them) writing its character's lineage (`grow()`: each script's form written along its stroke lines, the
-  one before receding, then today's kaishu by its tone; the floor a `.loupe`, its wall and lip box shadows; a stop for
+  case's color with the forms in the face's, as the tray prints them) writing its character's lineage (`grow()`: each
+  script's form written stroke by stroke as the hero's are (`src/strokes.py`: the skeleton's lines carried straight
+  through their junctions, in the usual order, a level line before an upright it crosses; each form 1 to 2.3 s by its
+  strokes), the one before receding, then today's kaishu by its tone; the floor a `.loupe`, its wall and lip box shadows; a stop for
   each, a radio group; reduced motion shows today's at once; a tap on the floor writes it again), the side's words (character, readings, top, story, the saying
   underneath, each footnote; the other side one tap away), its board to try (`mount(slot, kind)`, re-mounted on each
   choice) and the lid's diagram with its saying. The forms are `src/forms.py`'s WELLS (every form a well floor shows,

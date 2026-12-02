@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["numpy", "scipy", "scikit-image", "shapely>=2", "pillow"]
 # ///
-"""The website's ancient forms: traced inscription forms -> outlines and stroke lines for the landing page's art.
+"""The website's ancient forms: traced inscription forms -> outlines and strokes for the site's art and its writing.
 
     uv run --script src/forms.py        (`just art` runs it; `just i18n` turns its output into docs/data/forms.svg)
 
@@ -16,14 +16,18 @@ drawn by hand:
            line, then the brush (thin strokes thickened along their skeleton, heavy ones eroded, a cast blob kept). So
            one form follows the next without jumping in size, and the line visibly thickens from knife to cast, evens
            out, and comes to the brush: that difference is part of what the hero shows.
-           Each form, the kaishu too, also gets its stroke lines (its skeleton, split where strokes meet, gathered
-           into strokes placed by hand: the kaishu's in its standard order, the ancient forms' in a reconstructed one,
-           ANCIENT_ORDER), which the page draws in, one after another, to write the form.
+           Each form, the kaishu too, is also cut into its strokes (src/strokes.py), which the page writes in one
+           after another: each stroke a median (its center line, from where it starts to where it ends), its own
+           region of the form's ink, and a pen, so a stroke half written is the first half of that stroke in its own
+           shape. The kaishu's strokes are its standard order's (KAI_ORDER, looked up, below), on the font's own
+           glyph; the ancient forms' are a reconstructed order (ANCIENT_ORDER: no order is attested for them).
   RUBBINGS the forms behind the chapters' marks, shown faint (as found: the tracing's own weights).
   WELLS    every form the tray's well floors show (src/glyphs.py LINEAGE, read from its source, so the Learn page's
            wells and the printed floors are one list), for the Learn page, where a piece lifted from its well shows
            its character growing up: each in a square, its ink fitted to one size and centred, as found (the
-           tracing's own weights), with its stroke lines (a few, WELL_FADED, are faded in instead).
+           tracing's own weights), cut into strokes the same way: the skeleton's lines, each carried straight through
+           a junction where it goes on, in the usual order (top before bottom, left before right, a level line before
+           an upright one it crosses). No order is attested for these either.
            Red's elephant is glyphs.py's composition (traced 木 and 目, placed as in CUHK E357): its two parts are two
            forms, each already in its place, so the sheet holds only attested tracings.
 
@@ -31,7 +35,7 @@ The kaishu's measures come from the font itself: fonts/LXGWWenKaiTC-Regular-xian
 serves it to the site (OFL, fonts/LICENSE-LXGW-WenKai-TC.txt).
 
 Pipeline per form: rsvg-convert at the size that gives the ink its height in the sheet -> ink mask -> (lineage: the
-weight) -> a slight blur so the outline is smooth, not stepped -> contours; the skeleton -> stroke lines ->
+weight) -> a slight blur so the outline is smooth, not stepped -> contours; the ink -> strokes (src/strokes.py) ->
 out/glyphs/forms.json (in the sheet's units, y down) + a preview + checks (a failed check fails the build).
 """
 
@@ -43,8 +47,11 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
-from shapely.geometry import LineString, Polygon, mapping
+from shapely.geometry import Polygon, mapping
+from shapely.ops import unary_union
 from skimage import measure, morphology
+
+import strokes as S  # src/strokes.py: a form's ink cut into the strokes a hand writes
 
 ROOT = os.getcwd()
 GLY = os.path.join(ROOT, "ref", "glyphs")
@@ -71,48 +78,54 @@ RUB_BOX = 2000  # a rubbing fits a square this many units across
 # the wells' forms: in a square of RUB_BOX, the ink's longer side WELL_INK of it (the floor is round, so a form keeps
 # clear of its edge), and their ids (f-well-<char>-<script>: letters only, and 士/石, 木/目 apart)
 WELL_INK = 1300
-# the well forms that fade in rather than being written: their skeleton's lines leave some ink unwritten (卒 bronze
-# 0.44 %, 馬 bronze 1.6 %), or sit at the edge of the check (兵 oracle 0.20 %), where another build's raster libraries
-# could tip them either way; every other form must be covered by its lines (the check below)
-WELL_FADED = {("卒", "bronze"), ("馬", "bronze"), ("兵", "oracle")}
 WELL_ID = {"帥": "shuai", "將": "jiang", "士": "shi", "木": "mu", "目": "mu-eye", "象": "xiang", "車": "che",
            "馬": "ma", "火": "huo", "炮": "pao", "石": "shi-stone", "兵": "bing", "卒": "zu"}
 SMOOTH = 1.2  # px of blur before the contour: rounds the raster's steps, well under a stroke's width
 TOL = 0.9  # units: the outline is simplified to within this (under half a pixel where the hero is largest)
-LINE_TOL = 2.0  # units: a stroke line is simplified to within this
-SPUR = 0.6  # a skeleton branch with a free end shorter than this many stroke widths is a spur, not a stroke
-SLIVER = 0.06 * KAI_SIZE  # units: a piece of skeleton between two joins shorter than this joins its neighbour's stroke
-# The kaishu is written in its standard stroke order: 教育部《國字標準字體筆順學習網》, 象 (12 畫, 豕部), read
-# 2026-12-01 at https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?WORD=象: 丿 ㇇ 丨 ㇕ 丨 一 丿 ㇁ 丿 丿 丿 ㇏.
-# Each stroke is placed by hand on this font's own glyph as the points it passes through, in the order it is written
-# (thousandths of an em from the text's start and baseline, y down); the skeleton's pieces are given to the stroke
-# they lie along. The ancient forms have no standard order: theirs is reconstructed (ANCIENT_ORDER, below).
+# The kaishu is written in its standard stroke order, looked up, never guessed. The site writes Hong Kong usage, so
+# the order is Hong Kong's: the Education Bureau's 香港小學學習字詞表 (Lexical Lists for Chinese Learning in Hong Kong
+# Primary Schools), 象 (豕部, 12 畫), its stroke-order animation read stroke by stroke on 2026-12-02
+# (https://www.edbchinese.hk/lexlist_ch/, 象: https://www.edbchinese.hk/EmbziciwebRes/stkdemo_js/3001-4000/3884.html).
+# It agrees with Taiwan's: 教育部《國字標準字體筆順學習網》, 象, its 全筆順 strip read the same day
+# (https://stroke-order.learningweb.moe.edu.tw/dictView.jsp?ID=35937). Neither page names the strokes; the names
+# are the standard ones for their shapes: 撇 (丿), 橫撇 (㇇), 豎 (丨), 橫折 (㇕), 豎, 橫 (一), 撇, 彎鉤 (㇁), 撇, 撇,
+# 撇, 捺 (㇏).
+# The order is the only thing taken from those pages (no outline, no data file); the strokes themselves are this
+# font's: each is placed by hand on its glyph as the points its center line passes through, from where the brush lands
+# to where it lifts (thousandths of an em from the text's start and baseline, y down), and src/strokes.py moves them
+# onto the ink's middle and cuts the glyph's ink between them. A crossing belongs to the stroke written first; a stroke
+# that only begins at another lands its head there.
+KAI_STROKES = ["撇", "橫撇", "豎", "橫折", "豎", "橫", "撇", "彎鉤", "撇", "撇", "撇", "捺"]
 KAI_ORDER = [
-    ("丿", [(428, -812), (415, -709), (258, -574), (98, -506)]),
-    ("㇇", [(415, -708), (662, -698), (559, -588)]),
-    ("丨", [(234, -562), (250, -424)]),
-    ("㇕", [(258, -573), (777, -572), (760, -454)]),
-    ("丨", [(498, -569), (496, -444)]),
-    ("一", [(251, -424), (760, -454), (808, -434)]),
-    ("丿", [(438, -381), (121, -244)]),
-    ("㇁", [(442, -422), (439, -382), (484, -294), (536, -232), (536, -186), (546, -177), (548, -74), (539, 16),
-           (504, 57), (458, 46), (348, -28)]),
-    ("丿", [(484, -293), (127, -130)]),
-    ("丿", [(536, -186), (90, 10)]),
-    ("丿", [(752, -390), (754, -346), (536, -232)]),
-    ("㇏", [(546, -177), (957, -42)]),
+    ("撇", [(428, -822), (426, -783), (418, -743), (406, -706), (350, -663), (294, -618), (244, -570), (174, -533),
+           (98, -506), (88, -504)]),
+    ("橫撇", [(406, -706), (474, -702), (574, -699), (620, -698), (654, -698), (637, -674), (600, -633), (570, -604),
+            (548, -586)]),
+    ("豎", [(233, -564), (240, -513), (246, -463), (249, -423), (257, -403), (263, -392), (266, -380)]),
+    ("橫折", [(244, -570), (374, -570), (498, -570), (624, -572), (779, -574), (798, -574), (784, -538), (770, -488),
+            (759, -454)]),
+    ("豎", [(498, -570), (497, -513), (496, -444)]),
+    ("橫", [(249, -423), (374, -430), (496, -438), (624, -445), (759, -454), (806, -436), (814, -432)]),
+    ("撇", [(454, -434), (447, -408), (440, -378), (374, -348), (274, -303), (174, -266), (122, -245), (116, -242)]),
+    ("彎鉤", [(454, -434), (447, -408), (440, -378), (464, -333), (486, -296), (514, -258), (533, -234), (540, -186),
+            (546, -177), (548, -74), (539, 16), (520, 47), (504, 57), (458, 46), (400, 12), (348, -28), (338, -35)]),
+    ("撇", [(486, -296), (424, -263), (324, -213), (224, -168), (126, -130), (118, -128)]),
+    ("撇", [(533, -186), (474, -158), (374, -103), (274, -58), (174, -18), (88, 10), (81, 12)]),
+    ("撇", [(751, -408), (752, -392), (754, -346), (700, -313), (624, -273), (533, -234)]),
+    ("捺", [(533, -186), (544, -182), (624, -143), (724, -103), (824, -68), (914, -46), (958, -42), (966, -44)]),
 ]
-KAI_FIT = 0.06 * KAI_SIZE  # units: every piece of the kaishu's skeleton lies this close to the stroke it is given
+STUB_FLOOR = 0.05  # no ancient form's stroke is shorter than this share of the form's longer side (a stub is a line's
+#                   end, joined to it: src/strokes.py STUB)
 # The ancient forms have no attested stroke order: nobody recorded how a knife cut the oracle bone's elephant,
 # how the bronze's mould was drawn, or how a seal hand wrote. These orders are RECONSTRUCTIONS, placed by hand
 # as the kaishu's are (the points each stroke passes through, in the order and direction it is written; sheet
-# units, y down), each stroke one continuous line through its skeleton's pieces. The oracle-bone elephant,
+# units, y down), each stroke one continuous line along its skeleton. The oracle-bone elephant,
 # drawn on end (trunk at the top, feet to the left): the trunk from its curled tip down to the head; the
 # head's outline; the face and the tusk out of it; the body as one line down its belly, across its rump and up
 # its back; the two legs out of the body; the tail and its tuft. The bronze and the seal, which the kaishu
 # grew out of, follow the order the kaishu keeps for the same parts (top to bottom, left to right, outer
 # before inner, each long curve one stroke): the top's 丿 and its hook; the head (its left, its top and right,
-# its middle, its foot); then the body: the first 丿, the spine, the 丿s, the short 丿 at the right, and the ㇏
+# and the seal's middle); then the body: the first 丿, the spine, the 丿s, the short 丿 at the right, and the ㇏
 # (the seal's right-hand hook stands for it).
 ANCIENT_ORDER = {
     "xiang-oracle": [
@@ -122,16 +135,15 @@ ANCIENT_ORDER = {
         ("body", [(1230, 1028), (1034, 1088), (1040, 1400), (1054, 1668), (1232, 1740), (1290, 1400), (1300, 1076)]),
         ("front leg", [(1034, 1088), (820, 1030), (634, 978)]),
         ("hind leg", [(1052, 1668), (850, 1645), (654, 1630)]),
-        ("tail", [(1232, 1742), (1130, 1870), (1026, 1972), (1040, 2070), (1056, 2168), (1114, 2172)]),
+        ("tail", [(1232, 1742), (1130, 1870), (1026, 1972), (1040, 2070), (1056, 2168)]),
         ("tuft", [(1016, 1972), (830, 1962), (652, 1950)]),
         ("tuft", [(1016, 1972), (920, 2040), (816, 2110)]),
-        ("tuft", [(1054, 2168), (994, 2210)]),
+        ("tuft", [(994, 2210), (1054, 2168), (1114, 2172)]),
     ],
     "xiang-bronze": [
         ("㇇", [(314, 340), (800, 300), (1346, 338), (1290, 560), (1150, 852)]),
         ("丨", [(668, 686), (666, 786), (680, 1000), (712, 1194)]),
         ("㇕", [(668, 786), (900, 820), (1150, 852), (1158, 940), (1050, 1100), (920, 1210)]),
-        ("一", [(712, 1194), (918, 1212)]),
         ("丿", [(710, 1194), (520, 1400), (320, 1598)]),
         ("㇁", [(920, 1212), (1040, 1330), (1134, 1486), (1220, 1700), (1268, 1944), (1268, 2184)]),
         ("丿", [(1134, 1486), (850, 1650), (550, 1806)]),
@@ -242,141 +254,52 @@ def outline(mask, x0, y0):
     return list(geom.geoms) if geom.geom_type == "MultiPolygon" else [geom]
 
 
-STEPS = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
-
-
-def stroke_lines(mask, x0, y0, stroke, merge=True):
-    """The form's strokes as lines in sheet units (its top left at (x0, y0)): the skeleton, split where strokes meet,
-    spurs dropped, each line from its upper (or, for a flat one, its left) end, in order of where it starts: from the
-    top, then from the left. Also the reveal width: a pen that broad, run along every line, covers the whole form.
-    merge: a sliver joins its longest neighbour (the kaishu's pieces are gathered into its strokes by in_order())."""
-    skel = morphology.skeletonize(np.pad(mask, 2))
-    pts = set(zip(*np.nonzero(skel)))
-    near = {p: [(p[0] + dy, p[1] + dx) for dy, dx in STEPS if (p[0] + dy, p[1] + dx) in pts] for p in pts}
-    nodes = {p for p, n in near.items() if len(n) != 2}
-    seen, chains = set(), []
-
-    def walk(a, b):
-        chain, prev, cur = [a, b], a, b
-        seen.add(frozenset((a, b)))
-        while cur not in nodes:
-            nxt = [r for r in near[cur] if r != prev and frozenset((cur, r)) not in seen]
-            if not nxt:
-                break
-            seen.add(frozenset((cur, nxt[0])))
-            chain.append(nxt[0])
-            prev, cur = cur, nxt[0]
-        return chain
-
-    for n in sorted(nodes):
-        for q in near[n]:
-            if frozenset((n, q)) not in seen:
-                chains.append(walk(n, q))
-    for p in sorted(pts):  # closed loops with no node on them
-        if near[p] and not any(frozenset((p, q)) in seen for q in near[p]):
-            chains.append(walk(p, near[p][0]))
-    # drop the spurs: a short chain with a free end
-    spur = SPUR * stroke * PX
-    keep = []
-    length = lambda c: sum(np.hypot(a[0] - b[0], a[1] - b[1]) for a, b in zip(c, c[1:]))  # noqa: E731
-    for c in chains:
-        free = (len(near[c[0]]) == 1) or (len(near[c[-1]]) == 1)
-        if length(c) < 2 or (free and length(c) < spur and len(chains) > 1):
-            continue
-        keep.append(c)
-    # a sliver between two joins becomes part of the longest piece it touches, so it is never a blob of its own
-    close = lambda a, b: abs(a[0] - b[0]) <= 3 and abs(a[1] - b[1]) <= 3  # noqa: E731
-    for sl in sorted((c for c in keep if merge and length(c) < SLIVER * PX), key=length):
-        if not any(c is sl for c in keep):
-            continue  # already joined to a longer piece
-        if len(near[sl[0]]) == 1 and len(near[sl[-1]]) == 1:
-            continue  # a dot: a stroke of its own
-        mates = [c for c in keep if c is not sl and any(close(e, f) for e in (c[0], c[-1]) for f in (sl[0], sl[-1]))]
-        if not mates:
-            continue
-        m = max(mates, key=length)
-        keep = [c for c in keep if c is not sl and c is not m]
-        if close(m[-1], sl[0]):
-            keep.append(m + sl)
-        elif close(m[-1], sl[-1]):
-            keep.append(m + sl[::-1])
-        elif close(m[0], sl[-1]):
-            keep.append(sl + m)
-        else:
-            keep.append(sl[::-1] + m)
-    lines = []
-    for c in keep:
-        xy = [((x - 2) / PX + x0, (y - 2) / PX + y0) for y, x in c]
-        (ax, ay), (bx, by) = xy[0], xy[-1]
-        flat = abs(by - ay) < 0.5 * abs(bx - ax)
-        if (flat and bx < ax) or (not flat and by < ay):
-            xy.reverse()
-        lines.append(list(LineString(xy).simplify(LINE_TOL).coords))
-    lines.sort(key=lambda ln: (round(min(y for _, y in ln) / (0.6 * stroke)), ln[0][0]))
-    dt = ndimage.distance_transform_edt(np.pad(mask, 2))
-    reveal = 2 * float(dt[skel].max()) / PX + 2 * SMOOTH + 6
-    return [[(round(x, 1), round(y, 1)) for x, y in ln] for ln in lines], round(reveal)
-
-
-def along(pts, line):
-    """For each point, its distance to a polyline and how far along the polyline its nearest point is."""
+def stroke_data(res, names=None):
+    """forms.json's strokes, in the order they are written: each its pen (pieces of its median, each with the width
+    the stroke's ink needs there: [width, points]) and its region (polygons: [outer ring, holes...]), sheet units."""
     out = []
-    for px, py in pts:
-        best, at, run = 1e18, 0.0, 0.0
-        for (ax, ay), (bx, by) in zip(line, line[1:]):
-            dx, dy = bx - ax, by - ay
-            seg = float(np.hypot(dx, dy)) or 1.0
-            k = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (seg * seg)))
-            d = float(np.hypot(px - ax - k * dx, py - ay - k * dy))
-            if d < best:
-                best, at = d, run + k * seg
-            run += seg
-        out.append((best, at))
+    for k, r in enumerate(res):
+        rings = lambda p: (p.exterior, *p.interiors)  # noqa: E731
+        d = {"pens": [[round(w, 1), [[round(x, 1), round(y, 1)] for x, y in line]] for w, line in r["pens"]],
+             "region": [[[[round(x, 1), round(y, 1)] for x, y in ring.coords[:-1]] for ring in rings(p)]
+                        for p in r["polys"]]}
+        if names:
+            d["name"] = names[k]
+        out.append(d)
     return out
 
 
-def in_order(pieces, order, x, y):
-    """The kaishu's skeleton pieces gathered into its strokes, in its standard order (KAI_ORDER, in thousandths of an
-    em from the text's start (x) and baseline (y)): see gather()."""
-    k = KAI_SIZE / 1000
-    return gather(pieces, [[(x + gx * k, y + gy * k) for gx, gy in pts] for _, pts in order])
-
-
-def gather(pieces, guides):
-    """A form's skeleton pieces gathered into its strokes: each piece to the stroke it lies along (the guides, placed on
-    the form by hand, in sheet units), each stroke one line through its pieces in the direction it is written. Returns
-    the lines and the worst distance of a piece from its stroke (units)."""
-    strokes = [[] for _ in guides]
-    worst = 0.0
-    for ln in pieces:
-        fits = [along(ln, g) for g in guides]
-        mean = [sum(d for d, _ in f) / len(f) for f in fits]
-        i = int(np.argmin(mean))
-        worst = max(worst, mean[i])
-        (_, a0), (_, a1) = fits[i][0], fits[i][-1]
-        # in order of where each piece's middle lies along the stroke: a short spur at a corner (the ㇇'s overhang)
-        # comes before the long run past it, so the line never ends with a flick back
-        strokes[i].append(((a0 + a1) / 2, ln if a0 <= a1 else ln[::-1]))
-    lines = []
-    for parts in strokes:
-        pts = [p for _, ln in sorted(parts, key=lambda t: t[0]) for p in ln]
-        lines.append([p for n, p in enumerate(pts) if n == 0 or p != pts[n - 1]])
-    return lines, worst
-
-
-def covered(mask, x0, y0, lines, reveal):
-    """How much of the form's ink a pen of the reveal width, run along the lines, leaves uncovered (a share)."""
+def uncovered(mask, x0, y0, res):
+    """How much of a form's ink the strokes' regions, as the page clips them (whole units), leave out (a share)."""
     h, w = mask.shape
+    polys = [Polygon([(round(x), round(y)) for x, y in p.exterior.coords],
+                     [[(round(x), round(y)) for x, y in ring.coords] for ring in p.interiors]).buffer(0)
+             for r in res for p in r["polys"]]
+    union = unary_union(polys)
     im = Image.new("L", (w, h), 0)
     dr = ImageDraw.Draw(im)
-    r = reveal * PX / 2
-    for ln in lines:
-        pts = [((x - x0) * PX, (y - y0) * PX) for x, y in ln]
-        dr.line(pts, fill=255, width=int(2 * r))
-        for px, py in pts:
-            dr.ellipse([px - r, py - r, px + r, py + r], fill=255)
-    pen = np.asarray(im) > 0
-    return float((mask & ~pen).sum()) / max(1, mask.sum())
+    for p in getattr(union, "geoms", [union]):
+        dr.polygon([((x - x0) * PX, (y - y0) * PX) for x, y in p.exterior.coords], fill=255)
+        for ring in p.interiors:
+            dr.polygon([((x - x0) * PX, (y - y0) * PX) for x, y in ring.coords], fill=0)
+    return float((mask & (np.asarray(im) == 0)).sum()) / max(1, mask.sum())
+
+
+def check_strokes(fid, mask, x0, y0, res, info, stubs=True):
+    """A form's strokes, checked: its ink all given to strokes, every stroke's median starting and ending inside its own
+    region and its pen covering that region, the regions as the page clips them covering the ink, and (the ancient
+    forms) no stroke a stub."""
+    check("strokes cut the ink: " + fid, info["unclaimed"] == 0 and all(r["covered"] for r in res),
+          "%d strokes; %d px of ink given to none; every pen covers its region: %s"
+          % (len(res), info["unclaimed"], all(r["covered"] for r in res)))
+    check("strokes start and end in their own regions: " + fid, all(r["start_in"] and r["end_in"] for r in res),
+          ", ".join("%d" % (k + 1) for k, r in enumerate(res) if not (r["start_in"] and r["end_in"])) or "all")
+    miss = uncovered(mask, x0, y0, res)
+    check("regions cover the ink: " + fid, miss < 0.0005, "%.3f%% of the ink outside every region" % (100 * miss))
+    if stubs:
+        short = min(r["length"] for r in res) / info["size"]
+        check("no stubs: " + fid, short >= STUB_FLOOR,
+              "the shortest stroke %.3f of the form's longer side (at least %.2f)" % (short, STUB_FLOOR))
 
 
 def bounds(polys):
@@ -386,18 +309,21 @@ def bounds(polys):
 
 
 def preview(path, entries, cell):
-    """Each form's outline in black, its stroke lines over it in orange, numbered in drawing order."""
+    """Each form's strokes: its regions in turn's colors, its medians over them, numbered in writing order."""
     im = Image.new("RGB", (cell * len(entries), cell), (255, 255, 255))
     dr = ImageDraw.Draw(im)
-    for i, (polys, lines, size) in enumerate(entries):
+    for i, (polys, res, size) in enumerate(entries):
         k = cell / max(size)
         for p in polys:
-            dr.polygon([(i * cell + x * k, y * k) for x, y in p.exterior.coords], fill=(30, 30, 30))
+            dr.polygon([(i * cell + x * k, y * k) for x, y in p.exterior.coords], fill=(215, 215, 215))
             for h in p.interiors:
                 dr.polygon([(i * cell + x * k, y * k) for x, y in h.coords], fill=(255, 255, 255))
-        for n, ln in enumerate(lines):
-            dr.line([(i * cell + x * k, y * k) for x, y in ln], fill=(230, 120, 20), width=2)
-            dr.text((i * cell + ln[0][0] * k + 3, ln[0][1] * k), str(n + 1), fill=(20, 110, 200))
+        for n, r in enumerate(res):
+            hue = (n * 137) % 360
+            c = tuple(int(v) for v in Image.new("RGB", (1, 1), "hsl(%d,70%%,50%%)" % hue).getpixel((0, 0)))
+            med = [(i * cell + x * k, y * k) for x, y in r["median"]]
+            dr.line(med, fill=c, width=2)
+            dr.text((med[0][0] + 3, med[0][1]), str(n + 1), fill=c)
     im.save(path)
 
 
@@ -409,17 +335,17 @@ LINEAGE_H = round(LINEAGE_TALLER * KAI_H)
 STROKE = {k: round(v * KAI_STROKE) for k, v in WEIGHT.items()}
 ky0 = int(np.nonzero(kmask.any(axis=1))[0][0])
 kx0 = int(np.nonzero(kmask.any(axis=0))[0][0])
-kpieces, kreveal = stroke_lines(crop(kmask), kx0 / PX, ky0 / PX, KAI_STROKE, merge=False)
-klines, kfit = in_order(kpieces, KAI_ORDER, KAI_X, KAI_Y)
-check("kaishu in its standard order", all(klines) and len(klines) == 12 and kfit <= KAI_FIT,
-      "%d strokes (象 has 12), each with its pieces; the farthest piece %.0f units from its stroke (at most %.0f)"
-      % (sum(1 for ln in klines if ln), kfit, KAI_FIT))
-klines = [[(round(x, 1), round(y, 1)) for x, y in ln] for ln in klines if ln]
+kcrop = crop(kmask)
+kpolys = outline(kcrop, kx0 / PX, ky0 / PX)
+kres, kinfo = S.form_strokes(kcrop, kx0 / PX, ky0 / PX, "centered",
+                             [[(KAI_X + gx * KAI_SIZE / 1000, KAI_Y + gy * KAI_SIZE / 1000) for gx, gy in pts]
+                              for _, pts in KAI_ORDER])
+check("kaishu in its standard order", [n for n, _ in KAI_ORDER] == KAI_STROKES and len(kres) == 12,
+      "%d strokes (象 has 12): %s" % (len(kres), " ".join(n for n, _ in KAI_ORDER)))
+check_strokes("xiang-kai", kcrop, kx0 / PX, ky0 / PX, kres, kinfo, stubs=False)
 forms["xiang-kai"] = {"char": "象", "script": "kaishu", "file": os.path.relpath(KAI_FONT, ROOT), "use": "lineage",
-                      "stroke": round(KAI_STROKE, 1), "lines": klines, "reveal": kreveal, "polygons": []}
-miss = covered(crop(kmask), kx0 / PX, ky0 / PX, klines, kreveal)
-check("strokes cover the form: xiang-kai", miss < 0.002, "%.2f%% of the ink left out by %d lines, a %d-unit pen"
-      % (100 * miss, len(klines), kreveal))
+                      "stroke": round(KAI_STROKE, 1), "strokes": stroke_data(kres, KAI_STROKES), "polygons": [],
+                      "ink": [mapping(p) for p in kpolys]}
 # the font as the site measured it in Chromium (canvas measureText at 400, 2026-12-01): the same glyph
 measured = (82, -826, 967, 100)
 check("kaishu as the browser draws it", all(abs(a - b) <= 3 for a, b in zip(KAI_INK, measured)),
@@ -433,18 +359,17 @@ for fid, (char, script) in LINEAGE.items():
     h, w = mask.shape
     x0, y0 = CX - w / PX / 2, CY - h / PX / 2
     polys = outline(mask, x0, y0)
-    pieces, reveal = stroke_lines(mask, x0, y0, after, merge=False)
     order = ANCIENT_ORDER[fid]
-    lines, fit = gather(pieces, [pts for _, pts in order])
-    check("%s in its reconstructed order" % fid, all(lines) and fit <= KAI_FIT,
-          "%d strokes, each with its pieces (%d pieces); the farthest piece %.0f units from its stroke (at most %.0f)"
-          % (sum(1 for ln in lines if ln), len(pieces), fit, KAI_FIT))
-    lines = [[(round(x, 1), round(y, 1)) for x, y in ln] for ln in lines if ln]
+    res, info = S.form_strokes(mask, x0, y0, "guided", [pts for _, pts in order])
+    check("%s in its reconstructed order" % fid, len(res) == len(order) and not info["lost"],
+          "%d strokes (%d placed), each along its skeleton%s" % (len(res), len(order),
+          ": %s off it" % info["lost"] if info["lost"] else ""))
+    check_strokes(fid, mask, x0, y0, res, info)
     bx0, by0, bx1, by1 = bounds(polys)
     forms[fid] = {"char": char, "script": script, "file": "%s-%s.svg" % (char, script), "use": "lineage",
-                  "stroke_before": round(before, 1), "stroke": round(after, 1), "lines": lines, "reveal": reveal,
-                  "polygons": [mapping(p) for p in polys]}
-    shown.append((polys, lines, BOX))
+                  "stroke_before": round(before, 1), "stroke": round(after, 1),
+                  "strokes": stroke_data(res, [n for n, _ in order]), "polygons": [mapping(p) for p in polys]}
+    shown.append((polys, res, BOX))
     check("lineage weight: " + fid, abs(after - STROKE[script]) <= 0.1 * STROKE[script],
           "median stroke %.1f units (was %.1f; target %d, %.2f of the kaishu's %.0f)"
           % (after, before, STROKE[script], WEIGHT[script], KAI_STROKE))
@@ -454,9 +379,6 @@ for fid, (char, script) in LINEAGE.items():
           "ink centre (%.1f, %.1f), the kaishu's (%.0f, %.0f)" % ((bx0 + bx1) / 2, (by0 + by1) / 2, CX, CY))
     check("lineage in the box: " + fid, bx0 >= 0 and by0 >= 0 and bx1 <= BOX[0] and by1 <= BOX[1],
           "ink %.0f..%.0f x %.0f..%.0f in %d x %d" % (bx0, bx1, by0, by1, *BOX))
-    miss = covered(mask, x0, y0, lines, reveal)
-    check("strokes cover the form: " + fid, miss < 0.002, "%.2f%% of the ink left out by %d lines, a %d-unit pen"
-          % (100 * miss, len(lines), reveal))
 
 for fid, (char, script) in RUBBINGS.items():
     probe = crop(raster(char, script, 1200))
@@ -526,22 +448,15 @@ for whole_char, script in WELLS:
     for char, mask in parts:
         fid = "well-%s-%s" % (WELL_ID[char], script)
         polys = outline(mask, x0, y0)
-        lines, reveal = stroke_lines(mask, x0, y0, float(np.median(widths(mask))) / PX)
-        miss = covered(mask, x0, y0, lines, reveal)
-        written = (whole_char, script) not in WELL_FADED
-        if written:
-            check("strokes cover the form: " + fid, miss < 0.002,
-                  "%.2f%% of the ink left out by %d lines, a %d-unit pen" % (100 * miss, len(lines), reveal))
+        res, info = S.form_strokes(mask, x0, y0, "traced")
+        check_strokes(fid, mask, x0, y0, res, info)
         bx0, by0, bx1, by1 = bounds(polys)
         forms[fid] = {"char": char, "script": script, "file": "%s-%s.svg" % (char, script), "use": "well",
-                      "polygons": [mapping(p) for p in polys]}
-        if written:
-            forms[fid].update(lines=lines, reveal=reveal)
+                      "polygons": [mapping(p) for p in polys], "strokes": stroke_data(res)}
         if char != whole_char:
             forms[fid]["part_of"] = whole_char
-        shown.append((polys, lines if written else [], (RUB_BOX, RUB_BOX)))
-        print("      %s: %d lines, %.2f%% of the ink left unwritten: %s" % (fid, len(lines), 100 * miss,
-                                                                         "written" if written else "faded in"))
+        shown.append((polys, res, (RUB_BOX, RUB_BOX)))
+        print("      %s: %d strokes" % (fid, len(res)))
         check("well form in the box: " + fid, bx0 >= 0 and by0 >= 0 and bx1 <= RUB_BOX and by1 <= RUB_BOX,
               "ink %.0f..%.0f x %.0f..%.0f" % (bx0, bx1, by0, by1))
     ink = max((parts[0][1] | parts[-1][1]).shape) / PX
@@ -556,14 +471,13 @@ for fid, f in forms.items():
     row = next((r for r in rows if r.startswith("| %s | https://commons.wikimedia.org/" % f["file"])), "")
     check("public domain: " + fid, "| Public domain |" in row, f["file"])
 
-kpolys = outline(crop(kmask), kx0 / PX, ky0 / PX)
-preview(os.path.join(OUT, "forms-preview.png"), shown[:3] + [(kpolys, klines, BOX)] + shown[3:], 400)
+preview(os.path.join(OUT, "forms-preview.png"), shown[:3] + [(kpolys, kres, BOX)] + shown[3:], 400)
 failed = sum(not c["ok"] for c in checks)
 with open(os.path.join(OUT, "forms.json"), "w") as fh:
     json.dump({"box": list(BOX), "kai": {"x": KAI_X, "y": KAI_Y, "size": KAI_SIZE}, "rub_box": RUB_BOX,
                "params": {"LINEAGE_H": LINEAGE_H, "WEIGHT": WEIGHT, "STROKE": STROKE,
                           "KAI_INK": [round(v, 1) for v in KAI_INK], "KAI_STROKE": round(KAI_STROKE, 1),
-                          "SMOOTH": SMOOTH, "TOL": TOL, "LINE_TOL": LINE_TOL, "SPUR": SPUR},
+                          "SMOOTH": SMOOTH, "TOL": TOL, "STUB_FLOOR": STUB_FLOOR},
                "forms": forms, "checks": checks, "failed": failed}, fh, ensure_ascii=False)
 print("forms: %d passed, %d failed" % (len(checks) - failed, failed))
 sys.exit(1 if failed else 0)

@@ -110,7 +110,7 @@ const ready = Promise.all([fetch(R + "data/set.json").then(r => r.json()), impor
   document.querySelector("#cardTalk tbody").innerHTML = D.talk.map(x => `<tr><td>${esc(x.en)}${x.on_board ? "" : ` <span class="rd">${esc(t("(not on the board)"))}</span>`}</td><td><span class="zh" lang="zh-Hans">${esc(x.mandarin[0])}</span> <i>${esc(x.mandarin[1])}</i></td><td><span class="zh" lang="zh-Hant">${esc(x.cantonese[0])}</span> <i>${esc(x.cantonese[1])}</i></td></tr>`).join("");
   // the card's piece characters open the character card (js/charcard.js), as every page's sentences do: these lines are
   // built here, after the page's own idle scan may have passed them, so they are marked once they are in
-  import("./" + R + "js/charcard.js?v=2fe1b9f4ab").then(CC => CC.scan(document.querySelector("main"))).catch(() => {});
+  import("./" + R + "js/charcard.js?v=6aabdec3c7").then(CC => CC.scan(document.querySelector("main"))).catch(() => {});
 });
 // before printing: the data in, and every character on the card in its font (a Chinese page needs glyphs the screen
 // may not have asked for yet); window.print() is ignored where printing is blocked, and Ctrl+P works as well
@@ -125,6 +125,6 @@ document.getElementById("printCard").addEventListener("click", async () => {
 }
 </script>
 <script defer="" src="../js/terms.js?v=15b98d815b"></script>
-<script src="../js/charcard.js?v=2fe1b9f4ab" type="module"></script>
+<script src="../js/charcard.js?v=6aabdec3c7" type="module"></script>
 </body>
 </html>

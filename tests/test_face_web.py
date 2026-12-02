@@ -128,7 +128,7 @@ def test_forms_are_the_built_forms():
     """docs/data/forms.svg is the one out/glyphs/forms.json makes (src/forms.py, from the tracings in ref/glyphs and the
     kaishu's font): a stale sheet fails. Rebuilt elsewhere (CI, with other versions of the raster libraries), a form's
     outline may move by a unit or two of its 2000: the same forms, each within a few units of the same box, with the
-    same number of stroke lines give or take two, pass."""
+    same number of strokes give or take two, pass."""
     f = built_forms()
     fresh = fw.forms_sheet(f)
     if re.search(r'data-source="sha256:([0-9a-f]{64})"', FORMS).group(1) == fw.forms_hash(f):
@@ -137,8 +137,8 @@ def test_forms_are_the_built_forms():
     a, b = fw.forms_ids(fresh), fw.forms_ids(FORMS)
     assert a.keys() == b.keys(), "out/glyphs/forms.json changed since the sheet was made: run `just i18n`"
     for k in a:
-        if k.endswith("-lines"):
-            n, m = a[k].count("<path"), b[k].count("<path")
+        if k.endswith("-strokes"):
+            n, m = a[k].count('class="r"'), b[k].count('class="r"')
             assert abs(n - m) <= 2, (k, n, m)
         else:
             da, db = (re.search(r' d="([^"]*)"', x).group(1) for x in (a[k], b[k]))
@@ -161,12 +161,13 @@ def test_forms_are_traced_and_attested():
     assert (ROOT / "fonts" / "LXGWWenKaiTC-Regular-xiang.ttf").exists()
     assert "SIL Open Font License" in (ROOT / "fonts" / "LICENSE-LXGW-WenKai-TC.txt").read_text(encoding="utf-8")
     for fid in ("xiang-oracle", "xiang-bronze", "xiang-seal", "xiang-kai"):
-        assert re.search(r'<g id="f-%s-lines" data-reveal="\d+">(<path d="[^"]+"/>)+</g>' % fid, FORMS), fid
+        assert re.search(r'<g id="f-%s-strokes">(<path (class="r"( data-n="[^"]+")?|data-w="\d+") d="[^"]+"/>)+</g>'
+                         % fid, FORMS), fid
 
 
 def test_the_home_page_draws_the_sheet():
     """The landing page carries, inline, exactly the forms it draws (src/i18n.py with_forms, from this sheet), sets the
-    kaishu where src/forms.py measured it, and writes each form in along its own stroke lines."""
+    kaishu where src/forms.py measured it, and writes each form in by its own strokes."""
     import importlib.util as iu
     spec = iu.spec_from_file_location("i18n_mod", ROOT / "src" / "i18n.py")
     i18n = iu.module_from_spec(spec)
@@ -181,7 +182,175 @@ def test_the_home_page_draws_the_sheet():
         text = re.search(r'<text class="lf kai"[^>]*>', art).group(0)  # (the Chinese pages' attributes come sorted)
         at = tuple(re.search(r' %s="(-?\d+)"' % a, text).group(1) for a in ("x", "y", "font-size"))
         assert at == kai, (page, at, kai)
-        lines = re.search(r'data-lines="([^"]*)"', html).group(1).split()
-        assert lines == ["xiang-oracle", "xiang-bronze", "xiang-seal", "xiang-kai"], page
-        for f in lines:
-            assert 'id="f-%s-lines"' % f in html, (page, f)
+        drawn = re.search(r'data-strokes="([^"]*)"', html).group(1).split()
+        assert drawn == ["xiang-oracle", "xiang-bronze", "xiang-seal", "xiang-kai"], page
+        for f in drawn:
+            assert 'id="f-%s-strokes"' % f in html, (page, f)
+
+
+# --- the writing (src/strokes.py): every form written stroke by stroke, each stroke a median, its own region of the ink
+# and a pen; held here on the sheet the pages draw, so a stroke can never again be a stub of skeleton revealed by a pen
+# as wide as the widest blob (the nubs Alex saw, 2026-12-02)
+
+def subpaths(d):
+    """A sheet path's subpaths as lists of absolute points (M x y, then relative steps; z or not)."""
+    out = []
+    for sub in re.findall(r"M[^M]*", d):
+        head, _, steps = sub[1:].rstrip("z").partition("l")
+        x, y = map(int, re.findall(r"-?\d+", head))
+        pts = [(x, y)]
+        nums = list(map(int, re.findall(r"-?\d+", steps)))
+        for dx, dy in zip(nums[::2], nums[1::2]):
+            x, y = x + dx, y + dy
+            pts.append((x, y))
+        out.append(pts)
+    return out
+
+
+def strokes_of(fid, sheet=FORMS):
+    """A form's strokes on the sheet, in order: (name, region rings, pen pieces [(width, points)])."""
+    g = re.search(r'<g id="f-%s-strokes">(.*?)</g>' % fid, sheet).group(1)
+    out = []
+    for m in re.finditer(r'<path (?:class="r"(?: data-n="([^"]+)")?|data-w="(\d+)") d="([^"]+)"/>', g):
+        if m.group(2) is None:
+            out.append((m.group(1), subpaths(m.group(3)), []))
+        else:
+            out[-1][2].append((int(m.group(2)), subpaths(m.group(3))[0]))
+    return out
+
+
+def crossings(rings, y):
+    """Where the horizontal line at y crosses rings (even-odd: ink between alternate pairs)."""
+    xs = []
+    for r in rings:
+        for (ax, ay), (bx, by) in zip(r, r[1:] + r[:1]):
+            if (ay <= y < by) or (by <= y < ay):
+                xs.append(ax + (y - ay) * (bx - ax) / (by - ay))
+    return sorted(xs)
+
+
+def inside(rings, pt):
+    x, y = pt
+    return sum(1 for c in crossings(rings, y + 0.5) if c < x) % 2 == 1
+
+
+def length(pts):
+    return sum(((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5 for a, b in zip(pts, pts[1:]))
+
+
+def forms_constant(name):
+    import ast
+    tree = ast.parse((ROOT / "src" / "forms.py").read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == name for t in node.targets):
+            return ast.literal_eval(node.value)
+    raise KeyError(name)
+
+
+WRITTEN = sorted(re.findall(r'<g id="f-([a-z-]+)-strokes">', FORMS))
+KAI_NAMES = ["撇", "橫撇", "豎", "橫折", "豎", "橫", "撇", "彎鉤", "撇", "撇", "撇", "捺"]
+
+
+def test_the_kaishu_is_written_in_its_standard_order():
+    """象 in kaishu has its 12 strokes in Hong Kong's standard order (the EDB's 香港小學學習字詞表, which Taiwan's MOE
+    agrees with; src/forms.py records both), each named, each written in its own direction: a 撇 down to the left,
+    a 橫 to the right, a 豎 down, the 橫撇 and the 橫折 along their 橫 first, the 彎鉤 down to its hook, the 捺 down
+    to the right."""
+    src = (ROOT / "src" / "forms.py").read_text(encoding="utf-8")
+    assert "edbchinese.hk" in src and "stroke-order.learningweb.moe.edu.tw" in src
+    assert forms_constant("KAI_STROKES") == KAI_NAMES
+    strokes = strokes_of("xiang-kai")
+    assert [n for n, _, _ in strokes] == KAI_NAMES
+    for k, (name, _, pens) in enumerate(strokes, 1):
+        pts = [p for _, line in pens for p in line]
+        (x0, y0), (x1, y1) = pts[0], pts[-1]
+        first = next(p for p in pts if abs(p[0] - x0) + abs(p[1] - y0) > 60)
+        if name == "撇":
+            assert x1 < x0 and y1 > y0, (k, name)
+        elif name == "橫":
+            assert x1 - x0 > 3 * abs(y1 - y0), (k, name)
+        elif name == "豎":
+            assert y1 - y0 > 2 * abs(x1 - x0), (k, name)
+        elif name in ("橫撇", "橫折"):
+            assert first[0] - x0 > 2 * abs(first[1] - y0) and y1 > y0, (k, name)
+        elif name == "彎鉤":
+            low = max(pts, key=lambda p: p[1])
+            assert low[1] > y0 + 600 and x1 < low[0] - 100, (k, name)
+        elif name == "捺":
+            assert x1 > x0 and y1 > y0, (k, name)
+
+
+@pytest.mark.parametrize("fid", WRITTEN)
+def test_each_stroke_starts_and_ends_in_its_own_region(fid):
+    """Every stroke's median (its pen, piece after piece) starts and ends inside its own region, so its first and last
+    moments write that stroke and nothing else; and the pieces run on from each other."""
+    strokes = strokes_of(fid)
+    assert strokes
+    for k, (_, rings, pens) in enumerate(strokes, 1):
+        assert pens, (fid, k)
+        assert inside(rings, pens[0][1][0]) and inside(rings, pens[-1][1][-1]), (fid, k)
+        for (_, a), (_, b) in zip(pens, pens[1:]):
+            assert abs(a[-1][0] - b[0][0]) + abs(a[-1][1] - b[0][1]) <= 2, (fid, k)
+
+
+@pytest.mark.parametrize("fid", [f for f in WRITTEN if f != "xiang-kai"])
+def test_the_regions_cover_the_ink(fid):
+    """The strokes' regions, as the page clips them, cover the form's whole outline: written stroke by stroke, the form
+    ends exactly on itself, with nothing left to appear when the writing's mask comes off (sampled every 5 units)."""
+    outline = subpaths(re.search(r'<path id="f-%s"[^>]* d="([^"]+)"' % fid, FORMS).group(1))
+    regions = [rings for _, rings, _ in strokes_of(fid)]
+    ys = [y for r in outline for _, y in r]
+    missed = total = 0
+    for y in range(min(ys) + 2, max(ys) - 1, 5):
+        ink = crossings(outline, y + 0.5)
+        spans = [crossings(r, y + 0.5) for r in regions]
+        for a, b in zip(ink[::2], ink[1::2]):
+            for x in range(int(a) + 2, int(b) - 1, 5):
+                total += 1
+                if not any(sum(1 for c in s if c < x) % 2 for s in spans):
+                    missed += 1
+    assert total > 200 and missed <= 0.001 * total, (fid, missed, total)
+
+
+def test_the_kaishus_regions_cover_its_ink():
+    """The kaishu's regions cover the font's glyph as forms.py rasterized it (its outline in out/glyphs/forms.json)."""
+    f = built_forms()["forms"]["xiang-kai"]
+    outline = [[(round(x), round(y)) for x, y in ring[:-1]] for poly in f["ink"] for ring in poly["coordinates"]]
+    regions = [rings for _, rings, _ in strokes_of("xiang-kai")]
+    ys = [y for r in outline for _, y in r]
+    missed = total = 0
+    for y in range(min(ys) + 2, max(ys) - 1, 5):
+        ink = crossings(outline, y + 0.5)
+        spans = [crossings(r, y + 0.5) for r in regions]
+        for a, b in zip(ink[::2], ink[1::2]):
+            for x in range(int(a) + 2, int(b) - 1, 5):
+                total += 1
+                if not any(sum(1 for c in s if c < x) % 2 for s in spans):
+                    missed += 1
+    assert total > 1000 and missed <= 0.001 * total, (missed, total)
+
+
+@pytest.mark.parametrize("fid", [f for f in WRITTEN if f != "xiang-kai"])
+def test_no_ancient_stroke_is_a_stub(fid):
+    """No stroke of an ancient form is shorter than STUB_FLOOR of the form's longer side: a line carries through its
+    junctions, and a short end that splays off it is that line's end, not a stroke of its own."""
+    floor = forms_constant("STUB_FLOOR")
+    outline = subpaths(re.search(r'<path id="f-%s"[^>]* d="([^"]+)"' % fid, FORMS).group(1))
+    xs, ys = [x for r in outline for x, _ in r], [y for r in outline for _, y in r]
+    size = max(max(xs) - min(xs), max(ys) - min(ys))
+    for k, (_, _, pens) in enumerate(strokes_of(fid), 1):
+        assert sum(length(line) for _, line in pens) >= floor * size, (fid, k)
+
+
+def test_the_pages_write_by_strokes():
+    """The hero and the well floor (js/charcard.js) build one pen per stroke from the sheet's groups: the region as a
+    clip and as the whole stroke once written, the pieces as round-capped lines along the median, each measured from
+    its own path data."""
+    home = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    card = (ROOT / "docs" / "js" / "charcard.js").read_text(encoding="utf-8")
+    for js in (home, card):
+        assert "-strokes" in js and '"clip-path"' in js and '"stroke-linecap": "round"' in js
+        assert 'classList.contains("r")' in js and "dataset.w" in js
+        assert "-lines" not in re.sub(r"ld-lines", "", js)
+        # a pen piece is measured from its own path data, never by laying out a path that isn't drawn (Firefox)
+        assert "lenOf(q.getAttribute(\"d\"))" in js and "getTotalLength" not in js

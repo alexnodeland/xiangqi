@@ -306,7 +306,7 @@ const json = f => fetch(R + "data/" + f).then(r => r.json());
 // the cards wait for the board's code as well as the data; without it they still show the rule and the side's words
 // (import() needs "./": a plain "js/…" is a bare module name, and fails)
 Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/try-moves.js?v=c9a470e304").catch(() => null),
-  import("./" + R + "js/charcard.js?v=2fe1b9f4ab")]).then(([D, G, M, C]) => {
+  import("./" + R + "js/charcard.js?v=6aabdec3c7")]).then(([D, G, M, C]) => {
   CC = C;
   const pieces = D.pieces.map(p => [p, G.pieces.find(g => g.id === p.id)]), kinds = pieces.map(([p]) => p.id);
   const pw = document.getElementById("pw");

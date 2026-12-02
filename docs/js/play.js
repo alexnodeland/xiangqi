@@ -40,7 +40,7 @@ import { card as cardOf, closing, focusAfter, hinted as hintedState, look, readi
 import { ideasOfChoice } from "./advise.js?v=9a46da5882";
 import * as advisor from "./advisor.js?v=3f873a6235";
 import * as review from "./review.js?v=09acf8d15e";
-import { hook } from "./charcard.js?v=2fe1b9f4ab";
+import { hook } from "./charcard.js?v=6aabdec3c7";
 
 const HANS = LANG === "zh-Hans";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";

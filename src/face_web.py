@@ -242,7 +242,8 @@ def tops_deviation(glyphs, tol=TOPS_TOL_MM):
 
 # --- the ancient forms ------------------------------------------------------------------------------------------------
 # out/glyphs/forms.json (src/forms.py: the traced forms, in its sheet units, y down) -> docs/data/forms.svg: one path
-# per form, id f-<form>, its integer coordinates in relative steps. src/i18n.py writes the ones a page <use>s into
+# per form, id f-<form>, its integer coordinates in relative steps, and a group of its strokes, f-<form>-strokes.
+# src/i18n.py writes the ones a page <use>s into
 # that page between its forms markers, so they draw with the page's first paint.
 
 FORMS_SOURCE = os.path.join(GLYPHS, "forms.json")
@@ -259,8 +260,7 @@ def forms_hash(forms):
     h.update(json.dumps([forms["box"], forms["kai"], forms["rub_box"]], separators=(",", ":")).encode())
     for fid in sorted(forms["forms"]):
         f = forms["forms"][fid]
-        h.update(json.dumps([f["polygons"], f.get("lines"), f.get("reveal")], separators=(",", ":"), sort_keys=True)
-                 .encode())
+        h.update(json.dumps([f["polygons"], f.get("strokes")], separators=(",", ":"), sort_keys=True).encode())
     return h.hexdigest()
 
 
@@ -283,7 +283,7 @@ def form_rings(form):
 
 
 def line_path(line):
-    """One stroke line: from its first point, relative steps, whole units, open."""
+    """One stroke's line: from its first point, relative steps, whole units, open."""
     pts = []
     for x, y in line:
         q = (snap1(x), snap1(y))
@@ -293,19 +293,44 @@ def line_path(line):
     return ("M%d %d" % pts[0] + "l" + " ".join(steps)).replace(" -", "-") if steps else "M%d %dl0 0" % pts[0]
 
 
+def region_rings(region):
+    """A stroke's region (polygons: outer ring, holes) as rings in whole units, no point repeated."""
+    for poly in region:
+        for ring in poly:
+            out = []
+            for x, y in ring:
+                q = (snap1(x), snap1(y))
+                if not out or q != out[-1]:
+                    out.append(q)
+            if len(out) > 1 and out[0] == out[-1]:
+                out.pop()
+            yield out
+
+
+def strokes_group(fid, strokes):
+    """A form's strokes, in the order they are written (f-<form>-strokes): each its region (class r, even-odd: the part
+    of the form's ink that is that stroke's, the page's clip; data-n its name where it has one), then its pen, one path
+    per piece of its median, each with the width it needs there (data-w): a round-capped line that wide, run along the
+    pieces in turn, clipped to the region, writes the stroke."""
+    out = []
+    for st in strokes:
+        name = ' data-n="%s"' % st["name"] if st.get("name") else ""
+        out.append('<path class="r"%s d="%s"/>' % (name, path(region_rings(st["region"]))))
+        out += ['<path data-w="%d" d="%s"/>' % (math.ceil(w), line_path(line)) for w, line in st["pens"]]
+    return '<g id="f-%s-strokes">%s</g>' % (fid, "".join(out))
+
+
 def forms_sheet(forms):
     """The forms' sheet's text: each form's outline (f-<form>), with what it is and which tracing it came from, and
-    the lineage forms' stroke lines (f-<form>-lines: a path per stroke, in drawing order, and the width of the pen
-    that, run along them, covers the form)."""
+    its strokes (f-<form>-strokes, strokes_group())."""
     items = []
     for fid in sorted(forms["forms"]):
         f = forms["forms"][fid]
         if f["polygons"]:
             items.append('<path id="f-%s" data-char="%s" data-script="%s" data-use="%s" d="%s"/>'
                          % (fid, f["char"], f["script"], f["use"], path(form_rings(f))))
-        if f.get("lines"):
-            items.append('<g id="f-%s-lines" data-reveal="%d">%s</g>'
-                         % (fid, f["reveal"], "".join('<path d="%s"/>' % line_path(ln) for ln in f["lines"])))
+        if f.get("strokes"):
+            items.append(strokes_group(fid, f["strokes"]))
     k = forms["kai"]
     return ('<svg xmlns="http://www.w3.org/2000/svg" data-source="sha256:%s" data-box="%d %d" data-rub-box="%d" '
             'data-kai="%d %d %d">\n'

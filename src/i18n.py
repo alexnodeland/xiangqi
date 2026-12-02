@@ -343,8 +343,8 @@ FORMS_END = "<!-- /forms -->"
 
 def with_forms(page):
     """A page with the ancient forms it draws written between its forms markers, inline, so they draw with the page's
-    first paint: the outlines it <use>s (href="#f-…") and the stroke lines its script writes them with (data-lines,
-    each a form's id: its group f-<form>-lines), from docs/data/forms.svg (src/forms.py, by src/face_web.py). A page
+    first paint: the outlines it <use>s (href="#f-…") and the strokes its script writes them with (data-strokes,
+    each a form's id: its group f-<form>-strokes), from docs/data/forms.svg (src/forms.py, by src/face_web.py). A page
     without the markers is returned as it is."""
     if FORMS_START not in page:
         return page
@@ -352,11 +352,12 @@ def with_forms(page):
     have = {}
     for m in re.finditer(r'<path id="(f-[a-z-]+)"[^>]* d="([^"]*)"/>', sheet):
         have[m.group(1)] = '<path id="%s" d="%s"/>' % (m.group(1), m.group(2))
-    for m in re.finditer(r'<g id="(f-[a-z-]+-lines)" (data-reveal="\d+")>(.*?)</g>', sheet):
-        have[m.group(1)] = '<g id="%s" %s>%s</g>' % m.groups()
+    for m in re.finditer(r'<g id="(f-[a-z-]+-strokes)">(.*?)</g>', sheet):  # (the strokes' names stay on the sheet:
+        # a page never shows them, and every character a page carries goes into its font subset)
+        have[m.group(1)] = '<g id="%s">%s</g>' % (m.group(1), re.sub(r' data-n="[^"]*"', "", m.group(2)))
     used = set(re.findall(r'href="#(f-[a-z-]+)"', page))
-    for group in re.findall(r'data-lines="([^"]*)"', page):
-        used |= {"f-%s-lines" % f for f in group.split()}
+    for group in re.findall(r'data-strokes="([^"]*)"', page):
+        used |= {"f-%s-strokes" % f for f in group.split()}
     unknown = sorted(u for u in used if u not in have)
     if unknown:
         sys.exit("%s: no such form in docs/data/forms.svg (run `just i18n`)" % ", ".join(unknown))
