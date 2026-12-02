@@ -1059,16 +1059,8 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
 .foot a{color:var(--mute);text-decoration:none;font-size:var(--fs-sm);line-height:2}
 @media(hover:hover){.foot a:hover{color:var(--ink);text-decoration:underline}}
 .foot a:active{color:var(--ink);text-decoration:underline}
-.foot .lic{flex:1 1 100%}
-.foot .lic summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;color:var(--mute);font-size:var(--fs-xs);
-  text-decoration:underline;text-underline-offset:3px;list-style:none}
-.foot .lic summary::-webkit-details-marker{display:none}
-.foot .legal{margin:0;border-top:1px solid var(--hairline);padding-top:10px;font-size:var(--fs-xs);max-width:none}
-.foot .legal a{font-size:var(--fs-xs);color:var(--mute);text-decoration:underline}
-@media(min-width:641px){.foot .lic > summary{display:none}.foot .lic{margin-top:6px}}
-/* a phone: the licenses at the end of the links' last line; opened, a row of their own */
-@media(max-width:640px){.foot .fbrand{flex-basis:100%}.foot .fnav{flex:1 1 0;align-self:last baseline}
-  .foot .lic{flex:0 0 auto;align-self:flex-end;align-self:last baseline}.foot .lic[open]{flex:1 1 100%}.foot .legal{margin-bottom:6px}}
+/* a phone: the mark and its line, then the links (the licenses are on the Sources page, under With thanks) */
+@media(max-width:640px){.foot .fbrand{flex-basis:100%}.foot .fnav{flex:1 1 0}}
 
 @media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.picker{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}

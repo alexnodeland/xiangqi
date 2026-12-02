@@ -438,9 +438,9 @@ def test_play_page_has_the_advisor():
         assert [a.get("href") for a in bar.select("#menu a.mi")] == links, page
         assert not soup.select_one(".mnote"), page
         assert bar.select("#menu [data-adv]"), page
-        # the engine's credit is the Sources page's; the play page names the GPL in the colophon's licence line, and
-        # holds no prose of its own beyond the strip
-        assert "GPL" in soup.select_one(".legal").get_text(), page
+        # the engine's credit and its GPL notice are the Sources page's (sources.html#xqwlight, one tap away in the
+        # menu, asserted above); the play page holds no small print of its own, as no footer does since 2026-12-02
+        assert not soup.select_one(".legal"), page
         assert not soup.select_one(".credit, .below, .play-note"), page
         # the HUD: the turn row, and the tray's home the context row, with one view at a time over it; what's said goes
         # to the one live region, so the rows that change with every tap don't speak themselves

@@ -317,13 +317,6 @@ if (look) {
   // a page left for another (the studio, say) comes back from the history with its look shut
   addEventListener("pagehide", () => { look.open = false; });
 }
-// the colophon's licenses, folded on a phone, open on a wider screen
-const lic = document.querySelector(".site-foot .foot .lic");
-if (lic) {
-  const WIDE = matchMedia("(min-width: 641px)"), fold = () => { lic.open = WIDE.matches; };
-  if (WIDE.addEventListener) WIDE.addEventListener("change", fold);
-  fold();
-}
 
 // --- the site's radio groups: the one toggle (.seg) and the look's colorways -----------------------------------------
 // A .seg with role="radiogroup" whose buttons are role="radio" (aria-checked), and the colorways (.look-ways), move

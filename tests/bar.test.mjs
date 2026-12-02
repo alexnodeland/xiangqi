@@ -207,13 +207,8 @@ test("the colophon is short, on every page in every language, and every attribut
       ["https://github.com/alexnodeland/xiangqi", "https://github.com/alexnodeland/xiangqi/releases/tag/v",
         "https://github.com/alexnodeland/xiangqi/issues", "sources.html"], f);
     assert.doesNotMatch(foot, /<h4>|aria-label="(The set|Made with|本套棋|製作素材|本套棋|制作素材)"/, f);
-    // the small print, folded on a phone (bar.js opens it on a wider screen): the model's licence and its author, the
-    // code's, the engine's GPL, the fonts'
-    const legal = (foot.match(/<details[^>]*class="lic"[^>]*>[\s\S]*?<p class="legal">([\s\S]*?)<\/p>\s*<\/details>/) || [])[1];
-    assert.ok(legal, f);
-    for (const must of ["https://makerworld.com/models/153096", "https://creativecommons.org/licenses/by-nc-sa/4.0/", "MIT", "GPL", "OFL"]) {
-      assert.ok(legal.includes(must), `${f}: the small print without ${must}`);
-    }
+    // no small print in the footer: the licenses live on the Sources page, which the footer links (Alex, 2026-12-02)
+    assert.doesNotMatch(foot, /class="lic"|class="legal"|creativecommons\.org/, f);
   }
 });
 
@@ -224,6 +219,12 @@ test("the Sources page carries the credits the footer gave up, and the play page
     for (const href of ["https://makerworld.com/models/153096", "https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project",
       "https://github.com/lxgw/LxgwWenKai", "https://fonts.google.com/noto", "https://www.freecad.org/", "https://github.com/xqbase/xqwlight"]) {
       assert.ok(credits.includes(`href="${href}"`), `${d}sources.html: ${href}`);
+    }
+    // the licenses the footer gave up: the model's and its author, the code's, the engine's GPL, the fonts'
+    const legal = (credits.match(/<h3 id="licenses">[\s\S]*?<p class="credit-note legal">([\s\S]*?)<\/p>/) || [])[1];
+    assert.ok(legal, `${d}sources.html: the licenses`);
+    for (const must of ["https://makerworld.com/models/153096", "https://creativecommons.org/licenses/by-nc-sa/4.0/", "MIT", "GPL", "OFL"]) {
+      assert.ok(legal.includes(must), `${d}sources.html: the licenses without ${must}`);
     }
     const note = (credits.match(/<p class="credit-note" id="xqwlight">([\s\S]*?)<\/p>/) || [])[1];  // the play menu's About the computer
     assert.ok(note, d);
