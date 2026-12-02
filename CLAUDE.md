@@ -482,7 +482,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
     the end; the last move as a chip that reads it out) and the context row (`#hud-ctx`, in a box of a fixed height so
     the board never moves: one thing at a time, two short lines at most, worked out from the state each time by
     `ctxState()`: the advisor's note, a hint (Play it, the move, its purpose in a line, Why), the piece looked at (its
-    top, name, moves, what it attacks), a passing word, check (將軍 with readings, Answer the check, How), the review's
+    top, name, moves, what it attacks; the name, with a quiet ⓘ, is a button to the piece's character card, js/charcard.js,
+    Learn's well floor, and its top opens the same: `.ctx-pc`, the row staying under the card), a passing word, check
+    (將軍 with readings, Answer the check, How), the review's
     verdict on the reader's last move, the result (將死 / 困斃 / 長將 / 和棋 with readings, Review the game). A warning
     takes the row from a verdict, which comes back when it's closed; an idea waits while a verdict or check is up. **The board
     does the pointing:** squares in words and the long sentences go only to the visually hidden live region
@@ -494,7 +496,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     otherwise grows away from the piece. On a narrow screen a piece's card sets its saying beside the lid's diagram and
     its rule across under them, and on a short phone its head closes up (play.css), so the longest card (the red
     elephant's, in English) fits 320 x 568 whole. Measured with every popover open (the hint's why, the advisor's note,
-    a move read out, every piece's card, the character card from a read-out) at 320 x 568, 375 x 667,
+    a move read out, every piece's card, the character card from a read-out and from the row) at 320 x 568, 375 x 667,
     390 x 844, 430 x 932 and 844 x 390, in EN, 繁 and 简: none scrolls inside, each within the screen. **One close for the tray** (play.js `closeOne()`,
     play-state.js `trayOpen`/`trayClose`/`closing`, tested): every view has the same × at its top right (44 px, a
     `.adv-x` with an aria-label; the tray's own listener handles them all, so a view adds none), and Escape, a tap on an

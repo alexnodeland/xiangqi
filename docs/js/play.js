@@ -1591,13 +1591,18 @@ function renderCtx() {
   if (k) { const b = hudCtx.querySelector(`[data-k="${k}"]`); if (b) b.focus({ preventScroll: true }); }
 }
 const CLOSE_X = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>';
+const INFO_ICON = '<svg class="ctx-i" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v4.6M10 6.4v.2"/></svg>';
 const VERDICT_WORD = { inaccuracy: t("Inaccuracy"), mistake: t("Mistake"), blunder: t("Blunder") };
 const CTX = {
   flash: () => `<p class="ctx-text ctx-flash">${flash}</p>`,
   // [top] Black chariot · 12 moves / attacks your [top] horse
   piece: ({ p }) => {
     const pos = current(game), l = look(pos, p.x, p.y), n = l.moves.length, mine = p.side === you;
-    let head = `<b>${esc(cap(name(p)))}</b> · ${esc(n === 0 ? t("no moves") : n === 1 ? t("1 move") : fill(t("{n} moves"), { n }))}`;
+    // the piece's name is a button to its character card (js/charcard.js, Learn's well floor: Alex, 2026-12-02), with a
+    // quiet ⓘ; its top beside it opens the same (play.css .ctx-pc). The row stays under the card
+    const ch = (W && W.pieces[p.side][p.kind]) || "";
+    let head = `<button type="button" class="xc ctx-pc" lang="${EN ? "en" : ZH_LANG}" aria-haspopup="dialog" aria-expanded="false" data-c="${esc(ch)}" data-side="${p.side}" data-kind="${p.kind}">` +
+      `<b>${esc(cap(name(p)))}</b>${INFO_ICON}</button> · ${esc(n === 0 ? t("no moves") : n === 1 ? t("1 move") : fill(t("{n} moves"), { n }))}`;
     if (mine && yourTurn()) {
       const x = analyse(pos, p.x, p.y).blocked.filter(b => b.why === "check" || b.why === "face").length;
       if (x) head += ` · ${esc(fill(t("{n} not allowed"), { n: x }))}`;
@@ -1643,6 +1648,8 @@ const CTX = {
   },
 };
 hudCtx.addEventListener("click", e => {
+  // the piece's top opens its character card, as its name does (one button for the keyboard: the name)
+  if (e.target.closest(".ctx-top")) { const n = hudCtx.querySelector("button.ctx-pc"); if (n) n.click(); return; }
   const b = e.target.closest("button");
   if (!b) return;
   const k = b.dataset.k;
