@@ -207,11 +207,13 @@ export function release(v) {
 }
 const loopsShown = new Map();  // video -> {poster, dataPoster, controls, url}
 // the loops played live over their still (js/loops.js, three.js and the set's models, loaded only as such a loop nears
-// the screen; js/terms.js gives the page three.js's import map for them); the others stay stills
-export const LIVE = new Set(["fold", "flyover", "assemble", "explode", "anatomy-side"]);
+// the screen; js/terms.js gives the page three.js's import map for them); the others stay stills. Not the explode:
+// loops.js's is the piece as printed now (story.js stands it, .obj[data-shot=explode]), and the video's, animate.py's
+// earlier one, would turn into it as it went live
+export const LIVE = new Set(["fold", "flyover", "assemble", "anatomy-side"]);
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let loops = null;
-const liveLoops = () => loops || (loops = import("./loops.js?v=881a37e1a7").catch(e => { loops = null; throw e; }));  // not kept if it fails
+const liveLoops = () => loops || (loops = import("./loops.js?v=119d3bf5c9").catch(e => { loops = null; throw e; }));  // not kept if it fails
 
 function still(v, url) {
   let s = loopsShown.get(v);

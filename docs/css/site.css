@@ -321,6 +321,8 @@ p{max-width:66ch}
 .obj .poster :is(img,i){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .obj .poster i{background:var(--obj-shade);-webkit-mask:center/cover no-repeat;mask:center/cover no-repeat}
 .obj.is-in .poster{opacity:0}
+/* the explode's still (render/objects.py; the Build page's .obj[data-shot=explode]): its shadow's mask */
+.poster.explode i{-webkit-mask-image:url(../img/obj/explode-shadow.webp);mask-image:url(../img/obj/explode-shadow.webp)}
 .obj > canvas{transition:opacity .45s ease}
 .obj:not(.is-in) > canvas{opacity:0}
 /* --- a loupe: a close look at a surface (a rim, a well floor, the guide), cropped round like the pieces, not a
@@ -494,6 +496,15 @@ video.wide{width:100%;border-radius:var(--r-2xl);background:var(--media);margin-
 .story-obj.is-in .poster{opacity:0}
 .story-obj .poster img{object-fit:contain}
 .story-obj .poster i{-webkit-mask-size:contain;mask-size:contain}
+/* the explode's leaders: where the print stops, hairlines to the steel disc and the magnet while the parts are apart
+   (story.js places them each frame, from loops.js marks()); only where there's room: on a phone the words say it */
+.leaders{position:absolute;inset:0;z-index:2;pointer-events:none}
+.ld-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ld-lines line{stroke:var(--ink-soft);stroke-width:1;vector-effect:non-scaling-stroke}
+.leaders .ld{position:absolute;left:0;top:0;display:grid;font:400 var(--fs-xs)/1.3 var(--sans);color:var(--ink-soft);white-space:nowrap}
+.leaders .ld b{font-weight:700}
+.leaders :is(.ld,line){opacity:0}
+@media(max-width:479px){.leaders{display:none}}
 /* the chariot held aside (Build): the set takes a sideways drag to turn it (a vertical one still scrolls the page) */
 .story-obj > canvas.held{pointer-events:auto;cursor:grab;touch-action:pan-y}
 .story-obj > canvas.held:active{cursor:grabbing}

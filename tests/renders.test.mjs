@@ -262,35 +262,20 @@ test("the designs the renders are made and scored in are design.js's: the first 
   assert.match(read("render/theme.py"), /DESIGN = os\.environ\.get\("XQ_DESIGN", "default"\)/);
 });
 
-test("the live exploded piece is render/animate.py's explode(): its layers' travel, the steel inside, the turn and flip", () => {
-  const anim = read("render/animate.py"), ex = anim.slice(anim.indexOf("def explode():"), anim.indexOf("def fold():"));
-  const loops = read("docs/js/loops.js"), shot = loops.slice(loops.indexOf("  explode: {"), loops.indexOf("// the start position"));
-  assert.match(ex, /n = 6 \* FPS/); assert.match(shot, /frames: 6 \* FPS, exposure: -0\.7/);
-  assert.match(ex, /spin\.location = \(0, 0, 0\.022\)/); assert.match(shot, /spin\.position\.z = 0\.022/);
-  assert.match(ex, /piece_parts\(M, "black", "Chariot", spin\)/); assert.match(shot, /model\("black-chariot"\)/);
-  // how far each layer travels, and the steel parts as the script makes them
-  assert.ok(ex.includes('out = {"glyph": (0, 0, 16), "disc": (0, 0, 9), "bottom": (0, 0, -9), "body": (0, 0, 0), "text": (0, 0, 0)}'));
-  assert.ok(shot.includes("const out = { glyph: 16, disc: 9, bottom: -9 };"));
-  assert.ok(ex.includes("radius=2.0 * S, depth=6.0 * S, location=(0, 0, -0.8 * S)")); assert.ok(shot.includes("cylinder(2.0, 6.0, -0.8)"));
-  assert.ok(ex.includes("radius=6.35 * S, depth=1.0 * S, location=(0, 0, 2.7 * S), vertices=96")); assert.ok(shot.includes("cylinder(6.35, 1.0, 2.7, 96)"));
-  assert.ok(ex.includes('key(magnet, "location", f, (0, 0, -18 * S * k))')); assert.ok(shot.includes("magnet.position.z = -18 * S * k"));
-  assert.ok(ex.includes('key(weight, "location", f, (0, 0, 5.5 * S * k))')); assert.ok(shot.includes("weight.position.z = 5.5 * S * k"));
-  assert.ok(ex.includes('key(parts["text"], "scale", f, (1 + 0.22 * k, 1 + 0.22 * k, 1))')); assert.ok(shot.includes("text.scale.set(mm * (1 + 0.22 * k), mm, mm * (1 + 0.22 * k))"), "widened on the node's own mm scale");
-  // when: together, apart, together; the turn while apart, then over to the underside and back
-  assert.ok(ex.includes("a, b, c, d = 1, int(0.18 * n), int(0.42 * n), int(0.62 * n)"));
-  assert.ok(ex.includes("for f, k in ((a, 0), (b, 0), (int(0.30 * n), 1), (c, 1), (d, 0), (n, 0)):"));
-  assert.ok(shot.includes("const apart = [[a, 0], [b, 0], [F(0.30), 1], [c, 1], [d, 0], [n, 0]];"));
-  for (const k of ['key(spin, "rotation_euler", a, (0, 0, 0))', 'key(spin, "rotation_euler", d, (0, 0, math.radians(360)))',
-    'key(spin, "rotation_euler", int(0.72 * n), (0, 0, math.radians(360)))', 'key(spin, "rotation_euler", int(0.82 * n), (math.pi, 0, math.radians(360)))',
-    'key(spin, "rotation_euler", int(0.90 * n), (math.pi, 0, math.radians(360)))', 'key(spin, "rotation_euler", n, (2 * math.pi, 0, math.radians(360)))']) assert.ok(ex.includes(k), k);
-  assert.ok(shot.includes("const turnX = [[a, 0], [d, 0], [F(0.72), 0], [F(0.82), Math.PI], [F(0.90), Math.PI], [n, 2 * Math.PI]];"));
-  assert.ok(shot.includes("const turnZ = [[a, 0], [d, 2 * Math.PI], [F(0.72), 2 * Math.PI], [F(0.82), 2 * Math.PI], [F(0.90), 2 * Math.PI], [n, 2 * Math.PI]];"));
-  assert.match(ex, /camera\(Vector\(\(0\.0, -0\.13, 0\.062\)\), \(0, 0, 0\.025\), lens=55\)/);
-  assert.match(shot, /camera: \[\[0\.0, -0\.13, 0\.062\], \[0, 0, 0\.025\], 55\]/);
-  // its layers are the model's own meshes
-  const glb = readFileSync(new URL("../docs/models/black-chariot.glb", import.meta.url));
-  const names = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()).nodes.map(n => n.name);
-  for (const p of ["glyph", "disc", "bottom", "body", "text"]) assert.ok(names.includes(`black-chariot-${p}`), p);
+test("the live exploded piece is the print: three sections cut at the pauses, the steel disc and the magnet", () => {
+  // Alex, 2026-12-01: not the colours parting, but the slices at the pauses and the disc and magnet put in. (The
+  // original video, render/animate.py's explode(), is still the earlier one: a Blender re-render will follow.)
+  const loops = read("docs/js/loops.js"), shot = loops.slice(loops.indexOf("  explode: {"), loops.indexOf("  story: {"));
+  assert.match(shot, /const P = await printed\("black", dress, zUp\)/);
+  assert.match(loops, /const sliced = zUp\(await model\(`\$\{side\}-chariot-sliced`\)\);/);
+  assert.match(loops, /opens: \["s3", "magnet", "s2", "disc"\], closes: \["disc", "s2", "magnet", "s3"\]/, "apart last made first, closed in build order");
+  // never played live over animate.py's video (its poster and the video are the earlier explode): it stands instead
+  assert.ok(!/"explode"/.test(read("docs/js/renders.js").match(/export const LIVE = new Set\((\[[^\]]*\])\);/)[1]));
+  for (const side of ["red", "black"]) {
+    const glb = readFileSync(new URL(`../docs/models/${side}-chariot-sliced.glb`, import.meta.url));
+    const names = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()).nodes.map(n => n.name);
+    for (const s of ["s1", "s2", "s3"]) assert.ok(names.includes(s), `${side} ${s}`);
+  }
 });
 
 test("the Build page's live turning piece is render/anatomy.py's, laid on the lineage tiles' cream as src/site_assets.py lays it", () => {

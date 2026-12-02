@@ -15,7 +15,7 @@ page fills with its own shade (--obj-shade), as the live views' catchers are.
 
   piece       the black chariot standing on the table, as the landing page's piece viewer first shows it
   board-open  the open board turned over, trays up and empty, as the fold viewer first shows it
-  explode     the black chariot apart (animate.py's explode at its key frame), as the Build chapter's loop
+  explode     the black chariot as the printer makes it, apart (loops.js SHOTS.explode at its key frame)
 """
 
 import json
@@ -53,7 +53,10 @@ PIECE_H = _P["PIECE_H"]
 # the room's light (three's RoomEnvironment at 0.6) as an even grey world
 # a loop's camera on the page, where it stands free: animate.py's own, drawn back a little so nothing of the object is
 # cut by the picture's edge (docs/js/loops.js SHOTS[...].clearCamera, held equal by a test)
-CLEAR_CAMERA = {"explode": ((0.0, -0.106, 0.054), (0, 0, 0.0215))}
+CLEAR_CAMERA = {"explode": ((0.030, -0.0823, 0.0647), (0, 0, 0.0195))}
+# the chariot as printed, apart (loops.js PRINTED): how far each part lifts (mm, up in print orientation), and turns
+APART = {"s1": (0, 0), "disc": (2.5, -9), "s2": (16, 6), "magnet": (25, 11), "s3": (29, 14)}
+SLICES = arg("--slices", os.path.join(HERE, "..", "out", "pieces", "slices"))
 RIG = {"key": (-2.45, 1.18, 0.8), "fill": (0.9, 0.25, 0.28), "rim": (2.6, 0.45, 0.42), "world": 1.0, "soft": 9.0}
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -96,6 +99,8 @@ def mat(name, color, rough=0.55, metal=0.0):
 
 
 STEEL = mat("steel", (0.62, 0.62, 0.64), 0.25, 1.0)
+BRUSHED = mat("brushed", (0.40, 0.41, 0.43), 0.4, 1.0)  # the steel disc (loops.js PRINTED's)
+NICKEL = mat("nickel", (0.58, 0.56, 0.53), 0.18, 1.0)  # the magnet's plating
 
 
 def clear():
@@ -233,21 +238,28 @@ for shot in SHOTS:
         camera(loc, tgt, fov_y=32)
         lights(loc, tgt)
         shoot("board-open", WIDTH, WIDTH * 9 // 16)
-    elif shot == "explode":  # loops.js SHOTS.explode at its key frame, 51: apart, three fifths of its turn
-        spin = empty("spin")
-        spin.location.z = 0.022
-        u = (51 - 1) / (math.floor(0.62 * 144) - 1)
-        spin.rotation_euler = (0, 0, 2 * math.pi * u * u * (3 - 2 * u))
-        root, parts = piece("black", "chariot", spin)
-        for name, mm in (("glyph", 16), ("disc", 9), ("bottom", -9)):
-            parts[name].location.z = mm * S
-        parts["text"].scale = (1.22, 1.22, 1.0)
-        for r, depth, z in ((2.0, 6.0, -0.8 - 18), (6.35, 1.0, 2.7 + 5.5)):
-            bpy.ops.mesh.primitive_cylinder_add(radius=r * S, depth=depth * S, location=(0, 0, z * S), vertices=96)
+    elif shot == "explode":  # loops.js SHOTS.explode at its key frame: the chariot as printed, apart (PRINTED)
+        # turned over onto its top face, as it prints: the three sections cut at the pauses (src/slice_pieces.py),
+        # the steel disc over section 1's pocket, the magnet over section 2's, each part lifted and turned a little
+        flip = empty("flip")
+        flip.rotation_euler = (math.pi, 0, 0)
+        flip.location.z = 4.5 * S
+        sec = {k: empty(k, flip) for k in ("s1", "s2", "s3", "disc", "magnet")}
+        for f in sorted(os.listdir(SLICES)):
+            if f.startswith("black-chariot-") and f.endswith(".stl"):
+                load(os.path.join(SLICES, f), sec[f[:-4].split("-")[-1]]).data.materials.clear()
+                ob = bpy.context.selected_objects[0]
+                ob.data.materials.append(theme.material("black-chariot-" + f[:-4].split("-")[2]))
+                bpy.ops.object.shade_auto_smooth(angle=0.5)
+        for n, (r, h, zc), m in (("disc", (6.35, 1.0, 2.7), BRUSHED), ("magnet", (2.0, 6.0, -0.8), NICKEL)):
+            bpy.ops.mesh.primitive_cylinder_add(radius=r * S, depth=h * S, location=(0, 0, zc * S), vertices=128)
             c = bpy.context.object
-            c.data.materials.append(STEEL)
-            c.parent = spin
+            c.data.materials.append(m)
+            c.parent = sec[n]
             bpy.ops.object.shade_smooth()
+        for n, (lift, turn) in APART.items():  # up in print orientation is down the model's axis
+            sec[n].location.z = -lift * S
+            sec[n].rotation_euler.z = math.radians(turn)
         catcher(0.0)
         loc, tgt = CLEAR_CAMERA["explode"]
         camera(loc, tgt, lens=55)

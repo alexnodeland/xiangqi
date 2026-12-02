@@ -104,48 +104,23 @@ export const SHOTS = {
     },
   },
   explode: {
+    // the chariot as the printer makes it (Alex, 2026-12-01: "the slices at the pauses and the metal disc and the
+    // magnet being inserted"): turned over onto its top face, as it prints, it parts into the three sections the
+    // printer makes, cut at the two pauses (src/slice_pieces.py), with the steel disc and the magnet over the pockets
+    // they drop into; then it closes up in build order, as the print goes, and turns back. The cut faces show the
+    // print's walls and its grid infill. Seen three-quarters from above, so every cut face and pocket shows
     frames: 6 * FPS, exposure: -0.7, gain: 0.86,
-    // one small piece: the key's shadow drawn over a narrow cone, so its few centimetres get the map's detail, and
-    // softened to the area light's wide penumbra (EEVEE's) at that piece's height above the table
     shadow: { angle: 0.35, radius: 24 }, world: [[0.80, 0.78, 0.74], 0.6], plane: 4,
     lights: [[[0.25, -0.45, 0.6], [40, 0, 25], 45, 0.6], [[-0.5, 0.1, 0.4], [-20, -60, 0], 14, 0.8], [[0.0, 0.3, 0.7], [-25, 0, 0], 14, 0.8]],
-    camera: [[0.0, -0.13, 0.062], [0, 0, 0.025], 55],
-    // standing free on the page (stand()), in a 5:4 box: closer, and nothing of it touching the picture's edge
-    // (render/objects.py CLEAR_CAMERA, held equal); its shadow reaches about this far (metres)
-    clearCamera: [[0.0, -0.106, 0.054], [0, 0, 0.0215], 55], reach: 0.06,
-    /** One piece, the black chariot, comes apart into its layers (glyph, top disc, side text, body, the coin saying
-     * underneath, and the steel disc and magnet sealed inside), turns a full turn while apart, comes back together,
-     * flips to its underside and back: animate.py explode()'s keys, eased as Blender's. Its layers are the model's own
-     * meshes (black-chariot-glyph and the rest); the steel parts are plain cylinders, as the script makes them. */
+    camera: [[0.030, -0.0823, 0.0647], [0, 0, 0.0195], 55],
+    // standing free on the page (stand()), in a 5:4 box (render/objects.py CLEAR_CAMERA, held equal); its shadow
+    // reaches about this far (metres)
+    clearCamera: [[0.030, -0.0823, 0.0647], [0, 0, 0.0195], 55], reach: 0.06,
+    aspect: 1.25,  // render/objects.py's still (1600 x 1280): a box of any shape shows all of it
     async build({ root, dress, zUp }) {
-      const n = this.frames, F = x => Math.floor(x * n);
-      const spin = new THREE.Group(); spin.position.z = 0.022; root.add(spin);
-      const piece = zUp(await model("black-chariot")); dress(piece); spin.add(piece);
-      const part = name => piece.getObjectByName(`black-chariot-${name}`);
-      const text = part("text"), mm = text.scale.x;  // each layer's node holds the model's mm -> m scale: widen on it
-      const steel = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(0.62, 0.62, 0.64, THREE.LinearSRGBColorSpace), roughness: 0.25, metalness: 1 });
-      const cylinder = (r, depth, z, segments = 32) => {  // Blender's cylinder stands on z; three's on y
-        const holder = new THREE.Group(), m = new THREE.Mesh(new THREE.CylinderGeometry(r * S, r * S, depth * S, segments), steel);
-        m.rotation.x = Math.PI / 2; m.position.z = z * S; m.castShadow = m.receiveShadow = true;
-        holder.add(m); spin.add(holder);
-        return holder;
-      };
-      const magnet = cylinder(2.0, 6.0, -0.8), weight = cylinder(6.35, 1.0, 2.7, 96);
-      const a = 1, b = F(0.18), c = F(0.42), d = F(0.62);
-      const apart = [[a, 0], [b, 0], [F(0.30), 1], [c, 1], [d, 0], [n, 0]];  // 0 together, 1 apart
-      const out = { glyph: 16, disc: 9, bottom: -9 };  // mm along the piece's axis when apart
-      // the spin: a whole turn about z while apart (by d), then over about x to the underside and back
-      const turnZ = [[a, 0], [d, 2 * Math.PI], [F(0.72), 2 * Math.PI], [F(0.82), 2 * Math.PI], [F(0.90), 2 * Math.PI], [n, 2 * Math.PI]];
-      const turnX = [[a, 0], [d, 0], [F(0.72), 0], [F(0.82), Math.PI], [F(0.90), Math.PI], [n, 2 * Math.PI]];
-      return {
-        frame: f => {
-          const k = keyed(apart, f);
-          for (const [name, mm] of Object.entries(out)) part(name).position.y = mm * S * k;  // the model's y is the piece's axis
-          text.scale.set(mm * (1 + 0.22 * k), mm, mm * (1 + 0.22 * k));
-          magnet.position.z = -18 * S * k; weight.position.z = 5.5 * S * k;
-          spin.rotation.set(keyed(turnX, f), 0, keyed(turnZ, f), "ZYX");
-        },
-      };
+      const P = await printed("black", dress, zUp), h = new THREE.Group();
+      h.position.z = PIECE_HH * S; h.add(P.g); root.add(h);
+      return { frame: f => P.at((f - 1) / this.frames), marks: () => P.marks() };
     },
   },
   story: {
@@ -178,14 +153,11 @@ export const SHOTS = {
         const point = [st.x, st.y, R_K + T + PIECE_H / 2, st.rot];
         return { g, p, well, side, point, out: (c.y + 103.5) / 69 * 0.6 + (c.side === "black") * 0.4, in: (Math.abs(st.y) - 34.5) / 69 };
       }));
-      // the piece that comes apart: red's chariot on the near left corner, its layers the model's own nodes and its
-      // steel disc and magnet plain cylinders, as the explode loop has them
+      // the piece that comes apart: red's chariot on the near left corner, as the printer makes it (printed(): its
+      // three sections, the steel disc and the magnet), standing in for the whole model
       const X = ps.find(q => q.point[0] === FILES[0] && q.point[1] === -103.5);
-      const part = n => X.p.getObjectByName(`red-chariot-${n}`), text = part("text"), mm = text.scale.x;
-      const steel = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(0.62, 0.62, 0.64, THREE.LinearSRGBColorSpace), roughness: 0.25, metalness: 1 });
-      const cyl = (r, d, z) => { const h = new THREE.Group(), m = new THREE.Mesh(new THREE.CylinderGeometry(r * S, r * S, d * S, 64), steel);
-        m.rotation.x = Math.PI / 2; m.position.z = z * S; m.castShadow = true; h.add(m); h.visible = false; X.g.add(h); return h; };
-      const magnet = cyl(2.0, 6.0, -0.8), disc = cyl(6.35, 1.0, 2.7);
+      X.P = await printed("red", dress, zUp);
+      X.g.remove(X.p); X.g.add(X.P.g);
       // the sweep: each slot's colour and finish from the reader's own through the themes and back
       const base = Object.fromEntries(Object.entries(slotMat).map(([k, m]) => [k, { c: m.color.clone(), r: m.roughness, m: m.metalness }]));
       const looks = [base, ...sweep.map(t => Object.fromEntries(["board", "red", "black"].flatMap(g => t[g].map((x, i) =>
@@ -231,17 +203,16 @@ export const SHOTS = {
       };
       // the camera by T: where it stands, what it looks at, its lens (Blender's mm across the square)
       const orbit = a => [0.36 * Math.sin(a), -0.36 * Math.cos(a), 0.27];
-      // where the chariot comes apart: lifted off its point and held over the table beside the board, at the explode
-      // loop's height, the camera close and low as that loop's, the board out of the picture behind it
-      const X1 = [-0.245, 0.0, 0.022];
-      // the case closed, small and high in the frame: on the landing page it rests across the head's lower edge
+      // where the chariot is taken apart: on the table beside the board (its centre at its half height), the camera
+      // three-quarters above it, the board out of the picture behind
+      const X1 = [-0.245, 0.0, PIECE_H / 2 * S], XT = [X1[0], X1[1], 0.0195];
       const views = [[0, [0.416, -0.566, 0.246], [0.0453, -0.1133, -0.1097], 50], [1, [0, -0.316, 0.325], [0, -0.005, 0], 45],
         // the pieces out, the wells bare: down close over half A's lineage (Learn ends there), then back for Play
         [1.72, [0, -0.215, 0.235], [0, -0.06, 0], 45], [2.02, [0, -0.215, 0.235], [0, -0.06, 0], 45],
         [2.3, [0, -0.36, 0.47], [0, -0.01, 0], 40], [3, [0, -0.36, 0.47], [0, -0.01, 0], 40], [4, [0, -0.356, 0.325], [0, -0.008, 0], 48],
         [5, [-0.163, -0.331, 0.30], [0, -0.008, 0], 48], [5.2, [-0.26, -0.36, 0.30], [-0.13, -0.02, 0.02], 45],
-        [5.42, [X1[0], X1[1] - 0.115, X1[2] + 0.036], [X1[0], X1[1], X1[2] + 0.002], 45],
-        [5.85, [X1[0], X1[1] - 0.115, X1[2] + 0.036], [X1[0], X1[1], X1[2] + 0.002], 45], [6, [...orbit(0)], [0, 0, 0], 45]];
+        [5.42, [XT[0] + 0.022, XT[1] - 0.124, XT[2] + 0.067], XT, 45],
+        [5.85, [XT[0] + 0.022, XT[1] - 0.124, XT[2] + 0.067], XT, 45], [6, [...orbit(0)], [0, 0, 0], 45]];
       const lerp3 = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f);
       let tilt = 0, yaw = 0, over = 0;
       return {
@@ -257,22 +228,18 @@ export const SHOTS = {
             if (t < 2) at(q, q.well, q.side, ss(1.05 + 0.55 * q.out, 1.4 + 0.55 * q.out, t), 46);
             else at(q, q.side, q.point, ss(3.05 + 0.55 * q.in, 3.4 + 0.55 * q.in, t), 52);
           }
-          // the chariot: lifted from its point and carried forward over the table in front of the board, apart there,
-          // together, and set back down on its point
-          const up = ss(5.08, 5.3, t) - ss(5.86, 6, t), k = ss(5.44, 5.58, t) - ss(5.72, 5.85, t);
+          // the chariot: lifted from its point and set on the table beside the board, then through its print (turned
+          // over, apart, closed, turned back), in the reader's hand while it's held there, and set back on its point
+          const up = ss(5.08, 5.3, t) - ss(5.86, 6, t);
           X.g.position.x += (X1[0] - X.g.position.x) * up; X.g.position.y += (X1[1] - X.g.position.y) * up;
           X.g.position.z += (X1[2] - X.g.position.z) * up;
-          for (const [n, d] of [["glyph", 16], ["disc", 9], ["bottom", -9]]) part(n).position.y = d * S * k;
-          text.scale.set(mm * (1 + 0.22 * k), mm, mm * (1 + 0.22 * k));
-          magnet.visible = disc.visible = k > 0.001;
-          magnet.position.z = -18 * S * k; disc.position.z = 5.5 * S * k;
-          // and in the reader's hand while it's held there: turned by a drag or the arrow keys, turned over by the button
           const held = ss(5.32, 5.42, t) - ss(5.8, 5.88, t);
-          X.g.rotation.set(Math.PI * over * held, 0, 2 * Math.PI * ss(5.44, 5.85, t) + yaw * held, "ZYX");
+          X.P.at(Math.max(0, Math.min(1, (t - 5.3) / 0.56)), { over: over * held, spin: yaw * held });
           colour(t);
         },
         // the board on edge as it turns over throws its shadow far: shorter and lighter then
         shadow: () => 1 - 0.8 * tilt,
+        marks: () => X.P.marks(),
         /** The chariot held aside (Build): turned by yaw radians, and over (1) or not (0). */
         hand: (y, o) => { yaw = y; over = o; },
         camera: f => {
@@ -321,6 +288,82 @@ export function keyed(keys, f) {
     if (f >= f0 && f <= f1) { const u = (f - f0) / Math.max(1, f1 - f0); return a0 + (a1 - a0) * u * u * (3 - 2 * u); }
   }
   return keys[keys.length - 1][1];
+}
+
+// --- a chariot as the printer makes it ---------------------------------------------------------------------------------
+// The pieces print top face down and pause twice (src/pieces.py PIECE_PAUSES): at 2.6 mm the steel disc drops into its
+// pocket, at 8.6 mm the magnet into its own; so the printer makes three sections (src/slice_pieces.py cuts the model
+// there: docs/models/<side>-chariot-sliced.glb, nodes s1, s2, s3, each with its inlays fused in it, as printed). At(u),
+// u from 0 to 1 a whole cycle: upright; turned over onto its top face, as it prints; apart, the last made first (the
+// cap, the magnet, section 2, the disc), each turning a little as it rises, like leaves lifting; held; closed again in
+// build order, each part falling into place faster as it lands (a precise click: the disc into section 1's pocket,
+// section 2 onto it, the magnet into section 2's pocket, the cap over all); turned back. All in mm along the piece's
+// own axis (the model's y), the piece's centre on the table at its half height.
+const PIECE_R = 10.7, PIECE_HH = PIECE_H / 2;
+export const PRINTED = {
+  pauses: [2.6, 8.6],  // print z, mm: PIECE_PAUSES
+  // where each part lifts to when apart (mm, up in print orientation) and how far it turns about the axis (degrees)
+  // the disc hovers just over section 1's open pocket, its face clear; the magnet just over section 2's
+  apart: { s1: [0, 0], disc: [2.5, -9], s2: [16, 6], magnet: [25, 11], s3: [29, 14] },
+  // when in its cycle (0 to 1): upright and held, the reader's anchor; turned over; each part apart (the last made
+  // first); held; each closed (build order); turned back
+  cycle: { turn: [0.14, 0.24], open: [0.26, 0.42, 0.04], close: [0.64, 0.74, 0.05], back: [0.89, 0.97] },
+  opens: ["s3", "magnet", "s2", "disc"], closes: ["disc", "s2", "magnet", "s3"],
+  disc: [6.35, 1.0, 2.7], magnet: [2.0, 6.0, -0.8],  // radius, height, centre (mm along the axis, top face up)
+};
+async function printed(side, dress, zUp) {
+  const sliced = zUp(await model(`${side}-chariot-sliced`));
+  sliced.traverse(o => { o.name = o.name.replace(/(body|text|disc|glyph|bottom)[._]?\d+$/, "$1"); });
+  dress(sliced);
+  const inner = sliced.children[0];  // the model's own frame (y up: the piece's axis)
+  const parts = Object.fromEntries(["s1", "s2", "s3"].map(n => [n, inner.getObjectByName(n)]));
+  // the steel disc, brushed, and the magnet, nickel-plated: plain cylinders at their measured sizes
+  // (the room's bright ceiling, mirrored whole in a face looking up, made it a white disc: it takes less of the room,
+  // userData.room, which the scene gives it as its own envMap, and its brushing catches the key light)
+  const steel = new THREE.MeshPhysicalMaterial({ color: new THREE.Color().setRGB(0.36, 0.37, 0.39, THREE.LinearSRGBColorSpace), metalness: 1, roughness: 0.55,
+    anisotropy: 0.85 });
+  steel.userData.room = 0.6;
+  const nickel = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(0.58, 0.56, 0.53, THREE.LinearSRGBColorSpace), metalness: 1, roughness: 0.18 });
+  for (const [n, mat] of [["disc", steel], ["magnet", nickel]]) {
+    const [r, h, y] = PRINTED[n], m = new THREE.Mesh(new THREE.CylinderGeometry(r * S, r * S, h * S, 96), mat);
+    m.position.y = y * S; m.castShadow = m.receiveShadow = true; m.name = n;
+    const holder = new THREE.Group(); holder.add(m); inner.add(holder); parts[n] = holder;
+  }
+  for (const [n, o] of Object.entries(parts)) o.userData.y0 = o.position.y;
+  const g = new THREE.Group(); g.add(sliced);
+  const seg = (u, a, b) => Math.max(0, Math.min(1, (u - a) / (b - a)));
+  const inOut = x => x * x * (3 - 2 * x), out = x => 1 - (1 - x) ** 3, into = x => x * x * x;
+  return {
+    g, parts,
+    /** The cycle at u (0 to 1); over: an extra half turn the reader gives it (0 or 1); spin: radians about the table. */
+    at(u, { over = 0, spin = 0 } = {}) {
+      const C = PRINTED.cycle, flip = inOut(seg(u, ...C.turn)) - inOut(seg(u, ...C.back));
+      const th = Math.PI * (flip + over);
+      // turned about its own centre, lifted just clear of the table as a hand turns it
+      g.rotation.set(th, 0, spin, "ZYX");
+      g.position.z = (PIECE_R * Math.abs(Math.sin(th)) + PIECE_HH * Math.abs(Math.cos(th)) - PIECE_HH) * S;
+      const up = Math.cos(th);  // which way the table's up runs along the piece's axis: down it, turned over
+      let apartness = 0;
+      for (const [n, [lift, turn]] of Object.entries(PRINTED.apart)) {
+        const i = PRINTED.opens.indexOf(n), j = PRINTED.closes.indexOf(n);
+        const k = n === "s1" ? 0 : out(seg(u, C.open[0] + C.open[2] * i, C.open[1] + C.open[2] * i)) *
+          (1 - into(seg(u, C.close[0] + C.close[2] * j, C.close[1] + C.close[2] * j)));
+        apartness = Math.max(apartness, k);
+        const o = parts[n];
+        o.position.y = o.userData.y0 + up * lift * k * S;
+        o.rotation.y = turn * k * Math.PI / 180;
+      }
+      this.apart = apartness;
+    },
+    /** Where the disc and the magnet are (world, the side toward the page's right), and how far apart the piece is:
+     * what the leaders point at. */
+    marks() {
+      const v = n => { const w = new THREE.Vector3(); parts[n].children[0].getWorldPosition(w); return w; };
+      const d = v("disc"), m = v("magnet");
+      d.x += PRINTED.disc[0] * S; m.x += PRINTED.magnet[0] * S;
+      return { disc: d, magnet: m, k: this.apart || 0 };
+    },
+  };
 }
 
 // --- shared: the renderer, the loaders, the models -------------------------------------------------------------------
@@ -541,6 +584,7 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
   const zUp = obj => { const g = new THREE.Group(); obj.rotation.x = Math.PI / 2; g.add(obj); return g; };
   const motion = await D.build({ root, dress, zUp, cells, slotMat, sweep });
   root.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  ownRoom(root, scene);
   // the catcher: the table, seen only where a shadow falls on it
   const reach = D.reach || 0.3;
   const catcher = new THREE.Mesh(new THREE.PlaneGeometry(reach * 14, reach * 14),
@@ -617,6 +661,12 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
     /** Draw the loop p of the way through (0 to 1). */
     at(p) { draw(1 + Math.max(0, Math.min(1, p)) * (D.frames - 1)); },
     shade(rgba) { setShade(rgba); draw(F); },
+    /** What the leaders point at, on the canvas (CSS px), and how far apart the piece is; null for a shot without. */
+    marks() {
+      if (!motion.marks) return null;
+      const m = motion.marks(), at = v => { const p = v.clone().project(camera); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; };
+      return { disc: at(m.disc), magnet: at(m.magnet), k: m.k };
+    },
     /** A piece the reader holds (the shot's own, if it has one): turned by yaw radians, and over or not. */
     hand(yaw, over) { if (motion.hand) { motion.hand(yaw, over); draw(F); } },
     /** Give it all back: geometry, materials, the room's light, and the context itself. */
@@ -626,6 +676,16 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
       pm.dispose(); r.dispose(); r.forceContextLoss();
     },
   };
+}
+
+// a material that takes less of the room than the scene gives (userData.room): the scene's environment as its own envMap,
+// since three.js gives every material without one the scene's environmentIntensity
+function ownRoom(root, scene) {
+  root.traverse(o => {
+    for (const m of o.isMesh ? [].concat(o.material) : []) if (m.userData.room !== undefined) {
+      m.envMap = scene.environment; m.envMapIntensity = m.userData.room * scene.environmentIntensity; m.needsUpdate = true;
+    }
+  });
 }
 
 // --- the page --------------------------------------------------------------------------------------------------------

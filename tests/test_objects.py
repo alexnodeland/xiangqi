@@ -68,3 +68,30 @@ def test_story_waits_for_a_fast_line_and_motion():
     assert not re.search(r"^import\b", src, re.M), "three.js and the models only by a dynamic import"
     assert "setInterval" not in src and not re.search(r"performance\.now\(\)[^\n]*frame\(", src)
     assert json.loads((DOCS / "data" / "studio.json").read_text(encoding="utf-8"))["themes"]
+
+
+def test_the_explode_is_the_print():
+    """The explode is the chariot as the printer makes it (Alex, 2026-12-01): src/slice_pieces.py cuts it at the two
+    print pauses src/pieces.py makes (and its build report records, where built), into three sections; loops.js PRINTED
+    and render/objects.py's still part them the same way, with the steel disc and the magnet, and the site's models
+    carry the three sections, each part named as the piece's own."""
+    src = (ROOT / "src" / "slice_pieces.py").read_text(encoding="utf-8")
+    loops = (DOCS / "js" / "loops.js").read_text(encoding="utf-8")
+    objs = (ROOT / "render" / "objects.py").read_text(encoding="utf-8")
+    pauses = tuple(float(x) for x in re.search(r"PAUSES = \(([\d.]+), ([\d.]+)\)", src).groups())
+    assert pauses == tuple(float(x) for x in re.search(r"pauses: \[([\d.]+), ([\d.]+)\]", loops).groups())
+    report = ROOT / "out" / "pieces" / "report.json"
+    if report.exists():
+        assert sorted(json.loads(report.read_text())["print_pauses_mm"].values()) == list(pauses)
+    js_block, py_block = loops.split("apart: {")[1].split("}")[0], objs.split("APART = {")[1].split("}")[0]
+    num = r"([\d.-]+), ([\d.-]+)"
+    apart_js = {k: (float(a), float(b)) for k, a, b in re.findall(r"(s1|s2|s3|disc|magnet): \[%s\]" % num, js_block)}
+    apart_py = {k: (float(a), float(b)) for k, a, b in re.findall(r'"(s1|s2|s3|disc|magnet)": \(%s\)' % num, py_block)}
+    assert apart_js == apart_py and len(apart_js) == 5, (apart_js, apart_py)
+    for side in ("red", "black"):
+        glb = (DOCS / "models" / ("%s-chariot-sliced.glb" % side)).read_bytes()
+        n = int.from_bytes(glb[12:16], "little")
+        nodes = [nd.get("name", "") for nd in json.loads(glb[20:20 + n])["nodes"]]
+        assert {"s1", "s2", "s3"} <= set(nodes), nodes
+        for part in ("body", "text", "disc", "glyph", "bottom"):
+            assert any(re.match(r"%s-chariot-%s([._]?\d+)?$" % (side, part), x) for x in nodes), (side, part)

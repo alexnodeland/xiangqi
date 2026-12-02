@@ -6,6 +6,10 @@ docs/models/<side>-<kind>.glb   one piece: body, side text, top disc, top glyph,
 docs/models/board.glb           two nodes, "halfA" and "halfB" (one mesh per printed part, named after its
                                 STL: board-river-A, ...), each pivoting on the hinge axis (x axis at the
                                 origin), so the site can fold the board by rotating halfA about x
+docs/models/<side>-chariot-sliced.glb   the chariot as the printer makes it (--only sliced, after
+                                src/slice_pieces.py): three nodes, "s1", "s2", "s3", the sections cut at the
+                                two print pauses, each with its parts named as the piece's own (Blender adds
+                                .001 to a repeated name; the site reads a mesh's slot from its name without it)
 """
 
 import os
@@ -81,6 +85,20 @@ for side in ("red", "black") if ONLY in (None, "pieces") else ():
                         ("glyph", SIDE[side]["glyph"]), ("bottom", SIDE[side]["text"])):
             load(os.path.join(VAR, "%s-%s.stl" % (name, part)), M[m], root)
         export(os.path.join(DST, name + ".glb"))
+
+SLICES = argv[argv.index("--slices") + 1] if "--slices" in argv else os.path.join(ROOT, "out", "pieces", "slices")
+for side in ("red", "black") if ONLY == "sliced" else ():
+    M = reset()
+    nodes = {k: empty("s%d" % k) for k in (1, 2, 3)}
+    name = "%s-chariot" % side
+    for part, m in (("body", "bronze"), ("text", SIDE[side]["text"]), ("disc", SIDE[side]["disc"]),
+                    ("glyph", SIDE[side]["glyph"]), ("bottom", SIDE[side]["text"])):
+        for k in (1, 2, 3):
+            path = os.path.join(SLICES, "%s-%s-s%d.stl" % (name, part, k))
+            if os.path.exists(path):
+                ob = load(path, M[m], nodes[k])
+                ob.name = "%s-%s" % (name, part)
+    export(os.path.join(DST, name + "-sliced.glb"))
 
 if ONLY in (None, "board"):
     M = reset()

@@ -92,9 +92,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
     pieces carried out and set on the table beside it, red to the left, the wells' lineage bare and seen close; 3 the open board
     turned over in the hands (briefly on edge, its shadow lighter), face up on its feet; 4 the pieces arcing onto their
     points, set up; then the colourway through the studio's themes and home (4 to 5: each held, the next wiping across
-    file by file, never a colour between two, `uWipe` in the slots' shaders); the red chariot lifted off and held
-    over the table beside the board, apart into its layers with its steel disc and magnet and together again (5 to 6),
-    **in the reader's hand** while it's held (`.hand`: Turn it over, the arrow keys on it, or a sideways drag on the
+    file by file, never a colour between two, `uWipe` in the slots' shaders); the red chariot lifted off and set
+    on the table beside the board, and taken apart as it was printed (below) and closed again (5 to 6), with quiet
+    leaders to "2.6 mm / Steel disc" and "8.6 mm / Magnet" while it's apart (`.leaders`, placed each frame from
+    loops.js `marks()`; hidden below 480 px), **in the reader's hand** while it's held (`.hand`: Turn it over, the arrow keys on it, or a sideways drag on the
     set; WCAG 2.5.7), set back; and a slow orbit (6 to 7) as the colophon comes. The camera's poses are in the shot
     (`views`), in a square frame that every box keeps whole (stand()'s `aspect: 1`, as the stills' `object-fit:
     contain`). **Two halves round the river**: Learn and Play in `#story`, the river slab between (nothing ever over
@@ -120,6 +121,30 @@ site use the custom domain, and `tests/test_site.py` holds that.
     1.1 s unthrottled). On a phone the stage's ground (words pass under it) lies below the part over the head until it
     sticks (`.stuck`), and `#story` lets taps through to the head's stops and buttons. Measured (Fast 3G + 4x CPU, 390 px): words, buttons and the first still at 2.2 s, the H1 in its font 4.6 s,
     546 kB before any interaction, CLS 0.007, no models; unthrottled, the live set at 2.1 s.
+  - **The explode is the print** (Alex, 2026-12-01): the chariot taken apart the way the printer makes it, never its
+    colours parting. `src/slice_pieces.py` (uv: trimesh, shapely) cuts every part of a chariot (body and each inlay)
+    at the two print pauses of `src/pieces.py` `PIECE_PAUSES` (2.6 and 8.6 mm print z: the piece prints top face down,
+    so model z 1.9 and -4.1) into the three sections the printer makes, each keeping its inlays fused in it (the rim
+    text splits at 2.6 mm as it does in the print); each body cut face shows the 0.2 mm process
+    (`out/x2d/process-0.2.json`): four 0.22 mm wall loops as a solid ring at every perimeter, the 15 % grid infill at
+    45 degrees standing 0.45 mm proud of a floor, the disc's pocket (r 6.6) open in section 1, section 2's top solid
+    where the print bridges over the disc, the magnet's pocket open, the 0.4 mm cap solid. `render/export_glb.py --only
+    sliced` exports `docs/models/<side>-chariot-sliced.glb` (nodes `s1`, `s2`, `s3`; Blender suffixes repeated part
+    names, which loops.js strips). loops.js `PRINTED` and `printed()` are the motion, shared by `SHOTS.explode` and the
+    story's Build beat: upright and held (the anchor); turned over onto its top face as it prints; apart, the last made
+    first (cap, magnet, section 2, disc), each turning a little as it rises; held, the disc just over section 1's open
+    pocket and the magnet over section 2's; closed in build order, each part speeding into contact (a click); upright.
+    The steel disc is brushed (MeshPhysical anisotropy), the magnet nickel. render/objects.py's `explode` still is the
+    same pose (`APART`, `CLEAR_CAMERA`, held equal by `tests/test_objects.py`). The original video
+    (`media/explode.mp4`, render/animate.py) is still the earlier explode: re-rendering it is open.
+  - **Objects on other pages** (`.obj[data-shot]`, the Build page's explode): story.js plays the shot's loop calmly by
+    the clock while the object is the page's most visible and on screen, in the reader's design, its poster (a still of
+    render/objects.py's in `docs/img/obj/`, or the page's own drawing) until then; given back off screen. Held by the
+    page's pause button (`data-held`, the `xq:hold` event), its clock stops. With reduced motion, or on a slow line, only
+    for a reader with a design (one piece's model, about 0.6 MB with three.js, so the colours follow theirs), and with
+    reduced motion as one frame, never moving. A page that stands one needs three.js's import map in its head (as
+    index.html has) and `js/story.js` as a module; its `.leaders` markup (index.html's) is optional. The explode is not
+    among renders.js's `LIVE` loops: animate.py's video and its passes are the earlier explode.
   - **Every model stands on the page as an object** (`.obj`, DIRECTION.md "Objects on the substrate"): a clear canvas
     with no frame, box or radius, and only the object's own shadow on the page, on a three.js ShadowMaterial catcher
     at its foot in the page's shade (`--obj-shade`, read off an `.obj-shade` probe, so it follows the mode and the
