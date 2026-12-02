@@ -1,0 +1,63 @@
+{
+ "shot": "obj-pieces-turn-red-horse",
+ "w": 1200,
+ "h": 292,
+ "rough": [
+  0.26,
+  0.5,
+  0.88
+ ],
+ "encoding": "sqrt(x / (1 + x)), 8 bits",
+ "lut": {
+  "n": 33,
+  "lo": -12.0,
+  "hi": 6.0
+ },
+ "slots": [
+  "board1",
+  "board2",
+  "board3",
+  "red1",
+  "red2",
+  "red3",
+  "black1",
+  "black2",
+  "black3"
+ ],
+ "features": [
+  "side",
+  "saying",
+  "river",
+  "palace",
+  "numbers",
+  "talk",
+  "lineage",
+  "guide"
+ ],
+ "flat": null,
+ "key": null,
+ "alpha": true,
+ "bytes": {
+  "diff.webp": 8234,
+  "bg.webp": 16164,
+  "alpha.webp": 8204,
+  "gloss-lo.webp": 25604,
+  "gcol-lo.webp": 6512,
+  "gloss-mid.webp": 22494,
+  "gcol-mid.webp": 5386,
+  "gloss-hi.webp": 12950,
+  "gcol-hi.webp": 4294,
+  "slots-board.webp": 56,
+  "slots-red.webp": 33808,
+  "slots-black.webp": 56,
+  "feat-a.webp": 9764,
+  "feat-b.webp": 56,
+  "feat-c.webp": 56,
+  "lut.png": 8182,
+  "total": 161820
+ },
+ "probe": [
+  579,
+  146
+ ]
+}

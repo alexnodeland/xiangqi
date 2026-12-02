@@ -16,6 +16,19 @@ page fills with its own shade (--obj-shade), as the live views' catchers are.
   piece       the black chariot standing on the table, as the landing page's piece viewer first shows it
   board-open  the open board turned over, trays up and empty, as the fold viewer first shows it
   explode     the black chariot as the printer makes it, apart (loops.js SHOTS.explode at its key frame)
+
+and the Build page's five prints (print.html #dl), each from its own render's camera (render_pieces.py,
+render_board.py), drawn in to the object and its shadow (CROP):
+
+  pieces-coupon              print 1: the four test pieces, three-quarters from above
+  hinge-coupon               print 2: the hinge test turned over, trays up, its lid half folded 60 degrees,
+                             three-quarters from the front left
+  pieces-turn-red-horse      print 3: the red horse turned four ways, every label to the camera
+  pieces-turn-black-general  print 4: the black general, the same
+  board-closed               print 5: the case shut
+
+render/passes.py renders the same scenes as passes (its obj-<shot> shots), so js/renders.js shows each in the reader's
+design: it catches the render without the catcher (<shot>-object.png), the object alone with its alpha.
 """
 
 import json
@@ -44,9 +57,11 @@ OUT = arg("--out", os.path.join(HERE, "objects"))
 SAMPLES = int(arg("--samples", "256"))
 WIDTH = int(arg("--width", "1600"))
 SHOTS = [s for s in arg("--shots", "piece,board-open,explode").split(",") if s]
+# each print's camera's whole frame and half as much again round it (-0.25 to 1.25 of it), to measure CROP from
+UNCROPPED = "--uncropped" in argv
 S = 0.001
 _P = json.load(open(os.path.join(B, "report.json")))["params"]
-PIECE_H = _P["PIECE_H"]
+PIECE_H, T = _P["PIECE_H"], _P["T"]
 
 # the light, in radians against the camera's own bearing (0: from the camera's side) and above the table: docs/js/
 # viewer.js KEY and its fill and rim; strengths as three.js's (a sun's W/m2 is a directional light's intensity), and
@@ -58,6 +73,19 @@ CLEAR_CAMERA = {"explode": ((0.030, -0.0823, 0.0647), (0, 0, 0.0195))}
 APART = {"s1": (0, 0), "disc": (2.5, -9), "s2": (16, 6), "magnet": (25, 11), "s3": (29, 14)}
 SLICES = arg("--slices", os.path.join(HERE, "..", "out", "pieces", "slices"))
 RIG = {"key": (-2.45, 1.18, 0.8), "fill": (0.9, 0.25, 0.28), "rim": (2.6, 0.45, 0.42), "world": 1.0, "soft": 9.0}
+# each print's still drawn in from its render's whole frame to the object and its shadow (left, bottom, right, top,
+# as shares of that frame, past its edges where the object is): the object with 7 % of its larger side round it, and
+# its visible shadow with 2 % (measured from an --uncropped render). The camera stays where it stood; only its lens
+# and shift change, so the still is that render, closer, with the room an object on the page needs
+CROP = {
+    "pieces-coupon": (-0.045, 0.166, 1.075, 0.852),
+    "hinge-coupon": (0.111, -0.031, 0.902, 0.855),
+    "pieces-turn-red-horse": (-0.028, 0.141, 1.027, 0.888),
+    "pieces-turn-black-general": (-0.028, 0.141, 1.027, 0.888),
+    "board-closed": (0.100, 0.108, 0.936, 0.815),
+}
+# the hinge test half folded: its lid (half B) turned this far about the hinge, toward shut
+HINGE_FOLD = 60
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -134,12 +162,20 @@ def piece(side, kind, parent):
     return root, parts
 
 
-def board(parent):
+def board(parent, prefix="board-"):
+    """Both halves, each under its own empty (half B is the lid: the guide is in it, the lineage in half A). A part
+    of another model of the board (the hinge test's hinge-coupon-*.stl) takes the board's own name, so it is coloured
+    as the board's part and render/passes.py knows its slot."""
     halves = {"A": empty("halfA", parent), "B": empty("halfB", parent)}
     for f in sorted(os.listdir(B)):
-        if f.startswith("board-") and f.endswith(".stl"):
-            h = "B" if f[:-4].endswith("-B") else "A"
-            load(os.path.join(B, f), halves[h])
+        if f.startswith(prefix) and f.endswith(".stl"):
+            name = "board-" + f[len(prefix):-4]
+            h = "B" if name.endswith("-B") or name == "board-guide" else "A"
+            bpy.ops.wm.stl_import(filepath=os.path.join(B, f), global_scale=S)
+            ob = bpy.context.selected_objects[0]
+            ob.name = ob.data.name = name
+            ob.data.materials.append(theme.material(name) or STEEL)
+            ob.parent = halves[h]
     return halves
 
 
@@ -152,11 +188,15 @@ def box(root):
     return lo, hi
 
 
+CATCHER = mat("catcher", (0.8, 0.8, 0.8), 0.9)  # render/passes.py reads every model's material, the catcher's too
+
+
 def catcher(z):
     bpy.ops.mesh.primitive_plane_add(size=20.0, location=(0, 0, z))
     c = bpy.context.object
     c.name = "catcher"
     c.is_shadow_catcher = True
+    c.data.materials.append(CATCHER)
     return c
 
 
@@ -165,7 +205,7 @@ def three(v):
     return Vector((v[0], -v[2], v[1]))
 
 
-def camera(loc, target, fov_y=None, lens=None):
+def camera(loc, target, fov_y=None, lens=None, ortho=None):
     bpy.ops.object.camera_add(location=loc)
     cam = bpy.context.object
     cam.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
@@ -173,11 +213,35 @@ def camera(loc, target, fov_y=None, lens=None):
     if fov_y:  # three.js's lens: a vertical angle, whatever the box's width
         cam.data.sensor_fit = "VERTICAL"
         cam.data.angle_y = math.radians(fov_y)
+    elif ortho:  # render_pieces.py's flat views: the frame's wider side, in metres
+        cam.data.type = "ORTHO"
+        cam.data.ortho_scale = ortho
     else:  # Blender's: across a 36 mm sensor's width
         cam.data.sensor_fit = "AUTO"
         cam.data.lens = lens
     scene.camera = cam
     return cam
+
+
+def crop(cam, w, h, box):
+    """The camera drawn in to a part of its frame (box: left, bottom, right, top, as shares of the w x h frame, and
+    past its edges where the object is): the same projection, closer (a longer lens or a smaller ortho scale, and a
+    shift). Returns the part's size in pixels, its wider side the frame's width."""
+    x0, y0, x1, y1 = box
+    fw, fh = x1 - x0, y1 - y0
+    pw, ph = w * fw, h * fh  # the part, in the frame's pixels
+    cx, cy = (x0 + x1) / 2 - 0.5, (y0 + y1) / 2 - 0.5
+    d = cam.data
+    assert d.sensor_fit == "AUTO" and w >= h, "a frame wider than tall, its lens across its width"
+    # the part's wider side, as a share of the frame's width (Blender's lens and shift are across the wider side)
+    side = fw if pw >= ph else fh * h / w
+    if d.type == "ORTHO":
+        d.ortho_scale *= side
+    else:
+        d.lens /= side
+    d.shift_x, d.shift_y = cx / side, cy * h / w / side
+    k = w / max(pw, ph)
+    return round(pw * k), round(ph * k)
 
 
 def lights(cam_loc, target):
@@ -208,6 +272,21 @@ def shoot(name, w, h):
         bpy.ops.render.render(write_still=True)
         print("wrote", scene.render.filepath)
     c.visible_camera = True
+
+
+def framed(name, w, h):
+    """Shoot a print's still: its render's camera drawn in to CROP (unless --uncropped)."""
+    w, h = crop(scene.camera, w, h, (-0.25, -0.25, 1.25, 1.25) if UNCROPPED else CROP[name])
+    shoot(name, w, h)
+
+
+def pieces_at(placed):
+    """Pieces standing on the table as render_pieces.py places them: (side, kind, x mm, y mm, turn in degrees)."""
+    for side, kind, x, y, turn in placed:
+        root, _ = piece(side, kind, None)
+        root.location = (x * S, y * S, PIECE_H / 2 * S)
+        root.rotation_euler = (0, 0, math.radians(turn))
+    catcher(0.0)
 
 
 def frame_three(lo, hi, dist, elev):
@@ -265,5 +344,39 @@ for shot in SHOTS:
         camera(loc, tgt, lens=55)
         lights(loc, tgt)
         shoot("explode", WIDTH, WIDTH * 4 // 5)
+    elif shot == "pieces-coupon":  # render_pieces.py's test print: four real pieces, 3/4 from above
+        pieces_at([("black", "general", -40.5, 0, -20), ("red", "horse", -13.5, 0, 70),
+                   ("red", "chariot", 13.5, 0, 160), ("black", "soldier", 40.5, 0, 250)])
+        camera(Vector((0.03, -0.17, 0.11)), (0, 0, 0.003), lens=70)
+        lights((0.03, -0.17, 0.11), (0, 0, 0.003))
+        framed(shot, WIDTH, WIDTH * 10 // 18)
+    elif shot in ("pieces-turn-red-horse", "pieces-turn-black-general"):  # render_pieces.py: one piece four ways
+        side, kind = shot.split("-")[2:]
+        pieces_at([(side, kind, (col - 1.5) * 25.0, 0, -phi) for col, phi in enumerate((0, 90, 180, 270))])
+        camera(Vector((0, -0.40, 0.11)), (0, 0, 0.004), ortho=0.106)
+        lights((0, -0.40, 0.11), (0, 0, 0.004))
+        framed(shot, WIDTH, WIDTH * 620 // 1800)
+    elif shot == "board-closed":  # render_board.py: half A folded under half B about the hinge, the case on the table
+        case = empty("case")
+        case.location = (0, 0, T * S)
+        halves = board(case)
+        halves["A"].rotation_euler = (math.pi, 0, 0)
+        catcher(0.0)
+        camera(Vector((0.30, -0.30, 0.25)), (0, 0.06, 0.005), lens=55)
+        lights((0.30, -0.30, 0.25), (0, 0.06, 0.005))
+        framed(shot, WIDTH, WIDTH * 2 // 3)
+    elif shot == "hinge-coupon":  # the hinge test as the fold loop holds the case: turned over, trays up; its lid
+        # (half B) turned HINGE_FOLD degrees about the hinge toward shut, half A on the table
+        flip = empty("flip")
+        flip.rotation_euler = (0, math.pi, 0)
+        halves = board(flip, prefix="hinge-coupon-")
+        halves["B"].rotation_euler = (math.radians(-HINGE_FOLD), 0, 0)
+        lo, hi = box(flip)
+        flip.location.z = -lo.z
+        catcher(0.0)
+        loc, tgt = (-0.105, -0.150, 0.115), (0.0, 0.004, 0.012)
+        camera(Vector(loc), tgt, lens=60)
+        lights(loc, tgt)
+        framed(shot, WIDTH, WIDTH * 10 // 16)
     else:
         raise SystemExit("no shot %s" % shot)

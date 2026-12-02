@@ -277,7 +277,7 @@ document.querySelectorAll("details.langs").forEach(d => {
       map.textContent = JSON.stringify(THREE_MAP);
       document.head.append(map);
     }
-    import("./renders.js?v=69ce1d5165").then(m => m.start({ forAll: RENDERS_FOR_ALL })).catch(() => videos().forEach(release));
+    import("./renders.js?v=c6fd3963ab").then(m => m.start({ forAll: RENDERS_FOR_ALL })).catch(() => videos().forEach(release));
   };
   if (want()) go();
   else {  // a design saved or shown later: on this page (design.js) or in another tab (the studio's)

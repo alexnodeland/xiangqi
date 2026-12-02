@@ -5,10 +5,10 @@ rebuild it in any studio design (docs/js/renders.js).
         [--modes lut,orig,default,strong,strong-off,passes] [--width 1200] [--samples 1024] [--frames 1-168[:12]]
         [--rough 0.26,0.5,0.88] [--root CHECKOUT]
 
-A shot is its script's own scene, exactly: this runs the script (render_board.py, render_pieces.py, anatomy.py or
-animate.py, from --root's render/, whose out/ holds the models) with its render call caught. At the shot's render
-the materials are reassigned by the models' own names (board-field-A, red-horse-text: a slot and an inscription
-each, data/studio.json) and every mode is rendered into DIR/<shot>/:
+A shot is its script's own scene, exactly: this runs the script (render_board.py, render_pieces.py, anatomy.py,
+animate.py or objects.py, from --root's render/, whose out/ holds the models) with its render call caught. At the
+shot's render the materials are reassigned by the models' own names (board-field-A, red-horse-text: a slot and an
+inscription each, data/studio.json) and every mode is rendered into DIR/<shot>/:
 
 - lut: Blender's view transform for the shot (AgX, its look, its exposure) as a 3D LUT over a log2 shaper
 - orig: the script's own materials (and, in slots.json, the material it gives each slot); default, strong: the
@@ -62,10 +62,17 @@ SHOTS = {
     "assemble": ("animate.py", ["--only", "assemble"], "assemble"),
     "explode": ("animate.py", ["--only", "explode"], "explode"),
 }
+# the objects standing on the page (render/objects.py, docs/img/obj/<shot>.webp): obj-<shot>, each its render without
+# the catcher (the object alone, with its alpha); one run of the script makes them all
+OBJECTS = ["pieces-coupon", "hinge-coupon", "pieces-turn-red-horse", "pieces-turn-black-general", "board-closed",
+           "explode"]
+SHOTS.update({"obj-" + o: ("objects.py", ["--shots", ",".join(OBJECTS)], o + "-object.png") for o in OBJECTS})
 # a loop's key frame: the still that stands for it until its live loop takes over (docs/js/loops.js starts there)
 KEY = {"fold": 50, "flyover": 1, "assemble": 134, "explode": 51}
 # a site still laid on a flat colour rather than rendered on one (src/site_assets.py): the lineage tiles' cream
 FLAT = {"anatomy-top": "#d8c3b2", "anatomy-bottom": "#d8c3b2", "anatomy-side": "#d8c3b2"}
+# a still that stands on the page with its alpha (render/objects.py's): the browser keeps its coverage
+ALPHA = {"obj-" + o for o in OBJECTS}
 
 WANT = [s for s in (arg("--shots") or "").split(",") if s]
 assert WANT and all(s in SHOTS for s in WANT), "--shots: some of %s" % ", ".join(SHOTS)
@@ -206,7 +213,7 @@ def shoot(shot, animation):
                    round(b.inputs["Roughness"].default_value, 4), round(b.inputs["Metallic"].default_value, 4))
             k = "%s%d" % p[:2]
             assert slots.setdefault(k, mat) == mat, "%s: slot %s has two materials in the script" % (shot, k)
-    json.dump({"slots": slots, "flat": FLAT.get(shot), "key": KEY.get(shot)},
+    json.dump({"slots": slots, "flat": FLAT.get(shot), "key": KEY.get(shot), "alpha": shot in ALPHA},
               open(os.path.join(out, "slots.json"), "w"), indent=1)
     cache = {}
 

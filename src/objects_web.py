@@ -40,6 +40,19 @@ DITHER = 0  # the alpha plane codes noise dearly (2 kB a shadow becomes 20) and 
 os.makedirs(DST, exist_ok=True)
 
 
+def despeck(a, r=4):
+    """Coverage only near the object: Cycles' denoiser leaves specks of alpha (up to about 0.2) across the empty
+    frame, which the page would show as dots; anything more than r pixels from where the object is half there goes
+    (src/passes_pack.py does the same to the coverage it ships)."""
+    m = a > 0.5
+    for axis in (0, 1):
+        n = m.copy()
+        for d in range(1, r + 1):
+            n |= np.roll(m, d, axis) | np.roll(m, -d, axis)
+        m = n
+    return a * m
+
+
 def load(path):
     im = Image.open(path)
     a = np.asarray(im).astype(np.float64)
@@ -51,6 +64,7 @@ for f in sorted(os.listdir(SRC)):
         continue
     shot = f[:-4]
     full, obj = load(os.path.join(SRC, f)), load(os.path.join(SRC, shot + "-object.png"))
+    obj[..., 3] = despeck(obj[..., 3])
     a_full, a_obj = full[..., 3], obj[..., 3]
     shadow = np.clip((a_full - a_obj) / np.maximum(1.0 - a_obj, 1e-3), 0.0, 1.0) * (a_obj < 0.999)
     # the room's light, shut out by the object far across the table, darkens it by a breath: below FLOOR it would show

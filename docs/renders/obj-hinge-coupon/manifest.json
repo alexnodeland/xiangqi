@@ -1,0 +1,63 @@
+{
+ "shot": "obj-hinge-coupon",
+ "w": 1200,
+ "h": 840,
+ "rough": [
+  0.26,
+  0.5,
+  0.88
+ ],
+ "encoding": "sqrt(x / (1 + x)), 8 bits",
+ "lut": {
+  "n": 33,
+  "lo": -12.0,
+  "hi": 6.0
+ },
+ "slots": [
+  "board1",
+  "board2",
+  "board3",
+  "red1",
+  "red2",
+  "red3",
+  "black1",
+  "black2",
+  "black3"
+ ],
+ "features": [
+  "side",
+  "saying",
+  "river",
+  "palace",
+  "numbers",
+  "talk",
+  "lineage",
+  "guide"
+ ],
+ "flat": null,
+ "key": null,
+ "alpha": true,
+ "bytes": {
+  "diff.webp": 18552,
+  "bg.webp": 33044,
+  "alpha.webp": 9906,
+  "gloss-lo.webp": 97302,
+  "gcol-lo.webp": 13604,
+  "gloss-mid.webp": 57352,
+  "gcol-mid.webp": 11156,
+  "gloss-hi.webp": 24382,
+  "gcol-hi.webp": 8634,
+  "slots-board.webp": 48326,
+  "slots-red.webp": 82,
+  "slots-black.webp": 82,
+  "feat-a.webp": 82,
+  "feat-b.webp": 82,
+  "feat-c.webp": 29774,
+  "lut.png": 8182,
+  "total": 360542
+ },
+ "probe": [
+  600,
+  420
+ ]
+}

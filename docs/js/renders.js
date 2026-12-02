@@ -32,6 +32,7 @@ uniform vec3 alb[9]; uniform float rough[9], metal[9], off[8];
 uniform vec3 R;  // the glossy passes' roughnesses
 uniform vec4 flatColour;  // the flat colour a shot is laid on (display values; a = 1), or none (a = 0): not "flat", which
                           // GLSL ES 3.00 reserves (an interpolation qualifier), and the shader wouldn't compile
+uniform float keepAlpha;  // a shot that stands on the page (render/objects.py's): its coverage kept as the picture's alpha
 vec3 dec(vec3 y) { vec3 v = y * y; return v / max(1.0 - v, vec3(1e-4)); }
 vec3 view(vec3 x) {
   x = max(x, vec3(0.0));
@@ -65,6 +66,9 @@ void main() {
   if (flatColour.a > 0.5) {  // the render's coverage (its light premultiplied by it), laid on the colour as the site does
     float a = clamp(texture(tAlpha, uv).r, 0.0, 1.0);
     o = vec4(view(col / max(a, 1e-4)) * a + flatColour.rgb * (1.0 - a), 1.0);
+  } else if (keepAlpha > 0.5) {  // an object on the page: its own light, unpremultiplied, and its coverage
+    float a = clamp(texture(tAlpha, uv).r, 0.0, 1.0);
+    o = a < 0.002 ? vec4(0.0) : vec4(view(col / a), a);
   } else o = vec4(view(col), 1.0);
 }`;
 const TEX = ["diff", "bg", "gloss-lo", "gloss-mid", "gloss-hi", "gcol-lo", "gcol-mid", "gcol-hi", "slots-board", "slots-red",
@@ -105,7 +109,7 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 /** The shot in these materials (by slot) with these inscriptions off, as a PNG blob. */
 async function composite(shot, mats, off) {
   const man = await manifest(shot);
-  const names = man.flat ? [...TEX, "alpha"] : TEX;
+  const names = man.flat || man.alpha ? [...TEX, "alpha"] : TEX;
   const [lutBmp, ...bmps] = await Promise.all([bitmap(DIR(shot) + "lut.png"), ...names.map(n => bitmap(`${DIR(shot)}${n}.webp`))]);
   const g = context();
   canvas.width = man.w; canvas.height = man.h;
@@ -138,7 +142,8 @@ async function composite(shot, mats, off) {
   for (const [k, v] of [["lutN", n], ["lutLo", man.lut.lo], ["lutHi", man.lut.hi]]) g.uniform1f(g.getUniformLocation(prog, k), v);
   g.uniform3fv(g.getUniformLocation(prog, "R"), man.rough);
   g.uniform4fv(g.getUniformLocation(prog, "flatColour"), man.flat ? [...hex(man.flat), 1] : [0, 0, 0, 0]);
-  if (!man.flat) g.uniform1i(g.getUniformLocation(prog, "tAlpha"), 0);
+  g.uniform1f(g.getUniformLocation(prog, "keepAlpha"), man.alpha ? 1 : 0);
+  if (!man.flat && !man.alpha) g.uniform1i(g.getUniformLocation(prog, "tAlpha"), 0);
   const lin = h => hex(h).map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   const slots = ["board", "red", "black"].flatMap(gr => mats[gr]);
   g.uniform3fv(g.getUniformLocation(prog, "alb"), slots.flatMap(s => lin(s.hex)));
@@ -148,9 +153,10 @@ async function composite(shot, mats, off) {
   g.viewport(0, 0, man.w, man.h);
   g.drawArrays(g.TRIANGLES, 0, 3);
   // a render that drew nothing (a lost context, a driver's refusal) is never shown: every pixel the shader writes is
-  // opaque, so a transparent one means it didn't run
+  // opaque, so a transparent one means it didn't run (an object's: a pixel it covers wholly, the manifest's probe)
   const probe = new Uint8Array(4 * 3);
-  for (const [i, [x, y]] of [[man.w >> 1, man.h >> 1], [2, 2], [man.w - 3, man.h - 3]].entries()) g.readPixels(x, y, 1, 1, g.RGBA, g.UNSIGNED_BYTE, probe.subarray(4 * i, 4 * i + 4));
+  const at = man.alpha ? Array(3).fill([man.probe[0], man.h - 1 - man.probe[1]]) : [[man.w >> 1, man.h >> 1], [2, 2], [man.w - 3, man.h - 3]];
+  for (const [i, [x, y]] of at.entries()) g.readPixels(x, y, 1, 1, g.RGBA, g.UNSIGNED_BYTE, probe.subarray(4 * i, 4 * i + 4));
   const err = g.getError();
   if (err || probe[3] !== 255 || probe[7] !== 255 || probe[11] !== 255) {
     for (const t of textures) g.deleteTexture(t);
@@ -207,10 +213,11 @@ export function release(v) {
 }
 const loopsShown = new Map();  // video -> {poster, dataPoster, controls, url}
 // the loops played live over their still (js/loops.js, three.js and the set's models, loaded only as such a loop nears
-// the screen; js/terms.js gives the page three.js's import map for them); the others stay stills. Not the explode:
-// loops.js's is the piece as printed now (story.js stands it, .obj[data-shot=explode]), and the video's, animate.py's
-// earlier one, would turn into it as it went live
-export const LIVE = new Set(["fold", "flyover", "assemble", "anatomy-side"]);
+// the screen; js/terms.js gives the page three.js's import map for them); the others stay stills. The fold, the flyover
+// and the settling set aren't videos any more: they stand on the Build page (.obj[data-shot], js/story.js), their
+// stills recoloured here as any other (obj-<loop>). Nor the explode: loops.js's is the piece as printed now (story.js
+// stands it), and the video's, animate.py's earlier one, would turn into it as it went live
+export const LIVE = new Set(["anatomy-side"]);
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let loops = null;
 const liveLoops = () => loops || (loops = import("./loops.js?v=8f68a372b9").catch(e => { loops = null; throw e; }));  // not kept if it fails
@@ -242,7 +249,7 @@ function unstill(v, s) {
 const NOTE = '<span class="xq-now">Shown in your studio colours. <a href="studio.html">Change them</a> · <button type="button" class="xq-toggle">Show the original</button></span><span class="xq-was">Shown in the original colours. <button type="button" class="xq-toggle">Show your studio colours</button></span>';
 function note() {
   // the first picture of the set the page shows (not a download's thumbnail, whose list item is about its file)
-  const marked = [...document.querySelectorAll("[data-render]")];
+  const marked = [...document.querySelectorAll("[data-render]")].filter(el => !el.closest(".story-obj"));  // the story's stage: no room for one
   const first = marked.find(el => el.closest("figure, .anat")) || marked.find(el => !el.closest("li"));
   if (!first || document.querySelector(".xq-note[data-render-note]")) return;
   const section = first.closest("section");
@@ -301,11 +308,38 @@ async function one(el, key, mats, off) {
 }
 
 let near = null;
+// the pictures near the screen, made one at a time, the one the reader sees first: on screen, nearest the middle; then
+// the rest of what's near; last what's never seen at its size (the Build page's viewer's stills, a pixel square)
+const pending = new Set();
+let pumping = false;
+const rank = el => {
+  const r = el.getBoundingClientRect(), seen = r.width > 2 && r.height > 2, d = Math.abs((r.top + r.bottom) / 2 - innerHeight / 2);
+  return (seen ? 0 : 2e6) + (r.bottom > 0 && r.top < innerHeight ? 0 : 1e6) + d;
+};
+async function pump() {
+  if (pumping) return;
+  pumping = true;
+  while (pending.size && current) {
+    await nextIdle();
+    const c = current;
+    if (!c || !pending.size) break;
+    let el = null, best = Infinity;
+    for (const p of pending) { const k = rank(p); if (k < best) { best = k; el = p; } }
+    pending.delete(el);
+    await one(el, c.key, c.mats, c.off).catch(err => {
+      console.warn("render", el.dataset.render, err);
+      if (el.tagName === "VIDEO" && !loopsShown.has(el)) release(el);  // the original, then
+    });
+  }
+  pumping = false;
+}
+
 function restore() {
   seq++;
   if (loops) loops.then(m => m.stop()).catch(() => {});
   if (near) near.disconnect();
   current = null;
+  pending.clear();
   for (const [img, s] of shown) { crossfade(img, s.original); setTimeout(() => URL.revokeObjectURL(s.url), 2000); }
   shown.clear();
   for (const [v, s] of loopsShown) unstill(v, s);
@@ -318,19 +352,31 @@ function show(key, mats, off) {
   if (loops) loops.then(m => m.stop()).catch(() => {});  // the live loops are built again, in the new design
   current = { key, mats, off };
   if (near) near.disconnect();
+  pending.clear();
   near = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     near.unobserve(e.target);
-    const c = current;
-    idle(() => one(e.target, c.key, c.mats, c.off).catch(err => {
-      console.warn("render", e.target.dataset.render, err);
-      if (e.target.tagName === "VIDEO" && !loopsShown.has(e.target)) release(e.target);  // the original, then
-    }));
+    pending.add(e.target);
+    pump();
   }), { rootMargin: "60% 0px" });
   document.querySelectorAll("img[data-render], video[data-render]").forEach(el => {
     if (el.tagName === "VIDEO" && !loopsShown.has(el)) hold(el);
-    near.observe(el);
+    if (el.tagName === "IMG" && !el.getAttribute("src")) wanted(el); else near.observe(el);
   });
+}
+// a still the page hasn't asked for yet (the landing page's story keeps each state's still in data-src until its stage
+// nears that state: js/story.js): recoloured only once the page gives it its source, so a stage of stills stacked in one
+// box isn't rebuilt all at once
+const asked = new WeakSet();
+function wanted(img) {
+  if (asked.has(img)) return;
+  asked.add(img);
+  const mo = new MutationObserver(() => {
+    if (!img.getAttribute("src")) return;
+    mo.disconnect(); asked.delete(img);
+    if (near && current) near.observe(img);
+  });
+  mo.observe(img, { attributes: true, attributeFilter: ["src"] });
 }
 
 /** Follow the reader's design: its renders while one of theirs is shown, the originals otherwise. forAll: the

@@ -6,13 +6,14 @@
 
     uv run --script src/passes_pack.py SHOT DIR [--original IMAGE] [--q 92]
 
-DIR is render/passes.py's folder for the shot. Writes docs/renders/<shot>/: the light passes as 8-bit WebP
-(x -> sqrt(x / (1 + x)), so the bright end keeps its steps), the slot and inscription masks as lossless WebP (and the
-coverage, for a shot the site lays on a flat colour), Blender's view transform as a LUT, and manifest.json; then
-rebuilds the shot offline the way docs/js/renders.js does, in the script's own materials, the studio's first theme
-and a strongly different design (with and without inscriptions left off), and scores each against Blender's own render
-of it (CIEDE2000 mean and 95th percentile, SSIM), losslessly and from the shipped files; and the script's materials
-against the site's own image of the shot (--original).
+DIR is render/passes.py's folder for the shot, or src/story_posters.py's (the live renderer's passes,
+src/live_passes.js). Writes docs/renders/<shot>/: the light passes as 8-bit WebP (x -> sqrt(x / (1 + x)), so the
+bright end keeps its steps), the slot and inscription masks as lossless WebP (and the coverage, for a shot the site
+lays on a flat colour or one that stands on the page with its alpha), the view transform as a LUT, and manifest.json;
+then rebuilds the shot offline the way docs/js/renders.js does, in the script's own materials, the studio's first
+theme and a strongly different design (with and without inscriptions left off), and scores each against the
+renderer's own picture of it (CIEDE2000 mean and 95th percentile, SSIM), losslessly and from the shipped files; and
+the script's materials against the site's own image of the shot (--original).
 """
 
 import io
@@ -134,6 +135,10 @@ ORIG = {
 
 SCRIPT = json.load(open(os.path.join(DIR, "slots.json")))  # the script's own material for each slot it uses
 FLAT = SCRIPT.get("flat")
+# a still that stands on the page with its alpha (render/objects.py's): the browser keeps its coverage; it is scored
+# laid on a ground like the page's light one
+ALPHA = bool(SCRIPT.get("alpha"))
+ON = FLAT or ("#d6c4b2" if ALPHA else None)
 
 
 def slots_of(name):
@@ -209,8 +214,8 @@ def webp(arr, lossless=False):
 
 def load8(path, size=None):
     im = Image.open(path)
-    if im.mode == "RGBA" and FLAT:  # laid on the flat colour as src/site_assets.py lays it
-        bg = Image.new("RGBA", im.size, FLAT)
+    if im.mode == "RGBA" and ON:  # laid on the flat colour as src/site_assets.py lays it (or, scored, on a ground)
+        bg = Image.new("RGBA", im.size, ON)
         im = Image.alpha_composite(bg, im)
     im = im.convert("RGB")
     return np.asarray(im.resize(size, Image.LANCZOS) if size and im.size != size else im)
@@ -219,15 +224,43 @@ def load8(path, size=None):
 def view(lin, alpha):
     """Blender's view transform; for a shot laid on a flat colour, the coverage unpremultiplied and laid on it, in
     display values as src/site_assets.py does."""
-    if not FLAT:
+    if not ON:
         return to8(lut(lin))
     a = np.clip(alpha, 0, 1)
     c = lut(lin / np.maximum(a, 1e-4))
-    return to8(c * a + np.array([int(FLAT[i : i + 2], 16) for i in (1, 3, 5)]) / 255.0 * (1 - a))
+    return to8(c * a + np.array([int(ON[i : i + 2], 16) for i in (1, 3, 5)]) / 255.0 * (1 - a))
+
+
+def despeck(a, r=4):
+    """Coverage only near the object (src/objects_web.py's): the denoiser's specks of alpha across the frame go."""
+    m = a > 0.5
+    for axis in (0, 1):
+        n = m.copy()
+        for d in range(1, r + 1):
+            n |= np.roll(m, d, axis) | np.roll(m, -d, axis)
+        m = n
+    return a * m
 
 
 # the passes at each glossy roughness; the diffuse light is their mean (it hardly moves with the gloss)
-gl = [passes(os.path.join(DIR, "%s-passes-r%.2f.exr" % (SHOT, r))) for r in ROUGH]
+def live_passes():
+    """The live renderer's passes (src/live_passes.js, by src/story_posters.py): PNGs already in the shipped 8 bits."""
+    u8 = lambda n: np.asarray(Image.open(os.path.join(DIR, n)).convert("RGB"))  # noqa: E731
+    def cat(names, k):
+        return np.concatenate([u8(n) for n in names], -1)[..., :k].astype(np.float32) / 255
+
+    common = {
+        "alpha": u8("L-alpha.png")[..., :1].astype(np.float32) / 255,
+        "diff": dec(u8("L-diff.png")),
+        "combined": dec(u8("L-bg.png")),
+        "slots": cat(["L-slots-%s.png" % g for g in ("board", "red", "black")], 9),
+        "feat": cat(["L-feat-%s.png" % g for g in "abc"], 8),
+    }
+    return [dict(common, gloss=dec(u8("L-gloss-%.2f.png" % r)), gcol=dec(u8("L-gcol-%.2f.png" % r))) for r in ROUGH]
+
+
+LIVE = os.path.exists(os.path.join(DIR, "L-bg.png"))
+gl = live_passes() if LIVE else [passes(os.path.join(DIR, "%s-passes-r%.2f.exr" % (SHOT, r))) for r in ROUGH]
 base = dict(gl[0])
 base["diff"] = sum(g["diff"] for g in gl) / len(gl)
 meta = json.load(open(os.path.join(DIR, "lut.json")))
@@ -238,7 +271,9 @@ TAGS = ["lo", "mid", "hi"]
 # --- the files ---------------------------------------------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True)
 files = {"diff.webp": webp(enc(base["diff"])), "bg.webp": webp(enc(base["combined"]))}
-if FLAT:
+if ALPHA:
+    base["alpha"] = despeck(base["alpha"][..., 0])[..., None]
+if FLAT or ALPHA:
     files["alpha.webp"] = webp(to8(np.repeat(base["alpha"], 3, -1)), lossless=True)
 for tag, g in zip(TAGS, gl):
     files["gloss-%s.webp" % tag] = webp(enc(g["gloss"]))
@@ -262,9 +297,14 @@ manifest = {
     "features": FEATURES,
     "flat": FLAT,
     "key": SCRIPT.get("key"),
+    "alpha": ALPHA,
     "bytes": {k: len(v) for k, v in files.items()},
 }
 manifest["bytes"]["total"] = sum(len(v) for v in files.values())
+if ALPHA:  # a pixel the object covers wholly, nearest the middle: renders.js checks the composite drew it
+    ys, xs = np.nonzero(base["alpha"][..., 0] >= 0.999)
+    i = int(np.argmin((ys - h / 2) ** 2 + (xs - w / 2) ** 2))
+    manifest["probe"] = [int(xs[i]), int(ys[i])]
 json.dump(manifest, open(os.path.join(OUT, "manifest.json"), "w"), indent=1)
 open(os.path.join(OUT, "manifest.json"), "a").write("\n")
 
@@ -276,7 +316,7 @@ base2 = {
     "slots": np.concatenate([back["slots-%s.webp" % g] for g in ("board", "red", "black")], -1).astype(np.float32)
     / 255,
     "feat": np.concatenate([back["feat-%s.webp" % g] for g in "abc"], -1)[..., :8].astype(np.float32) / 255,
-    "alpha": back["alpha.webp"][..., :1].astype(np.float32) / 255 if FLAT else base["alpha"],
+    "alpha": back["alpha.webp"][..., :1].astype(np.float32) / 255 if FLAT or ALPHA else base["alpha"],
 }
 gl2 = [{"gloss": dec(back["gloss-%s.webp" % t]), "gcol": dec(back["gcol-%s.webp" % t])} for t in TAGS]
 res = {"shot": SHOT, "size": [w, h], "bytes": manifest["bytes"]}
