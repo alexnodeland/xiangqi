@@ -44,6 +44,7 @@
      the Beige's hue, and at L 0.20 in the case's (the black top has none). Every other colour of the chrome derives
      from these; no component names a colour of its own */
   --face:#6F5034;--on-face:#F7E6DE;--on-face-soft:#DEC8B8;--on-face-strong:#FFFFFF;--reading:#D7CCAE;--case:#D3B7A7;--face-lo:#523519;
+  --face-edge:#C6AF9F;--face-wash:#7E6147;--face-lo-wash:#64482F;
   --ground:light-dark(#D7C7BF,#211209);--ground-2:light-dark(#E4D4CC,#2C1C13);--colophon:light-dark(#D7C5BC,#2D1D13);
   --ink:light-dark(#1E1D1C,#F7E6DE);--ink-soft:light-dark(#59534F,#9A8980);--mark-ink:light-dark(#1E1D1C,#F7E6DE);
   --rubbing:light-dark(#C6AE99,#322418);--edge:light-dark(#756D68,#7A685E);
@@ -53,7 +54,6 @@
      face's shade for popovers and menus, --face-lo, and the button pressed, --act-hover, are the contract's: each a
      step away from what is written on it, so it only ever reads better) */
   --shade:color-mix(in oklab,var(--face),#000 62%);
-  --face-edge:color-mix(in srgb,var(--on-face) 65%,transparent);
   --rubbing-brown:color-mix(in oklab,var(--on-face) 9%,var(--face));
   /* texture: the material of the face's filament line, barely (docs/css/materials.css sets --tex by the root's
      xq-mat-* class); nothing without it, and the page is finished without it */
@@ -70,11 +70,11 @@
      outlines on the face; the anatomy chip */
   --white:#fff;--line-12:color-mix(in srgb,var(--on-face) 12%,transparent);
   --line-18:color-mix(in srgb,var(--on-face) 18%,transparent);--line-22:color-mix(in srgb,var(--on-face) 22%,transparent);
-  --line-50:color-mix(in srgb,var(--on-face) 50%,transparent);--line-80:color-mix(in srgb,var(--on-face) 80%,transparent);
+  --line-50:color-mix(in srgb,var(--on-face) 50%,transparent);
   --chip:#8a6a2f;
   /* a slider's handle and track, the dim behind a dialog or an overlay */
-  --puck:radial-gradient(circle at 40% 35%,#e7c98d,#a07c3a 62%,#6d5222);
-  --track:color-mix(in oklab,var(--ink) 16%,var(--ground));--scrim:rgba(20,12,4,.82);--veil:rgba(30,18,8,.6);--veil-strong:rgba(30,18,8,.85);
+  --puck:var(--act);
+  --track:var(--edge);--scrim:rgba(20,12,4,.82);--veil:rgba(30,18,8,.6);--veil-strong:rgba(30,18,8,.85);
   /* a warning (the studio's): orange, never against a green */
   --warn-ink:light-dark(#8a4a10,#f2b27a);--warn-bg:light-dark(#fbeadb,#3b2816);--warn-edge:light-dark(#b8661f,#e0924a);
   /* type: body 17 px; UI sizes below it; headings a perfect fourth up (22.7, 30, 40, 53) */
@@ -98,7 +98,7 @@
   --obj-shade:light-dark(color-mix(in srgb,var(--shade) 58%,transparent),color-mix(in srgb,#000 74%,transparent));
   /* shadows: a lift, a chip, a card, a popover or menu, a sheet from the bottom; the hairlines round a swatch or panel */
   --sh-0:0 1px 2px rgba(20,10,0,.25);--sh-1:0 1px 3px rgba(20,10,0,.3);--sh-2:0 4px 14px rgba(20,10,0,.15);
-  --sh-pop:0 12px 32px rgba(20,10,0,.38);--sh-sheet:0 -12px 32px rgba(20,10,0,.28);--puck-shine:rgba(255,255,255,.18);
+  --sh-pop:0 12px 32px rgba(20,10,0,.38);--sh-sheet:0 -12px 32px rgba(20,10,0,.28);
   /* a picture in the renders' light (diffuse, warm, falling down and right); a slab's shadow; a button's light, on
      the brown and on the cream */
   --sh-pic:0 2px 6px light-dark(color-mix(in srgb,var(--shade) 12%,transparent),rgba(5,3,2,.3)),
@@ -113,9 +113,9 @@
   --edge-22:color-mix(in srgb,var(--ink) 22%,transparent);--glass:color-mix(in srgb,var(--ground) 72%,transparent);
   /* focus: one ring everywhere, bronze on light, white on brown */
   --focus:var(--bronze);--focus-on-dark:var(--on-face-strong);
-  /* a control that can't be used now; the edge of a chosen option's brown fill (on the dark page the brown alone
-     sits at 1.7:1, so the choice is edged in bronze, 10:1, as the studio's views were) */
-  --disabled:.45;--chosen-edge:light-dark(var(--face),var(--reading));
+  /* a control that can't be used now; the edge of a chosen option's face-coloured fill: the marks' ink, which reads at
+     3:1 or more on the ground in every design and both modes, where the face alone may not */
+  --disabled:.45;--chosen-edge:var(--mark-ink);
   /* motion that answers a hand: eased out, about 200 ms */
   --ease:cubic-bezier(.2,.7,.2,1);--t-hand:200ms;
   --pad:max(5vw,16px);--nav-h:59px}  /* the bar: 58 px and its 1 px rule */
@@ -159,7 +159,7 @@ p{max-width:66ch}
   position:sticky;top:0;z-index:50;color:var(--bar-ink);background:color-mix(in srgb,var(--bg) 92%,transparent);
   backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--rule);
   transition:background-color .26s var(--ease),border-color .26s var(--ease)}
-.site-nav:not(.past):has(~ main > section.brown:first-of-type){--bar-ink:var(--line);--bar-mute:var(--line2);--bar-wash:var(--line-12);
+.site-nav:not(.past):has(~ main > section.brown:first-of-type){--bar-ink:var(--line);--bar-mute:var(--line2);--bar-wash:var(--face-wash);
   --bar-cur:var(--bronze-lt);--bar-brand:var(--line);--focus:var(--focus-on-dark);background:var(--board);border-bottom-color:var(--board);
   backdrop-filter:none;-webkit-backdrop-filter:none}
 /* over a slab (the landing page's head) the bar is transparent: the slab's own surface shows through */
@@ -189,6 +189,58 @@ p{max-width:66ch}
 .langmenu a{color:var(--line);text-decoration:none;font:400 var(--fs-ui)/1.2 var(--kai);padding:11px 12px;border-radius:var(--r-sm);min-height:44px;display:flex;align-items:center}
 .langmenu a[aria-current]{background:var(--line);color:var(--board);font-weight:700}
 .navbar nav{margin-left:auto}
+/* the mode: the two generals, red for light and black for dark, drawn as printed in the reader's colours (piece.js);
+   the one shown is the page's mode, and a tap turns the piece over (bar.js). Its edge is the bar's own ink, so it
+   stands off any face or ground. Without a choice it follows the system, as the page's colours do */
+.mode{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;margin:0 -4px;padding:0;border:0;border-radius:50%;
+  background:none;color:inherit;cursor:pointer;transition:background-color var(--t-hand) var(--ease)}
+.mode .coin{position:relative;width:30px;height:30px}
+/* one side shows, the page's mode's; a tap turns the coin edge-on and open again (bar.js .turning), the sides changing
+   places at its edge. Flat, so every engine draws it the same (WebKit ignored backface-visibility on a 3-D flip) */
+.mode .coin .face{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 1px var(--bar-mute);transition:visibility 0s linear .2s}
+.mode .coin .face+.face,:root[data-theme=dark] .mode .coin .face{visibility:hidden}
+:root[data-theme=dark] .mode .coin .face+.face{visibility:visible}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mode .coin .face{visibility:hidden}
+  :root:not([data-theme=light]) .mode .coin .face+.face{visibility:visible}}
+.mode .coin .xq-pc{display:block;width:100%;height:100%}
+.mode.turning .coin{animation:turn .4s var(--ease)}
+@keyframes turn{50%{transform:scaleX(.04)}}
+@media(hover:hover){.mode:hover{background:var(--bar-wash)}}
+.mode:active{background:var(--bar-wash)}
+/* the colourway: the current one as a tiny board and piece (its face in its case, two lines, the red general), opening
+   the studio's themes and the reader's own design (bar.js); in the bar on a wide screen, in the colophon on all */
+.ways{position:relative;flex:none}
+.ways summary{list-style:none;display:inline-grid;place-items:center;min-width:44px;min-height:44px;cursor:pointer;border-radius:var(--r-sm);
+  user-select:none;transition:background-color var(--t-hand) var(--ease)}
+.ways summary::-webkit-details-marker{display:none}
+.ways[open] summary{background:var(--bar-wash)}
+.sw{display:block;width:26px;height:26px;flex:none}
+.sw.cur .sw-f{fill:var(--face);stroke:var(--case);stroke-width:2}.sw.cur .sw-l{stroke:var(--xq-line,#F7E6DE);stroke-width:1.4}
+.sw.cur .sw-p{fill:var(--xq-red-disc,#F7E6DE);stroke:var(--xq-red-body,#847D48);stroke-width:2.2}
+.waymenu{position:absolute;right:0;top:calc(100% + 8px);z-index:130;display:grid;gap:2px;width:min(290px,calc(100vw - 24px));padding:6px;
+  border-radius:var(--r-lg);background:var(--board3);color:var(--line);border:1px solid var(--line-18);box-shadow:var(--sh-pop)}
+.waymenu .xclose{justify-self:end;margin:-4px -4px 0 0;color:var(--line)}
+.ways-h{margin:-30px 0 4px;padding:0 12px;min-height:30px;display:flex;align-items:center;font:400 var(--fs-sm)/1.2 var(--sans);color:var(--line2)}
+.waylist{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.way{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:7px 12px;border:0;border-radius:var(--r-sm);
+  background:none;color:var(--line);font:400 var(--fs-ui)/1.2 var(--sans);text-align:left;cursor:pointer}
+.way[aria-pressed=true]{font-weight:700}
+.way .sw-at{position:relative;flex:none;--pm-g:2px;--pm-a:6px;--pm-w:1.5px;--pm-c:var(--line)}
+.ways-studio{display:flex;align-items:center;min-height:44px;padding:7px 12px;margin-top:4px;border-top:1px solid var(--line-18);color:var(--line);
+  font-size:var(--fs-sm);text-underline-offset:3px}
+@media(hover:hover){.ways summary:hover{background:var(--bar-wash)}.way:hover{background:var(--face-lo-wash)}}
+.way:active{background:var(--face-lo-wash)}
+/* the colophon's line: "Colourway: Cocoa and bronze", the same dropdown, opening upward */
+.ways-foot{margin:0}
+.ways-foot summary{display:inline-flex;align-items:center;gap:10px;padding:6px 10px 6px 0;color:var(--mute);font:400 var(--fs-sm)/1.2 var(--sans)}
+.ways-foot[open] summary{background:none}
+.ways-foot .waymenu{top:auto;bottom:calc(100% + 6px);left:0;right:auto}
+@media(hover:hover){.ways-foot summary:hover{background:none;color:var(--ink)}}
+/* over a page's head slab the bar is the slab's; as soon as anything scrolls under it, it is the page's glass, so no
+   text passes behind its links (bar.js adds .under) */
+.site-nav.under:not(.past):has(~ main > section.slab:first-of-type){--bar-ink:var(--ink);--bar-mute:var(--mute);--bar-wash:var(--edge-08);
+  --bar-cur:var(--bronze);--bar-brand:var(--mark);--focus:var(--bronze);background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px);border-bottom-color:var(--rule)}
 
 /* --- the reading stack: pinyin over each character, Jyutping under it, as on the pieces' rims ---------------- */
 .say{display:inline-flex;align-items:flex-end;gap:.14em;font-family:var(--kai);line-height:1}
@@ -233,7 +285,7 @@ p{max-width:66ch}
 .seg{display:inline-flex;flex-wrap:wrap;gap:var(--sp-1)}
 .seg button{min-height:44px;padding:10px 16px;border:1.5px solid var(--btn-edge);border-radius:var(--r-pill);background:transparent;color:var(--ink);
   font:700 var(--fs-ui)/1 var(--kai);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--board);border-color:var(--chosen-edge);color:var(--line)}
+.seg button[aria-pressed=true],.seg button[aria-checked=true]{background:var(--board);border-color:var(--chosen-edge);color:var(--line)}
 
 /* --- the page head: board brown, the mark at display size with its rubbing behind it, the title and the lede. A
    rubbing is a chapter's or a head's character in its oldest form, at monumental size, in the ground's own tone and
@@ -319,7 +371,7 @@ p{max-width:66ch}
 .lin.is-oracle .cap-or{display:inline}
 .lin-turn{display:inline-flex;align-items:center;min-height:44px;margin:4px 0 0 10px;padding:0 14px;vertical-align:middle;border:1.5px solid var(--face-edge);
   border-radius:var(--r-pill);background:transparent;color:var(--line);font:700 var(--fs-sm)/1 var(--kai);cursor:pointer}
-@media(hover:hover){.lin-turn:hover{background:var(--line-12)}}
+@media(hover:hover){.lin-turn:hover{background:var(--face-wash)}}
 .lin-turn .b,.lin-turn[aria-pressed=true] .a{display:none}
 .lin-turn[aria-pressed=true] .b{display:inline}
 @media(max-width:1023px){.lin-say{font-size:72px}}
@@ -346,8 +398,8 @@ p{max-width:66ch}
 @media(hover:hover){.btn.solid:hover{background:var(--on-face-strong)}}
 .btn.solid:active{background:var(--on-face-strong)}
 .btn.ghost{border-color:var(--face-edge);color:var(--line);background:transparent}
-@media(hover:hover){.btn.ghost:hover{background:var(--line-12);border-color:var(--line-80)}}
-.btn.ghost:active{background:var(--line-12);border-color:var(--line-80)}
+@media(hover:hover){.btn.ghost:hover{background:var(--face-wash);border-color:var(--on-face)}}
+.btn.ghost:active{background:var(--face-wash);border-color:var(--on-face)}
 /* primary: board brown with cream (edged in bronze on the dark page, where the brown alone sits at 1.7:1); secondary:
    outlined at 3:1 or better on its ground */
 .btn.dark{background:var(--act);color:var(--on-act);border-color:var(--act-edge);box-shadow:var(--sh-btn)}
@@ -542,13 +594,12 @@ video.wide{width:100%;border-radius:var(--r-2xl);background:var(--media);margin-
 .fold output{font-variant-numeric:tabular-nums;text-align:right;color:var(--mute);font-size:var(--fs-sm)}
 .fold .ticks{grid-column:2;display:flex;justify-content:space-between;font:400 var(--fs-xs)/1 var(--kai);color:var(--mute)}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;margin:0}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:var(--r-xs);background:linear-gradient(90deg,var(--board) var(--fill,0%),var(--track) var(--fill,0%))}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:var(--r-xs);background:var(--track)}
 input[type=range]::-moz-range-track{height:6px;border-radius:var(--r-xs);background:var(--track)}
-input[type=range]::-moz-range-progress{height:6px;border-radius:var(--r-xs);background:var(--board)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;border:0;
-  background:var(--puck);box-shadow:var(--sh-1),inset 0 0 0 2px var(--puck-shine)}
+  background:var(--puck);box-shadow:var(--sh-1),0 0 0 1.5px var(--act-edge)}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;border:0;
-  background:var(--puck);box-shadow:var(--sh-1)}
+  background:var(--puck);box-shadow:var(--sh-1),0 0 0 1.5px var(--act-edge)}
 
 /* gallery, with an image viewer */
 .gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -658,29 +709,34 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
 .tc-alt{font:400 var(--fs-sm)/1.2 var(--kai);color:var(--line2);align-self:center;display:inline-flex;gap:var(--sp-2)}
 .tc-def{margin:10px 0 0;color:var(--line2);font-size:14.5px;max-width:none}
 
-/* --- the colophon: the 象棋 mark and one line, then the links as a quiet index (each group's name, its links in a
-   run), then the small print; on the paper's tile, under a hairline ---------------------------------------------- */
+/* --- the colophon: short. The 象棋 mark and its one line; one quiet row of what a reader may still want (the code, the
+   release, a print to report, the sources and credits: the bar has the pages); on a phone the colourway beside the
+   licences, which fold away there (bar.js opens them on a wider screen, where the small print shows under the row).
+   Every attribution stays on every page ---------------------------------------------------------------------- */
 .site-foot{background:var(--colophon);color:var(--mute);margin:clamp(24px,4vw,56px) var(--slab-x) 0;border-radius:var(--r-slab) var(--r-slab) 0 0;
-  padding-top:clamp(40px,5vw,64px);padding-bottom:calc(36px + env(safe-area-inset-bottom,0px));
+  padding-top:clamp(18px,2.6vw,30px);padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));
   padding-left:max(calc(var(--pad) - var(--slab-x)),env(safe-area-inset-left,0px));padding-right:max(calc(var(--pad) - var(--slab-x)),env(safe-area-inset-right,0px))}
-.foot{display:grid;grid-template-columns:minmax(0,1fr);column-gap:var(--gut);row-gap:10px}
-.foot .fbrand{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 18px;margin-bottom:18px}
-.foot .say{font-size:48px;color:var(--mark)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px clamp(16px,3vw,40px)}
+.foot .fbrand{display:flex;align-items:center;gap:12px;flex:1 1 300px;min-width:0;margin:0}
+.foot .say{font-size:30px;color:var(--mark);flex:none}
 .foot p{font-size:var(--fs-sm);margin:0}
-.foot .fbrand p{font:400 var(--fs-md)/1.4 var(--kai);color:var(--ink);padding-bottom:4px}
-.foot > div:not(.fbrand){display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
-.foot h4{font:700 var(--fs-sm)/1.9 var(--kai);color:var(--ink);margin:0}
-.foot nav{display:flex;flex-wrap:wrap;gap:0 20px}
-.foot a{color:var(--mute);text-decoration:none;font-size:var(--fs-ui);line-height:1.9}
+.foot .fbrand p{font:400 var(--fs-sm)/1.45 var(--kai);color:var(--ink);max-width:36ch}
+.foot .fnav{display:flex;flex-wrap:wrap;gap:0 18px}
+.foot a{color:var(--mute);text-decoration:none;font-size:var(--fs-sm);line-height:2}
 @media(hover:hover){.foot a:hover{color:var(--ink);text-decoration:underline}}
 .foot a:active{color:var(--ink);text-decoration:underline}
-.foot .legal{margin-top:22px;border-top:1px solid var(--rule);padding-top:16px;font-size:var(--fs-xs);max-width:none}
+.foot .lic{flex:1 1 100%}
+.foot .lic summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;color:var(--mute);font-size:var(--fs-xs);
+  text-decoration:underline;text-underline-offset:3px;list-style:none}
+.foot .lic summary::-webkit-details-marker{display:none}
+.foot .legal{margin:0;border-top:1px solid var(--rule);padding-top:10px;font-size:var(--fs-xs);max-width:none}
 .foot .legal a{font-size:var(--fs-xs);color:var(--mute);text-decoration:underline}
-@media(min-width:640px){.foot > div:not(.fbrand){grid-template-columns:8.5em minmax(0,1fr);column-gap:16px;align-items:baseline}}
-@media(min-width:1024px){.foot{grid-template-columns:repeat(9,minmax(0,1fr))}
-  .foot .fbrand{grid-column:1/4;grid-row:1/4;flex-direction:column;align-items:flex-start;margin:0}
-  .foot > div:not(.fbrand){grid-column:4/10}
-  .foot .legal{grid-column:1/-1}}
+.foot .ways-foot{display:none}
+@media(min-width:641px){.foot .lic > summary{display:none}.foot .lic{margin-top:6px}}
+/* a phone: the colourway and the licences share the last row; the licences, opened, take a row of their own */
+@media(max-width:640px){.foot .ways-foot{display:block;flex:1 1 0;min-width:0;width:auto;margin:0}
+  .foot .ways-foot summary{max-width:100%}.foot .ways-foot .ways-now{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .foot .lic{flex:0 0 auto}.foot .lic[open]{flex:1 1 100%}.foot .legal{margin-bottom:6px}}
 
 @media(max-width:900px){.layers,.boardview,.play{grid-template-columns:minmax(0,1fr)}.gallery,.gallery.parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.cols,.gallery{grid-template-columns:minmax(0,1fr)}.picker{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
@@ -710,7 +766,7 @@ a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent
   input[type=range]{height:44px}
   /* the Learn page's section pills and the footer's links: a fingertip tall */
   .secnav a{position:relative}.secnav a::after{content:"";position:absolute;inset:-6px -2px}
-  .foot nav{row-gap:0;column-gap:20px}.foot nav a{padding-block:9px}
+  .foot .fnav a{padding-block:9px}
   input[type=range]::-webkit-slider-thumb{width:30px;height:30px;margin-top:-12px}
   input[type=range]::-moz-range-thumb{width:30px;height:30px}
 }
@@ -719,9 +775,16 @@ a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent
 .site-nav nav a{flex:none}
 /* so Print, Guide, Play and Studio fit beside the brand and the language switch down to 320 px, in every language */
 @media(max-width:400px){.navbar{gap:var(--sp-2)}.site-nav nav a{padding:8px 5px}}
-@media(max-width:340px){.site-nav nav a{padding:8px 4px}.brand b{font-size:22px}.langs summary{padding:8px 6px}}
-@media(hover:hover){.langs summary:hover{background:var(--bar-wash)}.langmenu a:not([aria-current]):hover{background:var(--line-12)}}
-.langs summary:active{background:var(--bar-wash)}.langmenu a:not([aria-current]):active{background:var(--line-12)}
+/* a phone: the bar keeps the brand, the four links, the general and the language mark, which is a direct switch to the
+   other language (bar.js); the colourway is the colophon's line */
+@media(max-width:640px){.navbar > .ways{display:none}
+  .langs summary{min-width:36px;padding:8px 6px}
+  .langs summary .sl,:root[lang=en] .langs summary .en,:root:not([lang=en]) .langs summary .zh{display:none}
+  :root[lang=en] .langs summary .zh,:root:not([lang=en]) .langs summary .en{opacity:1}}
+@media(max-width:340px){.site-nav nav a{padding:8px 3px}.brand b{font-size:22px}.navbar{gap:5px}.mode{margin:0 -7px 0 -2px}
+  .langs summary{min-width:30px;padding:8px 4px}}
+@media(hover:hover){.langs summary:hover{background:var(--bar-wash)}.langmenu a:not([aria-current]):hover{background:var(--face-lo-wash)}}
+.langs summary:active{background:var(--bar-wash)}.langmenu a:not([aria-current]):active{background:var(--face-lo-wash)}
 
 /* a piece standing alone (js/piece.js icon(): a picker, a card, the play page's tray): the printed piece, as on the
    boards, its disc, glyph and rim each its slot's colour: the studio's first theme, or the reader's design where its

@@ -204,13 +204,13 @@ const hand = (() => {
 const wanted = storage => {
   try {
     const s = storage.getItem("xq-studio"), l = s && JSON.parse(storage.getItem("xq-look") || "null");
-    return !!s && !(l && l.v === 1 && !l.custom && l.key === s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&"));
+    return !!s && !(l && l.v === 2 && !l.custom && l.key === s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&"));
   } catch (e) { return false; }
 };
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: no design */ }
 let started = null;
-const design = () => import("./design.js?v=68579c4db5");
+const design = () => import("./design.js?v=ca60d10b52");
 const begin = () => started || (started = design().then(D => D.start().then(() => D)));
 if (store && wanted(store)) begin().catch(() => {});
 else if (store) {  // a design made in the studio in another tab, while this page is open
@@ -242,7 +242,7 @@ async function build() {
   const my = gen;
   const ROOT = document.documentElement.dataset.root || "";
   cells = cells || fetch(ROOT + "renders/fold/cells.json").then(r => r.json());
-  const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=25de111cfe"), look(), cells]);
+  const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=881a37e1a7"), look(), cells]);
   if (my !== gen) return;
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");

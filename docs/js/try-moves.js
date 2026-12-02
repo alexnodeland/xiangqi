@@ -33,7 +33,7 @@ export const REDUCE = matchMedia("(prefers-reduced-motion: reduce)");
 export function lookNow(storage, root, win) {
   let s, l, o;
   try { s = storage.getItem("xq-studio"); l = s && JSON.parse(storage.getItem("xq-look") || "null"); o = storage.getItem("xq-original"); } catch (e) { return null; }
-  if (!l || l.v !== 1 || !l.custom || l.key !== s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&")) return null;
+  if (!l || l.v !== 2 || !l.custom || l.key !== s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&")) return null;
   if (!root.classList.contains("xq-saved")) {
     root.className += " xq-saved " + (o ? "xq-orig" : l.cls);
     if (!o) for (const k in l.vars) root.style.setProperty(k, l.vars[k]);
@@ -46,12 +46,12 @@ export // whether a saved design needs design.js: any but one whose cached look 
 const wanted = storage => {
   try {
     const s = storage.getItem("xq-studio"), l = s && JSON.parse(storage.getItem("xq-look") || "null");
-    return !!s && !(l && l.v === 1 && !l.custom && l.key === s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&"));
+    return !!s && !(l && l.v === 2 && !l.custom && l.key === s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&"));
   } catch (e) { return false; }
 };
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: no design */ }
-const withDesign = () => import("./design.js?v=68579c4db5").then(m => m.start()).catch(() => {});
+const withDesign = () => import("./design.js?v=ca60d10b52").then(m => m.start()).catch(() => {});
 if (store && wanted(store)) {
   lookNow(store, document.documentElement, window);
   withDesign();

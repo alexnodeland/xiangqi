@@ -61,7 +61,7 @@
    the cut line (3.5 mm in from the long edges and 4 mm from the short ones, inside most printers' margins) */
 @page{size:105mm 148mm;margin:0}
 @media print{
-  :root{color-scheme:light}
+  :root,:root[data-theme]{color-scheme:light}  /* paper is light whatever mode the reader chose on screen */
   html,body{background:#fff!important}
   body>:not(main),.cardhead,.intro,.cardtools,.cardlabel{display:none!important}
   .cardband{padding:0!important}

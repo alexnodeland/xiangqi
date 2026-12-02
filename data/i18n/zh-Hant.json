@@ -118,15 +118,10 @@
   "English": "英語",
   "Mandarin": "普通話",
   "Cantonese": "粵語",
-  "A chess set you learn to read. Free to print for personal use.": "一副教你識字的象棋。可免費打印作個人用途。",
-  "The set": "本套棋",
   "How to play": "玩法",
   "Build it": "製作",
   "Source": "原始碼",
-  "GitHub repository": "GitHub 儲存庫",
-  "Print notes": "打印說明",
   "Report a print": "回報打印結果",
-  "Made with": "製作素材",
   "Josh-3D's original": "Josh-3D 原作",
   "Ancient Chinese Characters": "古代漢字計劃",
   "LXGW WenKai": "霞鶩文楷",
@@ -298,7 +293,6 @@
   "Design it.": "設計它。",
   "Colour every part in real Bambu Lab PLA, and leave off the inscriptions you don't want. Turn the board, and fold it shut.": "用真實的 Bambu Lab PLA 顏色為每個部分配色，不想要的文字可以不打印。轉動棋盤，再把它摺起來。",
   "Design your set": "設計你的棋",
-  "The case": "棋盒",
   "Build it.": "做出來。",
   "Print it at home, with a steel disc and a magnet in every piece, and the board folds into its own case.": "在家裏打印出來：每枚棋子裏都有一塊鋼片和一顆磁石，棋盤摺起來就是自己的棋盒。",
   "Not printed yet: start with the two test prints.": "尚未實際打印：請先打印兩件測試件。",
@@ -386,7 +380,11 @@
   "Use the face-off rule.": "善用照面規則。",
   "Because the generals can't face each other, yours can pin an enemy piece on his file, or hold a whole file late in the game.": "兩帥不可照面，所以你的主帥能牽制同一直線上的敵子，或在殘局時控制整條直線。",
   "Count before you trade.": "兌子前先計算。",
-  "Roughly, in soldiers, as marked on the board; a soldier counts 2 once across.": "大約的子力，以兵卒為一，標在棋盤上；兵卒過河後算二。"
+  "Roughly, in soldiers, as marked on the board; a soldier counts 2 once across.": "大約的子力，以兵卒為一，標在棋盤上；兵卒過河後算二。",
+  "Licences": "授權",
+  "Sources & credits": "資料來源及鳴謝",
+  "A chess set you learn to read. It's free to print for your own table.": "一副教你識字的象棋，免費打印，留給自己的棋桌。",
+  "With thanks": "鳴謝"
  },
  "js": {
   "Loading the model": "正在載入模型",
@@ -813,6 +811,14 @@
   "Previous move": "上一步",
   "Next move": "下一步",
   "Back to the tips": "回到要訣",
-  "Close the hint": "關閉提示"
+  "Close the hint": "關閉提示",
+  "Colourway": "配色",
+  "Colourway: {name}": "配色：{name}",
+  "Turn to the black side (dark)": "翻到黑方（深色）",
+  "Turn to the red side (light)": "翻到紅方（淺色）",
+  "Light, red side up": "淺色，紅方朝上",
+  "Dark, black side up": "深色，黑方朝上",
+  "Your own colours": "你自己的配色",
+  "Mix your own in the studio": "到工作室自己調色"
  }
 }

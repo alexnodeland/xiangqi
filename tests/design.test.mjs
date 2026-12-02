@@ -138,23 +138,27 @@ test("the lineage filter maps each rendered tone exactly onto the design's colou
 // --- the first paint -------------------------------------------------------------------------------------------------
 const storage = o => ({ getItem: k => (k in o ? o[k] : null), setItem() {}, removeItem() {} });
 const page = () => {
-  const props = {}, root = { className: "", style: { setProperty: (k, v) => { props[k] = v; } }, classList: { contains: c => root.className.split(/\s+/).includes(c) } };
-  return { root, props };
+  const props = {}, attrs = {}, root = { className: "", style: { setProperty: (k, v) => { props[k] = v; } },
+    classList: { contains: c => root.className.split(/\s+/).includes(c) }, setAttribute: (k, v) => { attrs[k] = v; } };
+  return { root, props, attrs };
 };
 // the inline script in a page's head, run as the browser would
 function head(file, store) {
   const html = read(file), src = html.match(/<script id="xq-look">([\s\S]*?)<\/script>/)[1];
-  const { root, props } = page(), win = {};
+  const { root, props, attrs } = page(), win = {};
   new Function("localStorage", "document", "window", src)(storage(store), { documentElement: root }, win);
-  return { cls: root.className.trim().split(/\s+/).filter(Boolean).sort(), props, defs: win.XQ_DEFS || null };
+  const out = { cls: root.className.trim().split(/\s+/).filter(Boolean).sort(), props, defs: win.XQ_DEFS || null };
+  if (attrs["data-theme"]) out.theme = attrs["data-theme"];
+  return out;
 }
 
 test("each page's head applies the cached look before the first paint, and only the look of the design saved", () => {
   const look = D.resolve(STRONG, STUDIO, CATALOGUE), json = JSON.stringify(look);
-  const srcs = ["docs/index.html", "docs/guide.html", "docs/play.html", "docs/zh-hant/guide.html", "docs/zh-hans/index.html",
-    "docs/zh-hant/play.html", "docs/zh-hans/play.html"]
-    .map(f => read(f).match(/<script id="xq-look">[\s\S]*?<\/script>/)[0]);
-  assert.equal(new Set(srcs).size, 1, "the same script on every page that draws the set");
+  // every page, so the chrome and the mode are right from the first paint wherever a reader lands
+  const pages = ["index", "guide", "play", "print", "studio", "sources", "rules-card"];
+  const srcs = [...pages.flatMap(f => [`docs/${f}.html`, `docs/zh-hant/${f}.html`, `docs/zh-hans/${f}.html`]), "docs/404.html"]
+    .map(f => (read(f).match(/<script id="xq-look">[\s\S]*?<\/script>/) || [f])[0]);
+  assert.equal(new Set(srcs).size, 1, "the same script on every page");
   const themed = head("docs/guide.html", { "xq-studio": STRONG.replace("red-horse", "board"), "xq-look": json });
   assert.deepEqual(themed.cls, ["xq-mat-basic", "xq-saved", "xq-theme", "xq-tops-black", "xq-tops-red"]);
   assert.deepEqual(themed.props, look.vars);
@@ -163,9 +167,13 @@ test("each page's head applies the cached look before the first paint, and only 
   const orig = head("docs/guide.html", { "xq-studio": STRONG, "xq-look": json, "xq-original": "1" });
   assert.deepEqual([orig.cls, orig.props, orig.defs], [["xq-orig", "xq-saved"], {}, null]);
   // no design, a look for another design, an old look, a corrupt look, the default design: nothing at all
-  const none = [{}, { "xq-look": json }, { "xq-studio": DEFAULT, "xq-look": json }, { "xq-studio": STRONG, "xq-look": json.replace('"v":1', '"v":0') },
+  const none = [{}, { "xq-look": json }, { "xq-studio": DEFAULT, "xq-look": json }, { "xq-studio": STRONG, "xq-look": json.replace('"v":2', '"v":1') },
     { "xq-studio": STRONG, "xq-look": "{not json" }, { "xq-studio": DEFAULT, "xq-look": JSON.stringify(D.resolve(DEFAULT, STUDIO, CATALOGUE)) }];
   for (const s of none) assert.deepEqual(head("docs/index.html", s), { cls: [], props: {}, defs: null }, JSON.stringify(s).slice(0, 60));
+  // the reader's light or dark, before the first paint, with or without a design; anything else is the system's
+  assert.equal(head("docs/sources.html", { "xq-mode": "dark" }).theme, "dark");
+  assert.equal(head("docs/404.html", { "xq-mode": "light", "xq-studio": STRONG, "xq-look": json }).theme, "light");
+  for (const m of [null, "", "sepia"]) assert.equal(head("docs/studio.html", m === null ? {} : { "xq-mode": m }).theme, undefined);
   // a storage that throws (blocked site data) is no design either
   const { root } = page();
   new Function("localStorage", "document", "window", read("docs/guide.html").match(/<script id="xq-look">([\s\S]*?)<\/script>/)[1])(
@@ -229,8 +237,10 @@ test("a reader without a design loads nothing more: design.js only when one is s
   // the same rule in both: a design is wanted unless none is saved or its cached look is the site's own
   const rule = f => read(f).match(/const wanted = storage => \{[\s\S]*?\n\};/)[0];
   assert.equal(rule("docs/js/try-moves.js"), rule("docs/js/story.js"));
+  assert.equal(rule("docs/js/bar.js"), rule("docs/js/story.js"), "the bar's, which reads a design's look afresh on every page");
   // every importer names it by the same stamp, so a page never runs two copies
-  const stamps = ["docs/js/try-moves.js", "docs/js/story.js", "docs/js/studio.js", "docs/js/play3d.js"].map(f => read(f).match(/\.\/design\.js\?v=([0-9a-f]{10})/)[1]);
+  const stamps = ["docs/js/try-moves.js", "docs/js/story.js", "docs/js/studio.js", "docs/js/play3d.js", "docs/js/bar.js", "docs/js/renders.js",
+    "docs/js/loops.js"].map(f => read(f).match(/\.\/design\.js\?v=([0-9a-f]{10})/)[1]);
   assert.equal(new Set(stamps).size, 1, stamps.join(" "));
   // design.js does nothing on import, and never reaches for three.js
   const src = read("docs/js/design.js");

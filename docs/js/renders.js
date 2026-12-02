@@ -11,7 +11,7 @@
 // (nothing downloads or plays), and a live loop (js/loops.js) takes over from it in the reader's colours.
 // "Show the original" (the note beside the pictures), or no design, puts every original back, the videos with them. Loaded by js/terms.js, only with a design of the
 // reader's own, or for every visitor once RENDERS_FOR_ALL there is true.
-import { load, materials, parse, start as designStart, state } from "./design.js?v=68579c4db5";
+import { load, materials, parse, start as designStart, state } from "./design.js?v=ca60d10b52";
 
 const ROOT = document.documentElement.dataset.root || "";
 const CACHE = "xq-renders-1";
@@ -211,7 +211,7 @@ const loopsShown = new Map();  // video -> {poster, dataPoster, controls, url}
 export const LIVE = new Set(["fold", "flyover", "assemble", "explode", "anatomy-side"]);
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let loops = null;
-const liveLoops = () => loops || (loops = import("./loops.js?v=25de111cfe").catch(e => { loops = null; throw e; }));  // not kept if it fails
+const liveLoops = () => loops || (loops = import("./loops.js?v=881a37e1a7").catch(e => { loops = null; throw e; }));  // not kept if it fails
 
 function still(v, url) {
   let s = loopsShown.get(v);

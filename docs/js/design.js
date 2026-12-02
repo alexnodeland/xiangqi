@@ -19,7 +19,9 @@
 // Nothing here runs on import: the pure functions are tested in node (tests/design.test.mjs), and pages call start().
 
 export const STORE = "xq-studio", LOOK = "xq-look", ORIGINAL = "xq-original";
-export const VERSION = 1;  // of the cached look; a different one is computed afresh
+// the reader's own design, kept while the bar's themes show one of the studio's instead
+export const OWN = "xq-own";
+export const VERSION = 2;  // of the cached look; a different one is computed afresh (2: the chrome, the mode)
 export const GROUPS = ["board", "red", "black"];
 // how each line's plastic catches the light: [roughness, metalness]; a custom colour prints like PLA Basic. The studio's
 // own table (studio.js FINISH), as board3d.js's is: tests/design.test.mjs holds all three equal.
@@ -61,6 +63,22 @@ export function parse(stored, studio, catalogue) {
   }
   const ids = studio.features.map(f => f.id);
   return { colours, off: new Set((p.get("off") || "").split(".").filter(id => ids.includes(id))) };
+}
+
+/** Which of the studio's themes a design's colours are (its id; no design is the first), or null for the reader's own. */
+export function themeOf(design, studio) {
+  if (!design) return studio.themes[0].id;
+  const t = studio.themes.find(th => GROUPS.every(g => th[g].every((c, i) => c === design.colours[g][i])));
+  return t ? t.id : null;
+}
+
+/** A store's text with a theme's colours, keeping the inscriptions it leaves off and the piece the studio last showed. */
+export function withTheme(stored, theme) {
+  const p = new URLSearchParams(typeof stored === "string" ? stored.replace(/^#/, "") : "");
+  const q = new URLSearchParams({ d: "1" });
+  for (const g of GROUPS) q.set(g, theme[g].join("."));
+  for (const k of ["off", "view"]) if (p.get(k)) q.set(k, p.get(k));
+  return q.toString();
 }
 
 /** How a design differs from the site's own look: {colours, off}, each true when it differs. */
@@ -226,7 +244,8 @@ export function fit(fg, bgs, floor, aim = floor) {
 // filaments' own colours; what is drawn on them moves (fit()) until it reads.
 
 /** The tokens on the face (the same in light and dark: the slab is the board) and on the page (light-dark() pairs). */
-export const FACE_TOKENS = ["face", "on-face", "on-face-soft", "on-face-strong", "reading", "case", "face-lo"];
+export const FACE_TOKENS = ["face", "on-face", "on-face-soft", "on-face-strong", "reading", "case", "face-lo", "face-edge", "face-wash",
+  "face-lo-wash"];
 export const PAGE_TOKENS = ["ground", "ground-2", "colophon", "ink", "ink-soft", "mark-ink", "rubbing", "edge", "act", "on-act", "act-edge",
   "act-hover", "bronze", "red"];
 export const CHROME = [...FACE_TOKENS, ...PAGE_TOKENS].map(k => "--" + k).concat("--tex-damp");
@@ -234,8 +253,11 @@ export const CHROME = [...FACE_TOKENS, ...PAGE_TOKENS].map(k => "--" + k).concat
 const SURFACES = ["ground", "ground-2", "colophon"];
 /** Every pair a reader reads, [where, fg, bg, WCAG floor]; each is also held to 3:1 under protanopia and deuteranopia. */
 export const PAIRS = [
-  // the slab's text on the face, and on its shade (popovers, menus, the play page's panels)
+  // the slab's text on the face, and on its shade (popovers, menus, the play page's panels); an outline control's edge
+  // on both; the lines' colour on a hovered or pressed thing on each
   ...["face", "face-lo"].flatMap(f => ["on-face", "on-face-soft", "on-face-strong", "reading"].map(k => ["face", k, f, 4.5])),
+  ["face", "face-edge", "face", 3], ["face", "face-edge", "face-lo", 3],
+  ["face", "on-face", "face-wash", 4.5], ["face", "on-face", "face-lo-wash", 4.5],
   // the ink at 7:1 on the table and its alternate, 4.5:1 on the colophon's small print
   ...SURFACES.flatMap(g => [["page", "ink", g, g === "colophon" ? 4.5 : 7], ["page", "ink-soft", g, 4.5], ["page", "mark-ink", g, 3],
     ["page", "edge", g, 3], ["page", "bronze", g, 4.5], ["page", "red", g, 4.5]]),
@@ -268,6 +290,10 @@ const away = (surface, writing, by) => {
   const [l, c, h] = oklch(surface);
   return fromOklch([l + (oklch(writing)[0] > l ? -by : by), c, h]);
 };
+// A hover's wash on a surface: toward its writing, as the old 12 % of the lines' colour was, only as far as the writing
+// still reads on it; where it has no room, away from it.
+const wash = (surface, writing) => [0.12, 0.09, 0.06].map(k => mix(surface, writing, k)).find(c => reads(writing, c, 4.5)) ||
+  away(surface, writing, 0.05);
 
 // One side of the page from one piece ([body, top, glyph] materials) in one mode, on a board of [case, face].
 function side(piece, mode, kase, face) {
@@ -307,6 +333,8 @@ export function palette(m) {
       face, "on-face": reads(onFace, slab, 4.5) ? onFace : fit(line, slab, 4.5), "on-face-soft": fit(mix(line, face, 0.3), slab, 4.5),
       // pinyin and Jyutping on the slab: its lines warmed by the pieces' body, as the readings were bronze on brown
       reading: fit(mix(line, m.red[0].hex, 0.45), slab, 4.5), case: kase, "face-lo": lo,
+      // an outline control's edge on the slab, and the wash of a thing hovered or pressed on it and on its shade
+      "face-edge": fit(mix(onFace, face, 0.35), slab, 3), "face-wash": wash(face, onFace), "face-lo-wash": wash(lo, onFace),
       // emphasis on the slab (the chosen stop, a hover, the focus ring): white or black, whichever reads more strongly on it
       // (where neither reads, the lines' own colour, which does)
       "on-face-strong": ["#FFFFFF", "#000000"].filter(c => reads(c, slab, 4.5)).sort((x, y) => contrast(y, face) - contrast(x, face))[0] ||
@@ -486,6 +514,30 @@ function refresh(dispatch = true) {
 }
 
 /**
+ * Show a design on this page now and keep it, for the studio as each colour is picked and for the bar's colourways: the
+ * store's text (the studio's link) saved as the studio saves it ("Show the original" turned off when it changes the
+ * design), its look cached for the next page's first paint, the
+ * chrome and the 2D roles repainted, and "xqdesign:change" fired on the window (detail: state) for whatever is drawn
+ * live (renders.js, viewer.js, play3d.js). Modules that only listen for a design saved in another tab get the same
+ * storage event they wait for. Resolves with the state.
+ */
+export async function applyDesign(stored) {
+  await load();
+  // a design changed here (an edit in the studio, a colourway chosen) shows itself, even after "Show the original"
+  if (keyOf(stored) !== keyOf(store.get(STORE))) store.set(ORIGINAL, null);
+  save(stored, state.studio, state.catalogue);
+  await start();
+  window.dispatchEvent(new StorageEvent("storage", { key: STORE, newValue: stored }));
+  return state;
+}
+
+/** A colourway chosen in the bar: shown at once, with "Show the original" turned off. */
+export function use(stored) {
+  store.set(ORIGINAL, null);
+  return applyDesign(stored);
+}
+
+/**
  * Show the reader's design on this page: the cached look at once, then the design read afresh from the data (a
  * changed catalogue, or a look not cached yet), and again whenever the studio changes it in another tab or the reader
  * turns it off or on. Resolves with the state once the data is in; "xqdesign:change" fires on the window after.
@@ -494,6 +546,8 @@ export function start() {
   if (started) return started;
   refresh(false);
   addEventListener("storage", e => { if (e.key === STORE || e.key === LOOK || e.key === ORIGINAL || e.key === null) refresh(); });
+  // a page the back button restores as it was left: what another page changed since
+  addEventListener("pageshow", e => { if (e.persisted) refresh(); });
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest(".xq-toggle");
     if (!b) return;

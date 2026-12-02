@@ -4,7 +4,7 @@
 // it (Machado 2009), on the studio's themes, on designs built to break it, and on random ones.
 // `node --test "tests/*.test.mjs"`.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import * as D from "../docs/js/design.js";
 
@@ -95,7 +95,10 @@ test("every pair reads on the studio's themes, on designs built to break it, and
     assert.ok(checked.has(k), k);
   }
   // the slab's text on the face and on its shade; the button's text on its fill and pressed
-  for (const k of ["on-face", "on-face-soft", "on-face-strong", "reading"]) assert.deepEqual(D.PAIRS.filter(p => p[1] === k).map(p => p[2]), ["face", "face-lo"], k);
+  for (const k of ["on-face-soft", "on-face-strong", "reading"]) assert.deepEqual(D.PAIRS.filter(p => p[1] === k).map(p => p[2]), ["face", "face-lo"], k);
+  // the lines' colour on a hovered or pressed thing too, and an outline control's edge on the slab and its shade
+  assert.deepEqual(D.PAIRS.filter(p => p[1] === "on-face").map(p => p[2]), ["face", "face-lo", "face-wash", "face-lo-wash"]);
+  assert.deepEqual(D.PAIRS.filter(p => p[1] === "face-edge").map(p => p[2]), ["face", "face-lo"]);
   assert.deepEqual(D.PAIRS.filter(p => p[1] === "on-act").map(p => p[2]), ["act", "act-hover"]);
   // the page's text, marks and outlines are checked on every surface they sit on: the table, its alternate, the colophon
   for (const k of ["ink", "ink-soft", "mark-ink", "edge", "bronze", "red"]) {
@@ -153,7 +156,8 @@ test("the page is the table: light mode the red piece's side at L 0.80-0.88, dar
 test("the chrome's custom properties: the contract's names, the face's as colours, the page's as light-dark() pairs", () => {
   const v = D.chrome(mats(STUDIO.themes[2]));
   assert.deepEqual(Object.keys(v), D.CHROME);
-  assert.deepEqual(D.CHROME, ["--face", "--on-face", "--on-face-soft", "--on-face-strong", "--reading", "--case", "--face-lo", "--ground",
+  assert.deepEqual(D.CHROME, ["--face", "--on-face", "--on-face-soft", "--on-face-strong", "--reading", "--case", "--face-lo", "--face-edge",
+    "--face-wash", "--face-lo-wash", "--ground",
     "--ground-2", "--colophon", "--ink", "--ink-soft", "--mark-ink", "--rubbing", "--edge", "--act", "--on-act", "--act-edge", "--act-hover",
     "--bronze", "--red", "--tex-damp"]);
   for (const k of D.FACE_TOKENS) assert.match(v["--" + k], /^#[0-9A-F]{6}$/, k);
@@ -193,14 +197,16 @@ test("site.css's token block is defaultLook()'s chrome: what every reader withou
 });
 
 test("the cached look's version is the one every first-paint check names", () => {
-  // step 2 (the mode toggle) rewrites the head script; VERSION and every check of it move together
-  const sites = [["docs/index.html", /l\.v===(\d+)/g], ["docs/guide.html", /l\.v===(\d+)/g], ["docs/play.html", /l\.v===(\d+)/g],
-    ["docs/js/try-moves.js", /l\.v [!=]== (\d+)/g], ["docs/js/story.js", /l\.v === (\d+)/g], ["docs/js/terms.js", /l\.v === (\d+)/g]];
-  for (const [f, re] of sites) {
-    const found = [...read(f).matchAll(re)].map(m => +m[1]);
-    assert.ok(found.length, f);
-    for (const v of found) assert.equal(v, D.VERSION, f);
+  // every page's head script, and every script that reads the cached look (found, not listed: a new one is held too)
+  const js = readdirSync(new URL("../docs/js/", import.meta.url)).filter(f => f.endsWith(".js")).map(f => "docs/js/" + f);
+  const sites = [...["index", "guide", "play", "print", "studio", "sources", "rules-card", "404"].map(f => `docs/${f}.html`), ...js];
+  let n = 0;
+  for (const f of sites) {
+    const found = [...read(f).matchAll(/\bl\.v ?[!=]== ?(\d+)/g)].map(m => +m[1]);
+    if (f.endsWith(".html")) assert.ok(found.length, f);
+    for (const v of found) { assert.equal(v, D.VERSION, f); n++; }
   }
+  assert.ok(n >= 13, `${n} checks of the version`);
 });
 
 // --- the materials ---------------------------------------------------------------------------------------------------
@@ -214,30 +220,36 @@ test("every filament line in the catalogue has a material, and every material a 
   for (const l of Object.keys(D.FINISH)) assert.ok(l in D.MATS, l);
   const classes = new Set(Object.values(D.MATS));
   assert.deepEqual([...classes].sort(), ["basic", "marble", "matte", "metal", "silk", "sparkle", "wood"]);
-  for (const c of classes) assert.ok(rules.some(([sel, body]) => sel.split(",").includes(":root.xq-mat-" + c) && /--tex:/.test(body)), c);
-  // with no design (and with "Show the original") the root has no class: the bare :root is the first theme's face
-  const bare = rules.filter(([sel, body]) => sel.split(",").includes(":root") && /--tex:/.test(body));
-  assert.equal(bare.length, 1);
-  assert.ok(bare[0][0].split(",").includes(":root." + D.defaultLook(STUDIO, CATALOGUE).cls));
+  // a class for each, on any element (the root, or a swatch of another colour)
+  const tex = sel => (rules.find(([s, body]) => s === sel && /--tex:/.test(body)) || [])[1];
+  for (const c of classes) assert.ok(tex(".xq-mat-" + c), c);
+  // with no design (and with "Show the original") the root has no class: the bare :root is the first theme's face, and
+  // comes first, so a class on the root outweighs it by order
+  assert.equal(rules.filter(([sel, body]) => sel === ":root" && /--tex:/.test(body)).length, 1);
+  assert.equal(tex(":root").match(/--tex:(.*)$/s)[1], tex("." + D.defaultLook(STUDIO, CATALOGUE).cls).match(/--tex:(.*)$/s)[1]);
+  assert.ok(rules.findIndex(([sel]) => sel === ":root") < rules.findIndex(([sel]) => sel.startsWith(".xq-mat-")));
   const damp = rules.find(([sel, body]) => sel === ":root" && /--tex-damp:/.test(body))[1].match(/--tex-damp:([^;]+)/)[1];
   assert.equal(damp, D.defaultLook(STUDIO, CATALOGUE).vars["--tex-damp"]);
 });
 
 test("a texture is grain only: no gradient, nothing a reader could name, and drawn in WebKit too", () => {
-  // the one gradient is the veil, a flat layer of the face's own colour (both its stops the same)
+  // the only gradients are the veils, each a flat layer of the face's own colour (both its stops the same)
   const grads = [...CSS.matchAll(/linear-gradient\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/g)].map(m => m[1]);
-  assert.equal(grads.length, 1);
-  const stops = [""];
-  for (let i = 0, depth = 0; i < grads[0].length; i++) {
-    const ch = grads[0][i];
-    depth += ch === "(" ? 1 : ch === ")" ? -1 : 0;
-    if (ch === "," && !depth) stops.push(""); else stops[stops.length - 1] += ch;
+  assert.equal(grads.length, 8, "a veil for each line, and the default's");
+  for (const g of grads) {
+    const stops = [""];
+    for (let i = 0, depth = 0; i < g.length; i++) {
+      const ch = g[i];
+      depth += ch === "(" ? 1 : ch === ")" ? -1 : 0;
+      if (ch === "," && !depth) stops.push(""); else stops[stops.length - 1] += ch;
+    }
+    assert.equal(stops.length, 2); assert.equal(stops[0], stops[1]);
+    assert.match(stops[0], /^color-mix\(in srgb,var\(--face\) var\(--tex-damp\),transparent\)$/);
   }
-  assert.equal(stops.length, 2); assert.equal(stops[0], stops[1]);
   assert.doesNotMatch(CSS, /radial-gradient|conic-gradient|repeating-/);
   for (const [sel, body] of rules.filter(([, b]) => /--tex:/.test(b))) {
     const tex = body.match(/--tex:(.*)$/s)[1];
-    assert.ok(tex.startsWith("var(--tex-veil),url(\"data:image/svg+xml,"), sel);
+    assert.ok(/^linear-gradient\([^"]*\),url\("data:image\/svg\+xml,/.test(tex), sel);
     const svg = decodeURIComponent(tex.match(/url\("data:image\/svg\+xml,([^"]*)"\)/)[1]);
     assert.match(svg, /^<svg xmlns='http:\/\/www\.w3\.org\/2000\/svg' width='\d+' height='\d+'>/, sel);
     assert.match(svg, /stitchTiles='stitch'/, sel);

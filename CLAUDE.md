@@ -161,11 +161,26 @@ site use the custom domain, and `tests/test_site.py` holds that.
   they fit beside the brand and the language switch only because `site.css` tightens their spacing below 400 px: check
   that width again when adding a link. The bar is light: over a page that opens with a brown band it is that band's
   brown and reads as part of it (`site.css`, by `:has()`, from the first paint), and once the band has scrolled away
-  under it, the paper ground with a hairline (`terms.js` adds `.past`). The language switch is a `<details
+  under it, the paper ground with a hairline (`terms.js` adds `.past`); over a head slab it turns to the page's glass
+  the moment anything scrolls under it (`bar.js` adds `.under`). The language switch is a `<details
   class="langs">` dropdown whose button shows 中 / EN, the page's language the brighter; `src/i18n.py` points its
-  links at the same page in each language and names its button. Keep the bar the same on every page (a test holds
-  it). The footer is a colophon (the 象棋 mark, one line, the links as a quiet index of three rows, the small print),
-  restyled from the same markup on every page.
+  links at the same page in each language and names its button. On a phone (640 px and below) it shows only the other
+  language's mark and is a direct switch, following the panel's own link (`bar.js`, so terms.js keeps the place).
+  Keep the bar the same on every page (a test holds it). The footer is a colophon (the 象棋 mark, one line, the links
+  as a quiet index of three rows, the small print), restyled from the same markup on every page.
+  - **The mode** (`docs/js/bar.js`, every page; `tests/bar.test.mjs`): light is the red side, dark the black. The bar's
+    general is the two generals drawn as printed in the reader's colours (piece.js `icon()`, each in a `.face`), the
+    one shown the page's mode; a tap turns the coin edge-on and over (flat, `.turning`: WebKit drew a 3-D flip's far
+    side mirrored), names the mode it switches to and says the change in a status. The choice persists in
+    localStorage `xq-mode` and the head script applies it as `:root[data-theme]` before the first paint (site.css
+    turns that into the color-scheme that picks every `light-dark()` pair); choosing the system's own mode clears it.
+  - **The colourway:** the studio's five themes and the reader's own design as a quick switch, a swatch in the bar on a
+    wide screen and a line in the colophon ("Colourway: …", added by bar.js) on every one; the chosen one has the
+    position marks round its swatch. A choice is saved as the studio saves a design (`design.js` `use()`, through
+    `applyDesign()`) and the whole page follows with no reload: the chrome, the boards, the 3D models, the renders and
+    the objects (each listens for `xqdesign:change`, or for the storage event a design saved in another tab fires,
+    which `applyDesign()` fires too). The reader's own design is kept in `xq-own` while a theme shows. On the studio a
+    choice goes through its `hashchange`, as a pasted link does.
 - **The Learn page** (`docs/guide.html`, V2 2026-12-01: the playing face and the lid's guide) runs: the head (the face
   slab: 象棋 at display size over its rubbing, 象 in bronze; the title and the lede), how to play (`#play`), the pieces
   (`#pieces`), reading a move (`#reading`), table talk (`#table-talk`), then the river (楚河 漢界: learning to read the
@@ -411,9 +426,15 @@ site use the custom domain, and `tests/test_site.py` holds that.
     Without a design every piece standing alone and every lineage tile shows the first theme too, and so do the
     landing page's set (story.js: design.js `materials()` of the studio's first theme, slot by slot, held to
     `readDesign()`; lit as the studio lights the set).
-  - **First paint:** the `<script id="xq-look">` in the heads of index.html, guide.html and play.html (the same script
-    on each, a test holds it) applies the cached look (root classes, custom properties, the filters' markup);
-    try-moves.js `lookNow()` does the same for a page without it. The play page's own marks (play.css), the HUD's turn
+  - **First paint:** the `<script id="xq-look">` in the head of every page (the same script on each, a test holds it)
+    applies the reader's mode (`xq-mode`) and the cached look (root classes, custom properties, the filters' markup);
+    try-moves.js `lookNow()` does the same for a page without it. The look's version is 2 (the chrome, the mode):
+    `design.js` `VERSION` and every check of it (the head script, try-moves.js, terms.js, story.js, bar.js)
+    move together, and `tests/chrome.test.mjs` finds every check in docs/js and holds it equal.
+  - **Showing a design at once:** `design.js` `applyDesign(stored)` saves a design as the studio does, caches its
+    look, repaints the chrome and fires `xqdesign:change` (detail: its state) and a same-tab storage event; it turns
+    "Show the original" off when the design changes. The studio calls it as each colour is picked; the bar's colourway
+    calls it through `use()`. The play page's own marks (play.css), the HUD's turn
     disc and its pieces take the design too; its note sits under the 2D/3D switch.
     `design.js` itself loads (by a dynamic import from try-moves.js and story.js) only when a design of the reader's
     own is saved (`wanted()`: the studio saves its first theme the moment it opens, and that one, once its look is
