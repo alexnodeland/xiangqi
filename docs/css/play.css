@@ -676,3 +676,6 @@ button.nt.chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-heig
   .linebtns #line-prev .t,.linebtns #line-next .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .linebtns #line-end{flex:1;justify-content:center}
 }
+
+/* the setting of the words (copy pass 2): the lede never ends on a lone character */
+.lede{text-wrap:pretty}

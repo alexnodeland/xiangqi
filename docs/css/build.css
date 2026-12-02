@@ -334,3 +334,9 @@ dialog.viewer .v-at{font:400 var(--fs-sm)/1 var(--sans);color:var(--on-face-soft
 
 /* a loupe that is a span (Up close) or a button (the insides) is a block, as site.css's is */
 span.loupe,button.loupe,figure.loupe{display:block;margin:0}
+
+/* --- the setting of the words (copy pass 2): prose sets its last line with care, never one short word or a lone
+   character; a short label balances its two lines; a kit name keeps its measure whole (毫米 never splits) -------- */
+.bhead p,.bbody :is(p,li,figcaption,.t){text-wrap:pretty}
+.bbody :is(.parts b.t,.k-name){text-wrap:balance}
+html:not([lang=en]) .k-name{word-break:keep-all}

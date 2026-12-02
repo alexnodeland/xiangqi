@@ -45,3 +45,5 @@
 .credit-list a{color:var(--ink);text-underline-offset:3px;line-height:2}
 /* the play page's engine, its licence and its source: the notice the play page carried */
 .credit-note{margin:0;max-width:66ch;color:var(--mute);font-size:var(--fs-sm)}
+/* the setting of the words (copy pass 2): prose never ends on one short word or a lone character */
+.shead .lede,.bib-how,.bib-use,.credit-note{text-wrap:pretty}

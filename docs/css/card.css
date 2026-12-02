@@ -82,3 +82,7 @@
   .card{font-size:7.4pt;width:98mm;height:140mm;flex:none;aspect-ratio:auto;border-radius:0;box-shadow:none;border:.25mm solid #b3a792}
   .card .term{text-decoration:none;background:none}
 }
+
+/* the setting of the words (copy pass 2): prose, the card's own included, never ends on one short word or a lone
+   character (a side still fits its card in all three languages: checked with page.pdf()) */
+.cp-words .lede,.cardtools p,.cardnote,.card{text-wrap:pretty}  /* (a rule's sentence runs in after its title, in its div) */
