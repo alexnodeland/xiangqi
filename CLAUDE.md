@@ -562,7 +562,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
     colour), its `comment()` in the move's read-out with See the line (the punishing line) and See the better move (the
     engine's line from its choice, each move proved legal), and after an inaccuracy or worse the verdict in the context
     row, Take back then showing the computer's choice as the dashed arrow. At the end Review the game (offered with the
-    advisor on or off) shows `summaryLine()` and steps through the reader's moves on the line player; a line opened
+    advisor on or off) shows `summaryCounts()` (the counts, on the ending's card and at the review's head, which a
+    sentence would grow by a line; Alex's choice) and says `summaryLine()` to screen readers (the same game as a
+    sentence, in the live region), and steps through the reader's moves on the line player; a line opened
     from a read-out or the review comes back there, and Back says so.
 - **The reader's studio design, everywhere** (`docs/js/design.js`, tested in `tests/design.test.mjs`). The studio
   writes its design through `design.js` `save()`: localStorage `xq-studio` (its link's query string, unchanged) and

@@ -77,3 +77,12 @@ test("the character card: every piece's character, its words translated, one mod
   assert.match(read("docs/rules-card.html"), /import\("\.\/" \+ R \+ "js\/charcard\.js\?v=[0-9a-f]+"\)\.then\(CC => CC\.scan\(document\.querySelector\("main"\)\)\)/);
   assert.match(read("docs/css/card.css"), /@media print\{[^}]*(?:\}[^}]*)*\.card \.xc\{text-decoration:none;background:none;padding:0\}/);
 });
+
+test("every page's lede is set with care, in one rule", () => {
+  // site.css's .lede never ends on one short word or a lone character; no page's own sheet says it again
+  assert.match(SITE, /^\.lede\{[^}]*text-wrap:pretty[^}]*\}/m);
+  for (const f of ["build", "card", "guide", "play", "sources", "studio"]) {
+    const css = read(`docs/css/${f}.css`).replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.doesNotMatch(css, /(?:^|\})[^{}]*\.lede[^{}]*\{[^}]*text-wrap/, f);
+  }
+});

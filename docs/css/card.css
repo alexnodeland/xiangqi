@@ -79,4 +79,4 @@
 
 /* the setting of the words (copy pass 2): prose, the card's own included, never ends on one short word or a lone
    character (a side still fits its card in all three languages: checked with page.pdf()) */
-.cphead .lede,.cardtools p,.cardnote,.card{text-wrap:pretty}  /* (a rule's sentence runs in after its title, in its div) */
+.cardtools p,.cardnote,.card{text-wrap:pretty}  /* (a rule's sentence runs in after its title, in its div; the lede is site.css's) */

@@ -150,7 +150,8 @@ h2{font-size:var(--fs-h2);line-height:1.15;margin-bottom:.5em}
 h1,h2,.say.disp b,.river .say b{font-weight:400}
 h3{font-size:var(--fs-h3);line-height:1.25;margin-bottom:.35em}
 p{max-width:66ch}
-.lede{font-size:var(--fs-lede);color:var(--line2)}
+/* a lede never ends on one short word or a lone character (copy pass 2 set each page's; this is every page's) */
+.lede{font-size:var(--fs-lede);color:var(--line2);text-wrap:pretty}
 .mute{color:var(--mute)}
 .small{font-size:var(--fs-sm)}
 /* one focus ring for everything a hand or a key can reach: bronze on the light bands, white on the brown */
