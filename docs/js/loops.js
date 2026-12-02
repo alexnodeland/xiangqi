@@ -451,7 +451,7 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
   };
   return {
     frames: D.frames,
-    size(w, h) { if (w === W && h === H) return; W = w; H = h; r.setPixelRatio(pixelRatio); r.setSize(w, h, false); aim(w / h); draw(F); },
+    size(w, h) { w = Math.min(w, 2048); h = Math.min(h, 2048); if (w === W && h === H) return; W = w; H = h; r.setPixelRatio(pixelRatio); r.setSize(w, h, false); aim(w / h); draw(F); },
     /** Draw frame f (1 to frames). */
     frame: draw,
     /** Draw the loop p of the way through (0 to 1). */

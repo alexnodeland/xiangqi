@@ -260,6 +260,9 @@ p{max-width:66ch}
    shadow needs, so nothing about it is cropped */
 .obj{position:relative;background:none;border-radius:0;box-shadow:none;overflow:visible;isolation:auto}
 .obj > canvas,.obj > img,.obj > video{display:block;background:none}
+/* a moving object's canvas fills its box and never sizes it: drawn at the box's size (js/story.js), a canvas left in
+   the flow at a pixel ratio above 1 grew its own box, which drew it larger, without end (an iPhone ran out of memory) */
+.obj[data-shot] > canvas{position:absolute;inset:0;width:100%;height:100%}
 .obj-shade{position:absolute;width:0;height:0;overflow:hidden;color:var(--obj-shade);pointer-events:none}
 /* a still stands for a live view until it comes (render/objects.py, the same camera and light): the object alone, and
    its shadow, a mask the page fills with its own shade; both cover the box as the live camera does (its height
@@ -677,7 +680,7 @@ a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent
   input[type=range]{height:44px}
   /* the Learn page's section pills and the footer's links: a fingertip tall */
   .secnav a{position:relative}.secnav a::after{content:"";position:absolute;inset:-6px -2px}
-  .foot nav{gap:0}.foot nav a{padding-block:9px}
+  .foot nav{row-gap:0;column-gap:20px}.foot nav a{padding-block:9px}
   input[type=range]::-webkit-slider-thumb{width:30px;height:30px;margin-top:-12px}
   input[type=range]::-moz-range-thumb{width:30px;height:30px}
 }

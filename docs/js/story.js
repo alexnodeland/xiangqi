@@ -66,7 +66,7 @@ let loops = null, gen = 0;
 async function build(el) {
   const my = gen;
   const shot = el.dataset.shot;
-  loops = loops || import("./loops.js?v=1fc95a14fb");
+  loops = loops || import("./loops.js?v=af963aff93");
   const [{ stand }, L] = await Promise.all([loops, look()]);
   if (my !== gen || live.has(el)) return;
   const canvas = document.createElement("canvas");
