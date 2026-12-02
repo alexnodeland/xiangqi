@@ -190,7 +190,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     reduced motion, or on a slow line, it stays its poster, but for a reader with a design whose poster is a still
     nothing recolours (the first theme's: one piece's model, about 0.6 MB with three.js, so the colours follow theirs),
     and then with reduced motion as one frame, never moving; a drawn poster (the explode's) is in the reader's design
-    already. In a box much wider than its own frame (the
+    already. There it plays on demand (`data-ask`, the pause below). In a box much wider than its own frame (the
     Build page's 2:1 drawing), a shot with a `fit` (loops.js `SHOTS.explode.fit`) fills the drawing's extent: stand()
     measures the piece apart and held as the camera sees it and zooms and shifts the view (`setViewOffset`) so it is the
     box's height and stands on the drawing's piece, its leaders where the drawing's words are. A page that stands one needs three.js's import
@@ -276,7 +276,11 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - **Every moving picture has its pause** (WCAG 2.2.2; the site's: `js/pause.js`, site.css `.loopbtn`, loaded before
     the page's own script): a `.loopbtn` on its figure holds a video, the live loop over
     it (loops.js) or a standing object by the class `held`, which shows the still (`data-held` and the `xq:hold`
-    event are there for the scripts that draw them). Reduced motion, Save-Data and 2G / 3G keep stills.
+    event are there for the scripts that draw them). Reduced motion, Save-Data and 2G / 3G keep stills, and the button
+    plays any of them on demand: a video, or a standing object js/story.js won't move by itself, which it marks
+    `data-ask` (its own judge of the line, the measured one where `navigator.connection` is missing), so pause.js gives
+    it its button held (Play the loop) from the first; pressed, it comes live and moves (the one pressed has the turn
+    over its neighbour) until it is held again.
   - **Every picture takes the reader's design:** the page carries the `xq-look` head script (the cached look before
     the first paint), every still and loop of the set is `data-render` (renders.js recolours it as it nears the
     screen, a loop then plays live), and the drawings are in the page's colours. Until a picture has the design it is

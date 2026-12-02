@@ -40,14 +40,18 @@
     });
   }
   // a standing object is its drawing until a live one comes (js/story.js stands it live, in the reader's design, as it
-  // nears the screen: is-in); only then does it move, and only then has a pause
+  // nears the screen: is-in); only then does it move, and only then has a pause. One that js/story.js won't move by
+  // itself (reduced motion, a slow line: data-ask) has its button from the first, held, and plays when it is pressed
   document.querySelectorAll("figure .obj[data-shot]").forEach(o => {
-    const live = () => { const fig = o.closest("figure"); if (!fig.querySelector(".loopbtn")) { button(fig); hold(fig, false); } };
-    if (o.classList.contains("is-in")) { live(); return; }
+    const fig = o.closest("figure");
+    const add = held => { if (!fig.querySelector(".loopbtn")) { button(fig); hold(fig, held); } };
+    if (o.classList.contains("is-in")) { add(false); return; }
+    if (o.dataset.ask !== undefined) add(true);
     new MutationObserver((_, mo) => {
+      if (o.dataset.ask !== undefined) add(true);
       if (!o.classList.contains("is-in")) return;
-      mo.disconnect(); live();
-    }).observe(o, { attributes: true, attributeFilter: ["class"] });
+      mo.disconnect(); add(false);
+    }).observe(o, { attributes: true, attributeFilter: ["class", "data-ask"] });
   });
   document.addEventListener("click", e => {
     const b = e.target.closest(".loopbtn"), fig = b && b.closest(".has-loop");

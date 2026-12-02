@@ -126,6 +126,14 @@ test("every moving picture is in a figure, so its script gives it a pause (WCAG 
   assert.match(pause, /document\.querySelectorAll\("figure video\[data-loop\]"\)\.forEach/);
   assert.match(pause, /document\.querySelectorAll\("figure \.obj\[data-shot\]"\)\.forEach/, "a standing object gets its pause once it moves");
   assert.match(pause, /saveData/, "a slow or metered line keeps the stills");
+  // and plays them on demand: a standing object js/story.js won't move by itself (reduced motion, a slow line) is
+  // marked data-ask, has its button from the first, held, and moves once it is pressed, as a video's did
+  const story = read("docs/js/story.js");
+  assert.match(pause, /attributeFilter: \["class", "data-ask"\]/);
+  assert.match(pause, /if \(o\.dataset\.ask !== undefined\) add\(true\);/);
+  assert.match(story, /if \(!auto\(el\)\) el\.dataset\.ask = "";/);
+  assert.match(story, /if \(e\.detail && !e\.detail\.held && el\.dataset\.ask !== undefined\) \{ asked\.add\(el\); want = el; pick\(\); \}/);
+  assert.match(story, /if \(reduced && !asked\.has\(el\)\) return;/, "asked, it moves with reduced motion too");
   for (const [, s] of pause.matchAll(/\bt\("([^"]+)"\)/g)) assert.ok(s in zh, `"${s}" has no "js" translation`);
   assert.match(read("docs/css/site.css"), /\.loopbtn\{position:absolute;/, "one pause button, the site's");
   assert.doesNotMatch(CSS, /^\.loopbtn\{/m, "and not the page's own");

@@ -379,7 +379,9 @@ if (stage) {
 // colours, as the Build page's explode is); given back (its WebGL with it) once it leaves the screen, and only one at a
 // time. Held (the page's pause button: data-held and the xq:hold event), its clock stops and the stand-in shows. With
 // reduced motion, or on a slow line, it stays its stand-in, but for a reader with a design whose stand-in is a still
-// nothing recolours (the first theme's): then it comes, with reduced motion as one frame, never moving.
+// nothing recolours (the first theme's): then it comes, with reduced motion as one frame, never moving. And it plays on
+// demand there: each one this won't move by itself is marked data-ask, which js/pause.js shows as its button, held
+// (Play the loop), from the first; played, it comes and moves until it is held again, as a video's play button did.
 {
   const objs = [...document.querySelectorAll(".obj[data-shot]")];
   // the stills' own frames: the chariot apart and held (render/objects.py); the lid upright, the board set up, the
@@ -391,6 +393,19 @@ if (stage) {
   // a stand-in drawn in the page's colours (no image: the Build page's explode) already wears the reader's design
   // (a still js/renders.js recolours, data-render, is in the reader's design too, from its passes)
   const designed = el => !!store && wanted(store) && !!el.querySelector(".poster img:not([data-render])");
+  // what moves by itself, and what the reader has asked to (its button played: an xq:hold that lets go)
+  const auto = el => (!slow() && !reduced) || designed(el);
+  const asked = new Set();
+  const can = el => auto(el) || asked.has(el);
+  // the one the reader last asked to move has the turn while it is on screen (the flyover and the settling set lie side
+  // by side: pressing one plays that one)
+  let want = null;
+  objs.forEach(el => {
+    if (!auto(el)) el.dataset.ask = "";
+    el.addEventListener("xq:hold", e => {
+      if (e.detail && !e.detail.held && el.dataset.ask !== undefined) { asked.add(el); want = el; pick(); }
+    });
+  });
   const stop = () => {
     tok++; cancelAnimationFrame(clock); clock = 0;  // or the next one's clock would never start
     if (made) { made.ac.abort(); made.ro.disconnect(); made.l.dispose(); made.canvas.remove(); made.el.classList.remove("is-in"); made = null; }
@@ -414,7 +429,7 @@ if (stage) {
     let f = KEYS[el.dataset.shot] || 1, f0 = f, t0 = null;
     l.frame(f); leaders(el, l);
     requestAnimationFrame(() => el.classList.add("is-in"));
-    if (reduced) return;  // the one frame
+    if (reduced && !asked.has(el)) return;  // the one frame (but for a reader who asked it to move)
     let played = 0;
     const tick = t => {
       clock = 0;
@@ -441,19 +456,19 @@ if (stage) {
   // take turns, a whole loop each: the one that has played fewer, then the first
   const turns = new Map();
   const pick = () => {
-    let best = null;
-    const most = Math.max(0, ...vis.values());
-    for (const [el, r] of vis) {
-      if (r < 0.1 || r < most - 0.01) continue;
+    let best = want && vis.get(want) >= 0.1 ? want : null;
+    const most = Math.max(0, ...[...vis].filter(([el]) => can(el)).map(([, r]) => r));
+    if (!best) for (const [el, r] of vis) {
+      if (!can(el) || r < 0.1 || r < most - 0.01) continue;
       if (!best || (turns.get(el) || 0) < (turns.get(best) || 0)) best = el;
     }
     if (best === on) return;
     stop(); on = best;
     // on a slow line too for a reader with a design of their own: the still is the first theme's, and one piece's
     // model (about 0.6 MB with three.js) is the price of showing them theirs
-    if (on) idle(() => { if (on === best && ((!slow() && !reduced) || designed(best))) play(best).catch(e => console.warn("object", best.dataset.shot, e)); });
+    if (on) idle(() => { if (on === best && can(best)) play(best).catch(e => console.warn("object", best.dataset.shot, e)); });
   };
-  if (objs.length && (!reduced || objs.some(designed))) {
+  if (objs.length) {
     const io = new IntersectionObserver(es => { for (const e of es) vis.set(e.target, e.isIntersecting ? e.intersectionRatio : 0); pick(); },
       { threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] });
     objs.forEach(el => io.observe(el));
