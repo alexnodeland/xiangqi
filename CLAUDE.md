@@ -815,6 +815,18 @@ site use the custom domain, and `tests/test_site.py` holds that.
   only a person's ear can check that. Headless browsers have no voices; the tests and the browser checks stand
   speechSynthesis in. A press inside the dictionary card is the card's (`pressing`): WebKit never focuses a tapped
   button, so the word's blur must not close it.
+- **Recordings** (Alex, 2026-12-02: bundle real recordings; `data/audio.json`, `src/audio.py`, `just audio`,
+  `docs/audio/yue/`, `docs/data/audio.json`): a card's Cantonese button plays a person's recording where one is bundled
+  for that word in the reading its line shows, and says whose voice it is ("Hear 帥 in Cantonese, recorded by
+  Luilui6666"; a quiet tint tells the button apart); it fetches the clip only at the tap (Ogg Opus where the browser
+  plays it, else MP3, else the device's voice). Every clip is Luilui6666's, for Lingua Libre on Wikimedia Commons, and
+  its file page's wikitext carries `{{cc-0}}` (read per file: the API shows only the first licence); downloads come only
+  from upload.wikimedia.org, checked against the Commons sha1, cached in `out/audio/`; outputs are checked in, so CI
+  needs neither the network nor ffmpeg. No clip is verified by ear: those whose characters have another reading the
+  speaker might have given (`risk: "check"`) stay off the cards until Alex has listened and set `verified`. Each file
+  has its own entry on the Sources page (refs.py's Recordings group, from the manifest) and its row in
+  `ref/sayings-and-talk.md`. Mandarin has no recordings yet (hugolpz/audio-cmn's licence is unstated; asking is Alex's
+  call). `tests/test_audio.py` holds the manifest, the files and the site's copy together.
 - **The rules' characters** (Learn's "rules in a minute", Alex 2026-12-02: "These should all be underlined and be
   clickable so that I could learn how to say them"): each is a `button.ic` with its reading stack and a dictionary
   word's dotted underline, named for the character, its readings and what it opens: 先 吃 困 止 their glossary cards

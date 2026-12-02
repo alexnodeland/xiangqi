@@ -17,6 +17,7 @@ card in the guide links to its sources' entries there (each source record's "bib
 """
 import ast
 import html
+import json
 import os
 import re
 from urllib.parse import quote
@@ -98,6 +99,8 @@ GROUPS = [
     ("sayings", "Sayings", "Each saying is a headword in a dictionary. Where no dictionary gives a whole phrase in "
      "Jyutping, its reading is put together from each character's own.", ("saying",)),
     ("model", "The model", "The set began as another maker's design, and remixes it under that design's licence.", ()),
+    ("recordings", "Recordings", "Where a person's voice says a word on the cards, it is a recording from Lingua "
+     "Libre, given to everyone under CC0; everything else the cards say is the device's own voice.", ()),
 ]
 GROUP_OF = {k: g for g, _, _, keys in GROUPS for k in keys}
 # every source, by (group, the name the footnotes give it): id (the entry's, within its group), title, its home, who
@@ -154,6 +157,15 @@ SOURCES = {
         "url": "https://makerworld.com/models/153096", "licence": "CC BY-NC-SA 4.0",
         "used": "The piece body, magnet pockets, board size, grid and hinge this set remixes."},
 }
+
+# the cards' recordings (data/audio.json, src/audio.py): each file its own entry, by its word, at its Commons page
+for _e in json.load(open(os.path.join(ROOT, "data", "audio.json"), encoding="utf-8"))["yue"]:
+    SOURCES[("recordings", _e["word"])] = {
+        "id": "-".join("%x" % ord(c) for c in _e["word"]), "title": _e["word"],
+        "by": "%s, for Lingua Libre" % _e["speaker"],
+        "url": _e["commons"], "licence": _e["license"],
+        "used": "Said in Cantonese on the cards." if _e["verified"] is True or _e["risk"] == "low"
+        else "Bundled, waiting to be checked by ear before the cards play it."}
 
 
 def bib_id(group, name):

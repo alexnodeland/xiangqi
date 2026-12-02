@@ -7,20 +7,23 @@ import test from "node:test";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const TERMS = read("docs/js/terms.js"), CC = read("docs/js/charcard.js");
-const block = TERMS.slice(TERMS.indexOf("window.XQ_HEAR = (() => {"), TERMS.indexOf("})();", TERMS.indexOf("window.XQ_HEAR = (() => {")) + 5);
+const block = TERMS.slice(TERMS.indexOf("window.XQ_HEAR = (() => {"), TERMS.indexOf("\n})();", TERMS.indexOf("window.XQ_HEAR = (() => {")) + 6);
 
 // the module, run against a stand-in window: its voices, what it spoke, what it cancelled
-function hear(voices, T = {}) {
+function hear(voices, T = {}, clips = null) {
   const log = [], listeners = {};
   const S = { speaking: false, pending: false, getVoices: () => voices,
     speak: u => { log.push(["speak", u.text, u.lang, u.rate, u.voice && u.voice.name]); S.speaking = true; },
     cancel: () => { log.push(["cancel"]); S.speaking = false; }, addEventListener: (t, f) => { listeners[t] = f; } };
   const buttons = [];
   const window = { speechSynthesis: S, XQ_T: T };
-  const document = { querySelectorAll: () => buttons };
+  const document = { querySelectorAll: () => buttons, documentElement: { dataset: { root: "../" } } };
   function SpeechSynthesisUtterance(text) { this.text = text; }
-  const H = new Function("window", "document", "SpeechSynthesisUtterance", "addEventListener", block + "\nreturn window.XQ_HEAR;")(
-    window, document, SpeechSynthesisUtterance, () => {});
+  // the recordings' list, as docs/data/audio.json gives it; and a stand-in <audio> that records what it was asked to play
+  const fetch = async url => { log.push(["fetch", url]); return { ok: !!clips, json: async () => clips }; };
+  function Audio(src) { this.src = src; this.canPlayType = () => "probably"; this.play = () => { log.push(["play", src]); return Promise.resolve(); }; this.pause = () => log.push(["pause", src]); }
+  const H = new Function("window", "document", "SpeechSynthesisUtterance", "addEventListener", "fetch", "Audio", block + "\nreturn window.XQ_HEAR;")(
+    window, document, SpeechSynthesisUtterance, () => {}, fetch, Audio);
   return { H, log, listeners, S, buttons };
 }
 const V = (name, lang, extra = {}) => ({ name, lang, localService: true, default: false, ...extra });
@@ -41,8 +44,8 @@ test("a voice for each language, the device's own: Mandarin zh-CN before zh-TW, 
 test("a button for each reading, only where a voice is, named for what it says and as a synthetic voice; late voices show theirs", () => {
   const voices = [V("Tingting", "zh-CN")];
   const { H, listeners, buttons } = hear(voices, { "Hear {w} in Mandarin (synthetic voice)": "聽「{w}」的普通話讀音（合成語音）" });
-  assert.match(H.button("cmn", "将", "將"), /^<button type="button" class="hear-b" data-hear="cmn" data-say="将" aria-label="聽「將」的普通話讀音（合成語音）"><svg[^>]*aria-hidden="true">/);
-  assert.match(H.button("yue", "將", "將"), /data-hear="yue" data-say="將" aria-label="Hear 將 in Cantonese \(synthetic voice\)" hidden>/, "no Cantonese voice yet: hidden");
+  assert.match(H.button("cmn", "将", "將"), /^<button type="button" class="hear-b" data-hear="cmn" data-say="将" aria-label="聽「將」的普通話讀音（合成語音）" title="聽「將」的普通話讀音（合成語音）"><svg[^>]*aria-hidden="true">/);
+  assert.match(H.button("yue", "將", "將"), /data-hear="yue" data-say="將" aria-label="Hear 將 in Cantonese \(synthetic voice\)" title="[^"]+" hidden>/, "no Cantonese voice yet: hidden");
   // voiceschanged: every button on the page checked again
   const b = { dataset: { hear: "yue" }, hidden: true };
   buttons.push(b);
@@ -56,7 +59,7 @@ test("a button for each reading, only where a voice is, named for what it says a
 
 test("a tap says the word, slowly, in the voice's language, and stops what was playing; nothing plays by itself", () => {
   const { H, log, S } = hear([V("Tingting", "zh-CN"), V("Sinji", "zh-HK")]);
-  assert.deepEqual(log, [], "nothing on load");
+  assert.deepEqual(log.filter(x => x[0] !== "fetch"), [], "nothing plays on load");
   assert.equal(H.say("吃", "cmn"), true);
   assert.deepEqual(log.at(-1), ["speak", "吃", "zh-CN", 0.8, "Tingting"]);
   H.say("俥", "yue");
@@ -67,7 +70,32 @@ test("a tap says the word, slowly, in the voice's language, and stops what was p
   assert.deepEqual(log.at(-1), ["cancel"]);
   const none = hear([]);
   assert.equal(none.H.say("吃", "cmn"), false, "no voice, no sound");
-  assert.deepEqual(none.log, []);
+  assert.deepEqual(none.log.filter(x => x[0] !== "fetch"), []);
+});
+
+test("a person's recording, where one is bundled in the line's reading: named for its speaker, fetched at the tap, the device's voice behind it", async () => {
+  const clips = { yue: {
+    "帥": { jyutping: "seoi3", ogg: "audio/yue/5e25.ogg", mp3: "audio/yue/5e25.mp3", by: "Luilui6666", use: true },
+    "馬": { jyutping: "maa5", ogg: "audio/yue/99ac.ogg", mp3: "audio/yue/99ac.mp3", by: "Luilui6666", use: true },
+    "吃": { jyutping: "hek3", ogg: "audio/yue/5403.ogg", mp3: "audio/yue/5403.mp3", by: "Luilui6666", use: false } } };
+  const { H, log } = hear([], {}, clips);
+  await H.ready;
+  assert.deepEqual(log, [["fetch", "../data/audio.json"]], "the list, once; no clip until a tap");
+  const rec = H.button("yue", "帥", "帥", "seoi3");
+  assert.match(rec, /class="hear-b rec" data-hear="yue" data-say="帥" data-ogg="audio\/yue\/5e25\.ogg" data-mp3="audio\/yue\/5e25\.mp3" aria-label="Hear 帥 in Cantonese, recorded by Luilui6666" title="Hear 帥 in Cantonese, recorded by Luilui6666">/);
+  assert.doesNotMatch(rec, / hidden>/, "a recording needs no device voice");
+  assert.match(H.button("yue", "傌", "傌", "maa5"), /data-mp3="audio\/yue\/99ac\.mp3"/, "red's 傌, recorded as the 馬 it reads as");
+  assert.match(H.button("yue", "帥", "帥", "seot1"), /\(synthetic voice\)" hidden>/, "a recording plays only in the reading its line shows");
+  assert.match(H.button("yue", "吃", "吃", "hek3"), /\(synthetic voice\)/, "a clip not yet cleared by ear stays off the cards");
+  assert.match(H.button("cmn", "帅", "帥", "shuài"), /Mandarin \(synthetic voice\)/, "no Mandarin recordings: the device's voice");
+  // a tap plays the Ogg (where Opus plays), from the page's root
+  const b = { dataset: { hear: "yue", say: "帥", ogg: "audio/yue/5e25.ogg", mp3: "audio/yue/5e25.mp3" }, listeners: {},
+    addEventListener(t, f) { this.listeners[t] = f; } };
+  H.wire({ querySelectorAll: () => [b] });
+  b.listeners.click();
+  assert.deepEqual(log.at(-1), ["play", "../audio/yue/5e25.ogg"]);
+  H.stop();
+  assert.deepEqual(log.at(-1), ["pause", "../audio/yue/5e25.ogg"], "a card that closes stops the recording too");
 });
 
 test("the cards set their readings as Pleco does: the word large, its other script in dashes, a line and a button for each language", () => {
@@ -75,7 +103,7 @@ test("the cards set their readings as Pleco does: the word large, its other scri
   assert.match(TERMS, /const dash = \(shown, other\) => !other \|\| other === shown \? "" : /);
   assert.match(TERMS, /\[\.\.\.other\]\.map\(\(c, i\) => c === \[\.\.\.shown\]\[i\] \? "-" : c\)/, "楚河漢界 [--汉-]");
   assert.match(TERMS, /const lines = \(trad, simp, py, jp\) => `<div class="tc-readings">\$\{line\("cmn", py, simp \|\| trad, big\(trad, simp\)\)\}\$\{line\("yue", jp, trad, big\(trad, simp\)\)\}<\/div>`;/);
-  assert.match(TERMS, /\$\{HEAR && said \? HEAR\.button\(k, said, named\) : ""\}/);
+  assert.match(TERMS, /\$\{HEAR && said \? HEAR\.button\(k, said, named, reading\) : ""\}/);
   assert.equal((TERMS.match(/\blines\(/g) || []).length, 5, "a piece's sides, a mark, a saying, the river, a word");
   assert.match(TERMS, /line\("cmn", t\.mandarin\[1\], t\.mandarin\[0\]/, "the table talk: each language its own word");
   assert.doesNotMatch(TERMS, /tone-?colou?r|\.t[1-6]\b/, "no tone colors");
@@ -88,8 +116,10 @@ test("the cards set their readings as Pleco does: the word large, its other scri
   // stopped when it closes
   assert.match(CC, /<div class="cc-head"><b class="cc-c" lang="\$\{ZH\}">\$\{esc\(ch\(d\)\)\}<\/b>\$\{other\(d\)\}/);
   assert.match(CC, /reading\("cmn", d\.pinyin, d\.simp, d\)\}\$\{reading\("yue", d\.jyutping, d\.trad, d\)/);
+  assert.match(CC, /W\.XQ_HEAR\.button\(k, said, ch\(d\), r\)/, "a line's recording in its own reading");
   assert.match(CC, /function close\(back = true\) \{\n  if \(!card \|\| card\.hidden\) return;\n  if \(W\.XQ_HEAR\) W\.XQ_HEAR\.stop\(\);/);
   // its words translated
   const js = JSON.parse(read("data/i18n/zh-Hant.json")).js;
-  for (const s of ["Mandarin", "Cantonese", "Hear {w} in Mandarin (synthetic voice)", "Hear {w} in Cantonese (synthetic voice)", "simplified", "traditional"]) assert.ok(s in js, s);
+  for (const s of ["Mandarin", "Cantonese", "Hear {w} in Mandarin (synthetic voice)", "Hear {w} in Cantonese (synthetic voice)",
+    "Hear {w} in Cantonese, recorded by {by}", "simplified", "traditional"]) assert.ok(s in js, s);
 });

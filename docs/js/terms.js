@@ -76,9 +76,19 @@ document.querySelectorAll("details.langs").forEach(d => {
 // (voiceschanged), so the buttons on the page are checked again then, and each card checks as it is built. Nothing
 // plays by itself, the speech starts inside the tap (iOS speaks only there), and a card that closes stops it. Mandarin
 // is given the simplified form and Cantonese the traditional; the red side's 俥 and 傌, which no voice knows, are said
-// as the 車 and 馬 they are read as. One copy for the page: js/charcard.js uses it too (window.XQ_HEAR).
+// as the 車 and 馬 they are read as. Where a person's recording of the word in that reading is bundled
+// (docs/data/audio.json, src/audio.py: Lingua Libre, CC0), the Cantonese button plays it instead, fetched only at the
+// tap, and says whose voice it is; the device's voice stands in if it can't play. One copy for the page:
+// js/charcard.js uses it too (window.XQ_HEAR).
 window.XQ_HEAR = (() => {
   const S = window.speechSynthesis, T = window.XQ_T || {}, t = s => T[s] || s;
+  const ROOT = (document.documentElement && document.documentElement.dataset.root) || "";
+  const red = w => w.replace(/俥/g, "車").replace(/傌/g, "馬");  // read as, and recorded as, black's characters
+  let clips = {};
+  const ready = typeof fetch === "function" ? fetch(ROOT + "data/audio.json").then(r => r.ok ? r.json() : null)
+    .then(d => { clips = (d && d.yue) || {}; }).catch(() => {}) : Promise.resolve();
+  // a recording of this word in this reading, cleared to play (src/audio.py's usable())
+  const clipOf = (k, said, reading) => { const c = k === "yue" && clips[red(said)]; return c && c.use && c.jyutping === reading ? c : null; };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const TAGS = { cmn: ["zh-cn", "cmn", "zh-hans", "zh-sg", "zh-tw", "zh-hant-tw"], yue: ["zh-hk", "yue", "zh-yue", "zh-hant-hk"] };
   const NOVELTY = /^(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/;  // macOS's character voices, after the plain ones
@@ -94,35 +104,56 @@ window.XQ_HEAR = (() => {
     }
     return null;
   };
-  const stop = () => { try { if (S && (S.speaking || S.pending)) S.cancel(); } catch (e) { /* none */ } };
+  let audio = null;
+  const stop = () => {
+    if (audio) { try { audio.pause(); } catch (e) { /* none */ } audio = null; }
+    try { if (S && (S.speaking || S.pending)) S.cancel(); } catch (e) { /* none */ }
+  };
   const say = (text, k) => {
     const v = voice(k);
     if (!v || !text) return false;
     stop();
-    const u = new SpeechSynthesisUtterance(k === "yue" ? text.replace(/俥/g, "車").replace(/傌/g, "馬") : text);
+    const u = new SpeechSynthesisUtterance(k === "yue" ? red(text) : text);
     u.voice = v; u.lang = v.lang; u.rate = 0.8;
     S.speak(u);
     return true;
   };
   const ICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.6h2.8l4.2-3.6v12l-4.2-3.6H3.5z"/>' +
     '<path class="hear-w" d="M13.4 7.3a3.7 3.7 0 0 1 0 5.4M15.7 5a7 7 0 0 1 0 10"/></svg>';
-  // its name says what it speaks, and that the voice is the device's, a synthetic one
-  const LABEL = { cmn: "Hear {w} in Mandarin (synthetic voice)", yue: "Hear {w} in Cantonese (synthetic voice)" };
+  // a recording: the Ogg where the browser plays Opus, else the MP3, then the device's voice if neither will play
+  const OGG = (() => { try { return typeof Audio === "function" && !!new Audio().canPlayType('audio/ogg; codecs="opus"'); } catch (e) { return false; } })();
+  const play = b => {
+    stop();
+    const files = OGG ? [b.dataset.ogg, b.dataset.mp3] : [b.dataset.mp3];
+    const next = () => {
+      const f = files.shift();
+      if (!f) { audio = null; say(b.dataset.say, b.dataset.hear); return; }
+      const a = audio = new Audio(ROOT + f);
+      a.play().catch(() => { if (audio === a) next(); });
+    };
+    next();
+  };
+  // its name says what it speaks, and whose voice: a person's recording, or the device's synthetic one
+  const LABEL = { cmn: "Hear {w} in Mandarin (synthetic voice)", yue: "Hear {w} in Cantonese (synthetic voice)",
+    rec: "Hear {w} in Cantonese, recorded by {by}" };
   /** One button, as markup, for the end of a reading's line (Pleco's way: each reading its own speaker): k "cmn" or
-   * "yue", said what the voice is given, named what its label calls it. Hidden where the device has no voice for it,
-   * until one comes. */
-  const button = (k, said, named) => `<button type="button" class="hear-b" data-hear="${k}" data-say="${esc(said)}" ` +
-    `aria-label="${esc(t(LABEL[k]).replace("{w}", named || said))}"${voice(k) ? "" : " hidden"}>${ICON}</button>`;
+   * "yue", said what the voice is given, named what its label calls it, reading the line's own (a recording plays only
+   * in the reading the line shows). Hidden where there is neither a recording nor a voice, until a voice comes. */
+  const button = (k, said, named, reading) => { const c = clipOf(k, said, reading), w = named || said;
+    const label = c ? t(LABEL.rec).replace("{w}", w).replace("{by}", c.by) : t(LABEL[k]).replace("{w}", w);
+    return `<button type="button" class="hear-b${c ? " rec" : ""}" data-hear="${k}" data-say="${esc(said)}"` +
+      (c ? ` data-ogg="${esc(c.ogg)}" data-mp3="${esc(c.mp3)}"` : "") +
+      ` aria-label="${esc(label)}" title="${esc(label)}"${c || voice(k) ? "" : " hidden"}>${ICON}</button>`; };
   // each button speaks at its own tap, inside the tap, before anything else can close its card
   const wire = root => root.querySelectorAll(".hear-b:not([data-wired])").forEach(b => {
     b.dataset.wired = "1";
-    b.addEventListener("click", () => say(b.dataset.say, b.dataset.hear));
+    b.addEventListener("click", () => b.dataset.mp3 ? play(b) : say(b.dataset.say, b.dataset.hear));
   });
-  const recheck = () => document.querySelectorAll(".hear-b").forEach(b => { b.hidden = !voice(b.dataset.hear); });
+  const recheck = () => document.querySelectorAll(".hear-b").forEach(b => { b.hidden = !(b.dataset.mp3 || voice(b.dataset.hear)); });
   if (S && typeof S.addEventListener === "function") S.addEventListener("voiceschanged", recheck);
   else if (S) S.onvoiceschanged = recheck;
   addEventListener("pagehide", stop);
-  return { button, wire, stop, say, voice, recheck };
+  return { button, wire, stop, say, voice, recheck, ready };
 })();
 
 (() => {
@@ -153,7 +184,7 @@ window.XQ_HEAR = (() => {
     `title="${esc(t(HANS ? "traditional" : "simplified"))}">[${esc([...other].map((c, i) => c === [...shown][i] ? "-" : c).join(""))}]</span>`;
   const word = (trad, simp) => `<div class="tc-big"><b lang="${ZH}">${esc(big(trad, simp))}</b>${dash(big(trad, simp), HANS ? trad : simp)}</div>`;
   const line = (k, reading, said, named, w = "") => !reading ? "" : `<div class="tc-reading"><span class="tc-label">${esc(tr(k === "cmn" ? "Mandarin" : "Cantonese"))}</span>` +
-    `<span class="tc-rd">${w}${esc(reading)}</span>${HEAR && said ? HEAR.button(k, said, named) : ""}</div>`;
+    `<span class="tc-rd">${w}${esc(reading)}</span>${HEAR && said ? HEAR.button(k, said, named, reading) : ""}</div>`;
   const lines = (trad, simp, py, jp) => `<div class="tc-readings">${line("cmn", py, simp || trad, big(trad, simp))}${line("yue", jp, trad, big(trad, simp))}</div>`;
   const join = r => Array.isArray(r) ? r.join(" ") : r;
   let data = null;
@@ -231,6 +262,7 @@ window.XQ_HEAR = (() => {
   async function show(term) {
     clearTimeout(hideT);
     await loaded;
+    if (HEAR) await HEAR.ready;
     const c = content(term.dataset.term);
     if (!c) return;
     if (current && current !== term) current.setAttribute("aria-expanded", "false");

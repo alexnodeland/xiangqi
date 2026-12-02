@@ -1,0 +1,112 @@
+{
+ "yue": {
+  "先": {
+   "by": "Luilui6666",
+   "jyutping": "sin1",
+   "license": "CC0",
+   "mp3": "audio/yue/5148.mp3",
+   "ogg": "audio/yue/5148.ogg",
+   "source": "https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E5%85%88.wav",
+   "use": true
+  },
+  "吃": {
+   "by": "Luilui6666",
+   "jyutping": "hek3",
+   "license": "CC0",
+   "mp3": "audio/yue/5403.mp3",
+   "ogg": "audio/yue/5403.ogg",
+   "source": "https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E5%90%83.wav",
+   "use": false
+  },
+  "困": {
+   "by": "Luilui6666",
+   "jyutping": "kwan3",
+   "license": "CC0",
+   "mp3": "audio/yue/56f0.mp3",
+   "ogg": "audio/yue/56f0.ogg",
+   "source": "https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E5%9B%B0.wav",
+   "use": true
+  },
+  "將軍": {
+   "by": "Luilui6666",
+   "jyutping": "zoeng1 gwan1",
+   "license": "CC0",
+   "mp3": "audio/yue/5c07-8ecd.mp3",
+   "ogg": "audio/yue/5c07-8ecd.ogg",
+   "source": "https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E5%B0%86%E5%86%9B.wav",
+   "use": true
+  },
+  "帥": {
+   "by": "Luilui6666",
+   "jyutping": "seoi3",
+   "license": "CC0",
+   "mp3": "audio/yue/5e25.mp3",
+   "ogg": "audio/yue/5e25.ogg",
+   "source": "https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E5%B8%85.wav",
+   "use": true
+  },
+  "成語": {
+   "by": "Luilui6666",
+   "jyutping": "sing4 jyu5",
+   "license": "CC0",
+   "mp3": "audio/yue/6210-8a9e.mp3",
+   "ogg": "audio/yue/6210-8a9e.ogg",
+   "source": "https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E6%88%90%E8%AF%AD.wav",
+   "use": true
+  },
+  "拼音": {
+   "by": "Luilui6666",
+   "jyutping": "ping3 jam1",
+   "license": "CC0",
+   "mp3": "audio/yue/62fc-97f3.mp3",
+   "ogg": "audio/yue/62fc-97f3.ogg",
+   "source": "https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E6%8B%BC%E9%9F%B3.wav",
+   "use": false
+  },
+  "普通話": {
+   "by": "Luilui6666",
+   "jyutping": "pou2 tung1 waa2",
+   "license": "CC0",
+   "mp3": "audio/yue/666e-901a-8a71.mp3",
+   "ogg": "audio/yue/666e-901a-8a71.ogg",
+   "source": "https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E6%99%AE%E9%80%9A%E8%AF%9D.wav",
+   "use": false
+  },
+  "簡體字": {
+   "by": "Luilui6666",
+   "jyutping": "gaan2 tai2 zi6",
+   "license": "CC0",
+   "mp3": "audio/yue/7c21-9ad4-5b57.mp3",
+   "ogg": "audio/yue/7c21-9ad4-5b57.ogg",
+   "source": "https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E7%AE%80%E4%BD%93%E5%AD%97.wav",
+   "use": true
+  },
+  "繁體字": {
+   "by": "Luilui6666",
+   "jyutping": "faan4 tai2 zi6",
+   "license": "CC0",
+   "mp3": "audio/yue/7e41-9ad4-5b57.mp3",
+   "ogg": "audio/yue/7e41-9ad4-5b57.ogg",
+   "source": "https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E7%B9%81%E4%BD%93%E5%AD%97.wav",
+   "use": true
+  },
+  "象棋": {
+   "by": "Luilui6666",
+   "jyutping": "zoeng6 kei4",
+   "license": "CC0",
+   "mp3": "audio/yue/8c61-68cb.mp3",
+   "ogg": "audio/yue/8c61-68cb.ogg",
+   "source": "https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E8%B1%A1%E6%A3%8B.wav",
+   "use": true
+  },
+  "馬": {
+   "by": "Luilui6666",
+   "jyutping": "maa5",
+   "license": "CC0",
+   "mp3": "audio/yue/99ac.mp3",
+   "ogg": "audio/yue/99ac.ogg",
+   "source": "https://commons.wikimedia.org/wiki/File:LL-Q9186_(yue)-Luilui6666-%E9%A9%AC.wav",
+   "use": true
+  }
+ }
+}

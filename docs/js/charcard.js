@@ -266,7 +266,7 @@ const nameOf = (p, side) => EN ? `${SIDE()[side]} ${p.en.toLowerCase()}` : `${SI
 const other = d => { const o = LANG === "zh-Hans" ? d.trad : d.simp; return !o || o === ch(d) ? "" :
   `<span class="tc-dash" lang="${LANG === "zh-Hans" ? "zh-Hant" : "zh-Hans"}" title="${esc(t(LANG === "zh-Hans" ? "traditional" : "simplified"))}">[${esc(o)}]</span>`; };
 const reading = (k, r, said, d) => `<div class="tc-reading"><span class="tc-label">${esc(t(k === "cmn" ? "Mandarin" : "Cantonese"))}</span>` +
-  `<span class="tc-rd">${esc(r)}</span>${W.XQ_HEAR ? W.XQ_HEAR.button(k, said, ch(d)) : ""}</div>`;
+  `<span class="tc-rd">${esc(r)}</span>${W.XQ_HEAR ? W.XQ_HEAR.button(k, said, ch(d), r) : ""}</div>`;
 const readings = d => `<div class="tc-readings cc-readings">${reading("cmn", d.pinyin, d.simp, d)}${reading("yue", d.jyutping, d.trad, d)}</div>`;
 function close(back = true) {
   if (!card || card.hidden) return;
@@ -287,6 +287,7 @@ async function open(btn) {
   if (opener === btn && card && !card.hidden) { close(); return; }
   close(false);
   const P = await pieces();
+  if (W.XQ_HEAR) await W.XQ_HEAR.ready;  // the recordings' list, so a line knows its speaker
   const p = P && P.find(x => x.id === btn.dataset.kind), side = btn.dataset.side;
   if (!p || !p[side]) return;
   if (!card) {

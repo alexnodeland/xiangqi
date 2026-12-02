@@ -81,6 +81,11 @@ studio-proof: presets
 colours:
     uv run --script src/bambu_colours.py
 
+# the cards' Cantonese recordings (data/audio.json): fetched from Wikimedia Commons, checked, cut and encoded into
+# docs/audio/ and docs/data/audio.json (needs the network and ffmpeg; the outputs are checked in)
+audio:
+    python3 -I src/audio.py
+
 # a character's readings from Unihan and CUHK, before it goes into data/set.json (needs the network)
 readings +chars:
     python3 -I src/readings.py {{chars}}
