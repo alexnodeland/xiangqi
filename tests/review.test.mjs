@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { MARGINS, OPENING_PLIES, SYMBOLS, asPlayed, comment, fact, openingOf, punish, purpose, purposeOf, settle, summary, summaryLine,
+import { MARGINS, OPENING_PLIES, SYMBOLS, asPlayed, comment, fact, openingOf, punish, purpose, purposeOf, settle, summary, summaryCounts, summaryLine,
   told, verdict, why } from "../docs/js/review.js";
 import { analyse, fromIccs, move, newGame, notation, pieceAt, play } from "../docs/js/moves.js";
 
@@ -384,8 +384,8 @@ test("the sentences: plain, kind, no exclamation marks, every one translated", (
     punish: punish(g, 2, rv({ move: "i0h0", best: "i0i1", score: -100, bestScore: 19, line: ["h7h0", "g2h0", "i9h9", "b0c2"] })) };
   const c = comment(r, g, EN);
   assert.match(c, /^A blunder \(\?\?\)\./);
-  assert.match(c, /prefers 俥一進一\. It brings the red chariot out/, "the alternative's facts follow the sentence that names it");
-  assert.match(c, /The computer, looking 5 moves ahead, prefers 俥一進一\./);
+  assert.match(c, /would rather play 俥一進一\. It brings the red chariot out/, "the alternative's facts follow the sentence that names it");
+  assert.match(c, /Looking 5 moves ahead, the computer would rather play 俥一進一\./);
   assert.match(c, /yours gives up about 6 points/);
   assert.match(c, /After 砲八進七 傌三退二, you have given your red chariot on file 2, rank 1 for the black cannon\./);
   assert.ok(comment(r, g, ZH).length > 10);
@@ -429,7 +429,17 @@ test("the end of a game in one line", () => {
   const rs = [["good", 0], ["best", 2], ["inaccuracy", 4], ["blunder", 6], ["mistake", 8], ["good", 10], ["inaccuracy", 12]]
     .map(([v, ply]) => ({ verdict: v, ply }));
   const s = summary(rs);
-  assert.equal(summaryLine(s, EN), "7 moves: 3 best or good, 2 inaccuracies, 1 mistake (move 5), 1 blunder (move 4).");
+  assert.equal(summaryLine(s, EN), "Of your 7 moves, 3 were good or better; the rest were 2 inaccuracies, a mistake (move 5), and a blunder (move 4).");
   assert.ok(summaryLine(s, ZH).length > 5);
-  assert.equal(summaryLine(summary([{ verdict: "best", ply: 1 }]), EN), "1 move: 1 best or good.");
+  assert.equal(summaryLine(summary([{ verdict: "best", ply: 1 }]), EN), "Your one move was good or better.");
+  assert.equal(summaryLine(summary([{ verdict: "blunder", ply: 1 }]), EN), "Your one move was a blunder.");
+  const of = list => summary(list.map(([v, ply]) => ({ verdict: v, ply })));
+  assert.equal(summaryLine(of([["good", 0], ["best", 2], ["good", 4]]), EN), "All 3 of your moves were good or better.");
+  assert.equal(summaryLine(of([["good", 0], ["mistake", 2]]), EN), "Of your 2 moves, 1 was good or better; the other was a mistake (move 2).");
+  assert.equal(summaryLine(of([["only", 0], ["blunder", 2], ["blunder", 4]]), EN), "Your 3 moves were 2 blunders (moves 2, 3) and a forced move.");
+  for (const x of [of([["best", 1]]), of([["good", 0], ["mistake", 2]]), of([["only", 0], ["blunder", 2]])]) assert.ok(summaryLine(x, ZH).length > 5);
+  // where they show (the ending's card, the review's head) the counts stay alone, so neither grows a line; the sentence is said
+  assert.equal(summaryCounts(s, EN), "7 moves: 3 best or good, 2 inaccuracies, 1 mistake (move 5), 1 blunder (move 4).");
+  assert.equal(summaryCounts(summary([{ verdict: "best", ply: 1 }]), EN), "1 move: 1 best or good.");
+  assert.ok(summaryCounts(s, ZH).length > 5);
 });

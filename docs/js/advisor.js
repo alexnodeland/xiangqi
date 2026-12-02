@@ -101,7 +101,7 @@ function and(items) {
 const pieces = list => and(list.map(p => C.fill(t("the {piece} on {pos}"), { piece: nm(p), pos: at(p) })));
 const pt = q => ({ x: q.x, y: q.y });
 const path = (from, to) => ({ from: pt(from), x: to.x, y: to.y, why: "path" });
-const values = () => `<p class="adv-small">${C.esc(t("Counting as the guide does: chariot 9, cannon 4½, horse 4, advisor and elephant 2, soldier 1, or 2 across the river."))}</p>`;
+const values = () => `<p class="adv-small">${C.esc(t("The guide counts a chariot as 9, a cannon 4½, a horse 4, an advisor or elephant 2, and a soldier 1, or 2 across the river."))}</p>`;
 
 /**
  * What the advisor could warn about on the reader's turn, most urgent first: [{kind, x, y, avoid, line, short, more,
@@ -216,27 +216,27 @@ const rules = () => ({ href: card("play"), text: t("The rules in the guide") });
 export function idea(id, p) {
   switch (id) {
     case "leg": return { title: C.esc(t("A horse's leg")), link: guideCard("horse"),
-      line: t("A horse steps one point straight, then one diagonally. A piece on that first point, of either side, stops the jump past it.") };
+      line: t("The horse moves one point straight, then one on the diagonal. Any piece on that first point hobbles it: its leg is blocked.") };
     case "eye": return { title: C.esc(t("An elephant's eye")), link: guideCard("elephant"),
-      line: t("The point in the middle of an elephant's move is its eye. A piece there, of either side, stops that move.") };
+      line: t("Halfway along an elephant's move is its eye. A piece there, of either side, stops the elephant.") };
     case "river": return { title: C.esc(t("Elephants stay home")), link: guideCard("elephant"),
-      line: t("An elephant never crosses the river, so it has no move to the far bank.") };
+      line: t("An elephant never crosses the river, so the far bank is closed to it.") };
     case "palace": return { title: term("palace", t("The palace")), link: guideCard(p && p.kind === "advisor" ? "advisor" : "general"),
-      line: t("The general and the advisors never leave the palace, the box of nine points with the X.") };
+      line: t("The general and his advisors never leave the palace, the nine points crossed by an X.") };
     case "face": return { title: term("face-off", t("The generals may not face each other")), link: guideCard("general"),
-      line: t("No move may leave the two generals on one file with nothing between them. A cross marks a point where they would.") };
+      line: t("No move may leave the two generals eye to eye, on one file with nothing between them. A cross marks each point where a move would.") };
     case "screen": return { title: C.esc(t("The cannon's screen")), link: guideCard("cannon"),
-      line: t("A cannon captures by jumping exactly one piece, of either side, onto the piece behind it. With none or two between, it can't.") };
+      line: t("A cannon captures by leaping exactly one piece, of either side, onto the piece beyond. With none between, or two, it can't.") };
     case "sideways": return { title: C.esc(t("Across the river")), link: guideCard("soldier"),
-      line: t("Once a soldier has crossed the river it may step sideways as well as forward. It never steps back.") };
+      line: t("Once a soldier has crossed the river it learns to step sideways. It never steps back.") };
     case "empty": return { title: C.esc(t("A cannon facing the general")), link: guideCard("cannon"),
       line: C.fill(t("Nothing stands between the {piece} and the other general. Once any piece steps in between, the cannon gives check over it."), { piece: p ? nm(p) : "" }) };
     case "ma-hou-pao": return { title: term("ma-hou-pao", C.hans ? "马后炮" : "馬後炮"), link: { href: card("strategy"), text: t("First strategy in the guide") },
-      line: t("The horse-and-cannon mate: the cannon checks over its own horse, and the general has no way out.") };
+      line: t("The horse-and-cannon mate. The cannon checks over its own horse, and the general has no way out.") };
     case "perpetual": return { title: term("perpetual-check", t("Perpetual check")), link: rules(),
-      line: t("Checking on every move round the same positions is forbidden. The side giving the checks must change course, or it loses.") };
+      line: t("No one may check forever. A side that checks on every move round the same positions must change course, or it loses.") };
     case "stalemate": return { title: term("stalemate", t("Stalemate")), link: rules(),
-      line: t("A side with no legal move on its turn loses, even when it isn't in check.") };
+      line: t("A side left with no legal move on its turn loses, in check or not.") };
     default: return null;
   }
 }

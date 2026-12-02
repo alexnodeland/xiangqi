@@ -54,7 +54,7 @@ test("the worker's review: the same numbers every time, the engine's own choice 
   // the whole review: the line explains the loss, and the sentence says what it costs
   const g3 = fromList(list), r = await reviewMove(g3, 2, ask, { openings: DATA.openings });
   assert.ok(r.punish && r.punish.piece.piece.kind === "chariot", JSON.stringify(r.punish));
-  assert.match(comment(r, g3, EN), /The computer, looking 5 moves ahead, prefers .*After 砲八進七 傌三退二, you have given your red chariot on file 2, rank 1 for the black cannon\./);
+  assert.match(comment(r, g3, EN), /Looking 5 moves ahead, the computer would rather play .*After 砲八進七 傌三退二, you have given your red chariot on file 2, rank 1 for the black cannon\./);
   // a horse left to black's cannon: lost for nothing
   const h = fromList(["a0a1"]), rh = await reviewMove(h, 0, ask, { openings: DATA.openings });
   assert.ok(["mistake", "blunder"].includes(rh.verdict), rh.verdict);

@@ -38,8 +38,8 @@ import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notat
 import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=c9a470e304";
 import { card as cardOf, closing, focusAfter, hinted as hintedState, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=98fd234cc7";
 import { ideasOfChoice } from "./advise.js?v=9a46da5882";
-import * as advisor from "./advisor.js?v=ae6896f32a";
-import * as review from "./review.js?v=2ceae9a567";
+import * as advisor from "./advisor.js?v=3f873a6235";
+import * as review from "./review.js?v=09acf8d15e";
 
 const HANS = LANG === "zh-Hans";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
@@ -412,7 +412,7 @@ function tellChoice(p) {
   } else if (mine && !over()) s += " " + t("You can move it on your turn.");
   // the first few times, a cue for the card (one cue at a time, and none once the reader has opened a card)
   cueAt = null;
-  if (!cues.card && (cues.chose || 0) < 3) { s += " " + t("Choose it again to see what this piece is."); cues.chose = (cues.chose || 0) + 1; keepCues(); cueAt = { x: p.x, y: p.y }; }
+  if (!cues.card && (cues.chose || 0) < 3) { s += " " + t("Choose it again to meet it."); cues.chose = (cues.chose || 0) + 1; keepCues(); cueAt = { x: p.x, y: p.y }; }
   if (!mine && !cues.enemy) { cues.enemy = true; keepCues(); }
   announce(s);
 }
@@ -791,7 +791,7 @@ function hinted(m) {
   hintWhy();
   render();
   controls();
-  announce(`${t("Hint:")} ${spoken(game.moves.length, m)} ${t("Choose the marked point, or Play it.")}`);
+  announce(`${t("Hint:")} ${spoken(game.moves.length, m)} ${t("Choose the marked point to play it.")}`);
 }
 // what the hint is for (review.js purposeOf, its claims confirmed by the game's engine, idle on the reader's turn), kept
 // on the hint: {purpose}, null while it's worked out
@@ -1334,7 +1334,7 @@ function lineStep() {
   const i = line.step - 1, m = line.moves[i], pos = line.positions[i];
   const p = pieceAt(pos, m.from.x, m.from.y), q = pieceAt(pos, m.x, m.y), here = where(m.x, m.y);
   const s = q ? fill(t("{piece} takes the {taken} on {pos}."), { piece: name(p), taken: name(q), pos: here }) : fill(t("{piece} to {pos}."), { piece: name(p), pos: here });
-  lineText.innerHTML = `<p><b>${esc(fill(t("Move {n} of {all}:"), { n: line.step, all: line.moves.length }))}</b>${SP}` +
+  lineText.innerHTML = `<p><b>${esc(fill(t("Move {n} of {all}"), { n: line.step, all: line.moves.length }))}</b>${SP}` +
     `${ntm(pos, m, line.replay ? line.step - 1 : null)} ${esc(cap(s))}</p>`;
   linePrev.disabled = line.step <= 1;
   lineNext.disabled = line.step >= line.moves.length;
@@ -1481,7 +1481,7 @@ async function reviewTheGame() {
   renderCtx();
   renderEnding();
   if (!rs) return;
-  reviewing = { g, rs, sum: review.summaryLine(review.summary(rs), sayer()), i: 0 };
+  reviewing = { g, rs, sum: review.summaryCounts(review.summary(rs), sayer()), i: 0 };  // the counts where they show; the sentence is said
   announce(review.summaryLine(review.summary(rs), plainC()));
   reviewStep(0);
 }
@@ -1495,7 +1495,7 @@ function reviewStep(i) {
 function reviewText() {
   const v = reviewing, r = v.rs[v.i], C = sayer();
   // the counts and the move stay at the top of the view, Previous / Next / Back at its foot, the comment between
-  lineHead.innerHTML = `<p class="rv-sum">${v.sum}</p><p class="rv-move"><b>${esc(fill(t("Your move {n} of {all}:"), { n: v.i + 1, all: v.rs.length }))}</b>${SP}` +
+  lineHead.innerHTML = `<p class="rv-sum">${v.sum}</p><p class="rv-move"><b>${esc(fill(t("Your move {n} of {all}"), { n: v.i + 1, all: v.rs.length }))}</b>${SP}` +
     `${ntm(v.g.positions[r.ply], r.move, r.ply)}${r.symbol ? ` <b class="rv-sym">${esc(r.symbol)}</b>` : ""}</p>`;
   lineHead.hidden = false;
   lineText.innerHTML = `<p class="rv-comment">${review.comment(r, v.g, C)}</p>` +
@@ -1578,7 +1578,7 @@ const CTX = {
       const items = l.threats.map(q => `<span class="tgt">${icon(q, "", "ctx-mini")}` +
         `<span${few ? "" : ' class="sr"'}>${esc(plain(q))}</span></span>`);
       sub = fill(esc(t("attacks your {pieces}")), { pieces: list(items) });
-    } else if (cueAt && cueAt.x === p.x && cueAt.y === p.y) sub = esc(t("Tap again for its card"));
+    } else if (cueAt && cueAt.x === p.x && cueAt.y === p.y) sub = esc(t("Tap again to meet it"));
     return `${icon(p, "", "ctx-top")}<div class="ctx-body"><p class="ctx-text">${head}</p>` +
       (sub ? `<p class="ctx-sub">${sub}</p>` : "") + "</div>";
   },
@@ -1587,7 +1587,7 @@ const CTX = {
     const m = shown.m, why = advOn() && shown.purpose ? review.why(shown.purpose, sayer(false), 1) : "";
     return `<div class="ctx-body"><p class="ctx-text ctx-hint"><button type="button" class="btn dark small play-hint" data-k="play">${PLAY_ICON}${esc(t("Play it"))}</button>` +
       `${ntm(current(game), m)}${advOn() ? `<button type="button" class="ctx-more" data-k="hintwhy">${esc(t("Why"))}${CHEV}</button>` : ""}</p>` +
-      `<p class="ctx-sub"><span class="ctx-why">${why || esc(t("Tap the marked point, or Play it."))}</span></p></div>` +
+      `<p class="ctx-sub"><span class="ctx-why">${why || esc(t("Tap the marked point to play it."))}</span></p></div>` +
       `<button type="button" class="adv-x" data-k="close" aria-label="${esc(t("Close the hint"))}">${CLOSE_X}</button>`;
   },
   // 將軍 (with its readings) / Answer the check · How ▸
@@ -1709,7 +1709,7 @@ function summarise() {
   if (!advOn()) return;
   reviewAll(g, you).then(rs => {
     if (game !== g || !rs.length) return;
-    summed = { g, html: review.summaryLine(review.summary(rs), sayer()) };
+    summed = { g, html: review.summaryCounts(review.summary(rs), sayer()) };
     renderEnding();
   }).catch(() => { /* Review the game tries again */ });
 }

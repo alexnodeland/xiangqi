@@ -7,7 +7,7 @@
 <link rel="alternate" hreflang="en" href="https://xiangqi.alexnodeland.com/play.html">
 <link rel="alternate" hreflang="zh-Hans" href="https://xiangqi.alexnodeland.com/zh-hans/play.html">
 <link rel="alternate" hreflang="zh-Hant" href="https://xiangqi.alexnodeland.com/zh-hant/play.html">
-<meta name="description" content="Play a whole game of xiangqi against the computer in your browser, at three levels, with hints, take-backs and every legal move shown on the board.">
+<meta name="description" content="Sit down across from the computer. Lift a piece and the board marks every point it may reach; ask, and it will tell you what it would play.">
 <meta name="theme-color" content="#56351a">
 <meta property="og:title" content="象棋 Xiangqi · play the computer">
 <meta property="og:image" content="https://xiangqi.alexnodeland.com/img/board-play.jpg">
@@ -92,14 +92,14 @@
             <label><input type="radio" name="side" value="red" checked><span class="pill"><svg class="xq-pc" viewBox="-46.54 -46.54 93.08 93.08" aria-hidden="true" focusable="false"><circle class="disc red" cx="0" cy="0" r="38.77"/><use class="glyph red" href="data/tops.svg?v=301083f295#red-general" transform="matrix(0.043478260869565216 0 0 -0.043478260869565216 0 0)"/><circle class="rim red" cx="0" cy="0" r="42.66"/></svg><span class="t">Red</span></span></label>
             <label><input type="radio" name="side" value="black"><span class="pill"><svg class="xq-pc" viewBox="-46.54 -46.54 93.08 93.08" aria-hidden="true" focusable="false"><circle class="disc black" cx="0" cy="0" r="38.77"/><use class="glyph black" href="data/tops.svg?v=301083f295#black-general" transform="matrix(0.043478260869565216 0 0 -0.043478260869565216 0 0)"/><circle class="rim black" cx="0" cy="0" r="42.66"/></svg><span class="t">Black</span></span></label>
           </div>
-          <p class="said" data-for="red">White tops, moves first</p><p class="said" data-for="black">Black tops, moves second</p></fieldset>
+          <p class="said" data-for="red">White tops. You open the game.</p><p class="said" data-for="black">Black tops. The computer opens.</p></fieldset>
         <fieldset class="choice"><legend class="t">Level</legend>
           <div class="seg seg-r">
             <label><input type="radio" name="level" value="learning" checked><span class="pill"><span class="t">Learning</span></span></label>
             <label><input type="radio" name="level" value="casual"><span class="pill"><span class="t">Casual</span></span></label>
             <label><input type="radio" name="level" value="stronger"><span class="pill"><span class="t">Stronger</span></span></label>
           </div>
-          <p class="said" data-for="learning">Leaves pieces for you to take.</p><p class="said" data-for="casual">Looks a few moves ahead.</p><p class="said" data-for="stronger">Plays to win.</p></fieldset>
+          <p class="said" data-for="learning">It slips, leaving you pieces to take.</p><p class="said" data-for="casual">It looks three moves ahead.</p><p class="said" data-for="stronger">It looks seven moves ahead.</p></fieldset>
         <div class="style-row"><div class="style" role="group" aria-labelledby="style-label"><span class="t" id="style-label">Board</span><span class="seg"><button type="button" data-style="2d" aria-pressed="true">2D</button><button type="button" data-style="3d" aria-pressed="false">3D</button></span></div>
           <div class="style" role="group" aria-labelledby="adv-label"><span class="t" id="adv-label">Advisor</span><span class="seg"><button type="button" data-adv="on" aria-pressed="true"><span class="t">On</span></button><button type="button" data-adv="off" aria-pressed="false"><span class="t">Off</span></button></span></div>
           <p class="style-note" id="style-note" role="status" hidden></p></div>
@@ -145,30 +145,30 @@
 
   <!-- the board's marks, in four families: opened as a sheet from the ? beside the board, or the menu -->
   <div class="try-key play-key" id="play-key" hidden>
-    <div class="kf"><p class="kf-h">When you choose one of your pieces</p>
+    <div class="kf"><p class="kf-h">When you lift one of your pieces</p>
       <ul>
         <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="me" cx="20" cy="20" r="13"/><circle class="gap" cx="20" cy="20" r="10"/><circle class="pr" cx="20" cy="20" r="8.5"/></svg><span class="t">this piece</span></li>
-        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="mv" cx="20" cy="20" r="7"/></svg><span class="t">can move here</span></li>
-        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="pb" cx="20" cy="20" r="8.5"/><circle class="cap" cx="20" cy="20" r="13.5"/></svg><span class="t">can capture</span></li>
-        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="ko" cx="20" cy="20" r="10"/><path class="no" d="M15.5 15.5l9 9M24.5 15.5l-9 9"/></svg><span class="t">not allowed: your general would be in check</span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="mv" cx="20" cy="20" r="7"/></svg><span class="t">it may go here</span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="pb" cx="20" cy="20" r="8.5"/><circle class="cap" cx="20" cy="20" r="13.5"/></svg><span class="t">it may capture</span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="ko" cx="20" cy="20" r="10"/><path class="no" d="M15.5 15.5l9 9M24.5 15.5l-9 9"/></svg><span class="t">not here, or your general would be in check</span></li>
       </ul></div>
-    <div class="kf"><p class="kf-h">When you look at any piece, the computer's too</p>
+    <div class="kf"><p class="kf-h">When you look at a piece, even the computer's</p>
       <ul>
         <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="lk" cx="20" cy="20" r="7"/></svg><span class="t">where it can go</span></li>
         <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="pr" cx="20" cy="20" r="8.5"/><path class="sight" d="M6 6l6 6M34 6l-6 6M34 34l-6 -6M6 34l6 -6"/></svg><span class="t">a piece it could take</span></li>
       </ul></div>
-    <div class="kf"><p class="kf-h">What has just happened</p>
+    <div class="kf"><p class="kf-h">What just happened</p>
       <ul>
-        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="lf" cx="20" cy="20" r="4"/><path class="lt" d="M10 15v-5h5M25 10h5v5M30 25v5h-5M15 30h-5v-5"/></svg><span class="t">the last move: where it left, where it went</span></li>
-        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="pb" cx="20" cy="20" r="8.5"/><circle class="ck" cx="20" cy="20" r="12.5"/><path class="ck" d="M20 7.5v-4M20 32.5v4M7.5 20h-4M32.5 20h4"/></svg><span class="t">check: that general is attacked</span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="lf" cx="20" cy="20" r="4"/><path class="lt" d="M10 15v-5h5M25 10h5v5M30 25v5h-5M15 30h-5v-5"/></svg><span class="t">where the last move began and ended</span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="pb" cx="20" cy="20" r="8.5"/><circle class="ck" cx="20" cy="20" r="12.5"/><path class="ck" d="M20 7.5v-4M20 32.5v4M7.5 20h-4M32.5 20h4"/></svg><span class="t">check, on the general under attack</span></li>
       </ul></div>
-    <div class="kf"><p class="kf-h">What a hint or the advisor shows</p>
+    <div class="kf"><p class="kf-h">When a hint or the advisor points</p>
       <ul>
-        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="ar" d="M7 30L27 12"/><path class="ah" d="M33.5 6.5l-3.7 10.4-6.6-7z"/></svg><span class="t">the hint</span></li>
-        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="hto" cx="20" cy="20" r="7"/></svg><span class="t">the hint's point: tap it to play the hint</span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="ar" d="M7 30L27 12"/><path class="ah" d="M33.5 6.5l-3.7 10.4-6.6-7z"/></svg><span class="t">the hint's move</span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="hto" cx="20" cy="20" r="7"/></svg><span class="t">tap this point to play the hint</span></li>
         <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="ar" d="M5 33L19 19"/><circle class="kn" cx="15" cy="23" r="8"/><text class="kt" x="15" y="23">1</text><path class="ar" d="M21 21L33 9"/></svg><span class="t">a hint's line, move by move</span></li>
         <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="pb" cx="20" cy="20" r="8.5"/><rect class="way" x="8" y="8" width="24" height="24" rx="3"/></svg><span class="t">a piece in the way</span></li>
-        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="dots" d="M6 32L25 14"/><path class="dh" d="M33 7l-3.6 9.6-6-6.4z"/></svg><span class="t">the advisor's arrow: what can take a piece, or a move a rule stops</span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="dots" d="M6 32L25 14"/><path class="dh" d="M33 7l-3.6 9.6-6-6.4z"/></svg><span class="t">the advisor's arrow, for a capture or a forbidden move</span></li>
         <li><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="kb" width="40" height="40" rx="9"/><path class="kl" d="M0 20h40M20 0v40"/><circle class="pb" cx="20" cy="20" r="8.5"/><circle class="ring" cx="20" cy="20" r="14"/></svg><span class="t">a piece the advisor names</span></li>
       </ul></div>
   </div>
@@ -182,7 +182,7 @@
   <details class="lic"><summary><span class="t">Licences</span></summary><p class="legal">The Chinese pages are translated from the English; corrections are welcome on <a href="https://github.com/alexnodeland/xiangqi/issues">GitHub</a>. A remix of <a href="https://makerworld.com/models/153096">“Chinese Chess w/magnets!” by Josh-3D</a>. Models, renders and guide text: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Code: MIT, except the play page's engine and the script that runs it (GPL). Fonts: LXGW WenKai and Noto (OFL). Glyph tracings: public domain.</p></details>
 </div></footer>
 
-<script type="module" src="js/play.js?v=0d3e6dff90"></script>
+<script type="module" src="js/play.js?v=11dc2bf0e1"></script>
 <script src="js/terms.js?v=ed2125735e" defer></script>
 </body>
 </html>

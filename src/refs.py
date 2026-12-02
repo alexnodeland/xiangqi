@@ -89,15 +89,15 @@ def tracing(files, char, script):
 # --- the bibliography ------------------------------------------------------------------------------------------
 # the groups, in the page's order: id, label, the method in one line, and the footnote parts each gathers
 GROUPS = [
-    ("glyphs", "Glyph forms", "Every top and lineage tile is traced from an attested ancient form, and each file's "
-     "page and checksum are recorded.", ("top", "lineage")),
-    ("etymology", "Etymologies", "Each story follows the published glyph origins; where scholars disagree, it says so.",
-     ("story",)),
-    ("readings", "Readings", "Mandarin and Cantonese from the dictionaries, with Cantonese cross-checked against "
-     "Unihan, CUHK, words.hk and CantoDict.", ("readings",)),
-    ("sayings", "Sayings", "Each saying is a dictionary headword; a few whole-phrase Jyutping readings are assembled "
-     "from each character's dictionary reading.", ("saying",)),
-    ("model", "The model", "The set remixes another maker's design, under its licence.", ()),
+    ("glyphs", "Glyph forms", "Every top and every well floor is traced from a form that really survives, and each "
+     "tracing's page and checksum are on record.", ("top", "lineage")),
+    ("etymology", "Etymologies", "Each piece's story follows what scholars have published about its character, and "
+     "where they disagree, the story says so.", ("story",)),
+    ("readings", "Readings", "Every Mandarin and Cantonese reading comes from the dictionaries, and the Cantonese is "
+     "checked again against Unihan, CUHK, words.hk and CantoDict.", ("readings",)),
+    ("sayings", "Sayings", "Each saying is a headword in a dictionary. Where no dictionary gives a whole phrase in "
+     "Jyutping, its reading is put together from each character's own.", ("saying",)),
+    ("model", "The model", "The set began as another maker's design, and remixes it under that design's licence.", ()),
 ]
 GROUP_OF = {k: g for g, _, _, keys in GROUPS for k in keys}
 # every source, by (group, the name the footnotes give it): id (the entry's, within its group), title, its home, who
@@ -107,7 +107,7 @@ SOURCES = {
     ("glyphs", "Wikimedia Commons"): {
         "id": "commons", "title": "Ancient Chinese Characters project", "by": "Wikimedia Commons",
         "url": "https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project",
-        "licence": "Public domain", "used": "The tracings every top and lineage tile is drawn from."},
+        "licence": "Public domain", "used": "The tracings every top and well floor is drawn from."},
     ("glyphs", "CUHK character database"): {
         "id": "cuhk-forms", "title": "漢語多功能字庫", "by": "The Chinese University of Hong Kong",
         "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/",

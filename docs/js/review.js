@@ -460,7 +460,6 @@ export function summary(reviews) {
 const num = v => String(v).replace(".5", "½");
 const andList = (C, items) => (!C.en ? items.join("、") : items.length < 3 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`);
 const the = (C, p) => C.fill(C.t("the {piece} on {pos}"), { piece: C.name(p), pos: C.where(p.x, p.y) });
-const end = C => (C.en ? "." : "。");
 const join = (C, list) => list.filter(Boolean).join(C.en ? " " : "");
 const cap = (C, s) => (C.en && s ? s[0].toUpperCase() + s.slice(1) : s);
 /** A move counted as the move record numbers it: the pair of moves it belongs to, from 1. */
@@ -490,7 +489,7 @@ export function fact(f, C) {
     case "takes": return fill(t("It takes the {piece}."), { piece: nm(f.piece) });
     case "wins": return f.free ? t("Nothing can take back, so it is a piece for nothing.")
       : fill(t("Even after the trades on that point, it comes out about {n} ahead."), { n: num(f.net) });
-    case "mate": return f.stalemate ? t("Stalemate: the other side has no legal move, and in xiangqi that loses.") : t("Checkmate: the other general has no way out.");
+    case "mate": return f.stalemate ? t("Stalemate. The other side has no legal move, and in xiangqi that loses.") : t("Checkmate. The other general has nowhere to go.");
     case "check": return f.discovered ? fill(t("It gives check with the {piece}, by moving out of its way."), { piece: nm(f.by[0]) }) : t("It gives check.");
     case "mate-threat": return fill(t("It threatens checkmate next move, with {piece} to {pos}."), { piece: the(C, f.piece), pos: C.where(f.to.x, f.to.y) });
     case "fork": return fill(t("It attacks {targets} at once."), { targets: andList(C, f.targets.map(q => the(C, q))) });
@@ -506,9 +505,9 @@ export function fact(f, C) {
       const o = f.opening, name = C.hans ? o.name : o.trad, gloss = asPlayed(C.en ? o.en : (C.hans && o.en_zh_hans) || o.en_zh, f.as);
       return fill(t("It opens with {name} ({reading}). {gloss}"), { name, reading: o.pinyin, gloss });
     }
-    case "develops": return fill(t("It brings the {piece} out: from its starting point it could reach {before}; now it reaches {after}."),
+    case "develops": return fill(t("It brings the {piece} out. From home it could reach {before}; now it reaches {after}."),
       { piece: nm(f.piece), before: pointsN(C, f.before), after: pointsN(C, f.after) });
-    case "connects": return t("It connects the two chariots: nothing stands between them, so each guards the other.");
+    case "connects": return t("It connects the two chariots. With nothing between them, each guards the other.");
     case "mobility": return fill(t("The {piece} now reaches {after} instead of {before}."), { piece: nm(f.piece), before: pointsN(C, f.before), after: pointsN(C, f.after) });
     case "crosses": return f.piece.kind === "soldier" ? t("It crosses the river, so the soldier can step sideways from now on.") : t("It crosses the river.");
     case "open-file": return t("It puts the chariot on a file with nothing ahead of it.");
@@ -572,7 +571,7 @@ function written(C, game, ply, ms) {
 export function better(r, game, C) {
   if (!r.best) return "";
   const pre = game.positions[r.ply], name = C.written(pre, r.best.move);
-  const prefers = C.fill(C.t("The computer, looking {n} moves ahead, prefers {move}."), { n: r.depth, move: name });
+  const prefers = C.fill(C.t("Looking {n} moves ahead, the computer would rather play {move}."), { n: r.depth, move: name });
   const cost = r.decided === "missed-win" ? C.t("It sees a forced checkmate there that your move lets go.")
     : r.decided === "into-loss" ? C.t("By its search, your move lets the other side force checkmate.")
     : r.points >= 0.5 ? C.fill(r.points === 1 ? C.t("By its count, yours gives up about one point.") : C.t("By its count, yours gives up about {n} points."), { n: num(r.points) })
@@ -587,16 +586,16 @@ export function better(r, game, C) {
  */
 export function comment(r, game, C) {
   const head = verdictWord(r.verdict, C);
-  if (r.verdict === "best") return join(C, [head, C.fill(C.t("The computer, looking {n} moves ahead, would have played it too."), { n: r.depth }), why(r.purpose, C, 2)]);
+  if (r.verdict === "best") return join(C, [head, C.fill(C.t("Looking {n} moves ahead, the computer would have played it too."), { n: r.depth }), why(r.purpose, C, 2)]);
   if (r.verdict === "good" && r.decided === "won") return join(C, [head, C.t("It keeps a forced win the computer can see."), why(r.purpose, C, 2)]);
   if (r.verdict === "good" && r.decided === "lost") return join(C, [head, C.t("The computer sees no way to avoid checkmate here, whatever is played.")]);
-  if (r.verdict === "good") return join(C, [head, C.fill(C.t("The computer, looking {n} moves ahead, rates it close to its own choice."), { n: r.depth }), why(r.purpose, C, 2)]);
+  if (r.verdict === "good") return join(C, [head, C.fill(C.t("Looking {n} moves ahead, the computer rates it close to its own choice."), { n: r.depth }), why(r.purpose, C, 2)]);
   if (r.verdict === "only") return head;
   return join(C, [head, why(r.purpose, C, 1), better(r, game, C)]);
 }
 
-/** "12 moves: 7 best or good, 3 inaccuracies, 1 mistake, 1 blunder (move 14)." */
-export function summaryLine(s, C) {
+/** The counts alone, where they show (the ending's card and the review's head, which a line more would grow): "12 moves: 7 best or good, 3 inaccuracies, 1 mistake, 1 blunder (move 14)." */
+export function summaryCounts(s, C) {
   const t = C.t, fill = C.fill, parts = [];
   const at = list => (list.length ? (C.en ? " " : "") + fill(list.length === 1 ? t("(move {list})") : t("(moves {list})"), { list: list.map(moveNumber).join(C.en ? ", " : "、") }) : "");
   parts.push(fill(s.best + s.good === 1 ? t("1 best or good") : t("{n} best or good"), { n: s.best + s.good }));
@@ -605,5 +604,29 @@ export function summaryLine(s, C) {
   if (s.blunder) parts.push(fill(s.blunder === 1 ? t("1 blunder") : t("{n} blunders"), { n: s.blunder }) + at(s.blunders));
   if (s.only) parts.push(fill(s.only === 1 ? t("1 with no choice") : t("{n} with no choice"), { n: s.only }));
   const head = fill(s.moves === 1 ? t("1 move:") : t("{n} moves:"), { n: s.moves });
-  return head + (C.en ? " " : "") + parts.join(C.en ? ", " : "，") + end(C);
+  return head + (C.en ? " " : "") + parts.join(C.en ? ", " : "，") + (C.en ? "." : "。");
+}
+
+/**
+ * The reader's game in a sentence, for the live region: "Of your 7 moves, 3 were good or better; the
+ * rest were 2 inaccuracies, a mistake (move 5), and a blunder (move 4)." "All 12 of your moves were good or better."
+ * (good or better: best or good)
+ */
+export function summaryLine(s, C) {
+  const t = C.t, fill = C.fill, good = s.best + s.good;
+  if (s.moves === 1) {
+    return good ? t("Your one move was good or better.") : s.inaccuracy ? t("Your one move was an inaccuracy.")
+      : s.mistake ? t("Your one move was a mistake.") : s.blunder ? t("Your one move was a blunder.") : t("Your one move was the only legal one.");
+  }
+  if (good === s.moves) return fill(t("All {n} of your moves were good or better."), { n: s.moves });
+  const at = list => (list.length ? (C.en ? " " : "") + fill(list.length === 1 ? t("(move {list})") : t("(moves {list})"), { list: list.map(moveNumber).join(C.en ? ", " : "、") }) : "");
+  const rest = [];
+  if (s.inaccuracy) rest.push(s.inaccuracy === 1 ? t("an inaccuracy") : fill(t("{n} inaccuracies"), { n: s.inaccuracy }));
+  if (s.mistake) rest.push((s.mistake === 1 ? t("a mistake") : fill(t("{n} mistakes"), { n: s.mistake })) + at(s.mistakes));
+  if (s.blunder) rest.push((s.blunder === 1 ? t("a blunder") : fill(t("{n} blunders"), { n: s.blunder })) + at(s.blunders));
+  if (s.only) rest.push(s.only === 1 ? t("a forced move") : fill(t("{n} forced moves"), { n: s.only }));
+  const list = andList(C, rest);
+  if (!good) return fill(t("Your {n} moves were {list}."), { n: s.moves, list });
+  return fill(good === 1 ? t("Of your {n} moves, 1 was good or better") : t("Of your {n} moves, {g} were good or better"), { n: s.moves, g: good }) +
+    fill(s.moves - good === 1 ? t("; the other was {list}.") : t("; the rest were {list}."), { list });
 }

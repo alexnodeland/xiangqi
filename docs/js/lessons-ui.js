@@ -28,7 +28,7 @@ function say(np, q) {
   return mine ? fill(t("to file {n}"), { n: fn(q.n) }) : fill(SIDE_COUNT.to.black, { n: fn(q.n), m: yours(q.n) });
 }
 // the line player's (play.js lineStep()), for the openings on the strategy board, and a point as it names one
-const STEP = { n: t("Move {n} of {all}:"), to: t("{piece} to {pos}."), takes: t("{piece} takes the {taken} on {pos}.") };
+const STEP = { n: t("Move {n} of {all}"), to: t("{piece} to {pos}."), takes: t("{piece} takes the {taken} on {pos}.") };
 const where = (x, y) => fill(t("file {f}, rank {r}"), EN ? { f: 9 - x, r: 10 - y } : { f: NUM[8 - x], r: NUM[9 - y] });
 // --- end of the play page's words ---------------------------------------------------------------------------------
 
@@ -235,7 +235,7 @@ function showTip(id) {
   const b = tipBoard(lessons.tips.find(x => x.id === id)), h = heading(id);
   // the board says in words what its marks show where words help: each piece's worth, a checkmate
   const worth = b.labels.length ? " " + b.labels.map(l => { const p = b.pos.find(q => q.x === l.x && q.y === l.y); return `${NAME[p.side][p.kind]} ${l.text}`; }).join(EN ? ", " : "，") : "";
-  const mate = b.mate ? t("Checkmate: the other general has no way out.") : "";
+  const mate = b.mate ? t("Checkmate. The other general has nowhere to go.") : "";
   sbDraw(b, `${h}${worth}${mate ? " " + mate : ""}`);
   capEl.innerHTML = `<b>${esc(h)}</b>${mate ? ` <span>${esc(mate)}</span>` : ""}`;
   mark(id);
@@ -270,7 +270,7 @@ function openingStep() {
   const p = cur.pos.find(q => q.x === cur.m.from.x && q.y === cur.m.from.y), took = cur.pos.find(q => q.x === cur.m.x && q.y === cur.m.y);
   const said = took ? fill(STEP.takes, { piece: NAME[p.side][p.kind], taken: NAME[took.side][took.kind], pos: where(cur.m.x, cur.m.y) })
     : fill(STEP.to, { piece: NAME[p.side][p.kind], pos: where(cur.m.x, cur.m.y) });
-  sbDraw({ pos: cur.after, arrows: arrowsOf(steps.slice(0, step)) }, `${fill(STEP.n, { n: step, all: steps.length })} ${r.text}. ${cap(said)}`);
+  sbDraw({ pos: cur.after, arrows: arrowsOf(steps.slice(0, step)) }, `${fill(STEP.n, { n: step, all: steps.length })}${EN ? ", " : ""}${r.text}${EN ? ". " : "。"}${cap(said)}`);
   const stack = `<span class="say" lang="${ZH}">` + r.chars.map(c => `<span class="c"><span class="py">${esc(c.py)}</span><b>${esc(c.ch)}</b><span class="jp">${esc(c.jp)}</span></span>`).join("") + "</span>";
   const gloss = r.np.parts.map(q => `<span class="gi"><b lang="${ZH}">${esc(q.text)}</b>${EN ? " " : "："}${esc(say(r.np, q))}</span>`).join(`<span aria-hidden="true"> · </span>`);
   lineEl.innerHTML = `<p class="sb-move"><b>${esc(fill(STEP.n, { n: step, all: steps.length }))}</b> ` +
