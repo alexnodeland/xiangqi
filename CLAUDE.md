@@ -52,6 +52,19 @@ site use the custom domain, and `tests/test_site.py` holds that.
   `tests/test_studio.py` holds the themes to the catalogue (and to 3:1 contrast for every inlay) and the mesh names
   to the models. A catalogue colour is its code, never its hex: several share one (Jade White and Ivory White are
   both #FFFFFF).
+  - **The page is the set's configurations** (V2, 2026-12-01): the face slab head (設計 over the chariot's oracle
+    rubbing); the set standing on the ground as an `.obj` (studio.js: a clear canvas, main's `RIG`, a ShadowMaterial
+    catcher and a soft contact shade under the board's footprint or the piece), held beside the controls on a wide
+    screen and docked as a strip under the bar on a phone once scrolled past; the board's printed face as its poster
+    from the first paint (`board-face.svg`, in the design's colours), with the turning controls off and the load as a
+    percentage until the model is in. It turns without a drag (WCAG 2.5.7): Turn left, Turn right, Turn it over, and the
+    arrow keys, Home and +/- on the focused canvas. Every choice is one radio group with arrows (the views, the
+    pieces, the themes, the nine parts, the lines, the filaments). The nine parts are spools beside the board, a red
+    piece and a black piece; the catalogue shows one Bambu line at a time (the lines as the one toggle, opened at the
+    part's own line, each with a sentence on its plastic). The inscriptions are switches grouped by where they print,
+    with Show where. The last step is Print your design on the face (each file, what it loads in each slot, its
+    button; Copy link; Next: build it). The page wears the design as it is made (`applyDesign()` where design.js has
+    it, else `resolve()` on the root) and takes up one the bar or another tab saves.
 - **The rules card** (`docs/rules-card.html`, `docs/css/card.css`) prints as two A6 pages from the screen layout, each
   with a 98 × 140 mm card to cut out: the lid's tray is 104.2 mm deep, so a whole A6 card can't lie flat on the pieces.
   Its piece lines and table talk come from `data/set.json`; its rules are the guide's "rules in a minute" sentences,
@@ -86,7 +99,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
     design). **One light for every object**, live or rendered: the key high at the viewer's upper left and a little
     behind, held against the camera, so every shadow falls to the lower right; a low fill from the right and a faint
     rim from behind; the studio's room (RoomEnvironment 0.6) all round; NeutralToneMapping. viewer.js `KEY`, loops.js
-    `RIG`, play3d.js `RIG` and render/objects.py `RIG` are the same numbers (`tests/test_objects.py`). The board folds
+    `RIG`, play3d.js `RIG` and render/objects.py `RIG` are the same numbers (`tests/test_objects.py`; studio.js `RIG` is
+    held to loops.js's by `tests/test_studio.py`). The board folds
     as the real case closes on a table: trays up, half B over half A (viewer.js `setFold`).
   - **Each object is a still first**: render/objects.py renders the scene its live view first draws (same camera,
     same light; Khronos PBR Neutral is three's NeutralToneMapping) on a transparent film with a shadow catcher, twice
@@ -339,12 +353,12 @@ site use the custom domain, and `tests/test_site.py` holds that.
     `feColorMatrix` maps the image's luminance between its two tones (`TONES`, from `src/glyphs.py` preview()) onto
     the design's two colours, and the tile is clipped round, as the well it lines (r 11 mm of the 23 mm tile).
     Figures that teach (a piece standing alone, a lineage tile: `xq-pc`, `xq-lin`) follow the design only at 3:1 or
-    better (`xq-tops-red`, `xq-tops-black`, `xq-tiles`), as `test_studio.py` holds the themes' inlays; the studio's
-    picker wears the design being made (studio.js `paint()`).
+    better (`xq-tops-red`, `xq-tops-black`, `xq-tiles`), as `test_studio.py` holds the themes' inlays; on the studio
+    page every piece wears the design being made, whatever its contrast (studio.js `paint()`, `--sd-<group>-<slot>`).
   - **Marks** take the light or dark set by contrast against the field (`marksFor`; tested at 3:1 on every catalogue
     colour). Under the note (`.xq-note`, static and translated), "Show the original" sets `xq-original`: the design is
     kept and every page shows the first theme until it's turned back.
-  - Not themed on purpose: photos, the studio (it is the design), the rules card (printed on paper: the first theme),
+  - Not themed on purpose: photos, the rules card (printed on paper: the first theme),
     the icons and the site's own UI. **The icons** (`docs/img/icon.svg`, `icon-48.png`, `apple-touch-icon.png` on the
     site's brown) are the black chariot's piece in the first theme, rim and all, made by `src/icons.py` (run by
     `just i18n`) from `docs/data/tops.svg`, `src/pieces.py`'s measures and `data/studio.json`; `tests/test_icons.py`

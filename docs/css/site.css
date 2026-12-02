@@ -72,8 +72,7 @@
   --line-18:color-mix(in srgb,var(--on-face) 18%,transparent);--line-22:color-mix(in srgb,var(--on-face) 22%,transparent);
   --line-50:color-mix(in srgb,var(--on-face) 50%,transparent);--line-80:color-mix(in srgb,var(--on-face) 80%,transparent);
   --chip:#8a6a2f;
-  /* the 3D stages, a slider's track, the dim behind a dialog or an overlay */
-  --stage-ink:light-dark(#6b5a48,#d8ccbb);--sstage-hi:light-dark(#f4efe7,#5b5248);--sstage-lo:light-dark(#cfc4b4,#2c2620);
+  /* a slider's handle and track, the dim behind a dialog or an overlay */
   --puck:radial-gradient(circle at 40% 35%,#e7c98d,#a07c3a 62%,#6d5222);
   --track:color-mix(in oklab,var(--ink) 16%,var(--ground));--scrim:rgba(20,12,4,.82);--veil:rgba(30,18,8,.6);--veil-strong:rgba(30,18,8,.85);
   /* a warning (the studio's): orange, never against a green */

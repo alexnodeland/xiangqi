@@ -183,3 +183,105 @@ def test_font_covers_the_colour_and_theme_names():
         text = (DOCS / "data" / f).read_text(encoding="utf-8")
         missing = sorted({c for c in cjk.findall(text) if ord(c) not in covered})
         assert not missing, "%s: not in the fonts: %s" % (f, "".join(missing))
+
+
+# --- the page (V2): the studio as the board's configurations -----------------------------------------------------
+
+def studio_page():
+    return (DOCS / "studio.html").read_text(encoding="utf-8")
+
+
+def test_studio_css_has_no_gradients():
+    """No gradient anywhere on the page (DIRECTION.md, "No gradients"): the stage stands on the ground, the fold's
+    handle is a flat disc, and the custom colour is a spool, not a rainbow wheel."""
+    css = re.sub(r"/\*.*?\*/", "", (DOCS / "css" / "studio.css").read_text(encoding="utf-8"), flags=re.S)
+    assert "gradient(" not in css
+    assert "--puck" not in css and "--sstage" not in css
+
+
+def test_the_download_is_the_last_step_and_leads_to_build():
+    """The kit closes the page's <main>, after the studio, with a button per file; then on to the Build page."""
+    html = studio_page()
+    main = html[html.index("<main>"):html.index("</main>")]
+    sections = re.findall(r'<section class="([^"]*)"[^>]*>', main)
+    assert "kit" in sections[-1].split(), sections
+    kit = main[main.rindex("<section"):]
+    assert re.findall(r'<li class="kitem" data-file="(\w+)"', kit) == ["board", "red", "black"]
+    assert len(re.findall(r'<button class="btn solid" type="button" data-i="\d"', kit)) == 3
+    assert re.search(r'<a class="btn[^"]*" href="print\.html"', kit), "no way on to the Build page"
+
+
+def test_the_set_turns_without_a_drag():
+    """WCAG 2.5.7: buttons a step each way and over, and the arrow keys and Home on the focused set."""
+    html = studio_page()
+    for b in ("turnLeft", "turnRight", "turnBtn"):
+        assert re.search(r'<button class="turn[^"]*" id="%s"' % b, html), b
+    assert 'aria-label="Turn left"' in html and 'aria-label="Turn right"' in html
+    js = (DOCS / "js" / "studio.js").read_text(encoding="utf-8")
+    assert 'setAttribute("tabindex", "0")' in js
+    for k in ("ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home"):
+        assert k + ":" in js, k
+
+
+def test_choices_are_radio_groups():
+    """Every choice on the page is one tab stop with arrows (a radiogroup): what to look at, the themes, the nine
+    parts and the filaments."""
+    html = studio_page()
+    for el in ("views", "picker", "themes", "slots", "swatches"):
+        assert re.search(r'id="%s" role="radiogroup"' % el, html), el
+
+
+def test_the_poster_draws_the_printed_face():
+    """Until the model comes, the stage shows the board's printed face from the sheet every 2D board draws, so it
+    names only groups the sheet has, and each face inscription by the feature that leaves it out."""
+    html = studio_page()
+    poster = re.search(r'<div class="poster" id="poster"[^>]*>(.*?)</div>', html, re.S).group(1)
+    sheet = (DOCS / "data" / "board-face.svg").read_text(encoding="utf-8")
+    uses = re.findall(r'<use class="(\w+)"(?: data-feature="(\w+)")? href="data/board-face\.svg#(\w+)"/>', poster)
+    assert [u[2] for u in uses] == ["field", "lines", "river", "palace", "numbers", "talk"]
+    for cls, feature, gid in uses:
+        assert '<g id="%s">' % gid in sheet, gid
+        assert cls == gid and feature in ("", gid)
+    face = {f["id"] for f in STUDIO["features"] if f["where"] == "face"}
+    assert {u[1] for u in uses if u[1]} == face
+
+
+def test_every_line_says_what_it_is_and_every_string_is_translated():
+    """Each Bambu line's shelf says how its plastic prints, and every string studio.js and studio-download.js show is
+    in data/i18n/zh-Hant.json's js strings (a missing one would show English on the Chinese pages)."""
+    js = (DOCS / "js" / "studio.js").read_text(encoding="utf-8")
+    says = dict(re.findall(r'^\s*"(PLA [^"]+)": "([^"]+)",?$', js[js.index("const LINE_SAYS"):], re.M))
+    assert set(says) == set(CATALOGUE["lines"]), sorted(set(says) ^ set(CATALOGUE["lines"]))
+    zh = json.loads((ROOT / "data" / "i18n" / "zh-Hant.json").read_text(encoding="utf-8"))["js"]
+    shown = set(says.values())
+    for f in ("studio.js", "studio-download.js"):
+        shown |= set(re.findall(r'\bt\("((?:[^"\\]|\\.)+)"\)', (DOCS / "js" / f).read_text(encoding="utf-8")))
+    loading = ("Loading the board", "Loading the piece", "Loading the full set")
+    shown |= set(loading) | {w + ": {p}%" for w in loading}
+    shown = {s.replace('\\"', '"') for s in shown}
+    missing = sorted(s for s in shown if s not in zh)
+    assert not missing, missing
+
+
+def test_the_studio_scripts_parse_as_modules(tmp_path):
+    """A slip in studio.js stops the whole page (no themes, no parts, no stage), and nothing else would catch it before
+    a browser does: each script parses as the ES module the page loads it as."""
+    import shutil
+    import subprocess
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("no node")
+    for f in ("studio.js", "studio-download.js", "threemf.js"):
+        copy = tmp_path / (f[:-3] + ".mjs")
+        copy.write_text((DOCS / "js" / f).read_text(encoding="utf-8"), encoding="utf-8")
+        run = subprocess.run([node, "--check", str(copy)], capture_output=True, text=True)
+        assert run.returncode == 0, (f, run.stderr[-600:])
+
+
+def test_the_stage_is_lit_as_every_object_on_the_site():
+    """The studio's set stands in the same light as every other object (js/loops.js RIG, which tests/test_objects.py
+    holds to the renders, viewer.js and play3d.js), so its shadow falls as theirs do."""
+    rig = re.compile(r"const RIG = (\{ key: \[[^\]]*\], fill: \[[^\]]*\], rim: \[[^\]]*\], room: [\d.]+ \})")
+    loops = rig.search((DOCS / "js" / "loops.js").read_text(encoding="utf-8")).group(1)
+    studio = rig.search((DOCS / "js" / "studio.js").read_text(encoding="utf-8")).group(1)
+    assert studio == loops

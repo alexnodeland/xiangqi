@@ -1,176 +1,315 @@
-/* The model studio's own parts; tokens, type, bar, footer, buttons, the reading stack and the fold slider come from
-   site.css. Laptop: the stage on the left, held in view while the panel scrolls; phone: the stage held under the bar,
-   the panel scrolling beneath it. */
-.stband [hidden],.studioband [hidden]{display:none!important}
-html{overflow-anchor:none}  /* js/studio.js keeps a tapped slot in place itself */
+/* The model studio (Design): the configurations of the board. Tokens, type, the bar, the colophon, buttons, the reading
+   stack, the position marks (.pm), the one toggle (.seg), slabs and the fold slider come from site.css; every colour
+   here is the token contract's or a color-mix of it, and nothing is a gradient.
 
-/* the title */
-.stband{padding-top:var(--band-top);padding-bottom:clamp(26px,3.4vw,44px)}
-.stitle{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"say h1" "say lede";column-gap:clamp(16px,2.4vw,30px);align-items:end}
-.stitle .say{grid-area:say;font-size:clamp(60px,7vw,88px);color:var(--line)}
-.stitle h1{grid-area:h1;font:700 var(--fs-h1)/1.1 var(--kai);color:var(--line);margin-bottom:.3em}
-.stitle .lede{grid-area:lede;margin:.6em 0 0;max-width:66ch}
+   The set stands on the page's own ground as an object (no box, no backdrop): a clear canvas, its shadow on a catcher
+   (js/studio.js). On a wide screen it is held beside one column of controls; on a phone it sits above them and, once
+   scrolled past, docks as a strip under the bar so the part being coloured stays in sight. The download is the last
+   step, on the board's face, and leads on to the Build page. */
+.shead [hidden],.studioband [hidden],.kit [hidden]{display:none!important}
+html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself */
+:root{--dock-h:0px}
 
-/* the stage and its controls */
-.studioband{padding-top:clamp(20px,3vw,40px)}
-.studio{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(330px,1fr);gap:clamp(24px,3.5vw,52px);align-items:start}
-.viewcol{position:sticky;top:calc(var(--nav-h) + 16px);z-index:5}
-.sstage{position:relative;height:clamp(360px,calc(100svh - var(--nav-h) - 120px),720px);border-radius:var(--r-2xl);overflow:hidden;
-  background:radial-gradient(120% 95% at 50% 36%,var(--sstage-hi) 0%,var(--sstage-lo) 88%);
-  box-shadow:inset 0 0 0 1px var(--edge-08)}
-.sstage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+/* --- the head: 設計 at display size over its rubbing, the title and the lede -------------------------------------- */
+.shead{--band-top:clamp(22px,2.8vw,40px);padding-bottom:clamp(24px,2.8vw,40px)}
+.shead .wrap{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--sp-3);position:relative;z-index:0}
+.shead .head{display:contents}
+.shead .say.disp{color:var(--line);margin-bottom:-.06em}
+.shead h1{color:var(--line);margin:var(--sp-2) 0 0}
+.shead .lede{margin:0;max-width:60ch}
+.shead .rub{z-index:-1;font-size:var(--fs-disp);height:2.6em;left:-.9em;top:-.7em;fill:var(--rubbing-brown)}
+@media(min-width:760px){
+  .shead .wrap{grid-template-columns:auto minmax(0,1fr);column-gap:clamp(22px,3vw,44px);align-items:end}
+  .shead .say.disp{grid-column:1;grid-row:1/3}
+  .shead h1{grid-column:2;grid-row:1;margin:0}
+  .shead .lede{grid-column:2;grid-row:2}
+}
+
+/* --- the studio: the stage beside the controls ------------------------------------------------------------------- */
+.studioband{padding-top:clamp(20px,2.4vw,36px)}
+.studio{--stage-h:clamp(240px,min(84vw,52svh),460px);display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--sp-5)}
+.viewcol{position:relative;z-index:5}
+@media(min-width:860px){
+  .studio{--stage-h:clamp(330px,calc(100svh - var(--nav-h) - 300px),600px);grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+    column-gap:clamp(28px,3.4vw,56px);align-items:start}
+  .viewcol{position:sticky;top:calc(var(--nav-h) + 10px)}
+  /* room after the last control, so the held stage stays whole while the reader works the inscriptions at the end */
+  .panel{padding-bottom:clamp(0px,calc(100svh - 560px),340px)}
+}
+@media(min-width:1024px){
+  .studio{grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut)}
+  .viewcol{grid-column:1/6}
+  .panel{grid-column:6/10}
+}
+
+/* the stage: the set on the ground, its shadow falling down and right; nothing behind it */
+.dockspace{height:var(--stage-h)}
+.sstage{position:relative;height:100%}
+/* (site.css .obj: the canvas shows once the model is in, .is-in; the shadow's colour is --obj-shade, read through .obj-shade) */
+.sstage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;border-radius:var(--r-pic);outline-offset:-3px}
 .sstage canvas:active{cursor:grabbing}
-.sstage .hint{position:absolute;left:14px;bottom:12px;display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-xs);
-  color:var(--stage-ink);pointer-events:none}
-.sstage .hint svg{width:15px;height:15px}
-.sstage .loading{color:var(--stage-ink)}
-.stools{display:flex;align-items:center;gap:14px;margin-top:var(--sp-3);height:68px}  /* one height for every view: no jump below */
-.stools .now{flex:1 1 auto}
+/* until the model comes: the printed face in the design's colours, laid back as the camera sees it; colours work on it */
+.sstage .poster{position:absolute;inset:0 0 54px;display:grid;place-items:center;perspective:1500px;pointer-events:none;
+  transition:opacity .24s var(--ease)}
+.sstage.is-in .poster{opacity:0;visibility:hidden}
+.poster svg{display:block;height:min(100%,calc(var(--stage-h) * .92));width:auto;max-width:86%;transform:rotateX(40deg) translateY(-2%);
+  filter:drop-shadow(14px 22px 16px var(--obj-shade))}
+.poster .xq-pc{height:62%;width:auto;transform:none}
+.poster .body{fill:var(--sd-board-1,var(--xq-body,#D3B7A7))}
+.poster .field,.poster .off{fill:var(--sd-board-2,var(--xq-field,#6F5034))}
+.poster :is(.lines,.river,.palace,.numbers,.talk):not(.off){fill:var(--sd-board-3,var(--xq-line,#F7E6DE))}
+/* until the script has read the data, the controls can't do anything yet (inert), and look it */
+.studio [inert]{opacity:.55}
+/* what's loading, over the poster: a small spinner beside its words */
+.sstage .loading{inset:6px 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ink-soft);font-size:var(--fs-sm);
+  margin:0;max-width:none;pointer-events:none}
+.sstage .loading::before{width:14px;height:14px;margin:0;flex:none}
+.sstage .loading span{margin:0}
+.sstage .hint{position:absolute;left:0;bottom:12px;display:inline-flex;align-items:center;gap:6px;margin:0;font-size:var(--fs-xs);
+  color:var(--ink-soft);pointer-events:none;max-width:42%}
+.sstage .hint svg{width:15px;height:15px;flex:none}
+/* turning: two buttons a step each way and over (WCAG 2.5.7: no drag needed), the arrow keys on the focused set */
+.turns{position:absolute;right:0;bottom:0;display:flex;gap:6px}
+.turn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:44px;min-width:44px;padding:9px 16px;
+  border:1.5px solid var(--edge);border-radius:var(--r-pill);background:var(--glass);color:var(--ink);
+  font:700 var(--fs-ui)/1 var(--kai);white-space:nowrap;cursor:pointer;
+  transition:background-color var(--t-hand) var(--ease),border-color var(--t-hand) var(--ease),opacity var(--t-hand) var(--ease)}
+.turn.round{padding:0;width:44px}
+.turn svg{width:18px;height:18px;flex:none}
+@media(hover:hover){.turn:not(:disabled):hover{border-color:var(--ink);background:var(--ground-2)}}
+.turn:not(:disabled):active{border-color:var(--ink);background:var(--ground-2)}
+.turn:disabled{opacity:var(--disabled);cursor:default}
+.dockbar{display:none}
+
+/* under the stage: what it shows (a piece's name, or the fold), then what to look at */
+.stools{display:flex;align-items:center;gap:14px;margin-top:var(--sp-3);min-height:64px}
+.stools .now{flex:1 1 auto;min-height:64px}
 .stools .now .say{font-size:40px;color:var(--ink)}
-.stools .now .what{color:var(--mute);font-size:var(--fs-ui)}
+.stools .now .what{color:var(--ink-soft);font-size:var(--fs-ui)}
 .stools .now .what.solo{font:700 var(--fs-body)/1.3 var(--kai);color:var(--ink);padding-bottom:0}
 .stools .fold{flex:1 1 auto;margin-top:0}
-/* turning over sits on the stage, out of the fold slider's way */
-.turn{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:var(--sp-2);border:1.5px solid var(--edge-22);
-  background:var(--glass);color:var(--ink);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-  border-radius:var(--r-pill);padding:9px 16px;font:700 var(--fs-ui)/1 var(--kai);cursor:pointer;min-height:44px;white-space:nowrap;
-  transition:background-color .15s,border-color .15s}
-.turn svg{width:16px;height:16px}
-@media(hover:hover){.turn:hover{border-color:var(--bronze)}}
-.turn:active{border-color:var(--bronze);background:var(--tile)}
-
-/* the panel */
-.psec{padding-block:var(--sp-5);border-top:1px solid var(--rule)}
-.psec:first-child{border-top:0;padding-top:0}
-.psec h2{font-size:clamp(24px,2.3vw,29px);margin-bottom:.4em}
-.psec h3{font-size:var(--fs-body);line-height:1.3;margin:18px 0 6px}
-.pnote{color:var(--mute);font-size:var(--fs-ui);line-height:1.55;margin:0 0 14px}
-
-/* what to look at: the board, the full set, or a piece by its top */
-.views{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-bottom:14px}
-.views button{display:inline-flex;align-items:center;gap:var(--sp-2);min-height:44px;padding:8px 16px 8px 12px;border-radius:var(--r-pill);
-  border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);font:700 var(--fs-ui)/1 var(--kai);cursor:pointer;
-  transition:background-color .15s,border-color .15s}
+.stools .fold label{color:var(--ink)}
+/* the slider flat: the face's colour along its track, a plain disc of the buttons' colour to hold */
+#foldRange::-webkit-slider-runnable-track{background:var(--track)}
+#foldRange::-webkit-slider-thumb{background:var(--act);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--on-act) 25%,transparent),0 0 0 1.5px var(--act-edge),var(--sh-0)}
+#foldRange::-moz-range-thumb{background:var(--act);box-shadow:0 0 0 1.5px var(--act-edge),var(--sh-0)}
+#foldRange::-moz-range-progress{background:var(--face)}
+#foldRange{height:44px}
+#foldRange:disabled{opacity:var(--disabled);cursor:default}
+.look{display:grid;gap:var(--sp-4);margin-top:var(--sp-2)}
+.views button{display:inline-flex;align-items:center;gap:var(--sp-2);padding-left:12px;background:transparent;
+  transition:background-color var(--t-hand) var(--ease),border-color var(--t-hand) var(--ease)}
 .views button svg{width:20px;height:20px;flex:none}
-@media(hover:hover){.views button:hover{border-color:var(--bronze)}}
-.views button:active{border-color:var(--bronze)}
-.views button[aria-pressed=true]{background:var(--board);border-color:var(--chosen-edge);color:var(--line)}
-.spicker{margin-top:0;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:6px}
-.spicker .side-label{color:var(--mute)}
-.spicker button{background:var(--tile);box-shadow:none;border-width:2.5px}
-.spicker button[aria-pressed=true]{border-color:var(--bronze)}
-/* its pieces in the design being made (studio.js paint()), not the site's look */
-.spicker .xq-pc .disc.red{fill:var(--xq-red-disc)}.spicker .xq-pc .glyph.red{fill:var(--xq-red-glyph)}.spicker .xq-pc .rim.red{stroke:var(--xq-red-body)}
-.spicker .xq-pc .disc.black{fill:var(--xq-black-disc)}.spicker .xq-pc .glyph.black{fill:var(--xq-black-glyph)}.spicker .xq-pc .rim.black{stroke:var(--xq-black-body)}
+@media(hover:hover){.views button:hover{border-color:var(--ink)}}
+/* the one toggle (site.css .seg), chosen as a radio: the face filled, edged in the marks' ink, so the choice shows on any
+   design's ground (a pale face on a pale ground would not) */
+.views button[aria-checked=true],.rack .lines button[aria-checked=true]{background:var(--face);border-color:var(--mark-ink);color:var(--on-face)}
+/* the fourteen pieces, as printed, flat on the ground; the one on the stage takes the position marks */
+.spicker{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:10px 8px;align-items:center}
+.spicker .side-label{font:400 var(--fs-sm)/1 var(--kai);color:var(--ink-soft)}
+.spicker button{aspect-ratio:1/1;max-width:54px;width:100%;justify-self:center;border:0;padding:0;background:none;border-radius:50%;cursor:pointer;
+  --pm-g:1px;--pm-a:7px;--pm-w:1.5px;--pm-c:var(--mark-ink);transition:transform var(--t-hand) var(--ease)}
+.spicker button .xq-pc{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px color-mix(in srgb,var(--shade) 30%,transparent))}
+@media(hover:hover){.spicker button:hover{transform:translateY(-2px)}}
 
-/* themes: a little board and two pieces in the theme's nine colours */
-.themes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-2);margin-bottom:var(--sp-2)}
-.theme{display:grid;justify-items:center;align-content:start;gap:6px;padding:10px 6px 9px;border-radius:var(--r-lg);border:0;background:var(--tile);
-  color:var(--ink);cursor:pointer;font:400 var(--fs-sm)/1.25 var(--kai);text-align:center;box-shadow:inset 0 0 0 1.5px transparent;
-  transition:box-shadow .15s,transform .1s}
-.theme svg{width:100%;max-width:92px;height:auto}
-.theme svg .o{stroke:var(--swatch-edge);stroke-width:1}
+/* the choice grammar of the page: every option takes the position marks when chosen, snapping in */
+.studioband .studio .pm::after{opacity:0;inset:calc(-1 * (var(--pm-g) + var(--pm-a)) - 5px)}
+.studioband .studio .pm[aria-checked=true]::after{opacity:1;inset:calc(-1 * (var(--pm-g) + var(--pm-a)))}
+@media(hover:hover){.studioband .studio .pm:not([aria-checked=true]):hover::after{opacity:.3}}
+
+/* --- the controls ---------------------------------------------------------------------------------------------- */
+.psec{padding-block:var(--sp-5) clamp(26px,3vw,40px)}
+.psec:first-child{padding-top:0}
+.psec + .psec{border-top:1px solid var(--rule)}
+.psec h2{font-size:clamp(26px,2.4vw,32px);margin-bottom:.35em}
+.psec h3{font-size:var(--fs-body);line-height:1.3;margin:0}
+.pnote{color:var(--ink-soft);font-size:var(--fs-ui);line-height:1.55;margin:0 0 var(--sp-4)}
+
+/* themes: a little board and two pieces in each theme's nine colours, flat on the ground */
+.themes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 12px;padding:8px 6px}
+.theme{display:grid;justify-items:center;align-content:start;gap:8px;padding:8px 2px 6px;border:0;background:none;color:var(--ink);cursor:pointer;
+  font:400 var(--fs-sm)/1.25 var(--kai);text-align:center;--pm-g:-2px;--pm-a:9px;--pm-w:2px;--pm-c:var(--mark-ink);
+  transition:transform var(--t-hand) var(--ease)}
+.theme svg{width:100%;max-width:96px;height:auto;filter:drop-shadow(0 3px 3px color-mix(in srgb,var(--shade) 26%,transparent))}
+.theme svg .o{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1}
 .theme svg text{font:700 var(--fs-xs) var(--kai);text-anchor:middle;dominant-baseline:central}
-@media(hover:hover){.theme:hover{box-shadow:inset 0 0 0 1.5px var(--rule)}}
-.theme:active{transform:translateY(1px)}
-.theme[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--bronze)}
-.theme[aria-pressed=true] .tn{font-weight:700}
+.theme[aria-checked=true] .tn{font-weight:700}
+@media(hover:hover){.theme:hover{transform:translateY(-2px)}}
 
-/* the nine slots: tap one, then a colour */
-.sgroup h3{margin-top:var(--sp-4)}
-.slot{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-areas:"chip role" "chip name" "chip hint";column-gap:var(--sp-3);
-  align-items:center;width:100%;text-align:left;padding:8px 10px;margin:2px 0;border-radius:var(--r-md);border:1.5px solid transparent;
-  background:none;color:var(--ink);cursor:pointer;min-height:56px;font:inherit;transition:background-color .15s,border-color .15s}
-.slot .chip{grid-area:chip;width:38px;height:38px;border-radius:50%;align-self:start;margin-top:2px;
-  box-shadow:inset 0 0 0 1px var(--swatch-edge),0 0 0 1px light-dark(transparent,var(--line-22))}
-.slot .st{display:contents}
-.slot .st .t:first-child{grid-area:role;font:700 var(--fs-md)/1.3 var(--kai)}
-.slot .hint{grid-area:hint;font-size:var(--fs-xs);line-height:1.4;color:var(--mute)}
-.slot .name{grid-area:name;font-size:14.5px;line-height:1.4}
-.slot .nw{display:inline-block;font-size:12.5px;color:var(--warn-ink);border:1px solid currentColor;border-radius:var(--r-pill);padding:0 7px;margin-left:var(--sp-1)}
-@media(hover:hover){.slot:hover{background:var(--tile)}}
-.slot:active{background:var(--tile)}
-.slot{position:relative;padding-right:36px}
-.slot::after{content:"";position:absolute;right:14px;top:24px;width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;
-  transform:rotate(45deg);transition:transform .15s}
-.slot[aria-expanded=true]{background:var(--tile);border-color:var(--bronze);border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent}
-.slot[aria-expanded=true]::after{transform:translateY(4px) rotate(-135deg)}
+/* a spool: the filament wound on it, its flange and its hub (the colour is --c) */
+.spool{display:block;width:40px;height:40px;flex:none}
+.spool svg{display:block;width:100%;height:100%;overflow:visible}
+.spool .fl{fill:color-mix(in oklab,var(--ink) 8%,var(--ground));stroke:var(--edge);stroke-width:1.2}
+.spool .fil{fill:var(--c);stroke:color-mix(in srgb,var(--ink) 18%,transparent);stroke-width:.8}
+.spool .wd{fill:none;stroke:color-mix(in oklab,var(--c),var(--shade) 20%);stroke-width:.8}
 
-/* the palette for the chosen slot */
-.palette{margin:-2px 0 8px;padding:6px 14px 14px;border-radius:0 0 var(--r-md) var(--r-md);background:var(--tile);border:1.5px solid var(--bronze);border-top:0}
-.pfor{font:700 var(--fs-md)/1.3 var(--kai);margin:0 0 10px}
-.lines{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--sp-3)}
-.lines button{min-height:36px;padding:6px 12px;border-radius:var(--r-pill);border:1px solid var(--rule);background:var(--bg);color:var(--ink);
-  font:400 var(--fs-sm)/1.2 var(--sans);cursor:pointer;transition:background-color .15s,border-color .15s}
-@media(hover:hover){.lines button:hover{border-color:var(--bronze)}}
-.lines button:active{border-color:var(--bronze)}
-.lines button[aria-pressed=true]{background:var(--board);border-color:var(--chosen-edge);color:var(--line)}
-.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:2px}
-.sw{position:relative;aspect-ratio:1/1;min-height:44px;border:0;padding:0;background:none;cursor:pointer;border-radius:50%}
-.sw::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--c);transition:transform .12s;
-  box-shadow:inset 0 0 0 1px var(--swatch-edge),0 0 0 1px light-dark(transparent,var(--line-22))}
+/* the nine parts: each object (the board, a red piece, a black piece) beside its three parts' spools */
+.parts{display:grid;gap:var(--sp-3);container-type:inline-size;padding:4px 4px 0}
+.prow{display:grid;grid-template-columns:60px repeat(3,minmax(0,1fr));grid-template-rows:auto auto;column-gap:10px;row-gap:2px;align-items:center}
+.pfig{grid-row:1/3;width:56px;height:56px;display:grid;place-items:center}
+.pfig svg{width:100%;height:100%;filter:drop-shadow(0 3px 3px color-mix(in srgb,var(--shade) 28%,transparent))}
+.pfig .xq-pc{width:50px;height:50px}
+.pname{grid-column:2/5;font:700 var(--fs-ui)/1.3 var(--kai);color:var(--ink-soft);margin:0}
+.slot{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-areas:"spool pt" "spool name";column-gap:10px;align-items:center;
+  min-height:56px;padding:6px 8px;margin:0;border:0;border-radius:var(--r-md);background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer;
+  --pm-g:0px;--pm-a:9px;--pm-w:2px;--pm-c:var(--mark-ink);transition:background-color var(--t-hand) var(--ease)}
+.slot .spool{grid-area:spool}
+.slot .pt{grid-area:pt;font:700 var(--fs-md)/1.2 var(--kai)}
+.slot .name{grid-area:name;font-size:var(--fs-xs);line-height:1.3;color:var(--ink-soft);overflow-wrap:anywhere}
+@media(hover:hover){.slot:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}}
+.slot:active{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+@container (max-width:430px){
+  .prow{grid-template-columns:44px repeat(3,minmax(0,1fr));column-gap:4px}
+  .pfig{width:42px;height:42px}.pfig .xq-pc{width:40px;height:40px}
+  .slot{grid-template-columns:minmax(0,1fr);grid-template-areas:"spool" "pt" "name";justify-items:center;text-align:center;row-gap:3px;padding:6px 2px}
+}
+
+/* the rack: the chosen part, then Bambu's catalogue a line at a time, the lines as the one toggle */
+.rack{margin-top:var(--sp-5)}
+.rackhead{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;align-items:center;padding:12px 0;margin-bottom:var(--sp-3);
+  border-top:1px solid var(--rule)}
+.rackhead .spool{grid-row:1/3}
+.pfor{font:700 var(--fs-md)/1.3 var(--kai);margin:0;max-width:none}
+.pfor .cn{font:400 var(--fs-ui)/1.3 var(--sans);color:var(--ink-soft)}
+.slothint{grid-column:2;font-size:var(--fs-xs);line-height:1.4;color:var(--ink-soft);margin:0;max-width:none}
+.rack .lines{display:flex;flex-wrap:wrap;gap:6px}
+.rack .lines button{padding:10px 14px;background:transparent;transition:background-color var(--t-hand) var(--ease),border-color var(--t-hand) var(--ease)}
+@media(hover:hover){.rack .lines button:hover{border-color:var(--ink)}}
+.shelves{margin-top:var(--sp-3)}
+.shelf .mat{font-size:var(--fs-sm);line-height:1.45;color:var(--ink-soft);margin:0 0 6px;max-width:none}
+.nw{display:inline-block;font:400 12.5px/1.4 var(--sans);color:var(--warn-ink);border:1px solid currentColor;border-radius:var(--r-pill);padding:0 7px;margin-left:8px}
+.sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:2px}
+.sw{position:relative;aspect-ratio:1/1;min-height:44px;border:0;padding:0;background:none;cursor:pointer;border-radius:50%;
+  --pm-g:-3px;--pm-a:8px;--pm-w:2px;--pm-c:var(--mark-ink)}
+/* the chip: the filament's colour, edged so a white reads on a white ground and a black on a black one, with its line's
+   finish: matte flat, the glossy lines a one-pixel rim of light at the upper left, the filled ones their flecks */
+.sw::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--sw-tex,none),var(--c);transition:transform .14s var(--ease);
+  box-shadow:var(--sw-lit,0 0 transparent),inset 0 0 0 1px var(--swatch-edge),0 0 0 1px color-mix(in srgb,var(--ink) 16%,transparent)}
+.shelf[data-mat=basic]{--sw-lit:inset 1px 1px 0 color-mix(in srgb,var(--white) 22%,transparent)}
+.shelf[data-mat=matte]{--sw-tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' seed='3' stitchTiles='stitch' result='n'/%3E%3CfeColorMatrix in='n' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.36 0 0 0 -0.18' result='w'/%3E%3CfeColorMatrix in='n' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.36 0 0 0 0.18' result='k'/%3E%3CfeMerge%3E%3CfeMergeNode in='w'/%3E%3CfeMergeNode in='k'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3C/svg%3E")}
+.shelf[data-mat=silk]{--sw-lit:inset 1.5px 1.5px 0 color-mix(in srgb,var(--white) 55%,transparent)}
+.shelf[data-mat=metal]{--sw-lit:inset 1.5px 1.5px 0 color-mix(in srgb,var(--white) 45%,transparent);
+  --sw-tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 1.3' numOctaves='2' seed='13' stitchTiles='stitch' result='n'/%3E%3CfeColorMatrix in='n' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.5 0 0 0 -0.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3C/svg%3E")}
+.shelf[data-mat=wood]{--sw-tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='64'%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04 0.9' numOctaves='3' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeColorMatrix in='n' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.7 0 0 0 0.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3C/svg%3E")}
+.shelf[data-mat=marble]{--sw-tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' seed='19' stitchTiles='stitch' result='n'/%3E%3CfeColorMatrix in='n' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.2 0 0 0 -1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3C/svg%3E")}
+.shelf[data-mat=sparkle]{--sw-lit:inset 1px 1px 0 color-mix(in srgb,var(--white) 30%,transparent);
+  --sw-tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='29' stitchTiles='stitch' result='n'/%3E%3CfeColorMatrix in='n' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.6 0 0 0 -1.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3C/svg%3E")}
 @media(hover:hover){.sw:hover::before{transform:scale(1.08)}}
 .sw:active::before{transform:scale(.92)}
-.sw[aria-checked=true]::after{content:"";position:absolute;inset:0;border-radius:50%;border:2.5px solid var(--ink)}
-.sw:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
-.caption{min-height:1.5em;margin:10px 0 0;font-size:var(--fs-sm);color:var(--mute);max-width:none}
+.caption{min-height:1.5em;margin:var(--sp-3) 0 0;font-size:var(--fs-sm);color:var(--ink-soft);max-width:none}
 .warn{display:flex;gap:var(--sp-2);align-items:flex-start;font-size:var(--fs-sm);line-height:1.45;margin:10px 0 0;padding:8px 10px;border-radius:var(--r-sm);max-width:none;
   background:var(--warn-bg);border-left:3px solid var(--warn-edge)}
 .warn svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--warn-ink)}
-.any{display:flex;align-items:center;gap:var(--sp-3);margin-top:var(--sp-3);cursor:pointer;min-height:48px;width:max-content;max-width:100%}
-.any input{width:48px;height:48px;padding:0;border:0;border-radius:50%;background:conic-gradient(from 90deg,#e05050,#e0c050,#50c070,#50a0e0,#9060d0,#e05050);
-  cursor:pointer;flex:none}
-.any input::-webkit-color-swatch-wrapper{padding:5px}
-.any input::-webkit-color-swatch{border:0;border-radius:50%;box-shadow:0 0 0 2px var(--tile)}
-.any input::-moz-color-swatch{border:0;border-radius:50%}
-.any.on input{box-shadow:0 0 0 2.5px var(--ink)}
+/* any colour: a spool of a filament that isn't listed (the browser's own colour picker) */
+.any{position:relative;display:flex;align-items:center;gap:var(--sp-3);margin-top:var(--sp-4);cursor:pointer;min-height:48px;width:max-content;max-width:100%}
+.any .spool{position:relative}
+.any input{position:absolute;left:0;top:50%;width:44px;height:44px;margin:-22px 0 0 -2px;opacity:0;cursor:pointer}
+.any:has(input:focus-visible) .anyspool{outline:2px solid var(--focus);outline-offset:3px;border-radius:50%}
+.any:not(.on) .anyspool .fil{fill:none;stroke:var(--edge);stroke-width:1.2;stroke-dasharray:2.5 2.5}
+.any:not(.on) .anyspool .wd{display:none}
+.any .plus{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+.any.on .plus{display:none}
 .any .anyt .t{display:block}
 .any .anyt .t:first-child{font:700 var(--fs-md)/1.3 var(--kai)}
-.any .hint{font-size:var(--fs-xs);color:var(--mute)}
+.any .hint{font-size:var(--fs-xs);color:var(--ink-soft)}
 
-/* inscriptions */
-.feats{display:grid;gap:0}
-.feat{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;padding:9px 8px;margin:0 -8px;cursor:pointer;
-  min-height:44px;border-radius:var(--r-md);transition:background-color .15s}
-.feat input{width:22px;height:22px;margin:1px 0 0;accent-color:light-dark(var(--board),var(--bronze-lt));cursor:pointer}
+/* the inscriptions: where each prints, and a switch for each */
+.fgroup + .fgroup{margin-top:var(--sp-4)}
+.fhead{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);min-height:44px}
+.see{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;border:0;background:none;color:var(--ink);font:400 var(--fs-sm)/1 var(--sans);
+  text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:4px;cursor:pointer}
+@media(hover:hover){.see:hover{text-decoration-color:var(--ink)}}
+.feats{display:grid}
+.feat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:9px 8px;margin:0 -8px;cursor:pointer;min-height:44px;
+  border-radius:var(--r-md);transition:background-color var(--t-hand) var(--ease)}
+.feat .ft{grid-column:1;grid-row:1}
+.feat input{grid-column:2;grid-row:1;-webkit-appearance:none;appearance:none;position:relative;width:46px;height:28px;margin:0;border-radius:var(--r-pill);
+  border:1.5px solid var(--edge);background:var(--track);cursor:pointer;transition:background-color var(--t-hand) var(--ease),border-color var(--t-hand) var(--ease)}
+.feat input::before{content:"";position:absolute;top:2.5px;left:2.5px;width:20px;height:20px;border-radius:50%;background:var(--ground);box-shadow:var(--sh-0);
+  transition:transform var(--t-hand) var(--ease)}
+.feat input:checked{background:var(--act);border-color:var(--act-edge)}
+.feat input:checked::before{transform:translateX(18px);background:var(--on-act)}
+.feat input:focus-visible{border-radius:var(--r-pill)}
 .feat .ft .t{display:block}
 .feat .ft .t:first-child{font:700 var(--fs-md)/1.3 var(--kai)}
-.feat .hint{font-size:13.5px;line-height:1.45;color:var(--mute)}
-@media(hover:hover){.feat:hover{background:var(--tile)}}
-.feat:active{background:var(--tile)}
+.feat .hint{font-size:13.5px;line-height:1.45;color:var(--ink-soft)}
+@media(hover:hover){.feat:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}}
+.feat:active{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 
-/* keep and share */
-.keep{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
-
-.copied{font-size:var(--fs-sm);color:var(--mute)}
-.download:empty{display:none}
-
-@media(max-width:900px){
-  .studio{grid-template-columns:minmax(0,1fr)}
-  /* the stage stays under the bar while the panel scrolls beneath it */
-  .viewcol{top:var(--nav-h);background:var(--bg);margin-inline:calc(-1 * max(var(--pad),env(safe-area-inset-left,0px)));
-    padding:10px max(var(--pad),env(safe-area-inset-left,0px)) 0;border-bottom:1px solid var(--rule)}
-  .sstage{height:min(72vw,46svh);min-height:220px;border-radius:var(--r-lg)}
-  .stools{height:64px;margin-top:6px;padding-bottom:6px}
-  .stools .now .say{font-size:34px}
-  .panel{padding-top:18px}
+/* --- the last step: the files as a kit, on the board's face ---------------------------------------------------- */
+.kit{margin-bottom:clamp(28px,4vw,64px);position:relative;overflow:clip}
+.kit .wrap{position:relative;z-index:0}
+.kit .head{position:relative;margin-bottom:var(--sp-3)}
+.kit .head .rub{z-index:-1;font-size:var(--fs-disp);height:2.4em;left:-.7em;top:-.9em}
+.kit .say.mark{font-size:clamp(46px,5vw,64px)}
+.kit h2{color:var(--line);margin:0}
+.kitnote{color:var(--line2);margin:0;max-width:64ch;font-size:var(--fs-ui)}
+.kitlist{list-style:none;margin:clamp(20px,2.6vw,32px) 0 0;padding:0;display:grid}
+.kitem{display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-areas:"fig words" "fig loads" "btn btn";gap:12px 18px;align-items:center;
+  padding:18px 0;border-top:1px solid var(--line-18)}
+.kitem:last-child{border-bottom:1px solid var(--line-18)}
+.kfig{grid-area:fig;width:72px;height:72px;display:grid;place-items:center}
+.kfig svg{width:100%;height:100%;filter:drop-shadow(0 4px 5px color-mix(in srgb,var(--shade) 50%,transparent))}
+.kfig .xq-pc{width:64px;height:64px}
+.kwords{grid-area:words}
+.kwords h3{color:var(--line);font-size:var(--fs-h3);margin:0}
+.kmeta{color:var(--line2);font-size:var(--fs-sm);margin:2px 0 0}
+.loads{grid-area:loads;list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 18px}
+.loads li{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;align-items:center;min-width:0;max-width:15em}
+.loads .spool{grid-row:1/3;width:32px;height:32px}
+.loads .spool .fl{fill:color-mix(in oklab,var(--on-face) 14%,var(--face));stroke:var(--line-50)}
+.loads .spool .fil{stroke:var(--line-50)}
+.loads b{font:700 var(--fs-sm)/1.25 var(--kai);color:var(--line)}
+.loads small{font-size:var(--fs-xs);line-height:1.3;color:var(--line2)}
+.kitem .btn{grid-area:btn;justify-self:start}
+.dlstatus{color:var(--line2);font-size:var(--fs-sm);margin:var(--sp-3) 0 0;min-height:1.5em}
+.keep{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:var(--sp-4)}
+.keepnote{flex:1 1 100%;order:-1;color:var(--line2);font-size:var(--fs-sm);margin:0 0 4px}
+.copied{font-size:var(--fs-sm);color:var(--line2)}
+.onward{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-4) 24px;margin-top:clamp(28px,3.4vw,44px);
+  padding-top:clamp(20px,2.4vw,28px);border-top:1px solid var(--line-18)}
+.onward p{margin:0;color:var(--line);font:400 var(--fs-lede)/1.5 var(--kai);max-width:46ch}
+@media(min-width:760px){
+  .kitem{grid-template-columns:72px minmax(0,1fr) minmax(0,1.5fr) auto;grid-template-areas:"fig words loads btn"}
+  .kitem .btn{justify-self:end}
 }
-/* a phone on its side has no height to spare for a held stage */
-@media(max-width:900px) and (max-height:560px){.viewcol{position:static;margin-inline:0;padding:0;border:0}.sstage{height:70svh}}
-@media(max-width:640px){.spicker{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-  /* on a phone the title stacks under its 象棋, as on the Learn page */
-  .stitle{grid-template-columns:minmax(0,1fr);grid-template-areas:"say" "h1" "lede";row-gap:6px}.stitle .say{font-size:50px}
-  .stitle h1{margin:0 0 .1em}.stband{padding-bottom:var(--sp-5)}}
-@media(max-width:400px){.stools{gap:10px}.stools .now .what{font-size:var(--fs-sm)}}
-/* seven tops to a row would be smaller than a fingertip: four and three */
-@media(max-width:359px){.spicker{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px}}
-@media(max-width:520px){.themes{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(pointer:coarse){.lines button{min-height:44px}}
-@media(prefers-reduced-motion:reduce){.sw::before,.theme,.slot,.feat{transition:none}}
+@media(min-width:1024px){
+  .kit .head,.kitnote,.kitlist,.dlstatus,.keep,.onward{grid-column:1/10}
+  .kitnote{grid-column:1/7}
+}
 
-/* the download: one button per print */
-.download{margin-top:22px}
-.download h3{font:700 var(--fs-body)/1.3 var(--kai);margin:0 0 6px}
-.dlbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:var(--sp-3)}
+/* --- a phone: the stage above the controls, docking as a strip under the bar once scrolled past ------------------ */
+@media(max-width:859px){
+  .studioband{padding-top:var(--sp-5)}
+  .studio.docked .sstage{position:fixed;top:var(--nav-h);left:0;right:0;height:var(--dock-h);z-index:40;
+    background:var(--ground);border-bottom:1px solid var(--edge-22);box-shadow:var(--sh-2)}
+  .studio.docked .sstage :is(.hint,.turns,.loading){display:none}
+  .studio.docked .sstage .poster{inset:0}
+  .studio.docked .dockbar{display:flex;position:absolute;left:0;right:0;bottom:0;padding:0 max(var(--pad),env(safe-area-inset-left,0px)) 6px;
+    justify-content:flex-end;align-items:flex-end;pointer-events:none}
+  .dockbar > *{pointer-events:auto}
+}
+/* a phone's stage shows its buttons, which say what they do; the hint would crowd them */
+@media(max-width:559px){.sstage .hint{display:none}}
+/* a phone on its side has no height to spare for a strip */
+@media(max-width:859px) and (max-height:560px){.studio{--stage-h:70svh}.studio.docked .sstage{position:relative;top:auto;height:100%;background:none;
+  border:0;box-shadow:none}.studio.docked .dockbar{display:none}}
+@media(max-width:640px){.themes{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px}}
+@media(max-width:400px){.rack .lines{gap:5px}.rack .lines button{padding:10px 11px}.stools{gap:10px}.stools .now .what{font-size:var(--fs-sm)}.stools .now .say{font-size:34px}
+  .spicker{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px 4px}.spicker .side-label{grid-column:1/-1}}
+/* seven pieces to a row would be smaller than a fingertip: four and three */
+@media(max-width:359px){.spicker{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px}.turns .turn:not(.round) .t{display:none}
+  .turns .turn:not(.round){width:44px;padding:0}}
+@media(prefers-reduced-motion:reduce){.sw::before,.theme,.slot,.feat,.feat input,.feat input::before,.turn,.spicker button,.sstage canvas,.poster{transition:none}}
 
-.dlstatus:empty{display:none}
+/* every piece on this page wears the design being made (studio.js paint(): --sd-<group>-<slot>), whatever its contrast:
+   the studio is where a design is judged */
+:is(.studioband,.kit) .xq-pc .disc.red{fill:var(--sd-red-2,var(--xq-red-disc,#F7E6DE))}
+:is(.studioband,.kit) .xq-pc .glyph.red{fill:var(--sd-red-3,var(--xq-red-glyph,#1E1D1C))}
+:is(.studioband,.kit) .xq-pc .rim.red{stroke:var(--sd-red-1,var(--xq-red-body,#847D48))}
+:is(.studioband,.kit) .xq-pc .disc.black{fill:var(--sd-black-2,var(--xq-black-disc,#1E1D1C))}
+:is(.studioband,.kit) .xq-pc .glyph.black{fill:var(--sd-black-3,var(--xq-black-glyph,#F7E6DE))}
+:is(.studioband,.kit) .xq-pc .rim.black{stroke:var(--sd-black-1,var(--xq-black-body,#847D48))}
+/* a little board: its case, its face and its lines */
+.mini .body{fill:var(--sd-board-1)}.mini .face{fill:var(--sd-board-2)}.mini .ln{stroke:var(--sd-board-3);fill:none}
+.mini .o{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1}
