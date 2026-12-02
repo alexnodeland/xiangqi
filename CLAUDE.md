@@ -321,17 +321,21 @@ site use the custom domain, and `tests/test_site.py` holds that.
     build.css to the tokens (but for the set's own materials, `--pla-*` and `--metal-*`).
 - **The bar** links Learn, Play, Design and Build, the landing page's story in order (象棋 is home; Play is 下棋 in both
   Chinese bars), and each page's heading matches it: Learn the pieces, Design your set, Build your own. Down to 320 px
-  they fit beside the brand and the language switch only because `site.css` tightens their spacing below 400 px: check
-  that width again when adding a link. The bar is light: over a page that opens with a brown band it is that band's
+  they fit beside the brand, the look and the language switch only because `site.css` tightens their spacing below
+  400 px: check that width again when adding a link. The bar is light: over a page that opens with a brown band it is that band's
   brown and reads as part of it (`site.css`, by `:has()`, from the first paint), and once the band has scrolled away
   under it, the paper ground with a hairline (`terms.js` adds `.past`); over a head slab it turns to the page's glass
   the moment anything scrolls under it (`bar.js` adds `.under`). The language switch is a `<details
   class="langs">` dropdown whose button shows 中 / EN, the page's language the brighter; `src/i18n.py` points its
   links at the same page in each language and names its button. On a phone (640 px and below) it shows only the other
-  language's mark and is a direct switch, following the panel's own link (`bar.js`, so terms.js keeps the place).
+  language's mark. At every width it opens its menu (`bar.js` adds the title row, terms.js the × on it; then a 44 px row
+  for each language the menu lists, however many, the one shown filled; on a phone a sheet from under the bar, as the
+  look's), so the other script is one tap away from a Chinese page too (Alex, 2026-12-02: the phone's old direct switch
+  to one Chinese hid the other). Its links keep the reader's choice (`xq-lang`) and place (terms.js).
   Keep the bar the same on every page (a test holds it). The footer is a colophon (the 象棋 mark and its one line; one
-  quiet row of links: the code, the release, a print to report, the sources and credits; the licences, folded on a phone
-  beside the colourway line, open under the row on a wider screen), restyled from the same markup on every page.
+  quiet row of links: the code, the release, a print to report, the sources and credits; the licenses, folded at the end
+  of the links' last line on a phone, open under the row on a wider screen), restyled from the same markup on every
+  page. It says nothing of the colors: the bar's look has them at every width.
   - **The running head** (`docs/js/bar.js`, site.css `.rh`; DIRECTION.md "Tying it together"): once the page's head has
     gone up under the bar (bar.js's own IntersectionObserver on main's first section, `.rh-on`), the bar says where the
     reader is, beside the brand, as a book's running head: the chapter in view (a rail's, from rail.js's `xq:chapter`;
@@ -355,19 +359,34 @@ site use the custom domain, and `tests/test_site.py` holds that.
     (`:root:has(:target)`), so nothing flies in from off the screen. The landing page's set is one WebGL canvas (the
     home page's), so its piece can't travel into Learn's well without a stand-in element there: left for the home page.
     Chromium and WebKit (27.2) both play it; WebKit's screenshots wait for it to end, so film it as video.
-  - **The mode** (`docs/js/bar.js`, every page; `tests/bar.test.mjs`): light is the red side, dark the black. The bar's
-    general is the two generals drawn as printed in the reader's colours (piece.js `icon()`, each in a `.face`), the
-    one shown the page's mode; a tap turns the coin edge-on and over (flat, `.turning`: WebKit drew a 3-D flip's far
-    side mirrored), names the mode it switches to and says the change in a status. The choice persists in
-    localStorage `xq-mode` and the head script applies it as `:root[data-theme]` before the first paint (site.css
-    turns that into the color-scheme that picks every `light-dark()` pair); choosing the system's own mode clears it.
-  - **The colourway:** the studio's five themes and the reader's own design as a quick switch, a swatch in the bar on a
-    wide screen and a line in the colophon ("Colourway: …", added by bar.js) on every one; the chosen one has the
-    position marks round its swatch. A choice is saved as the studio saves a design (`design.js` `use()`, through
-    `applyDesign()`) and the whole page follows with no reload: the chrome, the boards, the 3D models, the renders and
-    the objects (each listens for `xqdesign:change`, or for the storage event a design saved in another tab fires,
-    which `applyDesign()` fires too). The reader's own design is kept in `xq-own` while a theme shows. On the studio a
-    choice goes through its `hashchange`, as a pasted link does.
+  - **The look** (`docs/js/bar.js`, every page and every width; `tests/bar.test.mjs`; Alex, 2026-12-02): one chip in
+    the bar (`details.look-chip`, a 44 px target) for the mode and the colorway together. Its face is the general of the
+    side the page shows (red 帥 for light, black 將 for dark: both drawn as printed by piece.js `icon()`, each in a `.face`
+    that site.css shows by the mode, so it is right from the first paint) standing on a point of the reader's board (the
+    face in its case, its two lines: the page's custom properties), so a change of either changes the chip; its general
+    turns edge-on and over when the mode changes (flat, `.turning`: WebKit drew a 3-D flip's far side mirrored). Its
+    name says what it opens and the look ("Colors: Light, Cocoa and bronze"; the colorway's name once the studio's
+    data is in, which loads with the look or a hand or key on the chip, never for the name alone). It opens one
+    popover (on a phone a sheet from under the bar, whole with no scroll inside it at 320 x 568 in every language; on
+    a phone on its side the colorways in two columns, so it stays whole there too):
+    - **the mode**, the one toggle as a radio group (`.seg.look-mode`), Light 帥 | 將 Dark, the generals facing across
+      it, chosen in the lines' color. Light is the red side, dark the black. The choice persists in localStorage
+      `xq-mode` and the head script applies it as `:root[data-theme]` before the first paint (site.css turns that into
+      the color-scheme that picks every `light-dark()` pair); choosing the system's own mode clears it, so a reader who
+      never chooses (or chooses the system's) follows the system; a status says the change.
+    - **the colorways**, the studio's five themes and the reader's own design (shown while one is saved) as a radio
+      group (`.look-ways`), the chosen one in the position marks round its swatch. A choice is saved as the studio
+      saves a design (`design.js` `use()`, through `applyDesign()`) and the whole page follows with no reload: the
+      chrome, the boards, the 3D models, the renders and the objects (each listens for `xqdesign:change`, or for the
+      storage event a design saved in another tab fires, which `applyDesign()` fires too). The reader's own design is
+      kept in `xq-own` while a theme shows. On the studio a choice goes through its `hashchange`, as a pasted link does.
+    - **Design your own set ›**, to the studio (not on the studio itself).
+
+    A choice applies at once and keeps the popover open (marked in place, so the focus stays on the option), so both
+    can be set in one visit; its ×, Escape, a tap elsewhere and the keyboard leaving it close it (the first two give
+    the focus back to the chip), and a page left with it open comes back from the history with it shut. One tab stop per group, the arrow keys, Home and End within (bar.js's radio groups:
+    `.seg[role=radiogroup]` and `.look-ways`, roved again as the popover opens, since a closed popover's radios have
+    no box).
 - **The Learn page** (`docs/guide.html`, V2 2026-12-01: the playing face and the lid's guide) runs: the head (the face
   slab: 象棋 at display size over its rubbing, 象 in bronze; the title and the lede), how to play (`#play`), the pieces
   (`#pieces`), reading a move (`#reading`), table talk (`#table-talk`), then the river (楚河 漢界: learning to read the

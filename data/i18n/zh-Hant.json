@@ -902,13 +902,16 @@
   "Next move": "下一步",
   "Back to the tips": "回到要訣",
   "Close the hint": "關閉提示",
-  "Colourway": "配色",
-  "Colourway: {name}": "配色：{name}",
-  "Turn to the black side (dark)": "翻到黑方（深色）",
-  "Turn to the red side (light)": "翻到紅方（淺色）",
+  "Colorway": "配色",
+  "Colors: {mode}": "顏色：{mode}",
+  "Colors: {mode}, {name}": "顏色：{mode}，{name}",
+  "Light": "淺色",
+  "Dark": "深色",
+  "Light or dark": "淺色或深色",
   "Light, red side up": "淺色，紅方朝上",
   "Dark, black side up": "深色，黑方朝上",
-  "Your own colours": "你自己的配色",
-  "Mix your own in the studio": "到工作室自己調色"
+  "Your own colors": "你自己的配色",
+  "Design your own set": "設計你自己的棋",
+  "Language": "語言"
  }
 }

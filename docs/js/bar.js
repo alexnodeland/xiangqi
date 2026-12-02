@@ -1,20 +1,24 @@
 // The bar's own controls, on every page (DIRECTION.md, "Light mode is the red side, dark mode is the black side").
-// - The mode: the two generals, red for light and black for dark, drawn as printed in the reader's colours; a tap turns
-//   the piece over and the site changes mode, at every width. The reader's choice is kept in localStorage "xq-mode" and
-//   applied as :root[data-theme] by each page's head script before the first paint (site.css turns it into the
-//   color-scheme that picks every light-dark() pair); until they choose, and again once they choose the system's own
-//   mode, the system's.
-// - The colourway: the studio's five themes and the reader's own design, a quick switch beside the studio's full
-//   editor, in the bar on a wide screen and in the colophon ("Colourway: …") on every one. A colourway chosen here is
-//   saved as the studio saves a design (design.js use()) and the whole page follows at once: the chrome, the boards,
-//   the 3D models, the renders. The reader's own design is kept ("xq-own") while a theme shows instead.
-// - The language: on a phone the mark is a direct switch to the other language, with no panel.
+// - The look: one chip, at every width (Alex, 2026-12-02), the general of the side the page shows (red 帥 for light,
+//   black 將 for dark) standing on a point of the reader's board, so the mode and the colorway both read off it. It
+//   opens one popover (on a phone a sheet from under the bar): the mode as the one toggle, the two generals facing
+//   across it; the studio's five themes and the reader's own design; and the way to the studio, the full editor.
+//   A choice applies at once and the popover stays open, so both can be set in one visit.
+// - The mode: the reader's choice is kept in localStorage "xq-mode" and applied as :root[data-theme] by each page's head
+//   script before the first paint (site.css turns it into the color-scheme that picks every light-dark() pair); until
+//   they choose, and again once they choose the system's own mode, the system's.
+// - The colorway: a choice is saved as the studio saves a design (design.js use()) and the whole page follows at once:
+//   the chrome, the boards, the 3D models, the renders. The reader's own design is kept ("xq-own") while a theme shows
+//   instead.
+// - The language: at every width the switch opens every language, the one shown marked (on a phone as a sheet).
 // - The bar itself: over a page's head slab it is the slab's, and it turns to the page's glass the moment anything
 //   scrolls under it, so no text passes behind its links.
 // - The running head: once the page's head has gone, where the reader is (the chapter in view, or the page's mark), as
 //   a book's; where a long page's rail is the compact index, its button.
-// - And, being on every page, the site's one toggle (.seg) as a radio group: its arrow keys and its tab stop.
-// design.js loads only when it is needed: a design saved whose look isn't cached yet, or the colourways opened.
+// - And, being on every page, the site's radio groups (the one toggle, .seg, and the colorways): their arrow keys and
+//   their one tab stop.
+// design.js loads only when it is needed: a design saved whose look isn't cached yet, or the look opened (or about to
+// be: a hand over the chip, or the keyboard on it).
 const T = window.XQ_T || {}, t = s => T[s] || s;
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: the system's mode, no design */ }
@@ -28,10 +32,18 @@ const MODES = ["light", "dark"];
 const system = () => sys.matches ? "dark" : "light";
 /** The mode the page shows: the reader's choice where one is kept, else the system's. */
 const shown = () => MODES.includes(root.getAttribute("data-theme")) ? root.getAttribute("data-theme") : system();
-const SWITCH = { light: "Turn to the black side (dark)", dark: "Turn to the red side (light)" };
+const WORD = { light: "Light", dark: "Dark" };
 const SAID = { light: "Light, red side up", dark: "Dark, black side up" };
-const toggle = bar && bar.querySelector(".mode"), said = bar && bar.querySelector(".mode-said");
-const name = () => { if (toggle) toggle.setAttribute("aria-label", t(SWITCH[shown()])); };
+const look = bar && bar.querySelector("details.look-chip"), chip = look && look.querySelector("summary");
+const said = bar && bar.querySelector(".mode-said");
+let wayName = "";  // the colorway shown, once its name is known (the studio's data, which loads with the look)
+/** The chip says what it opens and the look the page shows; the toggle inside it, the mode. */
+const name = () => {
+  if (!chip) return;
+  const mode = t(WORD[shown()]);
+  chip.setAttribute("aria-label", (wayName ? t("Colors: {mode}, {name}").replace("{name}", wayName) : t("Colors: {mode}")).replace("{mode}", mode));
+  look.querySelectorAll(".look-mode [data-mode]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.mode === shown())));
+};
 /** Apply a mode: "light", "dark", or none for the system's. Choosing the system's own mode is choosing none. */
 function apply(m) {
   if (!MODES.includes(m) || m === system()) m = null;
@@ -45,16 +57,16 @@ const fromStore = () => {
   if (MODES.includes(m)) root.setAttribute("data-theme", m); else root.removeAttribute("data-theme");
   name();
 };
-if (toggle) {
-  toggle.addEventListener("click", () => {
-    const next = shown() === "dark" ? "light" : "dark";
-    toggle.classList.remove("turning");
-    void toggle.offsetWidth;  // the turn again, from its start
-    toggle.classList.add("turning");
-    apply(next);
-    if (said) { said.textContent = ""; setTimeout(() => { said.textContent = t(SAID[next]); }, 60); }
-  });
-  toggle.addEventListener("animationend", () => toggle.classList.remove("turning"));
+/** Turn the chip's general over to the other side, and say so. */
+function turn(next) {
+  chip.classList.remove("turning");
+  void chip.offsetWidth;  // the turn again, from its start
+  chip.classList.add("turning");
+  apply(next);
+  if (said) { said.textContent = ""; setTimeout(() => { said.textContent = t(SAID[next]); }, 60); }
+}
+if (chip) {
+  chip.addEventListener("animationend", () => chip.classList.remove("turning"));
   name();
 }
 if (sys.addEventListener) sys.addEventListener("change", name);
@@ -137,12 +149,12 @@ if (navbar && brand && links && main && "IntersectionObserver" in window) {
       show(say, cur ? text(cur) : text(main.querySelector("h1")));
     }
   }
-  // where it sits: from the brand to the page links (or, on a phone, where the links give way, to the general); laid out
+  // where it sits: from the brand to the page links (or, on a phone, where the links give way, to the look); laid out
   // again only when the bar's own size changes
   const place = () => {
-    const nb = navbar.getBoundingClientRect(), b = brand.getBoundingClientRect(), mode = navbar.querySelector(".mode");
+    const nb = navbar.getBoundingClientRect(), b = brand.getBoundingClientRect(), lk = navbar.querySelector(".look-chip");
     const swap = PHONE.matches;
-    const right = swap ? (mode ? mode.getBoundingClientRect().left + 2 : nb.right) : links.getBoundingClientRect().left - 14;
+    const right = swap ? (lk ? lk.getBoundingClientRect().left + 2 : nb.right) : links.getBoundingClientRect().left - 14;
     navbar.style.setProperty("--rh-l", Math.round(b.right - nb.left + 12) + "px");
     document.body.style.setProperty("--rh-x", Math.round(b.right + 12) + "px");  // where the compact index's sheet opens
     navbar.style.setProperty("--rh-r", Math.round(nb.right - right) + "px");
@@ -180,30 +192,12 @@ addEventListener("pageswap", e => {
 });
 addEventListener("pagereveal", () => headParts().forEach(el => { el.style.viewTransitionName = ""; }));
 
-// --- the language on a phone: the mark is the other language, one tap away ------------------------------------------
-// (the panel's own link is followed, so terms.js keeps the reader's place and their choice)
-document.querySelectorAll(".site-nav details.langs").forEach(d => {
-  const sum = d.querySelector("summary"), links = [...d.querySelectorAll("a[hreflang]")];
-  const here = (root.lang || "en").toLowerCase();
-  const other = () => {
-    if (!here.startsWith("en")) return links.find(a => a.hreflang === "en");
-    let pick = null;
-    try { pick = store.getItem("xq-lang"); } catch (e) { /* none */ }
-    if (!pick || pick === "en") pick = (navigator.languages || []).some(l => /^zh-(hans|cn|sg)/i.test(l)) ? "zh-Hans" : "zh-Hant";
-    return links.find(a => a.hreflang === pick) || links.find(a => a.hreflang !== "en");
-  };
-  const label = () => {
-    const a = other();
-    if (PHONE.matches && a) sum.setAttribute("aria-label", a.textContent); else sum.setAttribute("aria-label", d.dataset.label || sum.getAttribute("aria-label"));
-  };
-  d.dataset.label = sum.getAttribute("aria-label");
-  sum.addEventListener("click", e => {
-    if (!PHONE.matches) return;
-    const a = other();
-    if (a) { e.preventDefault(); a.click(); }
-  });
-  if (PHONE.addEventListener) PHONE.addEventListener("change", label);
-  label();
+// --- the language: at every width the switch opens every language the site is in, the one shown marked --------------
+// (a title row with its ×, which terms.js adds, then a row for each of the menu's links, however many; on a phone a
+// sheet from under the bar, site.css), so the other script is one tap away from a Chinese page too. Its links remember
+// the choice ("xq-lang") and keep the reader's place (terms.js)
+document.querySelectorAll(".site-nav details.langs .langmenu").forEach(menu => {
+  if (!menu.querySelector(".langs-h")) menu.insertAdjacentHTML("afterbegin", `<p class="langs-h">${t("Language")}</p>`);
 });
 
 // --- a design saved: its look read afresh when it isn't cached (a look of an older version) -------------------------
@@ -221,13 +215,10 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const LANG = window.XQ_LANG || root.lang || "en";
 const themeName = th => LANG === "zh-Hant" ? th.name_zh || th.name : LANG === "zh-Hans" ? th.name_zh_hans || th.name_zh || th.name : th.name;
 /** A design's colours as a tiny board and piece: the face in its case, two of its lines, the red general's disc and rim. */
-const swatch = m => `<svg class="sw" viewBox="0 0 28 28" aria-hidden="true" focusable="false">` +
+const swatch = m => `<svg class="lk-sw" viewBox="0 0 28 28" aria-hidden="true" focusable="false">` +
   `<rect x="1" y="1" width="26" height="26" rx="6" fill="${m.board[1].hex}" stroke="${m.board[0].hex}" stroke-width="2"/>` +
   `<path d="M2 14h24M14 2v24" stroke="${m.board[2].hex}" stroke-width="1.4"/>` +
   `<circle cx="19" cy="19" r="5.6" fill="${m.red[1].hex}" stroke="${m.red[0].hex}" stroke-width="2.2"/></svg>`;
-// the current colourway's swatch, in the page's own custom properties, so it follows the design without any script
-const CURRENT = `<svg class="sw cur" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect class="sw-f" x="1" y="1" width="26" height="26" rx="6"/>` +
-  `<path class="sw-l" d="M2 14h24M14 2v24"/><circle class="sw-p" cx="19" cy="19" r="5.6"/></svg>`;
 const getOwn = () => { try { return store.getItem("xq-own"); } catch (e) { return null; } };
 const stored = () => { try { return store.getItem("xq-studio"); } catch (e) { return null; } };
 
@@ -236,26 +227,35 @@ const ready = () => data || (data = design().then(async m => { D = m; await m.lo
 /** The colourway shown: {id (a theme's, or null for the reader's own), name}. */
 async function current() {
   const s = await ready(), cur = D.parse(stored(), s.studio, s.catalogue), id = D.themeOf(cur, s.studio);
-  return { id, name: id === null ? t("Your own colours") : themeName(s.studio.themes.find(th => th.id === id)) };
+  return { id, name: id === null ? t("Your own colors") : themeName(s.studio.themes.find(th => th.id === id)) };
 }
+/** Name the chip for the colorway shown, once the studio's data is in (it never loads only for this). */
+const named = () => { if (data) current().then(c => { wayName = c.name; name(); }).catch(() => {}); else if (wayName) { wayName = ""; name(); } };
 
-/** A list of the colourways: each a button with its swatch and name, the one shown marked by the position marks round
- * its swatch (a choice of pictures) and pressed. */
+/** The colorways as one radio group: each its swatch and name, the one shown checked and marked by the position marks
+ * round its swatch (a choice of pictures). */
 async function fill(list) {
   const s = await ready(), text = stored(), cur = D.parse(text, s.studio, s.catalogue), id = D.themeOf(cur, s.studio);
   const own = id === null ? text : getOwn(), ownPlan = own && D.parse(own, s.studio, s.catalogue);
-  const item = (key, m, label, on) => `<li><button type="button" class="cw-pick" data-way="${esc(key)}" aria-pressed="${on}">` +
-    `<span class="sw-at${on ? " pm" : ""}">${swatch(m)}</span><span>${esc(label)}</span></button></li>`;
+  const item = (key, m, label, on) => `<button type="button" role="radio" class="cw-pick" data-way="${esc(key)}" aria-checked="${on}" tabindex="${on ? 0 : -1}">` +
+    `<span class="sw-at${on ? " pm" : ""}">${swatch(m)}</span><span>${esc(label)}</span></button>`;
   const mats = d => D.materials({ colours: { board: d.board, red: d.red, black: d.black }, off: new Set() }, s.catalogue);
   let html = s.studio.themes.map(th => item(th.id, mats(th), themeName(th), th.id === id)).join("");
-  if (ownPlan && D.themeOf(ownPlan, s.studio) === null) html += item("own", D.materials(ownPlan, s.catalogue), t("Your own colours"), id === null);
+  if (ownPlan && D.themeOf(ownPlan, s.studio) === null) html += item("own", D.materials(ownPlan, s.catalogue), t("Your own colors"), id === null);
   list.innerHTML = html;
+  named();
 }
-
-/** Name the colophon's line for the colourway shown. */
-async function line() {
-  const el = document.querySelector(".ways-foot .ways-now");
-  if (el) el.textContent = t("Colourway: {name}").replace("{name}", (await current()).name);
+/** Mark the colorway shown in a list already drawn, in place, so the button a key or a hand is on keeps its focus. */
+async function mark(list) {
+  const s = await ready(), id = D.themeOf(D.parse(stored(), s.studio, s.catalogue), s.studio), key = id === null ? "own" : id;
+  const picks = [...list.querySelectorAll(".cw-pick")];
+  if (!picks.some(b => b.dataset.way === key)) return fill(list);
+  for (const b of picks) {
+    const on = b.dataset.way === key;
+    b.setAttribute("aria-checked", String(on));
+    b.querySelector(".sw-at").classList.toggle("pm", on);
+  }
+  named();
 }
 
 async function choose(key) {
@@ -273,62 +273,68 @@ async function choose(key) {
     dispatchEvent(new HashChangeEvent("hashchange"));
   }
   await D.use(next);
-  await Promise.all([...document.querySelectorAll(".waylist")].map(fill));
-  line();
+  await Promise.all([...document.querySelectorAll(".look-ways")].map(mark));
 }
 
 const XICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>';
-/** A colourway dropdown: closes as every panel on the site does (its ×, Escape, a tap elsewhere; the focus back to its
- * button), and fills its list when it opens. */
-function dropdown(d) {
-  const sum = d.querySelector("summary"), menu = d.querySelector(".waymenu");
-  const shut = () => { d.open = false; sum.focus({ preventScroll: true }); };
-  menu.innerHTML = `<button type="button" class="xclose" aria-label="${esc(t("Close"))}">${XICON}</button>` +
-    `<p class="ways-h">${esc(t("Colourway"))}</p><ul class="waylist"></ul><a class="ways-studio" href="studio.html">${esc(t("Mix your own in the studio"))}</a>`;
-  menu.querySelector(".xclose").addEventListener("click", shut);
+const ON = '<svg class="on" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5.5l4.5 4.5L8 14.5"/></svg>';
+// the look's popover: the mode (the two generals, drawn as the chip draws them), the colorways, the studio. It closes
+// as every panel on the site does (its ×, Escape, a tap elsewhere; the focus back to the chip), and when the keyboard
+// leaves it; it fills its colorways when it opens
+if (look) {
+  const menu = look.querySelector(".look-menu"), gen = [...chip.querySelectorAll(".coin .face svg")].map(g => g.outerHTML);
+  const onStudio = /(^|\/)studio\.html$/.test(location.pathname);
+  menu.innerHTML = `<div class="look-top"><div class="seg look-mode" role="radiogroup" aria-label="${esc(t("Light or dark"))}">` +
+    `<button type="button" role="radio" data-mode="light" aria-checked="false"><span>${esc(t("Light"))}</span>${gen[0] || ""}</button>` +
+    `<button type="button" role="radio" data-mode="dark" aria-checked="false">${gen[1] || ""}<span>${esc(t("Dark"))}</span></button></div>` +
+    `<button type="button" class="xclose" aria-label="${esc(t("Close"))}">${XICON}</button></div>` +
+    `<div class="look-ways" role="radiogroup" aria-label="${esc(t("Colorway"))}"></div>` +
+    (onStudio ? "" : `<a class="look-studio" href="studio.html">${esc(t("Design your own set"))}${ON}</a>`);
+  const ways = menu.querySelector(".look-ways"), modes = menu.querySelector(".look-mode");
+  const shut = back => { look.open = false; if (back) chip.focus({ preventScroll: true }); };
+  menu.querySelector(".xclose").addEventListener("click", () => shut(true));
   menu.addEventListener("click", e => {
+    const m = e.target.closest("[data-mode]");
+    if (m) { if (m.dataset.mode !== shown()) turn(m.dataset.mode); return; }
     const b = e.target.closest("button.cw-pick");
-    if (b) choose(b.dataset.way).catch(() => {});
+    if (b && b.getAttribute("aria-checked") !== "true") choose(b.dataset.way).catch(() => {});
   });
-  d.addEventListener("toggle", () => { if (d.open) fill(menu.querySelector(".waylist")).catch(() => {}); });
-  document.addEventListener("pointerdown", e => { if (d.open && !d.contains(e.target)) d.open = false; });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && d.open) shut(); });
+  look.addEventListener("toggle", () => {
+    if (!look.open) return;
+    name();
+    rove(modes);
+    fill(ways).then(() => rove(ways)).catch(() => {});
+  });
+  // the studio's data on its way before the look opens: a hand over the chip, or the keyboard on it
+  const soon = () => ready().then(named).catch(() => {});
+  chip.addEventListener("pointerenter", soon, { once: true });
+  chip.addEventListener("focus", soon, { once: true });
+  document.addEventListener("pointerdown", e => { if (look.open && !look.contains(e.target)) shut(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && look.open) shut(true); });
+  look.addEventListener("focusout", e => { if (look.open && e.relatedTarget && !look.contains(e.relatedTarget)) shut(false); });
+  addEventListener("xqdesign:change", named);
+  addEventListener("storage", e => { if (!e.key || e.key === "xq-studio") { named(); if (look.open) mark(ways).catch(() => {}); } });
+  // a page left for another (the studio, say) comes back from the history with its look shut
+  addEventListener("pagehide", () => { look.open = false; });
 }
-document.querySelectorAll(".site-nav details.ways").forEach(d => {
-  d.querySelector("summary").setAttribute("aria-label", t("Colourway"));
-  dropdown(d);
-});
-// the colophon's line (a phone's colourway, the bar having no room for it), named once the footer nears the screen (the
-// names are the studio's data); and the colophon's licences, folded on a phone, open on a wider screen
-const foot = document.querySelector(".site-foot .foot"), lic = foot && foot.querySelector(".lic");
+// the colophon's licenses, folded on a phone, open on a wider screen
+const lic = document.querySelector(".site-foot .foot .lic");
 if (lic) {
   const WIDE = matchMedia("(min-width: 641px)"), fold = () => { lic.open = WIDE.matches; };
   if (WIDE.addEventListener) WIDE.addEventListener("change", fold);
   fold();
 }
-if (foot) {
-  (lic || foot).insertAdjacentHTML(lic ? "beforebegin" : "beforeend", `<details class="ways ways-foot"><summary>${CURRENT}` +
-    `<span class="ways-now">${esc(t("Colourway"))}</span></summary><div class="waymenu"></div></details>`);
-  dropdown(foot.querySelector(".ways-foot"));
-  const named = () => line().catch(() => {});
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); named(); } }, { rootMargin: "400px" });
-    io.observe(foot);
-  } else named();
-  addEventListener("xqdesign:change", named);
-  addEventListener("storage", e => { if (!e.key || e.key === "xq-studio") named(); });
-}
 
-// --- the site's one toggle (.seg) as a radio group -----------------------------------------------------------------
-// A .seg with role="radiogroup" whose buttons are role="radio" (aria-checked) moves its choice with the arrow keys, Home
-// and End, as a radio group does, and only its chosen option is a tab stop. A page that handles a key itself (the
-// studio's lists) keeps it: a key already handled is left alone.
-const RADIO = '.seg[role="radiogroup"] [role="radio"]';
+// --- the site's radio groups: the one toggle (.seg) and the look's colorways -----------------------------------------
+// A .seg with role="radiogroup" whose buttons are role="radio" (aria-checked), and the colorways (.look-ways), move
+// their choice with the arrow keys, Home and End, as a radio group does, and only the chosen option is a tab stop. A page
+// that handles a key itself (the studio's lists) keeps it: a key already handled is left alone.
+const GROUP = '[role="radiogroup"]:is(.seg,.look-ways)', RADIO = GROUP + ' [role="radio"]';
 const radios = g => [...g.querySelectorAll('[role="radio"]')].filter(b => !b.disabled && b.getClientRects().length);
-const rove = g => {
+function rove(g) {
   const rs = radios(g), on = rs.find(b => b.getAttribute("aria-checked") === "true") || rs[0];
   for (const b of rs) b.tabIndex = b === on ? 0 : -1;
-};
+}
 document.addEventListener("keydown", e => {
   if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
   const b = e.target.closest && e.target.closest(RADIO);
@@ -341,8 +347,8 @@ document.addEventListener("keydown", e => {
   next.focus();
   if (next.getAttribute("aria-checked") !== "true") next.click();
 });
-document.querySelectorAll('.seg[role="radiogroup"]').forEach(rove);
+document.querySelectorAll(GROUP).forEach(rove);
 new MutationObserver(ms => {
-  const gs = new Set(ms.map(m => m.target.closest && m.target.closest('.seg[role="radiogroup"]')).filter(Boolean));
+  const gs = new Set(ms.map(m => m.target.closest && m.target.closest(GROUP)).filter(Boolean));
   gs.forEach(rove);
 }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["aria-checked"] });

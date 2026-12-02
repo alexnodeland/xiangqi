@@ -1,6 +1,7 @@
-// docs/js/bar.js and the bar's markup: the mode (the two generals, a tap turns the piece over) and the colourway (the
-// studio's themes, a quick switch), the same on every page in every language, every word translated, and the design
-// helpers the switch saves through. `node --test "tests/*.test.mjs"`.
+// docs/js/bar.js and the bar's markup: the look, one chip on every page and at every width (the general of the side the
+// page shows, on a point of the reader's board), opening the mode (the two generals, the one toggle) and the colorways
+// (the studio's themes, a quick switch), the same on every page in every language, every word translated, and the
+// design helpers the switch saves through. `node --test "tests/*.test.mjs"`.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
@@ -11,18 +12,20 @@ const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const STUDIO = JSON.parse(read("data/studio.json")), CATALOGUE = JSON.parse(read("data/bambu-pla.json"));
 const PAGES = [...readdirSync(new URL("../docs/", import.meta.url)).filter(f => f.endsWith(".html")).map(f => "docs/" + f),
   ...["zh-hant", "zh-hans"].flatMap(d => readdirSync(new URL(`../docs/${d}/`, import.meta.url)).filter(f => f.endsWith(".html")).map(f => `docs/${d}/${f}`))];
-// the bar's own controls, from the mode's button to the colourway's dropdown, each tag's attributes in one order (the
-// Chinese pages are written by BeautifulSoup, which sorts them and writes a bare attribute as ="")
+// the bar's own controls, the look's chip and its status, each tag's attributes in one order (the Chinese pages are
+// written by BeautifulSoup, which sorts them and writes a bare attribute as ="")
 const tags = html => html
   .replace(/<([a-zA-Z]+)((?:\s+[a-zA-Z0-9:_-]+(?:="[^"]*")?)*)\s*(\/?)>/g, (m, tag, attrs, sl) => {
     const a = [...attrs.matchAll(/\s+([a-zA-Z0-9:_-]+)(?:="([^"]*)")?/g)].map(x => ` ${x[1].toLowerCase()}="${x[2] || ""}"`).sort().join("");
     return `<${tag.toLowerCase()}${a}>` + (sl ? `</${tag.toLowerCase()}>` : "");
   });
-const controls = html => { const m = html.match(/<button[^>]*class="mode"[\s\S]*?<\/details>/); return m && tags(m[0]); };
+const controls = html => { const m = html.match(/<details[^>]*class="look-chip"[\s\S]*?<\/details>\s*<span[^>]*mode-said[^>]*><\/span>/); return m && tags(m[0]); };
+const header = html => (html.match(/<header class="site-nav[\s\S]*?<\/header>/) || [""])[0];
+const footer = html => (html.match(/<footer class="site-foot[\s\S]*?<\/footer>/) || [""])[0];
 
-test("every page's bar has the mode and the colourway, the same markup in every language", () => {
+test("every page's bar has the look, the same markup in every language", () => {
   const en = controls(read("docs/index.html"));
-  assert.ok(en, "index.html has the bar's controls");
+  assert.ok(en, "index.html has the bar's look");
   for (const f of PAGES) {
     const c = controls(read(f));
     assert.ok(c, f);
@@ -30,23 +33,91 @@ test("every page's bar has the mode and the colourway, the same markup in every 
     assert.equal(c.replace(/\.\.\/data\//g, "data/"), en, f);
     assert.ok(tags(read(f)).includes(`<script src="${f.includes("/zh-") ? "../" : ""}js/bar.js?v=`) && /<script[^>]*type="module"[^>]*js\/bar\.js|<script[^>]*js\/bar\.js[^>]*type="module"/.test(read(f)), f);
   }
-  // the generals are drawn as every piece standing alone is (piece.js icon()), red first: the light mode's
-  // (each side in its own box, which the mode shows or hides)
+  // the chip: the general of the side shown standing on a point of the reader's board (the face in its case, its two
+  // lines, all from the page's own custom properties, so it follows the design without any script); the generals are
+  // drawn as every piece standing alone is (piece.js icon()), red first: the light mode's (each side in its own box,
+  // which the mode shows or hides)
+  assert.ok(en.includes(tags('<span class="lk-face"><svg class="lk-pt" viewBox="0 0 28 28" aria-hidden="true" focusable="false">' +
+    '<rect class="lk-f" x="1" y="1" width="26" height="26" rx="6"/><path class="lk-l" d="M2 14h24M14 2v24"/></svg>')));
+  // the bar's drawings keep classes of their own: the studio's filament chips are .sw, and site.css's bare .sw (the
+  // bar's old swatch, 26 px) once squeezed them into ovals and the bar's swatch into the studio's 44 px circle
+  const css = read("docs/css/site.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(css, /(^|[\s,}])\.sw[{\s,.:\[]/);
+  for (const c of ["lk-pt", "lk-sw", "look-chip", "look-menu", "look-mode", "look-ways", "look-studio", "cw-pick", "lk-face"]) {
+    for (const f of readdirSync(new URL("../docs/css/", import.meta.url)).filter(f => f !== "site.css")) assert.ok(!read("docs/css/" + f).includes("." + c), `${f} styles the bar's .${c}`);
+  }
   assert.ok(en.includes(tags(`<span class="coin"><span class="face">${icon({ side: "red", kind: "general" })}</span>` +
     `<span class="face">${icon({ side: "black", kind: "general" })}</span></span>`)));
   // one side shown by the mode, no 3-D (WebKit drew the far side of a 3-D flip, mirrored)
   assert.doesNotMatch(read("docs/css/site.css").replace(/\/\*[\s\S]*?\*\//g, ""), /rotateY|backface-visibility/);
+  // a 44 px target at every width
+  assert.ok(read("docs/css/site.css").includes(".look-chip > summary{list-style:none;display:grid;place-items:center;width:44px;height:44px;"));
   // its announcement is a status, and its names come from bar.js (in the page's language)
   assert.ok(en.includes(tags('<span class="sr mode-said" role="status" data-i18n-skip></span>')));
+});
+
+test("one look in every page's bar, the mode inside it, and no colorway in the colophon", () => {
+  const src = read("docs/js/bar.js"), css = read("docs/css/site.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const f of PAGES) {
+    const html = read(f), bar = header(html);
+    assert.equal(bar.match(/class="look-chip"/g)?.length, 1, `${f}: one look`);
+    // no second way to the mode or the colorways: the general and the swatch were two controls, now one
+    assert.doesNotMatch(bar, /class="mode"|class="ways|waymenu/, f);
+    assert.doesNotMatch(footer(html), /ways|Colou?rway|配色/, `${f}: the colophon says nothing of the colorway`);
+  }
+  // the popover holds the mode, the one toggle as a radio group with the two generals, then the colorways, a radio
+  // group of their own, then the studio; it fills inside the look, and nothing else of bar.js writes into the colophon
+  const menu = src.match(/menu\.innerHTML = ([\s\S]*?);\n/)[1];
+  assert.match(menu, /<div class="seg look-mode" role="radiogroup"/);
+  assert.match(menu, /data-mode="light"[^`]*\$\{gen\[0\]/);
+  assert.match(menu, /\$\{gen\[1\][^`]*\$\{esc\(t\("Dark"\)\)\}/);
+  assert.match(menu, /<div class="look-ways" role="radiogroup"/);
+  assert.match(menu, /<a class="look-studio" href="studio\.html">/);
+  assert.match(src, /const menu = look\.querySelector\("\.look-menu"\)/);
+  assert.doesNotMatch(src, /site-foot[^\n]*insertAdjacentHTML|ways-foot|Colourway: \{name\}/);
+  assert.doesNotMatch(css, /ways-foot|\.waymenu|\.navbar > \.ways/);
+  // the same chip on a phone: nothing hides it at any width, and on a phone its popover is a sheet from under the bar
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (m[1].split(",").some(sel => /^\.look-chip(\s*>\s*summary)?$/.test(sel.trim()))) assert.doesNotMatch(m[2], /display:none|visibility:hidden/, m[1]);
+  }
+  assert.match(css, /@media\(max-width:640px\)\{\.look-menu\{position:fixed;top:var\(--nav-h\);/);
+  // a phone on its side keeps it whole (the colorways in two columns), and a page come back to has it shut
+  assert.ok(css.includes("@media(max-height:520px){.look-menu{width:min(560px,calc(100vw - 24px))}.look-ways{grid-template-columns:1fr 1fr}}"));
+  assert.match(src, /addEventListener\("pagehide", \(\) => \{ look\.open = false; \}\);/);
+  // a choice keeps it open: choosing marks the list in place (the focused option stays), the mode turns the chip
+  assert.match(src, /await Promise\.all\(\[\.\.\.document\.querySelectorAll\("\.look-ways"\)\]\.map\(mark\)\);/);
+  assert.match(src, /if \(m\) \{ if \(m\.dataset\.mode !== shown\(\)\) turn\(m\.dataset\.mode\); return; \}/);
+  assert.doesNotMatch(src.match(/menu\.addEventListener\("click"[\s\S]*?\n {2}\}\);/)[0], /shut\(/, "a choice never closes the look");
+});
+
+test("the language switch opens every language at every width, the one shown marked; on a phone, a sheet", () => {
+  const src = read("docs/js/bar.js"), css = read("docs/css/site.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  // no direct switch on a phone any more (it left the other script out of reach): the summary opens the menu everywhere
+  assert.doesNotMatch(src, /a\.click\(\)|PHONE\.matches && a\b/);
+  // a title row with the menu's ×, then a row for each language the menu lists, however many
+  assert.match(src, /menu\.insertAdjacentHTML\("afterbegin", `<p class="langs-h">\$\{t\("Language"\)\}<\/p>`\)/);
+  assert.ok(css.includes(".langs-h{grid-column:1;grid-row:1;") && css.includes(".langmenu .xclose{grid-column:2;grid-row:1;"));
+  assert.match(css, /\.langmenu a\{grid-column:1\/-1;/);
+  assert.match(css, /@media\(max-width:640px\)\{\n {2}\.langs summary\{[^}]*\}\n {2}\.langmenu\{position:fixed;top:var\(--nav-h\);/);
+  for (const f of PAGES) {
+    const menu = (header(read(f)).match(/<div class="langmenu">([\s\S]*?)<\/div>/) || [])[1];
+    if (!menu) continue;  // (the 404 page has no switch)
+    const langs = [...menu.matchAll(/<a [^>]*>/g)].map(m => (m[0].match(/hreflang="([^"]+)"/) || [])[1]);
+    for (const l of ["en", "zh-Hans", "zh-Hant"]) assert.ok(langs.includes(l), `${f}: ${l}`);
+    const cur = [...menu.matchAll(/<a [^>]*aria-current="true"[^>]*>/g)].map(m => m[0].match(/hreflang="([^"]+)"/)[1]);
+    assert.deepEqual(cur, [f.includes("/zh-hant/") ? "zh-Hant" : f.includes("/zh-hans/") ? "zh-Hans" : "en"], f);
+  }
 });
 
 test("every word the bar shows is translated", () => {
   const src = read("docs/js/bar.js"), zh = JSON.parse(read("data/i18n/zh-Hant.json")).js;
   const said = [...src.matchAll(/\bt\("([^"]+)"\)/g)].map(m => m[1]);
-  for (const k of ["SWITCH", "SAID"]) for (const m of src.match(new RegExp(`const ${k} = \\{([^}]*)\\}`))[1].matchAll(/"([^"]+)"/g)) said.push(m[1]);
-  assert.ok(said.length >= 9, said.join(" | "));
+  for (const k of ["WORD", "SAID"]) for (const m of src.match(new RegExp(`const ${k} = \\{([^}]*)\\}`))[1].matchAll(/"([^"]+)"/g)) said.push(m[1]);
+  assert.ok(said.length >= 11, said.join(" | "));
   for (const s of said) assert.ok(zh[s], `no translation for "${s}"`);
-  assert.equal(zh["Colourway: {name}"].includes("{name}"), true);
+  for (const k of ["Colors: {mode}", "Colors: {mode}, {name}"]) for (const v of ["{mode}", ...k.includes("{name}") ? ["{name}"] : []]) assert.ok(zh[k].includes(v), k);
+  // the strings the bar no longer shows are gone with it
+  for (const k of ["Colourway: {name}", "Colourway", "Your own colours", "Colours: {mode}", "Turn to the black side (dark)", "Turn to the red side (light)", "Mix your own in the studio"]) assert.equal(zh[k], undefined, k);
 });
 
 test("a colourway keeps the reader's inscriptions and view; the first theme is no design at all", () => {
@@ -76,16 +147,18 @@ test("a design is shown at once through one door, which the studio and the bar s
   assert.match(read("docs/js/bar.js"), /dispatchEvent\(new HashChangeEvent\("hashchange"\)\)/);
 });
 
-test("the mode is site.css's to show: data-theme picks every light-dark() pair, and the general turns with it", () => {
+test("the mode is site.css's to show: data-theme picks every light-dark() pair, and the chip's general turns with it", () => {
   const css = read("docs/css/site.css");
   assert.ok(css.includes(":root[data-theme=light]{color-scheme:light}") && css.includes(":root[data-theme=dark]{color-scheme:dark}"));
-  assert.ok(css.includes(":root[data-theme=dark] .mode .coin .face+.face{visibility:visible}"));
-  assert.ok(css.includes("@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mode .coin .face{visibility:hidden}"));
-  // and nothing else asks the system which mode it is in, which a reader's choice would not reach
+  assert.ok(css.includes(":root[data-theme=dark] .look-chip .coin .face+.face{visibility:visible}"));
+  assert.ok(css.includes("@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .look-chip .coin .face{visibility:hidden}"));
+  // and nothing else asks the system which mode it is in, which a reader's choice would not reach (the toggle inside the
+  // look is checked by bar.js from the mode shown, never by a media query)
   for (const f of readdirSync(new URL("../docs/css/", import.meta.url))) {
     const c = read("docs/css/" + f).replace(/\/\*[\s\S]*?\*\//g, "");
-    for (const m of c.matchAll(/@media[^{]*prefers-color-scheme[^{]*\{([^{}]*)\{/g)) assert.match(m[1], /\.mode \.coin/, f);
+    for (const m of c.matchAll(/@media[^{]*prefers-color-scheme[^{]*\{([^{}]*)\{/g)) assert.match(m[1], /\.look-chip \.coin/, f);
   }
+  assert.match(read("docs/js/bar.js"), /b\.setAttribute\("aria-checked", String\(b\.dataset\.mode === shown\(\)\)\)/);
 });
 
 test("an edit shows itself: \"Show the original\" turns off when a design changes, not when the studio only opens", () => {
@@ -95,8 +168,11 @@ test("an edit shows itself: \"Show the original\" turns off when a design change
   assert.match(read("docs/js/studio.js"), /D\.applyDesign\(h\)/);
 });
 
-test("the one toggle is a radio group too: arrow keys, one tab stop, and a chosen edge that reads on any ground", () => {
+test("the one toggle and the colorways are radio groups: arrow keys, one tab stop, and a chosen edge that reads on any ground", () => {
   const css = read("docs/css/site.css"), bar = read("docs/js/bar.js");
+  assert.ok(bar.includes(`const GROUP = '[role="radiogroup"]:is(.seg,.look-ways)'`));
+  // a closed popover's radios have no box, so the look gives each group its one tab stop as it opens
+  assert.match(bar, /rove\(modes\);\n {4}fill\(ways\)\.then\(\(\) => rove\(ways\)\)/);
   assert.ok(css.includes(".seg button[aria-pressed=true],.seg button[aria-checked=true]{background:var(--board);border-color:var(--chosen-edge)"));
   assert.ok(css.includes("--chosen-edge:var(--mark-ink);"), "the marks' ink: 3:1 on the ground in every design (chrome.test.mjs)");
   for (const k of ["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End"]) assert.ok(bar.includes(k), k);
