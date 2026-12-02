@@ -162,7 +162,8 @@ if (navbar && brand && links && main && "IntersectionObserver" in window) {
     fit();
   };
   const mode = () => {
-    const index = !!railList && COMPACT.matches;
+    // (a strip, chapters that are pages of their own, is a row under the head from 641 px: the index only on a phone)
+    const index = !!railList && (rail.classList.contains("strip") ? PHONE : COMPACT).matches;
     rh.classList.toggle("is-index", index);
     bar.classList.toggle("rh-swap", index && PHONE.matches);
     if (railList) { rh.tabIndex = index ? 0 : -1; rh.toggleAttribute("aria-hidden", !index); }
@@ -184,7 +185,7 @@ if (navbar && brand && links && main && "IntersectionObserver" in window) {
 // screen; left from further down, the head lets go of its names, so nothing flies in from off the screen, and only the
 // bar holds. A page come back to from the history (the back-forward cache) takes its names back
 const HEAD_PARTS = ".say.mark.disp, h1, .lede, .status, .btns, .rub, .lin-box";
-const headParts = () => { const h = document.querySelector("main > .phead"); return h ? [h, ...h.querySelectorAll(HEAD_PARTS)] : []; };
+const headParts = () => { const h = document.querySelector("main > .phead"); return h ? [h, ...h.querySelectorAll(HEAD_PARTS), ...document.querySelectorAll("main > .strip-pin .rail")] : []; };
 addEventListener("pageswap", e => {
   if (!e.viewTransition) return;
   const h = document.querySelector("main > .phead");

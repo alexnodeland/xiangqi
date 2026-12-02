@@ -7,7 +7,8 @@ import test from "node:test";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const STUDIO = JSON.parse(read("data/studio.json"));
-const PAGES = ["index.html", "guide.html", "print.html"].flatMap(p => [p, `zh-hant/${p}`, `zh-hans/${p}`, `yue/${p}`]);
+const PAGES = ["index.html", "guide.html", "learn-pieces.html", "learn-reading.html", "learn-strategy.html", "learn-talk.html", "print.html"]
+  .flatMap(p => [p, `zh-hant/${p}`, `zh-hans/${p}`, `yue/${p}`]);
 const PASSES = read("render/passes.py");
 
 /** Every shot a page marks: data-render on its pictures and loops (a loop standing on the page, js/story.js's
@@ -165,7 +166,7 @@ test("no shader names a variable with a word GLSL ES 3.00 reserves (\"flat\" onc
 test("the note beside the renders is the guide's own, translated, and the one way back to the originals", () => {
   const src = read("docs/js/renders.js"), loops = read("docs/js/loops.js"), zh = JSON.parse(read("data/i18n/zh-Hant.json")).js;
   const note = src.match(/^const NOTE = '([^']+)';$/m)[1];
-  assert.ok(read("docs/guide.html").includes(`<p class="xq-note">${note}</p>`), "the guide's note, word for word");
+  assert.ok(read("docs/learn-pieces.html").includes(`<p class="xq-note">${note}</p>`), "Learn's note by the tray, word for word");
   assert.ok(zh[note], "its translation, for the Chinese pages");
   // no button on a loop (it read as a status, and played the old colours): the note's "Show the original" is the way
   for (const s of ["The original colours", "Play it in the original colours", "Back to your colours"]) {

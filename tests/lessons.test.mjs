@@ -95,7 +95,7 @@ test("Reading a move says what each character means in the play page's own words
 
 // --- the strategy board -----------------------------------------------------------------------------------------------
 const LESSONS = JSON.parse(readFileSync(new URL("../data/lessons.json", import.meta.url), "utf8"));
-const GUIDE_HTML = readFileSync(new URL("../docs/guide.html", import.meta.url), "utf8");
+const GUIDE_HTML = readFileSync(new URL("../docs/learn-strategy.html", import.meta.url), "utf8");  // Learn's strategy chapter
 
 test("the strategy board: every tip's position is legal and every mark on it true", async () => {
   const { tipBoard, VALUE } = await import("../docs/js/lessons.js");

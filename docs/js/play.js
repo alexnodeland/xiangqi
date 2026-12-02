@@ -35,12 +35,12 @@
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
 import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=5b13de99b0";
-import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=f46fc007dc";
+import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=bc0613ce5f";
 import { card as cardOf, closing, focusAfter, hinted as hintedState, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=bf8add64ea";
 import { ideasOfChoice } from "./advise.js?v=9a46da5882";
-import * as advisor from "./advisor.js?v=3f873a6235";
+import * as advisor from "./advisor.js?v=7f315746df";
 import * as review from "./review.js?v=d960b233a4";
-import { hook } from "./charcard.js?v=33515adeb1";
+import { hook } from "./charcard.js?v=afc29f56a3";
 
 const HANS = LANG === "zh-Hans", YUE = LANG === "yue-Hant";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
@@ -442,7 +442,7 @@ function openCard(p) {
     `<div class="pc-move">${c.guide ? diagram(c.guide) : ""}<div class="pc-how">` +
     (c.saying ? `<p class="pc-say"><span class="sr">${esc(c.saying.text)}</span>${stackOf(c.saying.text, c.saying.pinyin, c.saying.jyutping)}<span class="pc-gloss">${esc(c.saying.def)}</span></p>` : "") +
     `<p class="pc-rule">${esc(c.rule)}</p></div></div>` +
-    `<a class="adv-link" href="guide.html#${c.id}">${esc(GUIDE_LINK[c.id])}</a>`;
+    `<a class="adv-link" href="learn-pieces.html#${c.id}">${esc(GUIDE_LINK[c.id])}</a>`;
   const el = document.createElement("aside");
   el.className = "adv pcard";
   el.setAttribute("aria-label", title);

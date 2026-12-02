@@ -205,7 +205,7 @@ export function resetSeen() {
   try { localStorage.removeItem(SEEN); } catch (e) { /* nothing kept */ }
 }
 
-const card = id => `guide.html#${id}`;  // the guide in the page's own language, beside it
+const card = id => `learn-pieces.html#${id}`;  // Learn's pieces, in the page's own language, beside it
 const term = (id, text) => `<span class="term" data-term="${id}">${C.esc(text)}</span>`;
 const guideCard = kind => ({ href: card(kind), text: {
   general: t("The general in the guide"), advisor: t("The advisor in the guide"), elephant: t("The elephant in the guide"),

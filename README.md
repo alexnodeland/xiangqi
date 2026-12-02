@@ -101,7 +101,7 @@ with every part's filament pre-assigned, plus STL and STEP. The details are in *
 
 ## 📚 Learn as you play
 
-**[Learn the pieces](https://xiangqi.alexnodeland.com/guide.html)**, the site's guide, starts with **[how to play](https://xiangqi.alexnodeland.com/guide.html#play)**: the goal and the rules in a minute. Then **[the pieces](https://xiangqi.alexnodeland.com/guide.html#pieces)**, one at a time on one board:
+**[Learn](https://xiangqi.alexnodeland.com/guide.html)**, the site's guide, is five chapters, each a page. It starts with **[how to play](https://xiangqi.alexnodeland.com/guide.html)**: the goal and the rules in a minute. Then **[the pieces](https://xiangqi.alexnodeland.com/learn-pieces.html)**, one at a time on one board:
 
 - how it moves: the lid's diagram, the rule, the saying players use where there is one (馬走日, 象走田),
   and a board to try it on
@@ -109,7 +109,7 @@ with every part's filament pre-assigned, plus STL and STEP. The details are in *
 - its readings in Mandarin and Cantonese
 - the saying on its underside
 
-After the pieces: how to read a move (炮二平五!), first strategy for opening, attack and defence, and the table talk.
+After the pieces: **[how to read a move](https://xiangqi.alexnodeland.com/learn-reading.html)** (炮二平五!), **[first strategy](https://xiangqi.alexnodeland.com/learn-strategy.html)** for opening, attack and defence, and **[the table talk](https://xiangqi.alexnodeland.com/learn-talk.html)**.
 
 | | Mandarin | Cantonese |
 |---|---|---|

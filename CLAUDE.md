@@ -384,7 +384,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
     spools to the catalogue, the script's strings to their translations, every moving picture to a pause and
     build.css to the tokens (but for the set's own materials, `--pla-*` and `--metal-*`).
 - **The bar** links Learn, Play, Design and Build, the landing page's story in order (象棋 is home; Play is 下棋 in both
-  Chinese bars), and each page's heading matches it: Learn the pieces, Design your set, Build your own. Down to 320 px
+  Chinese bars), and each page's heading matches it: Learn opens on How to play (its first chapter), Design your set,
+  Build your own; Learn's other chapters mark Learn as their section (`aria-current="true"`). Down to 320 px
   they fit beside the brand, the look and the language switch only because `site.css` tightens their spacing below
   400 px: check that width again when adding a link. The bar is light: over a page that opens with a brown band it is that band's
   brown and reads as part of it (`site.css`, by `:has()`, from the first paint), and once the band has scrolled away
@@ -406,7 +407,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
     on a page of chapters with no rail, the landing page, `section[id]`s with a mark, by its own observer), else the
     page's own mark with the current page's name, in kaishu with its readings. It is placed from the brand to the page
     links (`--rh-l`, `--rh-r`, measured only when the bar's size changes) and drops its name where too little of it
-    would show. Where a rail is the compact index it is that index's button (`.is-index`); on a phone (640 px and
+    would show. Where a rail is the compact index (the upright rail under 1024 px; Learn's strip, a page's chapters as
+    pages, on a phone only) it is that index's button (`.is-index`); on a phone (640 px and
     below), where there is no room beside the page links, it shows only then and the links give way to it while it
     shows (`.rh-swap`), coming back at the top. It never moves the bar, and needs no translation of its own (the
     rail's and the heads' words). Past the head the bar is the page's ground, opaque, never glass.
@@ -414,7 +416,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
     `@view-transition{navigation:auto}` inside `prefers-reduced-motion:no-preference` (so never with reduced motion, and
     a browser without them simply loads the page), the bar holds still (`xq-bar`) and the head's slab, mark, title,
     words and rubbing go over into the next page's (`xq-head`, `xq-mark`, `xq-title`, `xq-lede`, `xq-status`,
-    `xq-btns`, `xq-rub`), the words over the rubbing as at rest; the landing page's 象 (`.lin-box`) is its rubbing, so
+    `xq-btns`, `xq-rub`), the words over the rubbing as at rest, and Learn's strip of chapters holds its place under the
+    head (`xq-strip`, from 641 px, released with the head's names); the landing page's 象 (`.lin-box`) is its rubbing, so
     the character recedes into the next page's slab or rises out of it. About 300 ms, eased out; words never show
     twice (the old ones go in the first 110 ms, the new come in over the rest, and none is scaled), while the slab, the
     rubbing and the mark morph throughout. Names are unique in a
@@ -451,33 +454,46 @@ site use the custom domain, and `tests/test_site.py` holds that.
     the focus back to the chip), and a page left with it open comes back from the history with it shut. One tab stop per group, the arrow keys, Home and End within (bar.js's radio groups:
     `.seg[role=radiogroup]` and `.look-ways`, roved again as the popover opens, since a closed popover's radios have
     no box).
-- **The Learn page** (`docs/guide.html`, V2 2026-12-01: the playing face and the lid's guide) runs: the head (the face
-  slab: 象棋 at display size over its rubbing, 象 in bronze; the title and the lede), how to play (`#play`), the pieces
-  (`#pieces`), reading a move (`#reading`), table talk (`#table-talk`), then the river (楚河 漢界: learning to read the
-  set above it, playing it well below), and first strategy with the four openings (`#strategy`), the last chapter, which
-  ends into the footer (Alex, 2026-12-02: the way on to Play, Design and Build and its line to Sources were "big"; the
-  bar, the rail's 出處 and the footer's Sources & credits lead there). What a top, rim, underside and the board carry is
-  on the Build page (`print.html#parts`), and the Sources have a page of their own (`sources.html`); the head script
-  forwards the old `#set`, `#sources` and `#src-…` there, before the language redirect. Keep the section ids: the play
-  page, the advisor, Build and the home page link to them.
-  - **The rail is the site's** (`site.css` `.rail`, `docs/js/rail.js`; the Build page has it too): `nav.rail#secnav`
-    in `.rail-pin`, sharing one grid cell of `.rail-body` (here `.lbody`) with the chapters, `.rail-chs` (here `.lchs`),
-    so it is sticky beside them and stops where they end: the chapters' marks set upright on the first of the nine
-    files (each a reading stack of `.c` characters, so the Simplified pages convert them as they convert every mark),
-    each with its short name beside it in one vertical line (upright on the Chinese pages), and a page's way on at its
-    foot (`.rail-src`: 出處 here); on Learn it passes under the river. The chapter in view (rail.js's
-    IntersectionObserver sets `aria-current` and says so with the `xq:chapter` event) takes the position marks. Under
-    1024 px, or on a screen under 621 px tall, it is the compact index, which takes no room of its own: the bar's
-    running head is its button and the list opens as a sheet from under the bar (Escape, a tap elsewhere or a link
-    closes it; Escape gives the keyboard back to the button). It is one `<nav>` of plain links. A page with a rail keeps its
-    chapters off the first file from 1024 px.
-  - **Each chapter** (`section.lc`) sits on files 2 to 9 from 1024 px and opens on its mark at display size beside its
-    rubbing (`svg.rub`, in the head's second grid column, at the marks' height: 將 seal, 車 oracle, 炮 seal, 馬 oracle, 兵 oracle; the head's 象 bronze over the board's last
-    files, palace and river gap in on-face hairlines, `.lgrid`; only attested forms, from
-    `docs/data/forms.svg`, written in by `with_forms()`), a reading stack from `data/set.json` site_marks (each a
-    dictionary word, recorded in `ref/sayings-and-talk.md`), over its h2. No two neighbours share a composition. Body
-    prose is `--ink`; `.note` is the caption color; the h2 is display type, `--mark-ink`.
-- **The pieces widget** (the guide's `#pieces`): the tray of wells over one card, and ONE board on the page. The tray
+- **Learn is five chapters, each a page** (Alex, 2026-12-02: "break up the learn page… each of the sections should be
+  their own scrollable subpages… click through it with buttons"; the playing face and the lid's guide), in a learner's
+  order, each needing only the ones before it: **How to play** (`docs/guide.html`, where the bar's Learn opens: the goal
+  and the rules in a minute together, `#play`), **The pieces** (`learn-pieces.html`, `#pieces`), **Reading a move**
+  (`learn-reading.html`, `#reading`), **First strategy** (`learn-strategy.html`, `#strategy`, its openings written in
+  the notation the chapter before teaches), **Table talk** (`learn-talk.html`, `#table-talk`, the light last chapter,
+  handing over to Play). All five share `css/guide.css`; `src/i18n.py` takes every `docs/*.html`, so each is built in
+  every language with no list to keep. What a top, rim, underside and the board carry is on the Build page
+  (`print.html#parts`), and the Sources have a page of their own (`sources.html`). Each fact is told once: check is
+  defined in the goal (the rule only says answer it), and a piece's move is its card's, never the rules'.
+  - **Each chapter page:** its own head (the site's `.phead`, hook `.lhead`: the chapter's mark at display size with its
+    readings, its rubbing, `svg.rub` (將 seal, 車 oracle, 炮 seal, 兵 oracle, 馬 oracle; only attested forms, from
+    `docs/data/forms.svg`, written in by `with_forms()`), the board's last files in on-face hairlines, `.lgrid`, its title
+    and a lede that opens it; Table talk's mark is the pair 下棋 / 捉棋 as one `.say.mark.disp.pair`, a little smaller
+    on a phone), then **the strip** (below), the chapter's body (`.lbody > section.lc`, on all nine files from 1024 px),
+    and **its close** (`.lnext`): its last words, handing over to the next chapter, then the way back (`.btn.line
+    .ln-prev`, `rel=prev`) and the way on (`.btn.dark .ln-next`, at the right), each with that chapter's mark and named
+    "Previous chapter: …" / "Next chapter: …" for a reader who can't see the arrows; the first has no way back, the last
+    goes on to Play. The bar's Learn is `aria-current="page"` on guide.html and `"true"` (its section) on the others.
+  - **Each loads only what it shows:** the tray, try-moves.js and the cards' data only on The pieces; lessons-ui.js on
+    Reading a move (its `#rm` part, set.json only) and First strategy (its `#sb` part and the openings, with
+    lessons.json); the talk's table from set.json on Table talk; charcard.js everywhere; nothing of the set's 3D.
+  - **Old links:** guide.html's first script, before the language redirect and before anything paints (it hides the
+    root as it goes), sends a place on the old one long page to the page that holds it: `#pieces`, `#try`, `#shapes`
+    and the widget's ids to learn-pieces.html, a piece's `#horse` / `#black-horse` to learn-pieces.html with its hash,
+    `#reading` to learn-reading.html, `#strategy` to learn-strategy.html (`#open` with its hash), `#table-talk` to
+    learn-talk.html, and as before `#set` to `print.html#parts` and `#sources` / `#src-…` to sources.html; `#play` and
+    anything else stays. `tests/learn-chapters.test.mjs` runs it for every place the old page had (a literal list from
+    86567a3) in every language, and holds each page's head, strip, close and what it loads; every link on the site goes
+    straight to its chapter (Meet the … on Learn, the play page's card and advisor, How to read a move, "Learn the
+    pieces" buttons, which open The pieces).
+  - **The strip is the rail laid on its side** (`site.css` `.rail.strip` in `.rail-pin.strip-pin`, `docs/js/rail.js`;
+    Build keeps the upright rail): one `<nav class="rail strip" id="secnav" aria-label="Chapters">` of plain links under
+    the head, the five chapters' marks (characters only) with their names under them and 出處 Sources after a hairline,
+    the page shown `aria-current="page"` in the position marks. From 641 px it is the row (not sticky; `xq-strip`, so it
+    holds its place as pages turn); on a phone it folds into the bar's running head, which shows the chapter and opens
+    the list as the compact index (`bar.js`: a strip is the index on a phone only, the vertical rail under 1024 px), the
+    site's pages at its foot. The view-transition name is only set where the strip is a row: a name makes a stacking
+    context, which held the phone's sheet under the page.
+- **The pieces widget** (`learn-pieces.html`, `#pieces`): the tray of wells over one card, and ONE board on the page. The tray
   (`.tray`, a radio group, one Tab stop, the arrow keys along the kinds and between the sides, Home and End) holds each
   kind's two wells, black's over red's as on the board, named under them, and the starting position last; every well is
   a piece sunk in the page (`.well`, at least 44 px at 320 px), the chosen one in the position marks. A piece chosen is
@@ -515,7 +531,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     string has no "js" translation.
   - **Caching:** `src/i18n.py` stamps try-moves.js's own import of moves.js, as it stamps the pages' assets.
   - **Old links:** `#try` and `#shapes` forward to `#pieces`; each piece's id lands on it (red's; `black-<id>` black's).
-- **Reading a move** (the guide's `#reading`, `docs/js/lessons.js` + `docs/js/lessons-ui.js`): one move written large,
+- **Reading a move** (`learn-reading.html`, `#reading`, `docs/js/lessons.js` + `docs/js/lessons-ui.js`): one move written large,
   each character a button (pinyin above, Jyutping below, its role under it: piece, file, verb, number) that lights up
   on a board what it says: the piece on its point; the file, counted one by one from the mover's own right; the verb's
   arrow; the number, a file counted the same way or the points along the way. A few examples switch the move; between
@@ -526,7 +542,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
   `MM`) and draws its own file numbers over the printed ones (their place is src/boardface.py's FAR_C, copied: try-moves
   doesn't export it), so a design that hides the board's still shows the count. What a character says is the play page's own wording (play.js `gloss()`), copied in one marked block
   with the reader at red; the test fails when play.js stops saying one of those words, so change both together.
-- **The strategy board** (the guide's `#strategy`, the same two modules, positions in `data/lessons.json`): the tips
+- **The strategy board** (`learn-strategy.html`, `#strategy`, the same two modules, positions in `data/lessons.json`): the tips
   (Opening, Attack, Defence: a heading and one line each) beside ONE board, sticky on the right on a wide screen and
   compact above them on a phone (a two-column read: each tip a row a fingertip tall, the chosen one in the position
   marks). The game's three parts are one toggle above the list (`.sg-phase`, a radio group), one part showing at a time
@@ -543,7 +559,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
   its button, and Tab would switch lines), and while a line plays neither the mouse nor the keyboard passing over an item changes the
   board; choosing another item leaves the line, as do Back and Escape (`leaveOpening()`). On a phone, the line under
   the sticky board makes it taller, and the browser's scroll anchoring would slide the chosen row under it: playOpening
-  brings the row back out. Truth is tested, not drawn: `tipBoard()` throws on a position no game reaches (`illegal()`), a
+  brings the row back out. Where the list ends a sticky board stops with it, over the list's last rows: on a phone a
+  room after the list as tall as the board (`.sg::after`, `--sb-h`, kept by a ResizeObserver on the board) is where it
+  comes to rest, so at the page's end, idle or with a line playing, the last opening is clear of it (checked at 390 x
+  844, 390 x 664 and 320 x 568). Truth is tested, not drawn: `tipBoard()` throws on a position no game reaches (`illegal()`), a
   move the rules don't allow, a mark that isn't so, or a claimed mate that isn't checkmate by `outcome()`;
   `tests/lessons.test.mjs` runs every tip and opening and holds each opening's moves to the ones its line names. Add a
   tip in the data and its `<li class="tip" data-tip>` together (the test checks they match).
@@ -668,7 +687,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
       Take back by their icons. Its × leaves the result, Play again and Review the game in the context row.
     - **No prose on the page** (Alex, 2026-12-02: a move explains itself at a tap, and Learn teaches the notation):
       the score sheet is the moves alone. The ⋯ menu's foot holds two quiet links away from the game, How to read a
-      move (`guide.html#reading`) and About the computer (`sources.html#xqwlight`, the engine's notice in the Sources
+      move (`learn-reading.html`) and About the computer (`sources.html#xqwlight`, the engine's notice in the Sources
       page's credits); the game is kept for the tab, so it is there to come back to. The colophon's licence line names
       the GPL.
     - A game in progress is kept in sessionStorage `xq-play-game` (side, level, moves), so the bar's language switch
@@ -814,7 +833,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
 - **The character card** (`docs/js/charcard.js`, site.css `.xc`, `.cc`, `.lw`; `tests/cohesion.test.mjs`; DIRECTION.md
   "Tying it together"): a piece's character anywhere opens one card: the board's dark card, as the dictionary's, with
   the character and its readings, its side and kind, its well floor writing its lineage stroke by stroke (the stops
-  too) and "Meet the … on Learn" (`guide.html#<id>`, `#black-<id>`). The module owns the well floor (`floor()`,
+  too) and "Meet the … on Learn" (`learn-pieces.html#<id>`, `#black-<id>`). The module owns the well floor (`floor()`,
   `grow()`, `stopsOf()`, `lineage()`, `forms()`: Learn's piece cards import it beside try-moves.js and draw theirs with
   it) and the marking: `scan(root)` makes a button (`.xc`) of every piece's character, the one a place is about included
   (a piece's card names 帥 / 將: Alex, 2026-12-02, "Why is this one missing underline?"), standing alone in an English

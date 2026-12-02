@@ -133,7 +133,7 @@ def test_cantonese_pages_lead_with_jyutping():
         html = (DOCS / d / "guide.html").read_text(encoding="utf-8")
         assert "data-readings" not in re.search(r"<html[^>]*>", html).group(0), d
     guide = (DOCS / "yue" / "guide.html").read_text(encoding="utf-8")
-    assert "象棋, zoeng6 kei4, xiàngqí" in guide and "象棋, xiàngqí, zoeng6 kei4" not in guide
+    assert "將軍, zoeng1 gwan1, jiāngjūn" in guide and "將軍, jiāngjūn, zoeng1 gwan1" not in guide
 
 
 def test_scripts_know_the_cantonese_pages():

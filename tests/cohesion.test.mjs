@@ -7,7 +7,8 @@ import test from "node:test";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const SITE = read("docs/css/site.css"), BAR = read("docs/js/bar.js");
-const PAGES = ["index.html", "guide.html", "play.html", "studio.html", "print.html", "rules-card.html", "sources.html", "404.html"];
+const PAGES = ["index.html", "guide.html", "learn-pieces.html", "learn-reading.html", "learn-strategy.html", "learn-talk.html", "play.html",
+  "studio.html", "print.html", "rules-card.html", "sources.html", "404.html"];
 
 test("pages turn into each other: the bar holds, the head goes over, never with reduced motion", () => {
   assert.match(SITE, /@media\(prefers-reduced-motion:no-preference\)\{@view-transition\{navigation:auto\}\}/);
@@ -69,13 +70,13 @@ test("the character card: every piece's character, its words translated, one mod
   assert.equal((src.match(/fetch\(/g) || []).length, 2, "the forms and the pieces, fetched when a card first opens");
   // the pages: Learn's cards (the well floor and their words), Play's moves, Build and Sources
   // a piece's card marks every character, the one it is about too (no list of characters to skip)
-  assert.match(read("docs/guide.html"), /CC\.grow\(card\.querySelector\("\.lw"\), pg\[0\]\[k\]\);\n      CC\.scan\(card\);/);
+  assert.match(read("docs/learn-pieces.html"), /CC\.grow\(card\.querySelector\("\.lw"\), pg\[0\]\[k\]\);\n      CC\.scan\(card\);/);
   assert.match(src, /export function scan\(root\) \{/);
   assert.doesNotMatch(src, /skip\.includes/);
-  assert.match(read("docs/guide.html"), /\n  CC\.scan\(document\.querySelector\("main"\)\);\n/, "Learn's tables, once built");
+  for (const page of ["learn-pieces.html", "learn-talk.html"]) assert.match(read("docs/" + page), /\n  CC\.scan\(document\.querySelector\("main"\)\);\n/, page + ": once its tray or its table is built");
   assert.match(src, /\.tip,\.opening,/, "a row that is a control keeps its job");
   assert.match(read("docs/js/play.js"), /import \{ hook \} from "\.\/charcard\.js\?v=[0-9a-f]+";/);
-  for (const page of ["print.html", "sources.html", "index.html", "rules-card.html"]) assert.match(read("docs/" + page), /<script type="module" src="js\/charcard\.js\?v=[0-9a-f]+"><\/script>/, page);
+  for (const page of ["print.html", "sources.html", "index.html", "rules-card.html", "guide.html", "learn-reading.html", "learn-strategy.html"]) assert.match(read("docs/" + page), /<script type="module" src="js\/charcard\.js\?v=[0-9a-f]+"><\/script>/, page);
   // the rules card marks its own lines once its script has built them, and its characters print as plain text
   assert.match(read("docs/rules-card.html"), /import\("\.\/" \+ R \+ "js\/charcard\.js\?v=[0-9a-f]+"\)\.then\(CC => CC\.scan\(document\.querySelector\("main"\)\)\)/);
   assert.match(read("docs/css/card.css"), /@media print\{[^}]*(?:\}[^}]*)*\.card \.xc\{text-decoration:none;background:none;padding:0\}/);

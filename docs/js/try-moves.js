@@ -1,4 +1,4 @@
-// The "how it moves" part of each piece card in the guide (guide.html #pieces), built by the page's own script once
+// The "how it moves" part of each piece card on Learn (learn-pieces.html #pieces), built by the page's own script once
 // the data has loaded:
 // - diagram(spec): the piece's move diagram from the lid's move guide (data/move-guide.json, which src/guide.py inlays
 //   in the lid), drawn with the board's symbols;

@@ -307,7 +307,7 @@ async function open(btn) {
   const d = p[side], name = nameOf(p, side), id = side === "red" ? p.id : "black-" + p.id;
   card.querySelector(".cc-body").innerHTML = `<div class="cc-head"><b class="cc-c" lang="${ZH}">${esc(ch(d))}</b>${other(d)}` +
     `<p class="cc-h" id="cc-h">${esc(name)}</p></div>` + readings(d) + floor(d, side, p.id) +
-    `<a class="cc-link" href="guide.html#${id}">${esc(fill(t("Meet {name} on Learn"), { name: EN ? "the " + name.toLowerCase() : name }))}</a>`;
+    `<a class="cc-link" href="learn-pieces.html#${id}">${esc(fill(t("Meet {name} on Learn"), { name: EN ? "the " + name.toLowerCase() : name }))}</a>`;
   if (W.XQ_HEAR) W.XQ_HEAR.wire(card);
   opener = btn; btn.setAttribute("aria-expanded", "true");
   card.hidden = false;

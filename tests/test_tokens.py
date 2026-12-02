@@ -8,8 +8,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CSS = ROOT / "docs" / "css"
 DOCS = ROOT / "docs"
-PAGES = ["index.html", "guide.html", "play.html", "studio.html", "print.html", "rules-card.html", "sources.html",
-         "404.html"]
+PAGES = ["index.html", "guide.html", "learn-pieces.html", "learn-reading.html", "learn-strategy.html",
+         "learn-talk.html", "play.html", "studio.html", "print.html",
+         "rules-card.html", "sources.html", "404.html"]
 
 # raw colours allowed outside a token block, each with its reason
 ALLOW = {
@@ -71,8 +72,9 @@ def test_every_section_head_carries_the_mark():
             assert 'class="say mark' in head, "%s: a section head without its mark: %s" % (page, head[:120])
         for cls, sect in re.findall(r'<section class="(band[^"]*)"[^>]*>(.*?)</section>', html, flags=re.S):
             h = re.search(r"<h2[ >]", sect)
-            # (the studio's panels name its controls: "Look at", "Colours"; they head panels, not sections)
-            bare = h and "class=\"head" not in sect[:h.start()] and "studioband" not in cls
+            # (the studio's panels name its controls: "Look at", "Colours"; they head panels, not sections; a Learn
+            # chapter's band is the body of a page whose head carries the chapter's mark, and its h2s are its parts)
+            bare = h and "class=\"head" not in sect[:h.start()] and "studioband" not in cls and " lc " not in cls + " "
             assert not bare, "%s: a band's h2 outside a .head: %s" % (page, sect[h.start():h.start() + 80])
 
 

@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
+const LEARN = ["guide.html", "learn-pieces.html", "learn-reading.html", "learn-strategy.html", "learn-talk.html"];  // Learn's chapters, in order
 const HTML = read("docs/print.html"), CSS = read("docs/css/build.css");
 const SCRIPT = HTML.slice(HTML.indexOf("<script>\n{"), HTML.indexOf("</script>", HTML.indexOf("<script>\n{")));
 
@@ -139,26 +140,38 @@ test("every moving picture is in a figure, so its script gives it a pause (WCAG 
   assert.doesNotMatch(CSS, /^\.loopbtn\{/m, "and not the page's own");
 });
 
-test("the rail is one component: Learn's and Build's chapters share site.css's rail and its script", () => {
+test("the rail is one component: Build's chapters and Learn's chapter pages share site.css's rail and its script", () => {
   const site = read("docs/css/site.css"), guide = read("docs/css/guide.css");
   assert.match(site, /\.rail-pin\{position:sticky;/); assert.match(site, /\.rail-list a\[aria-current\]\.pm::after\{opacity:1;inset:0\}/);
   assert.doesNotMatch(guide.replace(/\/\*[\s\S]*?\*\//g, ""), /\.rail(-[a-z]+)?\b[^{]*\{/, "the rail's rules are site.css's alone");
-  for (const page of ["guide.html", "print.html"]) {
-    const html = read("docs/" + page);
-    assert.match(html, /<div class="[^"]*\brail-body\b[^"]*">\n(<!--[\s\S]*?-->\n)?<div class="rail-pin band-x"><div class="wrap">\n  <nav class="rail" id="secnav" aria-label="On this page">/, page);
-    assert.match(html, /<div class="[^"]*\brail-chs\b/, page);
-    assert.match(html, /<script src="js\/rail\.js\?v=[0-9a-f]+" defer><\/script>/, page);
-    assert.doesNotMatch(html, /getElementById\("secnav"\)/, page + ": no rail script of its own");
-    // every chapter the rail names is on the page, and the compact index opens on the first
-    const rail = html.slice(html.indexOf('<nav class="rail"'), html.indexOf("</nav>", html.indexOf('<nav class="rail"')));
-    const ids = [...rail.matchAll(/<a class="pm" href="#([\w-]+)">/g)].map(m => m[1]);
-    assert.ok(ids.length >= 3, page);
-    for (const id of ids) assert.match(html, new RegExp(`id="${id}"`), `${page}: #${id}`);
+  // Build: a long page's chapters, a rail of in-page links beside them
+  const html = read("docs/print.html");
+  assert.match(html, /<div class="[^"]*\brail-body\b[^"]*">\n(<!--[\s\S]*?-->\n)?<div class="rail-pin band-x"><div class="wrap">\n  <nav class="rail" id="secnav" aria-label="On this page">/);
+  assert.match(html, /<div class="[^"]*\brail-chs\b/);
+  const buildRail = html.slice(html.indexOf('<nav class="rail"'), html.indexOf("</nav>", html.indexOf('<nav class="rail"')));
+  const ids = [...buildRail.matchAll(/<a class="pm" href="#([\w-]+)">/g)].map(m => m[1]);
+  assert.ok(ids.length >= 3);
+  for (const id of ids) assert.match(html, new RegExp(`id="${id}"`), `print.html: #${id}`);
+  // Learn: chapters that are pages of their own, the same rail laid on its side under each page's head (a strip), the
+  // page shown marked; the strip folds into the bar's running head on a phone only (js/bar.js)
+  for (const page of LEARN) {
+    const h = read("docs/" + page);
+    assert.match(h, /<\/section>\n<!--[\s\S]*?-->\n<div class="rail-pin strip-pin band-x"><div class="wrap">\n  <nav class="rail strip" id="secnav" aria-label="Chapters">/, page);
+    const strip = h.slice(h.indexOf('<nav class="rail strip"'), h.indexOf("</nav>", h.indexOf('<nav class="rail strip"')));
+    assert.deepEqual([...strip.matchAll(/<a class="pm" href="([\w.-]+)"/g)].map(m => m[1]), [...LEARN, "sources.html"], page);
+    assert.deepEqual([...strip.matchAll(/<a class="pm" href="([\w.-]+)" aria-current="page"/g)].map(m => m[1]), [page], page);
+  }
+  assert.match(site, /@media\(min-width:641px\)\{\n  \.rail\.strip\{view-transition-name:xq-strip\}/, "a row from 641 px, holding its place as pages turn");
+  for (const page of ["print.html", ...LEARN]) {
+    const h = read("docs/" + page);
+    assert.match(h, /<script src="js\/rail\.js\?v=[0-9a-f]+" defer><\/script>/, page);
+    assert.doesNotMatch(h, /getElementById\("secnav"\)/, page + ": no rail script of its own");
     // the compact index is the bar's running head (js/bar.js), not a strip of the rail's own
-    assert.doesNotMatch(rail, /rail-now|rn-name/, page);
+    assert.doesNotMatch(h.slice(h.indexOf('<nav class="rail'), h.indexOf("</nav>", h.indexOf('<nav class="rail'))), /rail-now|rn-name/, page);
   }
   const bar = read("docs/js/bar.js"), rail = read("docs/js/rail.js");
   assert.match(bar, /rh\.setAttribute\("aria-controls", railList\.id\)/, "the running head opens the rail's list");
+  assert.match(bar, /const index = !!railList && \(rail\.classList\.contains\("strip"\) \? PHONE : COMPACT\)\.matches;/, "a strip is the index on a phone only");
   assert.match(rail, /new CustomEvent\("xq:chapter"/, "the rail says which chapter is in view");
   assert.match(bar, /addEventListener\("xq:chapter"/, "and the running head shows it");
 });

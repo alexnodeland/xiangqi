@@ -1,11 +1,13 @@
-// The Learn page's "Reading a move" (guide.html #reading): one move written large, each character a button that
-// lights up on the board what it says, and a few examples between them covering every rule of the record. The moves,
+// Two of Learn's chapters, each a page of its own, each running only its part of this module: "Reading a move"
+// (learn-reading.html #rm), one move written large, each character a button that lights up on the board what it says,
+// and a few examples between them covering every rule of the record; and "First strategy" (learn-strategy.html #sb), the
+// tips and the four openings beside one board. The moves,
 // their records and what each part points at come from lessons.js (pure, tested); this draws them on a board made
 // with try-moves.js's public parts (grid, the pieces, the lid's arrow), so it follows the reader's studio design.
 // Every word goes through t() with a literal string (tests/moves.test.mjs checks each has its translation); what a
 // character says is the play page's own wording (play.js gloss()), word for word, with the reader sitting at red
 // (tests/lessons.test.mjs checks the words are still play.js's).
-import * as TM from "./try-moves.js?v=f46fc007dc";
+import * as TM from "./try-moves.js?v=bc0613ce5f";
 import { EXAMPLES, VALUE, example, opening, record, tipBoard, track } from "./lessons.js?v=017eb41f19";
 
 const { ROOT, LANG, EN, NUM, NAME, REDUCE, t, fill, esc, X, Y, grid, arrow, MARK } = TM;
@@ -170,7 +172,7 @@ function wire() {
   });
 }
 
-// --- the strategy board (#strategy): the tips beside one board, and the openings played on it ------------------------
+// --- the strategy board (#sb): the tips beside one board, and the openings played on it ------------------------
 const sb = document.getElementById("sb");
 const cap = s => (EN ? s[0].toUpperCase() + s.slice(1) : s);
 
@@ -318,6 +320,11 @@ function phase(g, focus) {
 }
 
 function wireStrategy() {
+  // on a phone the board stays at the top of the screen while the tips pass under it, and where the list ends it stops
+  // with it: a room after the list as tall as the board (guide.css .sg::after, --sb-h), which it comes to rest in, so it
+  // never lies over the last openings at the page's end. Measured only when the board's size changes (a line under it)
+  const sg = sb.parentElement;
+  if ("ResizeObserver" in window) new ResizeObserver(() => sg.style.setProperty("--sb-h", sb.offsetHeight + "px")).observe(sb);
   const ph = tipsEl.querySelector(".sg-phase");
   if (ph) {
     tipsEl.querySelectorAll(".sg-group").forEach(el => { el.hidden = el.dataset.g !== "0"; });
@@ -364,10 +371,20 @@ function wireStrategy() {
   });
 }
 
+// the four openings, after the Opening group's tips and chosen as a tip is (played on the strategy board): each its name
+// in the page's script (as the board's caption names it) with its pinyin, the item's button, and what it is
+const zh = (o, f) => (HANS && o[f + "_zh_hans"]) || (LANG === "yue-Hant" && o[f + "_yue"]) || (!EN && o[f + "_zh"]) || o[f];
+function openings() {
+  document.getElementById("open").innerHTML = data.openings.map((o, i) => `<li class="opening pm" data-o="${i}">` +
+    `<button type="button" class="tip-b" aria-pressed="false" aria-controls="sb"><b lang="${ZH}">${esc(HANS ? o.name : o.trad)}</b> ` +
+    `<span class="rd">${esc(o.pinyin)}</span></button><span>${esc(zh(o, "en"))}</span></li>`).join("");
+}
+
+// each page its own part: the move explained (#rm) or the strategy board (#sb), each with only the data it needs
+const json = f => fetch(ROOT + "data/" + f).then(r => r.json());
 if (root) {
-  Promise.all([fetch(ROOT + "data/set.json").then(r => r.json()), fetch(ROOT + "data/lessons.json").then(r => r.json())]).then(([d, l]) => {
+  json("set.json").then(d => {
     data = d;
-    lessons = l;
     root.querySelector(".rm-ex").innerHTML = EXAMPLES.map((_, i) => {
       const e = ex(i);
       return `<button type="button" role="radio" data-i="${i}" aria-checked="false" lang="${ZH}"><b>${esc(e.text)}</b></button>`;
@@ -381,6 +398,14 @@ if (root) {
       seen.observe(field);
     }
     root.classList.add("ready");
-    if (sb) { wireStrategy(); showTip(lessons.tips[0].id); }
   }).catch(() => { root.querySelector(".rm-say").textContent = t("The pieces didn't load. Try reloading the page."); });
+}
+if (sb) {
+  Promise.all([json("set.json"), json("lessons.json")]).then(([d, l]) => {
+    data = d;
+    lessons = l;
+    openings();
+    wireStrategy();
+    showTip(lessons.tips[0].id);
+  }).catch(() => { capEl.textContent = t("The pieces didn't load. Try reloading the page."); });
 }

@@ -200,7 +200,7 @@ p{max-width:66ch}
   transition:color var(--t-hand) var(--ease),background-color var(--t-hand) var(--ease)}
 @media(hover:hover){.site-nav nav a:hover{color:var(--bar-ink);background:var(--bar-wash)}}
 .site-nav nav a:active{color:var(--bar-ink);background:var(--bar-wash)}
-.site-nav nav a[aria-current=page]{color:var(--bar-ink);box-shadow:inset 0 -2px 0 var(--bar-cur);border-radius:0}
+.site-nav nav a[aria-current]{color:var(--bar-ink);box-shadow:inset 0 -2px 0 var(--bar-cur);border-radius:0}  /* the page, or its section (Learn's chapters) */
 /* the language switch: 中 / EN, this page's language the brighter, opening to all three (a <details>, so it works
    with a tap, a click or the keyboard without any script; terms.js closes it on Escape or a tap elsewhere) */
 .langs{position:relative;flex:none}
@@ -428,6 +428,30 @@ p{max-width:66ch}
   .rail-list .rail-pages a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;gap:0;color:var(--ink-soft);background:none;
     font:400 var(--fs-ui)/1.2 var(--sans);border-radius:var(--r-sm)}
   .rail-list .rail-pages a[aria-current]{color:var(--ink);background:none;box-shadow:inset 0 -2px 0 var(--bronze);border-radius:0}}
+/* the strip: a rail laid on its side, for chapters that are pages of their own (Learn's five). One row under the page's
+   head: each chapter's mark with its name under it, the one shown in the position marks, the way on (出處) after a
+   hairline. Not sticky: on a phone it folds into the bar's running head, which opens it as the compact index (js/bar.js),
+   and from 641 px it is the row, the running head only naming the chapter. Moving between chapters it holds its place
+   (xq-strip) as the head goes over (only where it is the row: a name makes a stacking context, which would hold the
+   compact index's sheet under the page) */
+@media(min-width:641px){
+  .rail.strip{view-transition-name:xq-strip}
+  .rail-pin.strip-pin{position:relative;top:auto;z-index:auto;height:auto;margin:clamp(18px,2.2vw,30px) 0 0;pointer-events:auto}
+  .strip-pin > .wrap{display:block}
+  .rail.strip{margin:0;justify-self:stretch}
+  .rail.strip .rail-list{position:static;display:flex;flex-wrap:wrap;align-items:stretch;gap:4px clamp(6px,1.6vw,26px);width:auto;max-height:none;
+    overflow:visible;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
+  .rail.strip .rail-list a{flex-direction:column;align-items:flex-start;gap:6px;min-height:0;padding:10px clamp(8px,1vw,14px) 11px;background:none}
+  .rail.strip .rail-list .rk{flex-direction:row;gap:.06em;min-width:0;font-size:clamp(24px,2.3vw,32px)}
+  .rail.strip .rail-list .rl{writing-mode:horizontal-tb;font:400 var(--fs-sm)/1.2 var(--sans);padding:0;white-space:nowrap}
+  :root:not([lang=en]) .rail.strip .rail-list .rl{font-family:var(--kai);letter-spacing:.04em}
+  .rail.strip .rail-list a.pm::after{display:block;opacity:0;inset:-6px}
+  .rail.strip .rail-list a[aria-current].pm::after{opacity:1;inset:0}
+  .rail.strip .rail-list .rail-src{display:flex;margin:0 0 0 auto;padding:0 0 0 clamp(8px,1.4vw,22px);border:0;border-left:1px solid var(--hairline)}
+  .rail.strip .rail-list .rail-src .rk{font-size:clamp(20px,1.8vw,24px)}}
+/* (just over a phone, the row tightens so 出處 stays on it) */
+@media(min-width:641px) and (max-width:820px){.rail.strip .rail-list{column-gap:2px}.rail.strip .rail-list a{padding-inline:6px}
+  .rail.strip .rail-list .rail-src{padding-left:6px}}
 
 /* --- the page head, one pattern: the face slab running up under the bar, the page's mark at display size over its
    rubbing, the title and the lede, then a status and buttons where the page has them (Learn, Build, Sources, the rules
@@ -483,7 +507,7 @@ p{max-width:66ch}
 .phead h1{view-transition-name:xq-title}
 .phead .lede{view-transition-name:xq-lede}.phead .status{view-transition-name:xq-status}.phead .btns{view-transition-name:xq-btns}
 .phead .rub,.phead .lin-box{view-transition-name:xq-rub}
-:root:has(:target) :is(.phead.slab,.phead .say.mark.disp,.phead h1,.phead .lede,.phead .status,.phead .btns,.phead .rub,.phead .lin-box){view-transition-name:none}
+:root:has(:target) :is(.phead.slab,.phead .say.mark.disp,.phead h1,.phead .lede,.phead .status,.phead .btns,.phead .rub,.phead .lin-box,.rail.strip){view-transition-name:none}
 ::view-transition-group(*){animation-duration:.3s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}
 /* words keep their size as they go over (only the slab and the rubbing grow or shrink): each image at its own size */

@@ -101,6 +101,8 @@ CJK = re.compile(r"[\u3400-\u9fff\uf900-\ufaff\u2e80-\u2fdf]")
 
 # the Pages custom domain (repo settings; DNS: CNAME xiangqi -> alexnodeland.github.io)
 SITE = "https://xiangqi.alexnodeland.com/"
+# Learn's chapters, each a page, in order (How to play is guide.html, where the bar's Learn opens)
+LEARN = ("guide.html", "learn-pieces.html", "learn-reading.html", "learn-strategy.html", "learn-talk.html")
 
 
 def test_site_lives_at_its_own_domain():
@@ -115,7 +117,7 @@ def test_site_lives_at_its_own_domain():
 
 def test_chinese_pages_exist_and_are_marked():
     for d, tag in ZH.items():
-        for page in ("index.html", "guide.html", "sources.html"):
+        for page in ("index.html", *LEARN, "sources.html"):
             html = (DOCS / d / page).read_text(encoding="utf-8")
             assert '<html lang="%s"' % tag in html or "lang=\"%s\"" % tag in html.split(">", 2)[1], (d, page)
             assert "«" not in html and "»" not in html, "%s/%s keeps a protection mark" % (d, page)
@@ -142,7 +144,7 @@ def test_simplified_pages_use_mainland_usage():
     mainland usage on the Simplified pages."""
     hk = ["「", "」", "程式码", "原始码", "储存库", "专案", "字型", "磁石", "载入", "回报", "档案", "吋",
           "连结", "网址列"]
-    for page in ("index.html", "guide.html", "studio.html"):
+    for page in ("index.html", *LEARN, "studio.html"):
         html = (DOCS / "zh-hans" / page).read_text(encoding="utf-8")
         assert not [w for w in hk if w in html], (page, [w for w in hk if w in html])
     site = (DOCS / "data" / "set.json").read_text(encoding="utf-8")
@@ -226,7 +228,7 @@ def test_sources_are_the_footnotes_own():
     page = (DOCS / "sources.html").read_text(encoding="utf-8")
     block = page[page.index(refs.BIB_START):page.index(refs.BIB_END) + len(refs.BIB_END)]
     assert block == refs.bibliography_html(data), "sources.html's bibliography was edited by hand: run `just i18n`"
-    for name in ("guide.html", "zh-hant/guide.html", "zh-hans/guide.html", "yue/guide.html"):
+    for name in [d + p for d in ("", "zh-hant/", "zh-hans/", "yue/") for p in LEARN]:
         assert refs.BIB_START not in (DOCS / name).read_text(encoding="utf-8"), name
     assert set(re.findall(r'href="([^"]+)"', block)) == {v["url"] for v in refs.SOURCES.values()}
     model = next(v for (g, _), v in refs.SOURCES.items() if g == "model")
@@ -239,7 +241,7 @@ def test_sources_are_the_footnotes_own():
         assert {s["bib"] for s in cited} <= ids, (name, sorted({s["bib"] for s in cited} - ids))
     # no entry's id is a piece's or a section's, which the guide's address treats as its own (and forwards the rest
     # here) and the Sources page's as its own
-    guide = (DOCS / "guide.html").read_text(encoding="utf-8")
+    guide = "".join((DOCS / p).read_text(encoding="utf-8") for p in LEARN)
     taken = {p["id"] for p in data["pieces"]} | set(re.findall(r'<section[^>]* id="([^"]+)"', page + guide))
     assert not {s["bib"] for s in cited} & taken
     # the footnote card links to the entries on the Sources page in its own language (terms.js), not on its own page
@@ -264,6 +266,9 @@ def test_every_page_has_the_same_bar():
         current = [re.search(r'href="([^"]+)"', a).group(1) for a in marked]
         if path.name in ("print.html", "guide.html", "play.html", "studio.html"):
             assert current == [path.name], (name, current)
+        if path.name.startswith("learn-"):  # Learn's later chapters: the section marked, not the page
+            learn = [a for a in re.findall(r"<a [^>]*>", nav) if 'href="guide.html"' in a]
+            assert current == [] and len(learn) == 1 and 'aria-current="true"' in learn[0], name
 
 
 def test_no_protection_marks_reach_a_reader():
@@ -319,59 +324,37 @@ def test_rules_card_prints_on_a6_and_is_linked():
     assert 'href="rules-card.html"' in (DOCS / "print.html").read_text(encoding="utf-8")
 
 
-def test_old_try_links_reach_the_pieces():
-    """"Try the moves" (#try) and the two figures before it became part of each piece's card: nothing links the old
-    anchors, and a link from elsewhere to guide.html#try or #shapes is forwarded to #pieces, before the language
-    redirect so a Chinese browser lands there too."""
+def test_old_learn_links_reach_their_chapter():
+    """Learn was one long page; its chapters are pages of their own (guide.html is the first, How to play). Every place
+    the old page had (#pieces, a piece's #horse or #black-horse, #reading, #strategy, #table-talk, …), and the anchors
+    it forwarded before ("Try the moves", #try and #shapes, to the pieces; "The set itself", #set, to the Build
+    page's Up close; the Sources, #sources and #src-…, to their own page), goes to the page that holds it from a link
+    made before the split: guide.html's first script, before the language redirect so a Chinese browser lands there
+    too, and before anything paints (tests/learn-chapters.test.mjs runs it for every old anchor). Nothing on the site
+    links an old anchor."""
+    forward = '<script>/* Learn was one long page'
     for path in pages() + [DOCS / "404.html", ROOT / "README.md"]:
         text = path.read_text(encoding="utf-8")
-        assert not re.search(r'#(try|shapes)\b(?!\|)', text.replace("^#(try|shapes)$", "")), path.name
-    for page in ("guide.html", "zh-hant/guide.html", "zh-hans/guide.html", "yue/guide.html"):
-        html = (DOCS / page).read_text(encoding="utf-8")
-        forward = html.find('if(/^#(try|shapes)$/.test(location.hash))history.replaceState(null,"","#pieces")')
-        assert forward > 0, page
-        assert 'id="pieces"' in html, page
-        redirect = html.find('id="lang-redirect"')
-        assert redirect < 0 or forward < redirect, page
-
-
-def test_old_sources_links_reach_the_sources_page():
-    """The Learn page's Sources (#sources, and each entry's #src-…) became a page of its own, sources.html: nothing
-    links the old anchors, a link from elsewhere to guide.html#sources or #src-… is forwarded there (to the same entry),
-    before the language redirect, and every page's footer and the Learn page's rail lead to it."""
-    forward = ('else if(/^#(sources|src-[\\w-]+)$/.test(location.hash))location.replace("sources.html"+'
-               '(location.hash==="#sources"?"":location.hash))')
-    for path in pages() + [DOCS / "404.html", ROOT / "README.md"]:
-        text = path.read_text(encoding="utf-8").replace(forward, "")
+        i = text.find(forward)
+        if i >= 0:
+            text = text[:i] + text[text.index("</script>", i):]
+        assert not re.search(r"#(try|shapes|set)(?![\w-])", text), path.name
         if path.name != "sources.html":
             assert not re.search(r'href="#(sources|src-)', text), path.name
-        assert not re.search(r'guide\.html#(sources|src-)', text), path.name
+        assert not re.search(r"guide\.html#", text), path.name
     for d in ("", "zh-hant/", "zh-hans/", "yue/"):
         html = (DOCS / d / "guide.html").read_text(encoding="utf-8")
         at, redirect = html.find(forward), html.find('id="lang-redirect"')
         assert at > 0 and (redirect < 0 or at < redirect), d
         assert 'id="sources"' not in html and 'href="sources.html"' in html, d
         assert 'id="sources"' in (DOCS / d / "sources.html").read_text(encoding="utf-8"), d
+        assert 'id="parts"' in (DOCS / d / "print.html").read_text(encoding="utf-8"), d
+        assert 'id="set"' not in html, d
     for path in pages():
         foot = re.search(r'<nav aria-label="Source">(.*?)</nav>', path.read_text(encoding="utf-8"), re.S)
         if foot:
             assert 'href="sources.html"' in foot.group(1), path.name
 
-
-def test_old_set_links_reach_the_build_page():
-    """The Learn page's "The set itself" (#set) moved to the Build page's Up close (#parts): nothing links the old
-    anchor, and a link from elsewhere to guide.html#set is forwarded there, before the language redirect so a Chinese
-    browser lands there too."""
-    forward = 'else if(location.hash==="#set")location.replace("print.html#parts")'
-    for path in pages() + [DOCS / "404.html", ROOT / "README.md"]:
-        text = path.read_text(encoding="utf-8")
-        assert not re.search(r"#set(?![\w-])", text.replace(forward, "")), path.name
-    for d in ("", "zh-hant/", "zh-hans/", "yue/"):
-        html = (DOCS / d / "guide.html").read_text(encoding="utf-8")
-        at, redirect = html.find(forward), html.find('id="lang-redirect"')
-        assert at > 0 and (redirect < 0 or at < redirect), d
-        assert 'id="set"' not in html, d
-        assert 'id="parts"' in (DOCS / d / "print.html").read_text(encoding="utf-8"), d
 
 
 def test_lid_and_site_share_the_move_diagrams():
@@ -391,15 +374,15 @@ def test_lid_and_site_share_the_move_diagrams():
 
 
 def test_module_imports_are_stamped():
-    """The guide imports js/try-moves.js by its hash, and try-moves.js imports moves.js by moves.js's: an old moves.js
-    kept in a cache beside a new try-moves.js would leave every card without its board."""
+    """Learn's pieces import js/try-moves.js by its hash, and try-moves.js imports moves.js by moves.js's: an old
+    moves.js kept in a cache beside a new try-moves.js would leave every card without its board."""
     import hashlib
 
     tm = (DOCS / "js" / "try-moves.js").read_text(encoding="utf-8")
     moves = hashlib.sha256((DOCS / "js" / "moves.js").read_bytes()).hexdigest()[:10]
     assert 'from "./moves.js?v=%s"' % moves in tm
     own = hashlib.sha256(tm.encode("utf-8")).hexdigest()[:10]
-    for page in ("guide.html", "zh-hant/guide.html", "zh-hans/guide.html", "yue/guide.html"):
+    for page in [d + "learn-pieces.html" for d in ("", "zh-hant/", "zh-hans/", "yue/")]:
         assert 'js/try-moves.js?v=%s"' % own in (DOCS / page).read_text(encoding="utf-8"), page
 
 
@@ -449,7 +432,7 @@ def test_play_page_has_the_advisor():
         items = ["ideas-again", "show-key", "new", "how-read", "about-engine"]
         assert [b.get("id") for b in bar.select("#menu .mi")] == items, page
         # the two at its foot are plain links away from the game, in the page's own language
-        links = ["guide.html#reading", "sources.html#xqwlight"]
+        links = ["learn-reading.html", "sources.html#xqwlight"]
         assert [a.get("href") for a in bar.select("#menu a.mi")] == links, page
         assert not soup.select_one(".mnote"), page
         assert bar.select("#menu [data-adv]"), page
@@ -532,7 +515,7 @@ def test_landing_page_tells_one_story():
         assert ids == [["learn", "game"], ["design", "build"]], (page, ids)
         river = main.select_one(":scope > .river")
         assert len(river.select("i.f")) == 9 and len(river.select(".say")) == 2, page
-        href = {"learn": "guide.html", "game": "play.html", "design": "studio.html", "build": "print.html"}
+        href = {"learn": "learn-pieces.html", "game": "play.html", "design": "studio.html", "build": "print.html"}
         spans = []
         for h in halves:
             blocks = h.select(":scope > [data-t]")

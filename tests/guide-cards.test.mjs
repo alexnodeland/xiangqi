@@ -1,4 +1,4 @@
-// The guide's piece cards (docs/guide.html #pieces): the page's own script, run here against the site's data with a
+// Learn's piece cards (docs/learn-pieces.html #pieces): the page's own script, run here against the site's data with a
 // stand-in for the page, builds one card per piece holding its move diagram, its rule, its board and its two sides;
 // and try-moves.js draws every diagram in data/move-guide.json (the file src/guide.py inlays in the lid) with all
 // its marks and arrows. `node --test "tests/*.test.mjs"`.
@@ -52,7 +52,7 @@ test("the site draws every diagram, with every mark and arrow the lid has", () =
 });
 
 test("the Learn page's widget: a tray of fourteen wells and one card per piece and side, built from the data, each with its well floor, diagram, rule, board's place and words", async () => {
-  const html = read("docs/guide.html");
+  const html = read("docs/learn-pieces.html");
   const script = html.match(/<script>\n\{\n([\s\S]*?)\n\}\n<\/script>/)[1];
   assert.match(script, /import\("\.\/" \+ R \+ "js\/try-moves\.js\?v=[0-9a-f]+"\)/, "the module is imported by a ./ path");
   // the page, as far as the script touches it before its data arrives: a stand-in that records what's written
@@ -96,7 +96,7 @@ test("the Learn page's widget: a tray of fourteen wells and one card per piece a
     const g = GUIDE.pieces.find(x => x.id === p.id), id = p.id;
     for (const k of ["red", "black"]) {
       const d = p[k], body = cardOf(SET, p, g, M, k), at = s => body.indexOf(s), who = `${id} ${k}`;
-      assert.ok(at(`<h3>${p.en}</h3>`) >= 0, who + " name");
+      assert.ok(at(`<h2>${p.en}</h2>`) >= 0, who + " name");
       assert.equal((body.match(/<svg class="mg"/g) || []).length, 1, who + " diagram");
       assert.equal((body.match(/<p class="rule">/g) || []).length, 1, who + " rule, stated once");
       assert.ok(body.includes(p.rule.replace(/'/g, "&#39;")), who + " rule text");

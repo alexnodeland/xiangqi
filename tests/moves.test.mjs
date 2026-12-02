@@ -238,9 +238,11 @@ test("the line by each board explains every position its piece can reach, and on
 });
 
 test("every string the cards and the play page write has a Traditional Chinese translation", () => {
-  // try-moves.js and the guide's own script pass each sentence and name they show through t() as a literal;
-  // src/i18n.py hands data/i18n/zh-Hant.json's "js" to the Chinese pages, and nothing else would notice one missing
-  const html = readFileSync(new URL("../docs/guide.html", import.meta.url), "utf8");
+  // try-moves.js and Learn's own scripts (the pieces' cards, the talk) pass each sentence and name they show through
+  // t() as a literal; src/i18n.py hands data/i18n/zh-Hant.json's "js" to the Chinese pages, and nothing else would
+  // notice one missing
+  const html = ["guide.html", "learn-pieces.html", "learn-reading.html", "learn-strategy.html", "learn-talk.html"]
+    .map(f => readFileSync(new URL(`../docs/${f}`, import.meta.url), "utf8")).join("\n");
   const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join("\n");
   // and the play page's scripts (play.js, its advisor, advisor.js, its taps and card, play-state.js, and its review,
   // review.js), which build every line of its game

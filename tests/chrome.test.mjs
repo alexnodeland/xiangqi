@@ -262,7 +262,8 @@ test("site.css's token block is defaultLook()'s chrome: what every reader withou
 test("the cached look's version is the one every first-paint check names", () => {
   // every page's head script, and every script that reads the cached look (found, not listed: a new one is held too)
   const js = readdirSync(new URL("../docs/js/", import.meta.url)).filter(f => f.endsWith(".js")).map(f => "docs/js/" + f);
-  const sites = [...["index", "guide", "play", "print", "studio", "sources", "rules-card", "404"].map(f => `docs/${f}.html`), ...js];
+  const sites = [...["index", "guide", "learn-pieces", "learn-reading", "learn-strategy", "learn-talk", "play", "print", "studio", "sources", "rules-card", "404"]
+    .map(f => `docs/${f}.html`), ...js];
   let n = 0;
   for (const f of sites) {
     const found = [...read(f).matchAll(/\bl\.v ?[!=]== ?(\d+)/g)].map(m => +m[1]);

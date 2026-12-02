@@ -34,7 +34,7 @@ test("the board's box is the open board's, the 3D model's and the CAD's", () => 
   // a tap target is a point's pitch wide (at least a fingertip)
   const w = +read("docs/css/guide.css").match(/\.try-hits button\{position:absolute;width:max\(44px,([\d.]+)%\)/)[1];
   assert.ok(Math.abs(w - 100 * 100 / TM.VIEW.w) < 0.01, `${w}%`);
-  for (const f of ["docs/js/try-moves.js", "docs/js/play.js", "docs/index.html", "docs/guide.html"]) {
+  for (const f of ["docs/js/try-moves.js", "docs/js/play.js", "docs/index.html", "docs/guide.html", "docs/learn-pieces.html", "docs/learn-reading.html", "docs/learn-strategy.html"]) {
     assert.doesNotMatch(read(f), /viewBox="0 0 920 1136"|\/ 9\.2\b|\/ 11\.36\b|\/ 920\b|\/ 1136\b/, f);
   }
 });
