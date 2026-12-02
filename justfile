@@ -46,8 +46,12 @@ site:
     python3 -I src/face_web.py
     uv run --script src/i18n.py
 
+# the landing page's light models (docs/models/lite/): the story's set from fewer triangles, after `just site`
+lite:
+    {{blender}} -b --python-exit-code 1 -P src/lite_models.py
+
 # everything, in order
-all: art pieces board fallbacks render animate site
+all: art pieces board fallbacks render animate site lite
 
 # what CI runs: lint, data rules, the 2-D art pipeline with its checks, build reports, site links
 check: lint art i18n-check test

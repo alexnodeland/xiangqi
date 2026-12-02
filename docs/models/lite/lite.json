@@ -1,0 +1,107 @@
+{
+ "black-advisor": {
+  "source": "sha256:35ef0972d5444fb30b9256a6f49cf54e34dea39fca553c459dee1dd29dd39aa5",
+  "triangles": [
+   55170,
+   7557
+  ]
+ },
+ "black-canon": {
+  "source": "sha256:5d2dc56a300d9ee9c0ce095c6c463fd3e9ca304313ae750ba8690ee4e4e5aebd",
+  "triangles": [
+   96560,
+   13380
+  ]
+ },
+ "black-chariot": {
+  "source": "sha256:8fbf1402b995bcc45f41b8e3c347b7274688b8037f6fb175ce872bb4f4cda1a2",
+  "triangles": [
+   80490,
+   11220
+  ]
+ },
+ "black-elephant": {
+  "source": "sha256:7bc66fcc7e150167c22fa923a1556b0ef4ee2437afa94efd6e377aa1ef4fc725",
+  "triangles": [
+   120906,
+   16614
+  ]
+ },
+ "black-general": {
+  "source": "sha256:db6a980387dd9910a5feea51b3b0b9594658c0af97376cb822a3c3876d306dab",
+  "triangles": [
+   119042,
+   16373
+  ]
+ },
+ "black-horse": {
+  "source": "sha256:2475213c0b283dc7bfe6ec6a6e2fddde515a1efa610c7840cc161de39614bfcf",
+  "triangles": [
+   76610,
+   10668
+  ]
+ },
+ "black-soldier": {
+  "source": "sha256:c76f3c661d3dbbdfd7e92138de94200b5ad5039bb6c57755dfcfe769a0117323",
+  "triangles": [
+   48240,
+   6572
+  ]
+ },
+ "board": {
+  "source": "sha256:3de5f84f1bdd4486f84adf06803a34fd2444aed1be06d75d2fb11bb5e44ffbf0",
+  "triangles": [
+   953286,
+   323688
+  ]
+ },
+ "red-advisor": {
+  "source": "sha256:cf90f22aa2f5b8ffa80f203fbb25f66b417d98a711b1c8dfa33254ab560ca2d7",
+  "triangles": [
+   55880,
+   7624
+  ]
+ },
+ "red-canon": {
+  "source": "sha256:2b7c91b9dabdc5a7ba63138c5936f176eeb8a9ab84b1794a8db82c5f04253fe0",
+  "triangles": [
+   94874,
+   12960
+  ]
+ },
+ "red-chariot": {
+  "source": "sha256:064294d87b1940ae3299fde796fcb5bfc055ed06b5d938a3db050879dbfee2dd",
+  "triangles": [
+   85224,
+   11991
+  ]
+ },
+ "red-elephant": {
+  "source": "sha256:6ed613e4b7c2d33308cd1158a3f100c2c18de1a659e800bef5b4df79b74cbde6",
+  "triangles": [
+   105458,
+   14628
+  ]
+ },
+ "red-general": {
+  "source": "sha256:cd8df72cd380e7b78ff17fad3eeb4b86142ff4bbecdf584e0aa37455b9fbc2ce",
+  "triangles": [
+   81862,
+   11412
+  ]
+ },
+ "red-horse": {
+  "source": "sha256:29071e364a7d103968b5c8edfdad4d7d7a1a377d5329e83c92e97bb6bb8a67ae",
+  "triangles": [
+   75534,
+   10510
+  ]
+ },
+ "red-soldier": {
+  "source": "sha256:73a960cb8062db3203f623e267198a41be0fd678ce8bdd3be75e7038e77610de",
+  "triangles": [
+   86724,
+   12069
+  ]
+ }
+}
