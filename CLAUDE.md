@@ -96,8 +96,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
     that stays on screen (sticky, `.story-stage`) while the chapters' words pass it, and the set moves through its real
     states as the reader scrolls. **The scroll is the only clock**: each block names the span of the timeline it plays
     (`data-t="from to"`, T 0 to 7) and plays it while its words are held on the screen (sticky), from held to let go,
-    never past its half's stage leaving (a block without words, the close, as it passes a line a fifth of the stage
-    down); between two blocks the set holds while one's words leave and the next's come. story.js measures that
+    never past its half's stage leaving; between two blocks the set holds while one's words leave and the next's come.
+    **Every block is a chapter with its words** (Alex, 2026-12-02: a wordless close was "a big blank section" under the
+    Build chapter on his iPhone): Build plays the story's last two parts (`data-t="5 6 7"`), sharing its held scroll
+    between them by `data-pace="2 1"`, so its words and button stay on the screen through the chariot taken apart and
+    the set's last turn, and the colophon comes as that ends; the story's last part ends by the page's foot at the
+    latest (as the tallest window yet would reach it). `tests/test_site.py` holds it (no wordless block, Build's room
+    the largest). story.js measures that
     geometry once and again only when a box of the story changes size (ResizeObserver; the layout is in svh, so a
     phone's toolbar moves nothing), and maps `scrollY` to T with no layout read in a frame; a frame is drawn only when
     T, the box, the shade or the hand changed, at T itself, never rounded (DIRECTION.md "Performance"). The set is
@@ -114,17 +119,27 @@ site use the custom domain, and `tests/test_site.py` holds that.
     on the table beside the board, and taken apart as it was printed (below) and closed again (5 to 6), with quiet
     leaders to "2.6 mm / Steel disc" and "8.6 mm / Magnet" while it's apart (`.leaders`, placed each frame from
     loops.js `marks()`; hidden below 480 px and on a phone on its side, where they'd pass the screen's edge), **in the reader's hand** while it's held (`.hand`: Turn it over, the arrow keys on it, or a sideways drag on the
-    set; WCAG 2.5.7), set back; and a slow orbit (6 to 7) as the colophon comes. The camera's poses are in the shot
+    set; WCAG 2.5.7), set back; and a slow orbit (6 to 7) while Build's words are still held. **The close on a wide
+    screen** (Alex, 2026-12-02: the board at the foot "should be centered at least"): Build's last words have room to
+    leave as the colophon comes (`.story-b > .chapter:last-child`: its top shows a little before they've gone, and
+    they've gone by the page's foot), and as they leave, the set moves from its six files
+    to the middle of the content and of the room between the bar and the colophon at the page's foot, made small enough
+    to fit there (story.js `closing()`: measured with the rest, from offsets, and played as a transform on the last
+    stage, a sum and a style a frame; not with reduced motion), so the page closes on the set above the colophon. The camera's poses are in the shot
     (`views`), in a square frame that every box keeps whole (stand()'s `aspect: 1`, as the stills' `object-fit:
     contain`). **Two halves round the river** (each a `.story-half`; `.story` alone is the Learn card's paragraph): Learn
-    and Play in `#story`, the river slab between (nothing ever over it), Design, Build and the close in `.story-b`; each half has its own stage, and the one live canvas moves to the
+    and Play in `#story`, the river slab between (nothing ever over it), Design and Build in `.story-b`; each half has its own stage, and the one live canvas moves to the
     half on screen (the other half, while on screen, shows its current frame, copied: at the river both are set up). **The case rests under the head** (Alex, 2026-12-02: the case over the card's edge read as a glitch on
     his iPhone): the stage begins just under the head's card, the case shut and filling its first frame, and the story
     moves the moment the case is in sight: from then to the first words held, the lead (T 0 to 0.4: it comes round and
     its lid lifts), so there is no still stretch under the head. The chapters keep their marks,
     rubbings, headings, sentences and one button each; their one picture is the stage. On a wide screen the stage
     stands over the right six files with the words held on the first three; on a phone it's the top of the screen on
-    the ground's own colour (40 svh, 38 under 600 px tall), the words held under it, whole: **the stage and a chapter's
+    the ground's own color (40 svh, 38 under 600 px tall), the words held under it, whole, and the words that leave
+    pass under it and dissolve at its foot (Alex, 2026-12-02: "roll off with a fade to nothing, similar to how the edges
+    of that board view do"): its ground is the page's own paint (`var(--bg)`, as the body's, so no band shows in any mode
+    or colorway) under a still mask that fades it out over the stage's last few lines (`--fade`, 28-56 px), inside the
+    stage so the words held under it are whole; never a hard backdrop (`tests/test_site.py`): **the stage and a chapter's
     mark, heading, sentences and button are on the screen together for the whole of its part** (Alex, 2026-12-02), at
     320 x 568 up, in EN, 繁 and 简, the mark beside its heading at a phone's display size, Build's Turn it over beside
     its button; on a phone on its side the words stand beside the stage. Where the stage stands beside the words (wide,
@@ -155,8 +170,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     the page is idle, and the live set fades in. Where `navigator.connection` is missing (Safari, Firefox) the page's
     own first downloads judge the line (the document's and the first still's resource timing: a round trip over
     300 ms or under 2 Mbps keeps the stills; proved in Chromium with the property removed: none on Fast 3G, the set at
-    1.1 s unthrottled). On a phone the stage's ground (words pass under it) lies below the part over the head until it
-    sticks (`.stuck`), and `#story` lets taps through to the head's stops and buttons. Measured (Fast 3G + 4x CPU, 390 px): words, buttons and the first still at 2.2 s, the H1 in its font 4.6 s,
+    1.1 s unthrottled). `#story` lets taps through to the head's stops and buttons. Measured (Fast 3G + 4x CPU, 390 px): words, buttons and the first still at 2.2 s, the H1 in its font 4.6 s,
     546 kB before any interaction, CLS 0.007, no models; unthrottled, the live set at 2.1 s.
   - **The explode is the print** (Alex, 2026-12-01): the chariot taken apart the way the printer makes it, never its
     colours parting. `src/slice_pieces.py` (uv: trimesh, shapely) cuts every part of a chariot (body and each inlay)

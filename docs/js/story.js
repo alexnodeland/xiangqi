@@ -5,8 +5,9 @@
 // aside and taken apart, which the reader can turn in hand (Build), and the set turned slowly round under the colophon.
 // The story is in two halves around the river, each with a stage of its own (.story-obj); the one live set is drawn
 // in whichever is on screen. The scroll is the only clock: each block names the span of the timeline it plays
-// (data-t="from to") and plays it while its words are held on the screen (loops.js stand(), a frame a hundredth of it,
-// from the light models, docs/models/lite); a frame is drawn only when something in it changed.
+// (data-t="from to", or "from to to" in parts) and plays it while its words are held on the screen (loops.js stand(),
+// a frame a hundredth of it, from the light models, docs/models/lite); a frame is drawn only when something in it
+// changed.
 // Graceful by construction: the page is whole before any of this arrives. Each stage holds a still of each of its
 // states (img/story/s<n>.webp, the live renderer's own frames, src/story_posters.py), the nearest shown as the reader
 // scrolls, crossfading; only the first loads with the page, the others as they near. With reduced motion, the stills
@@ -33,43 +34,89 @@ const stages = [...document.querySelectorAll(".story-obj")].map(el => ({
   posters: [...el.querySelectorAll(".poster[data-at]")].map(p => ({ el: p, at: +p.dataset.at, img: p.querySelector("img") })) }));
 const stage = stages[0] && stages[0].el;
 const blocks = [...document.querySelectorAll(".story-half [data-t]")].map(el => ({ el, t: el.dataset.t.split(" ").map(Number),
-  words: el.querySelector(".ch-words") }));
+  pace: (el.dataset.pace || "").split(" ").filter(Boolean).map(Number), words: el.querySelector(".ch-words") }));
 
 // --- where the reader is. Nothing here reads the layout as the page scrolls (DIRECTION.md, "Performance": a frame is
 // a few sums on scrollY): the story's geometry is measured once, and again only when its boxes change size (fonts
 // in, a phone turned, the hand's row shown), into G, in the document's coordinates. Each block plays its part of the
 // timeline while its words are held on the screen (sticky): from the moment they're held to the moment they're let
 // go, so the words, their button and the set are on the screen together for the whole of it; between two blocks the
-// set holds while one's words leave and the next's come. A block with no words (the close) plays as it passes a line
-// a fifth of the stage down. Before the first, the lead: from the moment the case comes into sight under the head to
-// the moment the first words are held, the set comes round and begins to open, so the story moves as soon as there's
-// anything of it to see -----------------------------------------------------------------------------------------------
+// set holds while one's words leave and the next's come. A block in parts (Build: the chariot taken apart, then the
+// set turned slowly round) shares its held scroll among them by its data-pace, so its words stay on the screen to the
+// story's end and the colophon comes as the set's last turn does (Alex, 2026-12-02: the close was an empty page under
+// the stage); and the story's last part ends by the page's foot at the latest, or a screen taller than the colophon
+// would never see it end. Words that aren't held (no style sheet) play as they pass a line a fifth of the stage down.
+// Before the first, the lead: from the moment the case comes into sight under the head to the moment the first words
+// are held, the set comes round and begins to open, so the story moves as soon as there's anything of it to see -----
 const LEAD = 0.4;  // the part of the timeline the lead plays (the case shut, then its lid lifting)
-let T = 0, G = null;
+let T = 0, G = null, tallest = 0;
 const docBox = (el, y) => { const r = el.getBoundingClientRect(); return { top: r.top + y, bottom: r.bottom + y }; };
 function measure() {
   const y = scrollY, vh = innerHeight;
+  tallest = Math.max(tallest, vh);
   const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 59;
   const halves = stages.map(s => { const b = docBox(s.story, y); return { top: b.top, bottom: b.bottom, h: s.el.clientHeight }; });
-  const line = nav + halves[0].h * 0.2;
-  const spans = blocks.map(({ el, t: [a, b], words }) => {
+  // the page's foot as the tallest window yet would reach it (a phone's toolbar gone)
+  const line = nav + halves[0].h * 0.2, foot = document.documentElement.scrollHeight - tallest;
+  const spans = [];
+  blocks.forEach(({ el, t, pace, words }, i) => {
     // and never past the moment its half's stage is let go (its foot meets the half's): the set plays only while it's held
     const h = halves[stages.findIndex(s => s.story.contains(el))] || halves[0], gone = h.bottom - h.h - nav;
     const cs = words && getComputedStyle(words);
+    let y0, y1;
     if (cs && cs.position === "sticky" && cs.display !== "contents") {
       // held from when its top meets its sticky line to when its box's foot pushes it on
-      const box = docBox(words.parentElement, y), top = parseFloat(cs.top) || 0, y0 = box.top - top;
-      return { a, b, y0, y1: Math.max(y0 + 1, Math.min(gone, box.bottom - words.offsetHeight - top)) };
+      const box = docBox(words.parentElement, y), top = parseFloat(cs.top) || 0;
+      y0 = box.top - top; y1 = Math.min(gone, box.bottom - words.offsetHeight - top);
+    } else {
+      const box = docBox(el, y);
+      y0 = box.top - line; y1 = Math.min(gone, box.bottom - line);
     }
-    const box = docBox(el, y), y0 = box.top - line;
-    return { a, b, y0, y1: Math.max(y0 + 1, Math.min(gone, box.bottom - line)) };
+    if (i === blocks.length - 1) y1 = Math.min(y1, foot);
+    y1 = Math.max(y0 + 1, y1);
+    const w = t.slice(1).map((_, k) => pace[k] || 1), all = w.reduce((m, n) => m + n, 0);
+    let at = y0;
+    w.forEach((n, k) => {
+      const to = k === w.length - 1 ? y1 : at + (y1 - y0) * n / all;
+      spans.push({ a: t[k], b: t[k + 1], y0: at, y1: to });
+      at = to;
+    });
   });
   // the lead: from the case's first sight (a quarter of the first stage in from its top, where it rests under
   // the head) to the first words held
   const first = spans[0], seen0 = halves[0].top + halves[0].h * 0.25 - vh;
   const lead = first && first.y0 > Math.max(0, seen0) + 1 ? { y0: Math.max(0, seen0), y1: first.y0, a: first.a, b: first.a + LEAD } : null;
   if (lead) first.a = lead.b;
-  G = { vh, nav, line, halves, spans, lead };
+  G = { vh, nav, line, halves, spans, lead, close: closing(spans, halves, nav, foot, y) };
+}
+// --- the close on a wide screen (Alex, 2026-12-02: the board at the foot "should be centered at least"): the set has
+// turned its last turn beside Build's words; as they leave, it moves from its six files to the middle of the page's
+// content, and from its place on the screen to the middle of what's left between the bar and the colophon at the
+// page's foot, made small enough to fit there, so the page closes on it. Measured with the rest, from offsets (a box
+// moved by a transform reports the same ones), and played as a transform on the last stage: a sum and a style a frame.
+// With reduced motion it stays where it stands
+const wide = matchMedia("(min-width: 1024px)");
+let moved = null;
+function closing(spans, halves, nav, foot, y) {
+  const i = stages.length - 1, s = stages[i], el = s && s.el, last = spans[spans.length - 1];
+  if (!el || reduced || !wide.matches || !last || foot <= last.y1 + 1) return null;
+  const stageBox = el.offsetParent && el.offsetParent.getBoundingClientRect(), wrap = el.parentElement.getBoundingClientRect();
+  if (!stageBox) return null;
+  const h = halves[i], at = Math.min(Math.max(h.top, foot + nav), h.bottom - h.h) - foot;  // the stage's top at the foot
+  const f = document.querySelector(".site-foot"), under = Math.min(tallest, f ? f.getBoundingClientRect().top + y - foot : tallest);
+  const w = el.offsetWidth, ht = el.offsetHeight, room = under - nav;
+  return { el, y0: last.y1, y1: foot, k: -1,
+    dx: (wrap.left + wrap.right) / 2 - (stageBox.left + el.offsetLeft + w / 2),
+    dy: (nav + under) / 2 - (at + el.offsetTop + ht / 2),
+    s: Math.min(1, room / Math.min(w, ht)) };  // the square the camera keeps whole, in the room left
+}
+function closeAt(y) {
+  const c = G.close;
+  if (!c) { if (moved) { moved.style.transform = ""; moved = null; } return; }
+  const u = Math.max(0, Math.min(1, (y - c.y0) / (c.y1 - c.y0))), k = u * u * (3 - 2 * u);
+  if (k === c.k) return;
+  c.k = k; moved = c.el;
+  c.el.style.transform = k ? `translate(${(c.dx * k).toFixed(1)}px, ${(c.dy * k).toFixed(1)}px) scale(${(1 + (c.s - 1) * k).toFixed(4)})` : "";
 }
 function timeline(y) {
   const { spans, lead } = G;
@@ -123,6 +170,7 @@ const draw = () => {
   if (!G) measure();
   const y = scrollY;
   T = timeline(y);
+  closeAt(y);
   const on = current(y), any = stages.some(s => nearby(s, y));
   for (const s of stages) if (!live || s !== on) still(s, T, y);
   for (const s of stages) if (!seen(s, y)) unghost(s);
@@ -186,9 +234,10 @@ let wake = () => {};
 const ask = () => { if (stage && !raf) raf = requestAnimationFrame(draw); };  // no stage on this page: no story
 addEventListener("scroll", ask, { passive: true });
 // the geometry again once a box of the story changes size (a font in, the words' hand row shown, a turned phone); the
-// window's height alone (a phone's toolbar) moves no box, as the story is laid out in svh
+// window's height alone (a phone's toolbar) moves no box, as the story is laid out in svh, but a window taller than
+// any yet moves the page's foot (the story's last part ends by it)
 const remeasure = () => { G = null; ask(); };
-addEventListener("resize", () => { if (G) G.vh = innerHeight; ask(); }, { passive: true });
+addEventListener("resize", () => { if (G) { G.vh = innerHeight; if (innerHeight > tallest) G = null; } ask(); }, { passive: true });
 if (stage) {
   const ro = new ResizeObserver(remeasure);
   stages.forEach(s => ro.observe(s.story));

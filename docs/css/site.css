@@ -696,11 +696,12 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
 .poster.s6 i{-webkit-mask-image:url(../img/story/s6-shadow.webp);mask-image:url(../img/story/s6-shadow.webp)}
 .poster.s7 i{-webkit-mask-image:url(../img/story/s7-shadow.webp);mask-image:url(../img/story/s7-shadow.webp)}
 .poster.s8 i{-webkit-mask-image:url(../img/story/s8-shadow.webp);mask-image:url(../img/story/s8-shadow.webp)}
-/* each block as long as its part of the story (the scroll is the set's only clock) */
+/* each block as long as its part of the story (the scroll is the set's only clock); Build's two parts with it, the
+   chariot taken apart and the set's last turn, so its words stay on the screen until the colophon comes */
 .story-half .chapter{--span:170svh;min-height:var(--span)}
 .story-half .ch-learn,.story-half .ch-play{--span:200svh}
 .story-half .ch-design{--span:140svh}
-.story-close{height:85svh}
+.story-half .ch-build{--span:230svh}
 /* the story's start: below the head, never over it (Alex, 2026-12-02: the case hanging over the card's lower edge read
    as a glitch on his iPhone). The stage begins just under the head's card, the case shut on the table in it, and the
    story moves the moment the case is in view: from its first sight to the Learn words held under or beside it, the case
@@ -722,12 +723,19 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
    moment the stage is (js/story.js maps each part to the scroll while its words are held) ------------------------ */
 @media(max-width:1023px){
   .story-half{--stage-h:40svh;--words-gap:10px;--mark-fs:clamp(54px,16vw,64px)}
-  /* the stage's ground: the words pass under it */
-  .story-stage{isolation:isolate}
-  .story-stage::before{background:var(--ground)}
+  /* the stage's ground: the words pass under it, and dissolve into it at its lower edge as the set's own view does at
+     its edges, never cut by a line (Alex, 2026-12-02: "roll off with a fade to nothing"). It is the page's own paint
+     (as the body's), faded out by a still mask over the stage's last few lines (eased; a mask reads only the alpha of
+     its currentcolor), inside the stage, so the words held under it are whole; nothing in it is drawn as the page
+     scrolls */
+  .story-stage{isolation:isolate;--fade:clamp(28px,calc(var(--stage-h) * .14),56px)}
+  .story-stage::before{background:var(--bg);
+    -webkit-mask-image:linear-gradient(currentcolor calc(100% - var(--fade)),color-mix(in srgb,currentcolor 84%,transparent) calc(100% - var(--fade) * .75),color-mix(in srgb,currentcolor 50%,transparent) calc(100% - var(--fade) * .5),color-mix(in srgb,currentcolor 16%,transparent) calc(100% - var(--fade) * .25),transparent);
+    mask-image:linear-gradient(currentcolor calc(100% - var(--fade)),color-mix(in srgb,currentcolor 84%,transparent) calc(100% - var(--fade) * .75),color-mix(in srgb,currentcolor 50%,transparent) calc(100% - var(--fade) * .5),color-mix(in srgb,currentcolor 16%,transparent) calc(100% - var(--fade) * .25),transparent)}
   .story-half .chapter{--span:170svh;padding-block:12px 28px}
   .story-half .ch-play{--span:190svh}
   .story-half .ch-design{--span:150svh}
+  .story-half .ch-build{--span:230svh}
   .story-half > :nth-child(2){padding-top:calc(var(--stage-h) + var(--words-gap))}  /* each half's first words start under its stage */
   .story-half .chapter > .wrap{min-height:var(--span)}
   .story-half .ch-words{display:block;position:sticky;top:calc(var(--nav-h) + var(--stage-h) + var(--words-gap))}
@@ -771,6 +779,10 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
 @media(min-width:1024px),(max-width:1023px) and (max-height:500px) and (orientation:landscape){
   .story-half > .chapter:last-child{padding-bottom:calc(var(--stage-h) * .45)}
 }
+/* and on a wide screen the story's last words have room to leave as the colophon comes, so the page closes on the set
+   over it, which moves to the middle as they go (js/story.js, the close): the colophon's top shows a little before
+   the words have gone, and they have gone by the page's foot */
+@media(min-width:1024px){.story-b > .chapter:last-child{padding-bottom:calc(var(--stage-h) - 160px)}}
 /* --- the river: a full-width band of a deeper brown between the story's two halves, 楚河 on one bank and 漢界 on the
    other, as on the board (src/i18n.py turns 漢 into 汉 on the Simplified pages). The nine files stop at the river,
    but for the two at the edges, which run through ------------------------------------------------------------- */

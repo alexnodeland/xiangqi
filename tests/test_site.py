@@ -494,11 +494,12 @@ def test_play_page_loads_nothing_3d_until_it_is_chosen():
 
 def test_landing_page_tells_one_story():
     """The landing page (V2, one object): the brown head with 象 growing up on its scale of four stops, then the story
-    in two halves around the river (楚河, 漢界, the nine files): Learn and Play, then Design and Build and the close.
-    Each half is a stage holding the set (js/story.js) and its chapters, each chapter its words (a mark over a rubbing
-    of a traced form, a heading, a button to its page) and the span of the story it plays, the spans running on from 0
-    to 7 without a gap; each stage's stills are the states inside its spans, the story's first loaded with the page and
-    the others named for later, every one on disk with its shadow's mask; and Build's hand on the chariot is there."""
+    in two halves around the river (楚河, 漢界, the nine files): Learn and Play, then Design and Build. Each half is a
+    stage holding the set (js/story.js) and its chapters, each chapter its words (a mark over a rubbing of a traced
+    form, a heading, a button to its page) and the span of the story it plays (Build's in two parts), the spans running
+    on from 0 to 7 without a gap; each stage's stills are the states inside its spans, the story's first loaded with the
+    page and the others named for later, every one on disk with its shadow's mask; and Build's hand on the chariot is
+    there."""
     from bs4 import BeautifulSoup
 
     for page in ("index.html", "zh-hant/index.html", "zh-hans/index.html"):
@@ -521,7 +522,7 @@ def test_landing_page_tells_one_story():
         for h in halves:
             blocks = h.select(":scope > [data-t]")
             spans += [tuple(float(x) for x in b["data-t"].split()) for b in blocks]
-            lo, hi = float(blocks[0]["data-t"].split()[0]), float(blocks[-1]["data-t"].split()[1])
+            lo, hi = float(blocks[0]["data-t"].split()[0]), float(blocks[-1]["data-t"].split()[-1])
             stage = h.select(":scope > .story-stage .story-obj")
             assert len(stage) == 1 and stage[0].get("role") == "img" and stage[0].get("aria-label"), page
             posters = stage[0].select(".poster[data-at]")
@@ -535,10 +536,102 @@ def test_landing_page_tells_one_story():
                 name = (i.get("src") or i["data-src"]).split("img/story/")[1]
                 assert (DOCS / "img" / "story" / name).exists(), name
                 assert (DOCS / "img" / "story" / name.replace(".webp", "-shadow.webp")).exists(), name
-        assert spans[0][0] == 0 and all(a[1] == b[0] for a, b in zip(spans, spans[1:])), (page, spans)
+        assert spans[0][0] == 0 and spans[-1][-1] == 7, (page, spans)
+        assert all(list(s) == sorted(s) and len(s) >= 2 for s in spans), (page, spans)
+        assert all(a[-1] == b[0] for a, b in zip(spans, spans[1:])), (page, spans)
         for ch in main.select("section.chapter"):
             words = ch.select_one(".ch-words")
             assert words.select_one(".head .say.mark") and words.select_one(".head h2"), (page, ch["id"])
             assert words.select_one(".head svg.rub use")["href"].startswith("#f-"), (page, ch["id"])
             assert [a["href"] for a in words.select("a.btn")] == [href[ch["id"]]], (page, ch["id"])
         assert soup.select_one("#build #handTurn") and soup.select_one("#build #handHint"), page
+
+
+def css_block(css, head):
+    """The body of the first at-rule or rule that starts with head, by its braces."""
+    i = css.index(head) + len(head)
+    depth, j = 1, i
+    while depth:
+        depth += {"{": 1, "}": -1}.get(css[j], 0)
+        j += 1
+    return css[i:j - 1]
+
+
+def test_story_never_ends_over_an_empty_page():
+    """Alex (2026-12-02, his iPhone): "Under the Build It section on the home page, there is a big blank section." The
+    story's last beats (the chariot taken apart, then the set turned slowly round as the colophon comes) once had a
+    block of their own with no words, an empty page under the stage. Now every block of the story is a chapter with its
+    words and its button, held on the screen for the whole of its part: Build plays both of the last parts, sharing its
+    held scroll between them by its data-pace (js/story.js), so its words stay until the story ends, and its room is
+    the largest; the story's last part ends by the page's foot at the latest."""
+    from bs4 import BeautifulSoup
+
+    for page in ("index.html", "zh-hant/index.html", "zh-hans/index.html"):
+        soup = BeautifulSoup((DOCS / page).read_text(encoding="utf-8"), "html.parser")
+        assert not soup.select(".story-close"), page
+        blocks = soup.select(".story-half [data-t]")
+        for b in blocks:  # no spacer: every block of the story has its words and its one button
+            assert b.name == "section" and "chapter" in b["class"], (page, b.get("class"))
+            assert b.select_one(".ch-words .head h2") and b.select_one(".ch-words a.btn"), (page, b.get("id"))
+        last = blocks[-1]
+        assert last["id"] == "build" and last["data-t"].split()[-1] == "7", page
+        stops, pace = last["data-t"].split(), last.get("data-pace", "").split()
+        assert len(stops) == 3 and len(pace) == len(stops) - 1 and all(float(w) > 0 for w in pace), (page, stops, pace)
+    css = (DOCS / "css" / "site.css").read_text(encoding="utf-8")
+    assert "story-close" not in css
+    span = re.compile(r"\.story-half \.ch-(\w+)(?:,[^{]*)?\{--span:(\d+)svh")
+    spans = lambda text: {m.group(1): int(m.group(2)) for m in span.finditer(text)}
+    at = css.index("@media(max-width:1023px){\n  .story-half{")  # the story on a phone
+    phone = css_block(css[at:], "@media(max-width:1023px){")
+    for where, found in (("wide", spans(css[:at])), ("phone", spans(phone))):
+        assert found.get("build", 0) > max(v for k, v in found.items() if k != "build"), (where, found)
+    js = (DOCS / "js" / "story.js").read_text(encoding="utf-8")
+    assert "el.dataset.pace" in js and "if (i === blocks.length - 1) y1 = Math.min(y1, foot);" in js
+
+
+def test_story_stage_fades_at_its_foot():
+    """Alex (2026-12-02, his iPhone): "when the text scrolls underneath the board animation, maybe it could roll off
+    with a fade to nothing, similar to how the edges of that board view do… It just looks abrupt the way it is now." On
+    a phone the words pass under the stage, whose ground hides them: it is the page's own paint (the body's, so no band
+    shows in any mode or colorway) faded out at its foot by a still mask (nothing drawn as the page scrolls), inside
+    the stage, so the words held just under it are whole. It is never a hard backdrop again."""
+    css = (DOCS / "css" / "site.css").read_text(encoding="utf-8")
+    body = re.search(r"\nbody\{([^}]*)\}", css).group(1)
+    assert "background:var(--bg)" in body
+    base = re.search(r"\n\.story-stage::before\{([^}]*)\}", css).group(1)
+    assert "inset:0" in base and "background" not in base  # the stage's own box, and nothing painted on a wide screen
+    at = css.index("@media(max-width:1023px){\n  .story-half{")  # the story on a phone
+    phone = css_block(css[at:], "@media(max-width:1023px){")
+    rule = css_block(phone, ".story-stage::before{")
+    assert "background:var(--bg)" in rule, rule
+    for prop in ("-webkit-mask-image", "mask-image"):
+        m = re.search(r"(?:^|[;\s])%s:(linear-gradient\((.*?)\))(?:;|$)" % re.escape(prop), rule, re.S)
+        assert m, (prop, rule)
+        stops = m.group(2)
+        assert stops.startswith("currentcolor calc(100% - var(--fade))") and stops.endswith("transparent"), stops
+    assert re.search(r"--fade:clamp\(\d+px,calc\(var\(--stage-h\) \* \.\d+\),\d+px\)", phone)
+    # every other ground the stage has is none (a phone on its side: the words stand beside it)
+    others = [m.group(1) for m in re.finditer(r"\.story-stage::before\{background:([^;}]*)", css)]
+    assert others and all(v in ("var(--bg)", "none") for v in others), others
+
+
+
+def test_story_closes_on_the_set_in_the_middle():
+    """Alex (2026-12-02, desktop): "When I scroll all the way to the bottom of the home screen and see the board full
+    screen, I think it's okay for that to be essentially our footer, but it should be centered at least." On a wide
+    screen the story's last words have room to leave as the colophon comes, and as they leave, js/story.js moves the
+    set from its six files to the middle of the content and of the room between the bar and the colophon at the page's
+    foot, made small enough to fit there: measured with the rest of the story (offsets, never a rect of the moved box)
+    and played as a transform, nothing read from the layout as the page scrolls; with reduced motion it stays put."""
+    css = (DOCS / "css" / "site.css").read_text(encoding="utf-8")
+    room = "@media(min-width:1024px){.story-b > .chapter:last-child{padding-bottom:calc(var(--stage-h) - 160px)}}"
+    assert room in css
+    js = (DOCS / "js" / "story.js").read_text(encoding="utf-8")
+    body = css_block(js, "function closing(spans, halves, nav, foot, y) {")
+    assert "reduced" in body and "wide.matches" in body and "el.offsetWidth" in body and "el.offsetLeft" in body
+    assert ".site-foot" in body and "Math.min(1, room /" in body
+    play = css_block(js, "function closeAt(y) {")
+    assert "getBoundingClientRect" not in play and "offset" not in play and "getComputedStyle" not in play
+    assert "style.transform" in play and "u * u * (3 - 2 * u)" in play
+    assert "closeAt(y);" in css_block(js, "const draw = () => {")
+    assert 'const wide = matchMedia("(min-width: 1024px)");' in js
