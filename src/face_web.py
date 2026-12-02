@@ -1,6 +1,7 @@
 """The printed board face, the pieces' tops and the ancient forms, for the website, as vector sheets:
 out/board/face.json (src/boardface.py) -> docs/data/board-face.svg, out/glyphs/<side>-<kind>.json (src/glyphs.py)
--> docs/data/tops.svg, and out/glyphs/forms.json (src/forms.py) -> docs/data/forms.svg.
+-> docs/data/tops.svg (and the studio's other sets of tops, out/glyphs/tops/<set>/ -> docs/data/tops-<set>.svg),
+and out/glyphs/forms.json (src/forms.py) -> docs/data/forms.svg.
 
     python3 -I src/face_web.py          (after `just art`; `just i18n` runs it, and keeps a sheet whose source isn't
                                          built, as on a machine without the art pipeline)
@@ -240,12 +241,32 @@ def glyph_rings(glyph):
             yield [tuple(p) for p in ring[:-1]]
 
 
-def load_glyphs():
-    """The fourteen tops' glyphs from out/glyphs, or None while any isn't built."""
-    paths = [os.path.join(GLYPHS, t + ".json") for t in TOPS]
+def load_glyphs(folder=GLYPHS):
+    """The fourteen tops' glyphs from out/glyphs (or one of the studio's sets, out/glyphs/tops/<set>), or None while any
+    isn't built."""
+    paths = [os.path.join(folder, t + ".json") for t in TOPS]
     if not all(os.path.exists(f) for f in paths):
         return None
     return {t: json.load(open(f, encoding="utf-8")) for t, f in zip(TOPS, paths)}
+
+
+def top_sets():
+    """The studio's other sets of tops, by name (src/glyphs.py TOP_SETS, read without running it): each one's sheet is
+    docs/data/tops-<set>.svg, made as tops.svg is, which a piece standing alone in the studio draws (js/piece.js)."""
+    import ast
+    tree = ast.parse(open(os.path.join(ROOT, "src", "glyphs.py"), encoding="utf-8").read())
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", None) == "TOP_SETS":
+            return list(ast.literal_eval(node.value))
+    raise KeyError("TOP_SETS not found in src/glyphs.py")
+
+
+def set_sheet(name):
+    return os.path.join(ROOT, "docs", "data", "tops-%s.svg" % name)
+
+
+def load_set(name):
+    return load_glyphs(os.path.join(GLYPHS, "tops", name))
 
 
 def tops_hash(glyphs):
@@ -411,6 +432,17 @@ def main():
             print("  tops: %d vertices -> %d at %.3f mm; %d bytes, %d gzipped; worst deviation %.4f mm"
                   % (before, after, TOPS_TOL_MM, len(text.encode()), len(gzip.compress(text.encode(), 9)),
                      tops_deviation(glyphs)))
+    for name in top_sets():
+        glyphs = load_set(name)
+        if glyphs is None:
+            print("face_web: out/glyphs/tops/%s isn't built (run just art); keeping %s"
+                  % (name, os.path.relpath(set_sheet(name), ROOT)))
+            continue
+        text = tops_sheet(glyphs)
+        write(set_sheet(name), text)
+        if report:
+            print("  tops-%s: %d bytes, %d gzipped; worst deviation %.4f mm" % (
+                name, len(text.encode()), len(gzip.compress(text.encode(), 9)), tops_deviation(glyphs)))
     forms = load_forms()
     if forms is None:
         print("face_web: out/glyphs/forms.json isn't built (run just art); keeping %s"

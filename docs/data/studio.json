@@ -117,6 +117,274 @@
    "where": "under"
   }
  ],
+ "tops": {
+  "_about": "The characters on the pieces' tops (docs/studio.html, \"Characters on the tops\"): each set's character and script for every top, by src/glyphs.py's ids. \"oldest\" is the released set (glyphs.py TOPS); the others are glyphs.py TOP_SETS, whose forms other than a piece's own top ship as docs/models/tops/<script>-<code point>.json (src/top_sets.py). A link or a saved design names its set as tops=<id>; none, or one unknown, is oldest. src/i18n.py adds each form file's hash to the website's copy; tests/test_studio.py holds these to glyphs.py.",
+  "sets": {
+   "oldest": {
+    "red-general": [
+     "帥",
+     "bronze"
+    ],
+    "red-advisor": [
+     "士",
+     "bronze"
+    ],
+    "red-elephant": [
+     "相",
+     "oracle"
+    ],
+    "red-chariot": [
+     "車",
+     "bronze"
+    ],
+    "red-horse": [
+     "馬",
+     "bronze"
+    ],
+    "red-canon": [
+     "火",
+     "oracle"
+    ],
+    "red-soldier": [
+     "兵",
+     "oracle"
+    ],
+    "black-general": [
+     "將",
+     "seal"
+    ],
+    "black-advisor": [
+     "士",
+     "bronze"
+    ],
+    "black-elephant": [
+     "象",
+     "oracle"
+    ],
+    "black-chariot": [
+     "車",
+     "oracle"
+    ],
+    "black-horse": [
+     "馬",
+     "oracle"
+    ],
+    "black-canon": [
+     "石",
+     "oracle"
+    ],
+    "black-soldier": [
+     "卒",
+     "bronze"
+    ]
+   },
+   "bronze": {
+    "red-general": [
+     "帥",
+     "bronze"
+    ],
+    "red-advisor": [
+     "士",
+     "bronze"
+    ],
+    "red-elephant": [
+     "相",
+     "seal"
+    ],
+    "red-chariot": [
+     "車",
+     "bronze"
+    ],
+    "red-horse": [
+     "馬",
+     "bronze"
+    ],
+    "red-canon": [
+     "炮",
+     "seal"
+    ],
+    "red-soldier": [
+     "兵",
+     "bronze"
+    ],
+    "black-general": [
+     "將",
+     "seal"
+    ],
+    "black-advisor": [
+     "士",
+     "bronze"
+    ],
+    "black-elephant": [
+     "象",
+     "bronze"
+    ],
+    "black-chariot": [
+     "車",
+     "bronze"
+    ],
+    "black-horse": [
+     "馬",
+     "bronze"
+    ],
+    "black-canon": [
+     "石",
+     "bronze"
+    ],
+    "black-soldier": [
+     "卒",
+     "bronze"
+    ]
+   },
+   "seal": {
+    "red-general": [
+     "帥",
+     "seal"
+    ],
+    "red-advisor": [
+     "士",
+     "seal"
+    ],
+    "red-elephant": [
+     "相",
+     "seal"
+    ],
+    "red-chariot": [
+     "車",
+     "seal"
+    ],
+    "red-horse": [
+     "馬",
+     "seal"
+    ],
+    "red-canon": [
+     "炮",
+     "seal"
+    ],
+    "red-soldier": [
+     "兵",
+     "seal"
+    ],
+    "black-general": [
+     "將",
+     "seal"
+    ],
+    "black-advisor": [
+     "士",
+     "seal"
+    ],
+    "black-elephant": [
+     "象",
+     "seal"
+    ],
+    "black-chariot": [
+     "車",
+     "seal"
+    ],
+    "black-horse": [
+     "馬",
+     "seal"
+    ],
+    "black-canon": [
+     "石",
+     "seal"
+    ],
+    "black-soldier": [
+     "卒",
+     "seal"
+    ]
+   },
+   "modern": {
+    "red-general": [
+     "帥",
+     "modern"
+    ],
+    "red-advisor": [
+     "仕",
+     "modern"
+    ],
+    "red-elephant": [
+     "相",
+     "modern"
+    ],
+    "red-chariot": [
+     "俥",
+     "modern"
+    ],
+    "red-horse": [
+     "傌",
+     "modern"
+    ],
+    "red-canon": [
+     "炮",
+     "modern"
+    ],
+    "red-soldier": [
+     "兵",
+     "modern"
+    ],
+    "black-general": [
+     "將",
+     "modern"
+    ],
+    "black-advisor": [
+     "士",
+     "modern"
+    ],
+    "black-elephant": [
+     "象",
+     "modern"
+    ],
+    "black-chariot": [
+     "車",
+     "modern"
+    ],
+    "black-horse": [
+     "馬",
+     "modern"
+    ],
+    "black-canon": [
+     "砲",
+     "modern"
+    ],
+    "black-soldier": [
+     "卒",
+     "modern"
+    ]
+   }
+  },
+  "forms": {
+   "bronze-5175": "0cf4e90b4d",
+   "bronze-77f3": "d556cb469f",
+   "bronze-8c61": "4223e512d9",
+   "bronze-8eca": "b4d4da1e41",
+   "bronze-99ac": "e5d347286e",
+   "modern-4ed5": "4dc8a712ba",
+   "modern-4fe5": "0d21db5e5e",
+   "modern-508c": "a0f2a12c3a",
+   "modern-5175": "f2d5f6fa3b",
+   "modern-5352": "8f239a89cd",
+   "modern-58eb": "b696d8f960",
+   "modern-5c07": "92b47d42aa",
+   "modern-5e25": "b372a1abe2",
+   "modern-70ae": "8ce360d2b8",
+   "modern-76f8": "268d133c8c",
+   "modern-7832": "1b31ff6343",
+   "modern-8c61": "f8300fff27",
+   "modern-8eca": "7e8a6ec3fe",
+   "modern-99ac": "f97e3463a0",
+   "seal-5175": "b00a89367a",
+   "seal-5352": "4f4890c9e1",
+   "seal-58eb": "949dedd39a",
+   "seal-5e25": "e427ae3232",
+   "seal-70ae": "e4f0b02f8d",
+   "seal-76f8": "3417ed597b",
+   "seal-77f3": "26485c0604",
+   "seal-8c61": "0e05d4f933",
+   "seal-8eca": "7734e179d0",
+   "seal-99ac": "de2f1f1d2c"
+  }
+ },
  "no_fine_nozzle": {
   "lines": [
    "PLA Wood",

@@ -21,6 +21,8 @@ import json
 import os
 import subprocess
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from PIL import Image
@@ -61,6 +63,67 @@ TOPS = {
     "black-soldier": ("卒", "bronze", "卒, bronze: 衣 with an added stroke (oracle 卒 is disputed)"),
 }
 
+# The other tops the studio can print (docs/studio.html, "Characters on the tops"), each a set of fourteen in the same
+# form as TOPS, which is the set the studio starts from ("oldest"). A scripted set is that script's column of LINEAGE
+# below (bronze 1, seal 2), so a top and its well floor agree; where the column has no traced form, the set says what it
+# takes instead. Where both sides share a character in one script the two tops are the same, as on the Song dynasty's
+# bronze xiangqi coins, and only the colours tell the sides apart. "modern" is the characters a set carries today, in
+# the regular script of the site's own font (MODERN_TOPS_FONT). tests/test_studio.py holds the studio's sets to these,
+# and tests/test_data.py the scripted sets to LINEAGE.
+TOP_SETS = {
+    "bronze": {
+        "red-general": ("帥", "bronze", "帥, bronze"),
+        "black-general": ("將", "seal", "將, Qin seal: no bronze 將 is traced"),
+        "red-advisor": ("士", "bronze", "士, bronze: the meaning-bearing part of 仕"),
+        "black-advisor": ("士", "bronze", "士, bronze: an axe blade"),
+        "red-elephant": ("相", "seal", "相, seal, composed from traced 木 + 目 as in CUHK's 小篆; no bronze 相 traced"),
+        "black-elephant": ("象", "bronze", "象, bronze"),
+        "red-chariot": ("車", "bronze", "車, bronze (俥 has no ancient form)"),
+        "black-chariot": ("車", "bronze", "車, bronze"),
+        "red-horse": ("馬", "bronze", "馬, bronze (傌 is a borrowed later character)"),
+        "black-horse": ("馬", "bronze", "馬, bronze"),
+        "red-canon": ("炮", "seal", "炮, seal: first written in seal (說文); the bronze 火 is mostly reconstructed"),
+        "black-canon": ("石", "bronze", "石, bronze: the stone in 砲 (a stone-throwing catapult)"),
+        "red-soldier": ("兵", "bronze", "兵, bronze: two hands gripping an axe/adze"),
+        "black-soldier": ("卒", "bronze", "卒, bronze: 衣 with an added stroke"),
+    },
+    "seal": {
+        "red-general": ("帥", "seal", "帥, seal"),
+        "black-general": ("將", "seal", "將, Qin seal"),
+        "red-advisor": ("士", "seal", "士, seal: the meaning-bearing part of 仕"),
+        "black-advisor": ("士", "seal", "士, seal"),
+        "red-elephant": ("相", "seal", "相, seal, composed from traced 木 + 目 as in CUHK's 小篆"),
+        "black-elephant": ("象", "seal", "象, seal"),
+        "red-chariot": ("車", "seal", "車, seal (俥 has no ancient form)"),
+        "black-chariot": ("車", "seal", "車, seal"),
+        "red-horse": ("馬", "seal", "馬, seal (傌 is a borrowed later character)"),
+        "black-horse": ("馬", "seal", "馬, seal"),
+        "red-canon": ("炮", "seal", "炮, seal (說文)"),
+        "black-canon": ("石", "seal", "石, seal: the stone in 砲 (a stone-throwing catapult)"),
+        "red-soldier": ("兵", "seal", "兵, seal"),
+        "black-soldier": ("卒", "seal", "卒, seal"),
+    },
+    "modern": {
+        "red-general": ("帥", "modern", "帥, regular script"),
+        "black-general": ("將", "modern", "將, regular script"),
+        "red-advisor": ("仕", "modern", "仕, regular script"),
+        "black-advisor": ("士", "modern", "士, regular script"),
+        "red-elephant": ("相", "modern", "相, regular script"),
+        "black-elephant": ("象", "modern", "象, regular script"),
+        "red-chariot": ("俥", "modern", "俥, regular script"),
+        "black-chariot": ("車", "modern", "車, regular script"),
+        "red-horse": ("傌", "modern", "傌, regular script"),
+        "black-horse": ("馬", "modern", "馬, regular script"),
+        "red-canon": ("炮", "modern", "炮, regular script"),
+        "black-canon": ("砲", "modern", "砲, regular script"),
+        "red-soldier": ("兵", "modern", "兵, regular script"),
+        "black-soldier": ("卒", "modern", "卒, regular script"),
+    },
+}
+# the regular script's tops: LXGW WenKai TC, the site's own font, cut to the fourteen characters as Google Fonts serves
+# it (OFL, fonts/LICENSE-LXGW-WenKai-TC.txt; provenance in ref/glyphs/SOURCES.md)
+MODERN_TOPS_FONT = os.path.join(ROOT, "fonts", "LXGWWenKaiTC-Bold-pieces.ttf")
+
 checks = []
 warnings = []
 
@@ -73,7 +136,7 @@ def check(name, ok, detail=""):
 def render(char, script):
     """Ink mask of a tracing, True = ink, at RENDER px on the longer side."""
     src = os.path.join(GLY, "%s-%s.svg" % (char, script))
-    png = os.path.join(OUT, ".tmp-%s-%s.png" % (char, script))
+    png = os.path.join(OUT, ".tmp-%s-%s-%d.png" % (char, script, threading.get_ident()))  # the sets render in threads
     subprocess.run(["rsvg-convert", "-a", "-w", str(RENDER), "-h", str(RENDER), "-b", "white", src, "-o", png],
                    check=True)
     img = np.asarray(Image.open(png).convert("L"))
@@ -87,22 +150,50 @@ def crop(mask):
 
 
 EYE_TILT, EYE_H, EYE_Y0 = -78, 0.80, 0.18  # matched by eye to CUHK's image of E357
+# 相 in each script it is composed in: the eye's tilt (degrees), its height as a share of the tree's, and how far down
+# the tree its top sits. The seal's are measured off the 小篆 CUHK shows for 相 (its 康熙字典 drawing): the eye upright,
+# a little over half the tree's height, in its upper part.
+XIANG = {"oracle": (EYE_TILT, EYE_H, EYE_Y0), "seal": (0, 0.58, 0.15)}
 
 
-def compose_xiang():
-    """Oracle-bone 相 from traced 木 and 目: tree on the left, the eye stood on end to its right
-    (CUHK E357). The eye is about two thirds of the tree's height and sits in its upper part."""
-    tree, eye = crop(render("木", "oracle")), crop(render("目", "oracle"))
-    eye = crop(ndimage.rotate(eye.astype(float), EYE_TILT, reshape=True, order=1) > 0.5)
+def compose_xiang(script="oracle"):
+    """相 from traced 木 and 目 of one script: the tree on the left, the eye to its right, placed as one inscription
+    places them (XIANG). Oracle bone: CUHK E357, the eye stood on end, about two thirds of the tree's height, in its
+    upper part. Seal: the 小篆 CUHK shows, the eye upright. Scaled as a whole, never squeezed."""
+    tilt, eye_h, eye_y0 = XIANG[script]
+    tree, eye = crop(render("木", script)), crop(render("目", script))
+    if tilt:
+        eye = crop(ndimage.rotate(eye.astype(float), tilt, reshape=True, order=1) > 0.5)
     h = tree.shape[0]
-    scale = EYE_H * h / eye.shape[0]  # E357: the tilted eye spans most of the tree's height
+    scale = eye_h * h / eye.shape[0]  # E357: the tilted eye spans most of the tree's height
     eye = crop(ndimage.zoom(eye.astype(float), scale, order=1) > 0.5)
     gap = int(0.03 * h)
     canvas = np.zeros((h, tree.shape[1] + gap + eye.shape[1]), dtype=bool)
     canvas[:, :tree.shape[1]] |= tree
-    y0 = int(EYE_Y0 * h)
+    y0 = int(eye_y0 * h)
     canvas[y0:y0 + eye.shape[0], tree.shape[1] + gap:] |= eye[:h - y0]
     return canvas
+
+
+def kai_mask(ch):
+    """Ink mask of a character in the regular script of MODERN_TOPS_FONT, its em RENDER px, as a tracing is drawn."""
+    from PIL import ImageDraw, ImageFont
+    font = ImageFont.truetype(MODERN_TOPS_FONT, RENDER, layout_engine=ImageFont.Layout.BASIC)  # as textpoly.py
+    # a character the font lacks draws as its empty box (.notdef), silently: the same ink as a private-use one
+    if font.getmask(ch).getbbox() is None or bytes(font.getmask(ch)) == bytes(font.getmask("")):
+        raise ValueError("%s has no %s" % (os.path.basename(MODERN_TOPS_FONT), ch))
+    im = Image.new("L", (RENDER * 3 // 2, RENDER * 3 // 2), 255)
+    ImageDraw.Draw(im).text((RENDER // 4, RENDER // 8), ch, font=font, fill=0)
+    return crop(np.asarray(im) < 128)
+
+
+def top_mask(char, script):
+    """The ink of a top: a tracing, 相 composed from its traced parts, or the regular script's character."""
+    if script == "modern":
+        return kai_mask(char)
+    if char == "相":
+        return compose_xiang(script)
+    return crop(render(char, script))
 
 
 def enclosing(mask):
@@ -215,9 +306,11 @@ def preview(path, polys, size_mm, bg, fg, disc=True):
 
 
 report = {}
+made = {}  # (char, script) -> (polygons, stats): each form is made once, and the studio's sets reuse today's
 for tid, (char, script, what) in TOPS.items():
     mask = compose_xiang() if tid == "red-elephant" else crop(render(char, script))
     polys, st = make_glyph(mask, TOP_D / 2, nozzle=PIECE_NOZZLE)  # the pieces print with 0.2 mm hotends
+    made[(char, script)] = (polys, st)
     with open(os.path.join(OUT, tid + ".json"), "w") as fh:
         json.dump({"id": tid, "char": char, "script": script, "what": what, "top_d": TOP_D,
                    "polygons": [mapping(p) for p in polys]}, fh, ensure_ascii=False)
@@ -226,6 +319,26 @@ for tid, (char, script, what) in TOPS.items():
             (235, 232, 224) if black else (20, 20, 20))
     report[tid] = dict(what=what, **st)
     glyph_checks(tid, st, TOP_D / 2)
+
+# The studio's other sets (TOP_SETS), through the same pipeline and the same checks as today's tops, each check named
+# for its set: out/glyphs/tops/<set>/<id>.json, and a preview beside it. The forms no set shares with today's are made
+# in threads (the raster work runs outside Python's lock), each once however many tops it serves.
+todo = sorted({(c, s) for tops in TOP_SETS.values() for c, s, _ in tops.values()} - set(made))
+with ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
+    made.update(zip(todo, pool.map(lambda f: make_glyph(top_mask(*f), TOP_D / 2, nozzle=PIECE_NOZZLE), todo)))
+set_report = {}
+for name, tops in TOP_SETS.items():
+    os.makedirs(os.path.join(OUT, "tops", name), exist_ok=True)
+    for tid, (char, script, what) in tops.items():
+        polys, st = made[(char, script)]
+        with open(os.path.join(OUT, "tops", name, tid + ".json"), "w") as fh:
+            json.dump({"id": tid, "set": name, "char": char, "script": script, "what": what, "top_d": TOP_D,
+                       "polygons": [mapping(p) for p in polys]}, fh, ensure_ascii=False)
+        black = tid.startswith("black")
+        preview(os.path.join(OUT, "tops", name, tid + ".png"), polys, 17.84,
+                (40, 40, 40) if black else (225, 222, 214), (235, 232, 224) if black else (20, 20, 20))
+        set_report.setdefault(name, {})[tid] = dict(what=what, **st)
+        glyph_checks("%s %s" % (name, tid), st, TOP_D / 2)
 
 # icons for the move guide on the lid: the same tops at 11 mm, inside a ring like a piece's face
 ICON_R = 4.6
@@ -331,7 +444,8 @@ with open(os.path.join(OUT, "report.json"), "w") as fh:
                           "BOARD_NOZZLE": BOARD_NOZZLE, "LIN_R": LIN_R,
                           "LIN_FLOOR_R": LIN_FLOOR_R, "LIN_OFF": LIN_OFF,
                           "LIN_APART": LIN_APART},
-               "tops": report, "icons": icon_report, "lineage": lineage_report, "warnings": warnings,
+               "tops": report, "top_sets": set_report, "icons": icon_report, "lineage": lineage_report,
+               "warnings": warnings,
                "checks": checks, "failed": sum(not c["ok"] for c in checks)}, fh, ensure_ascii=False, indent=1)
 print("checks: %d passed, %d failed" % (sum(c["ok"] for c in checks), sum(not c["ok"] for c in checks)))
 sys.exit(1 if any(not c["ok"] for c in checks) else 0)

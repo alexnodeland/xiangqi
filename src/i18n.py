@@ -194,7 +194,8 @@ MODULE_IMPORTS = {"js/piece.js": [], "js/charcard.js": ["js/piece.js"],
                   "js/review.js": ["js/moves.js", "js/advise.js"],
                   "js/play.js": ["js/moves.js", "js/try-moves.js", "js/play-worker.js", "js/play3d.js", "js/advise.js",
                                  "js/advisor.js", "js/play-state.js", "js/review.js", "js/charcard.js"],
-                  "js/studio.js": ["js/design.js", "js/piece.js"],
+                  "js/tops.js": [], "js/threemf.js": ["js/tops.js"], "js/studio-download.js": ["js/threemf.js"],
+                  "js/studio.js": ["js/design.js", "js/piece.js", "js/tops.js"],
                   "js/loops.js": ["js/design.js"], "js/renders.js": ["js/design.js", "js/loops.js"],
                   "js/story.js": ["js/design.js", "js/loops.js"],
                   "js/terms.js": ["js/renders.js"], "js/bar.js": ["js/design.js"]}
@@ -202,7 +203,8 @@ MODULE_IMPORTS = {"js/piece.js": [], "js/charcard.js": ["js/piece.js"],
 
 # data a module names by its address, stamped the same way: the printed board face and the tops' glyphs every 2D
 # board and every piece standing alone draw from (src/face_web.py), named for every page's <use> elements
-MODULE_DATA = {"js/try-moves.js": ["data/board-face.svg"], "js/piece.js": ["data/tops.svg"],
+MODULE_DATA = {"js/try-moves.js": ["data/board-face.svg"],
+               "js/piece.js": ["data/tops.svg", "data/tops-bronze.svg", "data/tops-seal.svg", "data/tops-modern.svg"],
                "js/charcard.js": ["data/forms.svg"]}
 
 
@@ -522,6 +524,10 @@ def studio_data():
     for theme in studio["themes"]:
         theme["name_zh_hans"] = keep(to_simplified(theme["name_zh"]))
         theme["name_zh"] = keep(theme["name_zh"])
+    # each top form's file (src/top_sets.py) by the hash of its contents, so a remade form is never served stale
+    forms = os.path.join(DOCS, "models", "tops")
+    studio["tops"]["forms"] = {f[:-5]: digest(open(os.path.join(forms, f), "rb").read())
+                               for f in sorted(os.listdir(forms)) if f.endswith(".json")}
     out[os.path.join(DOCS, "data", "studio.json")] = json.dumps(studio, ensure_ascii=False, indent=1) + "\n"
     return out
 

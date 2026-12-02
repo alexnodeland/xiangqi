@@ -390,7 +390,7 @@ window.XQ_HEAR = (() => {
       map.textContent = JSON.stringify(THREE_MAP);
       document.head.append(map);
     }
-    import("./renders.js?v=2790595fa9").then(m => m.start({ forAll: RENDERS_FOR_ALL })).catch(() => videos().forEach(release));
+    import("./renders.js?v=8ec143b461").then(m => m.start({ forAll: RENDERS_FOR_ALL })).catch(() => videos().forEach(release));
   };
   if (want()) go();
   else {  // a design saved or shown later: on this page (design.js) or in another tab (the studio's)

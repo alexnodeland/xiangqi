@@ -332,7 +332,7 @@ const wanted = storage => {
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: no design */ }
 let started = null;
-const design = () => import("./design.js?v=c8fe28595e");
+const design = () => import("./design.js?v=c2b3223df3");
 const begin = () => started || (started = design().then(D => D.start().then(() => D)));
 if (store && wanted(store)) begin().catch(() => {});
 else if (store) {  // a design made in the studio in another tab, while this page is open
@@ -364,7 +364,7 @@ async function build() {
   const my = gen;
   const ROOT = document.documentElement.dataset.root || "";
   cells = cells || fetch(ROOT + "renders/fold/cells.json").then(r => r.json());
-  const [{ stand, SWEEP }, L, c] = await Promise.all([import("./loops.js?v=df31b490ff"), look(), cells]);
+  const [{ stand, SWEEP }, L, c] = await Promise.all([import("./loops.js?v=bb5bd21051"), look(), cells]);
   if (my !== gen) return;
   // while the set wears the studio's other colorways, from the first wipe out of the reader's own to the last back in
   sweepSpan = [SWEEP[0] + SWEEP[1] * SWEEP[2], SWEEP[0] + SWEEP[1] * (L.sweep.length + 1)];
@@ -473,7 +473,7 @@ if (stage) {
     const fold = el.dataset.shot === "fold";  // its pieces in their wells (the cells), as the story's
     if (fold) cells = cells || fetch((document.documentElement.dataset.root || "") + "renders/fold/cells.json").then(r => r.json())
       .catch(e => { cells = null; throw e; });
-    const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=df31b490ff"), look(), fold ? cells : null]);
+    const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=bb5bd21051"), look(), fold ? cells : null]);
     if (my !== tok) return;
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");

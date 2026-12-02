@@ -242,6 +242,14 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 .feat .hint{font-size:13.5px;line-height:1.45;color:var(--ink-soft)}
 @media(hover:hover){.feat:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}}
 .feat:active{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+/* the characters on the tops: the same rows as one choice, a round radio where a switch stands, chosen as the switch
+   is on (filled in the act colour, edged at 3:1 on the ground, its dot in the colour that reads on it) */
+.feat.pick input{width:26px;height:26px;margin-right:10px;border-radius:50%;background:transparent}
+.feat.pick input::before{top:6.5px;left:6.5px;width:10px;height:10px;background:var(--on-act);box-shadow:none;transform:scale(0)}
+.feat.pick input:checked{background:var(--act);border-color:var(--act-edge)}
+.feat.pick input:checked::before{transform:scale(1);background:var(--on-act)}
+.feat.pick input:focus-visible{border-radius:50%}
+.picknote{margin:var(--sp-2) 0 0;font-size:13.5px;line-height:1.45}
 
 /* --- the last step: the files as a kit, on the board's face ---------------------------------------------------- */
 .kit{margin-bottom:clamp(28px,4vw,64px);position:relative;overflow:clip}

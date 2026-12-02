@@ -163,6 +163,11 @@ def test_site_copies_of_the_studio_data():
     site = json.loads((DOCS / "data" / "studio.json").read_text(encoding="utf-8"))
     for t in site["themes"]:
         assert t.pop("name_zh_hans"), t["id"]
+    # and each top form's file by its hash (src/i18n.py), so a remade form is never served stale
+    import hashlib
+    forms = site["tops"].pop("forms")
+    files = sorted((DOCS / "models" / "tops").glob("*.json"))
+    assert forms == {f.stem: hashlib.sha256(f.read_bytes()).hexdigest()[:10] for f in files}, "run `just i18n`"
     assert site == STUDIO
 
 
@@ -271,7 +276,7 @@ def test_the_studio_scripts_parse_as_modules(tmp_path):
     node = shutil.which("node")
     if not node:
         pytest.skip("no node")
-    for f in ("studio.js", "studio-download.js", "threemf.js"):
+    for f in ("studio.js", "studio-download.js", "threemf.js", "tops.js"):
         copy = tmp_path / (f[:-3] + ".mjs")
         copy.write_text((DOCS / "js" / f).read_text(encoding="utf-8"), encoding="utf-8")
         run = subprocess.run([node, "--check", str(copy)], capture_output=True, text=True)
@@ -285,3 +290,69 @@ def test_the_stage_is_lit_as_every_object_on_the_site():
     loops = rig.search((DOCS / "js" / "loops.js").read_text(encoding="utf-8")).group(1)
     studio = rig.search((DOCS / "js" / "studio.js").read_text(encoding="utf-8")).group(1)
     assert studio == loops
+
+
+def glyphs_literal(name):
+    import ast
+    tree = ast.parse((ROOT / "src" / "glyphs.py").read_text(encoding="utf-8"))
+    return next(ast.literal_eval(n.value) for n in tree.body
+                if isinstance(n, ast.Assign) and any(getattr(t, "id", None) == name for t in n.targets))
+
+
+def test_the_sets_of_tops_are_glyphs_own():
+    """The characters on the tops: data/studio.json's sets are src/glyphs.py's (the oldest is TOPS, the others
+    TOP_SETS), by character and script, and js/tops.js names the same sets in the same order. The page's radios are
+    the sets, the oldest checked; a link writes its set only when it isn't the oldest, and reads any other as it."""
+    tops, others = glyphs_literal("TOPS"), glyphs_literal("TOP_SETS")
+    sets = STUDIO["tops"]["sets"]
+    assert list(sets) == ["oldest", *others]
+    for name, src in [("oldest", tops), *others.items()]:
+        assert sets[name] == {k: list(v[:2]) for k, v in src.items()}, name
+    js = (DOCS / "js" / "tops.js").read_text(encoding="utf-8")
+    assert json.loads(re.search(r"export const SETS = (\[[^\]]*\]);", js).group(1)) == list(sets)
+    html = studio_page()
+    radios = re.findall(r'<input type="radio" name="tops" value="([a-z]+)"( checked)?>', html)
+    assert [r[0] for r in radios] == list(sets) and [bool(r[1]) for r in radios] == [True, False, False, False]
+    studio = (DOCS / "js" / "studio.js").read_text(encoding="utf-8")
+    assert 'if (design.tops !== TS.DEFAULT) p.set("tops", design.tops);' in studio
+    assert 'tops: TS.setOf(p.get("tops"))' in studio
+
+
+def test_every_shipped_form_is_one_a_set_needs():
+    """docs/models/tops holds exactly the forms some set puts on a piece in place of its own top (src/top_sets.py)."""
+    tops, others = glyphs_literal("TOPS"), glyphs_literal("TOP_SETS")
+    need = {"%s-%04x" % (s, ord(c)) for st in others.values() for tid, (c, s, _) in st.items()
+            if (c, s) != tops[tid][:2]}
+    have = {f.stem for f in (DOCS / "models" / "tops").glob("*.json")}
+    assert have == need, sorted(have ^ need)
+
+
+def test_each_shipped_form_is_its_sets_drawn_top():
+    """docs/models/tops (src/top_sets.py, FreeCAD) and docs/data/tops-<set>.svg (src/face_web.py) are made from the same
+    out/glyphs/tops outlines by two steps: each form's glyph, as shipped, covers the same box as its top in every set
+    sheet that draws it, within the sheet's tolerance (a glyph remade without `just top-sets` fails here)."""
+    tops, others = glyphs_literal("TOPS"), glyphs_literal("TOP_SETS")
+    for name, st in others.items():
+        sheet = (DOCS / "data" / ("tops-%s.svg" % name)).read_text(encoding="utf-8")
+        for tid, (c, s, _) in st.items():
+            if (c, s) == tops[tid][:2]:
+                continue
+            form = json.loads((DOCS / "models" / "tops" / ("%s-%04x.json" % (s, ord(c)))).read_text(encoding="utf-8"))
+            p = list(form["glyph"]["p"])
+            for i in range(2, len(p)):
+                p[i] += p[i - 2]
+            xs, ys = [v / 10 for v in p[0::2]], [v / 10 for v in p[1::2]]  # micrometres -> the sheet's hundredths
+            d = re.search(r'<g id="%s"><path class="a" fill-rule="evenodd" d="([^"]*)"/></g>' % tid, sheet).group(1)
+            sx, sy = [], []
+            for sub in re.findall(r"M[^M]*", d):
+                head, _, steps = sub[1:].rstrip("z").partition("l")
+                x, y = map(int, re.findall(r"-?\d+", head))
+                sx.append(x)
+                sy.append(y)
+                nums = list(map(int, re.findall(r"-?\d+", steps)))
+                for dx, dy in zip(nums[::2], nums[1::2]):
+                    x, y = x + dx, y + dy
+                    sx.append(x)
+                    sy.append(y)
+            got, want = (min(xs), min(ys), max(xs), max(ys)), (min(sx), min(sy), max(sx), max(sy))
+            assert all(abs(a - b) <= 3 for a, b in zip(got, want)), (name, tid, got, want)

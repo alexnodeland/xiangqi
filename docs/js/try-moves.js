@@ -12,7 +12,7 @@
 // Every sentence and name this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json
 // "js" (tests/moves.test.mjs checks every one).
 import { SCENARIOS, analyse, explain, pieceAt, play, reachable } from "./moves.js?v=5b13de99b0";
-import { MM, PIECE, TOPS, icon, piece, rim, topId } from "./piece.js?v=dc8c1fb9e9";
+import { MM, PIECE, TOPS, icon, piece, rim, topId } from "./piece.js?v=a36dd96f6c";
 
 export const ROOT = document.documentElement.dataset.root || "";
 export const LANG = window.XQ_LANG || "en", EN = LANG === "en";
@@ -57,7 +57,7 @@ const wanted = storage => {
 };
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: no design */ }
-const withDesign = () => import("./design.js?v=c8fe28595e").then(m => m.start()).catch(() => {});
+const withDesign = () => import("./design.js?v=c2b3223df3").then(m => m.start()).catch(() => {});
 if (store && wanted(store)) {
   lookNow(store, document.documentElement, window);
   withDesign();

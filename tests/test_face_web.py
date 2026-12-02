@@ -100,6 +100,28 @@ def test_tops_sheet_holds_every_top():
     assert "data/tops.svg?v=%s`" % own in piece, "run `just i18n`"
 
 
+@pytest.mark.parametrize("name", fw.top_sets())
+def test_set_sheets_are_the_built_glyphs(name):
+    """Each of the studio's other sets of tops (src/glyphs.py TOP_SETS) has its sheet, docs/data/tops-<set>.svg, made
+    as tops.svg is from out/glyphs/tops/<set> (a stale one fails; rebuilt on other hardware, the same tolerance), with
+    every top, small, and named by js/piece.js by its hash as served."""
+    text = Path(fw.set_sheet(name)).read_text(encoding="utf-8")
+    assert re.findall(r'<g id="([a-z-]+)">', text) == fw.TOPS
+    assert len(gzip.compress(text.encode("utf-8"), 9)) < 30_000
+    piece = (ROOT / "docs" / "js" / "piece.js").read_text(encoding="utf-8")
+    own = hashlib.sha256(text.encode("utf-8")).hexdigest()[:10]
+    assert "data/tops-%s.svg?v=%s`" % (name, own) in piece, "run `just i18n`"
+    g = fw.load_set(name)
+    if g is None:
+        pytest.skip("out/glyphs/tops/%s not built" % name)
+    fresh = fw.tops_sheet(g)
+    if re.search(r'data-source="sha256:([0-9a-f]{64})"', text).group(1) == fw.tops_hash(g):
+        assert fresh == text, "the same glyphs made a different sheet: run `just i18n`"
+    else:
+        gap = fw.difference(fresh, text)
+        assert gap <= 0.035, "out/glyphs/tops/%s changed since its sheet was made (%.3f mm)" % (name, gap)
+
+
 FORMS = (ROOT / "docs" / "data" / "forms.svg").read_text(encoding="utf-8")
 
 

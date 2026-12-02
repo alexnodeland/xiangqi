@@ -35,12 +35,12 @@
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
 import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=5b13de99b0";
-import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=284fb9347f";
+import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=f46fc007dc";
 import { card as cardOf, closing, focusAfter, hinted as hintedState, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=98fd234cc7";
 import { ideasOfChoice } from "./advise.js?v=9a46da5882";
 import * as advisor from "./advisor.js?v=3f873a6235";
 import * as review from "./review.js?v=09acf8d15e";
-import { hook } from "./charcard.js?v=593f5dfa06";
+import { hook } from "./charcard.js?v=5ae6ebefa7";
 
 const HANS = LANG === "zh-Hans";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
@@ -1776,7 +1776,7 @@ function load3d() {
     note.hidden = false;
     note.textContent = t("Loading the 3D board…");
     const box = field.querySelector(".play3d");
-    loading3d = import("./play3d.js?v=345dd0c6e3").then(m => m.start(box, {
+    loading3d = import("./play3d.js?v=50c1bbfe17").then(m => m.start(box, {
       root: ROOT, reduced: REDUCE.matches, onTap: (x, y) => choose(x, y, false), onFrame: numbers,
       onProgress: f => { note.textContent = fill(t("Loading the 3D board: {p}%"), { p: Math.round(f * 100) }); },
     })).then(v => { view3d = v; v.draw(marks()); note.hidden = true; return v; }, e => { note.hidden = true; loading3d = null; throw e; });

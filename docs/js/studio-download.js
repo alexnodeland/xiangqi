@@ -1,10 +1,11 @@
 // The studio's download: the three print files made to the design on the page (docs/js/threemf.js).
 // Each starts from the release's 3MF with project settings, which the site carries in print/ (the Pages workflow
 // copies them from the release named in pyproject.toml), so a download is the released geometry with your colours in
-// its three filament slots and your inscriptions left in or out. Nothing leaves the browser.
+// its three filament slots and your inscriptions left in or out, and, for a set of tops other than the released one, the
+// pieces' tops swapped for that set's, made for print as the released ones were. Nothing leaves the browser.
 // The kit's markup is the page's own (studio.html #studioDownload: each file, what it takes, its button); this only
 // makes the file when its button is pressed.
-import { rewrite3mf } from "./threemf.js";
+import { rewrite3mf } from "./threemf.js?v=77474bd37e";
 
 const ROOT = document.documentElement.dataset.root || "";
 const T = window.XQ_T || {}, t = s => T[s] || s;
@@ -45,7 +46,9 @@ async function make(button, [file, which, group]) {
       const name = d.names && d.names[which] && d.names[which][role];  // null for a custom colour
       if (name && lines[name.line]) filaments[map[role]] = lines[name.line];
     }
-    const { bytes } = await rewrite3mf(await base(file), group, colours, d.features, filaments);
+    // a set of tops other than the released one: the forms it puts on this side's pieces (js/tops.js)
+    const tops = group === "pieces" && d.tops && d.tops !== "oldest" ? { set: d.tops, forms: await window.XQStudio.forms(which) } : null;
+    const { bytes } = await rewrite3mf(await base(file), group, colours, d.features, filaments, tops);
     const url = URL.createObjectURL(new Blob([bytes], { type: "model/3mf" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: `${file}-studio.3mf` });
     document.body.appendChild(a);

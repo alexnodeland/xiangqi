@@ -1,7 +1,7 @@
 // The reader's studio design, everywhere the site draws the set. The studio (studio.js) keeps the design the reader last
 // made in localStorage "xq-studio", as the query string of its link: d=1&board=<slot 1>.<slot 2>.<slot 3>&red=…&black=…
-// &off=<features left off>&view=…, each colour a Bambu product code or six hex digits. This module reads it, resolves
-// it into colours by role, and applies them:
+// &off=<features left off>&tops=<the set on the tops, none for the oldest>&view=…, each colour a Bambu product code or
+// six hex digits. This module reads it, resolves it into colours by role, and applies them:
 // - the 2D drawings (try-moves.js boards and diagrams, pieces standing alone, lineage tiles) take CSS custom
 //   properties on the root (--xq-field, --xq-line, --xq-red-disc, …), and an SVG filter that recolours the lineage
 //   images (their luminance mapped between the design's two colours, so the traced outlines and their edges stay
@@ -84,12 +84,13 @@ export function themeOf(design, studio) {
   return t ? t.id : null;
 }
 
-/** A store's text with a theme's colours, keeping the inscriptions it leaves off and the piece the studio last showed. */
+/** A store's text with a theme's colours, keeping the inscriptions it leaves off, the characters on its tops (tops=, the
+ * studio's set: js/tops.js) and the piece the studio last showed. */
 export function withTheme(stored, theme) {
   const p = new URLSearchParams(typeof stored === "string" ? stored.replace(/^#/, "") : "");
   const q = new URLSearchParams({ d: "1" });
   for (const g of GROUPS) q.set(g, theme[g].join("."));
-  for (const k of ["off", "view"]) if (p.get(k)) q.set(k, p.get(k));
+  for (const k of ["off", "tops", "view"]) if (p.get(k)) q.set(k, p.get(k));
   return q.toString();
 }
 

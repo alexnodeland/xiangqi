@@ -26,6 +26,11 @@ i18n:
 pieces:
     PYTHONUNBUFFERED=1 {{freecad}} src/pieces.py
 
+# the studio's other sets of tops as print meshes (docs/models/tops/), through the pieces' own top construction, after
+# `just art` (about 2.5 min)
+top-sets:
+    PYTHONUNBUFFERED=1 {{freecad}} src/top_sets.py
+
 # the folding board, its hinge coupon and every check incl. the fold sweep (about 15 min)
 board:
     PYTHONUNBUFFERED=1 {{freecad}} src/board.py

@@ -90,8 +90,8 @@ def tracing(files, char, script):
 # --- the bibliography ------------------------------------------------------------------------------------------
 # the groups, in the page's order: id, label, the method in one line, and the footnote parts each gathers
 GROUPS = [
-    ("glyphs", "Glyph forms", "Every top and every well floor is traced from a form that really survives, and each "
-     "tracing's page and checksum are on record.", ("top", "lineage")),
+    ("glyphs", "Glyph forms", "Every ancient form on a top or a well floor is traced from one that really survives, "
+     "and each tracing's page and checksum are on record.", ("top", "lineage")),
     ("etymology", "Etymologies", "Each piece's story follows what scholars have published about its character, and "
      "where they disagree, the story says so.", ("story",)),
     ("readings", "Readings", "Every Mandarin and Cantonese reading comes from the dictionaries, and the Cantonese is "
@@ -114,7 +114,12 @@ SOURCES = {
     ("glyphs", "CUHK character database"): {
         "id": "cuhk-forms", "title": "漢語多功能字庫", "by": "The Chinese University of Hong Kong",
         "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/",
-        "used": "How red's elephant top sets its traced 木 and 目, as one inscription does."},
+        "used": "How red's elephant top sets its traced 木 and 目, as one inscription does, in oracle bone and in "
+                "seal."},
+    ("glyphs", "LXGW WenKai TC"): {
+        "id": "lxgw-wenkai", "title": "LXGW WenKai TC", "by": "LXGW, served by Google Fonts",
+        "url": "https://github.com/lxgw/LxgwWenkaiTC", "licence": "SIL Open Font License 1.1",
+        "used": "The regular-script tops the studio offers, and the kaishu across the site."},
     ("etymology", "Wiktionary"): {
         "id": "wiktionary", "title": "Wiktionary", "by": "Wikimedia Foundation", "url": "https://en.wiktionary.org/",
         "used": "Each character's glyph origin."},

@@ -22,7 +22,6 @@ import sys
 
 import Draft
 import FreeCAD as App
-import MeshPart
 import numpy as np
 import Part
 from scipy import ndimage
@@ -31,6 +30,7 @@ V = App.Vector
 ROOT = os.getcwd()
 sys.path.insert(0, os.path.join(ROOT, "src"))
 import bambu3mf  # noqa: E402
+import piece_top  # noqa: E402
 
 OUT = os.path.join(ROOT, "out", "pieces")
 os.makedirs(os.path.join(OUT, "variants"), exist_ok=True)
@@ -277,23 +277,9 @@ def build_variant(side, kind):
 # the top: ancient glyph (icon colour) inlaid flush in the disc (disc colour), filling the 1 mm recess
 # ---------------------------------------------------------------------------
 def top_parts(side, kind):
+    """src/piece_top.py's construction and checks, which the studio's other sets of tops share (src/top_sets.py)."""
     data = json.load(open(os.path.join(ROOT, "out", "glyphs", "%s-%s.json" % (side, kind.lower()))))
-    faces = []
-    for poly in data["polygons"]:
-        outer = Part.Face(Part.makePolygon([V(x, y, RECESS_Z) for x, y in poly["coordinates"][0]]))
-        for hole in poly["coordinates"][1:]:
-            outer = outer.cut(Part.Face(Part.makePolygon([V(x, y, RECESS_Z) for x, y in hole])))
-        faces.extend(outer.Faces)
-    glyph = Part.makeCompound([f.extrude(V(0, 0, Z1 - RECESS_Z)) for f in faces])
-    glyph = glyph.Solids[0].fuse(glyph.Solids[1:]) if len(glyph.Solids) > 1 else glyph.Solids[0]
-    disc = Part.makeCylinder(RECESS_R, Z1 - RECESS_Z, V(0, 0, RECESS_Z)).cut(glyph)
-    tag = "%s %s" % (side, kind)
-    full = math.pi * RECESS_R ** 2 * (Z1 - RECESS_Z)
-    check("top_fills_recess: " + tag, abs(disc.Volume + glyph.Volume - full) < 0.01,
-          "glyph %.2f + disc %.2f vs %.2f mm3" % (glyph.Volume, disc.Volume, full))
-    check("top_glyph_inside_disc: " + tag, glyph.BoundBox.DiagonalLength > 5 and all(
-        math.hypot(v.X, v.Y) < RECESS_R - 1.0 for v in glyph.Vertexes), data["what"])
-    check("top_valid: " + tag, glyph.isValid() and disc.isValid())
+    glyph, disc = piece_top.top_parts(data, RECESS_R, RECESS_Z, Z1, check, "%s %s" % (side, kind))
     return glyph, disc, data
 
 
@@ -345,9 +331,7 @@ def bottom_parts(side, kind):
     return legend
 
 
-def mesh_of(shape, fine=False):
-    return MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.01 if fine else 0.02,
-                                  AngularDeflection=0.2 if fine else 0.35, Relative=False)
+mesh_of = piece_top.mesh_of
 
 
 def mesh_data(m):

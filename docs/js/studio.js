@@ -13,8 +13,9 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import * as D from "./design.js?v=c8fe28595e";
-import { icon, MM } from "./piece.js?v=dc8c1fb9e9";
+import * as D from "./design.js?v=c2b3223df3";
+import { icon, MM } from "./piece.js?v=a36dd96f6c";
+import * as TS from "./tops.js?v=51362c61ba";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // the Chinese pages live one directory down and carry their strings (src/i18n.py), as for js/viewer.js
@@ -59,7 +60,8 @@ const LINE_SAYS = {
 // --- data and the design --------------------------------------------------------------------------------------
 let studio = null, lines = [], setData = null, catalogue = null;
 const byCode = new Map();
-let design = null;  // { colours: { board: [slot 1, 2, 3], red: [...], black: [...] }, off: Set of feature ids }
+let design = null;  // { colours: { board: [slot 1, 2, 3], red: [...], black: [...] }, off: Set of feature ids, tops: a set }
+const topsSet = () => (design && design.tops) || TS.DEFAULT;  // the set on the tops (js/tops.js)
 let view = "board";
 const lastOf = { red: "red-general", black: "black-general" };
 let lastSide = "red";
@@ -87,6 +89,7 @@ function encode() {
   for (const g of GROUPS) p.set(g, design.colours[g].map(c => c.startsWith("#") ? c.slice(1).toLowerCase() : c).join("."));
   const off = featureIds().filter(id => design.off.has(id));
   if (off.length) p.set("off", off.join("."));
+  if (design.tops !== TS.DEFAULT) p.set("tops", design.tops);  // the oldest set writes nothing: links stay as they were
   p.set("view", view);
   return p.toString();
 }
@@ -103,7 +106,7 @@ function decode(str) {
   }
   const ids = featureIds();
   const off = new Set((p.get("off") || "").split(".").filter(id => ids.includes(id)));
-  return { colours, off, view: isView(p.get("view")) ? p.get("view") : null };
+  return { colours, off, tops: TS.setOf(p.get("tops")), view: isView(p.get("view")) ? p.get("view") : null };
 }
 
 // The page wears the design being made: the look design.js resolves for it (its 2D roles and, from the theme engine,
@@ -138,7 +141,8 @@ function save() {
 }
 
 // what the 3MF download reads: { colours: { board: {1: "#RRGGBB", 2, 3}, red, black }, features: { side: true, ... },
-// names: { board: {1: {en, zh_hans, zh_hant, line, code} or null for a custom colour, ...}, ... } }
+// names: { board: {1: {en, zh_hans, zh_hant, line, code} or null for a custom colour, ...}, ... }, tops: the set }, and
+// forms(side), the tops it swaps in
 const api = {
   ready: loaded,
   design() {
@@ -148,7 +152,14 @@ const api = {
       colours: per(hexOf),
       features: Object.fromEntries(featureIds().map(id => [id, !design.off.has(id)])),
       names: per(c => { const e = byCode.get(c); return e ? { en: e.en, zh_hans: e.zh_hans, zh_hant: e.zh_hant, line: e.line, code: e.code } : null; }),
+      tops: design.tops,
     };
+  },
+  // the forms the set on the tops puts on one side's pieces in place of their own: {top id: form} (js/tops.js)
+  async forms(side) {
+    const out = {};
+    for (const [id, file] of Object.entries(swapsNow())) if (id.startsWith(side + "-")) out[id] = await loadForm(file);
+    return out;
   },
 };
 window.XQStudio = api;
@@ -497,7 +508,67 @@ function dress(root) {
     if (!GROUPS.includes(r.group) || !r.slot) return;
     o.material = mats[r.group + (r.feature && design.off.has(r.feature.id) ? r.feature.off : r.slot)];
   });
+  retop(root);
   dirty = true;
+}
+
+// --- the characters on the tops: the set chosen (js/tops.js), its forms fetched only once a piece shown needs one -----
+const swapsNow = () => TS.swaps(studio.tops.sets, design.tops);
+const formsIn = new Map(), geos = new Map(), ownGeo = new WeakMap();
+function loadForm(file) {  // models/tops/<form>.json, by its hash as served (src/i18n.py)
+  if (!formsIn.has(file)) {
+    const v = studio.tops.forms && studio.tops.forms[file];
+    const got = fetch(`${ROOT}models/tops/${file}.json${v ? "?v=" + v : ""}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    formsIn.set(file, got);
+    got.catch(() => formsIn.delete(file));
+  }
+  return formsIn.get(file);
+}
+// a form's glyph and disc as the models carry a piece's (render/export_glb.py: millimetres under a node scaled to metres,
+// y up, so the print's (x, y, z) is (x, z, -y)), each triangle its own, so every face shades flat as the printed one does
+function geoOf(file) {
+  if (!geos.has(file)) {
+    geos.set(file, loadForm(file).then(form => {
+      const meshes = TS.topMeshes(form), out = {};
+      for (const part of ["glyph", "disc"]) {
+        const { positions: P, triangles: T } = meshes[part], pos = new Float32Array(T.length * 3);
+        for (let k = 0; k < T.length; k++) {
+          const i = 3 * T[k];
+          pos[3 * k] = P[i];
+          pos[3 * k + 1] = P[i + 2];
+          pos[3 * k + 2] = -P[i + 1];
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        g.computeVertexNormals();
+        out[part] = g;
+      }
+      return out;
+    }));
+    geos.get(file).catch(() => geos.delete(file));
+  }
+  return geos.get(file);
+}
+// every top on the stage in the chosen set: a piece whose top the set changes takes its form's glyph and disc, the rest
+// their own; a form still on its way leaves the top as it was until it comes
+function retop(root) {
+  if (!studio || !design) return;
+  const want = swapsNow();
+  root.traverse(o => {
+    const m = o.isMesh && /^((?:red|black)-[a-z]+)-(glyph|disc)$/.exec(o.name);
+    if (!m) return;
+    if (!ownGeo.has(o)) ownGeo.set(o, o.geometry);
+    const file = want[m[1]];
+    if (!file) {
+      if (o.geometry !== ownGeo.get(o)) { o.geometry = ownGeo.get(o); dirty = true; }
+      return;
+    }
+    geoOf(file).then(g => {
+      if (swapsNow()[m[1]] !== file || o.geometry === g[m[2]]) return;
+      o.geometry = g[m[2]];
+      dirty = true;
+    }).catch(() => {});
+  });
 }
 
 // what's on the stage: one piece (turned over about x), the board (turned over about its long axis, half A folding
@@ -637,12 +708,12 @@ const miniBoard = () => `<svg class="mini" viewBox="0 0 56 56" aria-hidden="true
 const posterBoard = posterEl.innerHTML;
 let posterKind = "board";
 function drawPoster() {
-  const kind = PIECES.includes(view) ? view : "board";
-  if (kind === posterKind) return;
-  posterKind = kind;
+  const kind = PIECES.includes(view) ? view : "board", key = kind === "board" ? kind : `${kind} ${topsSet()}`;
+  if (key === posterKind) return;
+  posterKind = key;
   if (kind !== "board") {
     const [side, k] = kind.split("-");
-    posterEl.innerHTML = icon({ side, kind: k });
+    posterEl.innerHTML = icon({ side, kind: k, tops: topsSet() });
     return;
   }
   posterEl.innerHTML = posterBoard;
@@ -683,14 +754,25 @@ turnBtn.addEventListener("click", () => turn(!(view === "board" ? boardTurn : pi
 const pieceName = (side, p) => LANG === "en" ? `${side === "black" ? "Black" : "Red"} ${p.en.toLowerCase()}`
   : `${t(side === "black" ? "Black" : "Red")}${LANG === "zh-Hans" ? p[side].simp : p[side].trad}`;
 const pieceOf = name => { const [side, kind] = name.split("-"); return [side, setData && setData.pieces.find(x => x.id === IDS[kind])]; };
-const line2 = (side, p) => `${esc(pieceName(side, p))}<br>${esc(t("Top:"))}${SP}${esc(zh(p[side], "top"))}`;
+// what a piece's top carries: the set's own words for the oldest set (data/set.json), else its script and character
+const SCRIPT = { oracle: t("oracle-bone"), bronze: t("bronze"), seal: t("seal"), modern: t("regular-script") };
+function topOf(side, p, set = topsSet()) {
+  if (set === TS.DEFAULT || !studio) return zh(p[side], "top");
+  const [char, script] = studio.tops.sets[set][`${side}-${p.id === "cannon" ? "canon" : p.id}`];
+  return SCRIPT[script] + SP + char;
+}
+const line2 = (side, p, set) => `${esc(pieceName(side, p))}<br>${esc(t("Top:"))}${SP}${esc(topOf(side, p, set))}`;
 let ghostHTML = "";
 function label() {  // the piece's name as a reading stack, as on the landing page; the board and set by name
   if (view === "set") { nowEl.innerHTML = `<span class="what solo">${esc(t("The full set, ready to play"))}</span>`; return; }
   if (view === "board") { nowEl.textContent = ""; return; }
   const [side, p] = pieceOf(view);
   if (!p) { nowEl.textContent = ""; return; }
-  if (!ghostHTML) ghostHTML = setData.pieces.flatMap(q => SIDES.map(s => `<span class="ghost">${line2(s, q)}</span>`)).join("");
+  // every piece's lines, in the oldest set and the one chosen, hold the box at its widest, so it never jumps or wraps
+  if (!ghostHTML) {
+    ghostHTML = [...new Set([TS.DEFAULT, topsSet()])].flatMap(set => setData.pieces.flatMap(q => SIDES.map(s =>
+      `<span class="ghost">${line2(s, q, set)}</span>`))).join("");
+  }
   const d = p[side];
   nowEl.innerHTML = `<span class="sr">${esc(d.trad)}, ${esc(d.pinyin)}, ${esc(d.jyutping)}. ${esc(pieceName(side, p))}.</span>` +
     `<span class="say" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">${esc(d.pinyin)}</span><b>${esc(d.trad)}</b>` +
@@ -752,10 +834,17 @@ for (const side of SIDES) {
     b.dataset.view = `${side}-${kind}`;
     b.setAttribute("role", "radio");
     b.setAttribute("aria-checked", "false");
-    b.innerHTML = icon({ side, kind });
     picker.appendChild(b);
   }
 }
+// each piece by its top, in the set chosen for the tops
+function drawPicker() {
+  picker.querySelectorAll("button[data-view]").forEach(b => {
+    const [side, kind] = b.dataset.view.split("-");
+    if (b.dataset.tops !== topsSet()) { b.innerHTML = icon({ side, kind, tops: topsSet() }); b.dataset.tops = topsSet(); }
+  });
+}
+drawPicker();
 document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { if (view !== b.dataset.view) show(b.dataset.view); }));
 const pickerItems = () => [...picker.querySelectorAll("button")], viewItems = () => [...viewsEl.querySelectorAll("button")];
 radios(picker, pickerItems, b => { if (view !== b.dataset.view) show(b.dataset.view); });
@@ -911,6 +1000,34 @@ anyEl.addEventListener("input", () => {
 });
 anyEl.addEventListener("change", () => changed());
 
+// --- the characters on the tops: one radio group (native radios, so the arrows move along it) --------------------------
+const topsRadios = [...document.querySelectorAll('input[name="tops"]')];
+// everything drawn from the set: the radios, the pieces under the stage, a piece's poster and line, the kit, the stage
+function topsShown() {
+  topsRadios.forEach(r => { r.checked = r.value === topsSet(); });
+  drawPicker();
+  ghostHTML = "";
+  label();
+  drawPoster();
+  kit();
+}
+topsRadios.forEach(r => r.addEventListener("change", () => {
+  if (!r.checked || !design) return;
+  design.tops = TS.setOf(r.value);
+  topsShown();
+  dress(scene);
+  save();
+  showTops();
+}));
+// a set's tops in view: a piece standing top up (the last one looked at), unless the full set is on the stage
+function showTops(always = false) {
+  const kind = PIECES.includes(view) ? "piece" : view;
+  if (kind === "piece") { if (pieceTurn) turn(false); return; }
+  if (kind === "set" && !always) return;
+  pieceTurn = false;
+  show(lastOf[lastSide]);
+}
+
 // a feature's checkbox, and bringing what it changes into view
 document.querySelectorAll("input[data-feature]").forEach(box => box.addEventListener("change", () => {
   const f = studio.features.find(x => x.id === box.dataset.feature);
@@ -922,6 +1039,7 @@ document.querySelectorAll("input[data-feature]").forEach(box => box.addEventList
 document.querySelectorAll("[data-see]").forEach(b => b.addEventListener("click", () => {
   const f = studio.features.find(x => x.id === b.dataset.see);
   if (f) reveal(f, true);
+  else if (b.dataset.see === "tops") showTops(true);
   if (studioEl.classList.contains("docked")) return;
   if (stageEl.getBoundingClientRect().bottom < 0) $("dockspace").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
 }));
@@ -958,12 +1076,18 @@ const FILE_OF = { board: "board", red: "red", black: "black" };
 function kit() {
   document.querySelectorAll(".prow").forEach(row => {
     const fig = row.querySelector(".pfig"), g = row.dataset.row;
-    if (!fig.firstChild) fig.innerHTML = g === "board" ? miniBoard() : icon({ side: g, kind: "general" });
+    if (!fig.firstChild || (g !== "board" && fig.dataset.tops !== topsSet())) {
+      fig.innerHTML = g === "board" ? miniBoard() : icon({ side: g, kind: "general", tops: topsSet() });
+      fig.dataset.tops = topsSet();
+    }
   });
   if (!studio) return;
   document.querySelectorAll(".kitem").forEach(li => {
     const g = FILE_OF[li.dataset.file], fig = li.querySelector(".kfig");
-    if (!fig.firstChild) fig.innerHTML = g === "board" ? miniBoard() : icon({ side: g, kind: "general" });
+    if (!fig.firstChild || (g !== "board" && fig.dataset.tops !== topsSet())) {
+      fig.innerHTML = g === "board" ? miniBoard() : icon({ side: g, kind: "general", tops: topsSet() });
+      fig.dataset.tops = topsSet();
+    }
     // the file's own slot order (the black pieces' file numbers its slots by colour: data/studio.json file_slots)
     const map = studio.file_slots[g], bySlot = [1, 2, 3].map(fs => +Object.keys(map).find(r => map[r] === fs));
     li.querySelector(".loads").innerHTML = bySlot.map(r => {
@@ -1008,9 +1132,10 @@ function changed({ quiet = false } = {}) {
   if (!quiet) save();
 }
 function apply(d) {
-  design = { colours: d.colours, off: d.off };
+  design = { colours: d.colours, off: d.off, tops: TS.setOf(d.tops) };
   follow();
   document.querySelectorAll("input[data-feature]").forEach(b => { b.checked = !design.off.has(b.dataset.feature); });
+  topsShown();
   paint();
   dress(scene);
   slots();
@@ -1018,7 +1143,7 @@ function apply(d) {
 }
 
 $("reset").addEventListener("click", () => {
-  apply({ colours: themed(studio.themes[0].id), off: new Set() });
+  apply({ colours: themed(studio.themes[0].id), off: new Set(), tops: TS.DEFAULT });
   save();
 });
 const copied = $("copied");

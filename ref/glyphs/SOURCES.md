@@ -48,3 +48,25 @@ downloaded 2026-11-29. Every file is marked **Public domain** on its Commons pag
 | 馬-bronze.svg | https://commons.wikimedia.org/wiki/File:%E9%A6%AC-bronze.svg | Public domain | 28e89b911b8843db4afbd15e64e2f5fd8947e8ac |
 | 馬-oracle.svg | https://commons.wikimedia.org/wiki/File:%E9%A6%AC-oracle.svg | Public domain | 99f4a73ab7e5027f0191ce8093740e7dac8fa722 |
 | 馬-seal.svg | https://commons.wikimedia.org/wiki/File:%E9%A6%AC-seal.svg | Public domain | 42f0ff66d8ffa00c4fcb44a65f584679cde173af |
+
+## Composed forms
+
+Two tops are composed, because no tracing of the whole character exists: 相 is set from the traced 木 and 目 of one
+script, placed as an inscription of 相 in that script places them (src/glyphs.py `compose_xiang`, `XIANG`), scaled as a
+whole and never squeezed.
+
+| Form | Parts | Placed as | Where |
+|---|---|---|---|
+| 相, oracle bone | 木-oracle.svg, 目-oracle.svg | CUHK 漢語多功能字庫, 相: E357 (合集36901), the eye stood on end | today's red elephant |
+| 相, seal | 木-seal.svg, 目-seal.svg | CUHK 漢語多功能字庫, 相: 小篆 (its 康熙字典 drawing), the eye upright in the tree's upper part | the studio's bronze and seal sets |
+
+CUHK's page: https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=%E7%9B%B8 (read 2026-12-02). It also shows
+bronze 相 (5 of 66), but no tracing of one exists, so the bronze set takes the seal 相.
+
+## Font for the regular-script tops
+
+The studio's "Modern" set draws each top from the site's own kaishu font, cut to the fourteen piece characters.
+
+| File | Source | Licence | SHA-1 |
+|---|---|---|---|
+| fonts/LXGWWenKaiTC-Bold-pieces.ttf | LXGW WenKai TC 700 (v1.330), as Google Fonts serves it: `https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&text=帥仕相俥傌炮兵將士象車馬砲卒`, fetched 2026-12-02 | SIL OFL 1.1 (fonts/LICENSE-LXGW-WenKai-TC.txt) | fad2adee2852729418e6a606b50ce3773457268b |

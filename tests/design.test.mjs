@@ -277,9 +277,10 @@ test("without a design the boards are the studio's first theme, as the 3D board 
   // the theme's own rules only ever apply under the root's classes, which only a saved design sets
   const css = read("docs/css/guide.css") + read("docs/css/site.css") + read("docs/css/play.css");
   for (const m of css.matchAll(/^([^{}]*(?:filter:url\(#xq-(?!top0-)|xq-no-)[^{}]*)\{/gm)) assert.match(m[1], /^\.xq-(theme|no-river|tops-red|tops-black|tiles) /, m[1]);
-  // a piece on a board is its disc, its glyph (data/tops.svg) and its rim, on every board alike
+  // a piece on a board is its disc, its glyph (data/tops.svg, or a set's sheet where the piece names one: the studio's)
+  // and its rim, on every board alike
   const tm = read("docs/js/try-moves.js"), play = read("docs/js/play.js"), guide = read("docs/guide.html");
-  assert.match(read("docs/js/piece.js"), /export const piece = \(p, cx = 0, cy = 0, \.\.\.rest\) => \{[\s\S]*?`<circle class="disc \$\{p\.side\}"[\s\S]*?<use class="glyph \$\{p\.side\}" href="\$\{TOPS\}#\$\{topId\(p\)\}"[\s\S]*?\$\{rim\(p, cx, cy\)\}`;/);
+  assert.match(read("docs/js/piece.js"), /export const piece = \(p, cx = 0, cy = 0, \.\.\.rest\) => \{[\s\S]*?`<circle class="disc \$\{p\.side\}"[\s\S]*?<use class="glyph \$\{p\.side\}" href="\$\{SHEETS\[p\.tops\] \|\| TOPS\}#\$\{topId\(p\)\}"[\s\S]*?\$\{rim\(p, cx, cy\)\}`;/);
   assert.match(tm, /^import \{ MM, PIECE, TOPS, icon, piece, rim, topId \} from "\.\/piece\.js\?v=[0-9a-f]{10}";$/m);
   assert.match(tm, /const img = piece\(p\);/);
   assert.match(play, /g\.innerHTML = piece\(p\);/);

@@ -7,7 +7,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORTS = ["out/glyphs/report.json", "out/glyphs/forms.json", "out/pieces/report.json", "out/board/report.json"]
+REPORTS = ["out/glyphs/report.json", "out/glyphs/forms.json", "out/pieces/report.json", "out/pieces/top-sets.json",
+           "out/board/report.json"]
 
 
 @pytest.mark.parametrize("rel", REPORTS)

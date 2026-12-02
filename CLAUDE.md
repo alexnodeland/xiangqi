@@ -9,6 +9,7 @@ source. Read `README.md` for what it is and `PRINTING.md` for the print and tech
 |---|---|---|
 | `just art` | uv scripts | `ref/glyphs/*.svg` (public-domain tracings) → `out/glyphs/` (tops, icons, lineage; `forms.json`, the landing page's ancient forms, by `src/forms.py`); `data/set.json` + glyphs → `out/board/face.json` (field, grid, river, palace, numbers, table talk) and `guide.json` (lid move guide); `just i18n` then makes the site's `docs/data/board-face.svg` from face.json and `docs/data/forms.svg` from forms.json |
 | `just pieces` | FreeCAD (`freecadcmd`) | 14 piece variants + plates → `out/pieces/` (3MF with per-part filament, STEP/STL) |
+| `just top-sets` | FreeCAD | the studio's other sets of tops (`out/glyphs/tops/<set>/`, from `just art`) → one print-mesh file per form, `docs/models/tops/<script>-<code point>.json` (checked in), through `src/piece_top.py`, the released tops' own construction; ~2.5 min |
 | `just board` | FreeCAD | the folding board + hinge coupon → `out/board/`; ~15 min (fold sweep, booleans) |
 | `just render` / `animate` / `site` | Blender + ffmpeg | renders, loops (MP4/GIF) and glTF models → `render/`, `docs/` |
 | `just fallbacks` | python | `out/fallback/`: the 3MFs with a three-filament project block in the set's Bambu colours (what the studio starts from) |
@@ -62,7 +63,17 @@ site use the custom domain, and `tests/test_site.py` holds that.
     pieces, the themes, the nine parts, the lines, the filaments). The nine parts are spools beside the board, a red
     piece and a black piece; the catalogue shows one Bambu line at a time (the lines as the one toggle, opened at the
     part's own line, each with a sentence on its plastic). The inscriptions are switches grouped by where they print,
-    with Show where. The last step is Print your design on the face (each file, what it loads in each slot, its
+    with Show where. **The characters on the tops** (Alex, 2026-12-02) come first among them: one radio group of four
+    sets, Oldest (the released tops, `src/glyphs.py` TOPS, and the default), Mostly bronze, Seal and Modern
+    (`TOP_SETS`: each scripted set is that script's column of LINEAGE, the seal's where it has none, so 將, 相 and 炮
+    are seal in the bronze set; 相 in seal is composed from the traced seal 木 and 目 as CUHK's 小篆 places them; Modern
+    is the characters a set carries today in LXGW WenKai TC Bold, `fonts/LXGWWenKaiTC-Bold-pieces.ttf`). A link keeps
+    the set as `tops=<set>`, written only when it isn't the oldest; none or an unknown one is the oldest, so old links
+    and saved designs keep their tops (`design.js` `withTheme()` carries it through the bar's colorway). The set shows
+    in the stage (studio.js `retop()`: a piece whose top the set changes takes its form's glyph and disc, fetched only
+    when a piece shown needs it, `docs/models/tops/`), the pieces under it, a piece's poster and its Top line, and the
+    kit (piece.js `icon({tops})`, from `docs/data/tops-<set>.svg`), and in the pieces' downloads. Every other page keeps
+    the oldest forms, which it teaches; so does the lid's move guide, part of the board's print. The last step is Print your design on the face (each file, what it loads in each slot, its
     button; Copy link; Next: build it). The page wears the design as it is made (`applyDesign()` where design.js has
     it, else `resolve()` on the root) and takes up one the bar or another tab saves.
 - **The rules card** (`docs/rules-card.html`, `docs/css/card.css`) prints as two A6 pages from the screen layout, each
@@ -853,6 +864,14 @@ site use the custom domain, and `tests/test_site.py` holds that.
 - **Every inscription is a flush inlay**, so leaving one out means printing its part in the slot around it
   (`docs/js/threemf.js`); the geometry never changes. The face's text is four parts per half (numbers, talk, river,
   palace) for that reason.
+- **A set of tops other than the released one** changes the pieces' files only where a top changes: threemf.js
+  `retop()` finds each piece by its object's name in `model_settings.config` and swaps its "top disc" and "top glyph"
+  meshes for its form's (`docs/js/tops.js` `prism()`: the form's file holds the top faces as FreeCAD meshed them, and
+  a top is a prism of its face), in place; every other byte stays the release's (`tests/tops.test.mjs`, on the real
+  file where `just fallbacks` has built it). Each form is made by `src/top_sets.py` through `src/piece_top.py`
+  `top_parts()`, which `src/pieces.py` makes the released tops with, under the same checks (it fills the recess, keeps
+  1 mm inside the disc, valid) and two more on the mesh as shipped (closed, FreeCAD's volume). After any change to
+  `TOP_SETS` or the glyph pipeline: `just art`, `just top-sets`, `just i18n`.
 - **The site's base files for the studio's download** are the release's project-settings 3MFs: the Pages workflow
   unzips them into `docs/print/` (gitignored) from the release `pyproject.toml` names. Locally, copy
   `out/fallback/xiangqi-{board,pieces-red,pieces-black}.3mf` there.
@@ -886,7 +905,9 @@ the pushed commit and the site never links a release that doesn't exist yet. Sli
   dictionaries (Wiktionary, Taiwan MOE, CUHK 粵語審音配詞字庫, words.hk, CantoDict) before adding it, and note
   sources in `ref/sayings-and-talk.md`.
 - **Glyph tops are traced, attested forms only.** Nothing is drawn from memory. Disputed etymologies are said to be
-  disputed (`ref/etymology-research.md`).
+  disputed (`ref/etymology-research.md`). A composition sets traced parts as a cited inscription sets them, scaled as
+  a whole (`ref/glyphs/SOURCES.md`, "Composed forms"); a form matched by eye to thumbnails is not cited enough (no
+  bronze 相). The regular-script set is the font's own characters, never a tracing.
 - **Every build writes checks into its report, and a failed check fails the build.** When you fix a bug, add the
   check that would have caught it.
 - **Printability rules are by nozzle.** Pieces follow the 0.2 mm rules (stroke ≥ 0.28 mm, gap ≥ 0.18 mm); the board

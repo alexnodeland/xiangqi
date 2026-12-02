@@ -99,6 +99,39 @@ def test_tops_have_sources():
             assert row and "Public domain" in row[0], name
 
 
+def test_top_sets_have_sources_and_follow_the_lineage():
+    """The studio's other sets of tops (src/glyphs.py TOP_SETS): every traced form is a public-domain file SOURCES.md
+    lists (相 by its traced 木 and 目), the regular script is the committed font SOURCES.md records by its checksum, and
+    each scripted set is that script's column of LINEAGE, the seal's where the column has none (相: composed). The
+    modern set is the characters the pieces carry today."""
+    import hashlib
+    sets, lineage, tops = literal("src/glyphs.py", "TOP_SETS"), literal("src/glyphs.py", "LINEAGE"), literal(
+        "src/glyphs.py", "TOPS")
+    sources = (ROOT / "ref" / "glyphs" / "SOURCES.md").read_text(encoding="utf-8")
+    assert set(sets) == {"bronze", "seal", "modern"}
+    for name, st in sets.items():
+        assert list(st) == list(tops), name
+        for tid, (char, script, what) in st.items():
+            if script == "modern":
+                continue
+            parts = [("木", script), ("目", script)] if char == "相" else [(char, script)]
+            for c, sc in parts:
+                row = [ln for ln in sources.splitlines() if ln.startswith("| %s-%s.svg |" % (c, sc))]
+                assert row and "Public domain" in row[0], (name, tid, c, sc)
+            if char == "相":
+                assert "composed" in what and "相, %s" % {"oracle": "oracle bone"}.get(script, script) in sources
+            col = {"bronze": 1, "seal": 2}[name]
+            want = lineage[tid][col] or lineage[tid][2] or ("相", "seal")
+            assert (char, script) == tuple(want), (name, tid)
+    font = ROOT / "fonts" / "LXGWWenKaiTC-Bold-pieces.ttf"
+    assert hashlib.sha1(font.read_bytes()).hexdigest() in sources
+    kinds = {"canon": "cannon"}
+    for tid, (char, script, _) in sets["modern"].items():
+        side, kind = tid.split("-")
+        piece = next(p for p in DATA["pieces"] if p["id"] == kinds.get(kind, kind))
+        assert script == "modern" and char == piece[side]["trad"], tid
+
+
 def test_lineage_floor_matches_the_wells():
     """glyphs.py fits the lineage inside LIN_FLOOR_R; board.py checks it against WELL_R - 0.4 (PIECE_D / 2 + 0.3)."""
     board = (ROOT / "src" / "board.py").read_text(encoding="utf-8")

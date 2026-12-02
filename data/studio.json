@@ -117,6 +117,243 @@
    "where": "under"
   }
  ],
+ "tops": {
+  "_about": "The characters on the pieces' tops (docs/studio.html, \"Characters on the tops\"): each set's character and script for every top, by src/glyphs.py's ids. \"oldest\" is the released set (glyphs.py TOPS); the others are glyphs.py TOP_SETS, whose forms other than a piece's own top ship as docs/models/tops/<script>-<code point>.json (src/top_sets.py). A link or a saved design names its set as tops=<id>; none, or one unknown, is oldest. src/i18n.py adds each form file's hash to the website's copy; tests/test_studio.py holds these to glyphs.py.",
+  "sets": {
+   "oldest": {
+    "red-general": [
+     "帥",
+     "bronze"
+    ],
+    "red-advisor": [
+     "士",
+     "bronze"
+    ],
+    "red-elephant": [
+     "相",
+     "oracle"
+    ],
+    "red-chariot": [
+     "車",
+     "bronze"
+    ],
+    "red-horse": [
+     "馬",
+     "bronze"
+    ],
+    "red-canon": [
+     "火",
+     "oracle"
+    ],
+    "red-soldier": [
+     "兵",
+     "oracle"
+    ],
+    "black-general": [
+     "將",
+     "seal"
+    ],
+    "black-advisor": [
+     "士",
+     "bronze"
+    ],
+    "black-elephant": [
+     "象",
+     "oracle"
+    ],
+    "black-chariot": [
+     "車",
+     "oracle"
+    ],
+    "black-horse": [
+     "馬",
+     "oracle"
+    ],
+    "black-canon": [
+     "石",
+     "oracle"
+    ],
+    "black-soldier": [
+     "卒",
+     "bronze"
+    ]
+   },
+   "bronze": {
+    "red-general": [
+     "帥",
+     "bronze"
+    ],
+    "red-advisor": [
+     "士",
+     "bronze"
+    ],
+    "red-elephant": [
+     "相",
+     "seal"
+    ],
+    "red-chariot": [
+     "車",
+     "bronze"
+    ],
+    "red-horse": [
+     "馬",
+     "bronze"
+    ],
+    "red-canon": [
+     "炮",
+     "seal"
+    ],
+    "red-soldier": [
+     "兵",
+     "bronze"
+    ],
+    "black-general": [
+     "將",
+     "seal"
+    ],
+    "black-advisor": [
+     "士",
+     "bronze"
+    ],
+    "black-elephant": [
+     "象",
+     "bronze"
+    ],
+    "black-chariot": [
+     "車",
+     "bronze"
+    ],
+    "black-horse": [
+     "馬",
+     "bronze"
+    ],
+    "black-canon": [
+     "石",
+     "bronze"
+    ],
+    "black-soldier": [
+     "卒",
+     "bronze"
+    ]
+   },
+   "seal": {
+    "red-general": [
+     "帥",
+     "seal"
+    ],
+    "red-advisor": [
+     "士",
+     "seal"
+    ],
+    "red-elephant": [
+     "相",
+     "seal"
+    ],
+    "red-chariot": [
+     "車",
+     "seal"
+    ],
+    "red-horse": [
+     "馬",
+     "seal"
+    ],
+    "red-canon": [
+     "炮",
+     "seal"
+    ],
+    "red-soldier": [
+     "兵",
+     "seal"
+    ],
+    "black-general": [
+     "將",
+     "seal"
+    ],
+    "black-advisor": [
+     "士",
+     "seal"
+    ],
+    "black-elephant": [
+     "象",
+     "seal"
+    ],
+    "black-chariot": [
+     "車",
+     "seal"
+    ],
+    "black-horse": [
+     "馬",
+     "seal"
+    ],
+    "black-canon": [
+     "石",
+     "seal"
+    ],
+    "black-soldier": [
+     "卒",
+     "seal"
+    ]
+   },
+   "modern": {
+    "red-general": [
+     "帥",
+     "modern"
+    ],
+    "red-advisor": [
+     "仕",
+     "modern"
+    ],
+    "red-elephant": [
+     "相",
+     "modern"
+    ],
+    "red-chariot": [
+     "俥",
+     "modern"
+    ],
+    "red-horse": [
+     "傌",
+     "modern"
+    ],
+    "red-canon": [
+     "炮",
+     "modern"
+    ],
+    "red-soldier": [
+     "兵",
+     "modern"
+    ],
+    "black-general": [
+     "將",
+     "modern"
+    ],
+    "black-advisor": [
+     "士",
+     "modern"
+    ],
+    "black-elephant": [
+     "象",
+     "modern"
+    ],
+    "black-chariot": [
+     "車",
+     "modern"
+    ],
+    "black-horse": [
+     "馬",
+     "modern"
+    ],
+    "black-canon": [
+     "砲",
+     "modern"
+    ],
+    "black-soldier": [
+     "卒",
+     "modern"
+    ]
+   }
+  }
+ },
  "no_fine_nozzle": {
   "lines": [
    "PLA Wood",
