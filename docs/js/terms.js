@@ -70,6 +70,61 @@ document.querySelectorAll("details.langs").forEach(d => {
   setTimeout(stop, 4000);
 })();
 
+// Hear it (Alex, 2026-12-02): a dictionary card and a character card each say their word aloud, in Mandarin and in
+// Cantonese, in the device's own voices (the Web Speech API, so nothing downloads). A button shows only where the device
+// has a voice for its language: Mandarin zh-CN (else zh-TW), Cantonese zh-HK or yue. The voices arrive late
+// (voiceschanged), so the buttons on the page are checked again then, and each card checks as it is built. Nothing
+// plays by itself, the speech starts inside the tap (iOS speaks only there), and a card that closes stops it. Mandarin
+// is given the simplified form and Cantonese the traditional; the red side's 俥 and 傌, which no voice knows, are said
+// as the 車 and 馬 they are read as. One copy for the page: js/charcard.js uses it too (window.XQ_HEAR).
+window.XQ_HEAR = (() => {
+  const S = window.speechSynthesis, T = window.XQ_T || {}, t = s => T[s] || s;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const TAGS = { cmn: ["zh-cn", "cmn", "zh-hans", "zh-sg", "zh-tw", "zh-hant-tw"], yue: ["zh-hk", "yue", "zh-yue", "zh-hant-hk"] };
+  const NOVELTY = /^(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/;  // macOS's character voices, after the plain ones
+  const score = v => (/enhanced|premium/i.test(v.name) ? 4 : 0) - (NOVELTY.test(v.name) ? 4 : 0) + (v.localService ? 1 : 0) + (v.default ? 1 : 0);
+  const norm = l => String(l || "").replace(/_/g, "-").toLowerCase();
+  const voice = k => {
+    if (!S || typeof SpeechSynthesisUtterance !== "function") return null;
+    let all = [];
+    try { all = S.getVoices() || []; } catch (e) { return null; }
+    for (const tag of TAGS[k]) {
+      const hits = all.filter(v => { const l = norm(v.lang); return l === tag || l.startsWith(tag + "-"); });
+      if (hits.length) return hits.sort((a, b) => score(b) - score(a))[0];
+    }
+    return null;
+  };
+  const stop = () => { try { if (S && (S.speaking || S.pending)) S.cancel(); } catch (e) { /* none */ } };
+  const say = (text, k) => {
+    const v = voice(k);
+    if (!v || !text) return false;
+    stop();
+    const u = new SpeechSynthesisUtterance(k === "yue" ? text.replace(/俥/g, "車").replace(/傌/g, "馬") : text);
+    u.voice = v; u.lang = v.lang; u.rate = 0.8;
+    S.speak(u);
+    return true;
+  };
+  const ICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.6h2.8l4.2-3.6v12l-4.2-3.6H3.5z"/>' +
+    '<path class="hear-w" d="M13.4 7.3a3.7 3.7 0 0 1 0 5.4M15.7 5a7 7 0 0 1 0 10"/></svg>';
+  // its name says what it speaks, and that the voice is the device's, a synthetic one
+  const LABEL = { cmn: "Hear {w} in Mandarin (synthetic voice)", yue: "Hear {w} in Cantonese (synthetic voice)" };
+  /** One button, as markup, for the end of a reading's line (Pleco's way: each reading its own speaker): k "cmn" or
+   * "yue", said what the voice is given, named what its label calls it. Hidden where the device has no voice for it,
+   * until one comes. */
+  const button = (k, said, named) => `<button type="button" class="hear-b" data-hear="${k}" data-say="${esc(said)}" ` +
+    `aria-label="${esc(t(LABEL[k]).replace("{w}", named || said))}"${voice(k) ? "" : " hidden"}>${ICON}</button>`;
+  // each button speaks at its own tap, inside the tap, before anything else can close its card
+  const wire = root => root.querySelectorAll(".hear-b:not([data-wired])").forEach(b => {
+    b.dataset.wired = "1";
+    b.addEventListener("click", () => say(b.dataset.say, b.dataset.hear));
+  });
+  const recheck = () => document.querySelectorAll(".hear-b").forEach(b => { b.hidden = !voice(b.dataset.hear); });
+  if (S && typeof S.addEventListener === "function") S.addEventListener("voiceschanged", recheck);
+  else if (S) S.onvoiceschanged = recheck;
+  addEventListener("pagehide", stop);
+  return { button, wire, stop, say, voice, recheck };
+})();
+
 (() => {
   const ROOT = document.documentElement.dataset.root || "";  // "../" on the Chinese pages
   const LANG = window.XQ_LANG || "en";
@@ -80,6 +135,7 @@ document.querySelectorAll("details.langs").forEach(d => {
   const zh = (o, f) => (LANG === "zh-Hans" && o[f + "_zh_hans"]) || (LANG === "zh-Hant" && o[f + "_zh"]) || o[f];
   // the site's one close mark, as the play page's panels draw it
   const XICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>';
+  const HEAR = window.XQ_HEAR;
   const card = document.createElement("div");
   card.className = "termcard";
   card.id = "termcard";
@@ -87,15 +143,19 @@ document.querySelectorAll("details.langs").forEach(d => {
   card.hidden = true;
   document.body.appendChild(card);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const stack = (chars, py, jp) => `<span class="say" lang="${LANG === "zh-Hans" ? "zh-Hans" : "zh-Hant"}">` + [...chars].map((ch, i) =>
-    `<span class="c">${py ? `<span class="py">${esc(py[i] || "")}</span>` : ""}<b>${esc(ch)}</b>${jp ? `<span class="jp">${esc(jp[i] || "")}</span>` : ""}</span>`).join("") + "</span>";
-  // the big characters are in the page's script (simplified on the Simplified pages, traditional elsewhere); the other
-  // script follows when it differs
-  const HANS = LANG === "zh-Hans";
+  // a word as Pleco, the dictionary app, sets an entry: the characters large, in the page's script, and the
+  // other script beside them in its dash notation where it differs (楚河漢界 [--汉-]); then a line for each language,
+  // its name, its reading (tone marks and digits, never tone colors) and its own Hear it button (window.XQ_HEAR, above:
+  // Mandarin is given the simplified form, Cantonese the traditional)
+  const HANS = LANG === "zh-Hans", ZH = HANS ? "zh-Hans" : "zh-Hant";
   const big = (trad, simp) => HANS && simp ? simp : trad;
-  const alt = (trad, simp) => !simp || simp === trad ? "" : HANS
-    ? `<span class="tc-alt" lang="zh-Hant" title="${esc(t("traditional"))}">繁 ${esc(trad)}</span>`
-    : `<span class="tc-alt" lang="zh-Hans" title="${esc(t("simplified"))}">简 ${esc(simp)}</span>`;
+  const dash = (shown, other) => !other || other === shown ? "" : `<span class="tc-dash" lang="${HANS ? "zh-Hant" : "zh-Hans"}" ` +
+    `title="${esc(t(HANS ? "traditional" : "simplified"))}">[${esc([...other].map((c, i) => c === [...shown][i] ? "-" : c).join(""))}]</span>`;
+  const word = (trad, simp) => `<div class="tc-big"><b lang="${ZH}">${esc(big(trad, simp))}</b>${dash(big(trad, simp), HANS ? trad : simp)}</div>`;
+  const line = (k, reading, said, named, w = "") => !reading ? "" : `<div class="tc-reading"><span class="tc-label">${esc(tr(k === "cmn" ? "Mandarin" : "Cantonese"))}</span>` +
+    `<span class="tc-rd">${w}${esc(reading)}</span>${HEAR && said ? HEAR.button(k, said, named) : ""}</div>`;
+  const lines = (trad, simp, py, jp) => `<div class="tc-readings">${line("cmn", py, simp || trad, big(trad, simp))}${line("yue", jp, trad, big(trad, simp))}</div>`;
+  const join = r => Array.isArray(r) ? r.join(" ") : r;
   let data = null;
   const loaded = fetch(ROOT + "data/set.json").then(r => r.json()).then(d => { data = d; }).catch(() => {});
 
@@ -123,31 +183,34 @@ document.querySelectorAll("details.langs").forEach(d => {
     if (!g) return null;
     if (g.piece) {
       const p = data.pieces.find(x => x.id === g.piece);
-      const row = (label, d) => `<div class="tc-row"><span class="tc-label">${esc(t(label))}</span>${stack(big(d.trad, d.simp), [d.pinyin], [d.jyutping])}${alt(d.trad, d.simp)}</div>`;
-      return { en: p.en, kind: t("piece"), body: row("Red", p.red) + row("Black", p.black), def: zh(p, "rule") };
+      // each side its character, and its two readings
+      const side = (label, d) => `<div class="tc-side"><span class="tc-label">${esc(t(label))}</span>${word(d.trad, d.simp)}</div>` +
+        lines(d.trad, d.simp, d.pinyin, d.jyutping);
+      return { en: p.en, kind: t("piece"), body: side("Red", p.red) + side("Black", p.black), def: zh(p, "rule") };
     }
     if (g.talk) {
       const t = data.talk.find(x => x.en === g.talk);
-      return { en: t.en, kind: "", def: zh(g, "def"), body:
-        `<div class="tc-row"><span class="tc-label">${esc(tr("Mandarin"))}</span><span class="tc-word" lang="zh-Hans">${esc(t.mandarin[0])}</span><span class="tc-rd">${esc(t.mandarin[1])}</span></div>` +
-        `<div class="tc-row"><span class="tc-label">${esc(tr("Cantonese"))}</span><span class="tc-word" lang="zh-Hant">${esc(t.cantonese[0])}</span><span class="tc-rd">${esc(t.cantonese[1])}</span></div>` };
+      // each language its own word: Mandarin's 吃, Cantonese's 食
+      const w = (x, lang) => `<b class="tc-word" lang="${lang}">${esc(x)}</b>`;
+      return { en: t.en, kind: "", def: zh(g, "def"), body: `<div class="tc-readings">` +
+        line("cmn", t.mandarin[1], t.mandarin[0], t.mandarin[0], w(t.mandarin[0], "zh-Hans")) +
+        line("yue", t.cantonese[1], t.cantonese[0], t.cantonese[0], w(t.cantonese[0], "zh-Hant")) + `</div>` };
     }
     if (g.mark) {
       const m = data.site_marks.find(x => x.text === g.mark);
-      return { en: "", kind: "", body: `<div class="tc-row">${stack(big(m.text, m.hans), m.pinyin, m.jyutping)}${alt(m.text, m.hans)}</div>`, def: zh(g, "def") };
+      return { en: "", kind: "", body: word(m.text, m.hans) + lines(m.text, m.hans, join(m.pinyin), join(m.jyutping)), def: zh(g, "def") };
     }
     if (g.saying) {
       const [pid, side] = g.saying.split("/");
       const sy = data.pieces.find(x => x.id === pid)[side].saying;
-      return { en: "", kind: "", body: `<div class="tc-row">${stack(big(sy.hant, sy.hans), sy.pinyin.split(" "), sy.jyutping.split(" "))}${alt(sy.hant, sy.hans)}</div>`,
-               def: zh(sy, "meaning") };
+      return { en: "", kind: "", body: word(sy.hant, sy.hans) + lines(sy.hant, sy.hans, sy.pinyin, sy.jyutping), def: zh(sy, "meaning") };
     }
     if (g.river) {
       const [a, b] = [data.river.a, data.river.b];
-      return { en: "the river", kind: "", def: zh(g, "def"), body: `<div class="tc-row">${stack(a[0], a[1].split(" "), a[2].split(" "))}` +
-        `${stack(big(b[0], b[1]), b[2].split(" "), b[3].split(" "))}${alt(b[0], b[1])}</div>` };
+      // its two banks as one word, 楚河漢界 [--汉-]
+      return { en: "the river", kind: "", def: zh(g, "def"), body: word(a[0] + b[0], a[0] + b[1]) + lines(a[0] + b[0], a[0] + b[1], a[1] + " " + b[2], a[2] + " " + b[3]) };
     }
-    return { en: g.en, kind: "", body: `<div class="tc-row">${stack(big(g.trad, g.simp), g.pinyin, g.jyutping)}${alt(g.trad, g.simp)}</div>`, def: zh(g, "def") };
+    return { en: g.en, kind: "", body: word(g.trad, g.simp) + lines(g.trad, g.simp, join(g.pinyin), join(g.jyutping)), def: zh(g, "def") };
   }
 
   let current = null, showT = 0, hideT = 0;
@@ -159,7 +222,9 @@ document.querySelectorAll("details.langs").forEach(d => {
     const vv = window.visualViewport, vw = vv ? vv.width : innerWidth, vh = (vv ? vv.height : innerHeight) - (COARSE.matches ? 72 : 0);
     let left = Math.min(Math.max(8, r.left + r.width / 2 - cw / 2), vw - cw - 8);
     let top = r.bottom + 10;
-    if (top + ch > vh - 8 && r.top - ch - 10 > 60) top = r.top - ch - 10;
+    // below its word, or above it clear of the bar; where neither has the room (a short phone, the word mid-screen), the
+    // card stays whole on the screen and lies over its word, as the character card does
+    if (top + ch > vh - 8) top = r.top - ch - 10 > 60 ? r.top - ch - 10 : Math.max(60, Math.min(top, vh - ch - 8));
     card.style.left = `${left}px`;
     card.style.top = `${top}px`;
   }
@@ -175,10 +240,12 @@ document.querySelectorAll("details.langs").forEach(d => {
     card.innerHTML = `<button type="button" class="xclose" aria-label="${esc(tr("Close"))}">${XICON}</button>` +
       (c.en ? `<div class="tc-head"><b>${esc(c.en)}</b>${c.kind ? `<span>${esc(c.kind)}</span>` : ""}</div>` : "") +
       c.body + (c.def ? `<p class="tc-def">${esc(c.def)}</p>` : "");
+    if (HEAR) HEAR.wire(card);
     card.hidden = false;
     place(term);
   }
   function hide() {
+    if (HEAR) HEAR.stop();
     if (current) current.setAttribute("aria-expanded", "false");
     current = null;
     card.hidden = true;
@@ -198,12 +265,12 @@ document.querySelectorAll("details.langs").forEach(d => {
     // focus opens the card only from the keyboard: a tap focuses the word too, and opening on that focus let the
     // tap's own click close the card again, so a phone needed two taps
     t.addEventListener("focus", () => { if (!refocus && t.matches(":focus-visible")) show(t); });
-    t.addEventListener("blur", e => { if (!card.contains(e.relatedTarget)) hideT = setTimeout(hide, 120); });
+    t.addEventListener("blur", e => { if (!card.contains(e.relatedTarget) && !pressing) hideT = setTimeout(hide, 120); });
     t.addEventListener("click", e => { e.preventDefault(); clearTimeout(showT); current === t && !card.hidden ? hide() : show(t); });
     t.addEventListener("keydown", e => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); current === t ? hide() : show(t); }
-      // Tab from a word whose card has links (the footnotes) goes into the card
-      const first = current === t && !card.hidden && card.querySelector("a[href]");
+      // Tab from a word whose card has links (the footnotes) or Hear it goes into the card
+      const first = current === t && !card.hidden && card.querySelector("a[href], .hear-b:not([hidden])");
       if (e.key === "Tab" && !e.shiftKey && first) { e.preventDefault(); first.focus(); }
     });
   }
@@ -215,6 +282,7 @@ document.querySelectorAll("details.langs").forEach(d => {
     wireAll(n);
   }))).observe(document.body, { childList: true, subtree: true });
   let refocus = false;  // Escape hands focus back to the word without reopening its card
+  let pressing = false;  // a pointer is down inside the card
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && current) { const t = current; hide(); refocus = true; t.focus({ preventScroll: true }); refocus = false; }
   });
@@ -228,7 +296,12 @@ document.querySelectorAll("details.langs").forEach(d => {
     const a = document.activeElement;
     if (e.pointerType === "mouse" && !(card.contains(a) && a.matches(":focus-visible"))) hideT = setTimeout(hide, 260);
   });
-  card.addEventListener("focusout", e => { if (!card.contains(e.relatedTarget) && e.relatedTarget !== current) hideT = setTimeout(hide, 120); });
+  card.addEventListener("focusout", e => { if (!card.contains(e.relatedTarget) && e.relatedTarget !== current && !pressing) hideT = setTimeout(hide, 120); });
+  // a press inside the card is the card's: WebKit doesn't focus a tapped button, so the focus leaves the word for
+  // nowhere, and the card would close under the finger (and stop what Hear it began)
+  card.addEventListener("pointerdown", () => { pressing = true; clearTimeout(hideT); });
+  addEventListener("pointerup", () => setTimeout(() => { pressing = false; }), true);
+  addEventListener("pointercancel", () => { pressing = false; }, true);
   document.addEventListener("pointerdown", e => { if (current && !e.target.closest(".term") && !e.target.closest("#termcard")) hide(); });
   addEventListener("scroll", () => { if (current) place(current); }, { passive: true });
   addEventListener("resize", () => { if (current) place(current); });

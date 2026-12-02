@@ -68,7 +68,10 @@ test("the character card: every piece's character, its words translated, one mod
   assert.match(src, /class="xclose" aria-label="\$\{esc\(t\("Close"\)\)\}">\$\{XICON\}<\/button>/);
   assert.equal((src.match(/fetch\(/g) || []).length, 2, "the forms and the pieces, fetched when a card first opens");
   // the pages: Learn's cards (the well floor and their words), Play's moves, Build and Sources
-  assert.match(read("docs/guide.html"), /CC\.grow\(card\.querySelector\("\.lw"\), pg\[0\]\[k\]\);\n      CC\.scan\(card,/);
+  // a piece's card marks every character, the one it is about too (no list of characters to skip)
+  assert.match(read("docs/guide.html"), /CC\.grow\(card\.querySelector\("\.lw"\), pg\[0\]\[k\]\);\n      CC\.scan\(card\);/);
+  assert.match(src, /export function scan\(root\) \{/);
+  assert.doesNotMatch(src, /skip\.includes/);
   assert.match(read("docs/guide.html"), /\n  CC\.scan\(document\.querySelector\("main"\)\);\n/, "Learn's tables, once built");
   assert.match(src, /\.tip,\.opening,/, "a row that is a control keeps its job");
   assert.match(read("docs/js/play.js"), /import \{ hook \} from "\.\/charcard\.js\?v=[0-9a-f]+";/);

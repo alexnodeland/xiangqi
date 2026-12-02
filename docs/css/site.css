@@ -1002,6 +1002,33 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
 .tc-rd{color:var(--line2);align-self:center}
 .tc-alt{font:400 var(--fs-sm)/1.2 var(--kai);color:var(--line2);align-self:center;display:inline-flex;gap:var(--sp-2)}
 .tc-def{margin:10px 0 0;color:var(--on-face-prose);font-size:14.5px;max-width:none;text-wrap:pretty}
+/* --- a card's word and its readings, as Pleco, the dictionary app, sets an entry (js/terms.js, js/charcard.js):
+   the characters large, the other script beside them in dash notation where it differs, then a line for each language,
+   its name, its reading (tone marks and digits, never tone colors) and Hear it, the device's own voice saying it
+   (window.XQ_HEAR, shown only where the device has the voice). On the board's dark card */
+.tc-big{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:0 0 4px}
+.tc-big b{font:400 38px/1.15 var(--kai);color:var(--on-face-strong)}
+.tc-dash{font:400 var(--fs-sm)/1.2 var(--kai);color:var(--line2);letter-spacing:.06em}
+.tc-readings{display:grid;grid-template-columns:max-content minmax(0,1fr) 36px;align-items:center;gap:6px 12px}
+.tc-reading{display:contents}
+.tc-readings .tc-label{min-width:0}
+.tc-readings .tc-rd{font:500 16px/1.3 var(--sans);color:var(--on-face-strong);align-self:center}
+.tc-readings .tc-word{font:700 20px/1.2 var(--kai);margin-right:8px}
+.tc-side{display:flex;align-items:baseline;gap:12px}
+.tc-side .tc-label{min-width:4.6em}
+.tc-side ~ .tc-side{margin-top:10px}
+.hear-b{position:relative;display:grid;place-items:center;width:36px;height:36px;margin:0;padding:0;
+  border:1px solid color-mix(in oklab,var(--line) 58%,transparent);border-radius:50%;background:none;color:var(--line);
+  cursor:pointer;transition:background-color var(--t-hand) var(--ease)}
+.hear-b::after{content:"";position:absolute;inset:-4px}  /* a fingertip: 44 px */
+.hear-b[hidden]{display:none}
+.hear-b svg{width:18px;height:18px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hear-b svg .hear-w{fill:none}
+@media(hover:hover){.hear-b:hover{background:color-mix(in oklab,var(--line) 12%,transparent)}}
+.hear-b:active{background:color-mix(in oklab,var(--line) 18%,transparent)}
+.cc-c{font:400 44px/1.1 var(--kai);color:var(--on-face-strong);flex:none}
+.cc-head .tc-dash{flex:none;align-self:flex-end;margin-bottom:6px}
+.cc .tc-readings{margin:4px 0 8px}
 
 /* --- the colophon: short. The 象棋 mark and its one line; one quiet row of what a reader may still want (the code, the
    release, a print to report, the sources and credits: the bar has the pages and the look); on a phone the licenses

@@ -1,0 +1,95 @@
+// Hear it (Alex, 2026-12-02): every dictionary card and character card says its word in Mandarin and in Cantonese, in
+// the device's own voices (docs/js/terms.js window.XQ_HEAR; docs/js/charcard.js uses it). Headless browsers have no
+// voices, so speechSynthesis is a stand-in here, as it is in the browser checks. `node --test "tests/*.test.mjs"`.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
+const TERMS = read("docs/js/terms.js"), CC = read("docs/js/charcard.js");
+const block = TERMS.slice(TERMS.indexOf("window.XQ_HEAR = (() => {"), TERMS.indexOf("})();", TERMS.indexOf("window.XQ_HEAR = (() => {")) + 5);
+
+// the module, run against a stand-in window: its voices, what it spoke, what it cancelled
+function hear(voices, T = {}) {
+  const log = [], listeners = {};
+  const S = { speaking: false, pending: false, getVoices: () => voices,
+    speak: u => { log.push(["speak", u.text, u.lang, u.rate, u.voice && u.voice.name]); S.speaking = true; },
+    cancel: () => { log.push(["cancel"]); S.speaking = false; }, addEventListener: (t, f) => { listeners[t] = f; } };
+  const buttons = [];
+  const window = { speechSynthesis: S, XQ_T: T };
+  const document = { querySelectorAll: () => buttons };
+  function SpeechSynthesisUtterance(text) { this.text = text; }
+  const H = new Function("window", "document", "SpeechSynthesisUtterance", "addEventListener", block + "\nreturn window.XQ_HEAR;")(
+    window, document, SpeechSynthesisUtterance, () => {});
+  return { H, log, listeners, S, buttons };
+}
+const V = (name, lang, extra = {}) => ({ name, lang, localService: true, default: false, ...extra });
+
+test("a voice for each language, the device's own: Mandarin zh-CN before zh-TW, Cantonese zh-HK or yue", () => {
+  let { H } = hear([V("Samantha", "en-US"), V("Meijia", "zh_TW"), V("Sinji", "zh-HK"), V("Tingting", "zh-CN")]);
+  assert.equal(H.voice("cmn").name, "Tingting");
+  assert.equal(H.voice("yue").name, "Sinji");
+  ({ H } = hear([V("Meijia", "zh_TW"), V("Yue", "yue-Hant-HK")]));
+  assert.equal(H.voice("cmn").name, "Meijia", "Taiwan's Mandarin when there is no mainland voice; zh_TW read as zh-tw");
+  assert.equal(H.voice("yue").name, "Yue");
+  ({ H } = hear([V("Eddy (Chinese (China mainland))", "zh-CN"), V("Tingting", "zh-CN"), V("Lili (Enhanced)", "zh-CN")]));
+  assert.equal(H.voice("cmn").name, "Lili (Enhanced)", "an enhanced voice first, macOS's character voices last");
+  ({ H } = hear([V("Sinji", "zh-HK")]));
+  assert.equal(H.voice("cmn"), null, "Hong Kong's voice is Cantonese, never taken for Mandarin");
+});
+
+test("a button for each reading, only where a voice is, named for what it says and as a synthetic voice; late voices show theirs", () => {
+  const voices = [V("Tingting", "zh-CN")];
+  const { H, listeners, buttons } = hear(voices, { "Hear {w} in Mandarin (synthetic voice)": "聽「{w}」的普通話讀音（合成語音）" });
+  assert.match(H.button("cmn", "将", "將"), /^<button type="button" class="hear-b" data-hear="cmn" data-say="将" aria-label="聽「將」的普通話讀音（合成語音）"><svg[^>]*aria-hidden="true">/);
+  assert.match(H.button("yue", "將", "將"), /data-hear="yue" data-say="將" aria-label="Hear 將 in Cantonese \(synthetic voice\)" hidden>/, "no Cantonese voice yet: hidden");
+  // voiceschanged: every button on the page checked again
+  const b = { dataset: { hear: "yue" }, hidden: true };
+  buttons.push(b);
+  assert.equal(typeof listeners.voiceschanged, "function");
+  listeners.voiceschanged();
+  assert.equal(b.hidden, true, "still no Cantonese voice");
+  voices.push(V("Sinji", "zh-HK"));
+  listeners.voiceschanged();
+  assert.equal(b.hidden, false, "Cantonese's voice came, and its button with it");
+});
+
+test("a tap says the word, slowly, in the voice's language, and stops what was playing; nothing plays by itself", () => {
+  const { H, log, S } = hear([V("Tingting", "zh-CN"), V("Sinji", "zh-HK")]);
+  assert.deepEqual(log, [], "nothing on load");
+  assert.equal(H.say("吃", "cmn"), true);
+  assert.deepEqual(log.at(-1), ["speak", "吃", "zh-CN", 0.8, "Tingting"]);
+  H.say("俥", "yue");
+  assert.deepEqual(log.slice(-2), [["cancel"], ["speak", "車", "zh-HK", 0.8, "Sinji"]], "red's 俥 said as the 車 it reads as");
+  H.say("傌", "yue");
+  assert.equal(log.at(-1)[1], "馬");
+  S.speaking = true; H.stop();
+  assert.deepEqual(log.at(-1), ["cancel"]);
+  const none = hear([]);
+  assert.equal(none.H.say("吃", "cmn"), false, "no voice, no sound");
+  assert.deepEqual(none.log, []);
+});
+
+test("the cards set their readings as Pleco does: the word large, its other script in dashes, a line and a button for each language", () => {
+  // the dictionary card: every kind of entry but a footnote, each language's line with its button; stopped on hide
+  assert.match(TERMS, /const dash = \(shown, other\) => !other \|\| other === shown \? "" : /);
+  assert.match(TERMS, /\[\.\.\.other\]\.map\(\(c, i\) => c === \[\.\.\.shown\]\[i\] \? "-" : c\)/, "楚河漢界 [--汉-]");
+  assert.match(TERMS, /const lines = \(trad, simp, py, jp\) => `<div class="tc-readings">\$\{line\("cmn", py, simp \|\| trad, big\(trad, simp\)\)\}\$\{line\("yue", jp, trad, big\(trad, simp\)\)\}<\/div>`;/);
+  assert.match(TERMS, /\$\{HEAR && said \? HEAR\.button\(k, said, named\) : ""\}/);
+  assert.equal((TERMS.match(/\blines\(/g) || []).length, 5, "a piece's sides, a mark, a saying, the river, a word");
+  assert.match(TERMS, /line\("cmn", t\.mandarin\[1\], t\.mandarin\[0\]/, "the table talk: each language its own word");
+  assert.doesNotMatch(TERMS, /tone-?colou?r|\.t[1-6]\b/, "no tone colors");
+  assert.match(TERMS, /if \(HEAR\) HEAR\.wire\(card\);/);
+  assert.match(TERMS, /function hide\(\) \{\n    if \(HEAR\) HEAR\.stop\(\);/);
+  // a tap in the card is the card's: WebKit never focuses a tapped button, so the word's blur must not close it
+  assert.match(TERMS, /t\.addEventListener\("blur", e => \{ if \(!card\.contains\(e\.relatedTarget\) && !pressing\) hideT = setTimeout\(hide, 120\); \}\);/);
+  assert.match(TERMS, /card\.addEventListener\("pointerdown", \(\) => \{ pressing = true; clearTimeout\(hideT\); \}\);/);
+  // the character card: the character large, its other script, Mandarin (simplified) and Cantonese (traditional) lines;
+  // stopped when it closes
+  assert.match(CC, /<div class="cc-head"><b class="cc-c" lang="\$\{ZH\}">\$\{esc\(ch\(d\)\)\}<\/b>\$\{other\(d\)\}/);
+  assert.match(CC, /reading\("cmn", d\.pinyin, d\.simp, d\)\}\$\{reading\("yue", d\.jyutping, d\.trad, d\)/);
+  assert.match(CC, /function close\(back = true\) \{\n  if \(!card \|\| card\.hidden\) return;\n  if \(W\.XQ_HEAR\) W\.XQ_HEAR\.stop\(\);/);
+  // its words translated
+  const js = JSON.parse(read("data/i18n/zh-Hant.json")).js;
+  for (const s of ["Mandarin", "Cantonese", "Hear {w} in Mandarin (synthetic voice)", "Hear {w} in Cantonese (synthetic voice)", "simplified", "traditional"]) assert.ok(s in js, s);
+});

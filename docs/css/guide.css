@@ -47,8 +47,19 @@
 .goal{max-width:64ch}
 .goal .first{font-size:var(--fs-lede);line-height:1.6}
 .lc .rules{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(18px,2.2vw,30px) clamp(24px,3vw,44px)}
-.lc .rules li{grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
-.lc .rules .ic{width:auto;height:auto;border-radius:0;background:none;color:var(--mark-ink);font:400 clamp(36px,3.4vw,46px)/1 var(--kai);padding-top:2px}
+.lc .rules li{grid-template-columns:var(--ic-w) minmax(0,1fr);gap:10px;align-items:start;--ic-fs:clamp(34px,3.2vw,44px);--ic-w:calc(var(--ic-fs) + 22px)}
+/* each rule's character with its readings (pinyin above, Jyutping below) and a dictionary word's dotted underline: a
+   button to its card (the glossary's, js/terms.js; 將 and 帥 their pieces', js/charcard.js). Its pinyin stands above
+   the rule's title, so the character itself sits beside the title's line */
+.lc .rules .ic{position:relative;display:block;justify-self:center;width:auto;height:auto;margin:-.42em 0 0;padding:3px 5px 5px;border:0;
+  border-radius:var(--r-sm);background:none;color:var(--mark-ink);font:400 var(--ic-fs)/1 var(--kai);text-decoration:none;cursor:pointer;
+  transition:background-color var(--t-hand) var(--ease)}
+.lc .rules .ic::after{content:"";position:absolute;inset:-4px}
+.lc .rules .ic .say{font-size:1em}
+.lc .rules .ic .c{row-gap:.16em}
+.lc .rules .ic b{font:400 1em/1 var(--kai);text-decoration:underline dotted 1.5px;text-decoration-color:var(--bronze);text-underline-offset:.08em}
+@media(hover:hover){.lc .rules .ic:hover{background:color-mix(in srgb,var(--bronze) 14%,transparent)}}
+.lc .rules .ic:active,.lc .rules .ic[aria-expanded=true]{background:color-mix(in srgb,var(--bronze) 14%,transparent)}
 .lc .rules b{font:700 var(--fs-body)/1.35 var(--kai)}
 .lc .rules p{margin:.25em 0 0;color:var(--ink);font-size:var(--fs-md)}
 @media(min-width:720px){.lc .rules{grid-template-columns:repeat(2,minmax(0,1fr))}}

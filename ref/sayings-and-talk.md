@@ -178,3 +178,24 @@ dictionary's first reading). The other characters are `notation` in `data/set.js
 
 Many books write black's numbers as figures (1 to 9), read as the same numbers; the site writes 一 to 九 for both
 sides.
+
+## The rules' characters on the Learn page (2026-12-02)
+
+Each rule in "The rules in a minute" (the guide and the rules card) stands beside one character, now set with its
+readings and opening a card. 將 and 帥 open their pieces' character cards and read as the pieces do (`pieces`:
+jiàng / zoeng3, shuài / seoi3), so the stack and the card it opens agree. Beside "Answer every check" the 將 is the
+general under attack; in 將軍 (check) the same character is jiāng / zoeng1, as the table above says. The other four
+are glossary entries (`first`, `eat`, `trapped`, `stop`), checked with `just readings` (Unihan kMandarin and
+kCantonese, and CUHK 粵語審音配詞字庫):
+
+| Character | Sense here | Mandarin (Unihan) | Cantonese (Unihan) | CUHK | Notes |
+|---|---|---|---|---|---|
+| 先 | first, ahead | xiān | sin1 | sin1 sin3 | sin1 is the reading for "first". |
+| 吃 | eat, capture | chī | hek3 | jaak3 gat1 hat1 hek3 | hek3 is the eating sense; hat1 is literary (口吃, a stammer). At the board Cantonese says 食 sik6 (the table talk above). |
+| 困 | hemmed in, trapped | kùn | kwan3 | kwan3 | As in the glossary's 困斃 (stalemate). |
+| 止 | stop | zhǐ | zi2 | zi2 | |
+
+- **先手** (xiān shǒu, sin1 sau2), the side that moves first: MOE revised 先手 (1. 下棋時先下的一方，為進攻者; 2. 比喻搶先取得主動權，
+  得到優勢); WT 先手 xiānshǒu, sin1 sau2 ((board games, xiangqi) a move that carries a threat, a move with tempo). The
+  glossary's `first` names it in its definition, without a stack of its own.
+- Still not used: 紅先黑後 as a set phrase (above).

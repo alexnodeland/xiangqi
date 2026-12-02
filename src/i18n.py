@@ -149,7 +149,8 @@ def simplify(soup):
     style.string = (':root{--kai:"LXGW WenKai","LXGW WenKai TC","Noto Sans",serif;'
                     '--sans:"Noto Sans","LXGW WenKai","LXGW WenKai TC",system-ui,sans-serif}')
     head.append(style)
-    for b in soup.select(".say .c > b, .ic"):  # reading stacks, and the round character icons
+    # reading stacks, and the rules' characters (a stack of its own on Learn, a lone character on the rules card)
+    for b in soup.select(".say .c > b, .ic:not(:has(.say))"):
         b.string = to_simplified(b.get_text())
     for sr in soup.select(".sr"):  # a stack's screen-reader label says what the stack now shows
         nxt = sr.find_next_sibling()

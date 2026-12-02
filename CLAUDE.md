@@ -782,7 +782,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
   the character and its readings, its side and kind, its well floor writing its lineage stroke by stroke (the stops
   too) and "Meet the … on Learn" (`guide.html#<id>`, `#black-<id>`). The module owns the well floor (`floor()`,
   `grow()`, `stopsOf()`, `lineage()`, `forms()`: Learn's piece cards import it beside try-moves.js and draw theirs with
-  it) and the marking: `scan(root, skip)` makes a button (`.xc`) of a piece's character standing alone in an English
+  it) and the marking: `scan(root)` makes a button (`.xc`) of every piece's character, the one a place is about included
+  (a piece's card names 帥 / 將: Alex, 2026-12-02, "Why is this one missing underline?"), standing alone in an English
   sentence or leading a move's notation (馬八進七), skipping headings, links, buttons, dictionary words, reading stacks,
   anything aria-hidden and `[data-cc=off]` (Learn's "its 將 is jiāng", the verb); never in Chinese prose, where a lone
   馬 or 將 is a word of the sentence; `hook(c, side, kind)` is a page's own (Play's read-out marks the move's piece
@@ -797,7 +798,30 @@ site use the custom domain, and `tests/test_site.py` holds that.
   rules: no underline, no padding), and every side still fits its card in all three languages.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
-  `just readings 字` (Unihan + CUHK) before adding it.
+  `just readings 字` (Unihan + CUHK) before adding it. The card lies below its word, or above it clear of the bar; where
+  neither has the room it stays whole on the screen over its word (as the character card does).
+- **A card's word and its readings** (the dictionary card and the character card, set as Pleco, the dictionary Alex
+  uses, sets an entry; 2026-12-02): the characters large in the page's script, the other script beside them in Pleco's dash
+  notation where it differs (`楚河漢界 [--汉-]`, `將 [将]`), then a line for each language: its name, its reading (tone
+  marks and digits, never tone colors: Alex is red-green color-blind) and its own Hear it button. One sense to a card,
+  short, never scrolling.
+- **Hear it** (Alex, 2026-12-02; `docs/js/terms.js` `window.XQ_HEAR`, site.css `.hear-b`, `tests/hear.test.mjs`): each
+  reading line's button says the word in that language, in the device's own voice (the Web Speech API: nothing
+  downloads), and its name says so ("Hear 將 in Mandarin (synthetic voice)"). A button shows only where a voice is
+  (Mandarin zh-CN, else zh-TW; Cantonese zh-HK or yue), checked as each card is built and again on `voiceschanged`.
+  Mandarin is given the simplified form, Cantonese the traditional (red's 俥 and 傌 as 車 and 馬), at rate 0.8; the
+  speech starts inside the tap (iOS), nothing plays by itself, and a card that closes stops it. A voice reads a lone
+  character in its own commonest reading, so 車, 將 and 相 alone may not come out as the chess's jū, jiàng and xiàng:
+  only a person's ear can check that. Headless browsers have no voices; the tests and the browser checks stand
+  speechSynthesis in. A press inside the dictionary card is the card's (`pressing`): WebKit never focuses a tapped
+  button, so the word's blur must not close it.
+- **The rules' characters** (Learn's "rules in a minute", Alex 2026-12-02: "These should all be underlined and be
+  clickable so that I could learn how to say them"): each is a `button.ic` with its reading stack and a dictionary
+  word's dotted underline, named for the character, its readings and what it opens: 先 吃 困 止 their glossary cards
+  (`first`, `eat`, `trapped`, `stop`), 將 and 帥 their pieces' character cards, read as the pieces are (jiàng /
+  zoeng3; in 將軍 the same character is jiāng / zoeng1). The rules card has the same buttons without the stacks (at its
+  7.4 pt they'd print at 4 pt) and prints them as the rings they were. `src/i18n.py`'s `simplify()` converts a
+  stack's characters, never flattening a button that holds one. `tests/test_site.py` holds both lists to the data.
 
 ## Print files and the studio
 

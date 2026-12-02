@@ -31,6 +31,13 @@
 .crules li{display:grid;grid-template-columns:2.15em minmax(0,1fr);gap:.6em;align-items:start}
 .crules .ic{width:1.9em;height:1.9em;border-radius:50%;border:.1em solid var(--c-brown);color:var(--c-brown);display:grid;place-items:center;
   font:700 1.13em/1 var(--kai)}
+/* each is a button to its card, as on Learn (js/terms.js; 帥 its piece's, js/charcard.js), underlined as a dictionary
+   word is; its readings are in the card it opens (at the card's 7.4 pt they would print at 4 pt), and it prints as the
+   ring it always was */
+.crules button.ic{margin:0;padding:0 0 .08em;background:none;cursor:pointer;text-decoration:underline dotted .08em;text-decoration-color:var(--c-bronze);
+  text-underline-offset:.14em;transition:background-color var(--t-hand) var(--ease)}
+@media(hover:hover){.crules button.ic:hover{background:color-mix(in srgb,var(--c-bronze) 14%,transparent)}}
+.crules button.ic:active,.crules button.ic[aria-expanded=true]{background:color-mix(in srgb,var(--c-bronze) 14%,transparent)}
 .crules b{font:700 1.1em/1.3 var(--kai);color:var(--c-brown);margin-right:.35em}
 .crules p{display:inline}
 .cmoves + .crules{margin-top:.6em;padding-top:.55em;border-top:.06em solid var(--c-rule)}
@@ -75,6 +82,7 @@
   .card{font-size:7.4pt;width:98mm;height:140mm;flex:none;aspect-ratio:auto;border-radius:0;box-shadow:none;border:.25mm solid #b3a792}
   .card .term{text-decoration:none;background:none}
   .card .xc{text-decoration:none;background:none;padding:0}  /* a piece's character (js/charcard.js) prints as the text it is */
+  .crules button.ic{text-decoration:none;background:none;padding:0}
 }
 
 /* the setting of the words (copy pass 2): prose, the card's own included, never ends on one short word or a lone

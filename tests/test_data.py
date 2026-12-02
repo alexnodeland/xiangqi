@@ -155,7 +155,8 @@ def test_site_marks_agree_with_the_set():
 
 
 def test_site_stacks_come_from_the_data():
-    """Every character the site sets with readings above/below matches a mark in data/set.json."""
+    """Every character the site sets with readings above/below matches data/set.json: a mark (site_marks), a word of
+    the glossary (the rules' characters on Learn), or a piece's own character, read as its side's entry."""
     html = "".join((ROOT / "docs" / d / p).read_text(encoding="utf-8")
                    for d in ("", "zh-hant", "zh-hans") for p in ("index.html", "guide.html", "sources.html"))
     known = set()
@@ -165,6 +166,13 @@ def test_site_stacks_come_from_the_data():
             reading = (m["pinyin"][i] if m["pinyin"] else "", m["jyutping"][i] if m["jyutping"] else "")
             known.add((ch, *reading))
             known.add((simp(ch), *reading))
+    for g in DATA["glossary"]:
+        for i, ch in enumerate(g.get("trad", "")):
+            known |= {(ch, g["pinyin"][i], g["jyutping"][i]), (g["simp"][i], g["pinyin"][i], g["jyutping"][i])}
+    for p in DATA["pieces"]:
+        for side in SIDES:
+            d = p[side]
+            known |= {(d["trad"], d["pinyin"], d["jyutping"]), (d["simp"], d["pinyin"], d["jyutping"])}
     cells = re.findall(r'<span class="c">(?:<span class="py">([^<]*)</span>)?<b>(.)</b>'
                        r'(?:<span class="jp">([^<]*)</span>)?</span>', html)
     assert cells, "no reading stacks found on the landing page"

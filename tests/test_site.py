@@ -635,3 +635,66 @@ def test_story_closes_on_the_set_in_the_middle():
     assert "style.transform" in play and "u * u * (3 - 2 * u)" in play
     assert "closeAt(y);" in css_block(js, "const draw = () => {")
     assert 'const wide = matchMedia("(min-width: 1024px)");' in js
+
+
+def test_every_rule_character_reads_and_opens_a_card():
+    """Alex, 2026-12-02, on Learn's rules in a minute: "These should all be underlined and be clickable so that I could
+    learn how to say them. It should also have pinyin and Jyutping." Each rule's character is a button with a name, set
+    with its readings as data/set.json has them (the glossary's word, or a piece's character read as its side's), and
+    opens its card: a glossary word's dictionary card (js/terms.js), or 將 and 帥 their pieces' character cards
+    (js/charcard.js). The rules card's are the same buttons, its readings in the cards they open (at 7.4 pt they would
+    print at 4 pt), printed as the rings they were."""
+    import json
+
+    import pytest
+    bs4 = pytest.importorskip("bs4")
+    data = json.loads((ROOT / "data" / "set.json").read_text(encoding="utf-8"))
+    glossary = {g["id"]: g for g in data["glossary"]}
+    pieces = {p["id"]: p for p in data["pieces"]}
+
+    def word(btn):
+        """What the button's card is about: (traditional, simplified, pinyin, Jyutping)."""
+        if "term" in btn["class"]:
+            g = glossary[btn["data-term"]]
+            assert len(g["trad"]) == 1, g["id"]
+            return g["trad"], g["simp"], g["pinyin"][0], g["jyutping"][0]
+        assert "xc" in btn["class"] and btn["aria-haspopup"] == "dialog", btn
+        d = pieces[btn["data-kind"]][btn["data-side"]]
+        return d["trad"], d["simp"], d["pinyin"], d["jyutping"]
+
+    for d in ("", "zh-hant/", "zh-hans/"):
+        lists = (("guide.html", ".lc .rules > li", list("先吃將帥困止")),
+                 ("rules-card.html", ".crules > li", list("先吃帥困止")))
+        for page, rules, want in lists:
+            soup = bs4.BeautifulSoup((DOCS / d / page).read_text(encoding="utf-8"), "html.parser")
+            items = soup.select(rules)
+            seen = []
+            for li in items:
+                btns = li.select(":scope > button.ic")
+                assert len(btns) == 1, (d, page, str(li)[:120])
+                b = btns[0]
+                assert b.get("type") == "button" and not b.get("aria-hidden"), (d, page, b)
+                trad, simp, py, jp = word(b)
+                shown = simp if d == "zh-hans/" else trad
+                label = b.get("aria-label", "")
+                # the character and its readings, and in the page's language what it opens
+                assert label.startswith(shown) and py in label and jp in label, (d, page, label)
+                english = bool(re.search("[A-Za-z]{4}", label.replace(py, "").replace(jp, "")))
+                assert (d == "") == english, (d, page, label)
+                if page == "guide.html":  # pinyin above, the character, Jyutping below
+                    cells = b.select(".say .c")
+                    assert len(cells) == 1, (d, b)
+                    got = [cells[0].select_one(s).get_text() for s in (".py", "b", ".jp")]
+                    assert got == [py, shown, jp], (d, b)
+                    assert b.select_one(".say")["aria-hidden"] == "true"
+                else:
+                    assert b.get_text() == shown, (d, b)
+                seen.append(trad)
+            assert seen == want, (d, page, seen)
+    # the dotted underline of a dictionary word, on the character, and the ring kept in print
+    guide = (DOCS / "css" / "guide.css").read_text(encoding="utf-8")
+    assert re.search(r"\.lc \.rules \.ic b\{[^}]*text-decoration:underline dotted", guide)
+    card = (DOCS / "css" / "card.css").read_text(encoding="utf-8")
+    assert re.search(r"\.crules button\.ic\{[^}]*text-decoration:underline dotted", card)
+    printed = r"@media print\{[^}]*(?:\}[^}]*)*\.crules button\.ic\{text-decoration:none;background:none;padding:0\}"
+    assert re.search(printed, card)

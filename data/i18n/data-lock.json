@@ -23,6 +23,10 @@
   "en": "d514a3583131",
   "zh": "cdb67e904664"
  },
+ "glossary/eat/def": {
+  "en": "06b660f7c3a1",
+  "zh": "b3b7c6e7f2e8"
+ },
  "glossary/face-off/def": {
   "en": "f51a3c615d63",
   "zh": "8e659f53c78e"
@@ -30,6 +34,10 @@
  "glossary/first-move/def": {
   "en": "ef62178932f9",
   "zh": "bd92e95a31a5"
+ },
+ "glossary/first/def": {
+  "en": "8ee1a58ec418",
+  "zh": "e7163e04c8dc"
  },
  "glossary/idiom/def": {
   "en": "456515e23c53",
@@ -91,9 +99,17 @@
   "en": "c4dd1b09bc3b",
   "zh": "bf38f44736d6"
  },
+ "glossary/stop/def": {
+  "en": "e9bbf6be23d5",
+  "zh": "19508642b527"
+ },
  "glossary/traditional/def": {
   "en": "09ba1a201d5c",
   "zh": "1f95403ef1e2"
+ },
+ "glossary/trapped/def": {
+  "en": "59d5b60b2468",
+  "zh": "f5163bfa7240"
  },
  "glossary/xiang-zou-tian/def": {
   "en": "ac869786d3a2",

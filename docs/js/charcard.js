@@ -231,8 +231,9 @@ export const hook = (c, side, kind) => { const [k0, s0] = CHARS[c] || [];
   return `<button type="button" class="xc" lang="${EN ? "zh-Hant" : ZH}" aria-haspopup="dialog" aria-expanded="false" data-c="${esc(c)}" data-side="${side || s0}" data-kind="${kind || k0}">${esc(c)}</button>`; };
 /** Mark the pieces' characters in a page's sentences (the English pages: in Chinese prose a lone 馬 or 將 is a word of
  * the sentence, not the piece): a character standing alone among the English, or leading a move's notation (馬八進七).
- * skip: characters this place is already about (a piece's own card). */
-export function scan(root, skip = []) {
+ * Every one, the character a place is about too (a piece's own card names both sides: Alex, 2026-12-02, "Why is this one
+ * missing underline?"). */
+export function scan(root) {
   if (!EN || !DOC || !root) return;
   const walk = DOC.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n =>
     HAN.test(n.data) && !(n.parentElement && n.parentElement.closest(SKIP)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
@@ -243,10 +244,10 @@ export function scan(root, skip = []) {
     let html = "", hit = false;
     for (const p of parts) {
       if (!p) continue;
-      const lone = [...p].length === 1 && CHARS[p] && !skip.includes(p);
+      const lone = [...p].length === 1 && CHARS[p];
       const move = !lone && MOVE.test(p) && [...p].length === 4 && [...p].findIndex(c => CHARS[c]) <= 1 ? [...p].findIndex(c => CHARS[c]) : -1;
       if (lone) { html += hook(p); hit = true; }
-      else if (move >= 0 && !skip.includes([...p][move])) { const cs = [...p]; html += esc(cs.slice(0, move).join("")) + hook(cs[move]) + esc(cs.slice(move + 1).join("")); hit = true; }
+      else if (move >= 0) { const cs = [...p]; html += esc(cs.slice(0, move).join("")) + hook(cs[move]) + esc(cs.slice(move + 1).join("")); hit = true; }
       else html += esc(p);
     }
     if (hit) { const span = DOC.createElement("span"); span.innerHTML = html; n.replaceWith(...span.childNodes); }
@@ -259,10 +260,17 @@ let data = null, card = null, opener = null;
 const pieces = () => data || (data = fetch(R + "data/set.json").then(r => r.json()).then(D => D.pieces).catch(() => { data = null; return null; }));
 const SIDE = () => ({ red: t("Red"), black: t("Black") });
 const nameOf = (p, side) => EN ? `${SIDE()[side]} ${p.en.toLowerCase()}` : `${SIDE()[side]}${ch(p[side])}`;
-const stack = d => `<span class="say cc-say" lang="${ZH}" aria-hidden="true"><span class="c"><span class="py">${esc(d.pinyin)}</span><b>${esc(ch(d))}</b>` +
-  `<span class="jp">${esc(d.jyutping)}</span></span></span>`;
+// the character as Pleco, the dictionary app, sets an entry: large, the other script beside it where it differs
+// ([将]), then a line for each language, its name, its reading and its own Hear it button (js/terms.js, window.XQ_HEAR:
+// the device's voice; Mandarin is given the simplified form, Cantonese the traditional)
+const other = d => { const o = LANG === "zh-Hans" ? d.trad : d.simp; return !o || o === ch(d) ? "" :
+  `<span class="tc-dash" lang="${LANG === "zh-Hans" ? "zh-Hant" : "zh-Hans"}" title="${esc(t(LANG === "zh-Hans" ? "traditional" : "simplified"))}">[${esc(o)}]</span>`; };
+const reading = (k, r, said, d) => `<div class="tc-reading"><span class="tc-label">${esc(t(k === "cmn" ? "Mandarin" : "Cantonese"))}</span>` +
+  `<span class="tc-rd">${esc(r)}</span>${W.XQ_HEAR ? W.XQ_HEAR.button(k, said, ch(d)) : ""}</div>`;
+const readings = d => `<div class="tc-readings cc-readings">${reading("cmn", d.pinyin, d.simp, d)}${reading("yue", d.jyutping, d.trad, d)}</div>`;
 function close(back = true) {
   if (!card || card.hidden) return;
+  if (W.XQ_HEAR) W.XQ_HEAR.stop();  // what Hear it began ends with its card
   card.hidden = true;
   card.querySelector(".cc-body").innerHTML = "";  // stops the writing
   if (opener) { opener.setAttribute("aria-expanded", "false"); if (back && opener.isConnected) opener.focus({ preventScroll: true }); }
@@ -292,8 +300,10 @@ async function open(btn) {
     document.body.appendChild(card);
   }
   const d = p[side], name = nameOf(p, side), id = side === "red" ? p.id : "black-" + p.id;
-  card.querySelector(".cc-body").innerHTML = `<div class="cc-head">${stack(d)}<p class="cc-h" id="cc-h">${esc(name)}</p></div>` + floor(d, side, p.id) +
+  card.querySelector(".cc-body").innerHTML = `<div class="cc-head"><b class="cc-c" lang="${ZH}">${esc(ch(d))}</b>${other(d)}` +
+    `<p class="cc-h" id="cc-h">${esc(name)}</p></div>` + readings(d) + floor(d, side, p.id) +
     `<a class="cc-link" href="guide.html#${id}">${esc(fill(t("Meet {name} on Learn"), { name: EN ? "the " + name.toLowerCase() : name }))}</a>`;
+  if (W.XQ_HEAR) W.XQ_HEAR.wire(card);
   opener = btn; btn.setAttribute("aria-expanded", "true");
   card.hidden = false;
   place(btn);

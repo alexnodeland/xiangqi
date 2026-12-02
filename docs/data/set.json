@@ -2087,6 +2087,66 @@
    "def_zh_hans": "两帅在同一直线上，中间没有棋子相隔，面对面。任何走法都不能造成这种局面。"
   },
   {
+   "id": "first",
+   "en": "first",
+   "trad": "先",
+   "simp": "先",
+   "pinyin": [
+    "xiān"
+   ],
+   "jyutping": [
+    "sin1"
+   ],
+   "def": "First, ahead of the other. The side that moves first is 先手, the first hand, and the word has come to mean holding the initiative.",
+   "def_zh": "在前，領先。下棋時先走的一方叫「先手」，後來也比喻搶先取得主動。",
+   "def_zh_hans": "在前，领先。下棋时先走的一方叫“先手”，后来也比喻抢先取得主动。"
+  },
+  {
+   "id": "eat",
+   "en": "eat",
+   "trad": "吃",
+   "simp": "吃",
+   "pinyin": [
+    "chī"
+   ],
+   "jyutping": [
+    "hek3"
+   ],
+   "def": "To eat. In Mandarin it is the word for a capture: a piece taken is a piece eaten. Cantonese reads 吃 as hek3, but at the board players say 食 sik6, which means to eat as well.",
+   "def_zh": "進食。普通話下棋，把對方的棋子拿走叫「吃」。粵語「吃」讀 hek3，但下棋時說「食」（sik6），也是吃的意思。",
+   "def_zh_hans": "进食。普通话下棋，把对方的棋子拿走叫“吃”。粤语“吃”读 hek3，但下棋时说“食”（sik6），也是吃的意思。"
+  },
+  {
+   "id": "trapped",
+   "en": "trapped",
+   "trad": "困",
+   "simp": "困",
+   "pinyin": [
+    "kùn"
+   ],
+   "jyutping": [
+    "kwan3"
+   ],
+   "def": "Hemmed in, with nowhere to go. Stalemate is 困斃, trapped to death, and the side left with no legal move loses.",
+   "def_zh": "被圍困，走投無路。象棋的「困斃」就是困死：輪到走棋卻無子可動的一方，便算輸。",
+   "def_zh_hans": "被围困，走投无路。象棋的“困毙”就是困死：轮到走棋却无子可动的一方，便算输。"
+  },
+  {
+   "id": "stop",
+   "en": "stop",
+   "trad": "止",
+   "simp": "止",
+   "pinyin": [
+    "zhǐ"
+   ],
+   "jyutping": [
+    "zi2"
+   ],
+   "def": "To stop. Checking the same way again and again must stop, and the side giving the checks changes course or loses.",
+   "def_zh": "停止。同樣的將軍不可一再重複：將軍的一方必須變着，否則判負。",
+   "def_zh_hans": "停止。同样的将军不可一再重复：将军的一方必须变着，否则判负。"
+  },
+  {
    "id": "oracle-bone",
    "en": "oracle bone script",
    "trad": "甲骨文",
