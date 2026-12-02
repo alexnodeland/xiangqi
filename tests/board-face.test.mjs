@@ -29,7 +29,7 @@ test("the board's box is the open board's, the 3D model's and the CAD's", () => 
   assert.match(read("docs/css/guide.css"), new RegExp(`\\.try-field\\{position:relative;aspect-ratio:${ratio}\\}`));
   assert.match(read("docs/css/guide.css"), new RegExp(`\\.board\\{aspect-ratio:${ratio}\\}`));
   const play = read("docs/css/play.css");
-  assert.equal(play.match(/\* 225 \/ 246\)/g).length, 3, "the stage sizes the board by its box everywhere");
+  assert.equal(play.match(/\* 225 \/ 246\)/g).length, 1, "the stage sizes the board by its box, in one rule every layout feeds");
   assert.doesNotMatch(play + read("docs/css/guide.css"), /809859|920\/1136/);
   // a tap target is a point's pitch wide (at least a fingertip)
   const w = +read("docs/css/guide.css").match(/\.try-hits button\{position:absolute;width:max\(44px,([\d.]+)%\)/)[1];

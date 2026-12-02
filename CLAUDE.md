@@ -312,17 +312,45 @@ site use the custom domain, and `tests/test_site.py` holds that.
     read a move each say once that many books write black's files as 1–9. The list is a score sheet: number | red | black, each move's four characters in columns of one width, a
     column for the review's verdict symbol, the newest move outlined; a tapped row reads out under it in the phone's
     sheet (one at a time), in the tray beside the board.
-  - **The stage** (play.css, end): a game on fills one screen below the site's bar (`100svh`, so phone toolbars don't
-    resize the 3D canvas), the setup's heading and words hidden. On a phone held upright: a slim bar (who's who and the
-    level, 2D / 3D, the ⋯ menu with Advisor, Show the ideas again, How to read a move, the board's marks and New game),
-    the board as large as fits (a size container on `.board-slot`), the turn row and the context row, a strip of the
-    last moves opening the list as a bottom sheet, then Hint, Take back and Moves; under 700 px tall the turn row takes
-    the bar's place beside 2D / 3D and the menu (shorter words where they differ), the strip folds into Moves, and a
-    card or a read-out opens over the board's other half. On its side, and on wide screens, the board sits at the left
-    as tall as the stage and the panel at its right (bar, turn row, context row, buttons, then the list filling the
-    rest). Reviewing a finished game on a phone (`.reviewing`), the board gives the review 40 % of the screen. The legend, notation help, the engine's
-    credit and the footer scroll below. A game in progress is kept in sessionStorage `xq-play-game` (side, level,
-    moves), so the bar's language switch carries it to the other page.
+  - **The stage** (play.css; the V2 design, 2026-12-01: the board's face in use). The board lies on the page as an
+    object from the first frame: no frame, its own body its edge, a soft warm shadow on the page (`--sh-board`), its
+    pieces discs with a shadow of their own (play.js `SHADOW`, one blurred layer under all of them), a move gliding
+    (`--glide`) and a capture lifting the taken piece off onto its pile beside the board (`lift()`, `.flyer`). The piles
+    (`#taken-them` by the computer's side, `#taken-mine` by the reader's) are worked out from the position on show
+    (`taken()`: the opening's uids missing from it), so a take-back, a line or a replay shows the table as it stood.
+    One rule sizes the board by its box (`--bw` from `--bh`, which each layout sets; tests/board-face.test.mjs holds it).
+    - **Before a game:** beside the board (above it on a phone) the page's head, a slab of the face: 下棋 over 捉棋 as a
+      couplet (pinyin above Mandarin, Jyutping under Cantonese) on a rubbing of 將 in seal script, the title and a
+      lede; then side and level as the one toggle on native radios, the chosen option's line under each row (CSS
+      `:has()`), Board 2D / 3D and Advisor (the `.style-row`), and Start. **A tap on any piece starts the game** with
+      the side and level chosen and shows that piece (play.js `choose()`), so the board is never dead; the keyboard
+      reaches the board first and Enter does the same. On a phone the board takes the height the head leaves
+      (`--head-h`, measured), so it is on the first screen whole.
+    - **During one:** the head folds away and the stage fills one screen below the site's bar (`100svh`, so phone
+      toolbars don't resize the 3D canvas); on a phone the board slides from under the head to its place (a FLIP in
+      `start()`, none with reduced motion). Beside a wide board (the board as tall as the stage, unmoved from before
+      the game): the bar (who's who and the level, 2D / 3D, the marks' ?, the ⋯ menu with Advisor, Show the ideas
+      again, How to read a move, the board's marks and New game), the turn row, Hint and Take back, the context row
+      (which grows in its column for a view, the list giving way: no sheet over the list) and the score sheet. On a
+      phone held upright: the bar (2D / 3D moves into ⋯ below 400 px, so every bar target keeps 44 px), the board as
+      large as the width allows and as the height allows once the rows below have theirs (`--hud`), the piles above
+      and below it, the turn row, the context row (given what height is left), a strip of the last moves opening the
+      list as a bottom sheet, then Hint, Take back and Moves in the thumb's reach; under 700 px tall the turn row takes
+      the bar's place and the strip folds into Moves. On its side, the board at the left and the panel at its right.
+      Reviewing a finished game on a phone (`.reviewing`), the board gives the review 40 % of the screen.
+    - **The board's marks** (the legend of 14) are a sheet in four families (choosing your piece, looking at any
+      piece, what just happened, what a hint or the advisor shows), opened in the tray from the ? or the menu
+      (`openKey()`, from `#play-key`, kept hidden in the page). Below the stage only the notation paragraph and the
+      engine's credit, then the footer.
+    - **The end:** the head's slab comes back as the ending (`#ending`, play.js `renderEnding()`), where the context
+      row and the buttons were: the result as its mark (將死, 困斃, 長將 or 和棋 with readings, a term card) over the
+      rubbing of 將, who won as its heading, how in a line (`howLine()`), the review's counts (at once with the advisor
+      on, whose review ran as the game went: `summarise()`), Play again (the same side and level, at once), Review the
+      game, and Take back (with Moves on a phone, where the strip steps aside), quietly. It steps aside while a view is
+      on show. On a phone the board takes the height the ending leaves (`--end-h`, measured, since how a game ended
+      takes one line or four); on a short phone or on its side, past that, the page scrolls and the board stays put. A game in progress is kept in
+      sessionStorage `xq-play-game` (side, level, moves), so the bar's language switch carries it to the other page,
+      and a finished one comes back as its ending.
   - **The review** (`docs/js/review.js`, pure, MIT; the engine's side is the worker's `review` message): what a move is
     for (`purpose()`: mate, defence, capture, a named opening from `set.json` "openings" at its moment, attack,
     development or position, each fact read off the rules; one about material is said only when `confirm` finds it at

@@ -6,6 +6,13 @@
 //   it sends back is checked against moves.js before it is played. Take back and New game while it thinks stop the
 //   worker outright, so a late answer can never land on a changed board.
 // - The board is drawn with try-moves.js's grid, pieces and marks; with black, it turns round so black is at the bottom.
+//   It lies on the page as an object: its pieces are discs with a soft shadow (one blurred layer under them all), a
+//   move glides, and a capture lifts the taken piece off the board onto its pile beside it (taken()), as on a table:
+//   what the computer has taken by its side of the board, what the reader has taken by theirs. The piles are worked
+//   out from the position on show, so a take-back, a line or a replay shows the table as it stood.
+// - A tap on any piece before a game starts it (with the side and level chosen, Red and Learning until changed) and
+//   shows that piece's moves: there is no dead board. At the end, the head's slab comes back as the ending: who won,
+//   how, Play again, and the review.
 // - Or in 3D (play3d.js, the studio's model in the reader's studio colours), chosen with the 2D / 3D switch and kept in
 //   localStorage "xq-play-style". Nothing of the 3D board loads until it's chosen. Both draw the same marks() and send
 //   taps to the same choose(); the hidden button grid stays the keyboard's and the screen reader's board in both. The
@@ -98,13 +105,23 @@ document.addEventListener("click", e => {
 let svg, under, pcs, overEl, hits;
 const at = (x, y) => `transform="translate(${X(vx(x))} ${Y(vy(y))})"`;
 
+// the pieces' shadow, as the renders' key light (upper left) casts it: a tight contact shadow and a soft one further
+// out, down and to the right, both in the page's own shade (play.css .sh1, .sh2), under the whole layer of pieces at
+// once: one blur for thirty-two pieces, not thirty-two
+const SHADOW = '<filter id="pc-sh" x="-10%" y="-10%" width="125%" height="125%" color-interpolation-filters="sRGB">' +
+  '<feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="b1"/><feOffset in="b1" dx="1.5" dy="3" result="o1"/>' +
+  '<feFlood class="sh1"/><feComposite in2="o1" operator="in" result="s1"/>' +
+  '<feGaussianBlur in="SourceAlpha" stdDeviation="8" result="b2"/><feOffset in="b2" dx="7" dy="12" result="o2"/>' +
+  '<feFlood class="sh2"/><feComposite in2="o2" operator="in" result="s2"/>' +
+  '<feMerge><feMergeNode in="s2"/><feMergeNode in="s1"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
 function build() {
-  field.innerHTML = `<svg viewBox="${VIEWBOX}" aria-hidden="true" focusable="false">${grid()}</svg>` +
+  field.innerHTML = `<svg viewBox="${VIEWBOX}" aria-hidden="true" focusable="false"><defs>${SHADOW}</defs>${grid()}</svg>` +
     `<div class="play3d" hidden></div><div class="try-hits play-hits" role="group"></div>` +
     `<p class="load3d" hidden></p><div class="line-nums" aria-hidden="true"></div>` +
     `<button type="button" class="view-home" hidden aria-label="${esc(t("Back to the starting view"))}">${HOME_ICON}</button>`;
   svg = field.querySelector("svg");
   [under, pcs, overEl] = ["g.under", "g.pcs", "g.over"].map(s => svg.querySelector(s));
+  pcs.setAttribute("filter", "url(#pc-sh)");
   hits = field.querySelector(".play-hits");
   let html = "";
   for (let y = 0; y <= 9; y++) for (let x = 0; x <= 8; x++) html += `<button type="button" tabindex="-1" data-x="${x}" data-y="${y}"></button>`;
@@ -167,7 +184,18 @@ function draw() {
     place(g, p);
     have.delete(p.uid);
   }
-  for (const g of have.values()) { g.classList.add("gone"); setTimeout(() => g.remove(), REDUCE.matches ? 0 : 260); }
+  // a capture in the game (one move on from what was drawn): the taken piece lifts off onto its pile; anything else
+  // that goes (a take-back, a line, a replay) just fades
+  const moved = !line && started && game.moves.length === drawn + 1, gone = [...have.values()];
+  drawn = line ? drawn : game.moves.length;
+  const lifts = [];
+  for (const g of gone) {
+    if (moved && !REDUCE.matches) { lifts.push(lift(g)); continue; }
+    g.classList.add("gone");
+    setTimeout(() => g.remove(), REDUCE.matches ? 0 : 260);
+  }
+  taken(s.pieces);
+  lifts.forEach(f => f && f());
   // the marks: the lid guide's symbols for the chosen piece, the last move, check, and arrows for a hint or its line
   let lo = "", hi = "";
   if (s.last) {
@@ -229,6 +257,58 @@ function numbers() {
   }).join("");
 }
 
+// --- the pieces each side has taken, beside the board as on a table ---------------------------------------------------
+// what the computer has taken lies by its side of the board (the top), what the reader has taken by theirs, each
+// group the most valuable first, every piece turned a little as it was put down (by its uid, so it stays put)
+const START = fresh().positions[0];
+const ORDER_K = ["chariot", "horse", "cannon", "elephant", "advisor", "soldier", "general"];
+const takenThem = $("taken-them"), takenMine = $("taken-mine");
+let drawn = 0;  // the game's moves when the board was last drawn from it: one more, and what went was a capture
+function taken(pieces) {
+  const on = new Set(pieces.map(p => p.uid)), off = START.filter(p => !on.has(p.uid));
+  for (const [el, side] of [[takenThem, you], [takenMine, other(you)]]) {
+    const ps = off.filter(p => p.side === side).sort((a, b) => ORDER_K.indexOf(a.kind) - ORDER_K.indexOf(b.kind) || a.uid - b.uid);
+    const key = ps.map(p => p.uid).join(" ");
+    if (el.dataset.key === key) continue;
+    el.dataset.key = key;
+    el.hidden = !ps.length;
+    el.innerHTML = ps.map(p => `<span class="tk" data-uid="${p.uid}" style="--tk-r:${(p.uid * 47) % 41 - 20}deg">${icon(p)}</span>`).join("");
+    const names = list(ps.map(p => plain(p)));
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", ps.length ? fill(side === you ? t("The computer has taken your {pieces}.") : t("You have taken the computer's {pieces}."), { pieces: names }) : "");
+  }
+}
+// A taken piece lifts off its point and comes down on its pile: a copy of it flies from where it stood (on whichever
+// board is showing) to its place in the pile, which shows once it has landed. Returns the flight, to start once the
+// pile is drawn (null when there is nothing to fly).
+function lift(g) {
+  const uid = +g.dataset.uid, p = START.find(q => q.uid === uid), r = g.getBoundingClientRect();
+  const at = game.positions[game.positions.length - 2].find(q => q.uid === uid);
+  g.remove();
+  if (!p || !at || !r.width) return null;
+  const c = pointAt(at.x, at.y), size = r.width;
+  return () => {
+    const slot = document.querySelector(`.taken .tk[data-uid="${uid}"]`);
+    if (!slot) return;
+    const to = slot.getBoundingClientRect(), k = to.width / size, turn = getComputedStyle(slot).getPropertyValue("--tk-r") || "0deg";
+    const fly = document.createElement("span");
+    fly.className = "flyer";
+    fly.innerHTML = icon(p);
+    Object.assign(fly.style, { left: `${c.x - size / 2}px`, top: `${c.y - size / 2}px`, width: `${size}px`, height: `${size}px` });
+    document.body.appendChild(fly);
+    slot.classList.add("landing");
+    const dx = to.left + to.width / 2 - c.x, dy = to.top + to.height / 2 - c.y;
+    const a = fly.animate([
+      { transform: "translate(0, 0) scale(1) rotate(0deg)" },
+      { transform: "translate(-3px, -10px) scale(1.14) rotate(0deg)", offset: 0.26 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${k}) rotate(${turn.trim()})` },
+    ], { duration: 680, easing: "cubic-bezier(.33, 0, .2, 1)" });
+    const done = () => { fly.remove(); slot.classList.remove("landing"); };
+    a.onfinish = done;
+    a.oncancel = done;
+  };
+}
+
 // a point's centre in the page's pixels, on whichever board is showing
 function pointAt(x, y) {
   if (view3d && field.classList.contains("is3d")) return view3d.project(x, y);
@@ -257,7 +337,8 @@ function label() {
     b.style.top = `${q.top}%`;
     b.tabIndex = focusAt.x === x && focusAt.y === y ? 0 : -1;
   }
-  hits.setAttribute("aria-disabled", String(!started));  // any piece can be looked at once a game is on
+  // before a game the board is live too: a tap on a piece starts the game
+  hits.setAttribute("aria-disabled", "false");
 }
 
 // --- the reader's turn ----------------------------------------------------------------------------------------------
@@ -286,7 +367,12 @@ function choose(x, y, keyboard) {
   if (view && view.kind !== "card" && started && !pieceAt(current(game), x, y) &&
       !(selected && legal(game, selected.x, selected.y, x, y))) { closeOne(); return; }
   focusAt = { x, y };
-  if (!started) { draw(); return; }
+  // before a game, a tap on a piece starts it (the side and level as chosen) and shows that piece; nothing else does
+  if (!started) {
+    if (!pieceAt(current(game), x, y)) { draw(); if (keyboard) focusPoint(); return; }
+    start(null);
+    return choose(x, y, keyboard);
+  }
   const pos = current(game), was = selected;
   const r = tap({ sel: selected && pieceAt(pos, selected.x, selected.y) ? selected : null, card: trayKind() === "card" }, x, y,
     { pos, you, canMove: yourTurn(), legal: (a, b, c, d) => !!legal(game, a, b, c, d) });
@@ -323,7 +409,7 @@ function tellChoice(p) {
   } else if (mine && !over()) s += " " + t("You can move it on your turn.");
   // the first few times, a cue for the card (one cue at a time, and none once the reader has opened a card)
   cueAt = null;
-  if (!cues.card && (cues.chose || 0) < 3) { s += " " + t("Tap it again to see what this piece is."); cues.chose = (cues.chose || 0) + 1; keepCues(); cueAt = { x: p.x, y: p.y }; }
+  if (!cues.card && (cues.chose || 0) < 3) { s += " " + t("Choose it again to see what this piece is."); cues.chose = (cues.chose || 0) + 1; keepCues(); cueAt = { x: p.x, y: p.y }; }
   if (!mine && !cues.enemy) { cues.enemy = true; keepCues(); }
   announce(s);
 }
@@ -383,6 +469,8 @@ function trayOpen(kind, el, onClose = null, at = null, over = false) {
 }
 function show(v) {
   view = v;
+  $("game").classList.add("viewing");
+  renderEnding();  // (the ending steps aside for a view)
   trayView.classList.remove("sheet", "over-board", "on-top");
   trayView.removeAttribute("style");
   trayView.replaceChildren(v.el);
@@ -415,6 +503,8 @@ function trayClose(kind = null, back = true) {
   }
   trayView.replaceChildren();
   trayView.hidden = true;
+  $("game").classList.remove("viewing");
+  renderEnding();
   trayView.classList.remove("sheet", "over-board", "on-top");
   trayView.removeAttribute("style");
   trayHome.removeAttribute("aria-hidden");
@@ -447,7 +537,7 @@ trayView.addEventListener("click", e => { if (e.target.closest(".adv-x")) closeO
 // menu, or on what the tap itself took away
 document.addEventListener("click", e => {
   if (!view || !document.contains(e.target) || trayEl.contains(e.target) || field.contains(e.target)) return;
-  if (e.target.closest("#termcard, .gmenu, #menu-btn, .nt[data-mv], #hint, #line-prev, #line-next")) return;
+  if (e.target.closest("#termcard, .gmenu, #menu-btn, #key-btn, #ending, .nt[data-mv], #hint, #line-prev, #line-next")) return;
   closeOne();
 });
 // a view taller than the tray opens over what's below it in the stage, as far as the stage's bottom (or the window's,
@@ -458,8 +548,14 @@ document.addEventListener("click", e => {
 // the half of the board that the piece (or the move's destination) isn't on: the piece and its moves stay in view, the
 // board itself never moves, and a tap on the board's other half closes it (or plays, on one of the reader's points).
 const SHORT = matchMedia("(max-width: 900px) and (orientation: portrait) and (max-height: 700px)");
+const WIDE = matchMedia("(min-width: 901px) and (min-height: 521px), (min-width: 1101px)");
 function fitTray() {
   if (!view) return;
+  if (WIDE.matches) {  // beside a wide board a view takes its room in the panel's column and the list gives way
+    trayView.classList.remove("over-board", "on-top", "sheet");
+    trayView.removeAttribute("style");
+    return;
+  }
   if (view.at && (view.kind === "card" || view.kind === "readout") && SHORT.matches && field.closest(".game.on")) {
     const f = field.getBoundingClientRect(), p = pointAt(view.at.x, view.at.y), lower = p.y > f.top + f.height / 2;
     trayView.classList.add("over-board", "sheet");
@@ -632,14 +728,14 @@ function after(text, byYou) {
     cues.told = true;
     keepCues();
     flash = esc(t("Tap one of the computer's pieces to see how it moves."));
-    said.push(t("Tap one of the computer's pieces to see how it moves."));
+    said.push(t("Choose one of the computer's pieces to see how it moves."));
   }
   if (!byYou) said.push(verdictLine());
   render();
   announce(said.filter(Boolean).join(" "));
   controls();
   if (!end && side !== you) ask("move");
-  if (end) teachEnd(end);
+  if (end) { teachEnd(end); summarise(); }
   else if (side === you) advise();
 }
 
@@ -685,7 +781,7 @@ function hinted(m) {
   hintWhy();
   render();
   controls();
-  announce(`${t("Hint:")} ${spoken(game.moves.length, m)} ${t("Tap the marked point, or Play it.")}`);
+  announce(`${t("Hint:")} ${spoken(game.moves.length, m)} ${t("Choose the marked point, or Play it.")}`);
 }
 // what the hint is for (review.js purposeOf, its claims confirmed by the game's engine, idle on the reader's turn), kept
 // on the hint: {purpose}, null while it's worked out
@@ -878,8 +974,11 @@ function preview() {  // before a game: the opening, turned to the side the read
 }
 
 // A game on is the page's stage: one screen below the site's bar (see play.css), the setup's heading and words gone.
+// Where the board moves to take its place in the stage (on a phone the head above it folds away), it slides there from
+// where it was, so the piece just tapped stays under the hand's eye (a FLIP on the board; none with reduced motion).
 function start(e, kept = null) {
   if (e) e.preventDefault();
+  const obj = field.closest(".play-obj"), was = started ? null : obj.getBoundingClientRect();
   you = setup.elements.side.value;
   level = setup.elements.level.value;
   started = true;
@@ -899,9 +998,16 @@ function start(e, kept = null) {
   record();
   engine().postMessage({ warm: true });  // the worker and its opening book load now, behind the reader's first move
   toStage();
+  if (was && !REDUCE.matches && obj.animate) {
+    const now = obj.getBoundingClientRect(), k = was.width / now.width;
+    if (Math.abs(was.top - now.top) > 2 || Math.abs(k - 1) > 0.01) {
+      obj.animate([{ transform: `translate(${was.left - now.left}px, ${was.top - now.top}px) scale(${k})`, transformOrigin: "0 0" },
+        { transform: "none", transformOrigin: "0 0" }], { duration: 420, easing: "cubic-bezier(.45, .05, .2, 1)" });
+    }
+  }
   focusPoint();
   if (kept && game.moves.length) { after(spoken(game.moves.length - 1, game.moves[game.moves.length - 1]), toMove(game) !== you); reviewOn(); return; }
-  if (you === "red") { flash = esc(t("Red moves first: tap one of your pieces.")); render(); announce(t("Your move. Red moves first: tap one of your pieces.")); controls(); }
+  if (you === "red") { flash = esc(t("Red moves first: tap one of your pieces.")); render(); announce(t("Your move. Red moves first: choose one of your pieces.")); controls(); }
   else { render(); announce(t("The computer is thinking…")); ask("move"); }
 }
 // the stage's top at the top of the window, under the site's bar
@@ -937,13 +1043,21 @@ function again() {
   forget();
   closeMenu();
   closeList();
-  $("game").classList.remove("on");
+  $("game").classList.remove("on", "ended");
   $("play").classList.remove("gamemode");
   setup.hidden = false;
   playing.hidden = true;
   preview();
   window.scrollTo({ top: 0, behavior: "instant" });
   setup.querySelector("input:checked").focus({ preventScroll: true });
+}
+// Play again (the ending's): the same side and level, a new game at once, the focus on the board
+function playAgain() {
+  stop();
+  forget();
+  closeMenu();
+  closeList();
+  start(null);
 }
 
 // --- the game kept for this tab: a change of language (the bar's switch) loads the other page, which picks it up ------
@@ -975,6 +1089,8 @@ menuEl.querySelector(".adv-x").addEventListener("click", () => { closeMenu(); fo
 document.addEventListener("pointerdown", e => { if (!menuEl.hidden && !e.target.closest(".gmenu")) closeMenu(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !menuEl.hidden) { closeMenu(); focusTo("menu"); } });
 menuEl.addEventListener("click", e => { if (e.target.closest(".mi")) closeMenu(); });
+// and when the keyboard's focus leaves it (Tab past its last item, Shift+Tab before its first)
+menuEl.closest(".gmenu").addEventListener("focusout", e => { if (!menuEl.hidden && e.relatedTarget && !e.target.closest(".gmenu").contains(e.relatedTarget)) closeMenu(); });
 // "How to read a move" and "The board's marks" open in the tray, from the page's own words below the stage
 $("how-read").addEventListener("click", () => {
   const el = document.createElement("div");
@@ -983,13 +1099,19 @@ $("how-read").addEventListener("click", () => {
     `<p>${document.querySelector(".play-note").innerHTML}</p>`;
   trayOpen("help", el);
 });
-$("show-key").addEventListener("click", () => {
+// the board's marks, in their four families (the page keeps them, hidden, below the stage): from the ? beside the
+// board, which puts them away again, or from the menu
+function openKey() {
+  if (view && view.kind === "key") { trayClose("key"); return; }
   const el = document.createElement("div");
   el.className = "helpview keyview";
   el.innerHTML = `<button type="button" class="adv-x" aria-label="${esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button>` +
-    `<div class="try-key play-key">${document.querySelector(".play-key").innerHTML}</div>`;
-  trayOpen("help", el);
-});
+    `<p class="kv-h">${esc(t("The board's marks"))}</p><div class="try-key play-key">${$("play-key").innerHTML}</div>`;
+  trayOpen("key", el, () => $("key-btn").setAttribute("aria-expanded", "false"));
+  $("key-btn").setAttribute("aria-expanded", "true");
+}
+$("show-key").addEventListener("click", openKey);
+$("key-btn").addEventListener("click", openKey);
 // on a phone the list is a sheet from the bottom, opened from the strip or Moves
 const sheetMode = matchMedia("(max-width: 900px) and (orientation: portrait)");
 function openList() {
@@ -1320,7 +1442,7 @@ async function reviewTheGame() {
   if (reviewing && reviewing.g === g) { reviewStep(reviewing.i); return; }
   const all = Math.ceil((g.moves.length - firstOf(side)) / 2);
   if (!all) return;
-  const tell = k => { reviewProg = fill(t("Reviewing your moves: {n} of {all}…"), { n: k, all }); if (n === gameN) renderCtx(); };
+  const tell = k => { reviewProg = fill(t("Reviewing your moves: {n} of {all}…"), { n: k, all }); if (n === gameN) { renderCtx(); renderEnding(); } };
   tell(0);
   let rs = null;
   try { rs = await reviewAll(g, side, tell); } catch (e) { rs = null; }
@@ -1328,6 +1450,7 @@ async function reviewTheGame() {
   reviewProg = rs ? "" : t("The review couldn't be finished. Try again.");
   stampAll();
   renderCtx();
+  renderEnding();
   if (!rs) return;
   reviewing = { g, rs, sum: review.summaryLine(review.summary(rs), sayer()), i: 0 };
   announce(review.summaryLine(review.summary(rs), plainC()));
@@ -1371,7 +1494,7 @@ let ctxNote = null;  // the advisor's note in the context row: {el, onClose}
 let flash = null;    // a passing word (HTML): taken back, the computer couldn't answer, a cue; gone at the next change
 const CHEV = '<svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5"/></svg>';
 const PLAY_ICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>';
-function render() { renderTurn(); renderCtx(); }
+function render() { renderTurn(); renderCtx(); renderEnding(); }
 function renderTurn() {
   if (!started) { hudTurn.innerHTML = ""; return; }
   const end = over(), side = toMove(game), n = game.moves.length, busy = !end && (pending || side !== you);
@@ -1476,14 +1599,77 @@ hudCtx.addEventListener("click", e => {
 function noteOpen(el, onClose) {
   if (ctxNote) noteClose();
   ctxNote = { el, onClose };
+  $("game").classList.add("noting");  // (at the end, the advisor's note on how it ended shows over the ending)
   renderCtx();
 }
 function noteClose() {
   const n = ctxNote;
   if (!n) return;
   ctxNote = null;
+  $("game").classList.remove("noting");
   if (n.onClose) n.onClose();
   renderCtx();
+}
+
+// --- the end of a game: the head's slab again, the result as its mark ------------------------------------------------
+// Who won (the heading), how (one line), how the reader played (the review's counts, once it has them: at once with the
+// advisor on, whose review ran as the game went), Play again (the same side and level, at once) and Review the game;
+// Take back stays, quietly. It stands where the context row and the buttons were, so nothing lies over the board, and
+// steps aside while a view (the review, a move read out) is on show.
+const endEl = $("ending");
+let summed = null;  // the review's counts for a finished game: {g, html}
+const AGAIN_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8.5A6 6 0 1 1 5 13.5"/><path d="M4 4v4.5h4.5"/></svg>';
+function howLine(end) {
+  const won = end.winner === you;
+  return {
+    checkmate: won ? t("The computer's general is in check with no way out.") : t("Your general is in check with no way out."),
+    stalemate: won ? t("The computer has no legal move, and in xiangqi that loses.") : t("You have no legal move, and in xiangqi that loses."),
+    perpetual: won ? t("The computer checked on every move round the same positions, which is forbidden.")
+      : t("You checked on every move round the same positions, which is forbidden."),
+    repetition: t("The same position has come round three times."),
+    material: t("Neither side has a piece left that can cross the river, so neither can checkmate."),
+  }[end.why];
+}
+function renderEnding() {
+  const end = started && over();
+  $("game").classList.toggle("ended", !!end);
+  if (!end || view) { endEl.hidden = true; return; }
+  const sum = summed && summed.g === game ? summed.html : reviewing && reviewing.g === game ? reviewing.sum : "";
+  const key = [game.moves.length, end.why, end.winner, reviewProg, sum].join("|");
+  if (endEl.dataset.key === key && !endEl.hidden) return;
+  const a = document.activeElement, had = a && endEl.contains(a) ? a.id : null;
+  endEl.dataset.key = key;
+  const r = resultTerm(end), head = end.winner ? (end.winner === you ? t("You win.") : t("The computer wins.")) : t("A draw.");
+  endEl.innerHTML = `<svg class="rub" viewBox="0 0 2000 2000" aria-hidden="true"><use href="#f-jiang-seal"/></svg>` +
+    // (the mark is the result's word with its readings, not a term card: a card opened by a resting mouse would lie
+    // over Play again)
+    `<span class="end-mark"><span class="sr">${esc(r.chars)}</span>${stackOf(r.chars, r.py, r.jp)}</span>` +
+    `<div class="end-words"><h2 class="end-h">${esc(head)}</h2><p class="end-how">${esc(howLine(end))}</p>` +
+    (sum || reviewProg ? `<p class="end-sum">${sum || esc(reviewProg)}</p>` : "") + `</div>` +
+    `<div class="btns end-btns"><button type="button" class="btn solid" id="play-again">${AGAIN_ICON}<span>${esc(t("Play again"))}</span></button>` +
+    `<button type="button" class="btn ghost" id="end-review">${esc(t("Review the game"))}</button>` +
+    `<span class="end-links"><button type="button" class="linkbtn end-moves" id="end-moves" aria-controls="record" aria-expanded="false">${esc(t("Moves"))}</button>` +
+    (game.moves.length > floor() ? `<button type="button" class="linkbtn end-back" id="end-back">${esc(t("Take back"))}</button>` : "") + `</span></div>`;
+  endEl.hidden = false;
+  if (had && $(had)) $(had).focus({ preventScroll: true });
+}
+endEl.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.id === "play-again") playAgain();
+  else if (b.id === "end-review") reviewTheGame();
+  else if (b.id === "end-back") { back(); focusTo("hint"); }
+  else if (b.id === "end-moves") { listOpener = b.id; openList(); }
+});
+// with the advisor on, the reader's moves were reviewed as the game went: their counts come to the ending at once
+function summarise() {
+  const g = game;
+  if (!advOn()) return;
+  reviewAll(g, you).then(rs => {
+    if (game !== g || !rs.length) return;
+    summed = { g, html: review.summaryLine(review.summary(rs), sayer()) };
+    renderEnding();
+  }).catch(() => { /* Review the game tries again */ });
 }
 
 // --- 2D or 3D ----------------------------------------------------------------------------------------------------------
@@ -1590,9 +1776,19 @@ function setStyle(v) {
   styleNote.hidden = true;
   if (!moving) settle();
 }
-styleBtns.forEach(b => b.addEventListener("click", () => setStyle(b.dataset.style)));
+styleBtns.forEach(b => b.addEventListener("click", () => {
+  setStyle(b.dataset.style);
+  if (b.closest("#menu")) { closeMenu(); focusTo("menu"); }  // chosen from the menu (a narrow phone's): it closes, so the board shows
+}));
 
 build();
+// the head's height, for the board under it before a game (play.css --head-h: on a phone the board takes what's left)
+// and the ending's, for the board over it on a phone (--end-h)
+const headEl = document.querySelector(".play-head");
+if (window.ResizeObserver) {
+  if (headEl) new ResizeObserver(() => $("game").style.setProperty("--head-h", `${Math.round(headEl.offsetHeight)}px`)).observe(headEl);
+  new ResizeObserver(() => { if (endEl.offsetHeight) $("game").style.setProperty("--end-h", `${Math.round(endEl.offsetHeight)}px`); }).observe(endEl);
+}
 advisor.init({
   t, fill, esc, cap, en: EN, hans: HANS, name, plain, where, you: () => you, announce, chev: CHEV,
   advisor: side => (words() ? W.pieces[side].advisor : side === "red" ? "仕" : "士"),

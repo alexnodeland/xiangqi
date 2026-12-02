@@ -1,16 +1,34 @@
-/* "Play the computer" (play.html, js/play.js). The board is the guide's (guide.css .try-board, .try-field, .try-hits,
-   .try-key); this adds the page's layout, the game's own marks and the panel beside the board. Marks are told apart by
-   shape, never by red against green: a ring (can move), a ring round a piece (can capture), a cross (not allowed), a dot
-   and four corners (the last move), a ring with spokes (check), an arrow (a hint; dashed for the better move). */
-.play-band{padding-top:var(--band-top)}
-.play-band h1{font-size:var(--fs-h1);line-height:1.12;margin:0 0 .1em}
-.play-band .intro{margin-bottom:22px}
-.game{display:grid;grid-template-columns:minmax(0,540px) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
-.play-board{width:100%;grid-area:auto}  /* not the guide card's "board" area */
-.play-field{cursor:default}
+/* "Play the computer" (play.html, js/play.js): the board's face in use. A game on a real board lying on the page: the
+   board is an object (no frame: its own body is its edge, a soft warm shadow falls from it down and to the right, as
+   the renders' key light casts it), its pieces discs with shadows of their own, a move gliding and a capture lifting
+   the taken piece off onto its pile beside the board, as on a table. Beside it the panel, quiet: before a game the
+   page's head (a slab of the board's face) over the choices; during one, whose move, one thing at a time, the
+   buttons and the score sheet; at the end the head's slab again, with the result as its mark.
+   The board is the guide's (guide.css .try-board, .try-field, .try-hits); this adds the page's layout, the game's own
+   marks and the panel. Marks are told apart by shape, never by red against green: a ring (can move), a ring round a
+   piece (can capture), a cross (not allowed), a dot and four corners (the last move: the corners on the board mean
+   that and nothing else), a ring with spokes (check), an arrow (a hint; dashed for the better move).
+   Every colour is the token contract's (site.css) or a mix of it. */
+.play-band{--hair:color-mix(in oklab,var(--ink) 16%,transparent);--glide:420ms;--ease-glide:cubic-bezier(.45,.05,.2,1);
+  /* a thing on the table: its shadow, warm, from the page's own shade; deeper on the dark page */
+  --pshade:light-dark(color-mix(in srgb,var(--shade) 46%,transparent),color-mix(in srgb,var(--shade) 92%,transparent));
+  --pshade-soft:light-dark(color-mix(in srgb,var(--shade) 30%,transparent),color-mix(in srgb,var(--shade) 80%,transparent));
+  /* (on the light table the board's body and the table are near in tone, so its edge is held by the faintest contact
+     of shade all round, which the dark table doesn't need) */
+  --pedge:light-dark(color-mix(in srgb,var(--shade) 18%,transparent),transparent);
+  /* the edge of a chosen option: --chosen-edge is the face itself on the light page, which a light face (Ink and jade's)
+     leaves at 1.3:1 on its ground; the face taken most of the way to the ink holds 3:1 on any ground the engine makes
+     (the shared .seg needs the same: see the report) */
+  --chosen-ring:light-dark(color-mix(in oklab,var(--face),var(--ink) 78%),var(--chosen-edge));
+  --sh-board:0 0 0 1px var(--pedge),0 1px 1px var(--pshade-soft),0 4px 10px -4px var(--pshade),14px 30px 60px -22px var(--pshade);
+  padding-top:0;padding-bottom:var(--band-y)}
+/* the stage takes a little more of a wide screen than a reading page's measure: the board as tall as it can be and
+   the panel beside it with its title on one line */
+.play-band > .wrap{max-width:1560px}
+.play-band h1{font-size:var(--fs-h1);line-height:1.12;margin:0}
 
 /* the game's marks on the board, in the light or dark mark set a studio design picks against its field (js/design.js
-   --xq-mark, --xq-accent, --xq-back; the fallbacks are the site's own) */
+   --xq-mark, --xq-accent, --xq-back; the fallbacks are the first theme's) */
 .play-field .lf{fill:var(--xq-accent,#dcb873);opacity:.85}
 .play-field .lt{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
 .play-field .chk circle{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:7}
@@ -30,165 +48,199 @@
 .play-field .sight .sc{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:7;stroke-linecap:round}
 .play-field .hto{fill:var(--xq-accent,#dcb873);stroke:var(--xq-back,#2e1a0a);stroke-width:5}
 .play-field .hto.ring{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:9}
-.play-key .hto{fill:var(--xq-accent,#dcb873);stroke:var(--xq-back,#2e1a0a);stroke-width:1.5}
-.play-key .lk{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:2;stroke-dasharray:3.5 2.5}
-.play-key .pr{fill:var(--xq-red-disc,#F7E6DE);stroke:var(--xq-red-body,#847D48);stroke-width:1.6}
-.play-key .sight{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:2.6;stroke-linecap:round}
 .play-field .num circle{fill:var(--xq-back,#2e1a0a);stroke:var(--xq-accent,#dcb873);stroke-width:5}
-.play-field .num text{fill:var(--line);font:700 30px "Noto Sans",sans-serif;text-anchor:middle;dominant-baseline:central}
-.play-hits[aria-disabled=true] button{cursor:default}
-.play-field[aria-busy=true] .pcs{opacity:.92}
+.play-field .num text{fill:var(--xq-mark,#efe4cf);font:700 30px "Noto Sans",sans-serif;text-anchor:middle;dominant-baseline:central}
+.play-field[aria-busy=true] .pcs{opacity:.94}
 
-/* the panel: the choices before a game, then the game's line, controls and moves */
-.panel{display:grid;gap:18px;align-content:start}
+/* --- the board, an object on the page ----------------------------------------------------------------------------
+   Its box is the whole open board, body and all (try-moves.js VIEW), so the body is its own edge: a corner as soft as
+   the print's, a one-pixel catch of light along its upper left, and its shadow on the page. The pieces lie on it with
+   theirs (play.js SHADOW, one blurred layer, coloured here), a move glides as a piece pushed across the board, and a
+   taken piece lifts off onto its pile (.flyer). In 3D the model is the object, and the drawing's shadow goes. */
+.play-obj{margin:0;position:relative}
+.play-board{position:relative;width:100%;grid-area:auto}  /* not the guide card's "board" area */
+.play-field{cursor:default;border-radius:var(--r-xs);box-shadow:var(--sh-board);transition:box-shadow .26s var(--ease)}
+.play-field::after{content:"";position:absolute;inset:0;z-index:4;border-radius:var(--r-xs);pointer-events:none;
+  box-shadow:inset 1px 1px 0 color-mix(in srgb,var(--white) 30%,transparent),inset -1px -1px 0 color-mix(in srgb,var(--shade) 22%,transparent)}
+.play-field .sh1{flood-color:var(--pshade)}
+.play-field .sh2{flood-color:var(--pshade-soft)}
+.play-field .pc{transition:transform var(--glide) var(--ease-glide),opacity .24s}
+.play-hits button{cursor:pointer}
+.play-field.is3d{box-shadow:none}
+.play-field.is3d::after{opacity:0}
+/* what each side has taken, lying on the table beside the board, by the player who took it: beside a wide board in a
+   stack down its left edge, the computer's prizes at its end of the board (the top) and the reader's at theirs (the
+   bottom); under a phone's board in one row, the reader's at the left and the computer's at the right. Each piece is
+   a little turned as it was put down and overlaps the one before, as a stack of pieces does */
+.taken{position:absolute;z-index:1;display:flex;--tk:clamp(24px,2.8vw,42px);--tk-step:-.3;pointer-events:none}
+.taken[hidden]{display:none}
+.tk{flex:none;width:var(--tk);height:var(--tk);margin:0;transform:rotate(var(--tk-r,0deg));
+  filter:drop-shadow(1px 2px 1.5px var(--pshade)) drop-shadow(3px 5px 5px var(--pshade-soft));transition:opacity .12s}
+.tk .xq-pc{display:block;width:100%;height:100%}
+.tk.landing{opacity:0;transition:none}
+.flyer{position:fixed;z-index:90;pointer-events:none;filter:drop-shadow(5px 12px 10px var(--pshade))}
+.flyer .xq-pc{display:block;width:100%;height:100%}
+
+/* --- the page's head: a slab of the board's face, the mark at display size over its rubbing, the title and the
+   lede. Mandarin's 下棋 and Cantonese's 捉棋 stand as a couplet, Mandarin above with its pinyin over it and Cantonese
+   below with its Jyutping under it, as the readings stand round every character on the site. Its rubbing is 將 in
+   seal script, the general the game is played for. Once a game starts it folds away. */
+.play-head{position:relative;overflow:clip;isolation:isolate;margin:0;padding:clamp(20px,2vw,28px);border-radius:var(--r-slab);
+  display:grid;gap:clamp(12px,1.4vw,20px);align-content:start;container-type:inline-size}
+/* the title on one line in the slab's measure (a hair under the site's size in the narrowest panel) */
+.play-head h1{font-size:min(var(--fs-h1),11cqi)}
+.play-head.slab,.ending.slab{margin-inline:0}
+.play-head .rub{z-index:-1;height:190%;right:-34%;top:-44%;left:auto}
+.couplet{display:grid;justify-items:start;--play-disp:clamp(64px,min(5.8vw,9.5vh),96px);font-size:var(--play-disp);line-height:1}
+.couplet .say.mark{font-size:inherit;color:var(--on-face)}
+.couplet .say + .say{margin-left:.95em;margin-top:-.04em}
+.couplet .say .py,.couplet .say .jp{font-size:max(13px,.15em)}
+.head-words{display:grid;gap:10px}
+.play-head .lede{margin:0;max-width:34ch;color:var(--on-face-soft)}
+.play-band.gamemode .play-head{display:none}
+
+/* --- the panel: before a game, the choices (each the one toggle, with a line under the chosen option); during one,
+   the bar, whose move, one thing at a time, the buttons and the score sheet ---------------------------------------- */
+.panel{display:grid;gap:18px;align-content:start;min-width:0}
 .panel [hidden]{display:none}
 .setup{display:grid;gap:18px}
-.playing{display:grid;gap:14px}
-.setup fieldset{border:0;margin:0;padding:0;min-width:0}
-.setup legend{font:700 18px/1.3 var(--kai);padding:0;margin-bottom:10px}
-.seg{display:grid;gap:10px}
-.seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.seg3{grid-template-columns:minmax(0,1fr)}
-.opt{position:relative;display:grid;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.opt input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
-.opt .face{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border:1.5px solid var(--rule);border-radius:var(--r-lg);
-  background:var(--bg);transition:border-color .15s,background-color .15s}
-.opt .face .xq-pc{width:36px;height:36px;flex:none}
-.opt .face>span{display:grid;gap:2px}
-.opt .face .t{font:700 var(--fs-body)/1.25 var(--kai)}
-.opt .face small{font-size:13.5px;line-height:1.3;color:var(--mute)}
-.opt input:checked+.face{border-color:var(--bronze);background:var(--tile);box-shadow:inset 0 0 0 1.5px var(--bronze)}
-.opt input:focus-visible+.face{outline:2px solid var(--bronze);outline-offset:3px}
-@media(hover:hover){.opt:hover .face{border-color:var(--bronze)}}
-.opt:active .face{border-color:var(--bronze)}
-.start{justify-self:start}
+.playing{display:grid;gap:12px}
+.choice{border:0;margin:0;padding:0;min-width:0}
+.choice legend{font:700 var(--fs-md)/1.3 var(--kai);color:var(--ink);padding:0;margin-bottom:8px}
+/* side and level: the one toggle (site.css .seg) on native radios, so the arrow keys move along each row */
+.setup .seg label{position:relative;display:inline-flex;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.setup .seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.setup .pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border:1.5px solid var(--edge);border-radius:var(--r-pill);
+  font:700 var(--fs-ui)/1 var(--kai);color:var(--ink);background:transparent;
+  transition:background-color var(--t-hand) var(--ease),border-color var(--t-hand) var(--ease),color var(--t-hand) var(--ease)}
+.setup .pill .xq-pc{width:24px;height:24px;margin:-4px 0 -4px -8px;flex:none}
+@media(hover:hover){.setup .seg input:hover + .pill{border-color:var(--bronze)}}
+.setup .seg input:checked + .pill{background:var(--face);border-color:var(--chosen-ring);color:var(--on-face)}
+.play-band .seg button[aria-pressed=true]{border-color:var(--chosen-ring)}
+.setup .seg input:focus-visible + .pill{outline:2px solid var(--focus);outline-offset:3px}
+/* the chosen option's line, under its row */
+.said{display:none;margin:8px 0 0;font-size:var(--fs-sm);line-height:1.4;color:var(--ink-soft)}
+.choice:has(input[value=red]:checked) .said[data-for=red],.choice:has(input[value=black]:checked) .said[data-for=black],
+.choice:has(input[value=learning]:checked) .said[data-for=learning],.choice:has(input[value=casual]:checked) .said[data-for=casual],
+.choice:has(input[value=stronger]:checked) .said[data-for=stronger]{display:block}
+.go{display:grid;gap:12px;justify-items:start}
 .start svg{width:15px;height:15px}
+.go .xq-note{margin:0}
 
-.who{margin:0;font-size:var(--fs-ui);color:var(--mute)}
+/* 2D / 3D and the advisor: the one toggle, labelled */
+.style-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.style{display:inline-flex;align-items:center;gap:10px}
+.style .t{font:700 var(--fs-md)/1 var(--kai)}
+.style .seg button{font-size:var(--fs-ui);min-width:52px;justify-content:center;transition:background-color var(--t-hand) var(--ease),border-color var(--t-hand) var(--ease)}
+@media(hover:hover){.style .seg button[aria-pressed=false]:hover{border-color:var(--bronze)}}
+/* (pressed while chosen: the face a shade lighter, the alias site.css's block still names) */
+.style .seg button[aria-pressed=true]:active{background:var(--board2)}
+.style-note{margin:0;font-size:var(--fs-sm);color:var(--ink-soft);flex-basis:100%}
+
+.who{margin:0;font-size:var(--fs-ui);color:var(--ink-soft)}
 .nt{font:700 1.1em/1 var(--kai);letter-spacing:.04em;white-space:nowrap}
 .spin{width:16px;height:16px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;flex:none;animation:spin .9s linear infinite}
 .controls{display:flex;flex-wrap:wrap;gap:10px}
 .controls .btn{padding:12px 16px;white-space:nowrap}
 .btn:disabled{opacity:var(--disabled);cursor:default;transform:none}
-@media(hover:hover){.btn.line:disabled:hover{border-color:var(--rule)}}
-.record .rh{font-size:20px;margin:0 0 8px}
-/* the moves: a score sheet, number | red | black, each move's four characters in columns of one width so the patterns
-   scan down the list, and a narrow column after each move for the review's verdict symbol. The newest move has a
-   bronze outline; the one being read, a tile fill and a bronze bar. A tapped row reads out under it in the phone's
-   sheet. The headings stay put as the rows scroll beneath. */
+@media(hover:hover){.btn.line:disabled:hover{border-color:var(--edge)}}
+
+/* --- the moves: a score sheet, number | red | black, each move's four characters in columns of one width so the
+   patterns scan down the list, and a narrow column after each for the review's verdict symbol. A move reads as
+   notation and is a button that reads it out. The newest has a bronze rule under it; the one being read, the ground's
+   second tone. A tapped row reads out under it in the phone's sheet. The headings stay put as the rows scroll. ---- */
 .record{position:relative}
 .rhead{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:var(--sp-1)}
-.rhead .rh{margin:0}
-.mtip{margin:0 0 6px;font-size:13.5px;color:var(--mute)}
+.record .rh{font-size:var(--fs-h3);line-height:1.2;margin:0}
+.mtip{margin:0 0 6px;font-size:var(--fs-sm);color:var(--ink-soft)}
 .mtip[hidden]{display:none}
-.moves{--ch:1.18em;list-style:none;margin:0;padding:0 0 4px;display:grid;align-content:start;gap:2px;max-height:18em;overflow-y:auto;
+.moves{--ch:1.2em;list-style:none;margin:0;padding:0 0 4px;display:grid;align-content:start;gap:1px;max-height:18em;overflow-y:auto;
   overscroll-behavior:contain;font-variant-numeric:tabular-nums}
 .moves li{display:grid;grid-template-columns:2.2em calc(var(--ch) * 4 + 10px) 2em calc(var(--ch) * 4 + 10px) 2em;gap:0 6px;
-  align-items:center;font-size:var(--fs-body);padding:2px 4px}
-.moves .mrow:nth-child(even){background:var(--tile);border-radius:var(--r-sm)}
-.moves .mhead{position:sticky;top:0;z-index:1;background:var(--bg);font:700 var(--fs-xs)/1.6 var(--sans);color:var(--mute);padding-top:var(--sp-1);
-  border-bottom:1px solid var(--rule)}
+  align-items:center;font-size:var(--fs-body);padding:1px 4px}
+.moves .mhead{position:sticky;top:0;z-index:1;background:var(--ground);font:700 var(--fs-xs)/1.6 var(--sans);color:var(--ink-soft);padding-top:var(--sp-1);
+  border-bottom:1px solid var(--hair)}
 .moves .mhead span{padding-left:var(--sp-1)}
-.moves .n{color:var(--mute);font-size:var(--fs-sm);text-align:right}
+.moves .n{color:var(--ink-soft);font-size:var(--fs-sm);text-align:right}
 .moves .mv{min-width:0}
-.moves .sheet-nt{display:flex;text-decoration:none;padding:3px 4px;margin:0;border-radius:var(--r-sm);font:700 18px/1.2 var(--kai);color:var(--ink)}
+.moves .sheet-nt{display:flex;text-decoration:none;padding:4px 4px 5px;margin:0;border-radius:var(--r-sm);font:700 19px/1.2 var(--kai);color:var(--ink);
+  transition:background-color var(--t-hand) var(--ease)}
+@media(hover:hover){.moves .sheet-nt:hover{background:var(--ground-2)}}
+@media(pointer:coarse){.moves .sheet-nt{min-height:44px;align-items:center}}
 .moves .ch{width:var(--ch);text-align:center;flex:none}
 .moves .vs{font:700 var(--fs-sm)/1 var(--sans);color:var(--bronze);white-space:nowrap}
-.moves .latest .sheet-nt{box-shadow:inset 0 0 0 2px var(--bronze)}
-.moves .reading .sheet-nt{background:var(--tile);box-shadow:inset 3px 0 0 var(--bronze)}
-.moves .reading.latest .sheet-nt{box-shadow:inset 3px 0 0 var(--bronze),inset 0 0 0 2px var(--bronze)}
+.moves .latest .sheet-nt{box-shadow:inset 0 -2px 0 var(--bronze)}
+.moves .reading .sheet-nt{background:var(--ground-2);box-shadow:inset 3px 0 0 var(--bronze)}
+.moves .reading.latest .sheet-nt{box-shadow:inset 3px 0 0 var(--bronze),inset 0 -2px 0 var(--bronze)}
 .moves .ro-row{display:block;padding:2px 0 8px}
-.latest-btn{position:absolute;right:8px;bottom:8px;z-index:2;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;
-  border:1px solid var(--rule);border-radius:var(--r-pill);background:var(--bg);color:var(--bronze);font:700 13.5px/1 var(--sans);cursor:pointer;
+.latest-btn{position:absolute;right:8px;bottom:8px;z-index:2;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;
+  border:1.5px solid var(--edge);border-radius:var(--r-pill);background:var(--ground);color:var(--ink);font:700 var(--fs-sm)/1 var(--sans);cursor:pointer;
   box-shadow:var(--sh-2)}
 .latest-btn svg{width:15px;height:15px}
 .latest-btn[hidden]{display:none}
 /* a move read out in the list (a phone's sheet), on the page's own colours */
-.readout.inline{background:var(--tile);border:1px solid var(--rule);border-radius:var(--r-md);padding:8px 12px 10px;color:var(--ink)}
+.readout.inline{background:var(--ground-2);border-radius:var(--r-md);padding:8px 12px 10px;color:var(--ink)}
 .readout.inline .say{color:var(--ink)}
 .readout.inline .say .py{color:var(--bronze)}
-.readout.inline .say .jp,.readout.inline .ro-plain,.readout.inline .ro-gloss .dot{color:var(--mute)}
+.readout.inline .say .jp,.readout.inline .ro-plain,.readout.inline .ro-gloss .dot{color:var(--ink-soft)}
 .readout.inline .adv-x{color:var(--ink)}
 /* a move written as the record writes it: one tappable unit that reads it out */
 button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4px;border-radius:var(--r-sm);cursor:pointer;
   text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:4px}
 @media(hover:hover){button.nt:hover{background:color-mix(in srgb,var(--bronze) 14%,transparent)}}
 .readout .ro-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-2)}
-.readout .say{font-size:38px;color:var(--line)}
-.readout .say .py{color:var(--bronze-lt)}
-.readout .say .jp{color:var(--line2)}
+.readout .say{font-size:38px;color:var(--on-face)}
+.readout .say .py{color:var(--reading)}
+.readout .say .jp{color:var(--on-face-soft)}
 .readout .ro-gloss{margin:8px 0 0;font-size:14.5px;line-height:1.6}
 .readout .ro-gloss b{font-family:var(--kai);font-size:1.15em}
-.readout .ro-gloss .dot{color:var(--line2)}
-.readout .ro-plain{margin:6px 0 0;font-size:14.5px;color:var(--line2)}
+.readout .ro-gloss .dot{color:var(--on-face-soft)}
+.readout .ro-plain{margin:6px 0 0;font-size:14.5px;color:var(--on-face-soft)}
 .readout .ro-btns{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:10px}
-.readout .ro-comment{margin:10px 0 0;font-size:14.5px;line-height:1.55;border-left:3px solid var(--bronze-lt);padding-left:10px}
+.readout .ro-comment{margin:10px 0 0;font-size:14.5px;line-height:1.55;border-left:3px solid var(--reading);padding-left:10px}
 .readout.inline .ro-comment{border-left-color:var(--bronze)}
 .moves:empty{display:none}
-.play-note{margin:22px 0 0;max-width:66ch}
 
-.play-key{margin-top:26px}
+/* --- below the stage: how the record is written, and the engine's credit; the marks open as a sheet --------------- */
+.below{display:grid;gap:14px;margin-top:clamp(40px,6vw,72px);max-width:72ch}
+.play-note{margin:0}
+.credit{margin:0;max-width:80ch}
+/* the board's marks, in four families, each its sentence then its marks (opened in the tray: play.js openKey) */
+.play-key{display:grid;gap:14px}
+.play-key[hidden]{display:none}
+.kf-h{margin:0 0 6px;font:700 var(--fs-ui)/1.3 var(--kai)}
+.play-key ul{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 14px}
 .play-key .lf{fill:var(--xq-accent,#dcb873)}
 .play-key .lt{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:2.4;stroke-linecap:round}
+.play-key .ck{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:2.2;stroke-linecap:round}
 .play-key .ar{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:3.2;stroke-linecap:round}
 .play-key .ah{fill:var(--xq-accent,#dcb873)}
 .play-key .dots{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:3;stroke-linecap:round;stroke-dasharray:0.1 5}
 .play-key .dh{fill:var(--xq-mark,#efe4cf)}
 .play-key .ring{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:2.2;stroke-dasharray:4.5 3}
 .play-key .kn{fill:var(--xq-back,#2e1a0a);stroke:var(--xq-accent,#dcb873);stroke-width:1.6}
-.play-key .kt{fill:var(--line);font:700 10px var(--sans);text-anchor:middle;dominant-baseline:central}
-.credit{margin:18px 0 0;max-width:80ch}
+.play-key .kt{fill:var(--xq-mark,#efe4cf);font:700 10px var(--sans);text-anchor:middle;dominant-baseline:central}
+.play-key .hto{fill:var(--xq-accent,#dcb873);stroke:var(--xq-back,#2e1a0a);stroke-width:1.5}
+.play-key .lk{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:2;stroke-dasharray:3.5 2.5}
+.play-key .pr{fill:var(--xq-red-disc,#F7E6DE);stroke:var(--xq-red-body,#847D48);stroke-width:1.6}
+.play-key .sight{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:2.6;stroke-linecap:round}
 
-@media(max-width:900px){
-  .game{grid-template-columns:minmax(0,1fr)}
-  .play-board{max-width:520px;justify-self:center}
-  /* before a game the choices come first, so Start is on the first screen; during one the board leads */
-  .game:not(.on) .panel{order:-1}
-  /* the setup on a phone: the three levels side by side, so Start is on the first screen */
-  .seg3{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
-  .seg3 .face{align-items:flex-start;padding:8px 10px}
-  .seg3 .face small{font-size:12.5px}
-  /* during a game on a phone: Hint, Take back and New game sit right under the board, then what just happened */
-  .playing .tray{order:-3}
-  .playing .controls{order:-2}
-}
-@media(min-width:901px){.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}.seg3 .face{align-items:flex-start}}
-@media(max-width:640px){
-  .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
-  .controls .btn{justify-content:center;padding:12px 6px;font-size:var(--fs-ui);gap:6px}
-  .start{justify-self:stretch;justify-content:center}
-}
-@media(max-width:359px){.controls .btn svg{display:none}.seg2{grid-template-columns:minmax(0,1fr)}}
-
-/* --- 2D or 3D (js/play3d.js) --------------------------------------------------------------------------------------
-   The switch sits at the top of the panel: above the choices before a game, right under the board during one on a
-   phone. The 3D board's canvas lies under the 2D drawing in the same box, so the board's size never changes; the
-   drawing fades out over it (and back in). In 3D the button grid stays for the keyboard and screen readers, but lets
-   taps through to the model and leaves its focus to the mark the model draws. */
-.style-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
-.style{display:inline-flex;align-items:center;gap:10px}
-.style .t{font:700 var(--fs-md)/1 var(--kai)}
-.seg-s{display:inline-flex;border:1.5px solid var(--rule);border-radius:var(--r-pill);padding:3px;gap:2px;background:var(--bg)}
-.seg-s button{min-width:56px;min-height:44px;padding:0 14px;border:0;border-radius:var(--r-pill);background:transparent;color:var(--ink);
-  font:700 var(--fs-md)/1 var(--sans);cursor:pointer;transition:background-color .15s,color .15s}
-.seg-s button[aria-pressed=true]{background:var(--board);color:var(--line)}
-@media(hover:hover){.seg-s button[aria-pressed=false]:hover{background:var(--tile)}}
-.seg-s button:active{background:var(--tile)}
-.seg-s button[aria-pressed=true]:active{background:var(--board2)}
-.style-row .xq-note{flex-basis:100%;margin:0}
-.menu .xq-note{margin:4px 0 0;padding:8px 12px 4px;border-top:1px solid var(--rule)}  /* and in the game's menu */  /* the studio design's note (site.css), under the board's switches */
-.style-note{margin:0;font-size:14.5px;color:var(--mute);flex-basis:100%}
+/* --- 2D or 3D (js/play3d.js) -----------------------------------------------------------------------------------------
+   The 3D board's canvas lies under the 2D drawing in the same box, so the board's size never changes; the drawing
+   fades out over it (and back in). The canvas is clear: the model stands on the page with nothing round it. In 3D the
+   button grid stays for the keyboard and screen readers, but lets taps through to the model and leaves its focus to
+   the mark the model draws. While it loads, its progress lies on the river, where no piece ever stands. */
 .play-field > svg{z-index:2}
-.play-field .play3d{position:absolute;inset:0;z-index:1;overflow:hidden;background:var(--xq-field,#6F5034)}  /* the field's colour round the tilted board */
+.play-field .play3d{position:absolute;inset:0;z-index:1;overflow:visible;background:none}
 .play-field .play3d canvas{display:block;width:100%;height:100%}
 .play-field .play-hits{z-index:3}
 .play-field.is3d > svg{pointer-events:none}
 .play-field.is3d .play-hits{pointer-events:none}
 .play-field.is3d .play-hits button:focus-visible{outline:none;background:transparent}
-.load3d{position:absolute;z-index:4;left:50%;top:8px;transform:translateX(-50%);margin:0;padding:6px 12px;border-radius:var(--r-pill);
-  background:var(--veil-strong);color:var(--line);font:700 13.5px/1.2 var(--kai);white-space:nowrap;pointer-events:none}
-.view-home{position:absolute;z-index:4;right:6px;top:6px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line-50);
-  background:var(--veil);color:var(--line);display:grid;place-items:center;cursor:pointer;padding:0}
+.load3d{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:6px 14px;border-radius:var(--r-pill);
+  background:var(--veil-strong);color:var(--on-face);font:700 var(--fs-sm)/1.2 var(--kai);white-space:nowrap;pointer-events:none}
+.view-home{position:absolute;z-index:5;right:6px;top:6px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line-50);
+  background:var(--veil);color:var(--on-face);display:grid;place-items:center;cursor:pointer;padding:0}
 .play-field .view-home svg{position:static;width:18px;height:18px}
 @media(hover:hover){.view-home:hover{background:var(--veil-strong)}}
 .view-home:active{background:var(--veil-strong)}
@@ -196,27 +248,26 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .view-home[hidden],.load3d[hidden]{display:none}
 
 /* --- the advisor (js/advisor.js) ------------------------------------------------------------------------------------
-   The reader's own advisor speaks in a small dark note: under the board on one column, with a pointer up at its
-   piece's file; beside the board, floating over it near its point but never over a piece it names. While it's open
-   the board marks what it talks about: the guide's square (in the way), capture ring and cross, a dashed ring for other
-   pieces it names, and dotted cream arrows for its paths. It's never modal: the board still takes taps, Escape or its
-   × closes it. A hint's line shows as numbered arrows (in 3D the numbers lie over the model), stepped under the board. */
-.adv{position:relative;background:var(--board3);color:var(--line);border:1px solid var(--line-18);
-  border-radius:var(--r-lg);padding:8px 12px 10px;box-shadow:var(--sh-pop);font:var(--fs-ui)/1.45 var(--sans);animation:pop .12s ease-out}
+   The reader's own advisor speaks in a small dark note. While it's open the board marks what it talks about: the
+   guide's square (in the way), capture ring and cross, a dashed ring for other pieces it names, and dotted cream
+   arrows for its paths. It's never modal: the board still takes taps, Escape or its × closes it. A hint's line shows
+   as numbered arrows (in 3D the numbers lie over the model), stepped in the tray. */
+.adv{position:relative;background:var(--face-lo);color:var(--on-face);border-radius:var(--r-lg);padding:8px 12px 10px;box-shadow:var(--sh-pop);
+  font:var(--fs-ui)/1.45 var(--sans);animation:pop .12s ease-out}
 .adv p{margin:0;max-width:none}
 .adv-head{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-1)}
 .adv-head .xq-pc{width:36px;height:36px;flex:none}
-.adv-who{flex:1;font:700 var(--fs-sm)/1.2 var(--kai);color:var(--line2)}
-.adv-x{margin:-6px -10px -6px 0;color:var(--line)}  /* the site's close control (site.css), placed in a note's head */
+.adv-who{flex:1;font:700 var(--fs-sm)/1.2 var(--kai);color:var(--on-face-soft)}
+.adv-x{margin:-6px -10px -6px 0;color:var(--on-face)}  /* the site's close control (site.css), placed in a note's head */
 .adv svg{position:static;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .adv-title{font:700 var(--fs-body)/1.3 var(--kai);margin-bottom:2px!important}
 .adv .term{color:inherit}
-.adv-why{display:block;min-height:40px;padding:0;border:0;background:none;color:var(--bronze-lt);font:700 14.5px/1 var(--sans);cursor:pointer;
+.adv-why{display:block;min-height:44px;padding:0;border:0;background:none;color:var(--reading);font:700 14.5px/1 var(--sans);cursor:pointer;
   text-decoration:underline;text-underline-offset:3px}
 .adv-more{display:grid;gap:var(--sp-1);border-top:1px solid var(--line-18);padding-top:6px;font-size:14.5px}
 .adv-more[hidden]{display:none}
-.adv-small{font-size:var(--fs-xs);color:var(--line2)}
-.adv-link{display:inline-flex;align-items:center;min-height:40px;color:var(--bronze-lt);font-size:14.5px}
+.adv-small{font-size:var(--fs-xs);color:var(--on-face-soft)}
+.adv-link{display:inline-flex;align-items:center;min-height:44px;color:var(--reading);font-size:14.5px}
 .adv button:focus-visible,.adv a:focus-visible,.adv .term:focus-visible{outline:2px solid var(--white);outline-offset:2px}
 .line-nums{position:absolute;inset:0;z-index:4;pointer-events:none}
 .line-nums span{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:var(--xq-back,#2e1a0a);border:2px solid var(--xq-accent,#dcb873);
@@ -227,184 +278,316 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .pcard .pc-top{width:88px;height:88px;border-radius:50%;flex:none;box-shadow:var(--sh-1)}
 .pcard .pc-name{flex:1;display:grid;gap:var(--sp-1);align-content:start;padding-top:var(--sp-1)}
 .pcard .pc-name b{font:700 18px/1.25 var(--kai)}
-.pcard .say{font-size:40px;color:var(--line)}
-.pcard .say .py{color:var(--bronze-lt)}
-.pcard .say .jp{color:var(--line2)}
-.pcard .pc-story{font-size:var(--fs-sm);color:var(--line2)}
-.pcard .pc-story b{color:var(--line);font-weight:700}
+.pcard .say{font-size:40px;color:var(--on-face)}
+.pcard .say .py{color:var(--reading)}
+.pcard .say .jp{color:var(--on-face-soft)}
+.pcard .pc-story{font-size:var(--fs-sm);color:var(--on-face-soft)}
+.pcard .pc-story b{color:var(--on-face);font-weight:700}
 .pcard .pc-move{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-3);align-items:start;margin-top:var(--sp-2)}
 .pcard .mg{width:min(120px,34vw);height:auto;display:block}
 .pcard .pc-how{display:grid;gap:6px}
 .pcard .pc-say{display:grid;gap:2px}
 .pcard .pc-say .say{font-size:26px}
-.pcard .pc-gloss{font-size:13.5px;color:var(--line2)}
+.pcard .pc-gloss{font-size:13.5px;color:var(--on-face-soft)}
 .pcard .pc-rule{font-size:14.5px}
 /* the tray: one thing at a time in a box of a fixed height, so the board never moves. Home is the status; a hint, an
-   advisor's note, a piece's card or a hint's line lies over it on the board's dark brown, and one taller than the box
-   opens as a sheet over what's below (never over the board), scrolling inside. */
+   advisor's note, a piece's card or a hint's line lies over it on the face's shade, and one taller than the box opens
+   as a sheet over what's below (never over the board), scrolling inside. Beside a wide board it grows in its column
+   instead, and the list gives way. */
 .tray{position:relative;height:var(--ctx-h,64px)}
 .tray-home{position:absolute;inset:0;overflow:hidden;display:grid}
 .tray-home[aria-hidden=true]{visibility:hidden}
-.tray-view{position:absolute;left:0;right:0;top:0;min-height:100%;overflow:auto;z-index:8;background:var(--board3);color:var(--line);
-  border:1px solid var(--line-18);border-radius:var(--r-lg);padding:8px 12px 10px;overscroll-behavior:contain}
+.tray-view{position:absolute;left:0;right:0;top:0;min-height:100%;overflow:auto;z-index:8;background:var(--face-lo);color:var(--on-face);
+  border-radius:var(--r-lg);padding:8px 12px 10px;overscroll-behavior:contain;box-shadow:var(--sh-2)}
 .tray-view[hidden]{display:none}
 .tray-view.sheet{box-shadow:var(--sh-pop)}
 .tray-view > .adv{background:none;border:0;border-radius:0;box-shadow:none;padding:0;animation:none}
 .tray-view .hinttop{display:flex;align-items:flex-start;gap:10px}
 .tray-view .hinttop .btn{flex:none}
-.tray-view .hintline{border-left:3px dashed var(--bronze-lt);padding-left:var(--sp-3);font-size:15.5px;margin:0;min-width:0}
+.tray-view .hintline{border-left:3px dashed var(--reading);padding-left:var(--sp-3);font-size:15.5px;margin:0;min-width:0}
 .tray-view .hintwhy{margin:8px 0 0;font-size:14.5px}
 .tray-view .hintbtns{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:10px}
-.tray-view .hintnext{margin:8px 0 0;font-size:var(--fs-sm);color:var(--line2)}
-.tray-view .nt{color:var(--line)}
+.tray-view .hintnext{margin:8px 0 0;font-size:var(--fs-sm);color:var(--on-face-soft)}
+.tray-view .nt{color:var(--on-face)}
+.tray-view .btn.small{min-height:44px}
 /* the tray's one close: the same × at the top right of every view (play.js closeOne), its head row staying in view as
    the view scrolls; the line player's laid over its first row; the hint's row has one too, which puts the hint away */
-.tray-view :is(.hinttop,.ro-head,.pc-head,.adv-head){position:sticky;top:-8px;z-index:2;background:var(--board3);margin-top:-8px;padding-top:var(--sp-2)}
+.tray-view :is(.hinttop,.ro-head,.pc-head,.adv-head){position:sticky;top:-8px;z-index:2;background:var(--face-lo);margin-top:-8px;padding-top:var(--sp-2)}
 .linebox .line-x{position:sticky;top:-8px;z-index:3;justify-self:end;margin:-8px -10px -44px 0}
 .linebox > .linestep,.tray-view .linehead{padding-right:40px}
 .hud-ctx > .adv-x{color:var(--ink);margin:0 -8px 0 0}
-.linebox{display:grid;gap:var(--sp-2);color:var(--line)}
+.linebox{display:grid;gap:var(--sp-2);color:var(--on-face)}
 .linebox[hidden]{display:none}
 .linestep{margin:0;font-size:15.5px;line-height:1.45}
 .linebtns{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
 .linebtns .btn{padding:10px 14px;font-size:var(--fs-ui);min-height:44px}
 .linebtns .btn:disabled{opacity:var(--disabled)}
-.ideas-row{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;font-size:14.5px;color:var(--mute)}
+.ideas-row{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;font-size:14.5px;color:var(--ink-soft)}
 .linkbtn{min-height:44px;padding:0;border:0;background:none;color:var(--bronze);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.helpview{position:relative}
+.helpview .adv-x{float:right;margin:-4px -6px 0 8px;color:var(--on-face)}
+.helpview p{margin:0;font-size:14.5px;line-height:1.55}
+.helpview a,.helpview .term{color:var(--reading)}
+.keyview .kv-h{font:700 var(--fs-body)/1.3 var(--kai);margin:2px 0 10px}
+.keyview .play-key{margin:0}
+.keyview .try-key li{color:var(--on-face);font-size:var(--fs-sm)}
+.keyview .kf-h{color:var(--on-face-soft)}
 
-/* --- the stage: a game on fills one screen below the site's bar, sized in svh so a phone's toolbars coming and going
-   don't resize it (or the 3D canvas). On a phone: a slim bar (who's who and the level, 2D / 3D, the ⋯ menu), the board
-   as large as fits, the tray, a strip of the last moves (opening the list as a sheet), and Hint, Take back and Moves
-   in the thumb's reach. Beside a wide board: the bar, the tray, the buttons and the list fill a panel at its right. On
-   a short phone the tray shows two lines and "More", and the strip folds into Moves. The setup screen is as before. */
+/* --- the bar of a game: who's who and the level, 2D / 3D, the marks (?) and the menu (⋯) -------------------------- */
 .gbar,.strip,.moves-btn,.rec-x,.hud-turn{display:none}
 .board-slot{display:contents}
+.round-btn{width:44px;height:44px;flex:none;padding:0;border:1.5px solid var(--edge);border-radius:50%;background:transparent;color:var(--ink);
+  display:grid;place-items:center;cursor:pointer;transition:border-color var(--t-hand) var(--ease),background-color var(--t-hand) var(--ease)}
+.round-btn svg{width:20px;height:20px}
+.menu-btn svg{fill:currentColor}
+@media(hover:hover){.round-btn:hover{border-color:var(--bronze)}}
+.round-btn[aria-expanded=true]{background:var(--face);border-color:var(--chosen-ring);color:var(--on-face)}
 .gmenu{position:relative;flex:none}
-.menu-btn{width:44px;height:44px;padding:0;border:1.5px solid var(--rule);border-radius:50%;background:var(--bg);color:var(--ink);
-  display:grid;place-items:center;cursor:pointer}
-.menu-btn svg{width:20px;height:20px;fill:currentColor}
-@media(hover:hover){.menu-btn:hover{border-color:var(--bronze)}}
-.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:70;min-width:250px;background:var(--bg);border:1px solid var(--rule);
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:70;min-width:260px;background:var(--ground-2);border:1px solid var(--hair);
   border-radius:var(--r-lg);box-shadow:var(--sh-pop);padding:var(--sp-2);display:grid;gap:2px}
 .menu[hidden],.mi[hidden]{display:none}
 .menu > .menu-x{justify-self:end;margin:-4px -4px -6px 0;color:var(--ink)}  /* the site's ×, as the tray's */
-.menu .style{display:flex;justify-content:space-between;padding:4px 6px 8px 12px;border-bottom:1px solid var(--rule);margin-bottom:var(--sp-1)}
+.menu .style{display:flex;justify-content:space-between;padding:4px 6px 8px 12px;border-bottom:1px solid var(--hair);margin-bottom:var(--sp-1)}
 .mi{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;border-radius:var(--r-md);background:none;color:var(--ink);
   font:700 var(--fs-md)/1.2 var(--kai);text-align:left;cursor:pointer}
 .mi svg{width:17px;height:17px;flex:none}
-@media(hover:hover){.mi:hover{background:var(--tile)}}
-.mi:active{background:var(--tile)}
-.strip{align-items:center;gap:7px;min-height:38px;padding:4px 14px;border:1.5px solid var(--rule);border-radius:var(--r-pill);background:var(--bg);
+@media(hover:hover){.mi:hover{background:var(--ground)}}
+.mi:active{background:var(--ground)}
+.menu .xq-note{margin:4px 0 0;padding:8px 12px 4px;border-top:1px solid var(--hair)}
+/* 2D / 3D: in the bar, but in the menu on the narrowest phones, so the bar's targets keep their 44 px */
+.menu .menu-style{display:none}
+@media(max-width:399px){.gbar .bar-style{display:none!important}.menu .menu-style{display:flex}}
+.strip{align-items:center;gap:7px;min-height:44px;padding:4px 14px;border:1.5px solid var(--edge);border-radius:var(--r-pill);background:transparent;
   color:var(--ink);font:700 var(--fs-md)/1 var(--kai);white-space:nowrap;overflow:hidden;cursor:pointer;min-width:0}
-.strip .sn{color:var(--mute);font:400 var(--fs-xs)/1 var(--sans)}
-.strip .latest{box-shadow:inset 0 0 0 2px var(--bronze);border-radius:var(--r-sm);padding:2px 4px}
-.helpview{position:relative}
-.helpview .adv-x{float:right;margin:-4px -6px 0 8px}
-.helpview p{margin:0;font-size:14.5px;line-height:1.55}
-.helpview a,.helpview .term{color:var(--bronze-lt)}
-.keyview .play-key{margin:0}
-.keyview .try-key li{color:var(--line);font-size:var(--fs-sm)}
+.strip .sn{color:var(--ink-soft);font:400 var(--fs-xs)/1 var(--sans)}
+.strip .latest{box-shadow:inset 0 -2px 0 var(--bronze);padding:2px 2px 3px}
 
+/* --- the stage: a game fills one screen below the site's bar, sized in svh so a phone's toolbars coming and going
+   don't resize it (or the 3D canvas). The board keeps its place from the first tap: before a game, the head and the
+   choices stand where the game's bar and panel will be. On a phone: (the head,) the board as large as fits, then
+   whose move, one thing at a time, a strip of the last moves (opening the list as a sheet), and Hint, Take back and
+   Moves in the thumb's reach. Beside a wide board: the panel at its right, the list filling what's left. ---------- */
 .play-band.gamemode{padding-block:0}
-.play-band.gamemode .head,.play-band.gamemode .intro{display:none}
-.game.on{--stage-h:calc(100svh - var(--nav-h));height:var(--stage-h);display:grid;gap:var(--sp-2);align-items:stretch;
-  padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+/* the board's width from the height it may take (--bh), by its box's shape: each layout below sets --bh */
+.game{display:grid;gap:var(--sp-3);--stage-h:calc(100svh - var(--nav-h));padding-top:8px;--bh:calc(100cqh - 2 * var(--tk-room,0px));--bw:calc(var(--bh) * 225 / 246)}
+.game.on{height:var(--stage-h);align-items:stretch;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));gap:var(--sp-2)}
 .game.on .panel,.game.on .playing{display:contents}
-.game.on .style-row,.game.on .setup{display:none}
-.game.on .gbar{grid-area:bar;display:flex;align-items:center;gap:10px;min-width:0}
+.game.on .setup{display:none}
+.game.on .gbar{grid-area:bar;display:flex;align-items:center;gap:8px;min-width:0}
 .game.on .who{flex:1;min-width:0;margin:0;font:700 var(--fs-body)/1.2 var(--kai);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.game.on .gbar .seg-s button{min-height:40px;min-width:48px;padding:0 10px;font-size:var(--fs-ui)}
+.gbar .seg{flex-wrap:nowrap}
+.gbar .seg button{min-width:48px;padding:0 12px}
 .game.on .board-slot{grid-area:board;display:grid;place-items:center;min-width:0;min-height:0;container-type:size}
-.game.on .play-board{width:min(100cqw,calc(100cqh * 225 / 246));max-width:none;margin:0;justify-self:center}  /* the board's box, body and all */
+.game.on .play-board{width:min(100cqw,var(--bw));max-width:none;margin:0;justify-self:center}  /* the board's box, body and all */
 .game.on .tray{grid-area:tray}
 .game.on .controls{grid-area:act}
 .game.on .record{grid-area:list}
+.game.on .ending{grid-area:end}
 .game.on .tray-view.sheet{z-index:40}
+/* the end of a game: the ending stands where the context row and the buttons were (the live region stays in the
+   tray), and steps aside for a view; the advisor's note on how it ended shows over it */
+.game.ended .controls{display:none!important}
+.game.ended:not(.viewing):not(.noting) .tray{height:0;min-height:0}
+.game.ended:not(.viewing):not(.noting) .tray-home{display:none}
 
-/* a phone held upright: everything in one column, the list a sheet from the bottom */
-@media(max-width:900px) and (orientation:portrait){
-  .game.on{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto auto;
-    grid-template-areas:"bar" "board" "turn" "tray" "strip" "act"}
+/* the ending: the head's slab again, the result as its mark (將死 with its readings) over a rubbing of 將, who won as
+   its heading, how in a line, the review's counts, Play again and Review the game, Take back quietly */
+.ending{position:relative;overflow:clip;isolation:isolate;border-radius:var(--r-xl);padding:clamp(16px,2vw,26px);
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px clamp(14px,2vw,24px);align-items:start;animation:rise .36s var(--ease) both}
+.ending[hidden]{display:none}
+.ending .rub{z-index:-1;height:210%;left:-30%;top:-60%;fill:var(--rubbing-brown)}
+.end-mark{display:block;color:var(--on-face)}
+.end-mark .say{font-size:clamp(52px,5.4vw,84px);color:var(--on-face)}
+.end-mark .say b{font-weight:400}
+.end-mark .say .py{color:var(--reading)}
+.end-mark .say .jp{color:var(--on-face-soft)}
+.end-words{display:grid;gap:6px;min-width:0;align-content:start}
+.end-h{font-size:clamp(26px,2.6vw,36px);line-height:1.15;margin:0;color:var(--on-face)}
+.end-how{margin:0;font-size:var(--fs-ui);line-height:1.45;color:var(--on-face)}
+.end-sum{margin:0;font-size:var(--fs-sm);line-height:1.45;color:var(--on-face-soft)}
+.end-sum .nt{color:var(--on-face)}
+.end-btns{grid-column:1 / -1;margin-top:10px;align-items:center;gap:10px}
+.ending .btn{padding:11px 18px}
+.end-links{margin-left:auto;display:inline-flex;gap:4px 14px;flex-wrap:wrap}
+.end-links .linkbtn{color:var(--reading);font-size:var(--fs-sm);padding:0 6px}
+.end-moves{display:none}  /* (on a phone, where the strip and Moves step aside at the end) */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* a phone held upright (any narrow screen but a phone on its side, which has its own block below): one column; before
+   a game the head, the board and the choices; during one the bar, the
+   board (with what each side has taken in a row above and below it), whose move, one thing at a time, the strip and
+   the buttons; the list a sheet from the bottom */
+@media(max-width:900px) and (orientation:portrait),(max-width:900px) and (min-height:521px){
+  .game:not(.on){grid-template-columns:minmax(0,1fr)}
+  .game:not(.on) .board-slot{display:block}
+  /* before a game the head stands over the board, so the board takes the height the head leaves (play.js measures
+     it into --head-h) and is on the first screen whole */
+  .game:not(.on){--bh:calc(100svh - var(--nav-h) - var(--head-h,0px) - 36px)}
+  .game:not(.on) .play-board{max-width:min(100%,var(--bw));margin:0 auto}  /* (not the guide card's margin) */
+  .game{--tk-room:30px}  /* one row under the board */
+  /* the board as large as the width allows, and as the height allows once the bar, the rows under it and the buttons
+     have theirs (--hud); whatever is left goes to the context row, which then opens a sheet less often (UX audit P5) */
+  .game.on{--hud:342px;--bh:calc(var(--stage-h) - var(--hud));grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(var(--ctx-h,64px),1fr) auto auto auto;
+    grid-template-areas:"bar" "board" "turn" "tray" "end" "strip" "act"}
+  .game.on .board-slot{container-type:inline-size;place-items:start center;min-height:auto}
+  .game.on .play-board{margin:0 0 var(--tk-room)}
+  .game.on .tray{height:auto}
+  .game.on .hud-ctx{align-items:flex-start;padding-top:4px}
+  /* (the context row has the height the board leaves: a hint's purpose takes two lines of it, not one cut short) */
+  .game.on .ctx-hint + .ctx-sub{white-space:normal;align-items:flex-start}
+  .game.on .ctx-hint + .ctx-sub .ctx-why{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal}
+  /* at the end: the bar, the gaps, the piles' row and the ending's own height (play.js measures it into --end-h, since
+     how a game ended takes one line or four); with the advisor's note on how it ended, its row too */
+  .game.on.ended{--hud:calc(146px + var(--end-h,230px))}
+  .game.on.ended.noting{--hud:calc(214px + var(--end-h,230px))}
+  .game.ended:not(.viewing) :is(.hud-turn,.strip){display:none}
+  .end-moves{display:inline-flex}
+  .game.on.ended:not(.viewing):not(.noting){grid-template-rows:auto auto auto 0 auto auto auto}
   .game.on .strip{grid-area:strip;display:flex}
   .game.on .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
   .game.on .controls .btn{justify-content:center;padding:12px 6px;font-size:var(--fs-ui);gap:6px}
   .game.on .moves-btn{display:inline-flex}
-  /* the game reviewed at its end: the board gives the review room, and the buttons, with nothing to do, step aside */
-  .game.on.reviewing{--ctx-h:40svh}
+  /* what each side has taken: one row under the board, the reader's at the left and the computer's at the right */
+  .taken{--tk:24px;flex-wrap:nowrap;top:calc(100% + 4px);max-width:49%}
+  .taken .tk + .tk{margin-left:calc(var(--tk) * var(--tk-step))}
+  #taken-mine{left:2px}
+  #taken-them{right:2px;flex-direction:row-reverse}
+  #taken-them .tk + .tk{margin:0 calc(var(--tk) * var(--tk-step)) 0 0}
+  .game:not(.on) .taken{display:none}
+  /* the game reviewed at its end: the board gives the review room */
+  .game.on.reviewing,.game.on.ended.reviewing{--ctx-h:40svh;--hud:calc(182px + 40svh)}
   .game.on.reviewing .strip,.game.on.reviewing .controls{display:none}
+  /* the head on a phone: the couplet in one row over the title and the lede */
+  .play-head{padding:18px 18px 20px;gap:10px}
+  .couplet{display:flex;align-items:flex-end;gap:.3em;--play-disp:min(72px,calc((100vw - 84px) / 4.4))}
+  .couplet .say + .say{margin:0}
+  .play-head .rub{height:150%;right:-28%;top:-30%}
+  .ending{padding:14px 16px 16px}
+  .end-mark .say{font-size:48px}
+  .end-btns{margin-top:6px;gap:8px}
+  .ending .btn{padding:11px 14px}
 }
 @media(max-width:900px) and (orientation:portrait) and (max-height:700px){
   /* a short phone: the turn row takes the bar's place beside 2D / 3D and the menu (who's who and the level are in the
      page's title), so the board keeps its size */
-  .game.on{--ctx-h:60px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto auto;
-    grid-template-areas:"turn bar" "board board" "tray tray" "act act";gap:6px}
+  .game.on{--ctx-h:60px;--hud:232px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(var(--ctx-h),1fr) auto auto;
+    grid-template-areas:"turn bar" "board board" "tray tray" "end end" "act act";gap:6px}
+  /* (at the end, and in the review, what each side has taken steps aside so the board keeps what size it can; the
+     ending is set closer) */
+  .game.on.ended,.game.on.reviewing{--tk-room:0px}
+  .game.on.ended .taken,.game.on.reviewing .taken{display:none}
+  .game.on.ended{--hud:calc(92px + var(--end-h,180px));--bh:max(220px,calc(var(--stage-h) - var(--hud)));height:auto;min-height:var(--stage-h)}
+  .game.on.ended:not(.viewing):not(.noting){grid-template-rows:auto auto 0 auto auto}
+  .ending{padding:10px 12px 12px;gap:2px 12px;align-items:center}
+  .end-words{display:contents}
+  .end-how{grid-column:1 / -1;font-size:var(--fs-sm)}
+  .end-btns{gap:6px}
+  .ending .btn{padding:9px 12px;font-size:var(--fs-ui);min-height:44px}
+  .ending .btn svg{display:none}  /* (so Play again and Review the game share a row) */
+  .game.on.ended.noting{--hud:calc(158px + var(--end-h,180px))}
+  .game.on.reviewing,.game.on.ended.reviewing{--hud:calc(78px + 40svh)}
+  .end-mark .say{font-size:30px}
+  .end-h{font-size:22px}
+  .end-sum{display:none}
   .game.on .who{display:none}
   .game.on .strip{display:none}
-  .game.on .gbar .seg-s button,.menu-btn{min-height:38px;height:38px}
-  .game.on .controls .btn{min-height:42px;padding:8px 4px}
+  .game.on .controls .btn{min-height:44px;padding:8px 4px}
+  .couplet{--play-disp:min(48px,calc((100vw - 84px) / 4.4))}
+  .play-head{padding:14px 16px 16px;gap:8px}
+  .play-head h1{font-size:26px}
+  .play-head .lede{font-size:var(--fs-sm);line-height:1.45}
 }
 /* a phone on its side: the board at the left, the bar, tray, strip and buttons at the right */
 @media(orientation:landscape) and (max-height:520px) and (max-width:1100px){
-  .game.on{--slot-h:calc(var(--stage-h) - 16px);grid-template-columns:min(calc(var(--slot-h) * 225 / 246),calc(100% - 310px)) minmax(0,1fr);
-    grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"board bar" "board turn" "board tray" "board strip" "board act";column-gap:var(--sp-4)}
+  .game:not(.on){grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .game:not(.on) .play-head{grid-column:2}
+  .game:not(.on) .board-slot{display:block;grid-column:1;grid-row:1 / span 3}
+  .game:not(.on) .panel{grid-column:2}
+  .game.on{--slot-h:calc(var(--stage-h) - 16px);--bh:var(--slot-h);grid-template-columns:min(var(--bw),calc(100% - 310px)) minmax(0,1fr);
+    grid-template-rows:auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"board bar" "board turn" "board tray" "board end" "board strip" "board act";column-gap:var(--sp-4)}
   .game.on .strip{grid-area:strip;display:flex}
   .game.on .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
   .game.on .controls .btn{justify-content:center;padding:10px 6px;font-size:var(--fs-ui);gap:6px;min-height:44px}
   .game.on .moves-btn{display:inline-flex}
+  .taken{display:none!important}
+  /* at the end the ending stands beside the board, set closer; if it's still taller than the screen, the page scrolls
+     and the board stays at the top */
+  .game.on .board-slot{align-self:start;height:var(--slot-h)}
+  .game.on.ended{height:auto;min-height:var(--stage-h)}
+  .game.on.ended:not(.viewing):not(.noting){grid-template-rows:auto auto 0 auto auto auto}
+  .game.ended:not(.viewing) :is(.hud-turn,.strip){display:none}
+  .end-moves{display:inline-flex}
+  .end-sum{display:none}
+  .end-mark .say{font-size:40px}
+  .end-h{font-size:24px}
+  .ending{padding:12px 14px 14px}
+  .end-btns{margin-top:4px}
 }
 /* the list as a sheet from the bottom (a phone either way up) */
 @media(max-width:900px),(orientation:landscape) and (max-height:520px) and (max-width:1100px){
-  .game.on .record{position:fixed;left:0;right:0;bottom:0;z-index:60;max-height:72svh;display:flex;flex-direction:column;background:var(--bg);
+  .game.on .record{position:fixed;left:0;right:0;bottom:0;z-index:60;max-height:72svh;display:flex;flex-direction:column;background:var(--ground);
     border-radius:var(--r-xl) var(--r-xl) 0 0;box-shadow:var(--sh-sheet);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));
     transform:translateY(105%);visibility:hidden;transition:transform .2s ease-out,visibility 0s .2s}
   .game.on .record.open{transform:none;visibility:visible;transition:transform .2s ease-out}
   .game.on .record .moves{max-height:none;flex:1;min-height:0}
   .game.on .rec-x{display:grid;color:var(--ink);margin:-6px -8px 0 0}
 }
-/* beside a wide board: the board as tall as the stage, the panel at its right with the list filling what's left */
+/* beside a wide board: the board as tall as the stage from the first frame, what each side has taken lying in the
+   gap at its right (the computer's at the top, the reader's at the bottom), and the panel: before a game the head
+   and the choices, during one the bar, whose move, the buttons, one thing at a time (growing when it must) and the
+   list filling what's left */
 @media(min-width:901px) and (min-height:521px),(min-width:1101px){
-  .game.on{--slot-h:calc(var(--stage-h) - 16px);justify-content:center;column-gap:clamp(20px,3vw,40px);
-    grid-template-columns:min(calc(var(--slot-h) * 225 / 246),calc(100% - 400px)) minmax(360px,440px);
-    grid-template-rows:auto auto auto auto minmax(0,1fr);grid-template-areas:"board bar" "board turn" "board tray" "board act" "board list"}
+  .game{--slot-h:calc(var(--stage-h) - 24px);--gap-x:clamp(32px,3vw,56px);--tk-col:clamp(38px,3.2vw,52px);min-height:var(--stage-h);
+    justify-content:center;align-items:start;column-gap:var(--gap-x);
+    --bh:var(--slot-h);grid-template-columns:min(calc(var(--bw) + var(--tk-col)),calc(100% - 330px - var(--gap-x))) minmax(320px,480px);
+    grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"board head" "board panel" "board ."}
+  .play-head{grid-area:head}
+  /* (a shorter screen: the choices closer, so Start stays on the first screen beside the board) */
+  @media(max-height:860px){.setup{gap:12px}.panel{gap:12px}.said{margin-top:4px}.choice legend{margin-bottom:6px}
+    .couplet{display:flex;align-items:flex-end;gap:.3em;--play-disp:clamp(56px,8.4vh,76px)}.couplet .say + .say{margin:0}}
+  .game:not(.on) .panel{grid-area:panel}
+  .board-slot{grid-area:board;display:grid;align-items:start;height:var(--slot-h);container-type:size;padding-left:var(--tk-col)}
+  .play-board,.game.on .play-board{width:min(100cqw,var(--bw))}
+  /* during a game the panel has a shape: its bar at the top, the score sheet filling the middle, and the game's state at
+     its foot by the reader's end of the board (whose move, one thing at a time, Hint and Take back, the ending) */
+  .game.on{column-gap:var(--gap-x);grid-template-rows:auto minmax(0,1fr) auto auto auto auto;
+    grid-template-areas:"board bar" "board list" "board turn" "board tray" "board end" "board act";row-gap:12px}
+  .board-slot,.game.on .board-slot{place-items:start}
   .game.on .controls .btn{flex:1;justify-content:center}
+  .game.on .tray{height:auto;min-height:var(--ctx-h,64px);max-height:56svh;display:grid}
+  .game.on .tray-home{position:relative;inset:auto;min-height:var(--ctx-h,64px)}
+  .game.on .tray-home[aria-hidden=true]{display:none}
+  .game.on .tray-view{position:relative;max-height:56svh}
   .game.on .record{display:flex;flex-direction:column;min-height:0}
   .game.on .record .moves{max-height:none;flex:1;min-height:0}
+  .taken{--tk:min(42px,calc(var(--tk-col) - 6px));right:calc(100% + (var(--tk-col) - var(--tk)) / 2);flex-direction:column;flex-wrap:wrap-reverse;
+    max-height:48%;align-content:flex-end}
+  .taken .tk + .tk{margin-top:calc(var(--tk) * var(--tk-step))}
+  #taken-them{top:2px}
+  #taken-mine{bottom:2px;flex-direction:column-reverse}
+  #taken-mine .tk + .tk{margin:0 0 calc(var(--tk) * var(--tk-step))}
 }
-@media(prefers-reduced-motion:reduce){.game.on .record{transition:none}}
-/* the setup on a phone: the choices and Start come first, under the heading, then the words, then the board */
-@media(max-width:900px){
-  .play-band:not(.gamemode) .wrap{display:flex;flex-direction:column}
-  .play-band:not(.gamemode) .game{display:contents}
-  .play-band:not(.gamemode) .panel{order:1;margin:4px 0 22px}
-  .play-band:not(.gamemode) .intro{order:2}
-  .play-band:not(.gamemode) .play-board{order:3;align-self:center}
-  .play-band:not(.gamemode) .play-note{order:4}
-  .play-band:not(.gamemode) .play-key{order:5}
-  .play-band:not(.gamemode) .credit{order:6}
-  .play-band:not(.gamemode) .style-row{gap:6px 10px}
-  .play-band:not(.gamemode) .style-row .seg-s button{min-width:48px;padding:0 10px}
-}
-@media(max-width:900px) and (max-height:700px){.play-band:not(.gamemode) .head .marks{display:none}}
+@media(prefers-reduced-motion:reduce){.game.on .record{transition:none}.play-field .pc{transition:none}.ending{animation:none}}
 /* a short phone: a piece's card or a move's read-out as a sheet over the board's other half (play.js fitTray) */
 .tray-view.over-board{z-index:45;border-radius:var(--r-md);box-shadow:var(--sh-pop)}
 @media(max-width:360px){.moves{--ch:1.05em}.moves li{grid-template-columns:2em calc(var(--ch) * 4 + 10px) 1.6em calc(var(--ch) * 4 + 10px) 1.6em}
   .moves .sheet-nt{font-size:var(--fs-md)}}
+
 /* --- the HUD: the turn row (whose move, the last move) and the context row (one thing at a time, two short lines at
    most, sized to fit its box: nothing in it is cut off behind a "More"). The board does the pointing. */
-.game.on .hud-turn{grid-area:turn;display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:36px;
-  border-bottom:1px solid var(--rule);padding-bottom:6px}
+.game.on .hud-turn{grid-area:turn;display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:44px}
 .turn-who{display:flex;align-items:center;gap:9px;min-width:0;font:700 var(--fs-body)/1.2 var(--kai);color:var(--ink)}
 .turn-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .disc{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1.5px var(--veil),var(--sh-0)}
 .disc.red{background:var(--xq-red-disc,#F7E6DE)}
 .disc.black{background:var(--xq-black-disc,#1E1D1C)}
-.disc.none{background:none;box-shadow:inset 0 0 0 2px var(--mute)}
+.disc.none{background:none;box-shadow:inset 0 0 0 2px var(--ink-soft)}
 .turn-who .spin{flex:none}
-button.nt.chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:36px;margin:0;padding:0 8px 0 12px;border:1.5px solid var(--rule);
-  border-radius:var(--r-pill);background:var(--bg);color:var(--ink);text-decoration:none;font:700 var(--fs-body)/1 var(--kai)}
+button.nt.chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:44px;margin:0;padding:0 8px 0 14px;border:1.5px solid var(--edge);
+  border-radius:var(--r-pill);background:transparent;color:var(--ink);text-decoration:none;font:700 var(--fs-body)/1 var(--kai)}
 .chev{width:13px;height:13px;flex:none;color:var(--bronze)}
 .hud-ctx .btn .chev{color:inherit}
-@media(hover:hover){button.nt.chip:hover{border-color:var(--bronze);background:var(--bg)}}
+@media(hover:hover){button.nt.chip:hover{border-color:var(--bronze);background:transparent}}
 .hud-ctx{height:100%;display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden;color:var(--ink)}
 .hud-ctx p{margin:0}
 .ctx-top{width:34px;height:34px;border-radius:50%;flex:none;box-shadow:var(--sh-1)}
@@ -412,23 +595,23 @@ button.nt.chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-heig
 .ctx-body{flex:1;min-width:0;display:grid;gap:3px}
 .ctx-text{font-size:var(--fs-md);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ctx-text b{font-family:var(--kai)}
-.ctx-sub{font-size:14.5px;line-height:20px;color:var(--mute);display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.ctx-sub{font-size:14.5px;line-height:20px;color:var(--ink-soft);display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
 .ctx-sub .tgt{display:inline-flex;align-items:center;gap:var(--sp-1);color:var(--ink);font-family:var(--kai);font-weight:700}
 .ctx-why{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.ctx-more{flex:none;display:inline-flex;align-items:center;gap:2px;padding:8px 4px 8px 8px;margin:-8px -4px -8px 0;border:0;background:none;color:var(--bronze);
+.ctx-more{flex:none;display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 4px 0 8px;margin:-12px -4px -12px 0;border:0;background:none;color:var(--bronze);
   font:700 14.5px/1 var(--sans);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .ctx-flash{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:var(--fs-ui)}
-.ctx-hint{display:flex;align-items:center;gap:var(--sp-3);height:36px;overflow:visible}
+.ctx-hint{display:flex;align-items:center;gap:var(--sp-3);height:40px;overflow:visible}
 .ctx-hint .ctx-more{margin-left:auto}
-.hud-ctx .btn.small{height:36px;min-height:0;padding:0 14px;font-size:var(--fs-ui);gap:6px}
+.hud-ctx .btn.small{height:40px;min-height:0;padding:0 14px;font-size:var(--fs-ui);gap:6px}
 .hud-ctx .btn.small svg{width:13px;height:13px}
 .ctx-note{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
 .ctx-note .ctx-text{flex:1;font-size:var(--fs-ui);white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .ctx-badge{flex:none;display:grid;place-items:center;cursor:pointer;text-decoration:none}
 .ctx-badge .say{font-size:26px;line-height:1;color:var(--ink);gap:.08em}
 .ctx-badge .say .py,.ctx-badge .say .jp{font-size:10.5px}
-.ctx-verdict{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:46px;padding:4px 10px 4px 6px;border:1.5px solid var(--rule);
-  border-radius:var(--r-md);background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ctx-verdict{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:46px;padding:4px 10px 4px 6px;border:1.5px solid var(--edge);
+  border-radius:var(--r-md);background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 @media(hover:hover){.ctx-verdict:hover{border-color:var(--bronze)}}
 .ctx-verdict .sym{flex:none;min-width:2.1em;font:800 21px/1 var(--sans);color:var(--bronze);text-align:center;letter-spacing:-.02em}
 .ctx-verdict .ctx-text{flex:1}
@@ -436,26 +619,25 @@ button.nt.chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-heig
 .chk-say{font-size:34px;color:var(--ink)}
 /* the review at a game's end, in the line player */
 .linehead[hidden]{display:none}
-.tray-view .linehead{position:sticky;top:-8px;z-index:1;background:var(--board3);margin:-8px -12px 0;padding:8px 12px 6px;
+.tray-view .linehead{position:sticky;top:-8px;z-index:1;background:var(--face-lo);margin:-8px -12px 0;padding:8px 12px 6px;
   border-bottom:1px solid var(--line-18);display:grid;gap:var(--sp-1)}
-.tray-view .linebtns{position:sticky;bottom:-10px;z-index:1;background:var(--board3);margin:0 -12px -10px;padding:8px 12px 10px}
+.tray-view .linebtns{position:sticky;bottom:-10px;z-index:1;background:var(--face-lo);margin:0 -12px -10px;padding:8px 12px 10px}
 .linehead p{margin:0}
-.linehead .rv-sum{font-size:13.5px;line-height:1.4;color:var(--line2)}
+.linehead .rv-sum{font-size:13.5px;line-height:1.4;color:var(--on-face-soft)}
 .linehead .rv-move{font-size:15.5px}
 .linestep p{margin:0}
 .linestep .rv-comment{font-size:14.5px;line-height:1.55}
-.linehead .rv-sym{color:var(--bronze-lt);font-family:var(--sans)}
+.linehead .rv-sym{color:var(--reading);font-family:var(--sans)}
 .linestep .rv-btns{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-2)}
 .tray-view .hinttop .adv-x{margin-left:auto}
-.tray-view .hintwhy{margin:8px 0 0;font-size:14.5px}
 .turn-text .ts{display:none}
 @media(max-width:900px) and (orientation:portrait) and (max-height:700px){
-  .game.on .hud-turn{border-bottom:0;padding-bottom:0;gap:var(--sp-2)}
+  .game.on .hud-turn{gap:var(--sp-2)}
   .game.on .turn-who{font-size:15.5px;gap:7px}
   .turn-text .tl{display:none}
   .turn-text .ts{display:inline}
   .game.on button.nt.chip{font-size:var(--fs-ui);padding:0 6px 0 10px;gap:3px}
-  .game.on .gbar .seg-s button{min-width:40px;padding:0 8px}
+  .game.on .gbar .seg button{min-width:44px;padding:0 8px}
 }
 /* a line's buttons in one row on a phone, so its words never sit under them: Previous and Next by their arrows (their
    words stay for the screen reader) */
