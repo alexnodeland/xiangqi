@@ -456,7 +456,8 @@ function openCard(p) {
 // --- the tray: under the board on a phone, beside it on a wide screen, in a box of a fixed height, so the board never
 // moves. Its home is the context row (the HUD, below); a piece's card, a move's read-out, a line, the whole of a hint
 // or a note lie over it, the most recent winning, and closing one goes home. One taller than the box opens as a sheet
-// over what's below the board, never over the board, and scrolls. ---------------------------------------------------
+// over what's below the board, and one taller than that grows up over the board: a popover never scrolls inside itself
+// (fitTray). ----------------------------------------------------------------------------------------------------------
 const trayEl = $("tray"), trayHome = $("tray-home"), trayView = $("tray-view");
 let view = null;  // {kind, el, onClose, at} on show over the home view
 let views = [];   // the stack it tops (play-state.js trayOpen): a view a move was read out over comes back when it closes
@@ -567,24 +568,51 @@ function fitTray() {
     trayView.removeAttribute("style");
     return;
   }
+  // a popover never scrolls inside itself (Alex, 2026-12-02: "that little section is scrollable in there… it follows
+  // our single non-scroll view philosophy"): it shows the whole of what it says, between the bar's foot (ceil) and the
+  // stage's (floor), over the board where it must. Its height is what it holds (need)
+  const ceil = document.querySelector(".site-nav").getBoundingClientRect().bottom + 6;
+  const floor = Math.min(innerHeight, $("game").getBoundingClientRect().bottom) - 8;
+  const whole = () => { trayView.style.maxHeight = "none"; return trayView.scrollHeight; };
   if (view.at && (view.kind === "card" || view.kind === "readout") && SHORT.matches && field.closest(".game.on")) {
+    // a short phone: over the half of the board the piece isn't on; one taller than that half grows away from the
+    // piece, past the board's edge to the bar's or the stage's foot, and only then over the piece's half
     const f = field.getBoundingClientRect(), p = pointAt(view.at.x, view.at.y), lower = p.y > f.top + f.height / 2;
     trayView.classList.add("over-board", "sheet");
     trayHome.removeAttribute("aria-hidden");  // the status stays in the tray, under the board
     trayView.classList.toggle("on-top", lower);
     Object.assign(trayView.style, { position: "fixed", left: `${Math.round(f.left)}px`, width: `${Math.round(f.width)}px`,
-      top: `${Math.round(lower ? f.top : f.top + f.height / 2)}px`, height: `${Math.round(f.height / 2)}px`, minHeight: "0", maxHeight: "none" });
+      top: "0px", height: "auto", minHeight: `${Math.round(f.height / 2)}px` });
+    const need = whole(), mid = f.top + f.height / 2;
+    let top = lower ? Math.max(ceil, mid - need) : mid;
+    if (lower && top + need > mid) top = Math.max(ceil, Math.min(top, floor - need));
+    if (!lower && top + need > floor) top = Math.max(ceil, floor - need);
+    Object.assign(trayView.style, { top: `${Math.round(top)}px`, maxHeight: `${Math.round(floor - top)}px` });
     return;
   }
   trayView.classList.remove("over-board", "on-top");
   trayView.removeAttribute("style");
   trayHome.setAttribute("aria-hidden", "true");
-  // a view runs as far as the stage's bottom, over Hint and Take back if it must: the context row is too small to
-  // hold one, and each has its own way back (×, Play it, Back)
-  const top = trayEl.getBoundingClientRect().top, floor = Math.min(innerHeight, $("game").getBoundingClientRect().bottom) - 8;
-  const room = Math.max(trayEl.offsetHeight, floor - top);
-  trayView.style.maxHeight = `${Math.round(room)}px`;
-  trayView.classList.toggle("sheet", trayView.scrollHeight > trayEl.offsetHeight + 1);
+  // a view runs down from the context row as far as the stage's bottom, over Hint and Take back if it must: the context
+  // row is too small to hold one, and each has its own way back (×, Play it, Back). One taller than that grows up over
+  // the board from the stage's foot
+  const t = trayEl.getBoundingClientRect();
+  let need = whole(), left = t.left, width = t.width;
+  if (t.top + need <= floor) {
+    trayView.style.maxHeight = `${Math.round(Math.max(trayEl.offsetHeight, floor - t.top))}px`;
+    trayView.classList.toggle("sheet", need > trayEl.offsetHeight + 1);
+    return;
+  }
+  if (need > floor - ceil) {  // taller than the whole column (a phone on its side): as wide as the stage, which makes it shorter
+    const g = $("game").getBoundingClientRect();
+    left = g.left; width = g.width;
+    Object.assign(trayView.style, { position: "fixed", left: `${Math.round(left)}px`, width: `${Math.round(width)}px` });
+    need = whole();
+  }
+  const top = Math.max(ceil, floor - need);
+  trayView.classList.add("over-board", "sheet");
+  Object.assign(trayView.style, { position: "fixed", left: `${Math.round(left)}px`, width: `${Math.round(width)}px`,
+    top: `${Math.round(top)}px`, minHeight: "0", maxHeight: `${Math.round(floor - top)}px` });
 }
 addEventListener("resize", fitTray);
 addEventListener("scroll", fitTray, { passive: true });

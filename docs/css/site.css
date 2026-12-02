@@ -886,6 +886,15 @@ td.zh i{font-style:normal;margin-left:.35em;opacity:.85}
 .cc .lw .ls.pm{--pm-c:var(--on-face)}
 .cc .lw figcaption{color:var(--on-face-soft)}
 .cc-link{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--line);text-underline-offset:3px;font-size:var(--fs-ui)}
+/* a phone on its side: the card wider, its floor beside its stops and caption, so it is whole on a short screen (it
+   never scrolls inside itself) */
+@media(orientation:landscape) and (max-height:520px){
+  .cc{width:min(520px,calc(100vw - 16px))}
+  .cc .lw{grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center}
+  .cc .lw-floor{grid-row:1 / 3;width:150px}
+  .cc .lw-stops{grid-column:2;margin-top:0}
+  .cc .lw figcaption{grid-column:2}
+}
 
 /* --- dictionary popovers: a marked word, and the one card it opens ----------------------------------------- */
 .term{text-decoration:underline dotted 1.5px;text-decoration-color:var(--bronze);text-underline-offset:4px;cursor:help;border-radius:var(--r-xs)}

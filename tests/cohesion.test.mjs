@@ -86,3 +86,14 @@ test("every page's lede is set with care, in one rule", () => {
     assert.doesNotMatch(css, /(?:^|\})[^{}]*\.lede[^{}]*\{[^}]*text-wrap/, f);
   }
 });
+
+test("Play's popovers never scroll inside themselves", () => {
+  const play = read("docs/js/play.js"), css = read("docs/css/play.css");
+  // fitTray(): a popover shows the whole of what it holds, growing over the board rather than scrolling
+  const fit = play.slice(play.indexOf("function fitTray()"), play.indexOf('addEventListener("resize", fitTray)'));
+  assert.match(fit, /const whole = \(\) => \{ trayView\.style\.maxHeight = "none"; return trayView\.scrollHeight; \};/);
+  assert.match(fit, /const top = Math\.max\(ceil, floor - need\);/, "one taller than the room below grows up from the stage's foot");
+  assert.match(fit, /if \(!lower && top \+ need > floor\) top = Math\.max\(ceil, floor - need\);/, "a short phone's card grows away from the piece");
+  // a narrow card: the saying beside the diagram, the rule across under them
+  assert.match(css, /@media\(max-width:480px\)\{\n  \.pcard \.pc-how\{display:contents\}\n  \.pcard \.pc-move\{grid-template-areas:"mg say" "rule rule";/);
+});

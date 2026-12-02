@@ -487,8 +487,15 @@ site use the custom domain, and `tests/test_site.py` holds that.
     takes the row from a verdict, which comes back when it's closed; an idea waits while a verdict or check is up. **The board
     does the pointing:** squares in words and the long sentences go only to the visually hidden live region
     (`#tray-live`, `announce()` joins a frame's sentences), which still says every sentence it did. A card, a read-out,
-    a line, the whole of a hint or a note lie over the context row; a taller one opens as a sheet below, never over the
-    board and never past the stage's bottom (it scrolls inside). **One close for the tray** (play.js `closeOne()`,
+    a line, the whole of a hint or a note lie over the context row; a taller one opens as a sheet below, never past the
+    stage's bottom. **A popover never scrolls inside itself** (Alex, 2026-12-02: "it follows our single non-scroll view
+    philosophy"; play.js `fitTray()`): one taller than the room below grows up over the board from the stage's foot, as
+    far as the bar's; on a short phone a card or a read-out keeps to the board's other half while it fits there and
+    otherwise grows away from the piece. On a narrow screen a piece's card sets its saying beside the lid's diagram and
+    its rule across under them, and on a short phone its head closes up (play.css), so the longest card (the red
+    elephant's, in English) fits 320 x 568 whole. Measured with every popover open (the hint's why, the advisor's note,
+    a move read out, every piece's card, the character card from a read-out) at 320 x 568, 375 x 667,
+    390 x 844, 430 x 932 and 844 x 390, in EN, 繁 and 简: none scrolls inside, each within the screen. **One close for the tray** (play.js `closeOne()`,
     play-state.js `trayOpen`/`trayClose`/`closing`, tested): every view has the same × at its top right (44 px, a
     `.adv-x` with an aria-label; the tray's own listener handles them all, so a view adds none), and Escape, a tap on an
     empty point or a tap off the panel do the same. The views are a stack: a move read out from a notation inside a view
@@ -530,8 +537,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
     - **One disclosure model** (written at the top of play.css; nothing else): what explains something briefly (a
       piece's card, a move read out, a hint's why, the advisor's whole note: play.js `POP`) is a *popover*, the
       board's dark card, grown from the context-row line it explains and lying over it, so nothing is said twice (up
-      into the column's middle beside a wide board, down over the buttons on a phone, over the board's other half on
-      a short phone). A *panel* (the
+      into the column's middle beside a wide board, down over the buttons on a phone and up over the board when that
+      isn't room enough, over the board's other half on a short phone), whole, never scrolling inside. A *panel* (the
       choices `#setup-pop`, the score sheet `#record`, the board's marks, a line or the review) is a sheet in one
       style (the page's second ground, a head with its title and the ×), sliding in from the right over the
       column's middle beside a wide board (the score sheet stays while you play) and up from the bottom on a phone (the
