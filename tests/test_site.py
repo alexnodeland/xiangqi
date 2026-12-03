@@ -215,11 +215,13 @@ def test_footnotes_cite_what_was_used():
 def test_sources_are_the_footnotes_own():
     """The Sources page is generated from the footnotes' own records (src/refs.py, written into sources.html by
     src/i18n.py): the page holds exactly what the generator writes, every link in it is a source's home from
-    refs.SOURCES (or a link a thanks entry or the set's own licenses carry), the remix's license is among them, and
-    every source a footnote cites has its entry on each language's page, which the footnote's card in the guide links
-    to."""
+    refs.SOURCES (or a clip's, or a link an entry's sentence or the set's own licenses carry), the remix's license is
+    among them, and every source a footnote cites lands, on each language's page, on its use inside that source's one
+    entry, which the footnote's card in the guide links to."""
     import json
     import sys
+
+    from bs4 import BeautifulSoup
 
     sys.path.insert(0, str(ROOT / "src"))
     import refs
@@ -231,19 +233,26 @@ def test_sources_are_the_footnotes_own():
     assert block == refs.bibliography_html(data), "sources.html's bibliography was edited by hand: run `just i18n`"
     for name in [d + p for d in ("", "zh-hant/", "zh-hans/", "yue/") for p in LEARN]:
         assert refs.BIB_START not in (DOCS / name).read_text(encoding="utf-8"), name
-    # every link is a source's home, or one a thanks entry's sentence or the set's own licenses carry
+    # every link is a source's home, a clip's page, or one an entry's sentence or the set's own licenses carry
     carried = "".join([v.get("more", "") for v in refs.SOURCES.values()] + [h for _, h in refs.OWN] + [refs.OWN_NOTE])
-    assert set(re.findall(r'href="([^"]+)"', block)) == ({v["url"] for v in refs.SOURCES.values()}
-                                                       | set(re.findall(r'href="([^"]+)"', carried)))
-    model = refs.SOURCES[("credits", "Josh-3D")]  # the remix's, in the thanks
+    homes = {v["url"] for v in refs.SOURCES.values() if v["url"]}
+    clips = {c[1] for v in refs.SOURCES.values() for u in v["uses"] if len(u) > 2 for c in u[2]}
+    assert set(re.findall(r'href="([^"]+)"', block)) == homes | clips | set(re.findall(r'href="([^"]+)"', carried))
+    assert {e["commons"] for e in refs.RECORDINGS} == clips  # every clip the cards play, credited
+    model = refs.SOURCES["josh3d"]  # the remix's, in the thanks
     assert model["url"] == "https://makerworld.com/models/153096" and model["licence"].startswith("CC BY-NC-SA")
-    assert refs.GROUPS[-1][0] == "credits", "the thanks close the bibliography"
     site = json.loads((DOCS / "data" / "set.json").read_text(encoding="utf-8"))
     cited = [s for p in site["pieces"] for side in ("red", "black") for v in p[side]["refs"].values() for s in v]
     assert cited and all(s.get("bib") for s in cited)
     for name in ("sources.html", "zh-hant/sources.html", "zh-hans/sources.html", "yue/sources.html"):
-        ids = set(re.findall(r'id="(src-[\w-]+)"', (DOCS / name).read_text(encoding="utf-8")))
-        assert {s["bib"] for s in cited} <= ids, (name, sorted({s["bib"] for s in cited} - ids))
+        soup = BeautifulSoup((DOCS / name).read_text(encoding="utf-8"), "html.parser")
+        for s in cited:
+            # the footnote's address is a use inside the one entry whose name links that source's home
+            el = soup.find(id=s["bib"])
+            assert el is not None and el.name == "li", (name, s["bib"])
+            entry = el.find_parent("li", class_="bib-e")
+            home = refs.SOURCES[refs.NAMES[s["name"]]]["url"]
+            assert entry is not None and entry.find("a", class_="bib-t")["href"] == home, (name, s["bib"], s["name"])
     # no entry's id is a piece's or a section's, which the guide's address treats as its own (and forwards the rest
     # here) and the Sources page's as its own
     guide = "".join((DOCS / p).read_text(encoding="utf-8") for p in LEARN)

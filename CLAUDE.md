@@ -355,7 +355,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     `--mark-ink`; `--on-face` on the slab), outlines and edges 3:1; every pair at 3:1 as a protanope and a deuteranope
     see it too. Where no color can reach a floor (a mid-tone face tops out near 5:1), black or white, whichever reads
     best; the test counts them. Captions, meta lines, labels and the colophon are secondary; a paragraph or a list of
-    explanations is running text (Build's lists, Learn's tips and openings, the studio's notes, Sources' groups).
+    explanations is running text (Build's lists, Learn's tips and openings, the studio's notes, Sources' preface and uses).
   - **Calm running text:** the writing's own hue with its OKLCH chroma held to `CALM`, so a long paragraph in Gold or a
     red reads as ink on its paper; headings, marks, links and rules keep the filament's own color.
   - **Watermarks:** a rubbing (`--rubbing` on the page, `--face-rubbing` on the slab, which the Build head's drawing
@@ -851,7 +851,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     - **No prose on the page** (Alex, 2026-12-02: a move explains itself at a tap, and Learn teaches the notation):
       the score sheet is the moves alone. The ⋯ menu's foot holds two quiet links away from the game, How to read a
       move (`learn-reading.html`) and About the computer (`sources.html#xqwlight`, the engine's entry in the Sources
-      page's thanks); the game is kept for the tab, so it is there to come back to. The colophon's license line names
+      page's list); the game is kept for the tab, so it is there to come back to. The colophon's license line names
       the GPL.
     - A game in progress is kept in sessionStorage `xq-play-game` (side, level, moves), so the bar's language switch
       carries it to the other page, and a finished one comes back as its ending.
@@ -1128,19 +1128,23 @@ site use the custom domain, and `tests/test_site.py` holds that.
 - **The guide's footnotes are generated** (`src/refs.py`) from `ref/glyphs/SOURCES.md`, `src/glyphs.py`'s TOPS and
   LINEAGE and `ref/sayings-and-talk.md`; never type a source link by hand. **So is the Sources page**
   (`docs/sources.html`, its own `css/sources.css`; the site's bar with no page of it current, the 出處 mark over its
-  h1, and every page's footer leads to it from its Source column), a
-  bibliography of the same records: `refs.bibliography()` groups every source the footnotes cite by what it supports
-  (glyph forms, etymologies, readings, sayings, recordings), each once per group, with its home, publisher, license
-  where the site reuses its material and what it was used for, all from `refs.SOURCES` (the one place to add a source;
-  a footnote citing a source with no entry there fails the build). **The last group is the thanks** (Alex, 2026-12-03:
-  "giving our thanks and naming sources in the same place"): each thing the set and the site are made with, named once
-  on the whole page with what it gave and its license (Josh-3D's model, LXGW WenKai, Noto, FreeCAD, XQWLight at its own
-  `#xqwlight`; the Commons tracings keep their one entry in Glyph forms, where the footnotes link), then the set's own
-  licenses (`refs.OWN`, `#licenses`) and the translators' line. A thanks entry may carry `more`, a sentence of HTML
-  for the links it needs. `tests/bar.test.mjs` holds each home to one appearance and every legal link to the page. `just i18n` writes it into sources.html between its
-  two markers, each English text a unit of its own; every footnote record carries its entry's id (`bib`), and the
-  footnote card links to it on the Sources page in its own language (`sources.html#src-…`, relative, so each language
-  stays in its own). `tests/test_site.py` holds the page to what the generator writes.
+  h1, and every page's footer leads to it from its Source column), **one list with every source named once** (Alex,
+  2026-12-03: "Wiktionary must be there five times"; "one continuous section… clean and parsable"), from `refs.SOURCES`
+  (the one place to add a source): a short preface, "How it was checked" (`refs.CHECKS`: glyph forms, etymologies,
+  readings, sayings, recordings, each its method in a line and naming no source), then each source's one entry under
+  two light labels, References and Made with (`refs.KINDS`). Every entry has one shape: its name (the link to its
+  home), one quiet line (publisher · license where the site reuses its material, plain text), then its uses, one a
+  line (`uses`: what the site took from it, by topic). Luilui6666's twelve Lingua Libre clips are one entry, each word
+  a link to its Commons page. The set's own licenses (`refs.OWN`, `#licenses`) and the translators' line close it.
+  **Old addresses still land:** each use carries the id its source's entry had in that topic's group before the page
+  was one list (`src-<topic>-<key>`), so every footnote record's `bib` is unchanged and lands on the use it cites,
+  inside the one entry (the entry lit, `:has(:target)`); a clip keeps its `src-recordings-<code points>`, the preface's
+  lines the old groups' ids, the thanks' entries round 1's (`src-credits-…`, `#xqwlight` for Play's About the
+  computer). A footnote citing a source with no use for that topic fails the build. `just i18n` writes the list into
+  sources.html between its two markers, each English text a unit of its own; the footnote card links to its use on
+  the Sources page in its own language (`sources.html#src-…`, relative, so each language stays in its own).
+  `tests/test_site.py` holds the page to what the generator writes and every footnote to the entry of its source;
+  `tests/bar.test.mjs` holds one entry per source, no link twice, every old id still on the page, and every legal fact.
 - **Translated data fields are locked:** `data/i18n/data-lock.json` fingerprints each English field, its `*_zh` twin
   and its Cantonese, and the build fails when the English changes and a translation doesn't (the field keeps its old
   entry until every translation has moved).

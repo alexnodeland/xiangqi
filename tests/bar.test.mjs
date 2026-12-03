@@ -250,46 +250,99 @@ test("the colophon is short, on every page in every language, and every attribut
   }
 });
 
-// what the set and the site are made with, by its home: each named once on the Sources page (Alex, 2026-12-03: "we're
-// referring to the same sources in a few places… giving our thanks and naming sources in the same place"); the
-// Commons project's one entry is Glyph forms', where the footnotes link, the rest are the thanks'
-const MADE_WITH = {
-  "https://makerworld.com/models/153096": "src-credits-josh3d",
-  "https://github.com/lxgw/LxgwWenkaiTC": "src-credits-lxgw-wenkai",
-  "https://fonts.google.com/noto": "src-credits-noto",
-  "https://www.freecad.org/": "src-credits-freecad",
-  "https://github.com/xqbase/xqwlight": "xqwlight",
-  "https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project": "src-glyphs-commons",
-};
+// The Sources page is one list, each source named once (Alex, 2026-12-03: "we're referring to the same sources in a
+// few places"; "Wiktionary must be there five times"; "one continuous section… clean and parsable"): a preface of how
+// each kind of fact was checked, then every source's one entry (name · publisher · license, then its uses)
 const SRC_LANGS = ["", "zh-hant/", "zh-hans/", "yue/"];
 const srcMain = d => read(`docs/${d}sources.html`).match(/<main>[\s\S]*<\/main>/)[0];
-const entry = (main, id) => (main.match(new RegExp(`<li class="bib-e" id="${id}">([\\s\\S]*?)</li>`)) || [])[1];
+// each entry's markup, by its id: from its <li class="bib-e"> to the next entry or the end of its list
+const entries = main => Object.fromEntries(main.split('<li class="bib-e" id="').slice(1)
+  .map(part => [part.slice(0, part.indexOf('"')), part.split(/<\/ul><\/li>\s*(?:<\/ul>|$)/)[0]]));
+// every source, by its entry's id: its home (none for the recordings, whose clips link one by one), and the names it
+// goes by on the English page
+const SOURCES = {
+  "src-commons": ["https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project", "Ancient Chinese Characters"],
+  "src-cuhk-forms": ["https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/", "漢語多功能字庫"],
+  "src-wiktionary": ["https://en.wiktionary.org/", "Wiktionary"],
+  "src-unihan": ["https://www.unicode.org/charts/unihan.html", "Unihan"],
+  "src-cuhk-cantonese": ["https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/", "粵語審音配詞字庫"],
+  "src-words-hk": ["https://words.hk/", "粵典"],
+  "src-cantodict": ["https://www.cantonese.sheik.co.uk/", "CantoDict"],
+  "src-moe": ["https://dict.revised.moe.edu.tw/", "重編國語辭典"],
+  "src-mdbg": ["https://www.mdbg.net/chinese/dictionary", "MDBG Chinese Dictionary"],
+  "src-luilui6666": [null, "Luilui6666", "Lingua Libre"],
+  "src-credits-josh3d": ["https://makerworld.com/models/153096", "Josh-3D"],
+  "src-credits-lxgw-wenkai": ["https://github.com/lxgw/LxgwWenkaiTC", "LXGW WenKai TC"],
+  "src-credits-noto": ["https://fonts.google.com/noto", "Noto"],
+  "src-credits-freecad": ["https://www.freecad.org/", "FreeCAD"],
+  "xqwlight": ["https://github.com/xqbase/xqwlight", "XQWLight", "Morning Yellow"],
+};
+// every id the page had before it was one list (79ce9b5, the groups; 6a299518, the thanks as one group): each still on
+// the page, where it now means the same thing (a group's: its line in the preface, or its label; an entry's in a
+// group: that use, inside the source's one entry; a clip's: its word)
+const OLD_IDS = ["credits", "licenses", "sources", "src-credits", "src-credits-freecad", "src-credits-josh3d",
+  "src-credits-lxgw-wenkai", "src-credits-noto", "src-etymology", "src-etymology-cuhk-forms", "src-etymology-wiktionary",
+  "src-glyphs", "src-glyphs-commons", "src-glyphs-cuhk-forms", "src-glyphs-lxgw-wenkai", "src-model", "src-model-josh3d",
+  "src-readings", "src-readings-cantodict", "src-readings-cuhk-cantonese", "src-readings-unihan", "src-readings-wiktionary",
+  "src-readings-words-hk", "src-recordings", "src-recordings-5148", "src-recordings-5403", "src-recordings-56f0",
+  "src-recordings-5c07-8ecd", "src-recordings-5e25", "src-recordings-6210-8a9e", "src-recordings-62fc-97f3",
+  "src-recordings-666e-901a-8a71", "src-recordings-7c21-9ad4-5b57", "src-recordings-7e41-9ad4-5b57",
+  "src-recordings-8c61-68cb", "src-recordings-99ac", "src-sayings", "src-sayings-cantodict", "src-sayings-cuhk-cantonese",
+  "src-sayings-mdbg", "src-sayings-moe", "src-sayings-wiktionary", "xqwlight"];
+// where an old entry's id lands now: in the entry of the same source
+const OLD_ENTRY_IN = id => id.startsWith("src-recordings-") ? "src-luilui6666"
+  : id === "src-model-josh3d" ? "src-credits-josh3d" : id === "src-glyphs-lxgw-wenkai" ? "src-credits-lxgw-wenkai"
+  : `src-${id.replace(/^src-(glyphs|etymology|readings|sayings)-/, "")}`;
 
-test("the Sources page names each thing the set is made with once, in one entry with its license", () => {
+test("the Sources page names every source once: one entry each, its home linked once on the whole page", () => {
   for (const d of SRC_LANGS) {
-    const main = srcMain(d);
-    for (const [href, id] of Object.entries(MADE_WITH)) {
-      assert.equal(main.split(`href="${href}"`).length - 1, 1, `${d}sources.html: ${href} more than once`);
-      const e = entry(main, id);
-      assert.ok(e && e.startsWith(`<a class="bib-t" href="${href}"`), `${d}sources.html: ${href} isn't ${id}'s title`);
-      if (id !== "src-credits-freecad") assert.match(e, /<span class="bib-lic">/, `${d}${id}: no license`);  // FreeCAD's doesn't reach the set
+    const main = srcMain(d), es = entries(main);
+    assert.deepEqual(Object.keys(es).sort(), Object.keys(SOURCES).sort(), `${d}sources.html: the entries`);
+    // no link on the page twice: each source's home, each clip, each license, each other page
+    const hrefs = [...main.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
+    assert.deepEqual(hrefs.filter((h, i) => hrefs.indexOf(h) !== i), [], `${d}sources.html: a link twice`);
+    for (const [id, [home]] of Object.entries(SOURCES)) {
+      if (home) assert.ok(es[id].startsWith(`${id}"><a class="bib-t" href="${home}"`), `${d}${id}: its name isn't its home`);
+      // the same shape: the name, one quiet line (publisher · license), the uses
+      assert.match(es[id], /^[\w-]+"><(a|span) class="bib-t"[^>]*>[\s\S]*?<\/(a|span)>(<span class="bib-by">[\s\S]*?<\/span><\/span>)?<ul class="bib-uses"><li[ >]/, `${d}${id}: its shape`);
     }
-    // and by name: the model's maker, the engine and its author, the CAD, the Latin font, the tracings' project
-    for (const name of ["Josh-3D", "XQWLight", "Morning Yellow", "FreeCAD", "Noto", "Ancient Chinese Characters"]) {
-      assert.equal(main.split(name).length - 1, 1, `${d}sources.html names ${name} more than once`);
-    }
-    // the old run of thanks and the licenses' paragraph are gone; the thanks are the bibliography's last group
-    assert.doesNotMatch(main, /class="bib-g (credits|licenses)"|credit-list|credit-note|id="src-model"/, d);
-    const groups = [...main.matchAll(/<div class="bib-g"><h3 id="([\w-]+)">/g)].map(m => m[1]);
-    assert.equal(groups.at(-1), "src-credits", d);
-    assert.deepEqual([...groups.join(" ").matchAll(/src-credits/g)].length, 1, d);
+    // the per-topic groups are gone: two light labels, a preface, and nothing else that names a source
+    assert.deepEqual([...main.matchAll(/<h3 class="bib-k" id="([\w-]+)">/g)].map(m => m[1]), ["src-references", "src-credits"], d);
+    assert.doesNotMatch(main, /class="bib-g|class="bib-how"|credit-list|credit-note|class="bib-lic">[^<]*<span class="t">[^<]*<\/span><\/span>\s*<span class="bib-use"/, d);
+    const pre = main.match(/<div class="bib-pre">[\s\S]*?<\/div>/)[0];
+    assert.deepEqual([...pre.matchAll(/<dt id="([\w-]+)">/g)].map(m => m[1]),
+      ["src-glyphs", "src-etymology", "src-readings", "src-sayings", "src-recordings"], d);
+  }
+  // and by name, in the English page's words: each source's name once (the preface names none of them)
+  const text = srcMain("").replace(/<[^>]+>/g, "");
+  for (const [, [, ...names]] of Object.entries(SOURCES)) {
+    for (const name of names) assert.equal(text.split(name).length - 1, 1, `sources.html names ${name} more than once`);
   }
 });
 
-test("the thanks keep every legal fact: the remix's attribution, the engine's GPL notice, the set's own licenses", () => {
+test("every old address on the Sources page still lands, once, on what it meant", () => {
   for (const d of SRC_LANGS) {
-    const main = srcMain(d), up = d ? "../" : "";
-    // every link the thanks and the licenses carried before they were one group (79ce9b5), each still on the page
+    const main = srcMain(d), es = entries(main);
+    const ids = [...main.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+    assert.deepEqual(ids.filter((x, i) => ids.indexOf(x) !== i), [], `${d}sources.html: an id twice`);
+    for (const id of OLD_IDS) {
+      assert.ok(ids.includes(id), `${d}sources.html: #${id} is gone`);
+      // an old entry's id sits inside its source's one entry, on a real element (a use, a clip)
+      if (/^src-(glyphs|etymology|readings|sayings|recordings|model)-|^src-glyphs-lxgw/.test(id)) {
+        const into = OLD_ENTRY_IN(id);
+        assert.ok(es[into] && new RegExp(`<(li|a) id="${id}"[ >]`).test(es[into]) || es[into].includes(` id="${id}" `),
+          `${d}#${id} isn't in ${into}`);
+      }
+    }
+    // the play menu's About the computer, and Learn's old address for the tracings (guide.html#src-glyphs-commons)
+    assert.ok(es.xqwlight && es["src-commons"].includes('<li id="src-glyphs-commons">'), d);
+  }
+});
+
+test("the list keeps every legal fact: the remix's attribution, the engine's GPL notice, the clips' and the set's own licenses", () => {
+  for (const d of SRC_LANGS) {
+    const main = srcMain(d), es = entries(main), up = d ? "../" : "";
+    // every link the thanks and the licenses carried before (79ce9b5), each still on the page
     for (const href of ["https://makerworld.com/models/153096", "https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project",
       "https://github.com/lxgw/LxgwWenKai", "https://github.com/lxgw/LxgwWenkaiTC", "https://fonts.google.com/noto",
       "https://www.freecad.org/", "https://github.com/xqbase/xqwlight", `${up}vendor/xqwlight-6221733/LICENSE`,
@@ -298,24 +351,25 @@ test("the thanks keep every legal fact: the remix's attribution, the engine's GP
       assert.ok(main.includes(`href="${href}"`), `${d}sources.html: ${href}`);
     }
     // the remix: its title and home, its author, its license, and what the set changed (CC BY-NC-SA's attribution)
-    const josh = entry(main, "src-credits-josh3d");
+    const josh = es["src-credits-josh3d"];
     assert.match(josh, /Chinese Chess w\/magnets!/, d);
     assert.match(josh, /<span class="bib-by"><span class="t">Josh-3D[^<]*MakerWorld/, d);
     assert.match(josh, /<span class="bib-lic"><span class="t">CC BY-NC-SA 4\.0<\/span><\/span>/, d);
     // the play menu's About the computer (sources.html#xqwlight): the engine, its author, its license and source as
     // served, the script that runs it under the same license, and that it loads only for a game
-    const xq = entry(main, "xqwlight");
+    const xq = es.xqwlight;
     assert.match(xq, /Morning Yellow/, d);
     assert.match(xq, /<span class="bib-lic"><span class="t">GNU GPL[^<]*2[^<]*<\/span>/, d);
     for (const href of [`${up}vendor/xqwlight-6221733/LICENSE`, `${up}vendor/xqwlight-6221733/README.md`]) assert.ok(xq.includes(`href="${href}"`), `${d}: ${href}`);
-    // the fonts' license on each font
-    for (const id of ["src-credits-lxgw-wenkai", "src-credits-noto"]) assert.match(entry(main, id), /<span class="bib-lic"><span class="t">SIL [^<]*1\.1</, `${d}${id}`);
+    // the fonts' license on each font, the tracings' and the clips' on theirs (the clips: the speaker, the project)
+    for (const id of ["src-credits-lxgw-wenkai", "src-credits-noto"]) assert.match(es[id], /<span class="bib-lic"><span class="t">SIL [^<]*1\.1</, `${d}${id}`);
+    assert.match(es["src-commons"], /<span class="bib-lic"><span class="t">[^<]+<\/span><\/span>/, d);
+    assert.match(es["src-luilui6666"], /Luilui6666[\s\S]*Lingua Libre[\s\S]*<span class="bib-lic"><span class="t">CC0<\/span><\/span>/, d);
     // the set's own, stated once: models, renders and guide text under the deed; the code MIT but for the engine's GPL
     const own = (main.match(/<div class="bib-own"><h4 id="licenses">[^<]+<\/h4>([\s\S]*?)<\/div>/) || [])[1];
     assert.ok(own, `${d}sources.html: the set's own licenses`);
     for (const must of ["https://creativecommons.org/licenses/by-nc-sa/4.0/", "MIT", "GPL", "https://github.com/alexnodeland/xiangqi/issues"]) {
       assert.ok(own.includes(must), `${d}sources.html: the set's own licenses without ${must}`);
     }
-    assert.equal(main.split("https://creativecommons.org/licenses/by-nc-sa/4.0/").length - 1, 1, d);
   }
 });

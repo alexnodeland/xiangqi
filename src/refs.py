@@ -10,12 +10,12 @@ Each piece side gets up to five footnotes, in the order the guide shows them:
 The tracings come from ref/glyphs/SOURCES.md, keyed by the file names src/glyphs.py traces, so a top can only
 cite the file it was actually drawn from. src/i18n.py puts the result in the website's copy of data/set.json.
 
-The Sources page (docs/sources.html) is the same records gathered (bibliography()): each source the footnotes name,
-once in each group of what it supports, with where it lives, who publishes it, its license where the site reuses its
-material and what the site used it for (SOURCES, below); src/i18n.py writes it into sources.html, and every footnote
-card in the guide links to its sources' entries there (each source record's "bib", the entry's id). Its last group,
-the thanks, names once each thing the set and the site are made with (the model it remixes, the fonts, the CAD, the
-play page's engine) and closes on the set's own licenses (OWN); a source named there is named nowhere else on the page.
+The Sources page (docs/sources.html) is the same records gathered (bibliography()), as one list with each source
+named once (SOURCES, below): a short preface of how each kind of fact was checked (CHECKS), then every source with
+where it lives, who publishes it, its license where the site reuses its material and the uses the site made of it,
+under two light labels (the references, then what the set is made with), and the set's own licenses (OWN). Each use
+keeps the id its source's entry had in that kind's group before the page was one list, so every footnote card in the
+guide (each source record's "bib") lands on the use it cites; src/i18n.py writes the list into sources.html.
 """
 import ast
 import html
@@ -90,145 +90,178 @@ def tracing(files, char, script):
 
 
 # --- the bibliography ------------------------------------------------------------------------------------------
-# the groups, in the page's order: id, label, the method in one line, and the footnote parts each gathers
-GROUPS = [
+# The Sources page is one list, each source named once (Alex, 2026-12-03: "Is a lot of it still duplicated… Wiktionary
+# must be there five times"; "one continuous section… don't do it in a way where things fall into many buckets"):
+# a short preface of how each kind of fact was checked, then every source once, with the uses the site made of it.
+
+# the preface, in its order: id (the old group's, so its links still land), label, the method in one line, and the
+# footnote parts each covers
+CHECKS = [
     ("glyphs", "Glyph forms", "Every ancient form on a top or a well floor is traced from one that really survives, "
      "and each tracing's page and checksum are on record.", ("top", "lineage")),
     ("etymology", "Etymologies", "Each piece's story follows what scholars have published about its character, and "
      "where they disagree, the story says so.", ("story",)),
     ("readings", "Readings", "Every Mandarin and Cantonese reading comes from the dictionaries, and the Cantonese is "
-     "checked again against Unihan, CUHK, words.hk and CantoDict.", ("readings",)),
+     "checked again against four of them.", ("readings",)),
     ("sayings", "Sayings", "Each saying is a headword in a dictionary. Where no dictionary gives a whole phrase in "
      "Jyutping, its reading is put together from each character's own.", ("saying",)),
-    ("recordings", "Recordings", "Recordings by Luilui6666 (Lingua Libre, CC0) for the Cantonese readings on the "
-     "cards, played once checked by ear; everything else the cards say is the device's own voice.", ()),
-    ("credits", "With thanks", "The set began as another maker's design, and remixes it under that design's license. "
-     "Free fonts letter it; free software builds it and plays against you.", ()),
+    ("recordings", "Recordings", "Where the cards have a recording of a Cantonese word, it plays only once it has been "
+     "checked by ear; everything else the cards say is the device's own voice.", ()),
 ]
-GROUP_OF = {k: g for g, _, _, keys in GROUPS for k in keys}
-# every source, by (group, the name the footnotes give it): id (the entry's, within its group), title, its home, who
-# publishes it, its license where the site reuses its material, and what the site used it for. Footnotes name the
-# first ones of a group; the rest (the readings' cross-checks, the thanks) are cited here alone. A thanks entry may
-# also carry "anchor" (its id on the page, kept for a link from elsewhere on the site) and "more" (a sentence of HTML
-# after what it was used for, for the links it needs); "by" may be left out where nobody publishes it as a work.
+GROUP_OF = {k: g for g, _, _, keys in CHECKS for k in keys}
+# the list's two light subsections: id (the second keeps the thanks' old one), label, and a second id kept on its
+# label's text for the group the thanks replaced
+KINDS = [("references", "src-references", "References", None), ("made", "src-credits", "Made with", "src-model")]
+# the names the footnotes give a source -> its key in SOURCES
+NAMES = {"Wikimedia Commons": "commons", "CUHK character database": "cuhk-forms", "Wiktionary": "wiktionary",
+         "Unihan": "unihan", "CUHK Cantonese readings": "cuhk-cantonese", "words.hk": "words-hk",
+         "CantoDict": "cantodict", "Taiwan MOE dictionary": "moe", "MDBG": "mdbg"}
+# every source, once, in the page's order: its kind, title, home (none: the title is plain text), who publishes it,
+# its license where the site reuses its material, and its uses, each (topic, what the site took from it): a use's id
+# is src-<topic>-<key>, the id its source's entry had in that topic's group before the page was one list, so every
+# footnote (its record's "bib") and every old link lands on the use it means. "id" overrides the entry's own id
+# (src-<key>), "use_id" the id of a source's one use, "more" adds a sentence of HTML after it (for its links).
 SOURCES = {
-    ("glyphs", "Wikimedia Commons"): {
-        "id": "commons", "title": "Ancient Chinese Characters project", "by": "Wikimedia Commons",
+    "commons": {
+        "kind": "references", "title": "Ancient Chinese Characters project", "by": "Wikimedia Commons",
         "url": "https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project",
-        "licence": "Public domain", "used": "The tracings every top and well floor is drawn from."},
-    ("glyphs", "CUHK character database"): {
-        "id": "cuhk-forms", "title": "漢語多功能字庫", "by": "The Chinese University of Hong Kong",
+        "licence": "Public domain", "uses": [("glyphs", "The tracings every top and well floor is drawn from.")]},
+    "cuhk-forms": {
+        "kind": "references", "title": "漢語多功能字庫", "by": "The Chinese University of Hong Kong",
         "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/",
-        "used": "How red's elephant top sets its traced 木 and 目, as one inscription does, in oracle bone and in "
-                "seal."},
-    ("etymology", "Wiktionary"): {
-        "id": "wiktionary", "title": "Wiktionary", "by": "Wikimedia Foundation", "url": "https://en.wiktionary.org/",
-        "used": "Each character's glyph origin."},
-    ("etymology", "CUHK character database"): {
-        "id": "cuhk-forms", "title": "漢語多功能字庫", "by": "The Chinese University of Hong Kong",
-        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/",
-        "used": "Each character's ancient forms and how its meaning grew."},
-    ("readings", "Unihan"): {
-        "id": "unihan", "title": "Unihan database", "by": "Unicode Consortium", "url": "https://www.unicode.org/charts/unihan.html",
-        "used": "Each piece's Mandarin and Cantonese readings."},
-    ("readings", "CUHK Cantonese readings"): {
-        "id": "cuhk-cantonese", "title": "粵語審音配詞字庫", "by": "The Chinese University of Hong Kong",
-        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/", "used": "Each piece's Cantonese reading."},
-    ("readings", "Wiktionary"): {
-        "id": "wiktionary", "title": "Wiktionary", "by": "Wikimedia Foundation", "url": "https://en.wiktionary.org/",
-        "used": "The readings of the table talk and the site's marks."},
-    ("readings", "words.hk"): {
-        "id": "words-hk", "title": "words.hk 粵典", "by": "words.hk", "url": "https://words.hk/",
-        "used": "Cantonese words, and their changed tones."},
-    ("readings", "CantoDict"): {
-        "id": "cantodict", "title": "CantoDict", "by": "Adam Sheik", "url": "https://www.cantonese.sheik.co.uk/",
-        "used": "A second check on Cantonese readings."},
-    ("sayings", "Taiwan MOE dictionary"): {
-        "id": "moe", "title": "重編國語辭典修訂本", "by": "Ministry of Education, Taiwan", "url": "https://dict.revised.moe.edu.tw/",
-        "used": "The sayings on the undersides and what they mean."},
-    ("sayings", "Wiktionary"): {
-        "id": "wiktionary", "title": "Wiktionary", "by": "Wikimedia Foundation", "url": "https://en.wiktionary.org/",
-        "used": "The sayings as headwords, with their readings."},
-    ("sayings", "MDBG"): {
-        "id": "mdbg", "title": "MDBG Chinese Dictionary", "by": "MDBG, from CC-CEDICT",
-        "url": "https://www.mdbg.net/chinese/dictionary", "used": "A second dictionary for three of the sayings."},
-    ("sayings", "CantoDict"): {
-        "id": "cantodict", "title": "CantoDict", "by": "Adam Sheik", "url": "https://www.cantonese.sheik.co.uk/",
-        "used": "The sayings' Cantonese readings."},
-    ("sayings", "CUHK Cantonese readings"): {
-        "id": "cuhk-cantonese", "title": "粵語審音配詞字庫", "by": "The Chinese University of Hong Kong",
-        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/", "used": "A character's reading within a saying."},
-    # the thanks, in the order the group's line names them: the model, the fonts, the CAD, the engine
-    ("credits", "Josh-3D"): {
-        "id": "josh3d", "title": "Chinese Chess w/magnets!", "by": "Josh-3D, on MakerWorld",
-        "url": "https://makerworld.com/models/153096", "licence": "CC BY-NC-SA 4.0",
-        "used": "The piece body, magnet pockets, board size, grid and hinge this set remixes."},
-    ("credits", "LXGW WenKai TC"): {
-        "id": "lxgw-wenkai", "title": "LXGW WenKai TC", "by": "LXGW, served by Google Fonts",
-        "url": "https://github.com/lxgw/LxgwWenkaiTC", "licence": "SIL Open Font License 1.1",
-        "used": "The regular-script tops the studio offers, and the kaishu across the site.",
+        "uses": [("glyphs", "How red's elephant top sets its traced 木 and 目, as one inscription does, in oracle bone "
+                            "and in seal."),
+                 ("etymology", "Each character's ancient forms and how its meaning grew.")]},
+    "wiktionary": {
+        "kind": "references", "title": "Wiktionary", "by": "Wikimedia Foundation", "url": "https://en.wiktionary.org/",
+        "uses": [("etymology", "Each character's glyph origin."),
+                 ("readings", "The readings of the table talk and the site's marks."),
+                 ("sayings", "The sayings as headwords, with their readings.")]},
+    "unihan": {
+        "kind": "references", "title": "Unihan database", "by": "Unicode Consortium",
+        "url": "https://www.unicode.org/charts/unihan.html",
+        "uses": [("readings", "Each piece's Mandarin and Cantonese readings.")]},
+    "cuhk-cantonese": {
+        "kind": "references", "title": "粵語審音配詞字庫", "by": "The Chinese University of Hong Kong",
+        "url": "https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/",
+        "uses": [("readings", "Each piece's Cantonese reading."),
+                 ("sayings", "A character's reading within a saying.")]},
+    "words-hk": {
+        "kind": "references", "title": "words.hk 粵典", "url": "https://words.hk/",  # (its publisher is its name)
+        "uses": [("readings", "Cantonese words, and their changed tones.")]},
+    "cantodict": {
+        "kind": "references", "title": "CantoDict", "by": "Adam Sheik", "url": "https://www.cantonese.sheik.co.uk/",
+        "uses": [("readings", "A second check on Cantonese readings."),
+                 ("sayings", "The sayings' Cantonese readings.")]},
+    "moe": {
+        "kind": "references", "title": "重編國語辭典修訂本", "by": "Ministry of Education, Taiwan",
+        "url": "https://dict.revised.moe.edu.tw/",
+        "uses": [("sayings", "The sayings on the undersides and what they mean.")]},
+    "mdbg": {
+        "kind": "references", "title": "MDBG Chinese Dictionary", "by": "MDBG, from CC-CEDICT",
+        "url": "https://www.mdbg.net/chinese/dictionary",
+        "uses": [("sayings", "A second dictionary for three of the sayings.")]},
+    # the cards' recordings (data/audio.json): one speaker's, one entry, each clip a word linked to its Commons page
+    # (its id the one its own entry had), below
+    "luilui6666": {
+        "kind": "references", "title": "Luilui6666's recordings", "by": "For Lingua Libre, on Wikimedia Commons",
+        "url": None, "licence": "CC0", "uses": []},
+    # the thanks, in the order the model, the fonts, the CAD, the engine (their entries' ids the thanks group's,
+    # their one use's the ids they had before it)
+    "josh3d": {
+        "kind": "made", "id": "src-credits-josh3d", "use_id": "src-model-josh3d", "title": "Chinese Chess w/magnets!",
+        "by": "Josh-3D, on MakerWorld", "url": "https://makerworld.com/models/153096", "licence": "CC BY-NC-SA 4.0",
+        "uses": [("credits", "The piece body, magnet pockets, board size, grid and hinge this set remixes.")]},
+    "lxgw-wenkai": {
+        "kind": "made", "id": "src-credits-lxgw-wenkai", "use_id": "src-glyphs-lxgw-wenkai", "title": "LXGW WenKai TC",
+        "by": "LXGW, served by Google Fonts", "url": "https://github.com/lxgw/LxgwWenkaiTC",
+        "licence": "SIL Open Font License 1.1",
+        "uses": [("credits", "The regular-script tops the studio offers, and the kaishu across the site.")],
         # src/i18n.py simplify(): the Simplified pages load the mainland-standard cut (from jsDelivr, not Google Fonts)
         "more": 'The Simplified pages are set in the mainland cut, '
                 '<a href="https://github.com/lxgw/LxgwWenKai">LXGW WenKai</a>.'},
-    ("credits", "Noto"): {
-        "id": "noto", "title": "Noto", "by": "Google", "url": "https://fonts.google.com/noto",
+    "noto": {
+        "kind": "made", "id": "src-credits-noto", "title": "Noto", "by": "Google", "url": "https://fonts.google.com/noto",
         "licence": "SIL Open Font License 1.1",
-        "used": "The site's text, and the lettering printed on the set."},  # Noto Sans; Noto Sans CJK in fonts/
-    ("credits", "FreeCAD"): {
-        "id": "freecad", "title": "FreeCAD", "url": "https://www.freecad.org/",
-        "used": "Builds every piece and the folding board from source."},
+        "uses": [("credits", "The site's text, and the lettering printed on the set.")]},  # Noto Sans; Noto Sans CJK
+    "freecad": {
+        "kind": "made", "id": "src-credits-freecad", "title": "FreeCAD", "url": "https://www.freecad.org/",
+        "uses": [("credits", "Builds every piece and the folding board from source.")]},
     # the play page's engine: its menu's About the computer links here (sources.html#xqwlight)
-    ("credits", "XQWLight"): {
-        "id": "xqwlight", "anchor": "xqwlight", "title": "XQWLight", "by": "Morning Yellow (xqbase.com)",
+    "xqwlight": {
+        "kind": "made", "id": "xqwlight", "title": "XQWLight", "by": "Morning Yellow (xqbase.com)",
         "url": "https://github.com/xqbase/xqwlight", "licence": "GNU GPL, version 2 or later",
-        "used": "The computer on the Play page.",
+        "uses": [("credits", "The computer on the Play page.")],
         "more": 'It runs in your browser, unchanged from <a href="vendor/xqwlight-6221733/README.md">its published '
                 'source</a>, and only once you start a game. The short script that runs it here is free software under '
                 '<a href="vendor/xqwlight-6221733/LICENSE">the same license</a>.'},
 }
-# the set's own licenses, closing the thanks: what, and its license (HTML); then who translated the Chinese pages
+# the recordings' uses: one per what the cards do with a clip, each with its clips (word, its Commons page, the id its
+# own entry had); a clip waiting for an ear is said so
+RECORDINGS = json.load(open(os.path.join(ROOT, "data", "audio.json"), encoding="utf-8"))["yue"]
+for _e in RECORDINGS:
+    assert (_e["speaker"], _e["project"], _e["license"]) == ("Luilui6666", "Lingua Libre", "CC0"), _e["word"]
+_heard = ("Said in Cantonese on the cards, checked by ear.",
+          "Bundled, waiting to be checked by ear before the cards play it.")
+for _what in _heard:
+    _clips = [(_e["word"], _e["commons"], "src-recordings-" + "-".join("%x" % ord(c) for c in _e["word"]))
+              for _e in RECORDINGS if (_e["verified"] is True) == (_what == _heard[0])]
+    if _clips:
+        SOURCES["luilui6666"]["uses"].append(("recordings", _what, _clips))
+# the set's own licenses, closing the list: what, and its license (HTML); then who translated the Chinese pages
 OWN = [("Models, renders and guide text",
         '<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>'),
        ("Code", "MIT, except the play page's engine and the script that runs it (GPL)")]
 OWN_NOTE = ('The Chinese pages are translated from the English; corrections are welcome on '
             '<a href="https://github.com/alexnodeland/xiangqi/issues">GitHub</a>.')
 
-# the cards' recordings (data/audio.json, src/audio.py): each file its own entry, by its word, at its Commons page
-for _e in json.load(open(os.path.join(ROOT, "data", "audio.json"), encoding="utf-8"))["yue"]:
-    SOURCES[("recordings", _e["word"])] = {
-        "id": "-".join("%x" % ord(c) for c in _e["word"]), "title": _e["word"],
-        "by": "%s, for Lingua Libre" % _e["speaker"],
-        "url": _e["commons"], "licence": _e["license"],
-        "used": "Said in Cantonese on the cards, checked by ear." if _e["verified"] is True
-        else "Bundled, waiting to be checked by ear before the cards play it."}
+
+def entry_id(key):
+    """The id of a source's one entry on the Sources page."""
+    return SOURCES[key].get("id") or "src-" + key
 
 
 def bib_id(group, name):
-    """The id of a source's entry on the Sources page (a thanks entry's own anchor, where it keeps one)."""
-    e = SOURCES[(group, name)]
-    return e.get("anchor") or "src-%s-%s" % (group, e["id"])
+    """The id a footnote links on the Sources page: its source's use for that kind of fact, inside the source's one
+    entry. A footnote citing a source with no such use is an error."""
+    key = NAMES.get(name)
+    if key is None or group not in [u[0] for u in SOURCES[key]["uses"]]:
+        raise KeyError("no use in refs.SOURCES of %s for %s, which the footnotes cite" % (name, group))
+    return "src-%s-%s" % (group, key)
+
+
+def use_ids(key):
+    """Each use's id, in order: src-<topic>-<key> (a second use of one topic, its number after it), or the source's
+    own use_id for its one use."""
+    s, out = SOURCES[key], []
+    for u in s["uses"]:
+        i = s.get("use_id") or "src-%s-%s" % (u[0], key)
+        out.append(None if i == entry_id(key) else i if i not in out else "%s-%d" % (i, len(out) + 1))
+    return out  # (None: the id is the entry's own, as a thanks entry's is)
 
 
 def bibliography(data):
-    """[{id, label, how, entries: [{id, name, title, by, url, licence, used, cited}]}], in the page's order. `cited` is
-    how many footnote sources point at the entry (0: cited here alone). A source a footnote names without an entry here
-    is an error: every footnote's sources have their entry."""
+    """The page's parts: {"checks": [{id, label, how}], "kinds": [{id, label, also, entries}]}, an entry its source's
+    record (SOURCES, its `licence` field among them) with its key, its id, its uses ({id, what, clips}) and `cited`,
+    the footnote sources that land in it. Every footnote's sources must have their use (bib_id)."""
     cited = {}
     for sides in refs(data).values():
         for parts in sides.values():
             for key, sources in parts.items():
                 for src in sources:
-                    k = (GROUP_OF[key], src["name"])
-                    if k not in SOURCES:
-                        raise KeyError("no entry in refs.SOURCES for %s, which the %s footnotes cite" % (k[1], key))
-                    cited[k] = cited.get(k, 0) + 1
-    out = []
-    for g, label, how, _ in GROUPS:
-        entries = [dict(v, id=bib_id(g, name), name=name, cited=cited.get((g, name), 0))
-                   for (gg, name), v in SOURCES.items() if gg == g]
-        entries.sort(key=lambda e: -e["cited"])  # the most cited first; the ones cited here alone after them
-        out.append({"id": "src-" + g, "label": label, "how": how, "entries": entries})
-    return out
+                    bib_id(GROUP_OF[key], src["name"])
+                    cited[NAMES[src["name"]]] = cited.get(NAMES[src["name"]], 0) + 1
+    kinds = []
+    for kind, kid, label, also in KINDS:
+        entries = []
+        for key, s in SOURCES.items():
+            if s["kind"] != kind:
+                continue
+            uses = [{"id": i, "what": u[1], "clips": u[2] if len(u) > 2 else []}
+                    for i, u in zip(use_ids(key), s["uses"])]
+            entries.append(dict(s, key=key, id=entry_id(key), uses=uses, cited=cited.get(key, 0)))
+        kinds.append({"id": kid, "label": label, "also": also, "entries": entries})
+    return {"checks": [{"id": "src-" + g, "label": label, "how": how} for g, label, how, _ in CHECKS], "kinds": kinds}
 
 
 BIB_START = "<!-- sources: written by src/refs.py from the footnotes' own records (just i18n); don't edit by hand -->"
@@ -240,25 +273,44 @@ def bibliography_html(data):
     Each English text is its own unit (class "t"), so the Chinese pages translate it without a link in its key."""
     e = lambda s: html.escape(s, quote=False)  # noqa: E731
     t = lambda s: '<span class="t">%s</span>' % e(s) if re.search(r"[A-Za-z]{2}", s) else e(s)  # noqa: E731
+    zh = lambda s: "" if re.search(r"[A-Za-z]{2}", s) else ' lang="zh-Hant"'  # noqa: E731  (a title as published)
+    b = bibliography(data)
     parts = [BIB_START, '<div class="bib">']
-    for g in bibliography(data):
-        parts.append('<div class="bib-g"><h3 id="%s">%s</h3><p class="bib-how">%s</p><ul class="bib-list">'
-                     % (g["id"], e(g["label"]), e(g["how"])))
-        for x in g["entries"]:
-            lic = '<span class="bib-lic">%s</span>' % t(x["licence"]) if x.get("licence") else ""
-            by = '<span class="bib-by">%s</span>' % t(x["by"]) if x.get("by") else ""
-            # HTML, its links in its key; the space before it is the stylesheet's, for English only (sources.css)
-            more = '<span class="t">%s</span>' % x["more"] if x.get("more") else ""
-            zh = "" if re.search(r"[A-Za-z]{2}", x["title"]) else ' lang="zh-Hant"'  # a title in Chinese, as published
-            parts.append('<li class="bib-e" id="%s"><a class="bib-t" href="%s"%s>%s</a>%s%s'
-                         '<span class="bib-use">%s%s</span></li>'
-                         % (x["id"], html.escape(x["url"]), zh, t(x["title"]), by, lic, t(x["used"]), more))
-        own = ""
-        if g["id"] == "src-credits":  # the set's own licenses, after what it owes
-            own = ('\n<div class="bib-own"><h4 id="licenses">%s</h4><dl>%s</dl><p class="bib-note">%s</p></div>\n'
-                   % (e("The set's own licenses"),
-                      "".join("<dt>%s</dt><dd>%s</dd>" % (e(k), v) for k, v in OWN), OWN_NOTE))
-        parts.append("</ul>%s</div>" % own)
+    # the preface: how each kind of fact was checked
+    parts.append('<div class="bib-pre"><h3>%s</h3><dl class="bib-checks">%s</dl></div>' % (
+        e("How it was checked"),
+        "".join('<dt id="%s">%s</dt><dd>%s</dd>' % (c["id"], e(c["label"]), e(c["how"])) for c in b["checks"])))
+    parts.append('<div class="bib-all">')
+    for k in b["kinds"]:
+        label = '<span class="t" id="%s">%s</span>' % (k["also"], e(k["label"])) if k["also"] else e(k["label"])
+        parts.append('<h3 class="bib-k" id="%s">%s</h3><ul class="bib-list"%s>' % (
+            k["id"], label, ' id="credits"' if k["id"] == "src-credits" else ""))
+        for x in k["entries"]:
+            title = ('<a class="bib-t" href="%s"%s>%s</a>' % (html.escape(x["url"]), zh(x["title"]), t(x["title"]))
+                     if x["url"] else '<span class="bib-t"%s>%s</span>' % (zh(x["title"]), t(x["title"])))
+            # who publishes it, and its license where the site reuses its material: one quiet line
+            meta = [t(x["by"])] if x.get("by") else []
+            if x.get("licence"):
+                meta.append('<span class="bib-lic">%s</span>' % t(x["licence"]))
+            uses = []
+            for i, u in enumerate(x["uses"]):
+                clips = ""
+                if u["clips"]:
+                    clips = '<span class="bib-words">%s</span>' % "".join(
+                        '<a id="%s" href="%s" lang="zh-Hant">%s</a>' % (cid, html.escape(url), word)
+                        for word, url, cid in u["clips"])
+                more = '<span class="t">%s</span>' % x["more"] if x.get("more") and i == len(x["uses"]) - 1 else ""
+                uid = ' id="%s"' % u["id"] if u["id"] else ""
+                uses.append('<li%s><span class="t">%s</span>%s%s</li>' % (uid, e(u["what"]), more, clips))
+            parts.append('<li class="bib-e" id="%s">%s%s<ul class="bib-uses">%s</ul></li>' % (
+                x["id"], title,
+                # (the dot held to the publisher: a line breaks after it, never before)
+                '<span class="bib-by">%s</span>' % '<span class="bib-sep" aria-hidden="true">&nbsp;· </span>'.join(meta)
+                if meta else "", "".join(uses)))
+        parts.append("</ul>")
+    parts.append('<div class="bib-own"><h4 id="licenses">%s</h4><dl>%s</dl><p class="bib-note">%s</p></div>' % (
+        e("The set's own licenses"), "".join("<dt>%s</dt><dd>%s</dd>" % (e(k), v) for k, v in OWN), OWN_NOTE))
+    parts.append("</div>")
     parts.append("</div>")
     parts.append(BIB_END)
     return "\n".join(parts)
