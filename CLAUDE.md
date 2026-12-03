@@ -523,9 +523,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
     .ln-prev`, `rel=prev`) and the way on (`.btn.dark .ln-next`, at the right), each with that chapter's mark and named
     "Previous chapter: …" / "Next chapter: …" for a reader who can't see the arrows; the first has no way back, the last
     goes on to Play. The bar's Learn is `aria-current="page"` on guide.html and `"true"` (its section) on the others.
-  - **Each loads only what it shows:** the tray, try-moves.js and the cards' data only on The pieces; lessons-ui.js on
-    Reading a move (its `#rm` part, set.json only) and First strategy (its `#sb` part and the openings, with
-    lessons.json); the talk's entries from set.json on Table talk; charcard.js everywhere; nothing of the set's 3D.
+  - **Each loads only what it shows:** the tray, try-moves.js, board-ui.js and the cards' data only on The pieces;
+    lessons-ui.js on Reading a move (its `#rm` part, set.json only) and First strategy (its `#sb` part and the openings,
+    with lessons.json, and board-ui.js by a dynamic import, move-guide.json with the first card opened); the talk's
+    entries from set.json on Table talk; charcard.js everywhere; nothing of the set's 3D.
   - **Table talk's entries** (Alex, 2026-12-03: the old ledger "is not a very useful table" for a Chinese reader, and
     its paragraph of notes belonged on the rows): `#talk` is a list, one entry a phrase of set.json's `talk`, built by
     the page's script: its English, then the site's lines (below) with its word in each language, then a sentence or
@@ -564,8 +565,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
   through their junctions, in the usual order, a level line before an upright it crosses; each form 1 to 2.3 s by its
   strokes), the one before receding, then today's kaishu by its tone; the floor a `.loupe`, its wall and lip box shadows; a stop for
   each, a radio group; reduced motion shows today's at once; a tap on the floor writes it again), the side's words (character, readings, top, story, the saying
-  underneath, each footnote; the other side one tap away), its board to try (`mount(slot, kind)`, re-mounted on each
-  choice) and the lid's diagram with its saying. The forms are `src/forms.py`'s WELLS (every form a well floor shows,
+  underneath, each footnote; the other side one tap away), its board to try (board-ui.js `mount(slot, kind)`,
+  re-mounted on each choice) and the lid's diagram with its saying. The forms are `src/forms.py`'s WELLS (every form a well floor shows,
   read from `src/glyphs.py` LINEAGE; red's elephant its composed 木 and 目 as two forms in place), in
   `docs/data/forms.svg`, which the page fetches with the first piece lifted (stamped by `just i18n`). The starting
   position is the card until a piece is lifted: try-moves.js's board with the 32 pieces, a named group with one Tab
@@ -580,7 +581,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - **The diagram is the lid's.** `data/move-guide.json` is read by `src/guide.py` and drawn by try-moves.js
     `diagram()`. When you change it, `out/board/guide.json` and `guide-preview.png` must stay byte-identical unless
     the lid is meant to change.
-  - **The board** draws what `docs/js/moves.js` (the move rules, pure, no DOM) returns, with the lid guide's symbols.
+  - **The board** draws what `docs/js/moves.js` (the move rules, pure, no DOM) returns, with the lid guide's symbols
+    (board-ui.js `movesOf()` and `moveMarks()`, as every board draws a piece's moves).
     Its line says only what the position shows (`explain()`), never the rule the card states above it.
   - **A saying** sits beside the diagram only where one is sourced (`move_saying` in `data/set.json`; the search is
     in `ref/sayings-and-talk.md`).
@@ -589,7 +591,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
     starting position; a card for each piece and side, one diagram and rule each, every footnote, a stop for each
     script its lineage names, each on the forms sheet; no board until a piece is chosen). Both fail when a `t("…")`
     string has no "js" translation.
-  - **Caching:** `src/i18n.py` stamps try-moves.js's own import of moves.js, as it stamps the pages' assets.
+  - **Caching:** `src/i18n.py` stamps board-ui.js's own imports (moves.js, try-moves.js, play-state.js, advise.js), as
+    it stamps the pages' assets; the page imports try-moves.js (the diagrams, the boards) and board-ui.js (the board to
+    try) by their hashes.
   - **Old links:** `#try` and `#shapes` forward to `#pieces`; each piece's id lands on it (red's; `black-<id>` black's).
 - **Reading a move** (`learn-reading.html`, `#reading`, `docs/js/lessons.js` + `docs/js/lessons-ui.js`): one move written large,
   each character a button (pinyin above, Jyutping below, its role under it: piece, file, verb, number) that lights up
@@ -626,6 +630,27 @@ site use the custom domain, and `tests/test_site.py` holds that.
   move the rules don't allow, a mark that isn't so, or a claimed mate that isn't checkmate by `outcome()`;
   `tests/lessons.test.mjs` runs every tip and opening and holds each opening's moves to the ones its line names. Add a
   tip in the data and its `<li class="tip" data-tip>` together (the test checks they match).
+  - **Its pieces can be handled** (Alex, 2026-12-03: "hover over pieces on the board to see where they can move similar
+    to the playing board… exactly how other pieces may react… a little card for each of the pieces"; board-ui.js
+    `inspect()`, which lessons-ui.js imports only on this page and hands each position `sbDraw()` draws). At whatever
+    position the lesson shows, the mouse
+    over a piece (or the keyboard on it) shows where it can go, for either side, as Play shows a piece looked at (a dashed
+    halo, hollow dashed rings, sights), and how the others answer it (`reactions()`, from advise.js `capturesOn()`):
+    each piece of the other side that could take it ringed in cream dots, with a dotted arrow at it from further than
+    the next point (the advisor's way of drawing an attack), and each of its own that guards it (could take back on its
+    point) ringed in bronze; shape and lightness, never hue. The lesson's own marks under the pieces step back to 70 %
+    while a piece is shown and its numbers stay on top. A tap or a click keeps the piece shown (`aria-pressed`; a tap on
+    it again, a tap off the pieces or Escape lets it go); the piece stays shown while the pointer is anywhere on the
+    board or its line, and a new position keeps it where the same piece still stands (`looking()`). Under the board the
+    caption gives way to its line (`lookView()`, `.sb-pc` in the caption's cell, the legend on a row of its own and the
+    cell two rows tall whether a piece is shown or not, so nothing moves): its top, its name as a button to its card
+    with Play's quiet ⓘ, its moves, and a legend of the two marks with the answers in words for a screen reader. A hold (board-ui.js `holds()`), i or Shift+Enter, or the name
+    opens the piece's card (`pieceCard()`, the one Play opens) as a popover of its own (`popCard()`, `.bu-pop`): beside
+    the board on a wide screen, over the board away from the piece otherwise, whole on the screen; its ×, Escape and a
+    tap elsewhere close it and the focus goes back; its character opens the character card over it. The card's guide
+    (move-guide.json) loads with the first card opened. The keyboard: the pieces are one tab stop (`.bu-hits`, a group
+    of buttons), the arrow keys go to the nearest piece that way. Touch never fights the scroll: a press that moves is
+    no hold, and a swipe that starts on the board scrolls the page. The lesson's position never changes.
 - **The play page** (`docs/play.html`, `docs/js/play.js`, `docs/css/play.css`): a whole game against the computer on
   the guide's board (try-moves.js exports its grid, pieces and marks). The rules, the end of a game, the engine's
   notation (FEN, ICCS) and the traditional notation (炮二平五) are pure functions in `moves.js`.
@@ -676,7 +701,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
       `onTap` with no point). Escape puts it down once nothing else is open (play-state.js `closing()`'s last step), and
       the keyboard's Enter or Space on it does the same as a tap.
     - **Press and hold** a piece, either side, lifted or not, for 450 ms: its card opens (play-state.js `press()`,
-      `HOLD`; play.js `pressAt()`). The card shows its top, its name and its character with readings, the top's
+      `HOLD`; board-ui.js `holds()`, play.js's `hold`; the card's markup is board-ui.js `pieceCard()`, the strategy
+      board's too). The card shows its top, its name and its character with readings, the top's
       story, the lid's diagram, the saying, the rule and a guide link (Alex, 2026-12-02: "I didn't want to lose the
       piece card… maybe press and hold gives the piece card").
       - While the press is held, a quiet ring fills round the piece (`.hold-ring`, shown once a tap would be over).
@@ -935,6 +961,19 @@ site use the custom domain, and `tests/test_site.py` holds that.
     `smooth()` and the flyover's linear turn were skipped silently, and the flyover eased in and out until the
     re-render in the first theme. `tests/test_animate.py` runs the script for its keys (no render, about 7 s,
     skipped without Blender and the built models) and forbids the old access everywhere.
+- **One way to handle a piece** (`docs/js/board-ui.js`, `tests/board-ui.test.mjs`; Alex, 2026-12-03: "represent that
+  standardization in some more central way so that we can reuse it across the website"). Every board that lets a reader
+  handle a piece does it through this module, and its drawing, holding, card and answers live nowhere else (the test
+  scans every script for their marks): `movesOf()` and `moveMarks()` (a piece's moves in a position with the lid's
+  symbols; a piece only looked at wears the looking set), `reactions()` and `reactionMarks()` (who could take it, who
+  guards it), `pieceCard()` (the piece's card, its character a `.xc`), `holds()` and `cardKey()` (the hold and the
+  keyboard's i / Shift+Enter, on play-state.js `press()`), `mount()` (the pieces chapter's board to try) and `inspect()`
+  with `popCard()` (the strategy board). Each board keeps its own rules for a tap: Play lifts, puts down and plays; a
+  board to try moves its one piece; the strategy board never changes the lesson's position. try-moves.js keeps the board
+  itself (grid, pieces, MARK, `arrow()`, `diagram()`, the design's look); board-ui.js imports it, never the reverse
+  (`src/i18n.py` stamps modules in order, and a cycle could not settle). Its styles are guide.css's (Play loads it too):
+  the looking set, the answers' rings, the hold's ring, the card (`.pcard`, moved from play.css) and its popover
+  (`.bu-pop`); its own classes are `bu-`.
 - **The character card** (`docs/js/charcard.js`, site.css `.xc`, `.cc`, `.lw`; `tests/cohesion.test.mjs`; DIRECTION.md
   "Tying it together"): a piece's character anywhere opens one card: the board's dark card, as the dictionary's, with
   the character and its readings, its side and kind, its well floor writing its lineage stroke by stroke (the stops

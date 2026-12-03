@@ -206,8 +206,9 @@ test("each scenario starts with its own rule showing", () => {
   assert.equal(analyse(across, 2, 4).moves.find(m => m.x === 3).capture.kind, "horse");
 });
 
-// the sentences the board's line can say, by explain()'s keys (try-moves.js SAY)
-const TRY = readFileSync(new URL("../docs/js/try-moves.js", import.meta.url), "utf8");
+// the sentences the board's line can say, by explain()'s keys (board-ui.js SAY, the board to try's; try-moves.js draws
+// the board)
+const TRY = ["try-moves.js", "board-ui.js"].map(f => readFileSync(new URL(`../docs/js/${f}`, import.meta.url), "utf8")).join("\n");
 const SAY = new Set([...TRY.slice(TRY.indexOf("const SAY = {"), TRY.indexOf("};", TRY.indexOf("const SAY = {")))
   .matchAll(/^\s+(\w+): t\(/gm)].map(m => m[1]));
 

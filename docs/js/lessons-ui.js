@@ -7,7 +7,7 @@
 // Every word goes through t() with a literal string (tests/moves.test.mjs checks each has its translation); what a
 // character says is the play page's own wording (play.js gloss()), word for word, with the reader sitting at red
 // (tests/lessons.test.mjs checks the words are still play.js's).
-import * as TM from "./try-moves.js?v=226a427a61";
+import * as TM from "./try-moves.js?v=ea06eb24b9";
 import { EXAMPLES, VALUE, example, opening, record, tipBoard, track } from "./lessons.js?v=28a821aef9";
 
 const { ROOT, LANG, EN, NUM, NAME, REDUCE, t, fill, esc, X, Y, grid, arrow, MARK } = TM;
@@ -180,8 +180,11 @@ const cap = s => (EN ? s[0].toUpperCase() + s.slice(1) : s);
 // numbered partway along), and the lid's symbols
 function sbDraw(b, label) {
   const field = sb.querySelector(".sb-field");
-  field.innerHTML = `<svg viewBox="${VB}" aria-hidden="true">${grid()}</svg>`;
-  const s = field.querySelector("svg"), k = 2.5, A = p => [X(p.x) / k, Y(p.y) / k];
+  // the board is drawn again for each position; its pieces' buttons and the hold's ring (board-ui.js) stay beside it
+  let s = field.querySelector("svg");
+  if (!s) { field.insertAdjacentHTML("afterbegin", `<svg viewBox="${VB}" role="img"></svg>`); s = field.querySelector("svg"); }
+  s.innerHTML = grid();
+  const k = 2.5, A = p => [X(p.x) / k, Y(p.y) / k];
   let lo = "", hi = "";
   if (b.palace) {
     const y0 = b.palace === "black" ? 0 : 7;
@@ -212,10 +215,21 @@ function sbDraw(b, label) {
   s.querySelector(".under").innerHTML = lo;
   s.querySelector(".pcs").innerHTML = b.pos.map(p => pc(p)).join("");
   s.querySelector(".over").innerHTML = hi;
-  field.setAttribute("aria-label", label);
+  s.setAttribute("aria-label", label);
+  drawn = b.pos;
+  if (pieces) pieces.set(b.pos);
 }
 
 let lessons = null, held = null, showing = null, op = null;
+// the board's pieces, looked at (board-ui.js, loaded only on the strategy board's page): the mouse or the keyboard on
+// one shows where it can go and how the others answer it, a tap keeps it, a hold opens its card; the card's words load
+// with the first card opened. Each position drawn is handed to it (sbDraw), the last one again once it has loaded
+let guide = null, pieces = null, drawn = null;
+if (sb) import("./board-ui.js?v=b2c687d4aa").then(m => {
+  pieces = m.inspect(sb.querySelector(".sb-field"), { name: sb.querySelector(".sb-pc"), box: sb,
+    load: () => (guide || (guide = json("move-guide.json").catch(e => { guide = null; throw e; }))).then(g => ({ data, guide: g })) });
+  if (drawn) pieces.set(drawn);
+}).catch(() => {});
 const tipsEl = document.querySelector(".sg-tips"), capEl = sb && sb.querySelector(".sb-cap"), lineEl = sb && sb.querySelector(".sb-line");
 const heading = id => tipsEl.querySelector(`[data-tip="${id}"] .tip-b`).textContent.trim();
 // the list's items, the tips and the four openings after the Opening group's: each named by a key, a tip by its id and

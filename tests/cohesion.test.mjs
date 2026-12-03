@@ -92,22 +92,26 @@ test("every page's lede is set with care, in one rule", () => {
 });
 
 test("Play's popovers never scroll inside themselves, and the piece looked at opens its card, its character the character card", () => {
-  const play = read("docs/js/play.js"), css = read("docs/css/play.css");
+  const play = read("docs/js/play.js"), css = read("docs/css/play.css"), ui = read("docs/js/board-ui.js"), guide = read("docs/css/guide.css");
   // fitTray(): a popover shows the whole of what it holds, growing over the board rather than scrolling
   const fit = play.slice(play.indexOf("function fitTray()"), play.indexOf('addEventListener("resize", fitTray)'));
   assert.match(fit, /const whole = \(\) => \{ trayView\.style\.maxHeight = "none"; return trayView\.scrollHeight; \};/);
   assert.match(fit, /const top = Math\.max\(ceil, floor - need\);/, "one taller than the room below grows up from the stage's foot");
   assert.match(fit, /if \(!lower && top \+ need > floor\) top = Math\.max\(ceil, floor - need\);/, "a short phone's card grows away from the piece");
-  // a narrow card: the saying beside the diagram, the rule across under them
-  assert.match(css, /@media\(max-width:480px\)\{\n  \.pcard \.pc-how\{display:contents\}\n  \.pcard \.pc-move\{grid-template-areas:"mg say" "rule rule";/);
+  // a narrow card: the saying beside the diagram, the rule across under them (the card is every board's, board-ui.js
+  // pieceCard(), drawn by guide.css, which the play page loads too)
+  assert.match(guide, /@media\(max-width:480px\)\{\n  \.pcard \.pc-how\{display:contents\}\n  \.pcard \.pc-move\{grid-template-areas:"mg say" "rule rule";/);
+  assert.doesNotMatch(css, /\.pcard/, "the card's own rules are guide.css's alone");
   // the context row's piece name is the card's button (one tab stop), its top a pointer's way to the same
   // the context row's name (and its top) opens the piece's card, the one a hold opens (Alex, 2026-12-02: "I didn't want
   // to lose the piece card"); not the character card itself, which opens from the card's own character
   assert.match(play, /class="ctx-pc" data-k="card" lang="\$\{EN \? "en" : ZH_LANG\}" aria-haspopup="dialog" data-side="\$\{p\.side\}" data-kind="\$\{p\.kind\}">/);
   assert.match(play, /if \(e\.target\.closest\("\.ctx-top"\)\) \{ const n = hudCtx\.querySelector\("button\.ctx-pc"\); if \(n\) n\.click\(\); return; \}/);
   assert.match(play, /if \(e\.target\.closest\("button\.ctx-pc"\)\) \{ const p = selected && pieceAt\(current\(game\), selected\.x, selected\.y\); if \(p\) openCard\(p\); return; \}/);
-  assert.match(play, /<button type="button" class="xc pc-char" lang="\$\{ZH_LANG\}" aria-haspopup="dialog" aria-expanded="false" data-c="\$\{esc\(c\.char\)\}" data-side="\$\{p\.side\}" data-kind="\$\{p\.kind\}">/,
+  assert.match(ui, /<button type="button" class="xc pc-char" lang="\$\{ZH_LANG\}" aria-haspopup="dialog" aria-expanded="false" data-c="\$\{esc\(c\.char\)\}" data-side="\$\{p\.side\}" data-kind="\$\{p\.kind\}">/,
     "the card's character opens the character card");
+  // and Play's card is that card, laid in its tray
+  assert.match(play, /function openCard\(p\) \{[\s\S]*?const c = pieceCard\(p, DATA, GUIDE\);[\s\S]*?el\.innerHTML = c\.html;\n  trayOpen\("card", el, null, \{ x: p\.x, y: p\.y \}\);/);
   assert.match(css, /\.hud-ctx \.ctx-pc\{display:inline-flex;/);
 });
 

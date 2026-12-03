@@ -379,16 +379,20 @@ def test_lid_and_site_share_the_move_diagrams():
 
 
 def test_module_imports_are_stamped():
-    """Learn's pieces import js/try-moves.js by its hash, and try-moves.js imports moves.js by moves.js's: an old
-    moves.js kept in a cache beside a new try-moves.js would leave every card without its board."""
+    """Learn's pieces import js/try-moves.js and js/board-ui.js by their hashes, and board-ui.js imports moves.js and
+    try-moves.js by theirs: an old moves.js kept in a cache beside a new board-ui.js would leave every card without its
+    board to try."""
     import hashlib
 
-    tm = (DOCS / "js" / "try-moves.js").read_text(encoding="utf-8")
-    moves = hashlib.sha256((DOCS / "js" / "moves.js").read_bytes()).hexdigest()[:10]
-    assert 'from "./moves.js?v=%s"' % moves in tm
-    own = hashlib.sha256(tm.encode("utf-8")).hexdigest()[:10]
+    def h(name):
+        return hashlib.sha256((DOCS / "js" / name).read_bytes()).hexdigest()[:10]
+
+    ui = (DOCS / "js" / "board-ui.js").read_text(encoding="utf-8")
+    for dep in ("moves.js", "try-moves.js", "play-state.js", "advise.js"):
+        assert 'from "./%s?v=%s"' % (dep, h(dep)) in ui, dep
     for page in [d + "learn-pieces.html" for d in ("", "zh-hant/", "zh-hans/", "yue/")]:
-        assert 'js/try-moves.js?v=%s"' % own in (DOCS / page).read_text(encoding="utf-8"), page
+        for mod in ("try-moves.js", "board-ui.js"):
+            assert 'js/%s?v=%s"' % (mod, h(mod)) in (DOCS / page).read_text(encoding="utf-8"), (page, mod)
 
 
 def test_play_page_modules_are_stamped():

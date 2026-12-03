@@ -1,17 +1,11 @@
-// The "how it moves" part of each piece card on Learn (learn-pieces.html #pieces), built by the page's own script once
-// the data has loaded:
-// - diagram(spec): the piece's move diagram from the lid's move guide (data/move-guide.json, which src/guide.py inlays
-//   in the lid), drawn with the board's symbols;
-// - mount(el, kind): a board to try the piece on. Red's piece of that kind stands where its own rule shows (SCENARIOS
-//   in moves.js); the board marks, with the symbols of the move guide inside the lid, every point it can move to, the
-//   points it can't reach and the pieces in the way, and the pieces it can capture. Tap a ring and it moves there;
-//   only that piece moves. The line beside the board says what this position shows (explain() in moves.js), never
-//   the rule, which the card states above it.
-// The line and the Start again button are written at once; the board itself is drawn when it nears the screen.
-// The play page (play.js) draws its board with the same grid, pieces and symbols, so this exports them.
+// The board itself, for every 2D board on the site: the printed board seen from above (grid()), its pieces as printed
+// (piece.js), the symbols of the lid's move guide (MARK, arrow()), each piece's move diagram (diagram(), from
+// data/move-guide.json, which src/guide.py inlays in the lid), and the reader's studio design on it (lookNow()).
+// What a reader does with a board's pieces (a piece's moves in a position, how the others answer it, its card and the
+// hold that opens it, the pieces chapter's boards to try) is board-ui.js's, which draws with these; so do Play
+// (play.js) and the lessons (lessons-ui.js).
 // Every sentence and name this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json
 // "js" (tests/moves.test.mjs checks every one).
-import { SCENARIOS, analyse, explain, pieceAt, play, reachable } from "./moves.js?v=6cd081f23e";
 import { MM, PIECE, TOPS, icon, piece, rim, topId } from "./piece.js?v=b5757409db";
 
 export const ROOT = document.documentElement.dataset.root || "";
@@ -73,31 +67,8 @@ export const NAME = {
   black: { general: t("black general"), advisor: t("black advisor"), elephant: t("black elephant"), horse: t("black horse"),
            chariot: t("black chariot"), cannon: t("black cannon"), soldier: t("black soldier") },
 };
-// a point as the reader names it: files from red's right (as on the board), ranks from red's side
+// the numerals a point is named with
 export const NUM = "一二三四五六七八九十";
-const where = (x, y) => fill(t("file {f}, rank {r}"), EN ? { f: 9 - x, r: 10 - y } : { f: NUM[8 - x], r: NUM[9 - y] });
-
-// what a position shows, by explain()'s keys
-const SAY = {
-  face: t("It can't step onto the black general's file: with nothing between them, the two generals would face each other."),
-  corner: t("From a corner of the palace, its only move is back to the center."),
-  centre: t("From the center, it can reach all four corners."),
-  open: t("Nothing is on its eyes here, so every move is open."),
-  eye: t("A piece on one of its eyes blocks the move past it."),
-  bank: t("On the river bank, its two moves across the river aren't allowed."),
-  free: t("Nothing stands next to it, so no move is blocked."),
-  leg: t("The piece next to it blocks the two moves past it."),
-  legs: t("The pieces next to it block the moves past them."),
-  clear: t("Its lines are clear to the edges of the board."),
-  own: t("Its own piece is in the way, so it stops short of it."),
-  take: t("It can capture the first black piece in its line, but can't go past it."),
-  nothing: t("Nothing to capture from here."),
-  jump: t("It can jump the piece in the square, its screen, to capture the one behind."),
-  home: t("It hasn't crossed the river yet, so it can only step forward."),
-  across: t("It's across the river now, so it can step sideways too."),
-  end: t("At the far edge of the board, the soldier can only step sideways."),
-};
-const line = keys => keys.map(k => SAY[k]).join(EN ? " " : "");
 
 // --- the move diagram ----------------------------------------------------------------------------------------
 // data/move-guide.json's points are [i, j], j from the bottom rank up; here 40 units a point (the palace's 60, as on
@@ -208,121 +179,3 @@ export const MARK = {
   target: (x, y) => `<circle class="cap" cx="${X(x)}" cy="${Y(y)}" r="52"/>`,
 };
 export const RESET = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8.5A6 6 0 1 1 5 13.5"/><path d="M4 4v4.5h4.5"/></svg>';
-
-// a board is drawn as it nears the screen, or when the keyboard reaches its card; until then its field keeps the
-// board's place, so nothing moves when it appears
-const waiting = new Map();
-const near = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting && waiting.has(e.target)) waiting.get(e.target)();
-}), { rootMargin: "1000px 0px" }) : null;
-let made = 0;
-
-/** A board for red's piece of this kind, added to el: the board, the line that explains it, and Start again. */
-export function mount(el, kind) {
-  const start = SCENARIOS[kind], uid = ++made;
-  // every line the board can give, from every point the piece can reach: each is laid under the shown one, unseen, so
-  // the card's height never changes with it
-  const lines = [...new Set(reachable(start).map(pos => line(explain(kind, analyse(pos, pos[0].x, pos[0].y)))))];
-  el.insertAdjacentHTML("beforeend", `<div class="try-board"><div class="try-field"></div></div>
-<div class="try-say"><p class="try-line try-now"></p>${lines.map(s => `<p class="try-line ghost" aria-hidden="true">${esc(s)}</p>`).join("")}</div>
-<button type="button" class="btn line try-reset">${RESET}<span>${esc(t("Start again"))}</span></button>`);
-  const field = el.querySelector(".try-field"), now = el.querySelector(".try-now"), reset = el.querySelector(".try-reset");
-  let pos = start.map((p, i) => ({ ...p, uid: i })), svg = null, hits, under, over, pcs;
-
-  // the line beside the board, and what a screen reader hears: what just happened, then the line
-  const tell = news => {
-    const me = pos[0];
-    now.innerHTML = (news ? `<span class="sr">${esc(news)}${EN ? " " : ""}</span>` : "") + esc(line(explain(kind, analyse(pos, me.x, me.y))));
-  };
-  // the piece's <g> moves with a CSS transform, so a move slides (guide.css stops it for reduced motion)
-  const place = (g, p) => { g.style.transform = `translate(${X(p.x)}px, ${Y(p.y)}px)`; };
-  const pieceEl = p => {
-    const g = document.createElementNS(SVG, "g");
-    g.setAttribute("class", p.uid === 0 ? "pc me" : "pc");
-    g.dataset.uid = p.uid;
-    // the piece as printed, in the design's colors (guide.css)
-    const img = piece(p);
-    g.innerHTML = p.uid === 0 ? `<circle class="halo" r="57.5"/><circle class="gap" r="50.5"/>${img}` : img;
-    place(g, p);
-    return g;
-  };
-
-  function draw(focusFirst) {
-    const me = pos[0], a = analyse(pos, me.x, me.y);
-    let lo = "", hi = "";
-    for (const m of a.moves) if (m.capture) hi += MARK.target(m.x, m.y); else lo += MARK.ring(m.x, m.y);
-    for (const b of a.blocked) if (pieceAt(pos, b.x, b.y)) hi += MARK.cross(b.x, b.y, true); else lo += MARK.cross(b.x, b.y, false);
-    for (const w of a.inWay) hi += MARK.square(w.x, w.y);
-    under.innerHTML = lo;
-    over.innerHTML = hi;
-    // the pieces: the moved one slides, a captured one fades, then goes
-    for (const g of pcs.querySelectorAll(".pc")) {
-      const p = pos.find(q => q.uid === +g.dataset.uid);
-      if (p) place(g, p);
-      else if (!g.classList.contains("gone")) { g.classList.add("gone"); setTimeout(() => g.remove(), REDUCE.matches ? 0 : 260); }
-    }
-    svg.setAttribute("aria-label", t("The board, red at the bottom. Files count from red's right, ranks from red's side.") + " " +
-      pos.map(p => cap(fill(t("{piece} on {pos}"), { piece: NAME[p.side][p.kind], pos: where(p.x, p.y) }))).join(EN ? "; " : "；") + (EN ? "." : "。"));
-    // one button per destination, in reading order: a fingertip wide even where the points are closer than that
-    const order = [...a.moves].sort((m, n) => m.y - n.y || m.x - n.x);
-    const spot = m => { const q = pct(X(m.x), Y(m.y)); return `left:${q.left}%;top:${q.top}%`; };
-    hits.innerHTML = order.map(m => `<button type="button" data-x="${m.x}" data-y="${m.y}" style="${spot(m)}" aria-label="${esc(m.capture
-      ? fill(t("Capture the {piece} on {pos}"), { piece: NAME[m.capture.side][m.capture.kind], pos: where(m.x, m.y) })
-      : fill(t("Move to {pos}"), { pos: where(m.x, m.y) }))}"></button>`).join("");
-    if (focusFirst) (hits.querySelector("button") || reset).focus({ preventScroll: true });
-  }
-
-  function setUp() {  // every piece back where it started
-    pos = start.map((p, i) => ({ ...p, uid: i }));
-    pcs.innerHTML = "";
-    for (const p of [...pos].reverse()) pcs.appendChild(pieceEl(p));  // the moving piece last, so it slides over the rest
-    draw(false);
-  }
-
-  function build() {
-    if (svg) return;
-    waiting.delete(field);
-    if (near) near.unobserve(field);
-    for (const a of ["tabindex", "role", "aria-label"]) field.removeAttribute(a);
-    field.innerHTML = `<svg viewBox="${VIEWBOX}" role="img">${grid()}</svg><div class="try-hits"></div>`;
-    svg = field.querySelector("svg");
-    hits = field.querySelector(".try-hits");
-    [under, over, pcs] = ["g.under", "g.over", "g.pcs"].map(s => svg.querySelector(s));
-    setUp();
-    hits.addEventListener("click", e => {
-      let b = e.target.closest("button");
-      if (!b) return;
-      // a tap or click (detail > 0; the keyboard's is 0): on a small phone the points are closer than a fingertip, so
-      // neighboring targets overlap, and the one whose point is nearest wins
-      if (e.detail > 0) {
-        let best = Infinity;
-        for (const c of hits.querySelectorAll("button")) {
-          const r = c.getBoundingClientRect(), dist = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY);
-          if (dist < best) { best = dist; b = c; }
-        }
-      }
-      const x = +b.dataset.x, y = +b.dataset.y, taken = pieceAt(pos, x, y);
-      pos = play(pos, pos[0], x, y);
-      draw(e.detail === 0);  // from the keyboard (no pointer: detail 0), focus goes on to the new rings
-      tell(taken ? fill(t("Captured the {piece}."), { piece: NAME[taken.side][taken.kind] }) : fill(t("Moved to {pos}."), { pos: where(x, y) }));
-    });
-  }
-
-  reset.addEventListener("click", () => {
-    if (svg) setUp(); else build();
-    tell(t("Back to the start."));
-  });
-  tell();
-  now.setAttribute("aria-live", "polite");  // only after the first line, so loading the page announces nothing
-  if (near) {
-    waiting.set(field, build);
-    near.observe(field);
-    // the keyboard can arrive before the board is drawn: until then the field itself takes the focus, draws the board
-    // and hands the focus to its first point
-    field.tabIndex = 0;
-    field.setAttribute("role", "group");
-    field.setAttribute("aria-label", t("The board, red at the bottom. Files count from red's right, ranks from red's side."));
-    field.addEventListener("focus", () => { build(); (hits.querySelector("button") || reset).focus(); }, { once: true });
-    el.addEventListener("focusin", build);  // Start again, reached from below
-  } else build();
-}

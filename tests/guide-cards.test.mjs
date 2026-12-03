@@ -63,13 +63,16 @@ test("the Learn page's widget: a tray of fourteen wells and one card per piece a
     querySelector: () => node(), querySelectorAll: () => [] };
   const files = { "data/set.json": SET, "data/move-guide.json": GUIDE };
   const fetchStub = async url => ({ json: async () => files[url] });
-  const M = { diagram, grid, icon, piece, X, Y, VIEWBOX, mount: (target, kind) => mounted.push(kind) };
+  const M = { diagram, grid, icon, piece, X, Y, VIEWBOX }, B = { mount: (target, kind) => mounted.push(kind) };
   // the cards are strings built apart from the page's wiring: the script hands its builders back to the test
   assert.match(script, /import\("\.\/" \+ R \+ "js\/charcard\.js\?v=[0-9a-f]+"\)/, "the well floor's module, by a ./ path");
-  const run = new Function("document", "window", "fetch", "matchMedia", "location", "history", "addEventListener", "__M", "__CC",
+  // each card's board to try is board-ui.js's (mount()), imported beside them the same way
+  assert.match(script, /import\("\.\/" \+ R \+ "js\/board-ui\.js\?v=[0-9a-f]+"\)/, "the board to try's module, by a ./ path");
+  const run = new Function("document", "window", "fetch", "matchMedia", "location", "history", "addEventListener", "__M", "__CC", "__B",
     script.replace(/import\("\.\/" \+ R \+ "js\/try-moves\.js\?v=[0-9a-f]+"\)/, "Promise.resolve(__M)")
-      .replace(/import\("\.\/" \+ R \+ "js\/charcard\.js\?v=[0-9a-f]+"\)/, "Promise.resolve(__CC)") + "\n;return { cardOf, startOf, trayOf };");
-  const { cardOf, startOf, trayOf } = run(doc, {}, fetchStub, () => ({ matches: false }), { hash: "" }, { replaceState() {} }, () => {}, M, CC);
+      .replace(/import\("\.\/" \+ R \+ "js\/charcard\.js\?v=[0-9a-f]+"\)/, "Promise.resolve(__CC)")
+      .replace(/import\("\.\/" \+ R \+ "js\/board-ui\.js\?v=[0-9a-f]+"\)/, "Promise.resolve(__B)") + "\n;return { cardOf, startOf, trayOf };");
+  const { cardOf, startOf, trayOf } = run(doc, {}, fetchStub, () => ({ matches: false }), { hash: "" }, { replaceState() {} }, () => {}, M, CC, B);
   for (let i = 0; i < 20 && !els.pw.innerHTML.includes("tray"); i++) await new Promise(r => setTimeout(r, 5));
 
   // the tray: each kind in the data's order, black's well over red's (as the board has them), then the starting

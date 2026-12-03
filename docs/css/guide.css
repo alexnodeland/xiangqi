@@ -279,6 +279,37 @@ ol.talk{list-style:none;margin:clamp(18px,2.4vw,30px) 0 0;padding:0;max-width:11
 .sb-cap{margin:18px 0 0;min-height:1.6em;font-size:var(--fs-md);color:var(--ink-soft)}
 .sg-board .try-board{max-width:540px}
 .sb-cap b{color:var(--ink);font:400 clamp(22px,2.2vw,28px)/1.3 var(--kai)}
+/* its pieces, looked at (board-ui.js inspect()): a button on each, a fingertip wide; the long press is the board's own
+   (no callout, no selection), while a swipe that starts on it still scrolls the page */
+.bu-hits{position:absolute;inset:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.bu-hits .bu-pc{position:absolute;width:max(44px,10.22%);aspect-ratio:1;transform:translate(-50%,-50%);margin:0;padding:0;border:0;
+  border-radius:50%;background:transparent;cursor:pointer;touch-action:manipulation}
+.bu-hits .bu-pc:focus-visible{outline:3px solid var(--xq-focus,#efe4cf);outline-offset:-2px}
+/* while a piece is shown the lesson's own marks step back a little, and stay readable; its numbers stay as they are */
+.sb-field svg .under{transition:opacity .18s ease-out}
+.sb-field.bu-on svg .under{opacity:.7}
+/* the piece shown is named under the board in the caption's place: its top, its name (a button to its card, with a
+   quiet ⓘ, as on Play), its moves, and a legend for the lines drawn to it */
+.sg-board{display:grid;grid-template-columns:minmax(0,1fr)}
+.sg-board > .try-board{grid-area:1/1}.sg-board > .sb-cap,.sg-board > .sb-pc{grid-area:2/1}.sg-board > .sb-line{grid-area:3/1}
+.sg-board:has(> .sb-pc:not([hidden])) > .sb-cap{visibility:hidden}
+.sb-pc{margin:18px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;font-size:var(--fs-sm);color:var(--ink-soft);min-width:0}
+/* the legend on a row of its own, and the cell as tall as the line's two rows whether a piece is shown or not, so the
+   board never moves as one comes and goes */
+.bu-keys{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;min-height:22px}
+.sg-board > .sb-cap,.sg-board > .sb-pc{min-height:60px}
+.sb-pc[hidden]{display:none}
+.bu-name{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:-8px 0;padding:0 4px 0 0;border:0;background:none;color:var(--ink);
+  font:400 clamp(20px,2vw,24px)/1.2 var(--kai);cursor:pointer}
+.bu-name .bu-top{width:32px;height:32px;flex:none}
+.bu-name .ctx-i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;opacity:.7}
+@media(hover:hover){.bu-name:hover b{text-decoration:underline;text-underline-offset:4px}}
+.bu-n{margin-left:-8px}
+.bu-k{display:inline-flex;align-items:center;gap:6px}
+.bu-k svg{height:16px;width:auto;flex:none;overflow:visible}.bu-k-at{width:34px}.bu-k-gd{width:16px}
+.bu-k :is(path,circle){fill:none;stroke-linecap:round}
+.bu-k-at :is(.ar,circle){stroke:var(--ink);stroke-width:2.2;stroke-dasharray:0.1 3.6}.bu-k-at .ah{fill:var(--ink);stroke:none}
+.bu-k-gd circle{stroke:var(--ink-soft);stroke-width:2.2}
 .sb-line{margin-top:var(--sp-2);display:grid;gap:var(--sp-2)}
 .sb-line[hidden]{display:none}
 .sb-move{margin:0;font-size:var(--fs-ui);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
@@ -296,6 +327,11 @@ ol.talk{list-style:none;margin:clamp(18px,2.4vw,30px) 0 0;padding:0;max-width:11
   .lc-strategy{padding-bottom:0}  /* (that room is the chapter's last space) */
   .sg-board .try-board{width:min(100%,calc(34svh * .81));margin-inline:auto}
   .sb-cap{margin-top:6px;text-align:center;font-size:var(--fs-sm)}
+  .sb-pc{margin-top:6px;justify-content:center;font-size:var(--fs-xs);column-gap:10px;align-content:center}
+  .bu-keys{justify-content:center;column-gap:10px}
+  .sg-board > .sb-cap{align-self:center}
+  .sg-board > .sb-cap,.sg-board > .sb-pc{min-height:52px}
+  .bu-name{font-size:18px;gap:6px}.bu-name .bu-top{width:26px;height:26px}
   .sb-line{justify-items:center}.sb-move{justify-content:center}}
 /* the board's marks: a line's arrows as the play page draws them, numbered; a cannon's jump; a palace; the generals'
    file; each piece's worth */
@@ -351,6 +387,94 @@ ol.talk{list-style:none;margin:clamp(18px,2.4vw,30px) 0 0;padding:0;max-width:11
 @media(hover:hover){.try-hits button:hover{background:var(--xq-hit,rgba(239,228,207,0.16))}}
 .try-hits button:active{background:var(--xq-hit2,rgba(239,228,207,0.28))}
 .try-hits button:focus-visible{outline:3px solid var(--xq-focus,#efe4cf);outline-offset:-2px;border-radius:50%}
+/* --- a piece handled (js/board-ui.js): the same on Play, the boards to try and the strategy board --------------------
+   a piece only looked at (the computer's on Play, any on the strategy board): a dashed halo, hollow dashed rings where
+   it can go, and sights (four ticks) on what it could take */
+.try-field .look{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:6;stroke-dasharray:16 10}
+.try-field .lk{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:5;stroke-dasharray:8 6}
+.try-field .sight .sd{fill:none;stroke:var(--xq-back,#2e1a0a);stroke-width:13;stroke-linecap:round}
+.try-field .sight .sc{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:7;stroke-linecap:round}
+/* how the others answer it (board-ui.js reactions()): each piece of the other side that could take it is ringed in
+   cream dots and, from further than the next point, sends a dotted cream arrow at it (as the advisor draws an attack);
+   each of its own that guards it is ringed in bronze. Each over a dark line of its own, so it reads across the board's
+   lines; told apart by shape and lightness, never by hue */
+.try-field :is(.bu-at,.bu-atr,.bu-gd) :is(path,circle){fill:none;stroke-linecap:round;stroke-linejoin:round}
+.try-field .bu-at .bk .ar{stroke:var(--xq-back,#2e1a0a);stroke-width:5.2;stroke-dasharray:0.1 4.2}
+.try-field .bu-at > .ar{stroke:var(--xq-mark,#efe4cf);stroke-width:2.8;stroke-dasharray:0.1 4.2}
+.try-field .bu-at .bk .ah{fill:var(--xq-back,#2e1a0a);stroke:var(--xq-back,#2e1a0a);stroke-width:2.4}
+.try-field .bu-at > .ah{fill:var(--xq-mark,#efe4cf)}
+.try-field .bu-atr .bk{stroke:var(--xq-back,#2e1a0a);stroke-width:13;stroke-dasharray:0.1 12.5}
+.try-field .bu-atr > :not(.bk){stroke:var(--xq-mark,#efe4cf);stroke-width:7.5;stroke-dasharray:0.1 12.5}
+.try-field .bu-gd .bk{stroke:var(--xq-back,#2e1a0a);stroke-width:10}
+.try-field .bu-gd > :not(.bk){stroke:var(--xq-accent,#dcb873);stroke-width:5}
+/* a press held on a piece: a quiet ring fills round it over the hold (board-ui.js holds(), play-state.js HOLD), shown
+   only once a tap would be over, and then the piece's card opens */
+.hold-ring{position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-50%);opacity:0}
+.hold-ring[hidden]{display:none}
+.hold-ring svg{display:block;width:100%;height:100%;overflow:visible}
+.hold-ring circle{fill:none;stroke-width:3.5}
+.hold-ring .hr-bg{stroke:color-mix(in srgb,var(--xq-mark,#efe4cf) 35%,transparent)}
+.hold-ring .hr-fg{stroke:var(--xq-accent,#dcb873);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:center}
+.hold-ring.filling{animation:hold-show 1ms 120ms forwards}
+.hold-ring.filling .hr-fg{animation:hold-fill var(--hold,450ms) linear forwards}
+@keyframes hold-show{to{opacity:1}}
+@keyframes hold-fill{to{stroke-dashoffset:0}}
+/* the piece's card (board-ui.js pieceCard()): the board's dark note, laid out as a card; on Play it lies in the tray,
+   on the strategy board it is a popover of its own (.bu-pop) */
+.pcard .pc-head{display:flex;align-items:flex-start;gap:var(--sp-3);margin-bottom:6px}
+.pcard .pc-top{width:88px;height:88px;border-radius:50%;flex:none;box-shadow:var(--sh-1)}
+.pcard .pc-name{flex:1;display:grid;gap:var(--sp-1);align-content:start;padding-top:var(--sp-1)}
+.pcard .pc-name b{font:700 18px/1.25 var(--kai)}
+.pcard .say{font-size:40px;color:var(--on-face)}
+/* its character is the character card's button (js/charcard.js): the stack itself, quiet, with the dotted rule every
+   character that opens the card has */
+.pcard .pc-char{display:inline-block;justify-self:start;padding:0;border:0;background:none;color:inherit;cursor:pointer;text-decoration:none;
+  border-bottom:1.5px dotted var(--reading);border-radius:0}
+.pcard .pc-char:focus-visible{outline:2px solid var(--focus-on-dark);outline-offset:3px}
+.pcard .say .py{color:var(--reading)}
+.pcard .say .jp{color:var(--on-face-soft)}
+.pcard .pc-story{font-size:var(--fs-sm);color:var(--on-face-prose)}
+.pcard .pc-story b{color:var(--on-face);font-weight:700}
+.pcard .pc-move{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-3);align-items:start;margin-top:var(--sp-2)}
+.pcard .mg{width:min(120px,34vw);height:auto;display:block}
+.pcard .pc-how{display:grid;gap:6px}
+.pcard .pc-say{display:grid;gap:2px}
+.pcard .pc-say .say{font-size:26px}
+.pcard .pc-gloss{font-size:13.5px;color:var(--on-face-soft)}
+.pcard .pc-rule{font-size:14.5px;color:var(--on-face-prose)}  /* a sentence: running text, 7:1 (design.js FLOOR) */
+/* a narrow card: the column beside the lid's diagram is too narrow for the saying and the rule together (the elephant's
+   and the horse's ran to 300 px there), so the saying stands beside the diagram and the rule runs across under them;
+   on a short phone the head closes up too. A card never scrolls inside itself (play.js fitTray: it grows over the
+   board instead; the strategy board's popover lies beside the board or over it), and this is what lets the longest fit between the bar and the stage's foot at 320 x 568 */
+@media(max-width:480px){
+  .pcard .pc-how{display:contents}
+  .pcard .pc-move{grid-template-areas:"mg say" "rule rule";row-gap:6px}
+  .pcard .pc-move:not(:has(.pc-say)){grid-template-areas:"mg rule"}
+  .pcard .pc-move > .mg{grid-area:mg}
+  .pcard .pc-say{grid-area:say;margin:0}
+  .pcard .pc-rule{grid-area:rule;margin:0}
+}
+@media(max-width:480px) and (max-height:700px),(orientation:landscape) and (max-height:520px){
+  .pcard .pc-head{gap:var(--sp-2);margin-bottom:4px}
+  .pcard .pc-top{width:60px;height:60px}
+  .pcard .pc-name{gap:2px;padding-top:0}
+  .pcard .pc-name b{font-size:16px}
+  .pcard .say{font-size:30px}
+  .pcard .pc-story{line-height:1.42}
+  .pcard .mg{width:100px}
+  .pcard .pc-say .say{font-size:22px}
+  .pcard .pc-gloss{font-size:13px;line-height:1.38}
+}
+/* a phone on its side: the card is as wide as the stage (play.js fitTray), so the name's readings stand beside it */
+@media(orientation:landscape) and (max-height:520px){.pcard .pc-name{grid-auto-flow:column;justify-content:start;align-items:center;column-gap:14px}}
+.adv-link{display:inline-flex;align-items:center;min-height:44px;color:var(--reading);font-size:14.5px}
+.bu-pop{position:fixed;z-index:120;left:8px;top:8px;width:min(400px,calc(100vw - 16px));background:var(--face-lo);color:var(--on-face);
+  border-radius:var(--r-lg);padding:8px 12px 6px;box-shadow:var(--sh-pop);font:var(--fs-ui)/1.45 var(--sans);animation:pop .12s ease-out}
+.bu-pop[hidden]{display:none}
+.bu-pop p{margin:0;max-width:none}
+.bu-pop .adv-x{margin:-6px -10px -6px 0;color:var(--on-face)}
+.bu-pop :is(button,a):focus-visible{outline:2px solid var(--focus-on-dark);outline-offset:2px}
+
 /* the line by the board: every line it can say is laid under the shown one, unseen, so its height never changes */
 .try-say{grid-area:say;display:grid;margin-top:22px}
 .try-say>.try-line{grid-area:1/1;margin:0;font-size:var(--fs-md);color:var(--ink);border-left:3px solid var(--bronze);padding-left:var(--sp-3);max-width:60ch}

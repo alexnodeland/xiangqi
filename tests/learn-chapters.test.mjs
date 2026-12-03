@@ -128,7 +128,7 @@ test("each chapter loads only what it shows", () => {
 test("every link to a chapter goes straight to its page", () => {
   // Meet the … on Learn (the character card), the play page's piece card and its advisor, How to read a move
   assert.match(read("docs/js/charcard.js"), /href="learn-pieces\.html#\$\{id\}"/);
-  assert.match(read("docs/js/play.js"), /href="learn-pieces\.html#\$\{c\.id\}"/);
+  assert.match(read("docs/js/board-ui.js"), /href="learn-pieces\.html#\$\{c\.id\}"/);  // a piece's card, on Play and the strategy board
   assert.match(read("docs/js/advisor.js"), /const card = id => `learn-pieces\.html#\$\{id\}`;/);
   assert.match(read("docs/play.html"), /id="how-read" href="learn-reading\.html"/);
   assert.match(read("docs/print.html"), /<a href="learn-reading\.html">how to read them<\/a>/);

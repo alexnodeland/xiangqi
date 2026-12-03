@@ -56,7 +56,7 @@ test("a tap off the points (between them, on the frame, or off the 3D model's po
   const play3d = readFileSync(new URL("../docs/js/play3d.js", import.meta.url), "utf8");
   assert.match(play, /let b = e\.target\.closest\("button"\);\n  if \(!b\) \{ if \(e\.detail > 0\) offPoint\(\); return; \}/);
   assert.match(play3d, /onTap\(hit \? hit\.x : null, hit \? hit\.y : null\);/, "the model says a tap on no point too");
-  assert.match(play, /onTap: \(x, y\) => \{ if \(swallowed\(\)\) return; if \(x == null\) offPoint\(\); else choose\(x, y, false\); \}/);
+  assert.match(play, /onTap: \(x, y\) => \{ if \(hold\.swallowed\(\)\) return; if \(x == null\) offPoint\(\); else choose\(x, y, false\); \}/);
   // and offPoint() only closes or puts down: it never plays or lifts
   const off = play.slice(play.indexOf("function offPoint()"), play.indexOf("function tellChoice("));
   assert.doesNotMatch(off, /yours\(|tap\(|selected = \{/);
@@ -81,17 +81,28 @@ test("a press held on a piece opens its card and does nothing else; let go soone
   assert.deepEqual(run([down(), { type: "time", t: HOLD }, { type: "move", at: [300, 300] }, { type: "up" }]), ["ring", "card", null, "swallow"]);
   // a press on an empty point is no hold at all: its tap goes on
   assert.deepEqual(run([down(false), { type: "time", t: HOLD }, { type: "up" }]), [null, null, "tap"]);
-  // play.js: the card opens and nothing else; the tap after a hold is swallowed, on the board and the model alike
+  // the hold is every board's (board-ui.js holds()): the card opens and nothing else; the tap after a hold is
+  // swallowed, on the board and the model alike
   const play = readFileSync(new URL("../docs/js/play.js", import.meta.url), "utf8");
-  const ctl = play.slice(play.indexOf("function pressEv(ev)"), play.indexOf("function swallowed()"));
-  assert.match(ctl, /\} else if \(r\.act === "card"\) \{\n    ring\(\)\.hidden = true;\n    const p = pieceAt\(current\(game\), was\.x, was\.y\);\n    if \(p\) openCard\(p\);\n  \}/);
+  const ui = readFileSync(new URL("../docs/js/board-ui.js", import.meta.url), "utf8");
+  const ctl = ui.slice(ui.indexOf("export function holds("), ui.indexOf("  // the tap that ends a hold"));
+  assert.match(ctl, /const r = press\(st, e\), was = st;/, "play-state.js press() decides");
+  assert.match(ctl, /\} else if \(r\.act === "card"\) \{\n      ring\(\)\.hidden = true;\n      open\(was\.x, was\.y\);\n    \}/);
+  assert.match(ctl, /timer = setTimeout\(\(\) => ev\(\{ type: "time", t: performance\.now\(\) \}\), HOLD\);/);
   assert.doesNotMatch(ctl, /selected =|yours\(|choose\(|tap\(/, "a hold never lifts, puts down or plays");
-  assert.match(play, /function onTap\(e\) \{\n  if \(swallowed\(\)\) return;/);
-  assert.match(play, /document\.addEventListener\("click", e => \{ if \(swallowed\(\)\) \{ e\.stopPropagation\(\); e\.preventDefault\(\); \} \}, true\);/,
+  assert.match(ui, /document\.addEventListener\("click", e => \{ if \(swallowed\(\)\) \{ e\.stopPropagation\(\); e\.preventDefault\(\); \} \}, true\);/,
     "the click that ends a hold is caught wherever it lands (the card may open under the finger)");
-  assert.match(play, /onPress: \(x, y, e\) => \{ if \(x != null\) pressAt\(x, y, e\); \}/);
+  // Play's: a hold on a piece while a game is on opens that piece's card, and only that
+  const wire = play.slice(play.indexOf("const hold = holds(field, {"), play.indexOf("});", play.indexOf("const hold = holds(field, {")));
+  assert.match(wire, /ok: \(x, y\) => started && !moving && !line && !!pieceAt\(current\(game\), x, y\),/);
+  assert.match(wire, /card: \(x, y\) => \{ const p = pieceAt\(current\(game\), x, y\); if \(p\) openCard\(p\); \},/);
+  assert.doesNotMatch(wire, /selected =|yours\(|choose\(|tap\(/, "a hold never lifts, puts down or plays");
+  assert.match(play, /function onTap\(e\) \{\n  if \(hold\.swallowed\(\)\) return;/);
+  assert.match(play, /hits\.addEventListener\("pointerdown", e => \{ if \(e\.button === 0\) \{ const b = nearest\(e\); if \(b\) hold\.down\(\+b\.dataset\.x, \+b\.dataset\.y, e\); \} \}\);/);
+  assert.match(play, /onPress: \(x, y, e\) => \{ if \(x != null\) hold\.down\(x, y, e\); \}/);
   // the keyboard's hold: i or Shift+Enter on a piece
-  assert.match(play, /if \(\(e\.key === "i" \|\| e\.key === "I" \|\| \(e\.key === "Enter" && e\.shiftKey\)\) && started/);
+  assert.match(ui, /export const cardKey = e => \(e\.key === "i" \|\| e\.key === "I" \|\| \(e\.key === "Enter" && e\.shiftKey\)\) && !e\.metaKey && !e\.ctrlKey && !e\.altKey;/);
+  assert.match(play, /if \(cardKey\(e\) && started\) \{/);
   // and the board takes the long press as its own: no callout, no selection
   assert.match(readFileSync(new URL("../docs/css/play.css", import.meta.url), "utf8"), /\.play-field\{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none\}/);
 });

@@ -35,19 +35,20 @@
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
 import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=6cd081f23e";
-import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=226a427a61";
-import { HOLD, card as cardOf, closing, focusAfter, hinted as hintedState, look, press, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=74c7dbb76f";
+import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=ea06eb24b9";
+import { closing, focusAfter, hinted as hintedState, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=74c7dbb76f";
 import { ideasOfChoice } from "./advise.js?v=a4a5029a29";
 import * as advisor from "./advisor.js?v=6de2055c59";
 import * as review from "./review.js?v=08c75f8e2c";
 import { hook } from "./charcard.js?v=6cf5a109d0";
+// a piece handled, as on every board (its moves, its card, the hold): board-ui.js
+import { INFO_ICON, cardKey, holds, list, moveMarks, movesOf, pieceCard, stackOf } from "./board-ui.js?v=b2c687d4aa";
 
 const HANS = LANG === "zh-Hans", YUE = LANG === "yue-Hant";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
 const $ = id => document.getElementById(id);
 const field = $("field"), setup = $("setup"), playing = $("playing"), movesEl = $("moves");
 const hintBtn = $("hint"), backBtn = $("back"), newBtn = $("new"), who = $("who");
-const SIGHT = "M-62 -62l20 20M62 -62l-20 20M62 62l-20 -20M-62 62l20 -20";  // four ticks round a piece the shown one could take
 const HOME_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L10 4l7 5.5"/><path d="M5 8.5V16h10V8.5"/></svg>';
 const THINK_MIN = 450;    // ms: the computer's move appears no sooner, so the reader sees it arrive
 
@@ -123,8 +124,6 @@ function build() {
   field.innerHTML = `<svg viewBox="${VIEWBOX}" aria-hidden="true" focusable="false"><defs>${SHADOW}</defs>${grid()}</svg>` +
     `<div class="play3d" hidden></div><div class="try-hits play-hits" role="group"></div>` +
     `<p class="load3d" hidden></p><div class="line-nums" aria-hidden="true"></div>` +
-    `<div class="hold-ring" hidden aria-hidden="true"><svg viewBox="0 0 40 40"><circle class="hr-bg" cx="20" cy="20" r="18"/>` +
-    `<circle class="hr-fg" cx="20" cy="20" r="18" pathLength="100"/></svg></div>` +
     `<button type="button" class="view-home" hidden aria-label="${esc(t("Back to the starting view"))}">${HOME_ICON}</button>`;
   svg = field.querySelector("svg");
   [under, pcs, overEl] = ["g.under", "g.pcs", "g.over"].map(s => svg.querySelector(s));
@@ -135,11 +134,11 @@ function build() {
   hits.innerHTML = html;
   hits.addEventListener("click", onTap);
   hits.addEventListener("keydown", onKey);
-  // a press on a piece held still: its card (pressAt); the long press's own callout, selection and menu are off
-  hits.addEventListener("pointerdown", e => { if (e.button === 0) { const b = nearest(e); if (b) pressAt(+b.dataset.x, +b.dataset.y, e); } });
-  hits.addEventListener("pointermove", e => pressEv({ type: "move", at: [e.clientX, e.clientY] }));
-  hits.addEventListener("pointerup", () => pressEv({ type: "up" }));
-  for (const ev of ["pointercancel", "pointerleave"]) hits.addEventListener(ev, () => pressEv({ type: "cancel" }));
+  // a press on a piece held still: its card (board-ui.js holds()); the long press's own callout, selection and menu are off
+  hits.addEventListener("pointerdown", e => { if (e.button === 0) { const b = nearest(e); if (b) hold.down(+b.dataset.x, +b.dataset.y, e); } });
+  hits.addEventListener("pointermove", e => hold.move(e));
+  hits.addEventListener("pointerup", () => hold.up());
+  for (const ev of ["pointercancel", "pointerleave"]) hits.addEventListener(ev, () => hold.cancel());
   field.addEventListener("contextmenu", e => e.preventDefault());
   // in 3D the buttons stay the keyboard's board, and the point it's on shows on the model
   hits.addEventListener("focusin", e => { const b = e.target.closest("button"); if (view3d) view3d.focus(b ? { x: +b.dataset.x, y: +b.dataset.y } : null); });
@@ -167,13 +166,13 @@ function marks() {
   const pos = current(game), side = toMove(game), l = selected ? look(pos, selected.x, selected.y) : null;
   // a piece to look at: the computer's, or the reader's own when it isn't their move (its moves drawn hollow and dashed)
   const inspect = !!l && (l.piece.side !== you || !yourTurn());
-  const a = l && !inspect ? analyse(pos, selected.x, selected.y) : null;
+  const a = l && !inspect ? movesOf(pos, selected.x, selected.y, ["check", "face"]) : null;
   const g = started && inCheck(pos, side) ? pos.find(p => p.side === side && p.kind === "general") : null;
   const ready = l && shown && shown.why === "hint" && selected.x === shown.m.from.x && selected.y === shown.m.from.y;
   return {
     you, pieces: pos, selected: l ? selected : null, inspect,
     moves: l ? l.moves.map(m => ({ x: m.x, y: m.y, capture: !!m.capture })) : [],
-    crosses: a ? a.blocked.filter(b => b.why === "check" || b.why === "face").map(b => ({ x: b.x, y: b.y, onPiece: !!pieceAt(pos, b.x, b.y) })) : [],
+    crosses: a ? a.crosses : [],
     // the hint's point while its piece is shown: one tap plays it
     hintTo: ready ? { x: shown.m.x, y: shown.m.y, onPiece: !!pieceAt(pos, shown.m.x, shown.m.y) } : null,
     last: game.moves[game.moves.length - 1] || null,
@@ -218,17 +217,8 @@ function draw() {
   if (s.check) {
     hi += `<g class="chk" ${at(s.check.x, s.check.y)}><circle r="58"/><path d="M0 -58v-14M0 58v14M-58 0h-14M58 0h14M-41 -41l-10 -10M41 -41l10 -10M41 41l10 10M-41 41l-10 10"/></g>`;
   }
-  if (s.selected && s.inspect) {  // a piece to look at: a dashed halo, hollow dashed rings, and sights on what it could take
-    lo += `<circle class="look" cx="${X(vx(s.selected.x))}" cy="${Y(vy(s.selected.y))}" r="53"/>`;
-    for (const m of s.moves) {
-      if (m.capture) hi += `<g class="sight" ${at(m.x, m.y)}><path class="sd" d="${SIGHT}"/><path class="sc" d="${SIGHT}"/></g>`;
-      else lo += `<circle class="lk" cx="${X(vx(m.x))}" cy="${Y(vy(m.y))}" r="17"/>`;
-    }
-  } else if (s.selected) {
-    lo += `<g class="sel" ${at(s.selected.x, s.selected.y)}><circle class="halo" r="57.5"/><circle class="gap" r="50.5"/></g>`;
-    for (const m of s.moves) if (m.capture) hi += MARK.target(vx(m.x), vy(m.y)); else lo += MARK.ring(vx(m.x), vy(m.y));
-    for (const c of s.crosses) if (c.onPiece) hi += MARK.cross(vx(c.x), vy(c.y), true); else lo += MARK.cross(vx(c.x), vy(c.y), false);
-  }
+  // the piece shown: lifted, a halo and the lid's symbols; only looked at, a dashed halo, hollow rings and sights
+  if (s.selected) { const m = moveMarks(s, (x, y) => [vx(x), vy(y)]); lo += m.lo; hi += m.hi; }
   if (s.hintTo) {  // the hint's point, in the arrow's bronze: a filled disc, or a wide ring round a piece to take
     if (s.hintTo.onPiece) hi += `<circle class="hto ring" cx="${X(vx(s.hintTo.x))}" cy="${Y(vy(s.hintTo.y))}" r="60"/>`;
     else lo += `<circle class="hto" cx="${X(vx(s.hintTo.x))}" cy="${Y(vy(s.hintTo.y))}" r="21"/>`;
@@ -356,7 +346,7 @@ function label() {
 
 // --- the reader's turn ----------------------------------------------------------------------------------------------
 function onTap(e) {
-  if (swallowed()) return;  // the end of a hold, which opened a card: not a tap
+  if (hold.swallowed()) return;  // the end of a hold, which opened a card: not a tap
   let b = e.target.closest("button");
   if (!b) { if (e.detail > 0) offPoint(); return; }
   // a tap or click (detail > 0; the keyboard's is 0): points can sit closer than a fingertip on a phone, so the target
@@ -408,46 +398,15 @@ function choose(x, y, keyboard) {
   if (keyboard) focusPoint();
 }
 
-// A press held on a piece (play-state.js press(): HOLD ms, still to within a few px) opens the piece's card, either
+// A press held on a piece (board-ui.js holds(): HOLD ms, still to within a few px) opens the piece's card, either
 // side's, lifted or not, and does nothing else: no lift, no put down, no move (Alex, 2026-12-02: "maybe press and hold
-// gives the piece card"). While it's held a ring fills round the piece (.hold-ring); let go sooner and it's the tap it
-// always was. In 3D the model reports its presses the same way (play3d.js onPress).
-let pressSt = null, holdTimer = 0, swallow = 0;
-const ring = () => field.querySelector(".hold-ring");
-function pressAt(x, y, e) {
-  const ok = started && !moving && !line && !!pieceAt(current(game), x, y);
-  pressEv({ type: "down", x, y, piece: ok, at: [e.clientX, e.clientY], t: performance.now() });
-}
-function pressEv(ev) {
-  const r = press(pressSt, ev), was = pressSt;
-  pressSt = r.state;
-  if (r.act === "ring") {
-    const q = pointAt(ev.x, ev.y), f = field.getBoundingClientRect(), el = ring(), d = f.width * 0.1;
-    Object.assign(el.style, { left: `${q.x - f.left}px`, top: `${q.y - f.top}px`, width: `${d}px`, height: `${d}px`, "--hold": `${HOLD}ms` });
-    el.hidden = false;
-    el.classList.remove("filling"); void el.offsetWidth; el.classList.add("filling");
-    clearTimeout(holdTimer);
-    holdTimer = setTimeout(() => pressEv({ type: "time", t: performance.now() }), HOLD);
-  } else if (r.act === "card") {
-    ring().hidden = true;
-    const p = pieceAt(current(game), was.x, was.y);
-    if (p) openCard(p);
-  } else if (r.act) {
-    clearTimeout(holdTimer);
-    ring().hidden = true;
-    if (r.act === "swallow") swallow = performance.now();
-  }
-}
-// the tap that ends a hold, a moment after it (a click, or the model's tap): not a tap
-function swallowed() {
-  if (!swallow) return false;
-  const late = performance.now() - swallow > 600;
-  swallow = 0;
-  return !late;
-}
-// (the card may have opened under the finger, so the click that ends the hold can land anywhere: on the card, or on
-// the page round it, which would close it as a tap elsewhere; it's caught first, wherever it lands)
-document.addEventListener("click", e => { if (swallowed()) { e.stopPropagation(); e.preventDefault(); } }, true);
+// gives the piece card"). While it's held a ring fills round the piece; let go sooner and it's the tap it always was.
+// In 3D the model reports its presses the same way (play3d.js onPress).
+const hold = holds(field, {
+  ok: (x, y) => started && !moving && !line && !!pieceAt(current(game), x, y),
+  at: (x, y) => pointAt(x, y),
+  card: (x, y) => { const p = pieceAt(current(game), x, y); if (p) openCard(p); },
+});
 // the point button nearest a pointer (points can sit closer than a fingertip), or null off the board's points
 function nearest(e) {
   if (!e.target.closest("button")) return null;
@@ -498,36 +457,21 @@ function tellChoice(p) {
 // a piece's plain name for the reader's own pieces: "horse" in English, its own character (傌, 馬) in Chinese
 const KIND_EN = { general: "general", advisor: "advisor", elephant: "elephant", horse: "horse", chariot: "chariot", cannon: "cannon", soldier: "soldier" };
 const plain = q => (EN || !words() ? KIND_EN[q.kind] : W.pieces[q.side][q.kind]);
-const list = items => (EN ? (items.length < 3 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`) : items.join("、"));
 
 // --- the piece card -------------------------------------------------------------------------------------------------
 // what the piece is and how it moves: its top, its name and character with readings, what the top shows, the lid's
-// move diagram, the saying where the guide has one, the rule, and a link to its card in the guide. Every word comes
-// from data/set.json and data/move-guide.json (play-state.js card()).
-const GUIDE_LINK = { general: t("The general in the guide"), advisor: t("The advisor in the guide"), elephant: t("The elephant in the guide"),
-  horse: t("The horse in the guide"), chariot: t("The chariot in the guide"), cannon: t("The cannon in the guide"), soldier: t("The soldier in the guide") };
-const PAGE_LANG = EN ? "en" : HANS ? "zh-Hans" : YUE ? "yue-Hant" : "zh-Hant";
-const stackOf = (text, py, jp) => `<span class="say" lang="${ZH_LANG}" aria-hidden="true">` + [...text].map((c, i) =>
-  `<span class="c"><span class="py">${esc(py[i] || "")}</span><b>${esc(c)}</b><span class="jp">${esc(jp[i] || "")}</span></span>`).join("") + "</span>";
+// move diagram, the saying where the guide has one, the rule, and a link to its card in the guide (board-ui.js
+// pieceCard(), the card every board opens), laid in the tray.
 function openCard(p) {
   if (!p) return;
   if (!DATA || !GUIDE) { say(t("The pieces didn't load. Try reloading the page.")); return; }
-  const c = cardOf(DATA, GUIDE, p.side, p.kind, PAGE_LANG), title = cap(name(p)), end = EN ? "." : "。";
-  const html = `<div class="pc-head">${icon(p, c.top, "pc-top")}` +
-    `<div class="pc-name"><b>${esc(title)}</b><button type="button" class="xc pc-char" lang="${ZH_LANG}" aria-haspopup="dialog" aria-expanded="false" data-c="${esc(c.char)}" data-side="${p.side}" data-kind="${p.kind}">` +
-    `<span class="sr">${esc(c.char)}</span>${stackOf(c.char, [c.pinyin], [c.jyutping])}</button></div>` +
-    `<button type="button" class="adv-x" aria-label="${esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>` +
-    `<p class="pc-story"><b>${esc(t("Top:"))}${SP}${esc(c.top)}${end}</b>${SP}${esc(c.story)}</p>` +
-    `<div class="pc-move">${c.guide ? diagram(c.guide) : ""}<div class="pc-how">` +
-    (c.saying ? `<p class="pc-say"><span class="sr">${esc(c.saying.text)}</span>${stackOf(c.saying.text, c.saying.pinyin, c.saying.jyutping)}<span class="pc-gloss">${esc(c.saying.def)}</span></p>` : "") +
-    `<p class="pc-rule">${esc(c.rule)}</p></div></div>` +
-    `<a class="adv-link" href="learn-pieces.html#${c.id}">${esc(GUIDE_LINK[c.id])}</a>`;
+  const c = pieceCard(p, DATA, GUIDE);
   const el = document.createElement("aside");
   el.className = "adv pcard";
-  el.setAttribute("aria-label", title);
-  el.innerHTML = html;
+  el.setAttribute("aria-label", c.title);
+  el.innerHTML = c.html;
   trayOpen("card", el, null, { x: p.x, y: p.y });
-  announce(`${title}, ${c.char}${end} ${c.rule}`);
+  announce(c.said);
   if (!cues.card) { cues.card = true; keepCues(); }
   render();
 }
@@ -1075,7 +1019,7 @@ function focusPoint() {
 function onKey(e) {
   if (e.key === "Escape" && view && view.kind !== "hint") return;  // the tray's view closes first (its own listener)
   // the keyboard's hold: i (or Shift+Enter) on a piece opens its card, as holding it does
-  if ((e.key === "i" || e.key === "I" || (e.key === "Enter" && e.shiftKey)) && started && !e.metaKey && !e.ctrlKey && !e.altKey) {
+  if (cardKey(e) && started) {
     const b = e.target.closest("button"), p = b && pieceAt(current(game), +b.dataset.x, +b.dataset.y);
     if (p) { e.preventDefault(); openCard(p); }
     return;
@@ -1686,7 +1630,6 @@ function renderCtx() {
   if (k) { const b = hudCtx.querySelector(`[data-k="${k}"]`); if (b) b.focus({ preventScroll: true }); }
 }
 const CLOSE_X = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>';
-const INFO_ICON = '<svg class="ctx-i" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v4.6M10 6.4v.2"/></svg>';
 const VERDICT_WORD = { inaccuracy: t("Inaccuracy"), mistake: t("Mistake"), blunder: t("Blunder") };
 const CTX = {
   flash: () => `<p class="ctx-text ctx-flash">${flash}</p>`,
@@ -1873,10 +1816,10 @@ function load3d() {
     const box = field.querySelector(".play3d");
     loading3d = import("./play3d.js?v=88a7e79898").then(m => m.start(box, {
       root: ROOT, reduced: REDUCE.matches, onFrame: numbers,
-      onTap: (x, y) => { if (swallowed()) return; if (x == null) offPoint(); else choose(x, y, false); },
-      onPress: (x, y, e) => { if (x != null) pressAt(x, y, e); },
-      onPressMove: e => pressEv({ type: "move", at: [e.clientX, e.clientY] }),
-      onPressEnd: up => pressEv({ type: up ? "up" : "cancel" }),
+      onTap: (x, y) => { if (hold.swallowed()) return; if (x == null) offPoint(); else choose(x, y, false); },
+      onPress: (x, y, e) => { if (x != null) hold.down(x, y, e); },
+      onPressMove: e => hold.move(e),
+      onPressEnd: up => (up ? hold.up() : hold.cancel()),
       onProgress: f => { note.textContent = fill(t("Loading the 3D board: {p}%"), { p: Math.round(f * 100) }); },
     })).then(v => { view3d = v; v.draw(marks()); note.hidden = true; return v; }, e => { note.hidden = true; loading3d = null; throw e; });
   }
