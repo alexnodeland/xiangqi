@@ -275,7 +275,10 @@ const SOURCES = {
   "src-credits-josh3d": ["https://makerworld.com/models/153096", "Josh-3D"],
   "src-credits-lxgw-wenkai": ["https://github.com/lxgw/LxgwWenkaiTC", "LXGW WenKai TC"],
   "src-credits-noto": ["https://fonts.google.com/noto", "Noto"],
+  "src-credits-opencc": ["https://github.com/BYVoid/OpenCC", "OpenCC", "Carbo Kuo"],
   "src-credits-freecad": ["https://www.freecad.org/", "FreeCAD"],
+  "src-credits-blender": ["https://www.blender.org/", "Blender Foundation"],
+  "src-credits-threejs": ["https://threejs.org/", "The three.js authors"],
   "xqwlight": ["https://github.com/xqbase/xqwlight", "XQWLight", "Morning Yellow"],
 };
 // every id the page had before it was one list (79ce9b5, the groups; 6a299518, the thanks as one group): each still on
@@ -369,6 +372,18 @@ test("the list keeps every legal fact: the remix's attribution, the engine's GPL
     for (const href of [`${up}vendor/xqwlight-6221733/LICENSE`, `${up}vendor/xqwlight-6221733/README.md`]) assert.ok(xq.includes(`href="${href}"`), `${d}: ${href}`);
     // the fonts' license on each font, the tracings' and the clips' on theirs (the clips: the speaker, the project)
     for (const id of ["src-credits-lxgw-wenkai", "src-credits-noto"]) assert.match(es[id], /<span class="bib-lic"><span class="t">SIL [^<]*1\.1</, `${d}${id}`);
+    // the tools the site is made with (Alex, 2026-12-03), each license as its own repository gives it: three.js's
+    // LICENSE (MIT), OpenCC's and its Python port's (Apache 2.0, the port's home linked), Blender's as released (GPL 3+)
+    const lic = { "": ["MIT", "Apache License 2.0", "GNU GPL, version 3 or later"], "zh-hant/": ["MIT 授權", "Apache 授權 2.0", "GNU GPL 第 3 版或其後版本"],
+      "zh-hans/": ["MIT 授权", "Apache 授权 2.0", "GNU GPL 第 3 版或其后版本"], "yue/": ["MIT 授權", "Apache 授權 2.0", "GNU GPL 第 3 版或之後嘅版本"] }[d];
+    ["src-credits-threejs", "src-credits-opencc", "src-credits-blender"].forEach((id, i) =>
+      assert.ok(es[id].includes(`<span class="bib-lic"><span class="t">${lic[i]}</span></span>`), `${d}${id}: its license, ${lic[i]}`));
+    assert.ok(es["src-credits-opencc"].includes('href="https://github.com/yichen0831/opencc-python"'), `${d}: the port the build runs`);
+    // in the list's order: the model, the fonts and the Simplified pages, the CAD, the renders, the 3D, the engine
+    const made = main.slice(main.indexOf('id="src-credits"'));
+    assert.deepEqual([...made.matchAll(/<li class="bib-e" id="([\w-]+)"/g)].map(m => m[1]), ["src-credits-josh3d",
+      "src-credits-lxgw-wenkai", "src-credits-noto", "src-credits-opencc", "src-credits-freecad", "src-credits-blender",
+      "src-credits-threejs", "xqwlight"], d);
     assert.match(es["src-commons"], /<span class="bib-lic"><span class="t">[^<]+<\/span><\/span>/, d);
     assert.match(es["src-luilui6666"], /Luilui6666[\s\S]*Lingua Libre[\s\S]*<span class="bib-lic"><span class="t">CC0<\/span><\/span>/, d);
     // the set's own, stated once: models, renders and guide text under the deed; the code MIT but for the engine's GPL

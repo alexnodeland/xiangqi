@@ -12,11 +12,11 @@ cite the file it was actually drawn from. src/i18n.py puts the result in the web
 
 The Sources page (docs/sources.html) is the same records gathered (bibliography()), as one list with each source
 named once (SOURCES, below): every source with where it lives, who publishes it, its license where the site reuses
-its material and the uses the site made of it, under two light labels (the references, then what the set is made
-with), and the set's own licenses (OWN). Each use keeps the id its source's entry had in that topic's group before the
-page was one list, so every footnote card in the guide (each source record's "bib") lands on the use it cites, and a
-topic's own old id is on the name of the source most tied to it (TOPICS); src/i18n.py writes the list into
-sources.html.
+its material or is made with it, and the uses the site made of it, under two light labels (the references, then what
+the set is made with), and the set's own licenses (OWN). Each use keeps the id its source's entry had in that
+topic's group before the page was one list, so every footnote card in the guide (each source record's "bib") lands
+on the use it cites, and a topic's own old id is on the name of the source most tied to it (TOPICS); src/i18n.py
+writes the list into sources.html.
 """
 import ast
 import html
@@ -114,10 +114,10 @@ KINDS = [("references", "src-references", "References", None), ("made", "src-cre
 NAMES = {"Wikimedia Commons": "commons", "CUHK character database": "cuhk-forms", "Wiktionary": "wiktionary",
          "Unihan": "unihan", "CUHK Cantonese readings": "cuhk-cantonese", "words.hk": "words-hk",
          "CantoDict": "cantodict", "Taiwan MOE dictionary": "moe", "MDBG": "mdbg"}
-# every source, once, in the page's order: its kind, title, home (none: the title is plain text), who publishes it,
-# its license where the site reuses its material, and its uses, each (topic, what the site took from it): a use's id
-# is src-<topic>-<key>, the id its source's entry had in that topic's group before the page was one list, so every
-# footnote (its record's "bib") and every old link lands on the use it means. "id" overrides the entry's own id
+# every source, once, in the page's order: its kind, title, home (none: the title is plain text), who publishes it, its
+# license where the site reuses its material or is made with it, and its uses, each (topic, what the site took from it):
+# a use's id is src-<topic>-<key>, the id its source's entry had in that topic's group before the page was one list, so
+# every footnote (its record's "bib") and every old link lands on the use it means. "id" overrides the entry's own id
 # (src-<key>), "use_id" the id of a source's one use, "more" adds a sentence of HTML after it (for its links).
 SOURCES = {
     "commons": {
@@ -164,8 +164,12 @@ SOURCES = {
     "luilui6666": {
         "kind": "references", "title": "Luilui6666's recordings", "by": "For Lingua Libre, on Wikimedia Commons",
         "url": None, "licence": "CC0", "uses": []},
-    # the thanks, in the order the model, the fonts, the CAD, the engine (their entries' ids the thanks group's,
-    # their one use's the ids they had before it)
+    # the thanks, in the order the model, the fonts and the Simplified pages, the CAD, the renders, the 3D, the engine
+    # (their entries' ids the thanks group's, their one use's the ids they had before it). Each license was read from
+    # the project's own repository (2026-12-03): three.js's LICENSE, OpenCC's (and its Python port's, the one the
+    # build runs: opencc-python-reimplemented 0.1.7, yichen0831/opencc-python), and Blender's
+    # release/license/license.md, which gives the program as released (its source files' own SPDX lines say
+    # GPL-2.0-or-later)
     "josh3d": {
         "kind": "made", "id": "src-credits-josh3d", "use_id": "src-model-josh3d", "title": "Chinese Chess w/magnets!",
         "by": "Josh-3D, on MakerWorld", "url": "https://makerworld.com/models/153096", "licence": "CC BY-NC-SA 4.0",
@@ -182,9 +186,26 @@ SOURCES = {
         "kind": "made", "id": "src-credits-noto", "title": "Noto", "by": "Google", "url": "https://fonts.google.com/noto",
         "licence": "SIL Open Font License 1.1",
         "uses": [("credits", "The site's text, and the lettering printed on the set.")]},  # Noto Sans; Noto Sans CJK
+    # src/i18n.py simplify(): the Simplified pages, from the Traditional
+    "opencc": {
+        "kind": "made", "id": "src-credits-opencc", "title": "OpenCC", "by": "Carbo Kuo (BYVoid)",
+        "url": "https://github.com/BYVoid/OpenCC", "licence": "Apache License 2.0",
+        "uses": [("credits", "Writes the Simplified pages from the Traditional.")],
+        "more": 'Here it runs as <a href="https://github.com/yichen0831/opencc-python">opencc-python</a>, a Python '
+                'port that carries its dictionaries, under the same license.'},
     "freecad": {
         "kind": "made", "id": "src-credits-freecad", "title": "FreeCAD", "url": "https://www.freecad.org/",
         "uses": [("credits", "Builds every piece and the folding board from source.")]},
+    # render/: the renders, the loops (render/animate.py) and the site's models (render/export_glb.py)
+    "blender": {
+        "kind": "made", "id": "src-credits-blender", "title": "Blender", "by": "Blender Foundation",
+        "url": "https://www.blender.org/", "licence": "GNU GPL, version 3 or later",
+        "uses": [("credits", "Renders the set's pictures and loops, and exports the models the site draws in 3D.")]},
+    # js/studio.js, play3d.js, loops.js, pauses.js: from jsDelivr, by each page's import map
+    "threejs": {
+        "kind": "made", "id": "src-credits-threejs", "title": "three.js", "by": "The three.js authors",
+        "url": "https://threejs.org/", "licence": "MIT",
+        "uses": [("credits", "Draws the set in 3D, live and in your colors, across the site.")]},
     # the play page's engine: its menu's About the computer links here (sources.html#xqwlight)
     "xqwlight": {
         "kind": "made", "id": "xqwlight", "title": "XQWLight", "by": "Morning Yellow (xqbase.com)",

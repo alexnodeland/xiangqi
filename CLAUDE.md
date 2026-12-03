@@ -1204,9 +1204,12 @@ site use the custom domain, and `tests/test_site.py` holds that.
   (`refs.KINDS`), from the page head on (its preface of how each kind of fact was checked went too, Alex: "You could
   just get rid of that how it was checked section altogether"; the recordings' entry keeps that a clip plays only once
   checked by ear and that everything else is the device's voice). Every entry has one shape: its name (the link to its
-  home), one quiet line (publisher · license where the site reuses its material, plain text), then its uses, one a
-  line (`uses`: what the site took from it, by topic). Luilui6666's twelve Lingua Libre clips are one entry, each word
-  a link to its Commons page. The set's own licenses (`refs.OWN`, `#licenses`) and the translators' line close it.
+  home), one quiet line (publisher · license where the site reuses its material or is made with it, plain text), then
+  its uses, one a line (`uses`: what the site took from it, by topic). Made with is the model, the fonts and OpenCC
+  (the Simplified pages; the build runs its Python port, opencc-python-reimplemented, linked in its entry), FreeCAD,
+  Blender (the renders, the loops, the site's models), three.js (the 3D, from jsDelivr) and XQWLight, each license read
+  from the project's own repository (Alex, 2026-12-03); FreeCAD's line has no publisher or license yet.
+  Luilui6666's twelve Lingua Libre clips are one entry, each word a link to its Commons page. The set's own licenses (`refs.OWN`, `#licenses`) and the translators' line close it.
   **Old addresses still land:** each use carries the id its source's entry had in that topic's group before the page
   was one list (`src-<topic>-<key>`), so every footnote record's `bib` is unchanged and lands on the use it cites,
   inside the one entry (the entry lit, `:has(:target)`); a clip keeps its `src-recordings-<code points>`, a topic's
