@@ -163,7 +163,9 @@ export const SHOTS = {
       const ss = (a, b, t) => { const u = Math.max(0, Math.min(1, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
       // the set from its light models (lite(), below): a piece here is 25 to 120 pixels across, and the full ones are
       // 7 million triangles a frame (2026-12-02); the chariot taken apart is seen close, and is the full sliced one
-      const B = new THREE.Group(); root.add(B);
+      // the whole set in one group, which the reader turns over in hand at the story's end (hand(), whole)
+      const all = new THREE.Group(); root.add(all);
+      const B = new THREE.Group(); all.add(B);
       const board = zUp(await lite("board")); dress(board); B.add(board);
       const halfB = board.getObjectByName("halfB");
       // each piece's well, its place beside the board, and its point: the k-th of a side and kind in each
@@ -173,7 +175,7 @@ export const SHOTS = {
       const ps = await Promise.all(cells.map(async c => {
         const k = c.side + c.kind, i = seen.get(k) || 0; seen.set(k, i + 1);
         const st = starts.get(k)[i], a = aside[c.side]++;
-        const g = new THREE.Group(), p = zUp(await lite(`${c.side}-${c.kind.toLowerCase()}`)); dress(p); g.add(p); root.add(g);
+        const g = new THREE.Group(), p = zUp(await lite(`${c.side}-${c.kind.toLowerCase()}`)); dress(p); g.add(p); all.add(g);
         // stored upright in half A's wells of the case turned trays up (x mirrored); beside it on the table, red to the
         // left and black to the right, four by four; on its point on the face of the board standing on its feet
         const well = [-c.x, c.y, T - WELL_D + PIECE_H / 2, 0];
@@ -245,9 +247,14 @@ export const SHOTS = {
         [5.85, [XT[0] + 0.022, XT[1] - 0.124, XT[2] + 0.067], XT, 45], [6, [...orbit(0)], [0, 0, 0], 45]];
       const lerp3 = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f);
       let tilt = 0, yaw = 0, over = 0;
+      // the whole set in the reader's hand at the story's end: turned about the table by turn radians (the camera goes
+      // round, so the light and the shadow keep to the viewer as everywhere), over (0 to 1: on its back, resting on the
+      // pieces' tops, which the magnets hold), and seen closer by zoom (the lens)
+      let turn = 0, flipped = 0, zoom = 1;
       return {
         frame: f => {
           const t = (f - 1) / 100;
+          all.rotation.x = 0; all.position.z = 0;  // the reader's turn over comes last, on the set as the story places it
           halfB.rotation.x = -Math.PI * (1 - ss(0.15, 0.95, t));
           const flip = ss(2.36, 2.64, t);  // brief: on edge for a moment
           B.rotation.set(0, Math.PI * (1 + flip), 0);
@@ -266,19 +273,32 @@ export const SHOTS = {
           const held = ss(5.32, 5.42, t) - ss(5.8, 5.88, t);
           X.P.at(Math.max(0, Math.min(1, (t - 5.3) / 0.56)), { over: over * held, spin: yaw * held });
           colour(t);
+          // the set turned over whole about its width, and set down on the table again (lifted clear as it turns)
+          all.rotation.x = Math.PI * flipped;
+          if (flipped) { all.updateMatrixWorld(true); box.setFromObject(all); all.position.z = -box.min.y; }
+          tilt = Math.max(tilt, Math.abs(Math.sin(Math.PI * flipped)));
         },
         // the board on edge as it turns over throws its shadow far: shorter and lighter then
         shadow: () => 1 - 0.8 * tilt,
         marks: () => X.P.marks(),
-        /** The chariot held aside (Build): turned by yaw radians, and over (1) or not (0). */
-        hand: (y, o) => { yaw = y; over = o; },
+        /** The chariot held aside (Build): turned by yaw radians, and over (1) or not (0); or, whole, the set in hand at
+         * the story's end: turned by y radians, over by o (0 to 1), seen z times closer. */
+        hand: (y, o, z = 1, whole = false) => { if (whole) { turn = y; flipped = o; zoom = z; } else { yaw = y; over = o; } },
         camera: f => {
           const t = (f - 1) / 100;
-          if (t >= 6) { const a = (t - 6) * 2.2; return { loc: orbit(a), tgt: [0, 0, 0], lens: 45 }; }
-          let i = 0;
-          while (i < views.length - 2 && views[i + 1][0] <= t) i++;
-          const [ta, la, ga, na] = views[i], [tb, lb, gb, nb] = views[i + 1], u = ss(ta, tb, t);
-          return { loc: lerp3(la, lb, u), tgt: lerp3(ga, gb, u), lens: na + (nb - na) * u };
+          let c;
+          if (t >= 6) { const a = (t - 6) * 2.2; c = { loc: orbit(a), tgt: [0, 0, 0], lens: 45 }; } else {
+            let i = 0;
+            while (i < views.length - 2 && views[i + 1][0] <= t) i++;
+            const [ta, la, ga, na] = views[i], [tb, lb, gb, nb] = views[i + 1], u = ss(ta, tb, t);
+            c = { loc: lerp3(la, lb, u), tgt: lerp3(ga, gb, u), lens: na + (nb - na) * u };
+          }
+          if (turn || zoom !== 1) {  // the reader's hand: round the target about the table's up, and a longer lens
+            const [x, y, z] = c.loc.map((v, i) => v - c.tgt[i]), cs = Math.cos(turn), sn = Math.sin(turn);
+            c.loc = [c.tgt[0] + x * cs - y * sn, c.tgt[1] + x * sn + y * cs, c.tgt[2] + z];
+            c.lens *= zoom;
+          }
+          return c;
         },
       };
     },
@@ -732,8 +752,9 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
       const m = motion.marks(), at = v => { const p = v.clone().project(camera); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; };
       return { disc: at(m.disc), magnet: at(m.magnet), k: m.k };
     },
-    /** A piece the reader holds (the shot's own, if it has one): turned by yaw radians, and over or not. */
-    hand(yaw, over) { if (motion.hand) { motion.hand(yaw, over); draw(F); } },
+    /** A piece the reader holds (the shot's own, if it has one): turned by yaw radians, and over or not; with zoom and
+     * whole, the shot's whole object (the story's set at its end), seen zoom times closer. */
+    hand(yaw, over, zoom = 1, whole = false) { if (motion.hand) { motion.hand(yaw, over, zoom, whole); draw(F); } },
     /** The scene as drawn, for a still's passes (src/story_posters.py, which keeps the drawing): null otherwise. */
     inside: keep ? { scene, renderer: r, camera, catcher, slotMat } : null,
     /** Give it all back: geometry, materials, the room's light, and the context itself. */

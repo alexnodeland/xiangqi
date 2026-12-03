@@ -99,7 +99,9 @@ function measure() {
   const first = spans[0], seen0 = halves[0].top + halves[0].h * 0.25 - vh;
   const lead = first && first.y0 > Math.max(0, seen0) + 1 ? { y0: Math.max(0, seen0), y1: first.y0, a: first.a, b: first.a + LEAD } : null;
   if (lead) first.a = lead.b;
-  G = { vh, nav, line, halves, spans, lead, close: closing(spans, halves, nav, foot, y, over && end) };
+  const close = closing(spans, halves, nav, foot, y, over && end);
+  // the story's end: the set at rest (centered over the colophon where it closes), from where it is the reader's (hand)
+  G = { vh, nav, line, halves, spans, lead, close, rest: close ? close.y1 : foot };
 }
 // --- the close (Alex, 2026-12-02: on a wide screen the board at the foot "should be centered at least"; on a phone "make
 // the bottom of the home screen more similar to what happens on the desktop"). On a wide screen the set has turned its
@@ -134,7 +136,9 @@ function closing(spans, halves, nav, foot, y, end) {
   const stageBox = el.offsetParent && el.offsetParent.getBoundingClientRect(), wrap = el.parentElement.getBoundingClientRect();
   if (!stageBox) return null;
   const h = halves[i], at = Math.min(Math.max(h.top, foot + nav), h.bottom - h.h) - foot;  // the stage's top at the foot
-  const f = document.querySelector(".site-foot"), under = Math.min(tallest, f ? f.getBoundingClientRect().top + y - foot : tallest);
+  // what's under the set at the foot: the colophon, or the row of the reader's controls over it (.hands)
+  const f = document.querySelector(".hands") || document.querySelector(".site-foot");
+  const under = Math.min(tallest, f ? f.getBoundingClientRect().top + y - foot - (f.matches(".hands") ? 8 : 0) : tallest);
   const w = el.offsetWidth, ht = el.offsetHeight, room = under - nav;
   const dx = (wrap.left + wrap.right) / 2 - (stageBox.left + el.offsetLeft + w / 2);
   if (wide.matches) return { el, y0: last.y1, y1: foot, k: -1, dx,
@@ -268,7 +272,7 @@ const draw = () => {
       s.el.classList.add("is-in");
     }
   }
-  hand.update();
+  hand.update(y);
   if (swept && sweepSpan) swept.classList.toggle("away", T > sweepSpan[0] && T < sweepSpan[1]);
 };
 // the set's WebGL given back once no stage has been within half a screen for a moment (the colophon), and built again
@@ -325,38 +329,104 @@ function leaders(el, l) {
   }
 }
 
-// --- a hand on the chariot (Build): while it's held aside the reader turns it, by a sideways drag on the set (a
-// vertical one still scrolls the page), by the arrow keys on Turn it over, or turns it over with that button (WCAG
-// 2.5.7: nothing needs a drag). Scrolling carries the story on; turning only turns the piece --------------------------
+// --- a hand on the set. Two holds, one machinery: the chariot held aside in Build's part, and the whole set at the
+// story's end (Alex, 2026-12-02: "when you're scrolled all the way to the bottom, the model then becomes manipulable…
+// and when you start to scroll back up, it swings back into the correct position and locks into the animations for
+// everything above"). Each is a pose (turned, over, closer) the reader moves: a sideways drag (with a little run-on as
+// it's let go), the buttons (Turn it over; at the end the row of round ones under the set), the arrow keys on them, and
+// at the end a pinch, or the wheel or a trackpad's pinch with ctrl or ⌘ (a plain wheel scrolls the page). A vertical
+// swipe on the set always scrolls the page (touch-action: pan-y): only a pinch or a sideways drag is the set's. The end's
+// pose eases home (about 350 ms) the moment the reader scrolls up from the foot, and the scroll has the set again; back
+// at the foot it is theirs again. WCAG 2.5.7: nothing needs a drag ---------------------------------------------------
 const hand = (() => {
   const row = document.querySelector("p.hand"), btn = document.getElementById("handTurn");
-  let yaw = 0, over = 0, to = [0, 0], tween = 0, held = false;
-  const set = () => live && live.l.hand(yaw, over);
-  const glide = () => {
-    cancelAnimationFrame(tween);
-    if (reduced) { [yaw, over] = to; set(); return; }
-    const from = [yaw, over], t0 = performance.now();
-    const step = now => {
-      const k = Math.min(1, (now - t0) / 380), e = 1 - (1 - k) ** 3;
-      yaw = from[0] + (to[0] - from[0]) * e; over = from[1] + (to[1] - from[1]) * e;
-      set();
-      if (k < 1) tween = requestAnimationFrame(step);
+  const box = document.querySelector(".hands");
+  const Z = [0.7, 2.2];  // how far out and in the end's set is seen (closer, its square's soft edge cuts the board)
+  const pose = whole => ({ yaw: 0, over: 0, zoom: 1, to: [0, 0, 1], whole, tw: 0 });
+  const piece = pose(false), all = pose(true);
+  let mode = null, spin = 0, cued = false, cueOff = 0;  // mode: "piece" while the chariot is held aside, "set" at the end
+  const now = () => mode === "piece" ? piece : mode === "set" ? all : null;
+  const apply = p => live && live.l.hand(p.yaw, p.over, p.zoom, p.whole);
+  const near = z => Math.max(Z[0], Math.min(Z[1], z));
+  const glide = (p, ms = 380) => {
+    cancelAnimationFrame(p.tw); cancelAnimationFrame(spin);
+    if (reduced) { [p.yaw, p.over, p.zoom] = p.to; apply(p); return; }
+    const from = [p.yaw, p.over, p.zoom], t0 = performance.now();
+    const step = t => {
+      const k = Math.min(1, (t - t0) / ms), e = 1 - (1 - k) ** 3;
+      p.yaw = from[0] + (p.to[0] - from[0]) * e; p.over = from[1] + (p.to[1] - from[1]) * e; p.zoom = from[2] + (p.to[2] - from[2]) * e;
+      apply(p);
+      if (k < 1) p.tw = requestAnimationFrame(step);
     };
-    tween = requestAnimationFrame(step);
+    p.tw = requestAnimationFrame(step);
   };
+  // home: the story's own pose, the shorter way round
+  const home = () => {
+    const a = ((all.yaw % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI) - Math.PI;
+    all.yaw = a; all.to = [0, 0, 1]; glide(all, 350);
+  };
+  const touched = () => { if (box && box.classList.contains("cue")) { clearTimeout(cueOff); box.classList.remove("cue"); } };
+  const act = {
+    left: p => { p.to[0] -= Math.PI / 6; glide(p); }, right: p => { p.to[0] += Math.PI / 6; glide(p); },
+    over: p => { p.to[1] = p.to[1] ? 0 : 1; glide(p, p.whole ? 560 : 380); },
+    in: p => { p.to[2] = near(p.to[2] * 1.25); glide(p, 220); }, out: p => { p.to[2] = near(p.to[2] / 1.25); glide(p, 220); },
+    home: () => home(),
+  };
+  const keys = { ArrowLeft: "left", ArrowRight: "right" };
   if (btn) {
-    btn.addEventListener("click", () => { if (!held) return; to = [to[0], to[1] ? 0 : 1]; glide(); });
-    btn.addEventListener("keydown", e => {
-      const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-      if (d === undefined || !held) return;
-      e.preventDefault();
-      to = [to[0] + d * Math.PI / 6, to[1]]; glide();
-    });
+    btn.addEventListener("click", () => { if (mode === "piece") act.over(piece); });
+    btn.addEventListener("keydown", e => { const k = keys[e.key]; if (!k || mode !== "piece") return; e.preventDefault(); act[k](piece); });
   }
-  let x0 = null;
-  const down = e => { if (!held) return; x0 = e.clientX; e.currentTarget.setPointerCapture?.(e.pointerId); };
-  const move = e => { if (x0 === null) return; to[0] += (e.clientX - x0) * 0.012; x0 = e.clientX; yaw = to[0]; set(); };
-  const up = () => { x0 = null; };
+  if (box) {
+    box.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b && mode === "set") { touched(); act[b.dataset.act](all); } });
+    box.addEventListener("keydown", e => { const k = keys[e.key]; if (!k || mode !== "set" || !e.target.closest("[data-act]")) return; e.preventDefault(); touched(); act[k](all); });
+  }
+  // a sideways drag turns it, and runs on a little as it's let go (slowing over about half a second)
+  const ptrs = new Set();
+  let x0 = null, v = 0, tl = 0;
+  const down = e => {
+    if (!now()) return;
+    ptrs.add(e.pointerId);
+    if (ptrs.size > 1) { x0 = null; return; }  // two fingers: a pinch
+    cancelAnimationFrame(spin); x0 = e.clientX; v = 0; tl = e.timeStamp;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* a pointer already gone */ }
+  };
+  const move = e => {
+    const p = now();
+    if (x0 === null || !p) return;
+    const d = (e.clientX - x0) * 0.012, dt = Math.max(1, e.timeStamp - tl);
+    x0 = e.clientX; tl = e.timeStamp; v = 0.7 * d / dt + 0.3 * v;
+    cancelAnimationFrame(p.tw); p.yaw += d; p.to[0] = p.yaw; apply(p); touched();
+  };
+  const up = e => {
+    ptrs.delete(e.pointerId);
+    const p = now();
+    if (x0 === null) return;
+    x0 = null;
+    if (!p || reduced || e.type === "pointercancel" || e.timeStamp - tl > 80 || Math.abs(v) < 4e-4) return;
+    let last = performance.now(), w = v;
+    const step = t => {
+      const dt = t - last; last = t; w *= Math.exp(-dt / 170);
+      if (now() !== p || Math.abs(w) < 2e-5) return;
+      p.yaw += w * dt; p.to[0] = p.yaw; apply(p);
+      spin = requestAnimationFrame(step);
+    };
+    spin = requestAnimationFrame(step);
+  };
+  // a pinch (touch: two fingers on the set; Safari's own gesture events too), or the wheel with ctrl or ⌘ (a trackpad's
+  // pinch, and Firefox's): closer or further, within Z; nothing else stops the page's own scroll
+  let pinch = null, g0 = 1;
+  const span = ts => Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY) || 1;
+  const zoomTo = z => { cancelAnimationFrame(all.tw); all.zoom = all.to[2] = near(z); apply(all); touched(); };
+  const tstart = e => { if (mode !== "set" || e.touches.length !== 2) return; e.preventDefault(); pinch = { d: span(e.touches), z: all.zoom }; x0 = null; };
+  const tmove = e => { if (!pinch || e.touches.length !== 2) return; e.preventDefault(); zoomTo(pinch.z * span(e.touches) / pinch.d); };
+  const tend = e => { if (e.touches.length < 2) pinch = null; };
+  const gstart = e => { if (mode !== "set") return; e.preventDefault(); g0 = all.zoom; };
+  const gchange = e => { if (mode !== "set") return; e.preventDefault(); if (!pinch) zoomTo(g0 * e.scale); };
+  const wheel = e => {
+    if (mode !== "set" || !(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault(); zoomTo(all.zoom * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.06 : 0.01)));
+  };
   return {
     start(canvas) {
       if (row) row.hidden = false;
@@ -364,11 +434,28 @@ const hand = (() => {
       canvas.addEventListener("pointermove", move);
       canvas.addEventListener("pointerup", up);
       canvas.addEventListener("pointercancel", up);
+      const active = { passive: false };  // only while the canvas takes events at all (held): otherwise taps pass it by
+      canvas.addEventListener("touchstart", tstart, active);
+      canvas.addEventListener("touchmove", tmove, active);
+      canvas.addEventListener("touchend", tend);
+      canvas.addEventListener("touchcancel", tend);
+      canvas.addEventListener("gesturestart", gstart, active);
+      canvas.addEventListener("gesturechange", gchange, active);
+      canvas.addEventListener("wheel", wheel, active);
     },
-    update() {
-      held = T > 5.36 && T < 5.84;
-      if (btn) btn.setAttribute("aria-disabled", String(!held));
-      if (live) live.canvas.classList.toggle("held", held);
+    /** Who holds the set at y: the chariot's window of the timeline, or the story's end (the set at rest, centered). */
+    update(y) {
+      const was = mode;
+      mode = !live ? null : T > 5.36 && T < 5.84 ? "piece" : G && y >= G.rest - 6 ? "set" : null;
+      if (btn) btn.setAttribute("aria-disabled", String(mode !== "piece"));
+      if (live) live.canvas.classList.toggle("held", !!mode);
+      if (was === mode) return;
+      if (was === "set") home();  // scrolled up from the foot: back to the story's pose, and the scroll has it again
+      if (box) {
+        box.classList.toggle("on", mode === "set");
+        if (mode === "set" && !cued) { cued = true; box.classList.add("cue"); cueOff = setTimeout(touched, 6000); }
+        if (mode !== "set" && box.contains(document.activeElement)) document.activeElement.blur();
+      }
     },
   };
 })();
@@ -417,7 +504,7 @@ async function build() {
   const my = gen;
   const ROOT = document.documentElement.dataset.root || "";
   cells = cells || fetch(ROOT + "renders/fold/cells.json").then(r => r.json());
-  const [{ stand, SWEEP }, L, c] = await Promise.all([import("./loops.js?v=bb5bd21051"), look(), cells]);
+  const [{ stand, SWEEP }, L, c] = await Promise.all([import("./loops.js?v=9518eb0c3c"), look(), cells]);
   if (my !== gen) return;
   // while the set wears the studio's other colorways, from the first wipe out of the reader's own to the last back in
   sweepSpan = [SWEEP[0] + SWEEP[1] * SWEEP[2], SWEEP[0] + SWEEP[1] * (L.sweep.length + 1)];
@@ -530,7 +617,7 @@ if (stage) {
     const fold = el.dataset.shot === "fold";  // its pieces in their wells (the cells), as the story's
     if (fold) cells = cells || fetch((document.documentElement.dataset.root || "") + "renders/fold/cells.json").then(r => r.json())
       .catch(e => { cells = null; throw e; });
-    const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=bb5bd21051"), look(), fold ? cells : null]);
+    const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=9518eb0c3c"), look(), fold ? cells : null]);
     if (my !== tok) return;
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");

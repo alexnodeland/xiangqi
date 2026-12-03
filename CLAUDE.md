@@ -192,7 +192,21 @@ site use the custom domain, and `tests/test_site.py` holds that.
     doesn't travel: it dissolves out of the stage and back in at its rest. No words are left at the foot: just the set
     turning its last turn over the colophon. Once Build's words lie wholly under the stage's ground (which lets taps
     through) they take no tap (`pointer-events`), so a touch in the air over the set can't follow an unseen link; the
-    keys and the reading order keep them. The camera's poses are in the shot
+    keys and the reading order keep them. **Then the set is the reader's** (Alex,
+    2026-12-02: "when you're scrolled all the way to the bottom, the model then becomes manipulable… and when you start
+    to scroll back up, it swings back into the correct position and locks into the animations for everything above"):
+    from the story's end (`G.rest`: the close's end, or the page's foot) story.js `hand` (one machinery with the
+    chariot's) holds the whole set: a sideways drag turns it with a little run-on, a pinch (touch events; Safari's
+    gesture events) or the wheel with ctrl or ⌘ brings it closer (0.7x to 2.2x; a plain wheel scrolls the page), and a
+    row of `.round-btn`s under it, inside Build's chapter (`#build > .hands`, so the chapter stays its half's last
+    child), turns it left or right, turns it over, zooms (not on a coarse pointer: there's the pinch) and resets it;
+    it fades in only then (keyboard-reachable only then) with "Turn it in your hand." the first time, and the close's
+    room ends above it. A vertical swipe on the set always scrolls the page (`canvas.held`, `touch-action: pan-y`).
+    Scrolled up from the foot, it eases home in 350 ms (the shorter way round), the controls fade and the scroll has the
+    set again; at the foot again it's theirs again. loops.js `stand().hand(yaw, over, zoom, whole)`: the story's camera
+    goes round the target (so the light keeps to the viewer), the whole set (`all`) turns over about its width and is
+    set down on the table, and the lens lengthens; nothing new is read from the layout and the canvas keeps its size.
+    With reduced motion there is no live set, so the foot stays a still. The camera's poses are in the shot
     (`views`), in a square frame that every box keeps whole (stand()'s `aspect: 1`, as the stills' `object-fit:
     contain`). **Two halves round the river** (each a `.story-half`; `.story` alone is the Learn card's paragraph): Learn
     and Play in `#story`, the river slab between (nothing ever over it), Design and Build in `.story-b`; each half has its own stage, and the one live canvas moves to the

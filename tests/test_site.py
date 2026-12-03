@@ -684,6 +684,51 @@ def test_story_closes_on_a_phone_as_on_a_wide_screen():
     assert 'c.words.style.pointerEvents = off ? "none" : ""' in play
 
 
+def test_the_set_is_the_readers_at_the_storys_end():
+    """Alex (2026-12-02): "when you're scrolled all the way to the bottom, the model then becomes manipulable, and you
+    can turn it, you could flip it, you can have the controls, you could pinch to zoom, you could zoom out, and then
+    when you start to scroll back up, it swings back into the correct position and locks into the animations for
+    everything above." One hand (js/story.js) holds the chariot in Build's part and the whole set at the story's end
+    (G.rest: the close's end, or the page's foot): a sideways drag with a little run-on, the buttons and arrow keys,
+    and at the end a pinch, Safari's gesture events or the wheel with ctrl or meta (a plain wheel scrolls); a
+    vertical swipe on the set scrolls the page (touch-action: pan-y). Scrolled up from the foot it eases home (350
+    ms, the shorter way round) and the scroll has the set again. loops.js turns the camera round (the light keeps to
+    the viewer), turns the whole set over and sets it down, and lengthens the lens. The controls are round buttons
+    under the set, inside Build's chapter (so the chapter is still its half's last child), hidden from every key and
+    tap until the set is the reader's."""
+    from bs4 import BeautifulSoup
+
+    for page in ("index.html", "zh-hant/index.html", "zh-hans/index.html", "yue/index.html"):
+        soup = BeautifulSoup((DOCS / page).read_text(encoding="utf-8"), "html.parser")
+        half = soup.select_one(".story-b")
+        # Build stays its half's last child (the rules that give it its room are :last-child)
+        assert half.select(":scope > section.chapter")[-1] is half.select(":scope > *")[-1], page
+        box = soup.select_one("#build > .hands")
+        assert box and box.get("role") == "group" and box.get("aria-labelledby") == "handsCue", page
+        acts = [b["data-act"] for b in box.select("button.round-btn[data-act]")]
+        assert acts == ["left", "right", "over", "out", "in", "home"], (page, acts)
+        assert all(b.get("aria-label") and b.get("type") == "button" for b in box.select("button")), page
+        assert box.select_one("#handsCue").get_text(strip=True), page
+    css = (DOCS / "css" / "site.css").read_text(encoding="utf-8")
+    hands = re.search(r"\n\.hands\{([^}]*)\}", css).group(1)
+    assert "opacity:0" in hands and "visibility:hidden" in hands
+    assert ".hands.on{opacity:1;visibility:visible" in css
+    assert "@media(pointer:coarse){.hands :is([data-act=in],[data-act=out]){display:none}}" in css
+    assert ".story-obj > canvas.held{pointer-events:auto;cursor:grab;touch-action:pan-y}" in css
+    js = (DOCS / "js" / "story.js").read_text(encoding="utf-8")
+    at = js.index("const hand = (() => {")
+    hand = js[at:js.index("})();", at)]
+    assert 'G && y >= G.rest - 6 ? "set"' in hand and 'if (was === "set") home();' in hand
+    assert "glide(all, 350)" in hand and "3 * Math.PI) % (2 * Math.PI) - Math.PI" in hand
+    assert 'canvas.addEventListener("touchmove", tmove, active)' in hand and "e.touches.length !== 2" in hand
+    assert "!(e.ctrlKey || e.metaKey)" in hand and '"gesturechange"' in hand
+    assert "getBoundingClientRect" not in hand and "getComputedStyle" not in hand  # nothing read from the layout
+    assert "rest: close ? close.y1 : foot" in js and "hand.update(y);" in css_block(js, "const draw = () => {")
+    loops = (DOCS / "js" / "loops.js").read_text(encoding="utf-8")
+    assert "hand: (y, o, z = 1, whole = false) =>" in loops and "c.lens *= zoom;" in loops
+    assert "all.rotation.x = Math.PI * flipped;" in loops and "all.rotation.x = 0; all.position.z = 0;" in loops
+
+
 def test_every_rule_character_reads_and_opens_a_card():
     """Alex, 2026-12-02, on Learn's rules in a minute: "These should all be underlined and be clickable so that I could
     learn how to say them. It should also have pinyin and Jyutping." Each rule's character is a button with a name, set

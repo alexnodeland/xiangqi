@@ -781,6 +781,18 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
 .hand[hidden]{display:none}
 .hand .hint{font-size:var(--fs-sm);color:var(--ink-soft)}
 .hand .btn[aria-disabled=true]{opacity:var(--disabled);cursor:default;transform:none}
+/* the set in the reader's hand at the story's end (js/story.js hand; Alex, 2026-12-02: "when you're scrolled all the way
+   to the bottom, the model then becomes manipulable"): its controls under it, over the colophon, faded in only while
+   it is theirs (keyboard-reachable then, hidden from every key and tap otherwise), the line the first time; the zoom's
+   buttons only where there's no pinch */
+.hands{position:absolute;left:0;right:0;bottom:6px;z-index:3;display:grid;justify-items:center;gap:6px;padding:0 var(--pad);
+  opacity:0;visibility:hidden;transition:opacity .22s ease-out,visibility 0s .22s}
+.hands.on{opacity:1;visibility:visible;transition:opacity .22s ease-out}
+.hands-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.hands .round-btn{background:var(--bg)}
+.hands-cue{margin:0;font-size:var(--fs-sm);line-height:1.3;color:var(--ink-soft);opacity:0;transition:opacity .3s ease-out}
+.hands.cue .hands-cue{opacity:1}
+@media(pointer:coarse){.hands :is([data-act=in],[data-act=out]){display:none}}
 .poster.s0 i{-webkit-mask-image:url(../img/story/s0-shadow.webp);mask-image:url(../img/story/s0-shadow.webp)}
 .poster.s1 i{-webkit-mask-image:url(../img/story/s1-shadow.webp);mask-image:url(../img/story/s1-shadow.webp)}
 .poster.s2 i{-webkit-mask-image:url(../img/story/s2-shadow.webp);mask-image:url(../img/story/s2-shadow.webp)}
