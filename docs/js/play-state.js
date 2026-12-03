@@ -17,6 +17,8 @@
 //   empty point or off the panel) does. A move read out from a notation inside a view opens over it, and closing it
 //   brings that view back; the hint's whole view closes to the hint's own row, Play it still one tap away; a close
 //   there puts the hint away, and the status shows.
+// - deskState(): what the desk beside a wide board shows, under the score sheet: the view on show, else the context
+//   row's one thing said whole, else the last move read out.
 import { analyse, pieceAt } from "./moves.js?v=6cd081f23e";
 
 /** The piece on (x, y), its legal moves now and the pieces it could take: {piece, moves, threats}, or null. */
@@ -162,6 +164,21 @@ export function closing({ top = null, note = false, hint = false, piece = false 
   if (hint) return "hint";
   if (piece) return "piece";
   return null;
+}
+
+/**
+ * What the desk beside a wide board shows (Alex, 2026-12-03: the score sheet stays there, and under it one place says
+ * whole whatever is up, nothing over anything). top: the kind of the view on show, or null; ctx: the context row's
+ * state (play.js ctxState(): "note", "hint", "flash", "piece", "result", "check", "verdict"), or null; started: a game is
+ * on; moves: the moves played. Returns "review" (the review takes the whole column), "view" (the view on show: a card, a
+ * move read out, the marks, a line), the ctx kind (said whole), "rest" (nothing to say: the last move, read out), "start"
+ * (a game on, no move yet: what to do) or "pre" (before a game: what to do).
+ */
+export function deskState({ top = null, ctx = null, started = false, moves = 0 }) {
+  if (top) return top === "review" ? "review" : "view";
+  if (ctx) return ctx;
+  if (!started) return "pre";
+  return moves ? "rest" : "start";
 }
 
 /**

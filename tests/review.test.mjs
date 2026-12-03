@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { MARGINS, OPENING_PLIES, SYMBOLS, asPlayed, comment, fact, openingOf, punish, purpose, purposeOf, settle, summary, summaryCounts, summaryLine,
+import { MARGINS, OPENING_PLIES, SHAPES, SYMBOLS, asPlayed, comment, countWords, counts, fact, openingOf, punish, purpose, purposeOf, settle, strip, summary, summaryCounts, summaryLine,
   told, verdict, why } from "../docs/js/review.js";
 import { analyse, fromIccs, move, newGame, notation, pieceAt, play } from "../docs/js/moves.js";
 
@@ -442,4 +442,32 @@ test("the end of a game in one line", () => {
   assert.equal(summaryCounts(s, EN), "7 moves: 3 best or good, 2 inaccuracies, 1 mistake (move 5), 1 blunder (move 4).");
   assert.equal(summaryCounts(summary([{ verdict: "best", ply: 1 }]), EN), "1 move: 1 best or good.");
   assert.ok(summaryCounts(s, ZH).length > 5);
+});
+
+// Alex, 2026-12-03, of the ending's counts: "This notice at the end of the game can be made more visual and easier to
+// scan… it's just a blob of text right now." The game as a strip, its quality by shape and fill, never hue (he is
+// red-green colorblind), and the counts as the same sentences one at a time
+test("the game as a strip: one mark per move in order, each verdict its own shape; the counts as the summary says them", () => {
+  const rs = [["good", 0], ["best", 2], ["only", 4], ["inaccuracy", 6], ["mistake", 8], ["blunder", 10], ["good", 12]].map(([verdict, ply]) => ({ verdict, ply }));
+  const st = strip(rs);
+  assert.deepEqual(st.map(m => m.n), [1, 2, 3, 4, 5, 6, 7], "the move record's numbers, in order");
+  assert.deepEqual(st.map(m => m.shape), ["dot", "disc", "dash", "ring", "half", "diamond", "dot"]);
+  assert.deepEqual(st.map(m => m.symbol), ["", "!", "", "?!", "?", "??", ""], "the list's own symbols");
+  // six verdicts, six shapes: none shares one
+  assert.equal(new Set(Object.values(SHAPES)).size, Object.keys(SHAPES).length);
+  for (const v of [...Object.keys(SYMBOLS)]) assert.ok(SHAPES[v], v);
+  // black's moves are numbered as the record numbers them
+  assert.deepEqual(strip([{ verdict: "good", ply: 1 }, { verdict: "blunder", ply: 3 }]).map(m => m.n), [1, 2]);
+  // the counts: best and good together (with both their shapes), none at nought, the flagged moves' plies kept
+  const s = summary(rs), c = counts(s);
+  assert.deepEqual(c.map(x => [x.kind, x.n]), [["good", 3], ["inaccuracy", 1], ["mistake", 1], ["blunder", 1], ["only", 1]]);
+  assert.deepEqual(c[0].shapes, ["disc", "dot"], "best or good shows the large disc and the small dot");
+  assert.deepEqual(c.find(x => x.kind === "blunder").plies, [10]);
+  assert.deepEqual(counts(summary([{ verdict: "good", ply: 0 }])).map(x => x.kind), ["good"]);
+  // each count in words is the summary's own phrase, singular and plural, in both languages
+  const words = c.map(x => countWords(x, EN));
+  assert.deepEqual(words, ["3 best or good", "1 inaccuracy", "1 mistake", "1 blunder", "1 with no choice"]);
+  const many = counts(summary([["blunder", 0], ["blunder", 2], ["mistake", 4], ["mistake", 6], ["inaccuracy", 8], ["inaccuracy", 10], ["only", 12], ["only", 14]].map(([verdict, ply]) => ({ verdict, ply }))));
+  assert.deepEqual(many.map(x => countWords(x, EN)), ["2 inaccuracies", "2 mistakes", "2 blunders", "2 with no choice"]);
+  for (const x of [...c, ...many]) assert.ok(summaryCounts(summary(rs), EN).includes(countWords(c[0], EN)) && countWords(x, ZH).length > 1);
 });

@@ -10,16 +10,15 @@
    that and nothing else), a ring with spokes (check), an arrow (a hint; dashed for the better move).
    Every color is the token contract's (site.css) or a mix of it.
    ONE SCREEN, ONE DISCLOSURE MODEL. The page is the board and a compact strip, and nothing opens inline or moves the
-   board. The strip's context row says one thing at a time, in a line. What explains something briefly (a piece's
-   card, a move read out, a hint's why, the advisor's whole note) is a POPOVER: the board's dark card, grown from the
-   context-row line it explains and lying over it, so the line is never said twice (up into the column's middle beside
-   a wide board; down over the buttons on a phone; over the half of the board the piece isn't on, on a short phone).
-   A popover is always whole: where it needs more room it grows over the board (play.js fitTray), never scrolling
-   inside itself.
-   A PANEL (the
-   choices, the score sheet, the board's marks, a line or the review) is a sheet in one style: the page's second
-   ground, a head with its title and the ×, sliding in from the right over the column's middle beside a wide board
-   and up from the bottom on a phone. The ending is a card over the board, which it is about. Every one closes the
+   board. On a phone the strip's context row says one thing at a time, in a line. What explains something briefly (a
+   piece's card, a move read out, a hint's why, the advisor's whole note) is a POPOVER: the board's dark card, grown
+   from the context-row line it explains and lying over it, so the line is never said twice (down over the buttons;
+   over the half of the board the piece isn't on, on a short phone). A popover is always whole: where it needs more room
+   it grows over the board (play.js fitTray), never scrolling inside itself. A PANEL (the choices, the score sheet, the
+   board's marks, a line or the review) is a sheet in one style: the page's second ground, a head with its title and
+   the ×, up from the bottom. Beside a wide board one panel stays instead (below): the score sheet, and under it the
+   desk, which says whole what the context row says in a line and in which every view lies, so nothing lies over
+   anything. The ending is a card over the board, which it is about. Every one closes the
    same way: the site's ×, Escape, a tap elsewhere, the focus back to what opened it. */
 .play-band{--glide:420ms;--ease-glide:cubic-bezier(.45,.05,.2,1);
   padding-top:0;padding-bottom:var(--band-y)}
@@ -371,6 +370,10 @@ a.mi{text-decoration:none}
 /* 2D / 3D: in the bar beside a wide board, in the choices and the menu on a phone */
 .menu .menu-style{display:none}
 
+/* the panel (play.html #panel) is a wide screen's: on a phone its parts are the stage's own rows and sheets */
+.panel{display:contents}
+.rv-nav,.rv-moments,.rv-now{display:none}
+
 /* --- the stage: one screen below the site's bar, before a game and during one (svh, so a phone's toolbars coming and
    going don't resize it, or the 3D canvas; dvh on a phone held upright, an app's screen, below). The board's place and size never change from the first frame: only the
    strip's rows trade what they hold (the lede for the context row, the choices' control and Start for the buttons).
@@ -435,6 +438,58 @@ a.mi{text-decoration:none}
 /* the context row's result, once the card is closed: the term, Play again and Review the game */
 .ctx-end{display:flex;align-items:center;gap:var(--sp-2);white-space:normal}
 .ctx-end .btn svg{width:13px;height:13px}
+
+/* --- the game as a strip (Alex, 2026-12-03: the counts were "just a blob of text"; review.js strip() and counts()):
+   one mark per move of the reader's, in order, its verdict told by shape and fill, never by hue (Alex is red-green
+   colorblind): good a small dot, best a large disc, the only move a dash, an inaccuracy a ring, a mistake a ring half
+   filled, a blunder a solid diamond, in the ink of whatever it lies on. The ribbon (the ending's card) is a picture of
+   the whole game in a line or two, its counts beside their shapes with the flagged moves as buttons; the scorecard
+   (the desk's result, the review's head) lays the moves in rows of ten, each a button, the list's symbol under a flagged
+   one, the move under review ringed in bronze. Each opens the review at that move. */
+.gs-ico{display:block;width:20px;height:20px;flex:none;overflow:visible}
+.gs-ico .gs-fill{fill:currentColor}
+.gs-ico .gs-soft{fill:color-mix(in srgb,currentColor 58%,transparent)}
+.gs-ico .gs-edge{fill:none;stroke:currentColor;stroke-width:2.1}
+.gs-ico .gs-dash{fill:none;stroke:color-mix(in srgb,currentColor 58%,transparent);stroke-width:2.4;stroke-linecap:round}
+.gs-ribbon{display:grid;gap:2px;margin:0 0 6px}
+.gs-rrow{display:flex;flex-wrap:nowrap;gap:2px}
+.gs-rrow .gs-ico{flex:0 1 15px;width:15px;height:auto;aspect-ratio:1 / 1;min-width:0}
+.gs-counts{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font:400 var(--fs-sm)/1.3 var(--sans)}
+.gs-counts li{display:flex;align-items:center;gap:6px}
+.gs-counts .gs-shapes{display:flex;gap:1px}
+.gs-counts .gs-ico{width:17px;height:17px}
+.gs-counts b{font:700 19px/1 var(--kai);font-variant-numeric:tabular-nums}
+.gs-counts.gs-with-n li{flex-wrap:wrap;row-gap:3px}
+.gs-counts.gs-with-n .gs-flag{flex-basis:100%;column-gap:3px}  /* (each flagged count a line of its own, its moves after it) */
+.gs-counts.gs-with-n .gs-flag .gs-nums{display:contents}  /* (the moves flow on from the count, and wrap under it) */
+.gs-counts.gs-with-n .gs-flag .gs-w{margin-right:3px}
+.gs-nums{display:flex;flex-wrap:wrap;gap:3px;margin-left:2px}
+.gs-num{min-width:32px;height:30px;padding:0 5px;border:1.5px solid currentColor;border-radius:var(--r-pill);background:none;color:inherit;
+  font:700 var(--fs-sm)/1 var(--sans);cursor:pointer;font-variant-numeric:tabular-nums;opacity:.9}
+@media(hover:hover){.gs-num:hover{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}}
+.gs-card{display:grid;gap:2px;margin:0 0 4px}
+.gs-row{display:grid;grid-template-columns:2.1em repeat(10,minmax(0,1fr));align-items:center}
+.gs-rn{font:400 var(--fs-xs)/1 var(--sans);text-align:right;padding-right:6px;font-variant-numeric:tabular-nums;opacity:.75}
+.gs-mark{display:grid;justify-items:center;align-content:center;gap:1px;height:34px;min-width:0;padding:0;border:0;border-radius:var(--r-sm);
+  background:none;color:inherit;cursor:pointer;transition:background-color var(--t-hand) var(--ease)}
+.gs-mark .gs-sym{font:800 10.5px/1 var(--sans);letter-spacing:-.02em;min-height:10px}
+@media(hover:hover){.gs-mark:hover{background:color-mix(in srgb,currentColor 10%,transparent)}}
+.gs-mark.gs-cur{box-shadow:inset 0 0 0 2px var(--bronze);background:color-mix(in srgb,var(--bronze) 12%,transparent)}
+.gs-mark:focus-visible,.gs-num:focus-visible,.rv-mo:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.ending .gs-mark:focus-visible,.ending .gs-num:focus-visible,.tray .gs-mark:focus-visible{outline-color:var(--focus-on-dark)}
+/* on the ending's card (the face): its counts under the words, across the card */
+.ending .end-strip{grid-column:1 / -1;margin:8px 0 0;padding-top:10px;border-top:1px solid var(--line-18);color:var(--on-face)}
+.ending .end-strip .gs-counts{color:var(--on-face-soft)}
+.ending .end-strip .gs-counts b,.ending .end-strip .gs-nums{color:var(--on-face)}
+/* (a narrow phone: a long game's strip keeps the card whole, the card closing up round it: 360 x 780 holds a 59-move
+   game with 16 flagged moves) */
+@media(max-width:374px){
+  .ending:has(.end-strip){row-gap:2px}
+  .ending .end-strip{margin-top:4px;padding-top:6px}
+  .ending .end-strip .gs-ribbon{margin-bottom:4px}
+  .ending:has(.end-strip) .end-h{font-size:20px}
+  .ending:has(.end-strip) .end-how{font-size:var(--fs-sm)}
+}
 
 /* a phone held upright (any narrow screen but a phone on its side, which has its own block below) is an app's screen,
    exactly as tall as the window below the bar (dvh: it follows the phone's toolbars, so the buttons stay on the
@@ -544,47 +599,188 @@ a.mi{text-decoration:none}
   .game .record.open{transform:none;visibility:visible;transition:transform .2s ease-out}
   .game .record .moves{max-height:none;flex:1;min-height:0}
 }
-/* beside a wide board: the board as tall as the stage at the left (what each side has taken stacked down its left
-   edge), and at its right a column: the title at the top, a quiet middle (where the score sheet, the
-   choices, a card, a note or the review appear), and at its foot by the reader's end of the board the context row,
-   whose move, the buttons and the tools */
+/* beside a wide board (Alex, 2026-12-03: "it's probably okay for the moves list to just be displayed there all the
+   time… we can better use that entire tray for a much better and surfaced experience"): the board as tall as the stage
+   at the left (what each side has taken stacked down its left edge), and at its right a column: the title, then one
+   panel that stays, a sheet lying on the table beside the board, then whose move, and the buttons with 2D / 3D, the
+   marks (?) and the menu (⋯) at their right. The panel holds the score sheet, always there, and under it the desk: the
+   board's face, which says whole the one thing the context row says in a line on a phone (play.js deskState(): the
+   advisor's note, a hint, a piece looked at, check, the verdict, the result; with nothing to say, the last move read
+   out) and in which the tray's views lie (a piece's card, a move read out, the marks, a line). The desk takes what it
+   holds and the sheet keeps the rest, at the least its head and its latest move; nothing lies over anything. Before a
+   game the choices are laid out in the sheet's place; a review takes the whole column (#review, below). */
 @media(min-width:901px) and (min-height:521px),(min-width:1101px){
   .game{--slot-h:calc(var(--stage-h) - 16px);--gap-x:clamp(32px,3vw,56px);--tk-col:clamp(38px,3.2vw,52px);--bh:var(--slot-h);
     justify-content:center;align-items:stretch;column-gap:var(--gap-x);row-gap:10px;
     grid-template-columns:min(calc(var(--bw) + var(--tk-col)),calc(100% - 330px - var(--gap-x))) minmax(300px,420px);
-    grid-template-rows:auto minmax(0,1fr) minmax(var(--ctx-h,64px),auto) auto auto auto;
-    grid-template-areas:"board title" "board dock" "board ctx" "board turn" "board act" "board tools"}
+    grid-template-rows:auto minmax(0,1fr) auto auto;
+    grid-template-areas:"board title" "board panel" "board turn" "board act"}
   .board-slot{height:var(--slot-h);padding-left:var(--tk-col);place-items:start}
   .play-title{align-self:start;padding-top:2px}
-  .lede{align-self:end}
-  /* the tray spans the middle and the context row: its home at the foot, a view over the whole of both */
-  .tray{grid-column:2;grid-row:2 / 4;position:relative;height:auto;display:grid;align-content:end;pointer-events:none}
-  .tray-home{position:relative;inset:auto;min-height:var(--ctx-h,64px);pointer-events:auto}
-  .tray-view{position:absolute;left:0;right:0;top:0;bottom:calc(var(--ctx-h,64px) + 10px);min-height:0;max-height:none;pointer-events:auto}
-  .tray-view.is-pop{top:auto;bottom:0;max-height:100%}
-  .tray-home[aria-hidden=true]{visibility:hidden}
+  .lede{display:none}  /* (the desk says it) */
   .hud-turn{display:flex}
-  .gbar{justify-content:flex-start}
-  .gbar .bar-style{margin-right:auto}
+  .game:not(.on) .hud-turn{display:none}
+  /* the buttons at the row's left, the marks (?) and the menu (⋯) at its right; 2D / 3D in the menu, as on a phone (in
+     English Hint, Take back, 2D / 3D, ? and ⋯ came to 6 px more than the column) */
+  .controls,.pre-act{grid-area:act;justify-self:start;display:flex;flex-wrap:nowrap;gap:var(--sp-2)}
+  .controls .btn{padding:12px 16px}
+  .moves-btn,.setup-btn{display:none!important}
+  .gbar{grid-area:act;justify-self:end;justify-content:flex-end}
+  .gbar .bar-style{display:none!important}
+  .menu .menu-style{display:flex}
   .menu{top:auto;bottom:calc(100% + 6px)}
-  /* the score sheet: from the right, over the middle */
-  .game .record{grid-column:2;grid-row:2;z-index:20;align-self:stretch;display:flex;flex-direction:column;min-height:0;background:var(--ground-2);
-    border-radius:var(--r-lg);box-shadow:var(--sh-pop);padding:10px 12px 8px;visibility:hidden;opacity:0;transform:translateX(18px);
-    transition:transform .2s var(--ease),opacity .2s var(--ease),visibility 0s .2s}
-  .game .record.open{visibility:visible;opacity:1;transform:none;transition:transform .2s var(--ease),opacity .2s var(--ease)}
+  /* the panel: the page's second ground, lying on the table with a soft shadow of its own */
+  .panel{grid-area:panel;display:grid;grid-template-rows:minmax(76px,1fr) minmax(0,auto);grid-template-areas:"sheet" "desk";min-height:0;
+    position:relative;overflow:hidden;background:var(--ground-2);color:var(--ink);border-radius:var(--r-lg);
+    box-shadow:0 0 0 1px var(--obj-edge),0 1px 2px var(--shade-obj-soft),0 14px 30px -16px var(--shade-obj)}
+  /* the score sheet, always there: its head and × are a phone's sheet's (its title stays for the screen reader) */
+  .game .record{grid-area:sheet;position:relative;display:flex;flex-direction:column;min-height:0;padding:2px 12px 4px}
+  .game:not(.on) .record{display:none}
+  .record .rhead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+  .record .rec-x{display:none}
   .game .record .moves{max-height:none;flex:1;min-height:0}
   .moves .mhead{background:var(--ground-2)}
-  /* a move read out under its row, on the panel's own ground-2: set off by the page's ground */
-  .game .record .readout.inline{background:var(--ground)}
-  /* the choices: over the middle, at its foot by the control that opened them */
-  .setup-pop{grid-column:2;grid-row:2;align-self:end;position:relative}
+  .record:has(.reading) .latest-btn{display:none}  /* (the row being read in the desk is the one to see) */
+  /* the choices before a game, laid out in the sheet's place: no dialog, no ×, Start in the buttons' row */
+  .setup-pop{grid-area:sheet;position:relative;z-index:auto;min-height:0;max-height:none;overflow:auto;background:none;box-shadow:none;border-radius:0;padding:10px 14px 12px}
+  .game:not(.on) .setup-pop[hidden]{display:block}
+  .game.on .setup-pop{display:none}
+  .setup-pop .pop-head .adv-x,.setup-pop .go .start{display:none}
+  .setup-pop .seg label > input + span{padding:10px 13px}
   .scrim{display:none!important}
+  /* the desk: the board's face, set in the panel; the context row's home and the tray's views lie in it, one at a time,
+     in its flow (play.js fitTray leaves them be here). It keeps one height while it says a line or two (the last move,
+     a note, a piece, check), so the sheet's edge holds still, and grows for a card, the marks, a read-out or a hint */
+  .tray{grid-area:desk;container:desk / inline-size;position:relative;height:auto;min-height:212px;margin:0 6px 6px;padding:8px 12px 12px;
+    border-radius:var(--r-md);background:var(--face);color:var(--on-face);box-shadow:var(--sh-1);overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
+  .game:not(.on) .tray{min-height:0}
+  .tray-home{position:static;inset:auto;overflow:visible;display:block}
+  .tray-home[aria-hidden=true]{display:none}
+  .tray-view{position:static;inset:auto;min-height:0;max-height:none;overflow:visible;z-index:auto;background:none;box-shadow:none;border-radius:0;padding:0}
+  .tray-view :is(.hinttop,.ro-head,.pc-head,.adv-head),.tray-view :is(.linehead,.linebtns){background:var(--face)}
+  .tray > .sr{top:0;left:0}  /* (the live region, out of the desk's flow) */
+  /* the board's marks in the desk: two to a row, small, every family whole */
+  .tray .keyview .kv-h{margin:0 0 4px;font-size:var(--fs-md)}
+  .tray .keyview .play-key{gap:6px}
+  .tray .keyview .kf-hold{margin:0;font-size:var(--fs-sm)}
+  .tray .keyview .kf-h{margin:0 0 4px;font-size:var(--fs-sm)}
+  .tray .keyview .play-key ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+  .tray .keyview .try-key li{font-size:13px;line-height:1.22;gap:7px}
+  .tray .keyview .try-key svg{width:28px;height:28px}
+  /* what the desk says at home (play.js DESK) */
+  .desk-lede{margin:2px 0;font-size:var(--fs-body);line-height:1.5;color:var(--on-face-prose)}
+  .desk-flash{margin:0;font-size:var(--fs-body);line-height:1.45}
+  .desk-piece{display:flex;align-items:center;gap:12px;padding-top:4px}
+  .desk-piece .ctx-top{width:56px;height:56px}
+  .desk-piece .ctx-body{display:grid;gap:6px}
+  .desk-piece .ctx-text{font-size:var(--fs-body);white-space:normal}
+  .desk-piece .ctx-pc b{font-size:20px;text-decoration-color:var(--reading)}
+  .desk-piece .ctx-sub{font-size:var(--fs-ui);color:var(--on-face-soft);white-space:normal;flex-wrap:wrap}
+  .desk-piece .ctx-sub .tgt{color:var(--on-face)}
+  .desk-hold{margin:12px 0 0;font-size:var(--fs-sm);color:var(--on-face-soft)}
+  .desk-top{display:flex;align-items:center;gap:8px}
+  .desk-top .adv-x{margin:-8px -10px -8px auto;color:var(--on-face)}
+  .desk-kick{margin:0;font:700 var(--fs-sm)/1.3 var(--kai);color:var(--on-face-soft)}
+  .desk-move{display:inline-flex;padding:2px 4px;margin:2px -4px 0;text-decoration:none}
+  .desk-move .say{font-size:40px;color:var(--on-face)}
+  .desk-move .say .py{color:var(--reading)}
+  .desk-move .say .jp{color:var(--on-face-soft)}
+  .desk-hint .hintwhy{margin:8px 0 0;font-size:var(--fs-ui);line-height:1.5;color:var(--on-face-prose)}
+  .desk-hint .hintbtns{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:12px}
+  .desk-hint .btn.small{min-height:44px}
+  .desk-check{display:flex;align-items:center;gap:12px;margin:2px 0 10px}
+  .desk-check .chk-say{font-size:44px;color:var(--on-face)}
+  .desk-check .say .py{color:var(--reading)}
+  .desk-check .say .jp{color:var(--on-face-soft)}
+  .desk-h{margin:0;font:700 var(--fs-body)/1.25 var(--kai)}
+  .hud-ctx .adv{animation:none}
+  .hud-ctx .adv .adv-head .xq-pc{width:32px;height:32px}
+  .hud-ctx .adv-line{font:700 var(--fs-body)/1.4 var(--kai);margin-bottom:6px}
+  .hud-ctx .adv-more{color:var(--on-face-prose)}
+  .hud-ctx .adv-x{margin:-8px -10px -8px auto}
+  .hud-ctx .readout .say{font-size:38px}
+  .desk-result{display:flow-root}
+  .desk-result > .ctx-badge{float:left;margin:2px 14px 6px 0}
+  .desk-result .ctx-badge .say{font-size:44px;color:var(--on-face)}
+  .desk-result .say .py{color:var(--reading)}
+  .desk-result .say .jp{color:var(--on-face-soft)}
+  .desk-result .ctx-end{display:flex;flex-wrap:wrap;gap:var(--sp-2);white-space:normal}
+  .desk-result .btn.dark{background:var(--on-face);color:var(--face);border-color:var(--on-face)}
+  .desk-result .btn.line{color:var(--on-face);border-color:var(--face-edge)}
+  .desk-result .ctx-sub{color:var(--on-face-soft)}
+  .desk-result .gs-card{clear:both;padding-top:10px;margin-top:6px;border-top:1px solid var(--line-18)}
+  /* the hint's and the review's buttons on the face */
+  .tray .btn.ghost{color:var(--on-face);border-color:var(--face-edge)}
   .taken{--tk:min(42px,calc(var(--tk-col) - 6px));right:calc(100% + (var(--tk-col) - var(--tk)) / 2);flex-direction:column;flex-wrap:wrap-reverse;
     max-height:48%;align-content:flex-end}
   .taken .tk + .tk{margin-top:calc(var(--tk) * var(--tk-step))}
   #taken-them{top:2px}
   #taken-mine{bottom:2px;flex-direction:column-reverse}
   #taken-mine .tk + .tk{margin:0 0 calc(var(--tk) * var(--tk-step))}
+  /* the review takes the whole column (play.js #game[data-desk=review]): the strip of every move at its head, its
+     navigator; the flagged moves under it; the move under review at its foot, on the face, over the steps, which lie
+     where the buttons were */
+  .game[data-desk=review]{grid-template-rows:auto minmax(0,1fr);grid-template-areas:"board title" "board panel"}
+  .game[data-desk=review] :is(.hud-turn,.controls,.gbar){display:none}
+  .game[data-desk=review] .panel{grid-template-rows:0 minmax(0,1fr)}
+  .game[data-desk=review] .record{display:none}
+  .game[data-desk=review] .tray{min-height:0;margin:0;padding:8px 12px 12px;background:none;color:var(--ink);box-shadow:none;border-radius:0;overflow:hidden;
+    display:flex;flex-direction:column}
+  .game[data-desk=review] .tray-view{flex:1;min-height:0;display:flex;flex-direction:column}
+  .game[data-desk=review] .linebox{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;color:var(--ink)}
+  .game[data-desk=review] .linebox .line-x{position:absolute;top:6px;right:8px;margin:0;color:var(--ink)}
+  .game[data-desk=review] .linehead{position:static;margin:0;padding:0 40px 0 0;border:0;background:none;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+  .game[data-desk=review] :is(.rv-sum,.rv-move){display:none}
+  .game[data-desk=review] .linestep{flex:none;padding:10px 12px 12px;border-radius:var(--r-md);background:var(--face);color:var(--on-face);box-shadow:var(--sh-1)}
+  .game[data-desk=review] .linestep .nt{color:var(--on-face)}
+  .game[data-desk=review] .linebtns{position:static;flex:none;margin:0;padding:0;background:none;flex-wrap:nowrap}
+  .game[data-desk=review] .linebtns .btn{color:var(--ink);border-color:var(--edge)}
+  .game[data-desk=review] .linebtns #line-next{background:var(--act);color:var(--on-act);border-color:var(--act-edge)}
+  .game[data-desk=review] .linebtns #line-end{margin-left:auto}
+  .rv-nav,.rv-moments,.rv-now{display:block}
+  .rv-nav{flex:none}
+  /* the ending's card has its strip on a wide screen too, so a little wider */
+  .ending{width:min(92%,480px)}
+  .rv-moments{list-style:none;margin:0;padding:6px 0 0;display:grid;align-content:start;gap:2px;flex:1;min-height:0;overflow:auto;
+    overscroll-behavior:contain;border-top:1px solid var(--hairline)}
+  .rv-mo{width:100%;display:grid;grid-template-columns:2em 20px max-content 1.8em minmax(0,1fr);align-items:center;gap:8px;min-height:40px;padding:0 8px;
+    border:0;border-radius:var(--r-sm);background:none;color:var(--ink);font:400 var(--fs-sm)/1.2 var(--sans);text-align:left;cursor:pointer}
+  .rv-mo .rv-mn{color:var(--ink-soft);text-align:right;font-variant-numeric:tabular-nums}
+  .rv-mo .rv-mt{font:700 18px/1 var(--kai);letter-spacing:.04em;white-space:nowrap}
+  .rv-mo .rv-ms{font:800 var(--fs-sm)/1 var(--sans);color:var(--bronze)}
+  .rv-mo .rv-mw{color:var(--ink-soft)}
+  .rv-mo.rv-on{background:var(--ground);box-shadow:inset 3px 0 0 var(--bronze)}
+  @media(hover:hover){.rv-mo:hover{background:var(--ground)}}
+  .rv-kick{margin:0 0 2px;font:700 var(--fs-sm)/1.3 var(--kai);color:var(--on-face-soft)}
+  .rv-big{display:flex;align-items:flex-end;gap:10px}
+  .rv-big .desk-move .say{font-size:40px}
+  .rv-big .rv-sym{font:800 26px/1 var(--sans);color:var(--on-face);margin-bottom:16px}
+  .game[data-desk=review] .linestep .rv-comment{margin:8px 0 0;font-size:var(--fs-ui);line-height:1.5;color:var(--on-face-prose)}
+  .game[data-desk=review] .linestep .rv-btns .btn{color:var(--on-face);border-color:var(--face-edge)}
+  .game[data-desk=review] .gs-counts{margin-top:8px}
+}
+/* a wide screen under 1200 px wide: in a review its × goes back to the game, so the steps keep their row */
+@media(min-width:901px) and (min-height:521px) and (max-width:1199px){
+  .game[data-desk=review] .linebtns #line-end{display:none}
+}
+/* a wide screen under 800 px tall (a 1024 x 768 tablet on its side): during a game whose move takes the title's row,
+   as on a short phone (the title stays for the screen reader), and the review's strip shows three rows at a time,
+   scrolled to the move under review, its counts left to the ending's card */
+@media(min-width:901px) and (min-height:521px) and (max-height:799px){
+  .game.on{grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"board title" "board panel" "board act"}
+  .game.on .play-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .game.on .hud-turn{grid-area:title}
+  .game.on[data-desk=review]{grid-template-rows:auto minmax(0,1fr);grid-template-areas:"board title" "board panel"}
+  .game[data-desk=review] .rv-nav .gs-counts{display:none}
+  .game[data-desk=review] .gs-card{max-height:94px;overflow-y:auto;overscroll-behavior:contain}
+  .game[data-desk=review] .rv-moments{display:none}
+  .game[data-desk=review] .rv-big .desk-move .say{font-size:34px}
+  .game[data-desk=review] .linestep{padding:8px 12px 10px}
+  /* the board's marks in the desk, smaller still, every family whole */
+  .tray .keyview .try-key li{font-size:12.5px;line-height:1.16;gap:6px}
+  .tray .keyview .try-key svg{width:24px;height:24px}
+  .tray .keyview .play-key{gap:4px}
+  .tray .keyview .play-key ul{gap:3px 8px}
 }
 @media(prefers-reduced-motion:reduce){.game .record,.game.on .record{transition:none}.play-field .pc{transition:none}
   .ending,.setup-pop,.tray-view.is-panel{animation:none}}
@@ -609,6 +805,11 @@ button.nt.chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-heig
 .hud-ctx .btn .chev{color:inherit}
 @media(hover:hover){button.nt.chip:hover{border-color:var(--bronze);background:transparent}}
 .hud-ctx{height:100%;display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden;color:var(--ink)}
+/* beside a wide board the context row is the desk's home (play.js DESK): the one thing said whole, in the desk's flow */
+@media(min-width:901px) and (min-height:521px),(min-width:1101px){
+  .hud-ctx{height:auto;display:block;overflow:visible;color:var(--on-face)}
+  .hud-ctx .nt{color:var(--on-face)}
+}
 .hud-ctx p{margin:0}
 .ctx-top{width:34px;height:34px;border-radius:50%;flex:none;box-shadow:var(--sh-1)}
 .ctx-mini{width:20px;height:20px;border-radius:50%;flex:none;box-shadow:var(--sh-0)}

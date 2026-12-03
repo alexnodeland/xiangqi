@@ -41,10 +41,14 @@ export function show({ line, short = "", more = "", title = "", link = null, mar
   el.innerHTML = `${C.icon(side, "ctx-top")}` +
     `<p class="ctx-text"><span class="sr">${C.esc(who)}: </span>${short ? C.esc(short) : title || C.esc(line)}</p>` +
     `<button type="button" class="ctx-more" data-k="why" aria-haspopup="dialog">${C.esc(more ? t("Why") : t("Read"))}${C.chev || ""}</button>`;
-  C.open("note", el, () => { note = null; shows = null; expanded = false; C.close("why"); changed(); });  // whatever closes it, the marks go
+  // the note before goes first (its close clears the state), then this one is the note on show as it opens: beside a
+  // wide board the desk says it whole at once (whole() is its element there, with the same ×) and asks expand() then
+  if (note) C.close("note");
   note = el;
   shows = marks;
   expanded = false;
+  C.open("note", el, () => { note = null; shows = null; expanded = false; C.close("why"); changed(); },  // whatever closes it, the marks go
+    () => wholeEl({ line, more, title, link }, true));
   el.querySelector(".ctx-more").addEventListener("click", () => full({ line, more, title, link }));
   changed();
   C.announce((title ? el.querySelector(".ctx-text").textContent.replace(who + ": ", "") + (C.en ? ". " : "：") : "") + line);
@@ -55,22 +59,35 @@ export function show({ line, short = "", more = "", title = "", link = null, mar
  * the line with its squares, the reasons, the link. Closing it goes back to the context row.
  */
 export function full({ line, more = "", title = "", link = null }) {
+  const el = wholeEl({ line, more, title, link }, true);
+  const mine = !!note;
+  C.open("why", el, () => { if (mine) { expanded = false; changed(); } });
+  if (mine) { expanded = true; changed(); }  // the board shows what the reasons name
+  // its × is the tray's one close (play.js closeOne)
+  C.announce(el.textContent);
+}
+/** The whole of a note as an element, said nowhere yet: who's speaking, the title, the line, the reasons, the link,
+ * and (closable) the site's ×. */
+export function wholeEl({ line, more = "", title = "", link = null }, closable = false) {
   const side = C.you(), who = C.fill(t("Your advisor, {name}"), { name: C.advisor(side) });
   const el = document.createElement("aside");
   el.className = "adv";
   el.setAttribute("aria-label", who);
   el.innerHTML = `<div class="adv-head">${C.icon(side)}` +
     `<span class="adv-who">${C.esc(who)}</span>` +
-    `<button type="button" class="adv-x" aria-label="${C.esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>` +
+    (closable ? `<button type="button" class="adv-x" data-k="close" aria-label="${C.esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button>` : "") + `</div>` +
     (title ? `<p class="adv-title">${title}</p>` : "") +
     `<p class="adv-line">${C.esc(line)}</p>` +
     (more ? `<div class="adv-more">${more}</div>` : "") +
     (link ? `<a class="adv-link" href="${link.href}">${C.esc(link.text)}</a>` : "");
-  const mine = !!note;
-  C.open("why", el, () => { if (mine) { expanded = false; changed(); } });
-  if (mine) { expanded = true; changed(); }  // the board shows what the reasons name
-  // its × is the tray's one close (play.js closeOne)
-  C.announce(el.textContent);
+  return el;
+}
+/** The note on show is read whole (beside a wide board, where the desk says it so): the board marks what its reasons
+ * name, as when its Why is opened. */
+export function expand() {
+  if (!note || expanded) return;
+  expanded = true;
+  changed();
 }
 
 /**

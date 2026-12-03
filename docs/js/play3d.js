@@ -17,7 +17,7 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { BOARD, FACE, GROUPS, PIECE_TOP, PIECE_Y, fill, meshSlot, playView, readDesign, tapPoint, toWorld } from "./board3d.js?v=e29388ab3f";
 import { differs, marksFor, parse } from "./design.js?v=923de9fa09";
-import { pulse } from "./board-ui.js?v=790b9d3a59";
+import { pulse } from "./board-ui.js?v=fd6765d6dd";
 
 // the same three.js and Draco decoder as the landing page and the studio (js/loops.js, js/studio.js)
 const DRACO = "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/";

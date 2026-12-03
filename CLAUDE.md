@@ -818,7 +818,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     where 车 马 炮 are alike, the list's columns and the gloss say the side. The guide's numbering paragraph and How to
     read a move each say once that many books write black's files as 1–9. The list is a score sheet: number | red | black, each move's four characters in columns of one width, a
     column for the review's verdict symbol, the newest move outlined; a tapped row reads out under it in the phone's
-    sheet (one at a time), in the tray beside the board.
+    sheet (one at a time), and in the desk under the sheet beside a wide board, the row marked and kept in view.
   - **The stage** (play.css; the V2 design, 2026-12-01, made one screen on 2026-12-02 at Alex's ask: "read more like a
     single-page application… minimize the vertical scrolling… tuck things into little popovers or slide-overs").
     The page is the board and a compact strip, filling the screen below the site's bar (`100svh`; `100dvh` on a phone held upright) before a game,
@@ -859,19 +859,48 @@ site use the custom domain, and `tests/test_site.py` holds that.
       side's disc, side and level) and Start. A tap on any piece also starts the game (play.js `choose()`).
     - **One disclosure model** (written at the top of play.css; nothing else): what explains something briefly (a
       piece's card, a move read out, a hint's why, the advisor's whole note: play.js `POP`) is a *popover*, the
-      board's dark card, grown from the context-row line it explains and lying over it, so nothing is said twice (up
-      into the column's middle beside a wide board, down over the buttons on a phone and up over the board when that
-      isn't room enough, over the board's other half on a short phone), whole, never scrolling inside. A *panel* (the
-      choices `#setup-pop`, the score sheet `#record`, the board's marks, a line or the review) is a sheet in one
-      style (the page's second ground, a head with its title and the ×), sliding in from the right over the
-      column's middle beside a wide board (the score sheet stays while you play) and up from the bottom on a phone (the
-      choices over a scrim). Everything
+      board's dark card, grown from the context-row line it explains and lying over it, so nothing is said twice (down
+      over the buttons on a phone and up over the board when that isn't room enough, over the board's other half on a
+      short phone), whole, never scrolling inside. A *panel* (the choices `#setup-pop`, the score sheet `#record`, the
+      board's marks, a line or the review) is a sheet in one style (the page's second ground, a head with its title and
+      the ×), up from the bottom on a phone (the choices over a scrim). Beside a wide board neither: the choices and the
+      score sheet are the panel's own, and every view lies in the desk under the sheet (below). Everything
       closes the same way: the site's ×, Escape, a tap elsewhere, the focus back to what opened it (play-state.js
       `focusAfter()`, tested). Nothing opens inline or moves the board.
+    - **Beside a wide board, one panel that stays** (Alex, 2026-12-03: "when I open the moves and then I click on one
+      to get it explained, the windows overlap and I can't read the explanation… it's probably okay for the moves list
+      to just be displayed there all the time"; B of the prototypes, chosen). The column is the title, the panel
+      (`#panel`, a sheet lying on the table: on a phone `display:contents`, its parts the stage's own rows), whose move,
+      and the buttons with 2D / 3D (in the menu under 1200 px), ? and ⋯ at their right; no Moves button. The panel
+      holds the score sheet (`#record`, always there, its latest move kept in view as it gives way) and under it the
+      **desk** (`#tray` on the board's face): it says whole the one thing the context row says in a line on a phone
+      (play-state.js `deskState()`, tested; play.js `DESK`: the advisor's whole note, its marks expanded; the hint with
+      its move's readings, what it's for, Play it and Show the line; a piece looked at with "Hold a piece to read about
+      it"; check with the advisor's How; the verdict as the reader's move read out with its comment; the result with
+      the scorecard; with nothing to say, the last move read out), and the tray's views lie in it, in its flow (a
+      card, a move read out, the marks, a line): neither popovers nor panels there, so nothing lies over anything.
+      The desk keeps one height for a line or two (212 px) and grows for a card, the marks or a read-out; the sheet
+      keeps the rest, at the least its head and latest move (`minmax(76px,1fr)`). It is drawn again only when what it
+      says changes (`deskKey()`), so focus and an open character card hold. Before a game the choices are laid out in
+      the sheet's place (a group, not a dialog; Start in the buttons' row) and the desk says the lede. The advisor's
+      move comes only on Hint (Alex's choice); its notes come unasked. Under 800 px tall (a 1024 × 768 tablet) whose
+      move takes the title's row during a game, as on a short phone, and the card in the 330 px desk takes the phone's
+      arrangement (guide.css `@container desk`). Measured: at 1024, 1280, 1440 and 1920 the board's box is main's,
+      and at 1024 × 768 no card (the red elephant's), no key and no review step scrolls inside.
     - **The end:** a card of the board's face over the board (`#ending`, `renderEnding()`), the board dimmed round
-      it: the result as its mark with its readings, who won, how in a line (`howLine()`), the review's counts, and
-      one row of actions on one grid: Play again (the same side and level, at once), Review, and the score sheet and
-      Take back by their icons. Its × leaves the result, Play again and Review the game in the context row.
+      it: the result as its mark with its readings, who won, how in a line (`howLine()`), how the reader played as a
+      strip, and one row of actions on one grid: Play again (the same side and level, at once), Review, and the score
+      sheet and Take back by their icons. Its × leaves the result, Play again and Review the game in the context row
+      (beside a wide board, in the desk with the scorecard).
+    - **The game as a strip** (Alex, 2026-12-03: the counts were "just a blob of text"; review.js `strip()`,
+      `counts()`, `countWords()`, tested): one mark per move of the reader's, in order, its verdict told by shape and
+      fill, never hue (Alex is red-green colorblind): good a small dot, best a large disc, the only move a dash, an
+      inaccuracy a ring, a mistake a ring half filled, a blunder a solid diamond, inline SVG in the ink they lie on. On
+      the ending's card (phone and wide) the *ribbon*: every move in a line or two (20 at most a line), then the counts
+      beside their shapes (best or good with the disc and the dot), each flagged move's number after its count a
+      button to its review; a short phone or one on its side leaves it to Review, as it left the counts. In the desk's
+      result and at the review's head the *scorecard*: rows of ten, each move a button to its review, the list's
+      symbol under a flagged one, the move under review ringed in bronze. The counts are the summary's own sentences.
     - **No prose on the page** (Alex, 2026-12-02: a move explains itself at a tap, and Learn teaches the notation):
       the score sheet is the moves alone. The ⋯ menu's foot holds two quiet links away from the game, How to read a
       move (`learn-reading.html`) and About the computer (`sources.html#xqwlight`, the engine's entry in the Sources
@@ -892,10 +921,15 @@ site use the custom domain, and `tests/test_site.py` holds that.
     color), its `comment()` in the move's read-out with See the line (the punishing line) and See the better move (the
     engine's line from its choice, each move proved legal), and after an inaccuracy or worse the verdict in the context
     row, Take back then showing the computer's choice as the dashed arrow. At the end Review the game (offered with the
-    advisor on or off) shows `summaryCounts()` (the counts, on the ending's card and at the review's head, which a
-    sentence would grow by a line; Alex's choice) and says `summaryLine()` to screen readers (the same game as a
-    sentence, in the live region), and steps through the reader's moves on the line player; a line opened
-    from a read-out or the review comes back there, and Back says so.
+    advisor on or off) shows `summaryCounts()` at the head of a phone's review (the ending's card has the strip) and
+    says `summaryLine()` to screen readers (the same game as a sentence, in the live region), and steps through the
+    reader's moves on the line player; a line opened from a read-out or the review comes back there, and Back says so.
+    Beside a wide board the review takes the whole column (Alex, 2026-12-03: "another mode of that side panel… takes
+    proper advantage of the size"): the scorecard at its head as its navigator, the counts, the flagged moves (each a
+    button), and at its foot the move under review on the face, its readings large, its symbol, its comment and See the
+    line / See the better move, over the steps (Previous, Next, Back to the game), which lie where the buttons were;
+    under 800 px tall the scorecard shows three rows at a time, scrolled to the move under review, and the counts and
+    the flagged list step aside. A mark of a strip or a flagged move's number opens the review there (`reviewAt()`).
 - **The reader's studio design, everywhere** (`docs/js/design.js`, tested in `tests/design.test.mjs`). The studio
   writes its design through `design.js` `save()`: localStorage `xq-studio` (its link's query string, unchanged) and
   `xq-look`, the design resolved into 2D roles, cached so the next page paints in it from its first frame.

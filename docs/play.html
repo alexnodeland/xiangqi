@@ -30,8 +30,8 @@
 <link rel="stylesheet" href="css/materials.css?v=9aa31fc724">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="js/bar.js?v=1dcf82ae97"></script>
-<link rel="stylesheet" href="css/guide.css?v=b2d7866d15">
-<link rel="stylesheet" href="css/play.css?v=8422f3888d">
+<link rel="stylesheet" href="css/guide.css?v=8859de859e">
+<link rel="stylesheet" href="css/play.css?v=b52dbe891c">
 </head>
 <body>
 <!-- forms: src/i18n.py writes the ancient forms this page draws here, from docs/data/forms.svg --><svg id="xq-forms" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs></defs></svg><!-- /forms -->
@@ -89,6 +89,10 @@
       <button type="button" class="setup-btn" id="setup-btn" aria-controls="setup-pop" aria-expanded="false"><span class="disc red" id="setup-disc" aria-hidden="true"></span><span class="who" id="who"></span><svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button>
       <button type="button" class="btn dark start" id="start"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg><span class="t tl">Start the game</span><span class="t ts">Start</span></button>
     </div>
+    <div class="scrim" id="scrim" hidden></div>
+    <!-- the panel beside a wide board: the choices before a game, then the score sheet, and under it the desk (the tray),
+         which says whole what the context row says in a line on a phone; on a phone its parts are the stage's own rows -->
+    <div class="panel" id="panel">
     <div class="setup-pop" id="setup-pop" role="dialog" aria-labelledby="setup-h" hidden>
       <div class="pop-head"><p class="pop-h" id="setup-h">Your game</p><button type="button" class="adv-x" id="setup-x" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>
       <form class="setup" id="setup">
@@ -112,9 +116,8 @@
           <p class="xq-note"><span class="xq-now">Shown in your studio colors. <a href="studio.html">Change them</a> · <button type="button" class="xq-toggle">Show the original</button></span><span class="xq-was">Shown in the original colors. <button type="button" class="xq-toggle">Show your studio colors</button></span></p></div>
       </form>
     </div>
-    <div class="scrim" id="scrim" hidden></div>
 
-    <!-- the score sheet: a panel (from the right beside a wide board, from the bottom on a phone) -->
+    <!-- the score sheet: a sheet from the bottom on a phone; beside a wide board, always there at the panel's top -->
     <div class="record" id="record">
           <div class="rhead"><h2 class="rh">Moves</h2><button type="button" class="adv-x rec-x" id="record-x" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>
           <p class="mtip" id="mtip" hidden>Tap a move to read it</p>
@@ -137,6 +140,7 @@
           </div>
           <p class="sr" id="tray-live" aria-live="polite"></p>
         </div>
+    </div>
     <div class="playing" id="playing" hidden>
         <div class="hud-turn" id="hud-turn"></div>
         <div class="controls">
@@ -185,7 +189,7 @@
   <nav class="fnav" aria-label="Source"><a href="https://github.com/alexnodeland/xiangqi" data-i18n-skip>GitHub</a><a href="https://github.com/alexnodeland/xiangqi/releases/tag/v0.3.1"><span class="t">Release</span> v0.3.1</a><a href="https://github.com/alexnodeland/xiangqi/issues">Report a print</a><a href="sources.html">Sources &amp; credits</a></nav>
 </div></footer>
 
-<script type="module" src="js/play.js?v=44559011eb"></script>
+<script type="module" src="js/play.js?v=8890a66443"></script>
 <script src="js/terms.js?v=096ebd8b4b" defer></script>
 </body>
 </html>

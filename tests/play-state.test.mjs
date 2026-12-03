@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { HOLD, SLOP, card, closing, focusAfter, hinted, look, press, readings, tap, trayClose, trayOpen, wordsFor } from "../docs/js/play-state.js";
+import { HOLD, SLOP, card, closing, deskState, focusAfter, hinted, look, press, readings, tap, trayClose, trayOpen, wordsFor } from "../docs/js/play-state.js";
 import { allMoves, current, legal, move, newGame, notation, notationParts, opening, outcome, pieceAt, takeBack, toMove } from "../docs/js/moves.js";
 
 const DATA = JSON.parse(readFileSync(new URL("../docs/data/set.json", import.meta.url), "utf8"));
@@ -288,4 +288,51 @@ test("closing gives the focus back: the hint to Hint, the Moves sheet to what op
   // the menu's × is the site's, drawn as every other
   const html = readFileSync(new URL("../docs/play.html", import.meta.url), "utf8");
   assert.match(html, /<div class="menu" id="menu" hidden>\s*<button type="button" class="adv-x menu-x" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5\.5 5\.5l9 9M14\.5 5\.5l-9 9"\/><\/svg><\/button>/);
+});
+
+// Beside a wide board the score sheet stays and the desk under it says whole whatever is up (Alex, 2026-12-03: "the
+// windows overlap and I can't read the explanation"): a view on show first, else the context row's one thing, else the
+// last move read out; the review takes the whole column
+test("the desk says one thing at a time: the view on show, else what the context row says, else the last move", () => {
+  assert.equal(deskState({}), "pre", "before a game: what to do");
+  assert.equal(deskState({ started: true }), "start", "a game on, no move yet");
+  assert.equal(deskState({ started: true, moves: 7 }), "rest", "nothing to say: the last move, read out");
+  for (const k of ["note", "hint", "flash", "piece", "result", "check", "verdict"]) {
+    assert.equal(deskState({ started: true, moves: 7, ctx: k }), k, `the context row's ${k}, said whole`);
+  }
+  // a view on show (a card, a move read out, the marks, a line) wins over the row's state, which comes back when it closes
+  for (const v of ["card", "readout", "key", "line", "hintwhy", "why"]) {
+    assert.equal(deskState({ started: true, moves: 7, ctx: "hint", top: v }), "view", v);
+  }
+  assert.equal(deskState({ started: true, moves: 40, ctx: "result", top: "review" }), "review", "the review takes the whole column");
+  // before a game nothing of a game's is said
+  assert.equal(deskState({ started: false, moves: 0, ctx: null }), "pre");
+});
+
+// The desk says the advisor's note whole at once, so the board must mark what its reasons name at once (advisor.js
+// expand(), which the desk calls while the note opens): the note is the one on show before it opens, or expand() found
+// none and the marks of the reasons never came (found in review, 2026-12-03)
+test("the advisor's note said whole in the desk marks its reasons on the board at once", async () => {
+  const el = () => ({ className: "", innerHTML: "", setAttribute() {}, querySelector: () => ({ addEventListener() {}, textContent: "" }) });
+  globalThis.document ??= {};
+  const created = globalThis.document.createElement;
+  globalThis.document.createElement = el;
+  try {
+    const advisor = await import("../docs/js/advisor.js");
+    const NONE = { rings: [], squares: [], targets: [], arrows: [], crosses: [] };
+    let opened = 0;
+    advisor.init({ t: s => s, fill: (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]), esc: s => s, en: true, you: () => "red", advisor: () => "仕",
+      icon: () => "", announce() {}, close: () => {},
+      // the desk beside a wide board: the note's whole element, and its marks expanded, while it opens
+      open: (kind, _el, _onClose, whole) => { if (kind === "note") { opened++; whole(); advisor.expand(); } } }, () => {});
+    advisor.show({ line: "Your soldier can be taken.", short: "Your soldier", marks: { ...NONE, targets: [{ x: 4, y: 6 }], more: { rings: [{ x: 3, y: 9 }] } } });
+    assert.equal(opened, 1);
+    assert.deepEqual(advisor.marks().rings, [{ x: 3, y: 9 }], "the reasons' piece is ringed as the note opens");
+    assert.deepEqual(advisor.marks().targets, [{ x: 4, y: 6 }]);
+    // a second note replaces the first, which closes first; it too is marked whole at once
+    advisor.show({ line: "Your horse can be taken.", marks: { ...NONE, targets: [{ x: 1, y: 7 }], more: { rings: [{ x: 2, y: 9 }] } } });
+    assert.deepEqual(advisor.marks().rings, [{ x: 2, y: 9 }]);
+  } finally {
+    globalThis.document.createElement = created;
+  }
 });

@@ -442,6 +442,38 @@ export async function reviewGame(game, side, ask, { openings = [], depth = DEPTH
   return out;
 }
 
+/**
+ * The game as a strip (Alex, 2026-12-03: the ending's counts were "just a blob of text"): one mark per reviewed move, in
+ * order, its verdict told by its shape and fill, never by hue (Alex is red-green colorblind): good a small dot, best a
+ * large disc, the only legal move a dash, an inaccuracy a ring, a mistake a ring half filled, a blunder a solid diamond.
+ * [{n (the move's number, moveNumber()), ply, verdict, shape, symbol (the list's own: "!", "?!", "?", "??")}].
+ */
+export const SHAPES = { good: "dot", best: "disc", only: "dash", inaccuracy: "ring", mistake: "half", blunder: "diamond" };
+export function strip(reviews) {
+  return reviews.map(r => ({ n: moveNumber(r.ply), ply: r.ply, verdict: r.verdict, shape: SHAPES[r.verdict], symbol: SYMBOLS[r.verdict] || "" }));
+}
+/**
+ * The counts beside the strip, each with the shapes it counts: [{kind ("good": best and good together, "inaccuracy",
+ * "mistake", "blunder", "only"), n, shapes, plies (the flagged moves', for a mistake or a blunder)}], none at nought.
+ */
+export function counts(s) {
+  return [
+    { kind: "good", n: s.best + s.good, shapes: ["disc", "dot"], plies: [] },
+    { kind: "inaccuracy", n: s.inaccuracy, shapes: ["ring"], plies: [] },
+    { kind: "mistake", n: s.mistake, shapes: ["half"], plies: s.mistakes },
+    { kind: "blunder", n: s.blunder, shapes: ["diamond"], plies: s.blunders },
+    { kind: "only", n: s.only, shapes: ["dash"], plies: [] },
+  ].filter(c => c.n);
+}
+/** A count in words, as summaryCounts() says it ("3 best or good", "1 mistake"): the same sentences, one at a time. */
+export function countWords(c, C) {
+  const t = C.t, one = c.n === 1;
+  const s = { good: one ? t("1 best or good") : t("{n} best or good"), inaccuracy: one ? t("1 inaccuracy") : t("{n} inaccuracies"),
+    mistake: one ? t("1 mistake") : t("{n} mistakes"), blunder: one ? t("1 blunder") : t("{n} blunders"),
+    only: one ? t("1 with no choice") : t("{n} with no choice") }[c.kind];
+  return one ? s : C.fill(s, { n: c.n });
+}
+
 /** The game's verdicts counted: {moves, best, good, inaccuracy, mistake, blunder, only, worst: [ply of each blunder]}. */
 export function summary(reviews) {
   const out = { moves: reviews.length, best: 0, good: 0, inaccuracy: 0, mistake: 0, blunder: 0, only: 0, blunders: [], mistakes: [] };

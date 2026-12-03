@@ -448,6 +448,25 @@ ol.talk{list-style:none;margin:clamp(18px,2.4vw,30px) 0 0;padding:0;max-width:11
   .pcard .pc-say .say{font-size:22px}
   .pcard .pc-gloss{font-size:13px;line-height:1.38}
 }
+/* the same in a narrow desk beside a wide board (play.css names Play's desk a container: 330 px wide at 1024 px): the
+   saying beside the diagram, the rule across under them, the head closed up, so the longest card is whole there */
+@container desk (max-width:380px){
+  .pcard .pc-how{display:contents}
+  .pcard .pc-move{grid-template-areas:"mg say" "rule rule";row-gap:6px}
+  .pcard .pc-move:not(:has(.pc-say)){grid-template-areas:"mg rule"}
+  .pcard .pc-move > .mg{grid-area:mg}
+  .pcard .pc-say{grid-area:say;margin:0}
+  .pcard .pc-rule{grid-area:rule;margin:0}
+  .pcard .pc-head{gap:var(--sp-2);margin-bottom:4px}
+  .pcard .pc-top{width:60px;height:60px}
+  .pcard .pc-name{gap:2px;padding-top:0}
+  .pcard .pc-name b{font-size:16px}
+  .pcard .say{font-size:30px}
+  .pcard .pc-story{line-height:1.42}
+  .pcard .mg{width:100px}
+  .pcard .pc-say .say{font-size:22px}
+  .pcard .pc-gloss{font-size:13px;line-height:1.38}
+}
 /* a phone on its side: the card is as wide as the stage (play.js fitTray), so the name's readings stand beside it */
 @media(orientation:landscape) and (max-height:520px){.pcard .pc-name{grid-auto-flow:column;justify-content:start;align-items:center;column-gap:14px}}
 .adv-link{display:inline-flex;align-items:center;min-height:44px;color:var(--reading);font-size:14.5px}

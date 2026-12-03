@@ -126,17 +126,77 @@ test("the 3D view's home button is the site's round button, in the reader's colo
 });
 
 // Alex, 2026-12-03: "when I open the moves and then I click on one to get it explained, the windows overlap and I can't
-// read the explanation": beside a wide board the list lies over the tray, and its read-out went to the tray, under it.
-// A move tapped in the list opens under its row in every layout
-test("a move tapped in the list is read out under its row, never in the tray the list covers", () => {
-  const play = read("docs/js/play.js");
-  const head = play.slice(play.indexOf("function readout("), play.indexOf("function readout(") + 400);
-  assert.match(head, /const inList = from && movesEl\.contains\(from\), inSheet = inList;/);
-  assert.doesNotMatch(head, /getComputedStyle\(recordEl\)/, "not only where the list is a phone's sheet");
-  // and "when I click on the question mark, when the moves are open, I can't see it": a view the tray opens beside a
-  // wide board closes the list first
-  const open = play.slice(play.indexOf("function trayOpen("), play.indexOf("function trayOpen(") + 400);
-  assert.match(open, /if \(WIDE\.matches && \$\("record"\)\.classList\.contains\("open"\)\) closeList\(\);\n  const v = /);
+// read the explanation… it's probably okay for the moves list to just be displayed there all the time… the question
+// mark and that help thing could just be another view of this panel". Beside a wide board one panel stays: the score
+// sheet at its top, and under it the desk, which says whole what the context row says in a line on a phone and in
+// which the tray's views lie. Nothing lies over anything there, so the interim fixes (a list read-out under its row,
+// a view closing the list first) are a phone's alone, or gone
+test("beside a wide board the score sheet stays and the desk under it says one thing at a time: nothing lies over anything", () => {
+  const html = read("docs/play.html"), css = read("docs/css/play.css").replace(/\/\*[\s\S]*?\*\//g, ""), play = read("docs/js/play.js");
+  // the panel holds the choices, the score sheet and the tray, in that order (on a phone its parts are the stage's rows)
+  const panel = html.slice(html.indexOf('<div class="panel" id="panel">'));
+  assert.ok(panel.indexOf('id="setup-pop"') < panel.indexOf('id="record"') && panel.indexOf('id="record"') < panel.indexOf('id="tray"'));
+  assert.ok(panel.indexOf('id="tray"') < panel.indexOf('id="playing"'), "the tray is the panel's last");
+  assert.match(css, /\n\.panel\{display:contents\}/, "on a phone the panel is no box");
+  const wide = css.slice(css.indexOf("@media(min-width:901px) and (min-height:521px),(min-width:1101px){"));
+  assert.match(wide, /\.panel\{grid-area:panel;display:grid;grid-template-rows:minmax\(76px,1fr\) minmax\(0,auto\);grid-template-areas:"sheet" "desk";/,
+    "the desk takes what it holds, the sheet the rest, at the least its head and its latest move");
+  assert.match(wide, /\.game \.record\{grid-area:sheet;/);
+  assert.doesNotMatch(wide.slice(0, wide.indexOf("\n}\n")), /\.record\.open|visibility:hidden/, "the sheet never slides away beside a wide board");
+  assert.match(wide, /\.tray\{grid-area:desk;container:desk \/ inline-size;position:relative;/);
+  assert.match(wide, /\.tray-view\{position:static;/, "a view lies in the desk's flow, over nothing");
+  assert.match(wide, /\.moves-btn,\.setup-btn\{display:none!important\}/, "no Moves button: the sheet is there");
+  // a move tapped in the list reads out under its row only in a phone's sheet; beside a wide board, in the desk, the
+  // row marked
+  const ro = play.slice(play.indexOf("function readout("), play.indexOf("function readout(") + 700);
+  assert.match(ro, /const inList = from && movesEl\.contains\(from\), inSheet = inList && !WIDE\.matches;/);
+  // no view closes the list first: it never lies over the tray
+  const open = play.slice(play.indexOf("function trayOpen("), play.indexOf("function trayOpen(") + 300);
+  assert.doesNotMatch(open, /closeList/);
+  // the desk's home is the context row's state said whole (play-state.js deskState), drawn again only when it changes
+  assert.match(play, /if \(WIDE\.matches\) \{ renderDesk\(st, k\); return; \}/);
+  assert.match(play, /const d = deskState\(\{ top: view && view\.kind, ctx: st && st\.kind, started, moves: game\.moves\.length \}\);/);
+  assert.match(play, /if \(hudCtx\.dataset\.key === key && hudCtx\.firstChild\) return;/);
+  for (const k of ["pre", "start", "rest", "flash", "note", "hint", "piece", "check", "verdict", "result"]) assert.match(play, new RegExp(`\\n  ${k}: `), k);
+  // beside a wide board a view is neither a popover nor a panel, and fitTray leaves it be
+  assert.match(play, /trayView\.classList\.toggle\("is-pop", POP\.has\(v\.kind\) && !WIDE\.matches\);/);
+  assert.match(play.slice(play.indexOf("function fitTray()"), play.indexOf("function fitTray()") + 300), /if \(WIDE\.matches\) \{/);
+  // the choices before a game are laid out in the panel: a group there, a dialog on a phone
+  assert.match(play, /setupPop\.setAttribute\("role", WIDE\.matches \? "group" : "dialog"\);/);
+  assert.match(wide, /\.game:not\(\.on\) \.setup-pop\[hidden\]\{display:block\}/);
+  // the review takes the whole column; its steps lie where the buttons were
+  assert.match(wide, /\.game\[data-desk=review\]\{grid-template-rows:auto minmax\(0,1fr\);grid-template-areas:"board title" "board panel"\}/);
+  assert.match(wide, /\.game\[data-desk=review\] :is\(\.hud-turn,\.controls,\.gbar\)\{display:none\}/);
+});
+
+// Alex, 2026-12-03, of the ending's summary: "it's just a blob of text right now"; and of the review: "another mode of
+// that side panel… takes proper advantage of the size of the panel". The game as a strip (review.js strip()), its marks
+// shapes, never hues: a ribbon on the ending's card, a scorecard in the desk and at the review's head; every flagged move
+// a tap from its review
+test("the game is a strip of shapes: a ribbon on the ending's card, a scorecard in the panel, each a way into the review", () => {
+  const play = read("docs/js/play.js"), css = read("docs/css/play.css");
+  const end = play.slice(play.indexOf("function renderEnding()"), play.indexOf("endEl.addEventListener"));
+  assert.match(end, /\(rs \? `<div class="end-sum end-strip">\$\{ribbon\(rs\)\}\$\{countsOf\(rs, true\)\}<\/div>` : ""\)/, "variant 2 on the card");
+  assert.match(play, /el\.insertAdjacentHTML\("beforeend", scorecard\(rs\) \+ countsOf\(rs, false\)\)/, "variant 1 in the desk's result");
+  assert.match(play, /`<div class="rv-nav">\$\{scorecard\(v\.rs, v\.i\)\}\$\{countsOf\(v\.rs, false\)\}<\/div>`/, "and at the review's head");
+  // the marks are inline SVG shapes (no glyph a font must carry), one per verdict, filled or edged in the ink they lie on
+  for (const k of ["dot", "disc", "dash", "ring", "half", "diamond"]) assert.match(play, new RegExp(`\\n  ${k}: '<`), k);
+  assert.match(css, /\.gs-ico \.gs-fill\{fill:currentColor\}/);
+  assert.doesNotMatch(css.slice(css.indexOf(".gs-ico{"), css.indexOf(".gs-ribbon{")), /(red|green|#[0-9a-f]{3,6})\b/i, "no hue: shape and fill");
+  // every mark of the scorecard and every flagged move's number opens its review
+  assert.match(play, /if \(b\.dataset\.rv != null\) reviewAt\(\+b\.dataset\.rv\);/);
+  assert.match(play, /if \(b\.dataset\.rv != null\) \{ reviewAt\(\+b\.dataset\.rv\); return; \}/);
+  assert.match(play, /lineHead\.addEventListener\("click", e => \{ const b = e\.target\.closest\("\[data-rv\]"\); if \(b && reviewing\) reviewStep\(\+b\.dataset\.rv\); \}\);/);
+  // the counts are the summary's own sentences (review.js countWords), the best-or-good count with the disc and the dot
+  assert.match(play, /review\.countWords\(c, C\)/);
+  // a long game keeps the card whole on a phone: past 40 moves the ribbon is two lines of up to 30, and on the card the
+  // quiet counts flow first, each flagged count a line of its own (a 59-move game with 16 flagged moves fits 390 x 844)
+  assert.match(play, /per = st\.length > 40 \? Math\.ceil\(st\.length \/ Math\.ceil\(st\.length \/ 30\)\)/);
+  assert.match(play, /const order = numbers \? \[\.\.\.cs\.filter\(c => !c\.plies\.length\), \.\.\.cs\.filter\(c => c\.plies\.length\)\] : cs;/);
+  // beside a wide board the buttons' row is Hint and Take back, then ? and ⋯: 2D / 3D is in the menu, as on a phone
+  assert.match(css, /\.gbar \.bar-style\{display:none!important\}\n  \.menu \.menu-style\{display:flex\}/);
+  // a short phone or one on its side leaves the strip to Review, as it left the counts (.end-sum)
+  assert.match(css, /@media\(max-width:900px\) and \(orientation:portrait\) and \(max-height:740px\)\{[\s\S]*?\.end-sum\{display:none\}/);
 });
 
 // found while prototyping Play's wide panel (2026-12-03): the context row's piece name kept the browser's own button

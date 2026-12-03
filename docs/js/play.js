@@ -36,17 +36,18 @@
 // (tests/moves.test.mjs checks every one).
 import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=6cd081f23e";
 import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=46d64e189b";
-import { closing, focusAfter, hinted as hintedState, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=74c7dbb76f";
+import { closing, deskState, focusAfter, hinted as hintedState, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=4bec41108f";
 import { ideasOfChoice } from "./advise.js?v=a4a5029a29";
-import * as advisor from "./advisor.js?v=6de2055c59";
-import * as review from "./review.js?v=08c75f8e2c";
+import * as advisor from "./advisor.js?v=5eb6b8b78f";
+import * as review from "./review.js?v=2abdf63a7b";
 import { hook } from "./charcard.js?v=6cf5a109d0";
 // a piece handled, as on every board (its moves, its card, the hold): board-ui.js
-import { INFO_ICON, cardKey, hintMarks, holds, list, moveMarks, movesOf, pieceCard, stackOf } from "./board-ui.js?v=790b9d3a59";
+import { INFO_ICON, cardKey, hintMarks, holds, list, moveMarks, movesOf, pieceCard, stackOf } from "./board-ui.js?v=fd6765d6dd";
 
 const HANS = LANG === "zh-Hans", YUE = LANG === "yue-Hant";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
 const $ = id => document.getElementById(id);
+const stageEl = $("game");
 const field = $("field"), setup = $("setup"), playing = $("playing"), movesEl = $("moves");
 const hintBtn = $("hint"), backBtn = $("back"), newBtn = $("new"), who = $("who");
 const HOME_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L10 4l7 5.5"/><path d="M5 8.5V16h10V8.5"/></svg>';
@@ -490,9 +491,6 @@ const hintUp = () => shown && shown.why === "hint" && selected && selected.x ===
 // at: the point a view is about (a card's piece, a read-out move's destination), for the short-phone sheet below
 // over: open over the view on show (a move read out from a notation inside it), which comes back when this one closes
 function trayOpen(kind, el, onClose = null, at = null, over = false) {
-  // beside a wide board the score sheet lies over the tray: a view opening there (the marks' key, a hint, a card)
-  // closes it first, or it opened unseen under the list (Alex, 2026-12-03)
-  if (WIDE.matches && $("record").classList.contains("open")) closeList();
   const v = { kind, el, onClose, at }, r = stackOpen(views, v, over);
   for (const d of r.dropped) if (d.onClose) d.onClose(false);
   views = r.stack;
@@ -508,8 +506,9 @@ function show(v) {
   $("game").classList.add("viewing");
   renderEnding();  // (the ending steps aside for a view)
   trayView.dataset.kind = v.kind;
-  trayView.classList.toggle("is-pop", POP.has(v.kind));
-  trayView.classList.toggle("is-panel", !POP.has(v.kind));
+  // (beside a wide board every view lies in the desk, in its flow: neither a popover nor a panel)
+  trayView.classList.toggle("is-pop", POP.has(v.kind) && !WIDE.matches);
+  trayView.classList.toggle("is-panel", !POP.has(v.kind) && !WIDE.matches);
   trayView.classList.remove("sheet", "over-board", "on-top");
   trayView.removeAttribute("style");
   trayView.replaceChildren(v.el);
@@ -517,6 +516,7 @@ function show(v) {
   trayView.scrollTop = 0;
   trayHome.setAttribute("aria-hidden", "true");
   fitTray();
+  if (WIDE.matches) renderCtx();  // the desk's state: a view, or the review over the whole column
 }
 /**
  * Close the view of `kind` (any, if null). `back`: the reader closed it (onClose is told), and the view it was opened
@@ -540,7 +540,9 @@ function trayClose(kind = null, back = true) {
   trayView.classList.remove("sheet", "over-board", "on-top");
   trayView.removeAttribute("style");
   trayHome.removeAttribute("aria-hidden");
-  if (had && !view) { const b = hudCtx.querySelector("button"); if (b) b.focus({ preventScroll: true }); else focusPoint(); }
+  if (WIDE.matches) renderCtx();  // the desk at home again: what the context row would say, whole
+  const lost = !document.activeElement || document.activeElement === document.body;  // (not where a view's close sent it)
+  if (had && !view && lost) { const b = hudCtx.querySelector("button"); if (b) b.focus({ preventScroll: true }); else focusPoint(); }
 }
 // One close, whatever asks for it (a view's ×, Escape, a tap on an empty point or off the panel): the view on show
 // goes, back to the one under it or home (a line, back where it came from); at home, the advisor's note goes, or the
@@ -550,7 +552,10 @@ function closeOne() {
   const what = closing({ top: view && view.kind, note: advisor.open(), hint: hintUp(), piece: started && !!selected });
   if (what === "line") endLine();
   else if (what === "view") trayClose();
-  else if (what === "note") advisor.hide();
+  else if (what === "note") {
+    advisor.hide();
+    if (!document.activeElement || document.activeElement === document.body) focusTo("hint");  // (its × went with it)
+  }
   else if (what === "hint") {
     shown = null; selected = null; draw(); render();
     // its row went with its ×, or Escape left the focus nowhere: to the Hint button, or the next control still there
@@ -586,6 +591,11 @@ const SHORT = matchMedia("(max-width: 900px) and (orientation: portrait) and (ma
 const WIDE = matchMedia("(min-width: 901px) and (min-height: 521px), (min-width: 1101px)");
 function fitTray() {
   if (!view) return;
+  if (WIDE.matches) {  // beside a wide board a view lies in the desk, in its flow
+    trayView.classList.remove("over-board", "on-top", "sheet", "is-pop", "is-panel");
+    trayView.removeAttribute("style");
+    return;
+  }
   // a panel: beside a wide board over the column's middle, the context row staying; on a phone a sheet from the bottom
   if (!POP.has(view.kind)) {
     trayView.classList.remove("over-board", "on-top", "sheet");
@@ -916,6 +926,17 @@ function record() {
 const latestBtn = $("latest-btn");
 function latestJump() { latestBtn.hidden = movesEl.scrollHeight - movesEl.scrollTop - movesEl.clientHeight < 40; }
 movesEl.addEventListener("scroll", latestJump, { passive: true });
+// beside a wide board the sheet gives way as the desk under it grows: at its end (the latest move) it stays there
+// (a scroll the resize itself causes, at a height the observer hasn't seen yet, isn't the reader's)
+let sheetEnd = true, sheetH = 0;
+movesEl.addEventListener("scroll", () => {
+  if (movesEl.clientHeight === sheetH) sheetEnd = movesEl.scrollHeight - movesEl.scrollTop - movesEl.clientHeight < 8;
+}, { passive: true });
+new ResizeObserver(() => {
+  sheetH = movesEl.clientHeight;
+  if (sheetEnd && !movesEl.querySelector(".reading")) movesEl.scrollTop = movesEl.scrollHeight;
+  latestJump();
+}).observe(movesEl);
 latestBtn.addEventListener("click", () => { movesEl.scrollTo({ top: movesEl.scrollHeight, behavior: REDUCE.matches ? "auto" : "smooth" }); });
 // the row being read
 function reading(ply) {
@@ -948,13 +969,11 @@ function gloss(np, p) {
     return `<span class="gi">${ch}${EN ? " " : "："}${esc(say)}</span>`;
   }).join(`<span class="dot" aria-hidden="true"> · </span>`);
 }
-// from: the tapped notation button, when there was one (the list's rows read out where they are, under the row, in
-// every layout: beside a wide board the list lies over the tray, so a read-out sent to the tray was hidden under it,
-// Alex, 2026-12-03)
-function readout({ pos, m, ply }, from = null) {
-  if (!words()) return;
-  const inList = from && movesEl.contains(from), inSheet = inList;
-  if (inList && !cues.read) { cues.read = true; keepCues(); $("mtip").hidden = true; }
+// A move read out, as an element (said nowhere yet): its characters with readings, what each says, where it went, and
+// for the reader's own move reviewed, its comment and its lines. inSheet: under its row in a phone's list; closable:
+// with the site's × (not where the desk says it as its own: the last move, the verdict); back: where a line opened from
+// it comes back to (by default this read-out again, or the phone's list with it open)
+function readoutEl({ pos, m, ply }, { inSheet = false, closable = true, back = null } = {}) {
   const np = notationParts(pos, m, W), r = readings(np, DATA), p = pieceAt(pos, m.from.x, m.from.y), text = notation(pos, m, W);
   // the reader's own move, reviewed (with the advisor on, or once the game is over): its comment, and its lines
   const rv = ply != null && ply % 2 === firstOf(you) && symbolsOn() && game.moves[ply] && iccs(game.moves[ply]) === iccs(m) ? reviewOf(ply) : null;
@@ -962,7 +981,7 @@ function readout({ pos, m, ply }, from = null) {
   const el = document.createElement("div");
   el.className = "readout" + (inSheet ? " inline" : "");
   el.innerHTML = `<div class="ro-head"><span class="sr">${esc(text)}</span>${stackOf(text, r.map(c => c.py), r.map(c => c.jp))}` +
-    `<button type="button" class="adv-x" aria-label="${esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>` +
+    (closable ? `<button type="button" class="adv-x" aria-label="${esc(t("Close"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button>` : "") + `</div>` +
     `<p class="ro-gloss">${gloss(np, p)}</p><p class="ro-plain">${esc(plainly(pos, m))}</p>` +
     (rv ? `<p class="ro-comment">${review.comment(rv, game, sayer(!inSheet))}</p>` : "") +
     `<div class="ro-btns">` +
@@ -970,11 +989,21 @@ function readout({ pos, m, ply }, from = null) {
     (rv && rv.punish ? `<button type="button" class="btn ${btn} small ro-punish">${esc(t("See the line"))}</button>` : "") +
     (rv && rv.best && notable(rv) ? `<button type="button" class="btn ${btn} small ro-better">${esc(t("See the better move"))}</button>` : "") + `</div>`;
   // a line opened from here comes back here: to this read-out, or (in the list's sheet) to the list with it open
-  const here = { label: t("Back to the move"), go: () => (inSheet ? openList() : readout({ pos, m, ply })) };
+  const here = back || { label: t("Back to the move"), go: () => (inSheet ? openList() : readout({ pos, m, ply })) };
   const on = (sel, f) => { const b = el.querySelector(sel); if (b) b.addEventListener("click", () => { closeList(); f(); }); };
   on(".ro-see", () => replay(ply, here));
   on(".ro-punish", () => punishLine(rv, game, here));
   on(".ro-better", () => betterLine(rv, game, here));
+  return { el, text, rv };
+}
+// from: the tapped notation button, when there was one. On a phone the list is a sheet over the game, and its rows read
+// out where they are, under the row; beside a wide board the list is the panel's score sheet and a row reads out in the
+// desk under it, the row marked (Alex, 2026-12-03: the read-out had opened under the list, where it couldn't be read)
+function readout({ pos, m, ply }, from = null) {
+  if (!words()) return;
+  const inList = from && movesEl.contains(from), inSheet = inList && !WIDE.matches;
+  if (inList && !cues.read) { cues.read = true; keepCues(); $("mtip").hidden = true; }
+  const { el, text, rv } = readoutEl({ pos, m, ply }, { inSheet });
   announce(`${text}. ${el.querySelector(".ro-gloss").textContent} ${plainly(pos, m)}${rv ? " " + el.querySelector(".ro-comment").textContent : ""}`);
   if (inSheet) {  // a row that opens under the tapped one; a second tap on it, or another row, closes it
     const row = from.closest("li"), open = movesEl.querySelector(".ro-row"), same = open && open.previousElementSibling === row && open.dataset.ply === String(ply);
@@ -993,8 +1022,13 @@ function readout({ pos, m, ply }, from = null) {
   }
   // read out from a notation inside the view on show (the hint's, a note's, a line's, the review's): it opens over that
   // view, which comes back when it closes; from the status, the hint's row or the list, it closes to them
-  trayOpen("readout", el, () => reading(null), { x: m.x, y: m.y }, !!from && trayView.contains(from));
-  if (inList) reading(ply);
+  // (closed from inside, a row's read-out gives the focus back to the row)
+  trayOpen("readout", el, byReader => { reading(null); if (byReader && inList && from.isConnected && trayView.contains(document.activeElement)) from.focus({ preventScroll: true }); },
+    { x: m.x, y: m.y }, !!from && trayView.contains(from));
+  if (inList) {  // beside a wide board: the row being read stays in view as the desk grows under the sheet
+    reading(ply);
+    requestAnimationFrame(() => { if (from.isConnected) from.scrollIntoView({ block: "nearest" }); });
+  }
 }
 // the game as it stood after move `ply`, with the line player's buttons to step through it
 function replay(ply, back = null) {
@@ -1219,8 +1253,14 @@ function openKey() {
 }
 $("show-key").addEventListener("click", openKey);
 $("key-btn").addEventListener("click", openKey);
-// the score sheet: a panel, from the right beside a wide board (it stays while you play) and from the bottom on a phone
+// the score sheet: a sheet from the bottom on a phone; beside a wide board it is always there, at the panel's top, so
+// opening it (the ending's Moves) goes to its latest move
 function openList() {
+  if (WIDE.matches) {
+    const now = movesEl.querySelector(".latest .sheet-nt") || [...movesEl.querySelectorAll(".sheet-nt")].pop();
+    if (now) { now.scrollIntoView({ block: "nearest" }); now.focus({ preventScroll: true }); }
+    return;
+  }
   recordEl.classList.add("open");
   movesBtn.setAttribute("aria-expanded", "true");
   const now = recordEl.querySelector(".latest");
@@ -1535,9 +1575,10 @@ function stamp(ply) {
 function stampAll() { movesEl.querySelectorAll(".vs[data-ply]").forEach(e => stamp(+e.dataset.ply)); }
 
 // --- the game reviewed, at its end: the counts, then each of the reader's moves on the board with its comment ---------
-async function reviewTheGame() {
+// at: the review's move to open at (a mark of the strip, a flagged move's number), else the first
+async function reviewTheGame(at = null) {
   const g = game, side = you, n = gameN;
-  if (reviewing && reviewing.g === g) { reviewStep(reviewing.i); return; }
+  if (reviewing && reviewing.g === g) { reviewStep(at != null ? at : reviewing.i); return; }
   const all = Math.ceil((g.moves.length - firstOf(side)) / 2);
   if (!all) return;
   const tell = k => { reviewProg = fill(t("Reviewing your moves: {n} of {all}…"), { n: k, all }); if (n === gameN) { renderCtx(); renderEnding(); } };
@@ -1552,8 +1593,9 @@ async function reviewTheGame() {
   if (!rs) return;
   reviewing = { g, rs, sum: review.summaryCounts(review.summary(rs), sayer()), i: 0 };  // the counts where they show; the sentence is said
   announce(review.summaryLine(review.summary(rs), plainC()));
-  reviewStep(0);
+  reviewStep(at != null ? Math.min(at, rs.length - 1) : 0);
 }
+const reviewAt = i => reviewTheGame(i);
 function reviewStep(i) {
   const v = reviewing, r = v.rs[i];
   v.i = i;
@@ -1562,12 +1604,30 @@ function reviewStep(i) {
   reading(r.ply);
 }
 function reviewText() {
-  const v = reviewing, r = v.rs[v.i], C = sayer();
-  // the counts and the move stay at the top of the view, Previous / Next / Back at its foot, the comment between
-  lineHead.innerHTML = `<p class="rv-sum">${v.sum}</p><p class="rv-move"><b>${esc(fill(t("Your move {n} of {all}"), { n: v.i + 1, all: v.rs.length }))}</b>${SP}` +
-    `${ntm(v.g.positions[r.ply], r.move, r.ply)}${r.symbol ? ` <b class="rv-sym">${esc(r.symbol)}</b>` : ""}</p>`;
+  const v = reviewing, r = v.rs[v.i], C = sayer(), pos = v.g.positions[r.ply], f = document.activeElement;
+  const refocus = f && lineHead.contains(f) && f.dataset.rv != null ? f.className.split(" ")[0] : null;
+  // On a phone the counts and the move stay at the top of the view, Previous / Next / Back at its foot, the comment
+  // between. Beside a wide board the review takes the whole column (play.css): the strip of every move at its head, a
+  // tap on one its review; the flagged moves under it; the move under review at its foot with its readings and its
+  // comment, over the steps (Alex, 2026-12-03: "another mode of that side panel… takes proper advantage of the size")
+  const all = v.rs.length, text = words() ? notation(pos, r.move, W) : iccs(r.move);
+  const flagged = v.rs.map((q, i) => (notable(q) ? `<li><button type="button" class="rv-mo${i === v.i ? " rv-on" : ""}" data-rv="${i}"${i === v.i ? ' aria-current="step"' : ""}>` +
+    `<span class="rv-mn">${review.moveNumber(q.ply)}</span>${gsIco(review.SHAPES[q.verdict])}` +
+    `<span class="rv-mt" lang="${ZH_LANG}">${esc(words() ? notation(v.g.positions[q.ply], q.move, W) : iccs(q.move))}</span>` +
+    `<span class="rv-ms" aria-hidden="true">${esc(q.symbol)}</span><span class="rv-mw">${esc(VERDICT_WORD[q.verdict])}</span></button></li>` : "")).join("");
+  lineHead.innerHTML = `<p class="rv-sum">${v.sum}</p><p class="rv-move"><b>${esc(yourMove(v.i, all))}</b>${SP}` +
+    `${ntm(pos, r.move, r.ply)}${r.symbol ? ` <b class="rv-sym">${esc(r.symbol)}</b>` : ""}</p>` +
+    `<div class="rv-nav">${scorecard(v.rs, v.i)}${countsOf(v.rs, false)}</div>` + (flagged ? `<ol class="rv-moments">${flagged}</ol>` : "");
   lineHead.hidden = false;
-  lineText.innerHTML = `<p class="rv-comment">${review.comment(r, v.g, C)}</p>` +
+  let big = "";
+  if (words()) {
+    const rd = readings(notationParts(pos, r.move, W), DATA), id = ++movesN;
+    MOVES.set(id, { pos, m: r.move, ply: r.ply });
+    big = `<div class="rv-now"><p class="rv-kick">${esc(yourMove(v.i, all))}</p><div class="rv-big">` +
+      `<button type="button" class="nt desk-move" lang="${ZH_LANG}" data-mv="${id}" aria-label="${esc(text)}">${stackOf(text, rd.map(c => c.py), rd.map(c => c.jp))}</button>` +
+      (r.symbol ? `<b class="rv-sym" aria-hidden="true">${esc(r.symbol)}</b>` : "") + `</div></div>`;
+  }
+  lineText.innerHTML = big + `<p class="rv-comment">${review.comment(r, v.g, C)}</p>` +
     (r.punish || (r.best && notable(r)) ? `<div class="rv-btns">` +
       (r.punish ? `<button type="button" class="btn ghost small rv-punish">${esc(t("See the line"))}</button>` : "") +
       (r.best && notable(r) ? `<button type="button" class="btn ghost small rv-better">${esc(t("See the better move"))}</button>` : "") + `</div>` : "");
@@ -1578,8 +1638,16 @@ function reviewText() {
   linePrev.disabled = v.i <= 0;
   lineNext.disabled = v.i >= v.rs.length - 1;
   trayView.scrollTop = 0;
+  // the move under review in view in the strip and the flagged moves, and the focus kept on the strip where it was
+  for (const sel of [".gs-card .gs-cur", ".rv-moments .rv-on"]) {
+    const c = lineHead.querySelector(sel), box = c && c.closest(".gs-card, .rv-moments");
+    if (c && box.scrollHeight > box.clientHeight) box.scrollTop = c.offsetTop - box.offsetTop - (box.clientHeight - c.offsetHeight) / 2;
+  }
+  if (refocus) { const b = lineHead.querySelector(`.${refocus}[data-rv="${v.i}"]`); if (b) b.focus({ preventScroll: true }); }
   draw();
 }
+// a move of the strip or of the flagged moves: its review
+lineHead.addEventListener("click", e => { const b = e.target.closest("[data-rv]"); if (b && reviewing) reviewStep(+b.dataset.rv); });
 
 // --- the HUD: the tray's two rows -----------------------------------------------------------------------------------
 // The turn row: whose move, as a disc in that side's color (a spinner while the computer thinks; the result at the
@@ -1625,6 +1693,8 @@ function ctxState() {
 function renderCtx() {
   const a = document.activeElement, k = a && hudCtx.contains(a) ? a.dataset.k : null, st = ctxState();
   hudCtx.dataset.state = st ? st.kind : "";
+  if (WIDE.matches) { renderDesk(st, k); return; }
+  delete hudCtx.dataset.key;
   if (st && st.kind === "note") { if (hudCtx.firstChild !== ctxNote.el || hudCtx.childNodes.length !== 1) hudCtx.replaceChildren(ctxNote.el); }
   else hudCtx.innerHTML = st ? CTX[st.kind](st) : "";
   if (k) { const b = hudCtx.querySelector(`[data-k="${k}"]`); if (b) b.focus({ preventScroll: true }); }
@@ -1690,8 +1760,10 @@ hudCtx.addEventListener("click", e => {
   if (e.target.closest("button.ctx-pc")) { const p = selected && pieceAt(current(game), selected.x, selected.y); if (p) openCard(p); return; }
   const b = e.target.closest("button");
   if (!b) return;
+  if (b.dataset.rv != null) { reviewAt(+b.dataset.rv); return; }  // a move of the result's strip: the review there
   const k = b.dataset.k;
   if (k === "play") playHint(e.detail === 0);
+  else if (k === "line") { if (hintUp()) showLine(shown.m, b); }
   else if (k === "hintwhy") hintFull();
   else if (k === "close") closeOne();
   else if (k === "review") reviewTheGame();
@@ -1702,9 +1774,10 @@ hudCtx.addEventListener("click", e => {
     if (w) advisor.full(w);
   }
 });
-function noteOpen(el, onClose) {
+let noteN = 0;
+function noteOpen(el, onClose, whole = null) {
   if (ctxNote) noteClose();
-  ctxNote = { el, onClose };
+  ctxNote = { el, onClose, whole, id: ++noteN };
   renderCtx();
 }
 function noteClose() {
@@ -1715,13 +1788,98 @@ function noteClose() {
   renderCtx();
 }
 
+// --- the desk beside a wide board (play.css): under the score sheet, the one thing the context row says in a line on a
+// phone, said whole (play-state.js deskState()): the advisor's whole note, the hint with its move's readings, Play it and
+// the line, a piece looked at, check and its way out, the verdict as the move read out with its comment, the result
+// with the game as a strip; with nothing to say, the last move read out. The tray's views lie in it, over this, one at a
+// time. It's drawn again only when what it says changes (a key, as the ending's card), so a focus or an open character
+// card on it holds.
+const desk = html => { const d = document.createElement("div"); d.className = "desk-home"; d.innerHTML = html; return d; };
+const toGame = { label: t("Back to the game"), go: () => {} };  // a line opened from the desk comes back to the game
+function lastRead() {
+  const n = game.moves.length;
+  if (!words()) return desk("");  // (the record's words not in yet)
+  return readoutEl({ pos: game.positions[n - 1], m: game.moves[n - 1], ply: n - 1 }, { closable: false, back: toGame }).el;
+}
+const DESK = {
+  pre: () => desk(`<p class="desk-lede">${esc($("lede").textContent)}</p>`),
+  start: () => desk(`<p class="desk-lede">${esc($("lede").textContent)}</p>`),
+  rest: () => lastRead(),
+  flash: () => desk(`<p class="desk-flash">${flash}</p>`),
+  note: () => {
+    advisor.expand();  // the board marks what its reasons name, as when its Why is opened
+    if (!ctxNote.whole) return ctxNote.el;
+    if (!ctxNote.wholeEl) ctxNote.wholeEl = ctxNote.whole();
+    return ctxNote.wholeEl;
+  },
+  // Hint, the move with its readings (a tap reads it out), what it's for, Play it and Show the line, the hint's ×
+  hint: () => {
+    if (!words()) return desk("");
+    const m = shown.m, pos = current(game), text = notation(pos, m, W), r = readings(notationParts(pos, m, W), DATA), id = ++movesN;
+    MOVES.set(id, { pos, m, ply: null });
+    const why = advOn() && shown.purpose ? review.why(shown.purpose, sayer(), 3) : esc(t("Tap the marked point to play it."));
+    return desk(`<div class="desk-hint"><div class="desk-top"><p class="desk-kick">${esc(hintBtn.querySelector(".t").textContent)}</p>` +
+      `<button type="button" class="adv-x" data-k="close" aria-label="${esc(t("Close the hint"))}">${CLOSE_X}</button></div>` +
+      `<button type="button" class="nt desk-move" lang="${ZH_LANG}" data-mv="${id}" aria-label="${esc(text)}">${stackOf(text, r.map(c => c.py), r.map(c => c.jp))}</button>` +
+      `<p class="hintwhy">${why}</p><div class="hintbtns"><button type="button" class="btn solid small" data-k="play">${PLAY_ICON}${esc(t("Play it"))}</button>` +
+      (advOn() ? `<button type="button" class="btn ghost small" data-k="line">${esc(t("Show the line"))}</button>` : "") + `</div></div>`);
+  },
+  piece: st => desk(`<div class="desk-piece">${CTX.piece(st)}</div><p class="desk-hold">${esc($("play-key").querySelector(".kf-hold").textContent)}</p>`),
+  // 將軍, what to do, and (the reader's general, with the advisor on) the advisor's whole How
+  check: ({ side }) => {
+    const mine = side === you, el = desk(`<div class="desk-check"><span class="term ctx-badge" data-term="check" tabindex="0"><span class="sr">將軍</span>${checkMark()}</span>` +
+      `<p class="desk-h">${esc(mine ? t("Answer the check") : t("Check on the computer's general"))}</p></div>`);
+    const w = mine && advOn() && advisor.warnings(current(game), game.moves[game.moves.length - 1] || null).find(q => q.kind === "check");
+    if (w) el.appendChild(advisor.wholeEl(w));
+    return el;
+  },
+  verdict: ({ r }) => !words() ? desk("") : readoutEl({ pos: game.positions[r.ply], m: r.move, ply: r.ply }, { closable: false, back: toGame }).el,
+  // the result, Play again and Review the game, and the game as a strip, each move a way into its review
+  result: st => {
+    const rs = endReviews(), el = desk(CTX.result(st));
+    el.classList.add("desk-result");
+    if (rs) el.insertAdjacentHTML("beforeend", scorecard(rs) + countsOf(rs, false));
+    return el;
+  },
+};
+function deskKey(d, st) {
+  const n = game.moves.length, rs = endReviews();
+  switch (d) {
+    case "rest": { const r = reviewOf(n - 1); return `rest|${n}|${r ? r.verdict : ""}|${symbolsOn()}`; }
+    case "note": return `note|${ctxNote.id}`;
+    case "hint": return `hint|${iccs(shown.m)}|${shown.purpose ? 1 : 0}|${advOn()}`;
+    case "flash": return `flash|${flash}`;
+    case "piece": return `piece|${st.p.x},${st.p.y}|${n}|${yourTurn()}`;
+    case "check": return `check|${n}|${st.side}|${advOn()}`;
+    case "verdict": return `verdict|${verdict.key}|${symbolsOn()}`;
+    case "result": return `result|${n}|${reviewProg}|${rs ? rs.length : 0}`;
+    default: return d;
+  }
+}
+function renderDesk(st, k) {
+  const d = deskState({ top: view && view.kind, ctx: st && st.kind, started, moves: game.moves.length });
+  stageEl.dataset.desk = d;
+  const home = d === "view" || d === "review" ? deskState({ ctx: st && st.kind, started, moves: game.moves.length }) : d;
+  const key = deskKey(home, st);
+  if (hudCtx.dataset.key === key && hudCtx.firstChild) return;
+  const had = hudCtx.contains(document.activeElement);
+  hudCtx.dataset.key = key;
+  hudCtx.replaceChildren(DESK[home](st));
+  // the focus held in the desk stays there as it says something else: on the same control, else its first (a close
+  // leaves it to what closed: closeOne() sends it to Hint, or the next control still there)
+  if (had && k !== "close" && !hudCtx.contains(document.activeElement)) {
+    const b = (k && hudCtx.querySelector(`[data-k="${k}"]`)) || hudCtx.querySelector("button");
+    if (b && !trayHome.hasAttribute("aria-hidden")) b.focus({ preventScroll: true }); else if (!view) focusPoint();
+  }
+}
+
 // --- the end of a game: the head's slab again, the result as its mark ------------------------------------------------
 // Who won (the heading), how (one line), how the reader played (the review's counts, once it has them: at once with the
 // advisor on, whose review ran as the game went), Play again (the same side and level, at once) and Review the game;
 // Take back stays, quietly. It stands where the context row and the buttons were, so nothing lies over the board, and
 // steps aside while a view (the review, a move read out) is on show.
 const endEl = $("ending");
-let summed = null;  // the review's counts for a finished game: {g, html}
+let summed = null;  // the reviews of a finished game's moves, for its counts and its strip: {g, rs}
 const REVIEW_ICON = '<svg class="rv-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6L17 17"/></svg>';
 const MOVES_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 5h10M7 10h10M7 15h10M3 5h.5M3 10h.5M3 15h.5"/></svg>';
 const BACK_ICON = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5L3 10l5 5"/><path d="M3.5 10H12a5 5 0 0 1 0 10h-1"/></svg>';
@@ -1742,8 +1900,8 @@ function renderEnding() {
   const end = started && over();
   $("game").classList.toggle("ended", !!end);
   if (!end || view || endShut === game) { endEl.hidden = true; return; }
-  const sum = summed && summed.g === game ? summed.html : reviewing && reviewing.g === game ? reviewing.sum : "";
-  const key = [game.moves.length, end.why, end.winner, reviewProg, sum].join("|");
+  const rs = endReviews();
+  const key = [game.moves.length, end.why, end.winner, reviewProg, rs ? rs.length : 0].join("|");
   if (endEl.dataset.key === key && !endEl.hidden) return;
   const a = document.activeElement, had = a && endEl.contains(a) ? a.id : null;
   endEl.dataset.key = key;
@@ -1754,7 +1912,10 @@ function renderEnding() {
     // over Play again)
     `<span class="end-mark"><span class="sr">${esc(r.chars)}</span>${stackOf(r.chars, r.py, r.jp)}</span>` +
     `<div class="end-words"><h2 class="end-h">${esc(head)}</h2><p class="end-how">${esc(howLine(end))}</p>` +
-    (sum || reviewProg ? `<p class="end-sum">${sum || esc(reviewProg)}</p>` : "") + `</div>` +
+    (!rs && reviewProg ? `<p class="end-sum">${esc(reviewProg)}</p>` : "") + `</div>` +
+    // how the reader played, as a strip of every move and its counts, the flagged moves a tap from their review (on a
+    // phone held on its side or a short one, as the counts were, the card leaves it to Review)
+    (rs ? `<div class="end-sum end-strip">${ribbon(rs)}${countsOf(rs, true)}</div>` : "") +
     `<div class="end-btns"><button type="button" class="btn solid" id="play-again">${AGAIN_ICON}<span>${esc(t("Play again"))}</span></button>` +
     `<button type="button" class="btn ghost" id="end-review" aria-label="${esc(t("Review the game"))}">${REVIEW_ICON}<span class="rv-t" aria-hidden="true">${esc(t("Review"))}</span></button>` +
     `<button type="button" class="btn ghost end-ico" id="end-moves" aria-controls="record" aria-expanded="false" aria-label="${esc(t("Moves"))}" title="${esc(t("Moves"))}">${MOVES_ICON}</button>` +
@@ -1765,7 +1926,8 @@ function renderEnding() {
 endEl.addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
-  if (b.id === "play-again") playAgain();
+  if (b.dataset.rv != null) reviewAt(+b.dataset.rv);
+  else if (b.id === "play-again") playAgain();
   else if (b.id === "end-x") endClose();
   else if (b.id === "end-review") reviewTheGame();
   else if (b.id === "end-back") { back(); focusTo("hint"); }
@@ -1778,13 +1940,62 @@ document.addEventListener("keydown", e => {
   if (tc && !tc.hidden) return;
   endClose();
 });
+// the reviews of the finished game's moves (with the advisor on, as the game went; else once Review the game has run)
+const endReviews = () => (summed && summed.g === game ? summed.rs : reviewing && reviewing.g === game ? reviewing.rs : null);
+// The game as a strip (review.js strip(), counts()): each mark's shape is its verdict, never its hue. A mark as drawn:
+const GS = {
+  dot: '<circle cx="10" cy="10" r="3.2" class="gs-soft"/>',
+  disc: '<circle cx="10" cy="10" r="6" class="gs-fill"/>',
+  dash: '<path d="M5.5 10h9" class="gs-dash"/>',
+  ring: '<circle cx="10" cy="10" r="5.4" class="gs-edge"/>',
+  half: '<circle cx="10" cy="10" r="5.4" class="gs-edge"/><path d="M10 4.6a5.4 5.4 0 0 0 0 10.8z" class="gs-fill"/>',
+  diamond: '<path d="M10 2.6l7.4 7.4-7.4 7.4-7.4-7.4z" class="gs-fill"/>',
+};
+const gsIco = shape => `<svg class="gs-ico gs-${shape}" viewBox="0 0 20 20" aria-hidden="true" focusable="false">${GS[shape]}</svg>`;
+const yourMove = (i, all) => fill(t("Your move {n} of {all}"), { n: i + 1, all });
+// the ribbon (the ending's card): every move in a line or two, a picture of the game (the counts say it in words): 20
+// to a line, and past 40 moves two lines of up to 30, smaller, so a long game keeps the card whole on a phone
+function ribbon(rs) {
+  const st = review.strip(rs), per = st.length > 40 ? Math.ceil(st.length / Math.ceil(st.length / 30)) : Math.ceil(st.length / Math.ceil(st.length / 20));
+  let h = '<div class="gs-ribbon" aria-hidden="true">';
+  for (let i = 0; i < st.length; i += per) h += `<span class="gs-rrow">${st.slice(i, i + per).map(m => gsIco(m.shape)).join("")}</span>`;
+  return h + "</div>";
+}
+// the counts, each beside the shapes it counts; numbers: the flagged moves after their count, each a button to its
+// review, the quiet counts (best or good, inaccuracies, no choice) flowing first and each flagged count a line of its own
+function countsOf(rs, numbers) {
+  const C = sayer(), all = rs.length, cs = review.counts(review.summary(rs));
+  const order = numbers ? [...cs.filter(c => !c.plies.length), ...cs.filter(c => c.plies.length)] : cs;
+  return `<ul class="gs-counts${numbers ? " gs-with-n" : ""}">` + order.map(c => {
+    const w = review.countWords(c, C).replace(String(c.n), `<b>${c.n}</b>`);
+    const ns = numbers && c.plies.length ? `<span class="gs-nums">${c.plies.map(ply => { const i = rs.findIndex(r => r.ply === ply);
+      return `<button type="button" class="gs-num" data-rv="${i}" aria-label="${esc(yourMove(i, all))}">${review.moveNumber(ply)}</button>`; }).join("")}</span>` : "";
+    return `<li class="gs-${c.kind}${ns ? " gs-flag" : ""}"><span class="gs-shapes">${c.shapes.map(gsIco).join("")}</span><span class="gs-w">${w}</span>${ns}</li>`;
+  }).join("") + "</ul>";
+}
+// the scorecard (the desk's result, the review's head): rows of ten, each move a button to its review, the list's
+// symbol under a flagged one; cur: the move under review, ringed
+function scorecard(rs, cur = -1) {
+  const st = review.strip(rs), all = st.length, C = plainC();
+  let h = `<div class="gs-card" role="group" aria-label="${esc(t("Moves"))}">`;
+  for (let i = 0; i < all; i += 10) {
+    h += `<div class="gs-row"><span class="gs-rn" aria-hidden="true">${st[i].n}</span>`;
+    for (let j = i; j < Math.min(i + 10, all); j++) {
+      const m = st[j], flag = m.verdict !== "best" && m.symbol;
+      h += `<button type="button" class="gs-mark${j === cur ? " gs-cur" : ""}" data-rv="${j}"${j === cur ? ' aria-current="step"' : ""} ` +
+        `aria-label="${esc(`${yourMove(j, all)}. ${review.verdictWord(m.verdict, C)}`)}">${gsIco(m.shape)}<span class="gs-sym" aria-hidden="true">${flag ? esc(m.symbol) : ""}</span></button>`;
+    }
+    h += "</div>";
+  }
+  return h + "</div>";
+}
 // with the advisor on, the reader's moves were reviewed as the game went: their counts come to the ending at once
 function summarise() {
   const g = game;
   if (!advOn()) return;
   reviewAll(g, you).then(rs => {
     if (game !== g || !rs.length) return;
-    summed = { g, html: review.summaryCounts(review.summary(rs), sayer()) };
+    summed = { g, rs };
     renderEnding();
   }).catch(() => { /* Review the game tries again */ });
 }
@@ -1814,7 +2025,7 @@ function load3d() {
     note.hidden = false;
     note.textContent = t("Loading the 3D board…");
     const box = field.querySelector(".play3d");
-    loading3d = import("./play3d.js?v=657fd5777c").then(m => m.start(box, {
+    loading3d = import("./play3d.js?v=df1671a068").then(m => m.start(box, {
       root: ROOT, reduced: REDUCE.matches, onFrame: numbers,
       onTap: (x, y) => { if (hold.swallowed()) return; if (x == null) offPoint(); else choose(x, y, false); },
       onPress: (x, y, e) => { if (x != null) hold.down(x, y, e); },
@@ -1902,15 +2113,27 @@ styleBtns.forEach(b => b.addEventListener("click", () => {
   if (b.closest("#menu")) { closeMenu(); focusTo("menu"); }  // chosen from the menu (a narrow phone's): it closes, so the board shows
 }));
 
+// beside a wide board the choices are laid out in the panel (play.css), a group rather than a dialog; crossing the
+// breakpoint (a window resized, a tablet turned) lays the tray and the desk out afresh
+function wideNow() {
+  setupPop.setAttribute("role", WIDE.matches ? "group" : "dialog");
+  if (!WIDE.matches) delete stageEl.dataset.desk;
+  delete hudCtx.dataset.key;
+  if (view) show(view);
+  render();
+}
+WIDE.addEventListener("change", wideNow);
+
 build();
 advisor.init({
   t, fill, esc, cap, en: EN, hans: HANS, name, plain, where, you: () => you, announce, chev: CHEV,
   advisor: side => (words() ? W.pieces[side].advisor : side === "red" ? "仕" : "士"),
   icon: (side, cls) => icon({ side, kind: "advisor" }, "", cls),
-  open: (kind, el, onClose) => (kind === "note" ? noteOpen(el, onClose) : trayOpen(kind, el, onClose)),
+  open: (kind, el, onClose, whole) => (kind === "note" ? noteOpen(el, onClose, whole) : trayOpen(kind, el, onClose)),
   close: kind => (kind === "note" ? noteClose() : trayClose(kind)),
 }, () => draw());
 preview();
+wideNow();
 try { if (localStorage.getItem(STYLE) === "3d") setStyle("3d"); } catch (e) { /* private mode: 2D */ }
 // a choice before a game redraws the board (the choices are only to hand then: New game comes back to them)
 setup.addEventListener("change", () => { if (!started) preview(); else whoNow(); });
