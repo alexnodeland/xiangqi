@@ -184,16 +184,34 @@ p{max-width:66ch}
    in brown, opaque, so nothing ghosts behind its links or the running head. The 58 px and the 1 px rule stay in
    both, so nothing below it moves ------------------------------- */
 .site-nav{--bar-ink:var(--ink);--bar-mute:var(--mute);--bar-wash:var(--edge-08);--bar-cur:var(--bronze);--bar-brand:var(--mark);
+  --bar-py:var(--bronze);--bar-jp:var(--ink-soft);--bm:23px;
   position:sticky;top:0;z-index:50;color:var(--bar-ink);background:var(--bg);border-bottom:1px solid var(--hairline);
   transition:background-color .26s var(--ease),border-color .26s var(--ease)}
 .site-nav:not(.past):has(~ main > section.brown:first-of-type){--bar-ink:var(--line);--bar-mute:var(--line2);--bar-wash:var(--face-wash);
-  --bar-cur:var(--bronze-lt);--bar-brand:var(--line);--focus:var(--focus-on-dark);background:var(--board);border-bottom-color:var(--board)}
+  --bar-cur:var(--bronze-lt);--bar-brand:var(--line);--bar-py:var(--reading);--bar-jp:var(--on-face-soft);
+  --focus:var(--focus-on-dark);background:var(--board);border-bottom-color:var(--board)}
 /* over a slab (the landing page's head) the bar is transparent: the slab's own surface shows through */
 .site-nav:not(.past):has(~ main > section.slab:first-of-type){background:transparent;border-bottom-color:transparent}
 .navbar{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:calc(var(--nav-h) - 1px)}
-.brand{display:inline-flex;align-items:baseline;gap:9px;text-decoration:none;color:var(--bar-brand);flex:none}
-.brand b{font:700 25px/1 var(--kai)}
-.brand span{font:400 var(--fs-sm)/1 var(--sans);color:var(--bar-mute);letter-spacing:.02em}
+/* the brand: the mark, the home link. 象棋 in the display kaishu is written in the river, as the board writes its
+   river's names, between its two banks: the board's lines, a hairline each, in the bar's brand color (over a head
+   --on-face on --face, the board's own lines; on the page --mark-ink on --ground: pairs held at their floors in every
+   design). Its readings are on the far side of each bank, each centered on its character (pinyin above, Jyutping below;
+   on the Cantonese pages YUE_STYLE turns the rows over, so Jyutping leads). A reading wider than
+   its character (zoeng6 under 象) keeps to the mark's edge, overhanging it by a hair at most; the characters stand
+   apart enough for "zoeng6 kei4" to keep its word space. Every length is in the mark's em (--bm, its characters'
+   size, set on the bar), so it holds at any size; the running head's readings beside it are the same size */
+.brand{display:inline-flex;text-decoration:none;color:var(--bar-brand);flex:none}
+.bmark{--r:.4;--t:.24em;--g:.15em;--w:max(1px,.05em);position:relative;display:inline-grid;grid-auto-flow:column;
+  column-gap:var(--t);font:400 var(--bm)/1 var(--kai)}
+.bmark .c{display:grid;grid-template-columns:1em;row-gap:var(--g)}
+.bmark b{font:inherit;text-align:center}
+.bmark :is(.py,.jp){display:flex;justify-content:center;justify-content:safe center;margin-inline:-.25em;
+  font:400 calc(var(--r) * 1em)/1 var(--kai);white-space:nowrap}
+.bmark .py{color:var(--bar-py)}.bmark .jp{color:var(--bar-jp)}
+.bmark::before,.bmark::after{content:"";position:absolute;left:0;right:0;border-top:var(--w) solid var(--bar-brand)}
+.bmark::before{top:calc(var(--r) * 1em + var(--g) / 2 - var(--w) / 2)}
+.bmark::after{top:calc(var(--r) * 1em + var(--g) * 1.5 + 1em - var(--w) / 2)}
 .site-nav nav{display:flex;gap:var(--sp-1);overflow-x:auto;scrollbar-width:none;margin-right:-8px}
 .site-nav nav::-webkit-scrollbar{display:none}
 .site-nav nav a{color:var(--bar-mute);text-decoration:none;font-size:var(--fs-ui);padding:8px 10px;border-radius:var(--r-sm);white-space:nowrap;
@@ -283,7 +301,8 @@ p{max-width:66ch}
 /* over a page's head slab the bar is the slab's; as soon as anything scrolls under it, it is the page's own ground, opaque, so
    no text shows behind its links (a 92 % glass let the hero's buttons ghost through in WebKit) (bar.js adds .under) */
 .site-nav.under:not(.past):has(~ main > section.slab:first-of-type){--bar-ink:var(--ink);--bar-mute:var(--mute);--bar-wash:var(--edge-08);
-  --bar-cur:var(--bronze);--bar-brand:var(--mark);--focus:var(--bronze);background:var(--bg);border-bottom-color:var(--hairline)}
+  --bar-cur:var(--bronze);--bar-brand:var(--mark);--bar-py:var(--bronze);--bar-jp:var(--ink-soft);
+  --focus:var(--bronze);background:var(--bg);border-bottom-color:var(--hairline)}
 
 /* --- the running head (js/bar.js): once the page's head has gone up under the bar, the bar says where the reader is,
    beside the brand, as a book's running head does: the chapter in view (a long page's rail, or a page of chapters),
@@ -299,7 +318,8 @@ p{max-width:66ch}
 .site-nav.rh-on .rh{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 .site-nav.rh-tight .rh{display:none}
 .rh-mark{flex:none;font-size:20px;color:var(--bar-brand);gap:.08em}
-.rh-mark .py,.rh-mark .jp{font-size:10px;letter-spacing:0}
+/* (.say's own reading size, 13 px at the least, comes later: the running head's readings are the mark's) */
+.rh .rh-mark :is(.py,.jp){font-size:calc(var(--bm) * .4);letter-spacing:0}
 .rh-name{min-width:0;font:400 var(--fs-sm)/1.2 var(--sans);color:var(--bar-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :root:not([lang=en]) .rh-name{font-family:var(--kai)}
 .rh.rh-noname .rh-name{display:none}
@@ -1080,31 +1100,26 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
   .cc .tc-readings{margin:0 36px 0 0}
 }
 
-/* --- the colophon: short. The 象棋 mark and its one line; one quiet row of what a reader may still want (the code, the
-   release, a print to report, the sources and credits: the bar has the pages and the look); on a phone the licenses
-   fold away at the row's end (bar.js opens them on a wider screen, where the small print shows under the row). Every
-   attribution stays on every page ---------------------------------------------------------------------------- */
+/* --- the colophon: short. One quiet row of what a reader may still want (the code, the release, a print to report, the
+   sources and credits): the bar has the pages, the look and the mark (Alex, 2026-12-02: the 象棋 and its line here only
+   said the bar's again), and the licenses are on the Sources page. The row sits on the content's left edge, in the slab's
+   middle; on a phone it is two even columns, so no link is left alone on a line ---------------------------------- */
 .site-foot{background:var(--colophon);color:var(--mute);margin:clamp(24px,4vw,56px) var(--slab-x) 0;border-radius:var(--r-slab) var(--r-slab) 0 0;
-  padding-top:clamp(18px,2.6vw,30px);padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  padding-top:clamp(14px,2vw,22px);padding-bottom:calc(clamp(14px,2vw,22px) + env(safe-area-inset-bottom,0px));
   padding-left:max(calc(var(--pad) - var(--slab-x)),env(safe-area-inset-left,0px));padding-right:max(calc(var(--pad) - var(--slab-x)),env(safe-area-inset-right,0px))}
-.foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px clamp(16px,3vw,40px)}
-.foot .fbrand{display:flex;align-items:center;gap:12px;flex:1 1 300px;min-width:0;margin:0}
-.foot .say{font-size:30px;color:var(--mark);flex:none}
-.foot p{font-size:var(--fs-sm);margin:0}
-.foot .fbrand p{font:400 var(--fs-sm)/1.45 var(--kai);color:var(--ink);max-width:36ch}
-.foot .fnav{display:flex;flex-wrap:wrap;gap:0 18px}
+.foot{display:flex;align-items:center}
+.foot .fnav{display:flex;flex-wrap:wrap;gap:0 clamp(18px,2.4vw,32px)}
+@media(max-width:640px){.foot .fnav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;flex:1 1 auto}}
 .foot a{color:var(--mute);text-decoration:none;font-size:var(--fs-sm);line-height:2}
 @media(hover:hover){.foot a:hover{color:var(--ink);text-decoration:underline}}
 .foot a:active{color:var(--ink);text-decoration:underline}
-/* a phone: the mark and its line, then the links (the licenses are on the Sources page, under With thanks) */
-@media(max-width:640px){.foot .fbrand{flex-basis:100%}.foot .fnav{flex:1 1 0}}
 
 @media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.picker{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-  .picker .side-label{grid-column:1/-1;margin-top:var(--sp-1)}.say.mark:not(.disp){font-size:38px}.brand span{display:none}}
+  .picker .side-label{grid-column:1/-1;margin-top:var(--sp-1)}.say.mark:not(.disp){font-size:38px}}
 @media(max-width:400px){.tools{gap:10px}.now{gap:10px}.now .what{font-size:var(--fs-ui)}.tools button{padding:9px 13px}}
 @media(max-width:359px){.tools button{padding:9px 12px}.tools button .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
-@media(max-width:640px){.site-nav nav{gap:0;margin-right:-6px}.site-nav nav a{font-size:var(--fs-sm);padding:8px 7px}
+@media(max-width:640px){.site-nav nav{gap:0;margin-right:-6px}.site-nav nav a{font-size:var(--fs-sm)}
   /* the talk table becomes a list on a phone: the English, then the two ways to say it side by side */
   table.talk thead{display:none}table.talk,table.talk tbody{display:block}
   table.talk tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--hairline)}
@@ -1128,17 +1143,20 @@ a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent
 
 /* the bar's links keep their width: on a narrow phone the row would scroll sideways rather than squeeze words together */
 .site-nav nav a{flex:none}
-/* so Print, Guide, Play and Studio fit beside the brand and the language switch down to 320 px, in every language */
-@media(max-width:400px){.navbar{gap:var(--sp-2)}.site-nav nav a{padding:8px 5px}}
-/* a phone: the bar keeps the brand, the four links, the look and the language mark, which is a direct switch to the
-   other language (bar.js) */
+/* a phone: the bar keeps the brand, the four links, the look and the language mark. Learn, Play, Design and Build fit
+   beside the mark at every width down to 320 px, in every language, because their spacing and the bar's gaps narrow with
+   the screen (from 10 px and 20 px at 640 px to 3 px and 5 px at 320; English is the longest row: measure it again when
+   adding a link); the language mark's glyph, not its box, meets the page's right edge, as the mark's 象 meets the left */
 @media(max-width:640px){
   .langs summary{min-width:36px;padding:8px 6px}
   .langmenu{position:fixed;top:var(--nav-h);left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));min-width:0;
     border-top:0;border-radius:0 0 var(--r-xl) var(--r-xl)}
+  .site-nav{--bm:22px}
+  .navbar{gap:clamp(5px,5vw - 11px,20px)}.site-nav nav a{padding:8px clamp(3px,2.5vw - 5px,10px)}
+  .langs{margin-right:-6px}
   .langs summary .sl,:root[lang=en] .langs summary .en,:root:not([lang=en]) .langs summary .zh{display:none}
   :root[lang=en] .langs summary .zh,:root:not([lang=en]) .langs summary .en{opacity:1}}
-@media(max-width:340px){.site-nav nav a{padding:8px 3px}.brand b{font-size:22px}.navbar{gap:5px}.look-chip > summary{margin:0 -7px 0 -2px}
+@media(max-width:340px){.site-nav{--bm:21px}.look-chip > summary{margin:0 -7px 0 -2px}
   .lk-face{width:32px;height:32px}.look-chip .coin{width:22px;height:22px}
   .langs summary{min-width:30px;padding:8px 4px}}
 @media(hover:hover){.langs summary:hover{background:var(--bar-wash)}.langmenu a:not([aria-current]):hover{background:var(--face-lo-wash)}}

@@ -401,11 +401,26 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - `tests/build.test.mjs` holds the ruler to the CAD, every pause named to the builds', the kit to the hardware, the
     spools to the catalogue, the script's strings to their translations, every moving picture to a pause and
     build.css to the tokens (but for the set's own materials, `--pla-*` and `--metal-*`).
-- **The bar** links Learn, Play, Design and Build, the landing page's story in order (象棋 is home; Play is 下棋 in both
-  Chinese bars), and each page's heading matches it: Learn opens on How to play (its first chapter), Design your set,
-  Build your own; Learn's other chapters mark Learn as their section (`aria-current="true"`). Down to 320 px
-  they fit beside the brand, the look and the language switch only because `site.css` tightens their spacing below
-  400 px: check that width again when adding a link. The bar is light: over a page that opens with a brown band it is that band's
+- **The bar** links Learn, Play, Design and Build, the landing page's story in order (the mark is home; Play is 下棋 in
+  both Chinese bars), and each page's heading matches it: Learn opens on How to play (its first chapter), Design your
+  set, Build your own; Learn's other chapters mark Learn as their section (`aria-current="true"`).
+  - **The mark** (Alex, 2026-12-02: the bar's 象棋 with the footer's readings, made a logo; he chose the river): 象棋 in
+    the display kaishu at 400 written in the river, as the board writes 楚河 and 漢界, between its two banks
+    (`.bmark::before` and `::after`: the board's lines, a hairline each, `--w`, in `--bar-brand`), the pinyin on the far
+    bank above and the Jyutping on the near bank below (`--bar-py`, `--bar-jp`), each centered on its character, and a
+    reading wider than its character kept to the mark's edge (`justify-content: safe center`, a hair's overhang). On the
+    Cantonese pages `YUE_STYLE` turns its rows over, so Jyutping leads. The bar's state sets all three with
+    `--bar-brand`: over a head `--on-face` on `--face` (the board's own lines), on the page `--mark-ink` on `--ground`,
+    pairs `design.js` `PAIRS` holds in every design (tests/bar.test.mjs). Every length is in its em, `--bm`, set on the
+    bar (23 px, 22 on a phone, 21 at 340 px and below; 44-48 px tall in the 58 px bar), so it holds at any size; the
+    running head's readings are its readings' size. The plain "xiangqi" word is gone; the link's name is its `.sr`
+    text, "象棋, xiàngqí, zoeng6 kei4, Xiangqi" (`SR_READINGS` puts the Jyutping first on /yue/). The markup is the same
+    on every page, drawn from set.json's site mark (a test holds it).
+  - **The fit:** down to 320 px the links fit beside the mark, the look and the language switch in every language
+    because on a phone their padding and the bar's gaps narrow with the screen (`clamp()`: 3-10 px and 5-20 px from
+    320 to 640 px; on main before the mark, English overflowed by 17 px at 341-359 px and 3 px near 410) and the
+    language mark's glyph, not its box, meets the right edge (`margin-right:-6px`). English is the longest row: measure
+    320 to 640 px again when adding a link. The bar is light: over a page that opens with a brown band it is that band's
   brown and reads as part of it (`site.css`, by `:has()`, from the first paint), and once the band has scrolled away
   under it, the paper ground with a hairline (`terms.js` adds `.past`); over a head slab it turns to the page's glass
   the moment anything scrolls under it (`bar.js` adds `.under`). The language switch is a `<details
@@ -415,10 +430,11 @@ site use the custom domain, and `tests/test_site.py` holds that.
   for each language the menu lists, however many, the one shown filled; on a phone a sheet from under the bar, as the
   look's), so the other script is one tap away from a Chinese page too (Alex, 2026-12-02: the phone's old direct switch
   to one Chinese hid the other). Its links keep the reader's choice (`xq-lang`) and place (terms.js).
-  Keep the bar the same on every page (a test holds it). The footer is a colophon (the 象棋 mark and its one line; one
-  quiet row of links: the code, the release, a print to report, the sources and credits; the licenses, folded at the end
-  of the links' last line on a phone, open under the row on a wider screen), restyled from the same markup on every
-  page. It says nothing of the colors: the bar's look has them at every width.
+  Keep the bar the same on every page (a test holds it). The footer is a colophon: one quiet row of links (the code, the
+  release, a print to report, the sources and credits; two even columns on a phone), the same markup on every page.
+  The 象棋 with its readings and its one line left it when the bar's mark took them (Alex, 2026-12-02: "the footer
+  section with that and the headline feels kind of redundant"); the licenses are on the Sources page. It says nothing
+  of the colors: the bar's look has them at every width.
   - **The running head** (`docs/js/bar.js`, site.css `.rh`; DIRECTION.md "Tying it together"): once the page's head has
     gone up under the bar (bar.js's own IntersectionObserver on main's first section, `.rh-on`), the bar says where the
     reader is, beside the brand, as a book's running head: the chapter in view (a rail's, from rail.js's `xq:chapter`;

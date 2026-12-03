@@ -194,12 +194,49 @@ test("a range is flat: its track one colour, its thumb the piece's body edged to
   assert.doesNotMatch(css, /radial-gradient/, "no radial light anywhere in the chrome");
 });
 
+test("the brand is the mark, the same on every page in every language, the home link with its readings for a name", () => {
+  // 象棋 with its pinyin above and its Jyutping below each character, drawn from the readings' own data (set.json's
+  // site mark), hidden from a screen reader, which hears the name: the characters, their two readings (Jyutping first
+  // on the Cantonese pages, as src/i18n.py turns it) and the site's name in English. No plain "xiangqi" word beside it
+  const SET = JSON.parse(read("data/set.json")), M = SET.site_marks.find(m => m.text === "象棋");
+  const mark = `<span class="bmark" aria-hidden="true" lang="zh-Hant">` + [...M.text].map((ch, i) =>
+    `<span class="c"><span class="py">${M.pinyin[i]}</span><b>${ch}</b><span class="jp">${M.jyutping[i]}</span></span>`).join("") + "</span>";
+  for (const f of PAGES) {
+    const h = header(read(f)), brand = (h.match(/<a [^>]*class="brand"[^>]*>[\s\S]*?<\/a>/) || [""])[0];
+    assert.ok(brand, f);
+    assert.match(tags(brand), /^<a class="brand" data-i18n-skip="" href="\.\/">/, f);
+    const yue = f.startsWith("docs/yue/"), said = yue ? `象棋, ${M.jyutping.join(" ")}, ${SET.title.pinyin}, ` : `象棋, ${SET.title.pinyin}, ${M.jyutping.join(" ")}, `;
+    assert.ok(tags(brand).includes(tags(`<span class="sr">${said}</span><span class="sr" lang="en">Xiangqi</span>${mark}</a>`)), f);
+    assert.doesNotMatch(brand, />xiangqi</, f);
+  }
+  // the bar's readings are the reading tokens of the surface under them: the page's (bronze, ink-soft) or the face's
+  const css = read("docs/css/site.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.ok(css.includes("--bar-py:var(--bronze);--bar-jp:var(--ink-soft);") && css.includes("--bar-py:var(--reading);--bar-jp:var(--on-face-soft);"));
+  assert.match(css, /\.bmark \.py\{color:var\(--bar-py\)\}\.bmark \.jp\{color:var\(--bar-jp\)\}/);
+  // the river (Alex, 2026-12-02): 象棋 written between two banks, the board's lines, a hairline each in the bar's brand
+  // color. Over a head that is --on-face on --face (the board's own lines), on the page --mark-ink on --ground: both
+  // pairs the audit holds at their floors (and at 3:1 as a protanope and a deuteranope see them) in every design
+  assert.match(css, /\.bmark::before,\.bmark::after\{[^}]*border-top:var\(--w\) solid var\(--bar-brand\)\}/);
+  const brand = [...css.matchAll(/\.site-nav[^{]*\{([^}]*--bar-brand:[^}]*)\}/g)].map(m => m[1].match(/--bar-brand:var\(--([a-z-]+)\)/)[1]);
+  assert.deepEqual(brand, ["mark", "line", "mark"], "the banks follow the bar's surface");
+  assert.ok(css.includes("--mark:var(--mark-ink);") && css.includes("--line:var(--on-face);"));
+  const held = (w, fg, bg, floor) => D.PAIRS.some(([a, b, c, f]) => a === w && b === fg && c === bg && f >= floor);
+  assert.ok(held("page", "mark-ink", "ground", 3) && held("face", "on-face", "face", 3));
+  for (const th of STUDIO.themes) {
+    const p = D.palette(D.materials({ colours: { board: th.board, red: th.red, black: th.black }, off: new Set() }, CATALOGUE));
+    for (const w of ["light", "dark"]) assert.ok(D.contrast(p[w]["mark-ink"], p[w].ground) >= 3, `${th.id} ${w}`);
+    assert.ok(D.contrast(p.face["on-face"], p.face.face) >= 4.5, th.id);
+  }
+});
+
 test("the colophon is short, on every page in every language, and every attribution stays on each", () => {
   for (const f of PAGES) {
     const html = read(f), foot = (html.match(/<footer class="site-foot[\s\S]*?<\/footer>/) || [""])[0];
     assert.ok(foot, f);
-    // the mark and its one line; one row of what a reader may still want (the bar has the pages)
-    assert.match(foot, /<div class="fbrand"><span [^>]*class="say"/, f);
+    // one row of what a reader may still want (the bar has the pages, and the mark: Alex, 2026-12-02, the footer's 象棋
+    // and its line were the bar's again), and nothing else
+    assert.doesNotMatch(foot, /fbrand|class="say|<p[ >]|象棋/, f);
+    assert.match(foot, /^<footer class="site-foot band-x"><div class="wrap foot">\s*<nav [^>]*class="fnav"[^>]*>[\s\S]*?<\/nav>\s*<\/div><\/footer>$/, f);
     const row = (foot.match(/<nav [^>]*class="fnav"[^>]*>([\s\S]*?)<\/nav>/) || [])[1];
     assert.ok(row, f);
     const hrefs = [...row.matchAll(/href="([^"]+)"/g)].map(m => m[1].replace(/^\.\.\//, ""));
