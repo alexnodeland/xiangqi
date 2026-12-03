@@ -205,7 +205,7 @@ const json = f => fetch(R + "data/" + f).then(r => r.json());
 // (import() needs "./": a plain "js/…" is a bare module name, and fails). js/try-moves.js draws the boards and the
 // diagrams, js/board-ui.js answers a piece handled (each card's board to try)
 Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/try-moves.js?v=ea06eb24b9").catch(() => null),
-  import("./" + R + "js/charcard.js?v=6cf5a109d0"), import("./" + R + "js/board-ui.js?v=5daaa5856b").catch(() => null)]).then(([D, G, M, C, B]) => {
+  import("./" + R + "js/charcard.js?v=6cf5a109d0"), import("./" + R + "js/board-ui.js?v=4f2c0331fb").catch(() => null)]).then(([D, G, M, C, B]) => {
   CC = C;
   const pieces = D.pieces.map(p => [p, G.pieces.find(g => g.id === p.id)]), kinds = pieces.map(([p]) => p.id);
   const pw = document.getElementById("pw");

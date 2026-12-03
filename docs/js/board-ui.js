@@ -470,6 +470,8 @@ export function inspect(field, { name, box, load }) {
   hits.setAttribute("role", "group");
   hits.setAttribute("aria-label", t("The pieces on the board"));
   field.appendChild(hits);
+  // each piece's button is described by the line under the board, so the keyboard hears its moves and its answers
+  if (!name.id) name.id = "bu-line";
   let pos = [], st = { hover: null, pinned: null }, focusAt = null;
   const shown = () => st.hover || st.pinned, same = (a, b) => !!a && !!b && a.x === b.x && a.y === b.y;
   const btn = q => q && hits.querySelector(`.bu-pc[data-x="${q.x}"][data-y="${q.y}"]`);
@@ -502,7 +504,7 @@ export function inspect(field, { name, box, load }) {
     if (!focusAt || !pieceAt(pos, focusAt.x, focusAt.y)) focusAt = order[0] ? { x: order[0].x, y: order[0].y } : null;
     hits.innerHTML = order.map(p => { const c = pct(X(p.x), Y(p.y));
       return `<button type="button" class="bu-pc" data-x="${p.x}" data-y="${p.y}" style="left:${c.left}%;top:${c.top}%" tabindex="${same(p, focusAt) ? 0 : -1}" ` +
-        `aria-pressed="false" aria-label="${esc(cap(fill(t("{piece} on {pos}"), { piece: NAME[p.side][p.kind], pos: where(p.x, p.y) })))}"></button>`; }).join("");
+        `aria-pressed="false" aria-describedby="${name.id}" aria-label="${esc(cap(fill(t("{piece} on {pos}"), { piece: NAME[p.side][p.kind], pos: where(p.x, p.y) })))}"></button>`; }).join("");
     draw();
   }
 

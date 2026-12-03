@@ -114,6 +114,9 @@ test("the strategy board opens a piece's card through the shared module, as Play
   assert.match(wire, /const hold = holds\(field, \{ ok: \(x, y\) => !!pieceAt\(pos, x, y\), at: centerOf, card: \(x, y\) => openCard\(\{ x, y \}\) \}\);/);
   assert.match(wire, /if \(cardKey\(e\)\) \{ e\.preventDefault\(\); openCard\(xy\(b\), b\); return; \}/);
   assert.match(wire, /name\.addEventListener\("click", e => \{ const b = e\.target\.closest\("\.bu-name"\), q = shown\(\); if \(b && q\) openCard\(q, b\); \}\);/);
+  // the keyboard on a piece hears its line: its moves, and who could take it and who guards it, in words
+  assert.match(wire, /if \(!name\.id\) name\.id = "bu-line";/);
+  assert.match(wire, /aria-describedby="\$\{name\.id\}" aria-label=/);
   const pop = ui.slice(ui.indexOf("export async function popCard("), ui.indexOf("// --- a board whose pieces are looked at"));
   assert.match(pop, /const k = pieceCard\(p, d\.data, d\.guide\);/);
   // its Escape comes after the character card's (charcard.js, loaded first) and before the page's
