@@ -796,13 +796,13 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
    come right after the stage. Each block is as long as its part of the story plus its words, which are held from the
    moment the stage is (js/story.js maps each part to the scroll while its words are held) ------------------------ */
 @media(max-width:1023px){
-  .story-half{--stage-h:40svh;--words-gap:10px;--mark-fs:clamp(54px,16vw,64px)}
+  .story-half{--stage-h:40svh;--words-gap:10px;--mark-fs:clamp(54px,16vw,64px);--fade:clamp(28px,calc(var(--stage-h) * .14),56px)}
   /* the stage's ground: the words pass under it, and dissolve into it at its lower edge as the set's own view does at
      its edges, never cut by a line (Alex, 2026-12-02: "roll off with a fade to nothing"). It is the page's own paint
      (as the body's), faded out by a still mask over the stage's last few lines (eased; a mask reads only the alpha of
      its currentcolor), inside the stage, so the words held under it are whole; nothing in it is drawn as the page
      scrolls */
-  .story-stage{isolation:isolate;--fade:clamp(28px,calc(var(--stage-h) * .14),56px)}
+  .story-stage{isolation:isolate}
   .story-stage::before{background:var(--bg);
     -webkit-mask-image:linear-gradient(currentcolor calc(100% - var(--fade)),color-mix(in srgb,currentcolor 84%,transparent) calc(100% - var(--fade) * .75),color-mix(in srgb,currentcolor 50%,transparent) calc(100% - var(--fade) * .5),color-mix(in srgb,currentcolor 16%,transparent) calc(100% - var(--fade) * .25),transparent);
     mask-image:linear-gradient(currentcolor calc(100% - var(--fade)),color-mix(in srgb,currentcolor 84%,transparent) calc(100% - var(--fade) * .75),color-mix(in srgb,currentcolor 50%,transparent) calc(100% - var(--fade) * .5),color-mix(in srgb,currentcolor 16%,transparent) calc(100% - var(--fade) * .25),transparent)}
@@ -821,9 +821,19 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
   .story-half .ch-body .xq-note{font-size:var(--fs-sm);line-height:1.4}
   .story-half .head{flex-direction:row;align-items:flex-end;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px}
   .story-half .head h2{font-size:clamp(26px,7.4vw,32px);margin:0 0 .12em}
-  .story-half .chapter .say.mark.disp,.story-half .chapter .head .rub{font-size:var(--mark-fs)}
-  /* the heading sits beside the mark here: the rubbing keeps to the band above it, the height of a character */
-  .story-half .chapter .head .rub{height:.9em}
+  .story-half .chapter .say.mark.disp{font-size:var(--mark-fs)}
+  /* no rubbing here: the heading sits beside the mark, and the band left above it held one a character high, which under
+     the stage's fade read as a smudge, not a rubbing (Alex, 2026-12-02, his iPhone). The stage is the chapters' one
+     picture on a phone */
+  .story-half .chapter .head .rub{display:none}
+  /* the close (js/story.js closing(), as on a wide screen): Build's words play their parts held under the stage, then
+     leave under its fade as every chapter's do, with room to go: the window less the bar, the stage and the colophon's
+     margin, so the colophon's top comes into view as their last line reaches the stage's foot, and they have dissolved
+     by the page's foot under a colophon of any height (as long as the fade's); as they go the set comes down to rest in
+     the middle of what's left between the bar and the colophon, grown to fill it (the board within the page's margins;
+     its clear canvas may pass them, and this half clips it at the screen's edge, so the page never scrolls sideways) */
+  .story-b > .chapter:last-child{padding-bottom:calc(100lvh - var(--nav-h) - var(--stage-h) - clamp(24px,4vw,56px))}
+  .story-b{overflow-x:clip}
   .story-half .hand .hint{display:none}  /* the button turns it; the drag needs no line on a phone */
 }
 @media(max-width:1023px) and (max-height:600px){.story-half{--stage-h:38svh;--words-gap:8px;--mark-fs:clamp(50px,15vw,56px)}

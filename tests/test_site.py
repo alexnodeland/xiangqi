@@ -560,8 +560,9 @@ def test_story_never_ends_over_an_empty_page():
     story's last beats (the chariot taken apart, then the set turned slowly round as the colophon comes) once had a
     block of their own with no words, an empty page under the stage. Now every block of the story is a chapter with its
     words and its button, held on the screen for the whole of its part: Build plays both of the last parts, sharing its
-    held scroll between them by its data-pace (js/story.js), so its words stay until the story ends, and its room is
-    the largest; the story's last part ends by the page's foot at the latest."""
+    held scroll between them by its data-pace (js/story.js), so its words stay until the story ends (on a phone the last
+    turn plays on through the close, as the set comes down over the colophon), and its room is the largest; the story's
+    last part ends by the page's foot at the latest."""
     from bs4 import BeautifulSoup
 
     for page in ("index.html", "zh-hant/index.html", "zh-hans/index.html", "yue/index.html"):
@@ -625,7 +626,7 @@ def test_story_closes_on_the_set_in_the_middle():
     room = "@media(min-width:1024px){.story-b > .chapter:last-child{padding-bottom:calc(var(--stage-h) - 160px)}}"
     assert room in css
     js = (DOCS / "js" / "story.js").read_text(encoding="utf-8")
-    body = css_block(js, "function closing(spans, halves, nav, foot, y) {")
+    body = css_block(js, "function closing(spans, halves, nav, foot, y, end) {")
     assert "reduced" in body and "wide.matches" in body and "el.offsetWidth" in body and "el.offsetLeft" in body
     assert ".site-foot" in body and "Math.min(1, room /" in body
     play = css_block(js, "function closeAt(y) {")
@@ -633,6 +634,54 @@ def test_story_closes_on_the_set_in_the_middle():
     assert "style.transform" in play and "u * u * (3 - 2 * u)" in play
     assert "closeAt(y);" in css_block(js, "const draw = () => {")
     assert 'const wide = matchMedia("(min-width: 1024px)");' in js
+
+
+def test_story_closes_on_a_phone_as_on_a_wide_screen():
+    """Alex (2026-12-02, his iPhone, the page's foot): Build's mark sat half in the stage's fade, its readings gone, a
+    stray piece of its rubbing beside it, and an empty band over the colophon: "It doesn't look right." Then: "You can
+    make the bottom of the home screen more similar to what happens on the desktop." On a phone (the stage over the
+    words: below 1024 px, but for a phone on its side) Build's words play their parts held under the stage, then leave
+    under its fade as every chapter's do, with room to go (the window less the bar, the stage and the colophon's margin,
+    so they have gone by the foot under a colophon of any height); as their last lines dissolve, js/story.js closing()
+    brings the set down from the stage to rest with its drawing in the middle of the room between the bar and the
+    colophon, grown where it can, still turning: the orbit's last part runs on to the page's foot, its parts' shares of
+    the held scroll as they were. The same query in CSS and JS; with reduced motion it dissolves out and back in rather
+    than travel. The chapters' rubbings are gone from the phone's story: a character high in the band over the heading,
+    under the fade, they read as smudges."""
+    css = (DOCS / "css" / "site.css").read_text(encoding="utf-8")
+    at = css.index("@media(max-width:1023px){\n  .story-half{")  # the story on a phone
+    phone = css_block(css[at:], "@media(max-width:1023px){")
+    room = (".story-b > .chapter:last-child{padding-bottom:calc(100lvh - var(--nav-h) - var(--stage-h)"
+            " - clamp(24px,4vw,56px))}")
+    assert room in phone and ".story-b{overflow-x:clip}" in phone
+    assert ".story-half .chapter .head .rub{display:none}" in phone
+    # a phone on its side keeps the words beside the stage, and its own room after them (a later rule, the same weight)
+    side = "@media(min-width:1024px),(max-width:1023px) and (max-height:500px) and (orientation:landscape){"
+    assert css.index(side) > at
+    assert ".story-half > .chapter:last-child{padding-bottom:" in css_block(css[css.index(side):], side)
+    js = (DOCS / "js" / "story.js").read_text(encoding="utf-8")
+    assert 'matchMedia("(max-width: 1023px)")' in js
+    assert 'matchMedia("(max-height: 500px) and (orientation: landscape)")' in js
+    assert "const phone = () => narrow.matches && !onSide.matches;" in js
+    body = css_block(js, "function closing(spans, halves, nav, foot, y, end) {")
+    assert "const gone = end.bottom - (nav + h.h) - 40;" in body
+    assert "dissolve: reduced" in body and "phone: true" in body
+    assert "REST * side * grow" in body and "Math.min(GROW, w / (SET_W * side), room / side)" in body
+    rest = float(re.search(r"REST = ([\d.]+)", js).group(1))
+    # measured: the s7 still's object 7.1 % below its square's middle, the live set at T 7 7.4 %
+    assert 0.06 <= rest <= 0.08, rest
+    meas = css_block(js, "function measure() {")
+    assert "if (over) spans[spans.length - 1].y1 = foot;" in meas and "phone()" in meas
+    assert "closing(spans, halves, nav, foot, y, over && end)" in meas
+    play = css_block(js, "function closeAt(y) {")
+    assert "getBoundingClientRect" not in play and "offset" not in play and "getComputedStyle" not in play
+    assert "style.opacity" in play and "past / 2" in play
+    # grown, it is drawn at its grown size (one resize as the close begins, never one a frame), as sharp as in the stage
+    draw = css_block(js, "const draw = () => {")
+    assert "if (grow !== live.k) { live.fit(grow); live.f = null; }" in draw
+    # at rest Build's words lie under the stage's ground, which lets taps through: wholly under it, they take none
+    assert "hide = end.bottom - (nav + h.h - fadeOf(el.offsetParent))" in body
+    assert 'c.words.style.pointerEvents = off ? "none" : ""' in play
 
 
 def test_every_rule_character_reads_and_opens_a_card():

@@ -149,8 +149,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
     **Every block is a chapter with its words** (Alex, 2026-12-02: a wordless close was "a big blank section" under the
     Build chapter on his iPhone): Build plays the story's last two parts (`data-t="5 6 7"`), sharing its held scroll
     between them by `data-pace="2 1"`, so its words and button stay on the screen through the chariot taken apart and
-    the set's last turn, and the colophon comes as that ends; the story's last part ends by the page's foot at the
-    latest (as the tallest window yet would reach it). `tests/test_site.py` holds it (no wordless block, Build's room
+    the set's last turn (on a wide screen; on a phone through the turn's start, the rest of it playing on through the
+    close, below), and the colophon comes as that ends; the story's last part ends by the page's foot at the latest (as
+    the tallest window yet would reach it). `tests/test_site.py` holds it (no wordless block, Build's room
     the largest). story.js measures that
     geometry once and again only when a box of the story changes size (ResizeObserver; the layout is in svh, so a
     phone's toolbar moves nothing), and maps `scrollY` to T with no layout read in a frame; a frame is drawn only when
@@ -169,13 +170,29 @@ site use the custom domain, and `tests/test_site.py` holds that.
     on the table beside the board, and taken apart as it was printed (below) and closed again (5 to 6), with quiet
     leaders to "2.6 mm / Steel disc" and "8.6 mm / Magnet" while it's apart (`.leaders`, placed each frame from
     loops.js `marks()`; hidden below 480 px and on a phone on its side, where they'd pass the screen's edge), **in the reader's hand** while it's held (`.hand`: Turn it over, the arrow keys on it, or a sideways drag on the
-    set; WCAG 2.5.7), set back; and a slow orbit (6 to 7) while Build's words are still held. **The close on a wide
-    screen** (Alex, 2026-12-02: the board at the foot "should be centered at least"): Build's last words have room to
-    leave as the colophon comes (`.story-b > .chapter:last-child`: its top shows a little before they've gone, and
-    they've gone by the page's foot), and as they leave, the set moves from its six files
-    to the middle of the content and of the room between the bar and the colophon at the page's foot, made small enough
-    to fit there (story.js `closing()`: measured with the rest, from offsets, and played as a transform on the last
-    stage, a sum and a style a frame; not with reduced motion), so the page closes on the set above the colophon. The camera's poses are in the shot
+    set; WCAG 2.5.7), set back; and a slow orbit (6 to 7) while Build's words are still held (on a phone it goes on through the close
+    and ends at the foot). **The close** (Alex, 2026-12-02: on a wide screen the board at the foot "should be centered
+    at least"): Build's last words have room to leave as the colophon comes (`.story-b > .chapter:last-child`: its top
+    shows a little before they've gone, and they've gone by the page's foot), and as they leave, the set moves from its
+    six files to the middle of the content and of the room between the bar and the colophon at the page's foot, made
+    small enough to fit there (story.js `closing()`: measured with the rest, from offsets, and played as a transform on
+    the last stage, a sum and a style a frame; not with reduced motion), so the page closes on the set above the
+    colophon. **On a phone the same** (Alex, 2026-12-02, his iPhone: Build's mark half in the stage's fade at the foot, an
+    empty band over the colophon; "make the bottom of the home screen more similar to what happens on the desktop"): the
+    stage over the words (below 1024 px, but for a phone on its side; one query in site.css and story.js `phone()`),
+    Build's words leave under the stage's fade as every chapter's do, with room to go (the window less the bar, the
+    stage and the colophon's margin: the colophon's top comes into view as their last line reaches the stage's foot,
+    so they have gone by the foot under a colophon of any height, as long as the fade's), and as their last 40 px reach
+    the stage's foot the set comes down (eased out) to rest with its drawing (REST: 7 % of its square below the square's
+    middle at T 7, the live set's and s7's) in the middle of the room between the bar and the colophon, grown up to 1.3x with the board in
+    the page's margins (`.story-b` clips its clear canvas sideways; the live set drawn at its grown size from the close's
+    start, one resize, so it is as sharp as in the stage), still turning, the orbit's last part running on to
+    the foot (its parts' shares of the held scroll as they were, so the hand's window doesn't move); a window shorter
+    than the tallest yet scrolls past the foot and the set keeps to the middle of what's left. With reduced motion it
+    doesn't travel: it dissolves out of the stage and back in at its rest. No words are left at the foot: just the set
+    turning its last turn over the colophon. Once Build's words lie wholly under the stage's ground (which lets taps
+    through) they take no tap (`pointer-events`), so a touch in the air over the set can't follow an unseen link; the
+    keys and the reading order keep them. The camera's poses are in the shot
     (`views`), in a square frame that every box keeps whole (stand()'s `aspect: 1`, as the stills' `object-fit:
     contain`). **Two halves round the river** (each a `.story-half`; `.story` alone is the Learn card's paragraph): Learn
     and Play in `#story`, the river slab between (nothing ever over it), Design and Build in `.story-b`; each half has its own stage, and the one live canvas moves to the
@@ -183,7 +200,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     his iPhone): the stage begins just under the head's card, the case shut and filling its first frame, and the story
     moves the moment the case is in sight: from then to the first words held, the lead (T 0 to 0.4: it comes round and
     its lid lifts), so there is no still stretch under the head. The chapters keep their marks,
-    rubbings, headings, sentences and one button each; their one picture is the stage. On a wide screen the stage
+    rubbings (from 1024 px), headings, sentences and one button each; their one picture is the stage. On a wide screen the stage
     stands over the right six files with the words held on the first three; on a phone it's the top of the screen on
     the ground's own color (40 svh, 38 under 600 px tall), the words held under it, whole, and the words that leave
     pass under it and dissolve at its foot (Alex, 2026-12-02: "roll off with a fade to nothing, similar to how the edges
@@ -324,8 +341,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - **Watermarks:** a rubbing (`--rubbing` on the page, `--face-rubbing` on the slab, which the Build head's drawing
     and Learn's head hairlines share) is the surface a step toward what is written on it, held to 1.1-1.3:1, never a
     filament's color or an opacity (a test holds every `.rub`, `.bgrid` and `.lgrid` rule to the two tokens).
-  - **Never under a word:** a chapter's rubbing sits beside its mark at the mark's height (on a phone's landing page,
-    in the band above the heading beside it), Learn's heads in a grid column that begins where the marks end; a page
+  - **Never under a word:** a chapter's rubbing sits beside its mark at the mark's height (the landing page's chapters
+    have none below 1024 px: there the heading sits beside the mark and the band above it held one a character high,
+    which under the stage's fade read as a smudge; the stage is their one picture), Learn's heads in a grid column that begins where the marks end; a page
     head's rubbing below 1024 px sits beside the mark at the slab's top right, from under the bar to the mark's foot,
     cut by the slab's edge, and adds no height (the Build drawing is hidden there; Alex: no blank stretches); above
     1024 px it is past the words. Only display type crosses a rubbing. Play's ending card has none.

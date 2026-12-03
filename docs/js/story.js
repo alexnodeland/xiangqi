@@ -44,8 +44,9 @@ const blocks = [...document.querySelectorAll(".story-half [data-t]")].map(el => 
 // set holds while one's words leave and the next's come. A block in parts (Build: the chariot taken apart, then the
 // set turned slowly round) shares its held scroll among them by its data-pace, so its words stay on the screen to the
 // story's end and the colophon comes as the set's last turn does (Alex, 2026-12-02: the close was an empty page under
-// the stage); and the story's last part ends by the page's foot at the latest, or a screen taller than the colophon
-// would never see it end. Words that aren't held (no style sheet) play as they pass a line a fifth of the stage down.
+// the stage; on a phone the turn plays on through the close, as the set comes down over the colophon: closing()); and
+// the story's last part ends by the page's foot at the latest, or a screen taller than the colophon would never see it
+// end. Words that aren't held (no style sheet) play as they pass a line a fifth of the stage down.
 // Before the first, the lead: from the moment the case comes into sight under the head to the moment the first words
 // are held, the set comes round and begins to open, so the story moves as soon as there's anything of it to see -----
 const LEAD = 0.4;  // the part of the timeline the lead plays (the case shut, then its lid lifting)
@@ -64,6 +65,7 @@ function measure() {
   // the page's foot as the tallest window yet would reach it (a phone's toolbar gone)
   const line = nav + halves[0].h * 0.2, foot = document.documentElement.scrollHeight - tallest;
   const spans = [];
+  let end = null;  // the last block's box, in the document (a phone's close starts as its words' last line leaves)
   blocks.forEach(({ el, t, pace, words }, i) => {
     // and never past the moment its half's stage is let go (its foot meets the half's): the set plays only while it's held
     const h = halves[stages.findIndex(s => s.story.contains(el))] || halves[0], gone = h.bottom - h.h - nav;
@@ -73,6 +75,7 @@ function measure() {
       // held from when its top meets its sticky line to when its box's foot pushes it on
       const box = docBox(words.parentElement, y), top = parseFloat(cs.top) || 0;
       y0 = box.top - top; y1 = Math.min(gone, box.bottom - words.offsetHeight - top);
+      if (i === blocks.length - 1) end = box;
     } else {
       const box = docBox(el, y);
       y0 = box.top - line; y1 = Math.min(gone, box.bottom - line);
@@ -87,41 +90,87 @@ function measure() {
       at = to;
     });
   });
+  // on a phone the set's last turn goes on past the words, through the close, and ends as the colophon lands (the page's
+  // foot as the tallest window yet reaches it); its parts' shares of the held scroll stay as they were
+  const over = phone() && end && spans.length && foot > spans[spans.length - 1].y1;
+  if (over) spans[spans.length - 1].y1 = foot;
   // the lead: from the case's first sight (a quarter of the first stage in from its top, where it rests under
   // the head) to the first words held
   const first = spans[0], seen0 = halves[0].top + halves[0].h * 0.25 - vh;
   const lead = first && first.y0 > Math.max(0, seen0) + 1 ? { y0: Math.max(0, seen0), y1: first.y0, a: first.a, b: first.a + LEAD } : null;
   if (lead) first.a = lead.b;
-  G = { vh, nav, line, halves, spans, lead, close: closing(spans, halves, nav, foot, y) };
+  G = { vh, nav, line, halves, spans, lead, close: closing(spans, halves, nav, foot, y, over && end) };
 }
-// --- the close on a wide screen (Alex, 2026-12-02: the board at the foot "should be centered at least"): the set has
-// turned its last turn beside Build's words; as they leave, it moves from its six files to the middle of the page's
-// content, and from its place on the screen to the middle of what's left between the bar and the colophon at the
-// page's foot, made small enough to fit there, so the page closes on it. Measured with the rest, from offsets (a box
-// moved by a transform reports the same ones), and played as a transform on the last stage: a sum and a style a frame.
-// With reduced motion it stays where it stands
+// --- the close (Alex, 2026-12-02: on a wide screen the board at the foot "should be centered at least"; on a phone "make
+// the bottom of the home screen more similar to what happens on the desktop"). On a wide screen the set has turned its
+// last turn beside Build's words; as they leave, it moves from its six files to the middle of the page's content, and
+// from its place on the screen to the middle of what's left between the bar and the colophon at the page's foot, made
+// small enough to fit there, so the page closes on it. On a phone (the stage over the words: below 1024 px, but for a
+// phone on its side, where the words stand beside it) Build's words leave under the stage's fade as every chapter's do,
+// and as their last line dissolves the set comes down from the stage to rest in the middle of the room between the bar
+// and the colophon, still turning (the orbit ends at the foot), grown up to GROW where the room allows and the board
+// keeps the page's margins: its drawing, not its square, in the middle (at the story's end the set lies REST of its
+// square below the square's middle, the live set's T 7 and its still s7 alike). Measured with the rest, from offsets (a
+// box moved by a transform reports the same ones), and played as a transform on the last stage: a sum and a style a
+// frame. With reduced motion it stays where it stands on a wide screen; on a phone it doesn't travel, it dissolves out
+// of the stage and back in at its rest
 const wide = matchMedia("(min-width: 1024px)");
-let moved = null;
-function closing(spans, halves, nav, foot, y) {
+const narrow = matchMedia("(max-width: 1023px)"), onSide = matchMedia("(max-height: 500px) and (orientation: landscape)");
+const phone = () => narrow.matches && !onSide.matches;  // site.css's story on a phone, the stage over the words
+const GROW = 1.3, REST = 0.07, SET_W = 0.94;  // the set at rest: 7 % of its square below the middle, 94 % of it wide
+let moved = null, quiet = null;
+// the stage's fade (site.css --fade), as a probe reads it
+function fadeOf(st) {
+  const p = document.createElement("i");
+  p.style.cssText = "position:absolute;width:0;height:var(--fade,0px)";
+  st.append(p);
+  const f = p.offsetHeight;
+  p.remove();
+  return f;
+}
+function closing(spans, halves, nav, foot, y, end) {
   const i = stages.length - 1, s = stages[i], el = s && s.el, last = spans[spans.length - 1];
-  if (!el || reduced || !wide.matches || !last || foot <= last.y1 + 1) return null;
+  if (!el || !last || !(wide.matches ? !reduced && foot > last.y1 + 1 : end)) return null;
   const stageBox = el.offsetParent && el.offsetParent.getBoundingClientRect(), wrap = el.parentElement.getBoundingClientRect();
   if (!stageBox) return null;
   const h = halves[i], at = Math.min(Math.max(h.top, foot + nav), h.bottom - h.h) - foot;  // the stage's top at the foot
   const f = document.querySelector(".site-foot"), under = Math.min(tallest, f ? f.getBoundingClientRect().top + y - foot : tallest);
   const w = el.offsetWidth, ht = el.offsetHeight, room = under - nav;
-  return { el, y0: last.y1, y1: foot, k: -1,
-    dx: (wrap.left + wrap.right) / 2 - (stageBox.left + el.offsetLeft + w / 2),
+  const dx = (wrap.left + wrap.right) / 2 - (stageBox.left + el.offsetLeft + w / 2);
+  if (wide.matches) return { el, y0: last.y1, y1: foot, k: -1, dx,
     dy: (nav + under) / 2 - (at + el.offsetTop + ht / 2),
     s: Math.min(1, room / Math.min(w, ht)) };  // the square the camera keeps whole, in the room left
+  // a phone: from the moment Build's last 40 px of words reach the stage's foot, to dissolve in its fade (the set's
+  // drawing, its front well inside the stage, passes the stage's foot only once they have) to the foot
+  const side = Math.min(w, ht), grow = Math.min(GROW, w / (SET_W * side), room / side);
+  const gone = end.bottom - (nav + h.h) - 40;
+  // and from the moment they lie wholly under the stage's ground (which lets taps through) none of theirs takes a tap,
+  // or a touch in the air over the set would follow a link no one can see; the keys and the reading order keep them
+  const words = blocks[blocks.length - 1].words, hide = end.bottom - (nav + h.h - fadeOf(el.offsetParent));
+  return { el, y0: Math.min(gone, foot - 1), y1: foot, k: -1, dx, phone: true, dissolve: reduced, words, hide,
+    dy: (nav + under) / 2 - (at + el.offsetTop + ht / 2 + REST * side * grow), s: grow };
 }
 function closeAt(y) {
   const c = G.close;
-  if (!c) { if (moved) { moved.style.transform = ""; moved = null; } return; }
-  const u = Math.max(0, Math.min(1, (y - c.y0) / (c.y1 - c.y0))), k = u * u * (3 - 2 * u);
-  if (k === c.k) return;
-  c.k = k; moved = c.el;
-  c.el.style.transform = k ? `translate(${(c.dx * k).toFixed(1)}px, ${(c.dy * k).toFixed(1)}px) scale(${(1 + (c.s - 1) * k).toFixed(4)})` : "";
+  if (!c) {
+    if (moved) { moved.style.transform = moved.style.opacity = ""; moved = null; }
+    if (quiet) { quiet.style.pointerEvents = ""; quiet = null; }
+    return;
+  }
+  const off = !!c.words && y > c.hide;
+  if (off !== (quiet === c.words)) { c.words.style.pointerEvents = off ? "none" : ""; quiet = off ? c.words : null; }
+  // eased in and out; on a phone eased out only: the set comes down at once into the room the words have left, and
+  // slows as it lands over the colophon
+  const u = Math.max(0, Math.min(1, (y - c.y0) / (c.y1 - c.y0))), k = c.phone ? 1 - (1 - u) * (1 - u) : u * u * (3 - 2 * u);
+  // a window shorter than the tallest yet scrolls on past the foot, and the colophon comes higher: the set keeps to the
+  // middle of what's left (a phone's)
+  const past = c.phone ? Math.max(0, y - c.y1) : 0;
+  if (k === c.k && past === c.past) return;
+  c.k = k; c.past = past; moved = c.el;
+  // reduced motion: no travel; the set fades out of the stage and comes back at its rest (the scroll is the clock)
+  const m = c.dissolve ? (k < 0.5 ? 0 : 1) : k;
+  if (c.dissolve) c.el.style.opacity = Math.abs(2 * k - 1).toFixed(3);
+  c.el.style.transform = m || past ? `translate(${(c.dx * m).toFixed(1)}px, ${(c.dy * m - past / 2).toFixed(1)}px) scale(${(1 + (c.s - 1) * m).toFixed(4)})` : "";
 }
 function timeline(y) {
   const { spans, lead } = G;
@@ -194,10 +243,14 @@ const draw = () => {
     if (on.ghost) unghost(on);
     on.el.append(live.canvas);
     live.at = on;
-    live.fit();
+    live.fit(1);
     live.f = null;
     requestAnimationFrame(() => on.el.classList.add("is-in"));
   }
+  // a phone's close grows the set (up to 1.3x): from its start it is drawn at that size, as sharp as it was in the
+  // stage, and back at its own a quarter of a screen before it (one resize each way, never one a frame)
+  const c = G.close, grow = c && c.phone && live.at.el === c.el && y > c.y0 - (live.k > 1 ? G.vh / 4 : 0) ? c.s : 1;
+  if (grow !== live.k) { live.fit(grow); live.f = null; }
   const f = 1 + T * 100;
   if (f !== live.f) {  // the timeline's own place, never rounded to a frame: a scroll of a few pixels moves the set
     live.f = f;
@@ -372,8 +425,12 @@ async function build() {
   canvas.setAttribute("aria-hidden", "true");
   const l = await stand(canvas, { shot: "story", mats: L.mats, off: L.off, studio: L.studio, cells: c, sweep: L.sweep, shade: shadeOf(stage) });
   if (my !== gen) { l.dispose(); return; }
-  live = { l, canvas, at: null };
-  live.fit = () => { const el = (live.at || stages[0]).el; l.size(Math.max(1, el.clientWidth), Math.max(1, el.clientHeight)); };
+  live = { l, canvas, at: null, k: 1 };
+  // drawn at its box's size, or at its grown size while a phone's close has grown it (k), so it is as sharp there
+  live.fit = (k = live.k) => {
+    const el = (live.at || stages[0]).el;
+    live.k = k; l.size(Math.max(1, el.clientWidth * k), Math.max(1, el.clientHeight * k));
+  };
   if (!resized) { resized = new ResizeObserver(() => { if (live) { live.fit(); live.f = null; ask(); } }); resized.observe(stage); }
   hand.start(canvas);
   draw();
