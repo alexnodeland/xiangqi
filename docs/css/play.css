@@ -41,9 +41,18 @@
 .play-field .hint.path .ar{stroke:var(--xq-mark,#efe4cf);stroke-width:2.6;stroke-dasharray:0.1 3.6}  /* the advisor's paths: dotted cream */
 .play-field .hint.path .ah{fill:var(--xq-mark,#efe4cf)}
 .play-field .advring{fill:none;stroke:var(--xq-mark,#efe4cf);stroke-width:6;stroke-dasharray:14 9}  /* a piece the advisor names */
-/* the hint's point in the arrow's bronze (a piece looked at: guide.css) */
+/* the hint's point in the arrow's bronze (board-ui.js hintMarks(); a piece looked at, guide.css) */
 .play-field .hto{fill:var(--xq-accent,#dcb873);stroke:var(--xq-back,#2e1a0a);stroke-width:5}
 .play-field .hto.ring{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:9}
+/* while the hint is up its point pulses (Alex, 2026-12-03: "the place that it's suggesting should pulse"): a bronze ring
+   swells out of it and fades, every 1.6 s (board-ui.js PULSE and pulse(), which the 3D board follows); with reduced
+   motion it stands still, a little wider than the point */
+.play-field .hto-p{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:6;transform-box:fill-box;transform-origin:center;
+  --hto-s:1.9;opacity:.55;transform:scale(1.45);animation:hto-grow 1.6s cubic-bezier(.33,1,.68,1) infinite,hto-fade 1.6s linear infinite}
+.play-field .hto-p.ring{--hto-s:1.35;transform:scale(1.175)}
+@keyframes hto-grow{from{transform:scale(1)}to{transform:scale(var(--hto-s))}}
+@keyframes hto-fade{from{opacity:.9}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.play-field .hto-p{animation:none}}
 .play-field .num circle{fill:var(--xq-back,#2e1a0a);stroke:var(--xq-accent,#dcb873);stroke-width:5}
 .play-field .num text{fill:var(--xq-mark,#efe4cf);font:700 30px "Noto Sans",sans-serif;text-anchor:middle;dominant-baseline:central}
 .play-field[aria-busy=true] .pcs{opacity:.94}

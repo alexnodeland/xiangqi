@@ -1,6 +1,6 @@
 // docs/js/board-ui.js: the one way the site's boards let a reader handle a piece (Alex, 2026-12-03: "represent that
 // standardization in some more central way so that we can reuse it across the website"): a piece's moves and how the
-// others answer it, its card and the hold that opens it; used by Play, the pieces chapter's boards to
+// others answer it, its card and the hold that opens it, the hint's pulse; used by Play, the pieces chapter's boards to
 // try and the strategy board, and found nowhere else. `node --test "tests/*.test.mjs"`.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -136,8 +136,8 @@ test("the strategy board opens a piece's card through the shared module, as Play
 
 test("board-ui.js is the only place a handled piece is drawn, held, carded or answered", () => {
   // everything a reader sees when they handle a piece: the lid's symbols for its moves, the looking set, the lines of
-  // the answers, the hold's ring and timer, the card's markup, the board to try
-  const SIGNS = [/class="(look|lk|sight|sel)[" ]/, /hold-ring/, /class="xc pc-char"/, /class="pc-head"/, /class="bu-/,
+  // the answers, the hint's point and its pulse, the hold's ring and timer, the card's markup, the board to try
+  const SIGNS = [/class="(look|lk|sight|sel|hto|hto-p)[" ]/, /hold-ring/, /class="xc pc-char"/, /class="pc-head"/, /class="bu-/,
     /const SAY = \{/, /(?<!function )\bpress\(\w+, ev?\)/, /setTimeout\([^;]*\bHOLD\)/, /function mount\(/, /\breachable\(/, /\bm\.capture\) hi \+= (on\()?MARK\.target/];
   const sources = readdirSync(new URL("../docs/js", import.meta.url)).filter(f => f.endsWith(".js") && f !== "board-ui.js" && f !== "moves.js")
     .map(f => [`docs/js/${f}`, read(`docs/js/${f}`)])
@@ -147,13 +147,14 @@ test("board-ui.js is the only place a handled piece is drawn, held, carded or an
   for (const [f, src] of sources) for (const re of SIGNS) if (re.test(src)) hits.push(`${f}: ${re}`);
   assert.deepEqual(hits, []);
   const ui = read("docs/js/board-ui.js");
-  for (const re of SIGNS.filter(r => !/bu-|const SAY|press|HOLD|reachable/.test(String(r)))) assert.match(ui, re, "board-ui.js has " + re);
+  for (const re of SIGNS.filter(r => !/hto|bu-|const SAY|press|HOLD|reachable/.test(String(r)))) assert.match(ui, re, "board-ui.js has " + re);
   // and every board that lets a piece be handled does it through it
   const play = read("docs/js/play.js");
-  assert.match(play, /^import \{ INFO_ICON, cardKey, holds, list, moveMarks, movesOf, pieceCard, stackOf \} from "\.\/board-ui\.js\?v=[0-9a-f]{10}";$/m);
+  assert.match(play, /^import \{ INFO_ICON, cardKey, hintMarks, holds, list, moveMarks, movesOf, pieceCard, stackOf \} from "\.\/board-ui\.js\?v=[0-9a-f]{10}";$/m);
   assert.match(play, /if \(s\.selected\) \{ const m = moveMarks\(s, \(x, y\) => \[vx\(x\), vy\(y\)\]\); lo \+= m\.lo; hi \+= m\.hi; \}/);
   assert.match(play, /const a = l && !inspect \? movesOf\(pos, selected\.x, selected\.y, \["check", "face"\]\) : null;/);
   assert.match(read("docs/learn-pieces.html"), /if \(B\) B\.mount\(card\.querySelector\("\.pw-slot"\), id\);/);
+  assert.match(read("docs/js/play3d.js"), /^import \{ pulse \} from "\.\/board-ui\.js\?v=[0-9a-f]{10}";$/m);
   // a board to try draws its piece's marks as the others do
   assert.match(ui.slice(ui.indexOf("export function mount("), ui.indexOf("export function nearest(")), /const me = pos\[0\], s = movesOf\(pos, me\.x, me\.y\), m = moveMarks\(s\);/);
 });
@@ -179,4 +180,40 @@ test("a piece's marks: the lid's symbols for a lifted piece or a board to try, t
     { side: "red", kind: "general", x: 4, y: 9 }, { side: "black", kind: "general", x: 3, y: 0 }];
   assert.equal(UI.movesOf(leg, 4, 5).crosses.length, 2, "the two moves past its leg");
   assert.equal(UI.movesOf(leg, 4, 5, ["check", "face"]).crosses.length, 0);
+});
+
+test("a hint's point pulses while the hint is up, and stands still with reduced motion", () => {
+  const empty = UI.hintMarks({ x: 2, y: 7, onPiece: false }, undefined, 2000), take = UI.hintMarks({ x: 2, y: 2, onPiece: true }, undefined, 2000);
+  assert.match(empty.lo, /<circle class="hto-p" cx="260" cy="818" r="30" style="animation-delay:-400ms"\/><circle class="hto" /);
+  assert.match(take.hi, /<circle class="hto ring" [^>]*\/><circle class="hto-p ring" [^>]*style="animation-delay:-400ms"\/>/);
+  assert.equal(empty.hi + take.lo, "");
+  // its phase is the clock's, so a board drawn again carries on the pulse rather than starting it over
+  for (const t of [0, 799, 1600, 4321]) assert.match(UI.hintMarks({ x: 0, y: 0 }, undefined, t).lo, new RegExp(`animation-delay:-${Math.round(t % UI.PULSE)}ms`));
+  // the 3D board's pulse: it grows and fades over each PULSE ms; with reduced motion, the same at every moment
+  const at = t => UI.pulse(t, false, 1.9), still = t => UI.pulse(t, true, 1.9);
+  assert.deepEqual(at(0), { scale: 1, opacity: 0.9 });
+  assert.ok(at(UI.PULSE * 0.5).scale > 1.7 && at(UI.PULSE * 0.5).opacity < 0.5);
+  assert.ok(at(UI.PULSE - 1).opacity < 0.01);
+  assert.deepEqual(at(UI.PULSE + 100), at(100), "it repeats");
+  for (const t of [0, 300, 900, 5000]) assert.deepEqual(still(t), still(0));
+  // the 2D board: play.css animates the ring for PULSE ms, and under reduced motion takes the animation away, leaving
+  // the still emphasis the 3D board shows (the same scale and opacity)
+  const css = read("docs/css/play.css");
+  const rule = css.match(/\.play-field \.hto-p\{([^}]*)\}/)[1], ring = css.match(/\.play-field \.hto-p\.ring\{([^}]*)\}/)[1];
+  assert.match(rule, new RegExp(`animation:hto-grow ${UI.PULSE / 1000}s cubic-bezier\\(\\.33,1,\\.68,1\\) infinite,hto-fade ${UI.PULSE / 1000}s linear infinite`));
+  assert.match(css, /@keyframes hto-grow\{from\{transform:scale\(1\)\}to\{transform:scale\(var\(--hto-s\)\)\}\}/);
+  assert.match(css, new RegExp(`@keyframes hto-fade\\{from\\{opacity:${String(at(0).opacity).replace("0.", "\\.")}\\}to\\{opacity:0\\}\\}`));
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.play-field \.hto-p\{animation:none\}\}/);
+  const num = (s, re) => +s.match(re)[1];
+  assert.equal(num(rule, /--hto-s:([\d.]+)/), 1.9);
+  assert.equal(num(rule, /transform:scale\(([\d.]+)\)/), +still(0).scale.toFixed(3));
+  assert.equal(num(rule, /opacity:([\d.]+)/), still(0).opacity);
+  assert.equal(num(ring, /transform:scale\(([\d.]+)\)/), +UI.pulse(0, true, num(ring, /--hto-s:([\d.]+)/)).scale.toFixed(3));
+  // Play draws it, and the 3D board pulses its own, re-arming its timer only without reduced motion
+  assert.match(read("docs/js/play.js"), /const m = hintMarks\(s\.hintTo, \(x, y\) => \[vx\(x\), vy\(y\)\], performance\.now\(\)\);/);
+  const p3 = read("docs/js/play3d.js");
+  assert.match(p3, /pulsing\(put\(marks, s\.hintTo\.onPiece \? ring\(17\.8, 19\.8\) : ring\(10\.2, 12\.2\), "pulse", x, z, \{ lay: 1 \}\), s\.hintTo\.onPiece \? 1\.35 : 1\.9\);/);
+  assert.match(p3, /const k = pulse\(performance\.now\(\), reduced, top\);/);
+  assert.match(p3, /if \(!reduced\) pulseTimer = setTimeout\(step, live\(\) \? 33 : 400\);/);
+  assert.match(p3, /if \(!mesh\.parent\) return;/, "it stops when the hint goes and the marks are cleared");
 });

@@ -42,7 +42,7 @@ import * as advisor from "./advisor.js?v=6de2055c59";
 import * as review from "./review.js?v=08c75f8e2c";
 import { hook } from "./charcard.js?v=6cf5a109d0";
 // a piece handled, as on every board (its moves, its card, the hold): board-ui.js
-import { INFO_ICON, cardKey, holds, list, moveMarks, movesOf, pieceCard, stackOf } from "./board-ui.js?v=b2c687d4aa";
+import { INFO_ICON, cardKey, hintMarks, holds, list, moveMarks, movesOf, pieceCard, stackOf } from "./board-ui.js?v=5daaa5856b";
 
 const HANS = LANG === "zh-Hans", YUE = LANG === "yue-Hant";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
@@ -219,9 +219,9 @@ function draw() {
   }
   // the piece shown: lifted, a halo and the lid's symbols; only looked at, a dashed halo, hollow rings and sights
   if (s.selected) { const m = moveMarks(s, (x, y) => [vx(x), vy(y)]); lo += m.lo; hi += m.hi; }
-  if (s.hintTo) {  // the hint's point, in the arrow's bronze: a filled disc, or a wide ring round a piece to take
-    if (s.hintTo.onPiece) hi += `<circle class="hto ring" cx="${X(vx(s.hintTo.x))}" cy="${Y(vy(s.hintTo.y))}" r="60"/>`;
-    else lo += `<circle class="hto" cx="${X(vx(s.hintTo.x))}" cy="${Y(vy(s.hintTo.y))}" r="21"/>`;
+  if (s.hintTo) {  // the hint's point, in the arrow's bronze, pulsing while the hint is up
+    const m = hintMarks(s.hintTo, (x, y) => [vx(x), vy(y)], performance.now());
+    lo += m.lo; hi += m.hi;
   }
   // the advisor's marks: pieces in the way (the guide's square), pieces that can be taken, points not allowed, and the
   // other pieces it names (a dashed ring); its paths are dotted arrows
@@ -1814,7 +1814,7 @@ function load3d() {
     note.hidden = false;
     note.textContent = t("Loading the 3D board…");
     const box = field.querySelector(".play3d");
-    loading3d = import("./play3d.js?v=88a7e79898").then(m => m.start(box, {
+    loading3d = import("./play3d.js?v=3d8e29eb07").then(m => m.start(box, {
       root: ROOT, reduced: REDUCE.matches, onFrame: numbers,
       onTap: (x, y) => { if (hold.swallowed()) return; if (x == null) offPoint(); else choose(x, y, false); },
       onPress: (x, y, e) => { if (x != null) hold.down(x, y, e); },

@@ -17,6 +17,7 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { BOARD, FACE, GROUPS, PIECE_TOP, PIECE_Y, fill, meshSlot, playView, readDesign, tapPoint, toWorld } from "./board3d.js?v=e29388ab3f";
 import { differs, marksFor, parse } from "./design.js?v=9ae36284b0";
+import { pulse } from "./board-ui.js?v=5daaa5856b";
 
 // the same three.js and Draco decoder as the landing page and the studio (js/loops.js, js/studio.js)
 const DRACO = "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/";
@@ -301,14 +302,15 @@ export async function start(el, { root = "", onTap, onPress = () => {}, onPressM
   const marks = new THREE.Group(), focusMark = new THREE.Group();
   scene.add(marks, focusMark);
   const mat = {};
-  for (const [k, c] of Object.entries({ bronze: BRONZE, cream: CREAM, dark: DARK, white: WHITE })) {
-    mat[k] = new THREE.MeshBasicMaterial({ color: c, toneMapped: false, depthWrite: false, side: THREE.DoubleSide });
+  for (const [k, c] of Object.entries({ bronze: BRONZE, cream: CREAM, dark: DARK, white: WHITE, pulse: BRONZE })) {
+    mat[k] = new THREE.MeshBasicMaterial({ color: c, toneMapped: false, depthWrite: false, side: THREE.DoubleSide, transparent: k === "pulse" });
   }
   // with a design's own colors, the marks take the light or dark set that stands out on its field, as on the 2D board
   const markColours = () => {
     const d = parse(stored(), studio, catalogue);
     const m = d && differs(d, studio).colours ? marksFor(design.slots.board[1].hex) : null;
     mat.bronze.color.set(m ? m.accent : BRONZE);
+    mat.pulse.color.set(m ? m.accent : BRONZE);
     mat.cream.color.set(m ? m.mark : CREAM);
     mat.dark.color.set(m ? m.back : DARK);
   };
@@ -422,6 +424,8 @@ export async function start(el, { root = "", onTap, onPress = () => {}, onPressM
     if (s.hintTo) at(s.hintTo, (x, z) => {  // the hint's point in the arrow's bronze: one tap plays it
       if (s.hintTo.onPiece) { put(marks, ring(13.4, 18.6), "dark", x, z); put(marks, ring(14.2, 17.8), "bronze", x, z, { lay: 1 }); }
       else { put(marks, disc(6.4), "dark", x, z); put(marks, disc(5.2), "bronze", x, z, { lay: 1 }); }
+      // and it pulses while the hint is up, as on the 2D board
+      pulsing(put(marks, s.hintTo.onPiece ? ring(17.8, 19.8) : ring(10.2, 12.2), "pulse", x, z, { lay: 1 }), s.hintTo.onPiece ? 1.35 : 1.9);
     });
     for (const c of s.crosses) {
       at(c, (x, z) => {
@@ -432,6 +436,22 @@ export async function start(el, { root = "", onTap, onPress = () => {}, onPressM
         }
       });
     }
+  }
+
+  // the hint's pulse (board-ui.js pulse()): its ring grows and fades, redrawn about 30 times a second while it is on
+  // the board and the board is seen, and still with reduced motion; it stops when the hint goes (the marks are cleared)
+  let pulseTimer = 0;
+  function pulsing(mesh, top) {
+    clearTimeout(pulseTimer);
+    const step = () => {
+      if (!mesh.parent) return;
+      const k = pulse(performance.now(), reduced, top);
+      mesh.scale.set(k.scale, 1, k.scale);
+      mat.pulse.opacity = k.opacity;
+      request();
+      if (!reduced) pulseTimer = setTimeout(step, live() ? 33 : 400);
+    };
+    step();
   }
 
   // a dashed ring round a point, from `inner` to `outer` mm, in `n` dashes, cream on dark

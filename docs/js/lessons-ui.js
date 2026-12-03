@@ -225,7 +225,7 @@ let lessons = null, held = null, showing = null, op = null;
 // one shows where it can go and how the others answer it, a tap keeps it, a hold opens its card; the card's words load
 // with the first card opened. Each position drawn is handed to it (sbDraw), the last one again once it has loaded
 let guide = null, pieces = null, drawn = null;
-if (sb) import("./board-ui.js?v=b2c687d4aa").then(m => {
+if (sb) import("./board-ui.js?v=5daaa5856b").then(m => {
   pieces = m.inspect(sb.querySelector(".sb-field"), { name: sb.querySelector(".sb-pc"), box: sb,
     load: () => (guide || (guide = json("move-guide.json").catch(e => { guide = null; throw e; }))).then(g => ({ data, guide: g })) });
   if (drawn) pieces.set(drawn);

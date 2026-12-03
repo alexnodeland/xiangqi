@@ -716,9 +716,12 @@ site use the custom domain, and `tests/test_site.py` holds that.
       - The card's own character (`.pc-char`, an `.xc`) opens the character card over it (js/charcard.js), with focus
         back. So the path is one: name or hold → the piece's card → its character.
       - The board's marks (the ?) say it in a line: "Hold a piece to read about it."
-    - A hint arrives with its piece shown and its point in bronze, one tap or Play it away. The reader's first tap on
-      the hint's piece picks it up rather than putting it down (play-state.js `hinted()`). Put down, it takes the hint
-      with it.
+    - A hint arrives with its piece shown and its point in bronze, one tap or Play it away. **Its point pulses** while
+      the hint is up (Alex, 2026-12-03: "the place that it's suggesting should pulse"; board-ui.js `hintMarks()` and
+      `pulse()`, play.css `.hto-p`, play3d.js `pulsing()`): a bronze ring swells out of it and fades every 1.6 s, its
+      phase the clock's, so a redraw doesn't restart it; with reduced motion, a still ring a little wider than the point.
+      The reader's first tap on the hint's piece picks it up rather than putting it down (play-state.js `hinted()`). Put
+      down, it takes the hint with it.
     - The tray is a **HUD**: the turn
     row (`#hud-turn`: whose move as a disc in that side's top color, a spinner while the computer thinks, the result at
     the end; the last move as a chip that reads it out) and the context row (`#hud-ctx`, in a box of a fixed height so
@@ -967,13 +970,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
   scans every script for their marks): `movesOf()` and `moveMarks()` (a piece's moves in a position with the lid's
   symbols; a piece only looked at wears the looking set), `reactions()` and `reactionMarks()` (who could take it, who
   guards it), `pieceCard()` (the piece's card, its character a `.xc`), `holds()` and `cardKey()` (the hold and the
-  keyboard's i / Shift+Enter, on play-state.js `press()`), `mount()` (the pieces chapter's board to try) and `inspect()`
-  with `popCard()` (the strategy board). Each board keeps its own rules for a tap: Play lifts, puts down and plays; a
-  board to try moves its one piece; the strategy board never changes the lesson's position. try-moves.js keeps the board
-  itself (grid, pieces, MARK, `arrow()`, `diagram()`, the design's look); board-ui.js imports it, never the reverse
-  (`src/i18n.py` stamps modules in order, and a cycle could not settle). Its styles are guide.css's (Play loads it too):
-  the looking set, the answers' rings, the hold's ring, the card (`.pcard`, moved from play.css) and its popover
-  (`.bu-pop`); its own classes are `bu-`.
+  keyboard's i / Shift+Enter, on play-state.js `press()`), `hintMarks()` and `pulse()` (the hint's pulsing point),
+  `mount()` (the pieces chapter's board to try) and `inspect()` with `popCard()` (the strategy board). Each board keeps
+  its own rules for a tap: Play lifts, puts down and plays; a board to try moves its one piece; the strategy board never
+  changes the lesson's position. try-moves.js keeps the board itself (grid, pieces, MARK, `arrow()`, `diagram()`, the
+  design's look); board-ui.js imports it, never the reverse (`src/i18n.py` stamps modules in order, and a cycle could
+  not settle). Its styles are guide.css's (Play loads it too): the looking set, the answers' rings, the hold's ring, the
+  card (`.pcard`, moved from play.css) and its popover (`.bu-pop`); its own classes are `bu-`.
 - **The character card** (`docs/js/charcard.js`, site.css `.xc`, `.cc`, `.lw`; `tests/cohesion.test.mjs`; DIRECTION.md
   "Tying it together"): a piece's character anywhere opens one card: the board's dark card, as the dictionary's, with
   the character and its readings, its side and kind, its well floor writing its lineage stroke by stroke (the stops

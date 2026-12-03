@@ -331,6 +331,30 @@ export function nearest(box, e, sel = "button") {
   return b;
 }
 
+// --- a hint's point ------------------------------------------------------------------------------------------------
+// Alex, 2026-12-03: "When I ask for a hint, the place that it's suggesting should pulse." A hint's point, in the
+// arrow's bronze (a filled disc, or a wide ring round a piece to take), with a ring that swells out of it and fades,
+// every PULSE ms for as long as the hint is up (play.css .hto-p; with reduced motion it stands still, a little wider
+// than the mark, as board3d.js pulse() has it in 3D). Its phase is the clock's, so a board drawn again mid-pulse
+// carries on where it was rather than starting over.
+export const PULSE = 1600;
+/**
+ * The pulse at time t (ms): {scale, opacity} of the ring, from the mark's own size to `top` times it, fading as it
+ * grows, eased out; with reduced motion, still, a little wider than the mark (play.css .hto-p, play3d.js).
+ */
+export function pulse(t, reduced = false, top = 1.9) {
+  if (reduced) return { scale: 1 + (top - 1) * 0.5, opacity: 0.55 };
+  const k = (((t % PULSE) + PULSE) % PULSE) / PULSE, e = 1 - (1 - k) ** 3;
+  return { scale: 1 + (top - 1) * e, opacity: 0.9 * (1 - k) };
+}
+/** The marks for a hint's point `to` ({x, y, onPiece}), as {lo, hi}; now: the clock (performance.now()). */
+export function hintMarks(to, v = (x, y) => [x, y], now = 0) {
+  const [a, b] = v(to.x, to.y), cx = X(a), cy = Y(b), sync = `animation-delay:-${Math.round(now % PULSE)}ms`;
+  // (the ring starts where the hint's arrow ends round the point, or round the piece to take, and grows out of it)
+  if (to.onPiece) return { lo: "", hi: `<circle class="hto ring" cx="${cx}" cy="${cy}" r="60"/><circle class="hto-p ring" cx="${cx}" cy="${cy}" r="60" style="${sync}"/>` };
+  return { lo: `<circle class="hto-p" cx="${cx}" cy="${cy}" r="30" style="${sync}"/><circle class="hto" cx="${cx}" cy="${cy}" r="21"/>`, hi: "" };
+}
+
 // --- the piece's card as a popover, for a board with no tray of its own -------------------------------------------------
 // (Play lays its card in its tray.) Beside the board where the screen has room for it, else over the board, away from
 // the piece; whole on the screen. Its ×, Escape and a tap elsewhere close it, the keyboard back on what opened it; its
