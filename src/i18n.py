@@ -166,34 +166,26 @@ def simplify(soup):
     style.string = (':root{--kai:"LXGW WenKai","LXGW WenKai TC","Noto Sans",serif;'
                     '--sans:"Noto Sans","LXGW WenKai","LXGW WenKai TC",system-ui,sans-serif}')
     head.append(style)
-    # reading stacks, and the rules' characters (a stack of its own on Learn, a lone character on the rules card)
-    for b in soup.select(".say .c > b, .ic:not(:has(.say))"):
+    # reading stacks, the rules' characters (a stack of its own on Learn, a lone character on the rules card) and the
+    # words of a head's lines (site.css .tc-readings: each language's word, in the page's script)
+    for b in soup.select(".say .c > b, .ic:not(:has(.say)), .tc-reading > .tc-word"):
         b.string = to_simplified(b.get_text())
     for sr in soup.select(".sr"):  # a stack's screen-reader label says what the stack now shows
         nxt = sr.find_next_sibling()
         if nxt is not None and "say" in nxt.get("class", []):
             sr.string = to_simplified(sr.get_text())
-    for el in soup.select('.say[lang="zh-Hant"], .ic[lang="zh-Hant"]'):
+    for el in soup.select('.say[lang="zh-Hant"], .ic[lang="zh-Hant"], .tc-word[lang="zh-Hant"]'):
         el["lang"] = "zh-Hans"  # what they now hold
 
 
 # Jyutping leads on the Cantonese pages: in every reading stack (a grid of .c, or the landing page's 象, .lin-say:
 # pinyin, character, Jyutping, in that order in the markup) the Jyutping goes above and the pinyin below, each
-# keeping its own color; a stack's stand-in for a reading it lacks (site.css, .head .marks) moves with it. Play's
-# title and Learn's table talk put 捉棋 before 下棋, and the table talk's ledger (guide.css .tk) gives Cantonese its
-# reading above and its column first (the column moved by the page's own script; the rules card's too).
+# keeping its own color. Where the
+# two languages each have a line (site.css .tc-readings: the cards, Learn's table talk, Table talk's and Play's heads),
+# Cantonese's line comes first in the markup itself (cantonese() below for a page's own; js/terms.js for the scripts'),
+# and the rules card's ledger gives Cantonese its column first (its own script moves the column).
 YUE_STYLE = (':root[data-readings="jyutping pinyin"] :is(.c,.lin-say)>.jp{order:-1}'
-             ':root[data-readings="jyutping pinyin"] :is(.c,.lin-say)>.py{order:1}'
-             ':root[data-readings="jyutping pinyin"] .head .marks .say .c:not(:has(.py))::before{order:2}'
-             ':root[data-readings="jyutping pinyin"] .head .marks .say .c:not(:has(.jp))::after{order:-2}'
-             ':root[data-readings="jyutping pinyin"] :is(.play-title,.marks)>.say.pair[lang=zh-Hant]{order:-2}'
-             ':root[data-readings="jyutping pinyin"] :is(.play-title,.marks):has(>.say.pair)>.slash{order:-1}'
-             ':root[data-readings="jyutping pinyin"] .cn .tk .tr{order:-1}'
-             ':root[data-readings="jyutping pinyin"] .md .tk .tr{order:1}'
-             ':root[data-readings="jyutping pinyin"] table.talk td.cn{border-left:0}'
-             ':root[data-readings="jyutping pinyin"] table.talk td.md{border-left:1px solid var(--hairline)}'
-             '@media(max-width:640px){:root[data-readings="jyutping pinyin"] .lc-talk table.talk td.cn{padding-left:0}'
-             ':root[data-readings="jyutping pinyin"] .lc-talk table.talk td.md{padding-left:14px}}')
+             ':root[data-readings="jyutping pinyin"] :is(.c,.lin-say)>.py{order:1}')
 SR_READINGS = re.compile(r"^([^,]+), ([^,]+), ([a-z0-9 ]*[1-6])(\W*)$")
 
 
@@ -209,6 +201,11 @@ def cantonese(soup):
         m = SR_READINGS.match(sr.get_text())
         if m and len(sr.contents) == 1:
             sr.string = "%s, %s, %s%s" % (m.group(1), m.group(3), m.group(2), m.group(4))
+    # a head's lines (site.css .tc-readings), as the scripts set theirs here (js/terms.js XQ_LINES): Cantonese's first
+    for lines in soup.select(".tc-readings"):
+        yue = lines.select_one(":scope > .tc-reading.yue")
+        if yue is not None:
+            lines.insert(0, yue.extract())
 
 
 def rewrite_urls(soup):
@@ -630,6 +627,10 @@ def site_data(yue=None):
             sy["hans"] = sy["text"] if side == "red" else to_simplified(sy["trad"])  # red's sayings are simplified
     for m in data["site_marks"]:
         m["hans"] = to_simplified(m["text"])
+    # the table talk's Cantonese word in Simplified, for the Simplified pages' lines (js/terms.js XQ_LINES; the Mandarin
+    # word's own two forms are the data's, mandarin and mandarin_hant)
+    for x in data["talk"]:
+        x["cantonese_hans"] = to_simplified(x["cantonese"][0])
     # the guide's footnotes (src/refs.py): each piece side's sources, from the research records
     sys.path.insert(0, os.path.join(ROOT, "src"))
     import refs

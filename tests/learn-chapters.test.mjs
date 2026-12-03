@@ -76,7 +76,9 @@ test("each chapter: its own head, the strip of all five with it marked, and its 
       const html = read(`docs/${d}${page}`);
       // its own head: the face slab with the mark at display size and its rubbing, the title, the lede
       const head = html.slice(html.indexOf('<section class="band brown phead slab top lhead"'), html.indexOf("</section>", html.indexOf("lhead")));
-      for (const part of ['class="say mark disp', 'class="rub"', "<h1>", 'class="lede"']) assert.ok(head.includes(part), `${d}${page}: ${part}`);
+      // (Table talk's mark is its two words, a line each: the site's lines, site.css .tc-readings)
+      const mark = page === "learn-talk.html" ? 'class="tc-readings tc-words mark disp' : 'class="say mark disp';
+      for (const part of [mark, 'class="rub"', "<h1>", 'class="lede"']) assert.ok(head.includes(part), `${d}${page}: ${part}`);
       // the strip, right under the head: the five in order and Sources, this one marked
       // (the Chinese pages are written by BeautifulSoup, which puts an element's attributes in its own order)
       const at = html.search(/<nav [^>]*class="rail strip"/), strip = html.slice(at, html.indexOf("</nav>", at));

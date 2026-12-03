@@ -268,6 +268,16 @@ def test_glossary_simplified_is_opencc():
             assert g["simp"] == cc.convert(g["trad"]), (g["id"], g["simp"], cc.convert(g["trad"]))
 
 
+def test_talk_words_in_both_scripts():
+    """The table talk's Mandarin word in Traditional (shown on every page but the Simplified, as the site sets each
+    language's word in the page's script: js/terms.js XQ_LINES) is the Traditional of the Simplified the board
+    prints."""
+    cc = pytest.importorskip("opencc").OpenCC("t2s")
+    for t in DATA["talk"]:
+        assert cc.convert(t["mandarin_hant"]) == t["mandarin"][0], t["en"]
+        assert len(t["mandarin_hant"]) == len(t["mandarin"][0]), t["en"]
+
+
 def test_pages_mark_only_known_terms():
     """Every word the site marks for a popover has a glossary entry."""
     for path in sorted((ROOT / "docs").glob("*.html")):

@@ -82,7 +82,7 @@ def test_site_data_matches_source():
 
     def strip(o):
         if isinstance(o, dict):
-            built = ("hans", "hant", "refs")  # what src/i18n.py adds for the website
+            built = ("hans", "hant", "refs", "cantonese_hans")  # what src/i18n.py adds for the website
             return {k: strip(v) for k, v in o.items() if not k.endswith(("_zh_hans", "_yue")) and k not in built}
         return [strip(x) for x in o] if isinstance(o, list) else o
     def unmark(o):

@@ -23,7 +23,7 @@ test("pages turn into each other: the bar holds, the head goes over, never with 
     const i = html.indexOf(heads[0]), head = html.slice(i, html.indexOf("</section>", i));
     const count = re => (head.match(re) || []).length;
     assert.ok(count(/<h1[ >]/g) === 1, page + ": its title");
-    assert.ok(count(/class="say mark disp/g) <= 1, page + ": one mark at display size");
+    assert.ok(count(/class="(?:say|tc-readings tc-words) mark disp/g) <= 1, page + ": one mark at display size");
     for (const c of ["lede", "status", "btns"]) assert.ok(count(new RegExp(`class="${c}\\b`, "g")) <= 1, `${page}: one .${c}`);
     assert.ok(count(/class="rub\b/g) + count(/class="lin-box\b/g) <= 1, page + ": one rubbing");
   }

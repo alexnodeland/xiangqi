@@ -16,20 +16,12 @@
   .lgrid{display:block;position:absolute;z-index:-2;right:-80px;top:calc(-1 * var(--band-top));height:calc(100% + var(--band-top) + var(--band-y));width:auto;aspect-ratio:600/900}
   .lgrid path{fill:none;stroke:var(--face-rubbing);stroke-width:1;vector-effect:non-scaling-stroke}}
 
-/* Table talk's head: the two ways to say "play chess" as one mark, Mandarin's 下棋 (its pinyin over it) and Cantonese's
-   捉棋 (its Jyutping under it), on one line; a stack without its pinyin, or its Jyutping, keeps the row empty. On a phone
-   the pair is set a little smaller, so its four characters fit at 320 px */
-.lhead .say.pair .c:not(:has(.py))::before,.lhead .say.pair .c:not(:has(.jp))::after{content:"x";visibility:hidden;font-size:max(13px,.19em);line-height:1}
-.lhead .say.pair .slash{font:400 .4em/1 var(--kai);color:var(--on-face-soft);align-self:center;margin:0 .12em}
-@media(max-width:640px){.lhead .say.disp.pair{font-size:min(var(--fs-disp),17vw)}}
-/* the Cantonese pages put Cantonese's 捉棋 first (yue-STYLE.md), and its Jyutping over it: the empty rows move with it */
-:root[data-readings="jyutping pinyin"] .lhead .say.pair > .c:not(:has(.py)){order:-2}
-:root[data-readings="jyutping pinyin"] .lhead .say.pair > .slash{order:-1}
-:root[data-readings="jyutping pinyin"] .lhead .say.pair .c:not(:has(.py))::before{order:2}
-:root[data-readings="jyutping pinyin"] .lhead .say.pair .c:not(:has(.jp))::after{order:-2}
-/* below 1024 px a head's rubbing stands beside its mark at the slab's top right; the pair leaves it no room beside it, so
-   it ends above the pair's Jyutping, crossing only display type (the characters), never a reading */
-@media(max-width:1023px){.lhead:has(.say.pair) > .wrap > .rub{font-size:min(var(--fs-disp),17vw);height:calc(1.1em + var(--band-top) - 10px)}}
+/* Table talk's head: the two ways to say "play chess", Mandarin's 下棋 and Cantonese's 捉棋, as the site sets any word
+   the two languages say differently (site.css .tc-readings, the cards' lines): a line for each, its name, its word at
+   display size and its reading */
+.lhead .tc-readings.disp{--tl-word-fs:calc(var(--fs-disp) * .56);--tl-lab-fs:max(14px,calc(var(--fs-disp) * .15));
+  --tl-rd-fs:max(15px,calc(var(--fs-disp) * .18));column-gap:max(12px,calc(var(--fs-disp) * .16));row-gap:0}
+.lhead .tc-readings.disp .tc-rd{font-weight:400}
 
 /* --- the chapter: on a wide screen it sits on the board's nine files, the strip of chapters (site.css .rail.strip)
    between it and the head; it closes on the way back and the way on (.lnext) */
@@ -230,28 +222,30 @@
   .rm-ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:400px){.rm-ch{padding-inline:1px}.rm-ex button{padding:8px 8px;font-size:17px}}
 
-/* --- table talk: a ledger in the two spoken languages, each phrase as the pieces' rims set a word: Mandarin's reading
-   (bronze) over its characters, Cantonese's (warm gray) under them; a phone gives each phrase its own row */
-.talk-in{max-width:62ch}
-table.talk{margin-top:clamp(18px,2.4vw,30px);font-size:var(--fs-body);max-width:940px}
-@media(min-width:641px){table.talk thead th:first-child{width:34%}}
-table.talk thead th{font:700 var(--fs-sm)/1.2 var(--kai);color:var(--ink-soft);padding:0 14px 12px 0;border-bottom:1px solid var(--edge);vertical-align:bottom}
-table.talk thead .md{color:var(--bronze)}
-table.talk tbody th{font:400 var(--fs-body)/1.35 var(--sans);color:var(--ink);text-align:left;padding:10px 14px 10px 0;vertical-align:middle}
-table.talk td{padding:10px 14px;vertical-align:middle;border-bottom:1px solid var(--hairline)}
-table.talk tbody th{border-bottom:1px solid var(--hairline)}
-table.talk td.cn{border-left:1px solid var(--hairline)}
-.tk{display:inline-grid;justify-items:start;row-gap:3px}
-.tk b{font:400 clamp(26px,2.4vw,32px)/1.1 var(--kai);color:var(--ink);letter-spacing:.04em}
-.tk .tr{font-size:var(--fs-sm);line-height:1.2;white-space:nowrap}
-.md .tk .tr{color:var(--bronze)}.cn .tk .tr{color:var(--ink-soft)}
-table.talk .off .rd{font-size:var(--fs-sm)}
+/* --- table talk: a dictionary's entries, one a phrase: its English, a line for each language (site.css .tc-readings,
+   the cards' own lines, every word in them opening the phrase's card) and a sentence or two on it. On a wide screen the
+   three stand side by side, their columns shared down the list; below 1024 px the note goes under the lines; on a phone
+   each part under the one before */
+ol.talk{list-style:none;margin:clamp(18px,2.4vw,30px) 0 0;padding:0;max-width:1120px;display:grid;
+  grid-template-columns:max-content max-content minmax(0,1fr);column-gap:clamp(24px,3.4vw,56px)}
+.tt{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline;padding:20px 0 22px;border-top:1px solid var(--hairline)}
+.tt:last-child{border-bottom:1px solid var(--hairline)}
+.tt-en{font:700 var(--fs-h3)/1.25 var(--kai);color:var(--ink);justify-self:start}
+.tt-lines{row-gap:6px}
+/* (a note keeps the plain wrap: WebKit's pretty wrap beside the English page's keep-all broke "game's" after its
+   apostrophe, 2026-12-03) */
+.tt-note{margin:0;font-size:var(--fs-ui);line-height:1.6;color:var(--ink-soft);max-width:48ch;text-wrap:wrap}
+@media(max-width:1023px){
+  ol.talk{grid-template-columns:minmax(6em,.5fr) minmax(0,1fr)}
+  .tt-note{grid-column:2;margin-top:10px}}
 @media(max-width:640px){
-  .lc-talk table.talk tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 14px;padding:14px 0}
-  .lc-talk table.talk tbody th{grid-column:1/-1;padding:0;border:0;font-size:var(--fs-ui)}
-  .lc-talk table.talk td,.lc-talk table.talk td:first-child{grid-column:auto;padding:0;border:0;opacity:1;font-size:inherit}
-  .lc-talk table.talk td.cn{border-left:1px solid var(--hairline);padding-left:14px}
-  .tk b{font-size:26px}}
+  ol.talk{grid-template-columns:minmax(0,1fr)}
+  .tt{padding:16px 0 18px}
+  .tt-note{grid-column:1;margin-top:10px}
+  .tt-lines{margin-top:10px;--tl-word-fs:26px}}
+/* (the narrowest phones: the words a little smaller, so a long reading (paau3 ji6 ping4 ng5) takes two even lines
+   beside its word, not three) */
+@media(max-width:400px){.tt-lines{--tl-word-fs:22px;column-gap:10px}}
 
 /* --- first strategy: across the river, a two-column read: the tips down the left, each a row a fingertip tall, the
    chosen one in the position marks, beside one board that stays in view; on a phone the board, compact, stays under

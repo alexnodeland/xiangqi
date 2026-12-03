@@ -60,7 +60,7 @@ cites. Where Cantonese has no word of its own the 繁 term stays.
 
 | English | 繁 page | Cantonese page | Notes |
 |---|---|---|---|
-| play chess | 下棋 | 捉棋 | WHK 捉棋. The Play page is 捉棋 in the bar and its title. |
+| play chess | 下棋 | 捉棋 | WHK 捉棋. The Play page is 捉棋 in the bar, and its title's Cantonese line. |
 | make a move, move (v.) | 走 | 行 | 輪到你行, 行一步, 紅方先行. 走 in Cantonese is to run off. |
 | a move (n.) | 一步棋 | 一步 | 呢步, 上一步, 較好嗰步 |
 | capture | 吃子, 吃掉 | 食, 食咗 | WHK: 一開始就食咗我幾隻棋. Taken: 畀人食咗. For nothing: 白白食咗. |
@@ -105,11 +105,12 @@ The marker `"=zh-Hant"` is for a key whose right Cantonese is the 繁 text itsel
 - **Jyutping leads.** In every reading stack the Jyutping stands above the character and the pinyin below it, the
   mirror of the other pages. Each reading keeps its own color (pinyin bronze, Jyutping the quieter one), so a reader who
   switches languages always knows which is which. A reading written inline is Jyutping first: `zoeng1 / jiāng`,
-  `zoeng6 kei4 · xiàng qí`; a term card and a character card put their Cantonese line (with its Hear button) first, and the table talk (Learn's ledger, the rules
-  card's) its Cantonese column first, with the Cantonese reading over its words. Where Play's title and Learn's table
-  talk pair the two verbs, 捉棋 comes before 下棋.
+  `zoeng6 kei4 · xiàng qí`. Wherever the two languages each have a line (the site's lines, CLAUDE.md "Mandarin and
+  Cantonese, a line each": a term card, a character card, Learn's table talk, Table talk's and Play's heads, where
+  捉棋 and 下棋 pair), Cantonese's line comes first, with its Hear button on a card; the rules card's ledger gives its
+  Cantonese column first.
 - `src/i18n.py` does this, not the scripts or site.css: it gives the Cantonese pages `data-readings="jyutping pinyin"`
-  on `<html>` and a small stylesheet that orders each stack's readings. The scripts read the same attribute for inline
+  on `<html>` and a small stylesheet that orders each stack's readings, and puts a head's Cantonese line first. The scripts read the same attribute for inline
   readings (the Learn page's move, the term card's rows).
 - **Hearing a word:** a "Hear it" control reads `document.documentElement.dataset.readings` (absent means
   `"pinyin jyutping"`) and offers the languages in that order: Cantonese first on these pages.

@@ -184,7 +184,7 @@ if (navbar && brand && links && main && "IntersectionObserver" in window) {
 // slab, mark, title and rubbing): the head goes over into the next page's only from a page whose head is still well on
 // screen; left from further down, the head lets go of its names, so nothing flies in from off the screen, and only the
 // bar holds. A page come back to from the history (the back-forward cache) takes its names back
-const HEAD_PARTS = ".say.mark.disp, h1, .lede, .status, .btns, .rub, .lin-box";
+const HEAD_PARTS = ".say.mark.disp, .tc-readings.mark.disp, h1, .lede, .status, .btns, .rub, .lin-box";
 const headParts = () => { const h = document.querySelector("main > .phead"); return h ? [h, ...h.querySelectorAll(HEAD_PARTS), ...document.querySelectorAll("main > .strip-pin .rail")] : []; };
 addEventListener("pageswap", e => {
   if (!e.viewTransition) return;

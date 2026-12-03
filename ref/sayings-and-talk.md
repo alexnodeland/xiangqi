@@ -44,8 +44,42 @@ Red's are printed in simplified and black's in traditional.
 | draw | 和棋 héqí | 打和 daa2 wo4 | Different word. MDBG; WT and CD give 打和. |
 | take back a move | 悔棋 huǐqí | 悔棋 fui3 kei2 | WT gives the changed tone kei4-2. |
 | resign | 认输 rènshū | 認輸 jing6 syu1 | WT, MDBG, CD. |
-| play chess | 下棋 xiàqí | 捉棋 zuk1 kei2 | Different word. WHK 捉棋. |
+| play chess | 下棋 xiàqí | 捉棋 zuk1 kei2 | Different word. WHK 捉棋. WT 捉棋 gives the changed tone kei4-2, as for 悔棋. |
 | central cannon | 炮二平五 pào èr píng wǔ | paau3 ji6 ping4 ng5 | The most common first move (zh/en Wikipedia). Cantonese composed from the single characters. |
+
+## The table talk's notes, on Learn's Table talk (2026-12-03)
+
+Each phrase of the table talk is an entry on Learn's Table talk with a sentence or two of its own (`note`, `note_zh` in
+`data/set.json`'s `talk`, the Cantonese in `data/i18n/yue.json`'s `data`). The English note and the Chinese note say
+different things: each tells its reader something they are unlikely to know (a Chinese reader learns about the English
+word, or the other language). Every fact below was read in the sources named, on 2026-12-03, from the pages' own text
+(Wiktionary's raw wikitext, the MOE entry). Take back (悔棋) and resign (認輸) gained glossary cards, so every word of
+every row opens one.
+
+| Phrase | Fact | Where |
+|---|---|---|
+| check | In 將軍, 將 is jiāng / zoeng1, not the piece's jiàng / zoeng3 | the Table talk section above (MOE, WHK, WT); WT 將軍's usage note gives the reason, 將 here "to lead," not "general," but WT and MOE also list "to lead, command" under jiàng, so the note says only the reading |
+| check | Japanese reads the same word shōgun, English's "shogun" | WT 将軍 (Japanese: from Middle Chinese 將軍), WT shogun ("From Japanese 将軍 (shōgun) … ultimately from Middle Chinese"), en.wikipedia Shogun ("shōgun 将軍, lit. army commander") |
+| check | English "check" comes, through Arabic, from Persian shāh, "king" (the 繁 and 粵 notes) | WT check (Etymology 1: Old French eschec, Medieval Latin scaccus, Arabic شَاه "king or check at chess," Persian شَاه "king"); en.wikipedia Check (chess) ("the words 'check' and 'chess' come via Arabic from Persian shāh, meaning 'king'") |
+| check | 將軍 also means, figuratively, to put someone on the spot (not printed: the two sources word it differently) | WT 將軍 ("figurative: to put someone on the spot"); MOE 將軍 sense 2 (後亦比喻為受制於對方) |
+| checkmate | Left off the board: the everyday Cantonese word is unconfirmed; the Cantonese line is WT's reading of the written word | this file (Table talk, Not verified); WT 將死 zoeng1 sei2 |
+| capture | 一開始就食咗我幾隻棋, "you ate several of my pieces right from the start" | WHK's example, as in the table above |
+| capture | Cantonese reads 吃 hek3, but at the board players say 食 (the 粵 note) | the rules' characters section below (Unihan, CUHK) and the glossary's `eat` |
+| draw | Xiangqi has no draw by endless check (長將 is forbidden) or by stalemate (困斃 loses); in Western chess both end in a draw | the glossary's `perpetual-check` and `stalemate`, from the rules; en.wikipedia Perpetual check ("one player can force a draw by repeatedly checking"; "not allowed in shogi and xiangqi, where doing so leads to an automatic loss for the giver"); WT perpetual check ("(chess) A draw forced by one player by putting the opponent's king in a potentially infinite series of checks"); the stalemate draw in Western chess as the glossary's `stalemate` says |
+| draw | 打和 is a tie in any game, not only at the board (the English and 繁 notes) | WT 打和 ("(Cantonese) to draw; to end a game in a tie"); CD 打和 ("break even in a game") |
+| take back | 悔 is regret: WT defines 悔棋 "to regret and retract one's move" | WT 悔棋 |
+| resign | 認 to admit, 輸 to lose | WT 認輸 ("to admit defeat") |
+| resign | English "resign" is also to leave a job or position (the 繁 and 粵 notes) | WT resign ("to voluntarily leave (a job or position)") |
+| play chess | Cantonese often lifts 棋 from kei4 to the changed tone kei2 in speech, as in 捉棋 and 悔棋 | WT 捉棋 and 悔棋 (kei4-2); WT 象棋 gives both, zoeng6 kei4-2 and zoeng6 kei4, so the note claims no contrast with 象棋 (the site's mark keeps kei4) |
+| the classic first move | It opens 當頭炮, the central cannon, which in everyday speech means a frontal attack | the Openings section above (MOE, WT 當頭炮: "figurative: firing the first shot; direct attack") |
+
+Looked for and not used:
+
+- **通勝** for 通書 (the almanac renamed because 書 syu1 sounds like 輸, "lose"): WT gives the reason, but words.hk names
+  通勝 only as a euphemism, without one. One source for the reason, and a fact off the board.
+- **觀棋不語真君子，起手無回大丈夫**, the couplet against taking moves back: no Wiktionary entry (404), and not found in a
+  second dictionary.
+- 將死 glossed as "about to die" (WT's characters, 將 "will" + 死 "die"): the gloss of the parts, not what the word means.
 
 ## Notation
 
@@ -257,5 +291,5 @@ Big5 for Cantonese). The button's name still names the character. Every characte
 | Cantonese | 拼 | ping3 | ping1 ping3 (default ping1) | 聘 | ping3 |
 | Cantonese | 車 | geoi1 | ce1 geoi1 (default ce1) | 居 | geoi1 |
 
-No homophone qualifies for these, so their lines have no device-voice button rather than a wrong sound: Cantonese 捉棋 zuk1 kei2; Cantonese 普通話 pou2 tung1 waa2; Cantonese 相 soeng3.
+No homophone qualifies for these, so their lines have no device-voice button rather than a wrong sound: Cantonese 捉棋 zuk1 kei2; Cantonese 悔棋 fui3 kei2 (2026-12-03, its card new); Cantonese 普通話 pou2 tung1 waa2; Cantonese 相 soeng3.
 普通話's Cantonese line plays Luilui6666's recording instead.

@@ -124,14 +124,14 @@
     }
   ],
   "talk": [
-    {"en": "check", "mandarin": ["将军", "jiāngjūn"], "cantonese": ["將軍", "zoeng1 gwan1"], "on_board": true},
-    {"en": "checkmate", "mandarin": ["将死", "jiāngsǐ"], "cantonese": ["將死", "zoeng1 sei2"], "on_board": false},
-    {"en": "capture", "mandarin": ["吃", "chī"], "cantonese": ["食", "sik6"], "on_board": true},
-    {"en": "draw", "mandarin": ["和棋", "héqí"], "cantonese": ["打和", "daa2 wo4"], "on_board": true},
-    {"en": "take back", "mandarin": ["悔棋", "huǐqí"], "cantonese": ["悔棋", "fui3 kei2"], "on_board": true},
-    {"en": "resign", "mandarin": ["认输", "rènshū"], "cantonese": ["認輸", "jing6 syu1"], "on_board": true},
-    {"en": "play chess", "mandarin": ["下棋", "xiàqí"], "cantonese": ["捉棋", "zuk1 kei2"], "on_board": true},
-    {"en": "the classic first move", "mandarin": ["炮二平五", "pào èr píng wǔ"], "cantonese": ["炮二平五", "paau3 ji6 ping4 ng5"], "on_board": true}
+    {"en": "check", "mandarin": ["将军", "jiāngjūn"], "mandarin_hant": "將軍", "cantonese": ["將軍", "zoeng1 gwan1"], "on_board": true, "note": "Here 將 is read jiāng, zoeng1 in Cantonese, not jiàng, zoeng3, as the piece is. Japan reads the same word shōgun.", "note_zh": "將軍的「將」讀 jiāng／zoeng1，不讀棋子的 jiàng／zoeng3。英文的將軍叫 check，這個字經阿拉伯語輾轉傳入，源自波斯語的 shāh，意思是「王」。"},
+    {"en": "checkmate", "mandarin": ["将死", "jiāngsǐ"], "mandarin_hant": "將死", "cantonese": ["將死", "zoeng1 sei2"], "on_board": false, "note": "The board leaves this row out. No dictionary confirms what Cantonese players say for it at the table, so the Cantonese line is only the written word, read as a dictionary reads it.", "note_zh": "棋盤上唯一沒有印的一行：粵語棋手在棋桌上怎樣說，沒有辭書可以確證，所以這裏的粵語只是書面詞的字典讀音。"},
+    {"en": "capture", "mandarin": ["吃", "chī"], "mandarin_hant": "吃", "cantonese": ["食", "sik6"], "on_board": true, "note": "A Cantonese player might say 一開始就食咗我幾隻棋: you ate several of my pieces right from the start.", "note_zh": "粵語口語這樣說：「一開始就食咗我幾隻棋」，意思是一開局就吃了我幾個子。"},
+    {"en": "draw", "mandarin": ["和棋", "héqí"], "mandarin_hant": "和棋", "cantonese": ["打和", "daa2 wo4"], "on_board": true, "note": "Two of Western chess's draws don't exist here: checking without end, 長將, is forbidden, and a side with no legal move, 困斃, loses. In Cantonese, 打和 is a tie in any game, not just this one.", "note_zh": "國際象棋的兩種和局，象棋都沒有：長將犯規，困斃算輸。粵語的「打和」也不限於下棋，任何比賽打成平手都這樣說。"},
+    {"en": "take back", "mandarin": ["悔棋", "huǐqí"], "mandarin_hant": "悔棋", "cantonese": ["悔棋", "fui3 kei2"], "on_board": true, "note": "悔 is regret, so the word itself says why you want the move back.", "note_zh": "英文 take back 只是「收回」；中文的「悔」，連後悔也說了出來。"},
+    {"en": "resign", "mandarin": ["认输", "rènshū"], "mandarin_hant": "認輸", "cantonese": ["認輸", "jing6 syu1"], "on_board": true, "note": "認 is to admit and 輸 to lose: you own the loss aloud, before the board has shown it.", "note_zh": "英文 resign 也是辭職的意思：下棋認輸和辭去職位，英文用的是同一個字。"},
+    {"en": "play chess", "mandarin": ["下棋", "xiàqí"], "mandarin_hant": "下棋", "cantonese": ["捉棋", "zuk1 kei2"], "on_board": true, "note": "Cantonese often lifts 棋 from kei4 to kei2 in speech, as here and in 悔棋.", "note_zh": "粵語口語裏，棋字常由 kei4 變讀 kei2，捉棋、悔棋都是這樣。"},
+    {"en": "the classic first move", "mandarin": ["炮二平五", "pào èr píng wǔ"], "mandarin_hant": "炮二平五", "cantonese": ["炮二平五", "paau3 ji6 ping4 ng5"], "on_board": true, "note": "It opens 當頭炮, the central cannon, a name that in everyday speech means a frontal attack.", "note_zh": "這一步開出的局叫「當頭炮」，英文叫 central cannon；日常說話裏，當頭炮也比喻迎頭痛擊。"}
   ],
   "openings": [
     {"name": "当头炮", "trad": "當頭炮", "pinyin": "dāng tóu pào", "en": "Central cannon. 炮二平五 sets a cannon on the middle file, aimed at the enemy general. In everyday speech the name means a frontal attack.", "en_zh": "中炮。炮二平五把炮擺到中路，瞄準對方主帥。日常說話裏，這個名字比喻迎頭痛擊。"},
@@ -171,6 +171,8 @@
     {"id": "checkmate", "talk": "checkmate", "def": "Check with no way out, and the game is over. The general himself is never taken.", "def_zh": "被將軍而無路可走，棋局便結束。主帥本身從不真的被吃掉。"},
     {"id": "capture", "talk": "capture", "def": "Moving onto an enemy piece's point and taking it off the board. Both languages call it eating: 吃 in Mandarin, 食 in Cantonese.", "def_zh": "走到對方棋子所在的點，把它從棋盤上拿走。兩種語言都用表示「進食」的字：普通話說吃，粵語說食。"},
     {"id": "draw", "talk": "draw", "def": "A game neither side wins, by agreement or because neither can still force mate.", "def_zh": "不分勝負的棋局：經雙方同意，或雙方都已無法將死對方。"},
+    {"id": "take-back", "talk": "take back", "def": "Taking back a move you have made, to play it again.", "def_zh": "把已走的一步收回，重新再走。"},
+    {"id": "resign", "talk": "resign", "def": "Giving up the game before it is lost on the board.", "def_zh": "棋局還未分出勝負，就承認自己輸了。"},
     {"id": "play-chess", "talk": "play chess", "def": "To play a game. Mandarin puts the pieces down, 下棋; Cantonese catches them, 捉棋.", "def_zh": "下一盤棋。普通話說下棋，是「放下棋子」；粵語說捉棋，是「捉住棋子」。"},
     {"id": "first-move", "talk": "the classic first move", "def": "Cannon two to five: red's cannon slides from file 2 to the middle file, 5, and aims straight at the enemy general. No first move is more common.", "def_zh": "炮二平五：紅方的炮從二路橫移到中間的五路，直指對方主帥。這是最常見的第一步。"},
     {"id": "river", "river": true, "def": "The empty band across the middle of the board, written 楚河 漢界, the Chu River and the Han Border. It remembers the war between Chu and Han, 206 to 202 BC.", "def_zh": "棋盤中間空出的一行，寫着「楚河　漢界」，名字來自公元前 206 至前 202 年的楚漢相爭。"},

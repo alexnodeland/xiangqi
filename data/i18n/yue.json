@@ -379,7 +379,6 @@
   "象棋 Xiangqi · Table talk": "=zh-Hant",
   "The words players say over a xiangqi board, in Mandarin and in Cantonese, as the set prints them down its sides.": "捉棋時棋手講嘅說話，有普通話亦有廣東話，呢副棋將佢哋印喺棋盤兩邊。",
   "Previous chapter: Strategy": "=zh-Hant",
-  "When you call out <span class=\"term\" data-term=\"check\">將軍</span> for check, its 將 is jiāng / zoeng1, not the piece's jiàng / zoeng3. Both languages capture by eating, Mandarin with <span class=\"term\" data-term=\"capture\">吃</span> and Cantonese with <span class=\"term\" data-term=\"capture\">食</span>, and a Cantonese draw is <span class=\"term\" data-term=\"draw\">打和</span>. Checkmate is the one line left off the board: its everyday Cantonese word couldn't be confirmed, and the set prints only what the dictionaries confirm.": "嗌「<span class=\"term\" data-term=\"check\">將軍</span>」嗰陣，個將字讀 zoeng1 / jiāng，唔係棋子嘅 zoeng3 / jiàng。兩種話都當食子係食嘢：普通話講<span class=\"term\" data-term=\"capture\">吃</span>，廣東話講<span class=\"term\" data-term=\"capture\">食</span>；廣東話嘅和棋叫<span class=\"term\" data-term=\"draw\">打和</span>。淨係「將死」冇印喺棋盤上：廣東話口語點講，未能確證，而呢副棋只印辭書確證過嘅字。",
   "Learn what each piece says, play a game here in your browser, design your own set, and print it at home.": "睇吓每隻棋講緊乜嘢，喺瀏覽器度捉返盤棋，設計一副你自己嘅，再喺屋企印出嚟。",
   "The forms of 象": "「象」字嘅字形",
   "Oracle bone": "=zh-Hant",
@@ -979,11 +978,13 @@
   "glossary/pinyin/def": "用拉丁字母拼寫普通話嘅標準方案，聲調符號標喺元音上面：mā má mǎ mà。",
   "glossary/play-chess/def": "捉一盤棋。普通話講下棋，即係「放低棋子」；廣東話講捉棋，即係「捉住棋子」。",
   "glossary/regular-script/def": "大約公元四世紀以嚟嘅標準字體，亦係學校教嘅字體。呢個網站嘅漢字用楷書字型排印。",
+  "glossary/resign/def": "盤棋未分勝負，就承認自己輸咗。",
   "glossary/river/def": "棋盤中間空出嚟嗰一行，寫住「楚河　漢界」，個名嚟自公元前 206 至前 202 年嘅楚漢相爭。",
   "glossary/seal-script/def": "秦國喺公元前 221 年統一中國嗰陣定做標準嘅字體。今日刻印章，仍然用佢。",
   "glossary/simplified/def": "中國內地同新加坡由 1950、60 年代起用嘅字形。每隻棋嘅邊上，簡體字都配住普通話讀音。",
   "glossary/stalemate/def": "輪到自己行嗰陣冇棋可以行。喺象棋就算輸；喺國際象棋就係打和。",
   "glossary/stop/def": "停止。同一個方法嘅將軍唔可以一路重複：將軍嗰邊一定要變着，否則判輸。",
+  "glossary/take-back/def": "將行咗嘅一步攞返，再行過。",
   "glossary/traditional/def": "香港、澳門同台灣用嘅字形，各地嘅舊文獻都見得到。每隻棋嘅邊上，繁體字都配住廣東話讀音。",
   "glossary/trapped/def": "畀人圍困，走投無路。象棋嘅「困斃」即係困死：輪到行棋但冇棋可以行嗰邊，就算輸。",
   "glossary/xiang-zou-tian/def": "象走「田」字：由 2 × 2 方格嘅一角飛去對角，正正係田字嘅形狀。",
@@ -1040,6 +1041,14 @@
   "pieces/soldier/red/saying/meaning": "打仗最緊要快。",
   "pieces/soldier/red/story": "兩隻手揸實一把斧頭或者錛。兵字先係指兵器，後來先指拎兵器嘅人；話佢由丘同八組成，只係民間字源。",
   "pieces/soldier/red/top": "=zh-Hant",
-  "pieces/soldier/rule": "每次向前行一點。過咗河之後亦可以打橫行一點。永遠唔後退。"
+  "pieces/soldier/rule": "每次向前行一點。過咗河之後亦可以打橫行一點。永遠唔後退。",
+  "talk/capture/note": "普通話講吃，讀 chī。廣東話都有吃字，讀 hek3，不過捉棋就講食：「一開始就食咗我幾隻棋。」",
+  "talk/check/note": "將軍個「將」讀 zoeng1／jiāng，唔讀棋子嘅 zoeng3／jiàng。英文嘅將軍叫 check，呢個字經阿拉伯文輾轉傳入，源自波斯文嘅 shāh，即係「王」。",
+  "talk/checkmate/note": "棋盤上淨係呢一行冇印：廣東話棋手捉棋嗰陣點講，冇辭書確證到，所以呢度嘅廣東話只係書面詞嘅字典讀音。",
+  "talk/draw/note": "國際象棋有兩種和局，象棋都冇：長將係犯規，困斃就當輸。",
+  "talk/play chess/note": "廣東話講嘢，棋字好多時由 kei4 變調讀 kei2，捉棋、悔棋都係噉。",
+  "talk/resign/note": "英文 resign 都解辭職：捉棋認輸同辭職，英文用同一個字。",
+  "talk/take back/note": "英文 take back 淨係講攞返；中文個「悔」字，連後悔都講埋。",
+  "talk/the classic first move/note": "呢步開出嚟嘅局叫「當頭炮」，英文叫 central cannon；平時講嘢，當頭炮都可以比喻迎頭痛擊。"
  }
 }

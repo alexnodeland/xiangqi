@@ -99,10 +99,9 @@
 /* --- the title: small, in the strip (the mark, 下棋 with its pinyin and 捉棋 with its Jyutping, and the H1); the lede
    says what to do before a game, in the context row's place, and goes once one starts ------------------------------ */
 .play-title{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:2px 8px;margin:0;min-width:0}
-.play-title .say.mark{font-size:26px;color:var(--mark-ink)}
-.play-title .say.mark b{font-weight:400}
-.play-title .say .py,.play-title .say .jp{font-size:10.5px}
-.play-title .slash{font:400 18px/1 var(--kai);color:var(--ink-soft);align-self:center}
+/* (its two ways to say "play chess", Mandarin's 下棋 and Cantonese's 捉棋, a line each, as the site sets any word the
+   two languages say differently: site.css .tc-readings) */
+.play-title .tc-readings{--tl-word:var(--mark-ink);--tl-word-fs:22px;--tl-lab-fs:11px;--tl-rd-fs:12px;column-gap:7px;row-gap:0;flex:none}
 .play-band .play-title h1{font-size:clamp(20px,1.9vw,26px);line-height:1.2;margin:0 0 2px;white-space:nowrap}
 .lede{margin:0;font-size:var(--fs-ui);line-height:1.5;color:var(--ink);max-width:44ch;align-self:start;padding-top:4px}
 .lede[hidden],.pre-act[hidden]{display:none}
@@ -523,10 +522,8 @@ a.mi{text-decoration:none}
   .gbar .bar-style{display:none!important}
   .menu .menu-style{display:flex}
   .play-title{flex-wrap:nowrap;gap:2px 6px}
-  .play-title .say.mark{font-size:18px}
-  .play-title .say .py,.play-title .say .jp{font-size:9px}
-  .play-title .slash{font-size:14px}
-  .play-band .play-title h1{font-size:16px;margin:0}
+  .play-title .tc-readings{--tl-word-fs:16px;--tl-lab-fs:9.5px;--tl-rd-fs:10px;column-gap:5px}
+  .play-band .play-title h1{font-size:16px;margin:0;min-width:0;white-space:normal;line-height:1.15;text-wrap:balance}  /* (beside the lines, in two lines where it must) */
   .pre-act .start .tl{display:none}
   .pre-act .start .ts{display:inline}
   /* the choices: a sheet from the bottom, over a scrim */
@@ -546,7 +543,7 @@ a.mi{text-decoration:none}
 }
 /* (the narrowest phones: the title's mark goes, and Take back, the longest word, has the widest of the three buttons,
    so it keeps within its edge; the result's two buttons fit beside its mark) */
-@media(max-width:359px){.play-title .say,.play-title .slash{display:none}
+@media(max-width:359px){.play-title .tc-readings{display:none}
   .controls{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}.controls .btn{gap:4px;padding-inline:4px}
   /* (the context row's buttons a little closer to their words, Play it and Play again by their words alone, as on the
      ending's card, and Review the game in two lines) */

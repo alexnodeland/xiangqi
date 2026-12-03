@@ -65,11 +65,13 @@ def test_one_scale_of_radii_and_shadows():
 
 
 def test_every_section_head_carries_the_mark():
-    """A band's section heading is an h2 in a .head with the shared mark (a word with its readings) over it."""
+    """A band's section heading is an h2 in a .head with the shared mark (a word with its readings) over it; where the
+    mark is two words, Mandarin's and Cantonese's, it is the site's lines (site.css .tc-readings), a line each."""
     for page in PAGES:
         html = (DOCS / page).read_text(encoding="utf-8")
         for head in re.findall(r'<div class="head[^"]*">(.*?)</h[12]>', html, flags=re.S):
-            assert 'class="say mark' in head, "%s: a section head without its mark: %s" % (page, head[:120])
+            marked = re.search(r'class="(say|tc-readings tc-words) mark', head)
+            assert marked, "%s: a section head without its mark: %s" % (page, head[:120])
         for cls, sect in re.findall(r'<section class="(band[^"]*)"[^>]*>(.*?)</section>', html, flags=re.S):
             h = re.search(r"<h2[ >]", sect)
             # (the studio's panels name its controls: "Look at", "Colors"; they head panels, not sections; a Learn

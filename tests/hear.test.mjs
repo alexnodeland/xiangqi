@@ -155,12 +155,14 @@ test("the cards set their readings as Pleco does: the word large, its other scri
   // the dictionary card: every kind of entry but a footnote, each language's line with its button; stopped on hide
   assert.match(TERMS, /const dash = \(shown, other\) => !other \|\| other === shown \? "" : /);
   assert.match(TERMS, /\[\.\.\.other\]\.map\(\(c, i\) => c === \[\.\.\.shown\]\[i\] \? "-" : c\)/, "楚河漢界 [--汉-]");
-  // (Mandarin's line first, Cantonese's on the Cantonese pages, where Jyutping leads: html[data-readings])
-  assert.match(TERMS, /const lines = \(trad, simp, py, jp\) => \{ const l = \[line\("cmn", py, simp \|\| trad, big\(trad, simp\)\), line\("yue", jp, trad, big\(trad, simp\)\)\];\n {4}return `<div class="tc-readings">\$\{\(JP_FIRST \? l\.reverse\(\) : l\)\.join\(""\)\}<\/div>`; \};/);
-  assert.match(TERMS, /const JP_FIRST = \/\^jyutping\/\.test\(document\.documentElement\.dataset\.readings \|\| ""\);/);
-  assert.match(TERMS, /\$\{HEAR && said \? HEAR\.button\(k, said, named, reading\) : ""\}/);
-  assert.equal((TERMS.match(/\blines\(/g) || []).length, 5, "a piece's sides, a mark, a saying, the river, a word");
-  assert.match(TERMS, /line\("cmn", t\.mandarin\[1\], t\.mandarin\[0\]/, "the table talk: each language its own word");
+  // (the site's lines, window.XQ_LINES: Mandarin's line first, Cantonese's on the Cantonese pages, where Jyutping
+  // leads: html[data-readings]; tests/talk.test.mjs runs them)
+  assert.match(TERMS, /const lines = \(trad, simp, py, jp\) => L\.lines\(\[L\.line\("cmn", py, \{ hear: \[simp \|\| trad, big\(trad, simp\)\] \}\), L\.line\("yue", jp, \{ hear: \[trad, big\(trad, simp\)\] \}\)\]\);/);
+  assert.match(TERMS, /const JP_FIRST = \/\^jyutping\/\.test\(\(document\.documentElement && document\.documentElement\.dataset\.readings\) \|\| ""\);/);
+  assert.match(TERMS, /\$\{hear && window\.XQ_HEAR \? window\.XQ_HEAR\.button\(k, hear\[0\], hear\[1\], reading\) : ""\}/);
+  const cardBlock = TERMS.slice(TERMS.indexOf('card.className = "termcard";'));
+  assert.equal((cardBlock.match(/(?<![.\w])lines\(/g) || []).length, 5, "a piece's sides, a mark, a saying, the river, a word");
+  assert.match(TERMS, /body: L\.talk\(x, \{ hear: true \}\)/, "the table talk: each language its own word");
   assert.doesNotMatch(TERMS, /tone-?colou?r|\.t[1-6]\b/, "no tone colors");
   assert.match(TERMS, /if \(HEAR\) HEAR\.wire\(card\);/);
   assert.match(TERMS, /function hide\(\) \{\n    if \(HEAR\) HEAR\.stop\(\);/);

@@ -48,9 +48,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
   into their head (`YUE_STYLE`) put the Jyutping above each reading stack and the pinyin below, each in its own color;
   the scripts read the same attribute for readings they write inline (the move's reading line, the term and character
   cards' Mandarin and Cantonese lines with their Hear buttons, the studio's label), so the Cantonese line and its Hear
-  button come first there. Where two verbs pair (Play's
-  title, Learn's table talk) 捉棋 comes before 下棋, and the table talk (Learn's ledger, the rules card's back) gives
-  Cantonese its column first, the page's own script moving the column. A script that picks by the
+  button come first there. Wherever the two languages each have a line (the site's lines, below: the cards, Learn's
+  table talk, Table talk's and Play's heads) Cantonese's line comes first, in the markup itself (terms.js `XQ_LINES`;
+  `src/i18n.py` `cantonese()` for a page's own), and the rules card's ledger gives Cantonese its column first, its
+  own script moving the column. A script that picks by the
   page's language treats `yue-Hant` as Traditional and its data as `*_yue` (else `*_zh`): `tests/test_cantonese.py`
   fails any comparison with `"zh-Hant"` in the site's scripts that doesn't name `yue-Hant` on the same line.
 - **The data's own prose** (stories, rules, glossary definitions) carries `*_zh` twins in `data/set.json`; the
@@ -516,15 +517,25 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - **Each chapter page:** its own head (the site's `.phead`, hook `.lhead`: the chapter's mark at display size with its
     readings, its rubbing, `svg.rub` (將 seal, 車 oracle, 炮 seal, 兵 oracle, 馬 oracle; only attested forms, from
     `docs/data/forms.svg`, written in by `with_forms()`), the board's last files in on-face hairlines, `.lgrid`, its title
-    and a lede that opens it; Table talk's mark is the pair 下棋 / 捉棋 as one `.say.mark.disp.pair`, a little smaller
-    on a phone), then **the strip** (below), the chapter's body (`.lbody > section.lc`, on all nine files from 1024 px),
+    and a lede that opens it; Table talk's mark is its two words, Mandarin's 下棋 and Cantonese's 捉棋, as the site's
+    lines at display size, `.tc-readings.mark.disp`, which takes the mark's view-transition name), then **the strip** (below), the chapter's body (`.lbody > section.lc`, on all nine files from 1024 px),
     and **its close** (`.lnext`): its last words, handing over to the next chapter, then the way back (`.btn.line
     .ln-prev`, `rel=prev`) and the way on (`.btn.dark .ln-next`, at the right), each with that chapter's mark and named
     "Previous chapter: …" / "Next chapter: …" for a reader who can't see the arrows; the first has no way back, the last
     goes on to Play. The bar's Learn is `aria-current="page"` on guide.html and `"true"` (its section) on the others.
   - **Each loads only what it shows:** the tray, try-moves.js and the cards' data only on The pieces; lessons-ui.js on
     Reading a move (its `#rm` part, set.json only) and First strategy (its `#sb` part and the openings, with
-    lessons.json); the talk's table from set.json on Table talk; charcard.js everywhere; nothing of the set's 3D.
+    lessons.json); the talk's entries from set.json on Table talk; charcard.js everywhere; nothing of the set's 3D.
+  - **Table talk's entries** (Alex, 2026-12-03: the old ledger "is not a very useful table" for a Chinese reader, and
+    its paragraph of notes belonged on the rows): `#talk` is a list, one entry a phrase of set.json's `talk`, built by
+    the page's script: its English, then the site's lines (below) with its word in each language, then a sentence or
+    two (`note`, `note_zh`, the Cantonese in yue.json's `data`), each language's its own (the English tells an English
+    reader about the Chinese; the 繁 and 粵 tell a Chinese reader about the English word or the other language: shāh in
+    check, resign as quitting a job), every fact in `ref/sayings-and-talk.md` with its sources. Every word in an entry
+    (the English and both lines' words) opens the phrase's card, so every phrase has a glossary entry; the rules' terms
+    a note names (長將, 困斃) open theirs. On a wide screen the three stand side by side, their columns shared down the
+    list (a subgrid); below 1024 px the note goes under the lines; on a phone each part under the one before.
+    `tests/talk.test.mjs` holds it.
   - **Old links:** guide.html's first script, before the language redirect and before anything paints (it hides the
     root as it goes), sends a place on the old one long page to the page that holds it: `#pieces`, `#try`, `#shapes`
     and the widget's ids to learn-pieces.html, a piece's `#horse` / `#black-horse` to learn-pieces.html with its hash,
@@ -759,7 +770,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
       taken piece off onto its pile (`lift()`, `.flyer`). The piles (`#taken-them` at the computer's end, `#taken-mine`
       at the reader's: down the board's left edge on a wide screen, one row under it on a phone) are worked out from
       the position on show (`taken()`).
-    - **The strip:** a small title (下棋 / 捉棋 with readings and the H1); the tools (2D / 3D beside a wide board, in the
+    - **The strip:** a small title (the site's lines for 下棋 and 捉棋, and the H1, which wraps to two lines on a phone
+      where it must; the lines go below 360 px); the tools (2D / 3D beside a wide board, in the
       choices and the menu on a phone; the marks' ?; the ⋯ menu); whose move; the context row (one thing at a time,
       in a line); the buttons. Before a game: the lede (where the context row will be), the choices' control (the
       side's disc, side and level) and Start. A tap on any piece also starts the game (play.js `choose()`).
@@ -952,6 +964,22 @@ site use the custom domain, and `tests/test_site.py` holds that.
   marks and digits, never tone colors: Alex is red-green color-blind) and its own Hear it button. One sense to a card,
   short, never scrolling: on a phone on its side the word sits beside its lines, a piece's two sides side by side, and
   the character card's character beside its lines over the floor.
+- **Mandarin and Cantonese, a line each** (Alex, 2026-12-03: "Labeled lines, as the cards"): wherever the site shows how
+  the two languages say a thing, each has a line of its own, as the cards set them: its name, its word and its reading,
+  `Mandarin 吃 chī` / `Cantonese 食 sik6`, the two lines even where both use the same word (將軍 and 將軍). The word is
+  in the page's script (Traditional on EN, 繁 and 粵, set.json's `mandarin_hant` for Mandarin; Simplified on 简, the
+  site's copy's `cantonese_hans` for Cantonese), the readings pinyin with tone marks and Jyutping with numbers, no tone
+  colors, and on the Cantonese pages Cantonese's line comes first. One builder, terms.js `window.XQ_LINES` (`line()`,
+  `lines()`, `talk()`; a card's Hear it is still given the data's own form, Mandarin simplified, Cantonese
+  traditional), and one stylesheet, site.css `.tc-readings` (`.tc-words` where the lines carry their words; each
+  surface sets only `--tl-*`, its colors and sizes): the term cards, the character card (its lines without a word, its
+  character above), Learn's table talk, and the two heads that pair 下棋 and 捉棋 (Table talk's, Play's title),
+  written by hand to the builder's markup with `.t` labels; `src/i18n.py` puts Cantonese's line first on 粵 and the
+  words in Simplified on 简. Prose that names the language in words (a lede's "Mandarin puts a piece down, 下棋") stays
+  prose. The rules card's ledger is the exception: a printed table whose columns are labeled, mirroring the board's
+  margins (Mandarin simplified, Cantonese traditional), with no room for a second line a row (its back is full: 513 of
+  514 px in all four languages). `tests/talk.test.mjs` holds the heads to the builder's markup and no other pairing
+  (`.say.pair`, a slash between two stacks) anywhere.
 - **Hear it** (Alex, 2026-12-02; `docs/js/terms.js` `window.XQ_HEAR`, site.css `.hear-b`, `tests/hear.test.mjs`): each
   reading line's button says the word in that language, in the device's own voice (the Web Speech API: nothing
   downloads), and its name says so ("Hear 將 in Mandarin (synthetic voice)"). A button shows where a voice is (Mandarin

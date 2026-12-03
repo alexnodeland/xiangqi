@@ -339,6 +339,16 @@
    ],
    "yue_default": "hau6"
   },
+  "悔": {
+   "cmn": [
+    "huǐ"
+   ],
+   "cmn_default": "huǐ",
+   "yue": [
+    "fui3"
+   ],
+   "yue_default": "fui3"
+  },
   "成": {
    "cmn": [
     "chéng"
@@ -683,6 +693,16 @@
    ],
    "yue_default": "waa6"
   },
+  "認": {
+   "cmn": [
+    "rèn"
+   ],
+   "cmn_default": "rèn",
+   "yue": [
+    "jing6"
+   ],
+   "yue_default": "jing6"
+  },
   "語": {
    "cmn": [
     "yǔ"
@@ -693,6 +713,16 @@
     "jyu6"
    ],
    "yue_default": "jyu5"
+  },
+  "认": {
+   "cmn": [
+    "rèn"
+   ],
+   "cmn_default": "rèn",
+   "yue": [
+    "jing6"
+   ],
+   "yue_default": "jing6"
   },
   "话": {
    "cmn": [
@@ -757,6 +787,16 @@
    ],
    "yue_default": "gwan1"
   },
+  "輸": {
+   "cmn": [
+    "shū"
+   ],
+   "cmn_default": "shū",
+   "yue": [
+    "syu1"
+   ],
+   "yue_default": "syu1"
+  },
   "车": {
    "cmn": [
     "chē",
@@ -767,6 +807,16 @@
     "ce1"
    ],
    "yue_default": "ce1"
+  },
+  "输": {
+   "cmn": [
+    "shū"
+   ],
+   "cmn_default": "shū",
+   "yue": [
+    "syu1"
+   ],
+   "yue_default": "syu1"
   },
   "过": {
    "cmn": [
@@ -1094,6 +1144,16 @@
   },
   {
    "lang": "cmn",
+   "reading": "huǐqí",
+   "spoken": "悔棋",
+   "syllables": [
+    "huǐ",
+    "qí"
+   ],
+   "word": "悔棋"
+  },
+  {
+   "lang": "cmn",
    "reading": "chéng yǔ",
    "spoken": "成语",
    "syllables": [
@@ -1246,6 +1306,16 @@
     "zì"
    ],
    "word": "繁体字"
+  },
+  {
+   "lang": "cmn",
+   "reading": "rènshū",
+   "spoken": "认输",
+   "syllables": [
+    "rèn",
+    "shū"
+   ],
+   "word": "认输"
   },
   {
    "lang": "cmn",
@@ -1502,6 +1572,16 @@
   },
   {
    "lang": "yue",
+   "reading": "fui3 kei2",
+   "spoken": null,
+   "syllables": [
+    "fui3",
+    "kei2"
+   ],
+   "word": "悔棋"
+  },
+  {
+   "lang": "yue",
    "reading": "sing4 jyu5",
    "spoken": "成語",
    "syllables": [
@@ -1683,6 +1763,16 @@
     "zi6"
    ],
    "word": "繁體字"
+  },
+  {
+   "lang": "yue",
+   "reading": "jing6 syu1",
+   "spoken": "認輸",
+   "syllables": [
+    "jing6",
+    "syu1"
+   ],
+   "word": "認輸"
   },
   {
    "lang": "yue",

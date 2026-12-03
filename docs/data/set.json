@@ -1600,11 +1600,17 @@
     "将军",
     "jiāngjūn"
    ],
+   "mandarin_hant": "將軍",
    "cantonese": [
     "將軍",
     "zoeng1 gwan1"
    ],
-   "on_board": true
+   "on_board": true,
+   "note": "Here 將 is read jiāng, zoeng1 in Cantonese, not jiàng, zoeng3, as the piece is. Japan reads the same word shōgun.",
+   "note_zh": "將軍的「將」讀 jiāng／zoeng1，不讀棋子的 jiàng／zoeng3。英文的將軍叫 check，這個字經阿拉伯語輾轉傳入，源自波斯語的 shāh，意思是「王」。",
+   "note_zh_hans": "将军的“将”读 jiāng／zoeng1，不读棋子的 jiàng／zoeng3。英文的将军叫 check，这个字经阿拉伯语辗转传入，源自波斯语的 shāh，意思是“王”。",
+   "note_yue": "將軍個「將」讀 zoeng1／jiāng，唔讀棋子嘅 zoeng3／jiàng。英文嘅將軍叫 check，呢個字經阿拉伯文輾轉傳入，源自波斯文嘅 shāh，即係「王」。",
+   "cantonese_hans": "将军"
   },
   {
    "en": "checkmate",
@@ -1612,11 +1618,17 @@
     "将死",
     "jiāngsǐ"
    ],
+   "mandarin_hant": "將死",
    "cantonese": [
     "將死",
     "zoeng1 sei2"
    ],
-   "on_board": false
+   "on_board": false,
+   "note": "The board leaves this row out. No dictionary confirms what Cantonese players say for it at the table, so the Cantonese line is only the written word, read as a dictionary reads it.",
+   "note_zh": "棋盤上唯一沒有印的一行：粵語棋手在棋桌上怎樣說，沒有辭書可以確證，所以這裏的粵語只是書面詞的字典讀音。",
+   "note_zh_hans": "棋盘上唯一没有印的一行：粤语棋手在棋桌上怎样说，没有辞书可以确证，所以这里的粤语只是书面词的字典读音。",
+   "note_yue": "棋盤上淨係呢一行冇印：廣東話棋手捉棋嗰陣點講，冇辭書確證到，所以呢度嘅廣東話只係書面詞嘅字典讀音。",
+   "cantonese_hans": "将死"
   },
   {
    "en": "capture",
@@ -1624,11 +1636,17 @@
     "吃",
     "chī"
    ],
+   "mandarin_hant": "吃",
    "cantonese": [
     "食",
     "sik6"
    ],
-   "on_board": true
+   "on_board": true,
+   "note": "A Cantonese player might say 一開始就食咗我幾隻棋: you ate several of my pieces right from the start.",
+   "note_zh": "粵語口語這樣說：「一開始就食咗我幾隻棋」，意思是一開局就吃了我幾個子。",
+   "note_zh_hans": "粤语口语这样说：“一开始就食咗我几只棋”，意思是一开局就吃了我几个子。",
+   "note_yue": "普通話講吃，讀 chī。廣東話都有吃字，讀 hek3，不過捉棋就講食：「一開始就食咗我幾隻棋。」",
+   "cantonese_hans": "食"
   },
   {
    "en": "draw",
@@ -1636,11 +1654,17 @@
     "和棋",
     "héqí"
    ],
+   "mandarin_hant": "和棋",
    "cantonese": [
     "打和",
     "daa2 wo4"
    ],
-   "on_board": true
+   "on_board": true,
+   "note": "Two of Western chess's draws don't exist here: checking without end, 長將, is forbidden, and a side with no legal move, 困斃, loses. In Cantonese, 打和 is a tie in any game, not just this one.",
+   "note_zh": "國際象棋的兩種和局，象棋都沒有：長將犯規，困斃算輸。粵語的「打和」也不限於下棋，任何比賽打成平手都這樣說。",
+   "note_zh_hans": "国际象棋的两种和局，象棋都没有：长将犯规，困毙算输。粤语的“打和”也不限于下棋，任何比赛打成平手都这样说。",
+   "note_yue": "國際象棋有兩種和局，象棋都冇：長將係犯規，困斃就當輸。",
+   "cantonese_hans": "打和"
   },
   {
    "en": "take back",
@@ -1648,11 +1672,17 @@
     "悔棋",
     "huǐqí"
    ],
+   "mandarin_hant": "悔棋",
    "cantonese": [
     "悔棋",
     "fui3 kei2"
    ],
-   "on_board": true
+   "on_board": true,
+   "note": "悔 is regret, so the word itself says why you want the move back.",
+   "note_zh": "英文 take back 只是「收回」；中文的「悔」，連後悔也說了出來。",
+   "note_zh_hans": "英文 take back 只是“收回”；中文的“悔”，连后悔也说了出来。",
+   "note_yue": "英文 take back 淨係講攞返；中文個「悔」字，連後悔都講埋。",
+   "cantonese_hans": "悔棋"
   },
   {
    "en": "resign",
@@ -1660,11 +1690,17 @@
     "认输",
     "rènshū"
    ],
+   "mandarin_hant": "認輸",
    "cantonese": [
     "認輸",
     "jing6 syu1"
    ],
-   "on_board": true
+   "on_board": true,
+   "note": "認 is to admit and 輸 to lose: you own the loss aloud, before the board has shown it.",
+   "note_zh": "英文 resign 也是辭職的意思：下棋認輸和辭去職位，英文用的是同一個字。",
+   "note_zh_hans": "英文 resign 也是辞职的意思：下棋认输和辞去职位，英文用的是同一个字。",
+   "note_yue": "英文 resign 都解辭職：捉棋認輸同辭職，英文用同一個字。",
+   "cantonese_hans": "认输"
   },
   {
    "en": "play chess",
@@ -1672,11 +1708,17 @@
     "下棋",
     "xiàqí"
    ],
+   "mandarin_hant": "下棋",
    "cantonese": [
     "捉棋",
     "zuk1 kei2"
    ],
-   "on_board": true
+   "on_board": true,
+   "note": "Cantonese often lifts 棋 from kei4 to kei2 in speech, as here and in 悔棋.",
+   "note_zh": "粵語口語裏，棋字常由 kei4 變讀 kei2，捉棋、悔棋都是這樣。",
+   "note_zh_hans": "粤语口语里，棋字常由 kei4 变读 kei2，捉棋、悔棋都是这样。",
+   "note_yue": "廣東話講嘢，棋字好多時由 kei4 變調讀 kei2，捉棋、悔棋都係噉。",
+   "cantonese_hans": "捉棋"
   },
   {
    "en": "the classic first move",
@@ -1684,11 +1726,17 @@
     "炮二平五",
     "pào èr píng wǔ"
    ],
+   "mandarin_hant": "炮二平五",
    "cantonese": [
     "炮二平五",
     "paau3 ji6 ping4 ng5"
    ],
-   "on_board": true
+   "on_board": true,
+   "note": "It opens 當頭炮, the central cannon, a name that in everyday speech means a frontal attack.",
+   "note_zh": "這一步開出的局叫「當頭炮」，英文叫 central cannon；日常說話裏，當頭炮也比喻迎頭痛擊。",
+   "note_zh_hans": "这一步开出的局叫“当头炮”，英文叫 central cannon；日常说话里，当头炮也比喻迎头痛击。",
+   "note_yue": "呢步開出嚟嘅局叫「當頭炮」，英文叫 central cannon；平時講嘢，當頭炮都可以比喻迎頭痛擊。",
+   "cantonese_hans": "炮二平五"
   }
  ],
  "openings": [
@@ -2017,6 +2065,22 @@
    "def_zh": "不分勝負的棋局：經雙方同意，或雙方都已無法將死對方。",
    "def_zh_hans": "不分胜负的棋局：经双方同意，或双方都已无法将死对方。",
    "def_yue": "冇人贏嘅一盤棋：雙方同意，或者兩邊都已經冇辦法將死對方。"
+  },
+  {
+   "id": "take-back",
+   "talk": "take back",
+   "def": "Taking back a move you have made, to play it again.",
+   "def_zh": "把已走的一步收回，重新再走。",
+   "def_zh_hans": "把已走的一步收回，重新再走。",
+   "def_yue": "將行咗嘅一步攞返，再行過。"
+  },
+  {
+   "id": "resign",
+   "talk": "resign",
+   "def": "Giving up the game before it is lost on the board.",
+   "def_zh": "棋局還未分出勝負，就承認自己輸了。",
+   "def_zh_hans": "棋局还未分出胜负，就承认自己输了。",
+   "def_yue": "盤棋未分勝負，就承認自己輸咗。"
   },
   {
    "id": "play-chess",

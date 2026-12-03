@@ -104,6 +104,11 @@
   "yue": "cd5918583096",
   "zh": "f460f57480f9"
  },
+ "glossary/resign/def": {
+  "en": "59a8ab83dbea",
+  "yue": "5be11f7b5c02",
+  "zh": "29b20a47c596"
+ },
  "glossary/river/def": {
   "en": "ac57a64f27ca",
   "yue": "a632d239642f",
@@ -128,6 +133,11 @@
   "en": "e9bbf6be23d5",
   "yue": "f0b217ec1255",
   "zh": "19508642b527"
+ },
+ "glossary/take-back/def": {
+  "en": "4bdffa227923",
+  "yue": "7393f6f5a2e5",
+  "zh": "7a0a778a4721"
  },
  "glossary/traditional/def": {
   "en": "09ba1a201d5c",
@@ -413,5 +423,45 @@
   "en": "45be8decd926",
   "yue": "32d8c21c29fc",
   "zh": "074628e45b63"
+ },
+ "talk/capture/note": {
+  "en": "47df8a4eab53",
+  "yue": "104e55bc6dc5",
+  "zh": "a727590af195"
+ },
+ "talk/check/note": {
+  "en": "3749712a80b3",
+  "yue": "22f306d96eb3",
+  "zh": "b74e1d0b07eb"
+ },
+ "talk/checkmate/note": {
+  "en": "6edf4a0e174e",
+  "yue": "fe291bb9c200",
+  "zh": "34b620930cdf"
+ },
+ "talk/draw/note": {
+  "en": "1c101ac20e24",
+  "yue": "4256cfcc949b",
+  "zh": "0459cec19375"
+ },
+ "talk/play chess/note": {
+  "en": "4426c8eebd3a",
+  "yue": "4ef9a8ae955d",
+  "zh": "44d40e791861"
+ },
+ "talk/resign/note": {
+  "en": "04052e57f1e5",
+  "yue": "5e3b25ac8bc4",
+  "zh": "a331da5c071c"
+ },
+ "talk/take back/note": {
+  "en": "cce9cce55dde",
+  "yue": "4f21c396fd91",
+  "zh": "e2e2530e4e17"
+ },
+ "talk/the classic first move/note": {
+  "en": "9ea33eddd615",
+  "yue": "df8534e209ae",
+  "zh": "80689bde89a8"
  }
 }

@@ -348,12 +348,7 @@ p{max-width:66ch}
 .say.mark{font-size:46px;color:var(--mark)}
 .brown .say.mark{color:var(--line)}
 .head{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:.6em}
-.head .marks{display:flex;align-items:flex-end;gap:14px}
 .head :is(h1,h2){margin:0 0 .1em}
-/* a pair of marks reads on one line: a stack without its pinyin, or its Jyutping, keeps the row empty */
-.head .marks .say .c:not(:has(.py))::before,.head .marks .say .c:not(:has(.jp))::after{content:"x";visibility:hidden;
-  font-size:max(13px,.19em);line-height:1}
-.head .slash{font:400 30px/1 var(--kai);color:var(--line2);align-self:center}
 
 /* --- the nine files: from 1024 px a section's content sits on the board's nine files, so a chapter or a figure
    starts and ends on one; on anything narrower, one column ------------------------------------------------------ */
@@ -523,11 +518,11 @@ p{max-width:66ch}
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 .site-nav{view-transition-name:xq-bar}
 .phead.slab{view-transition-name:xq-head}
-.phead .say.mark.disp{view-transition-name:xq-mark}
+.phead :is(.say,.tc-readings).mark.disp{view-transition-name:xq-mark}
 .phead h1{view-transition-name:xq-title}
 .phead .lede{view-transition-name:xq-lede}.phead .status{view-transition-name:xq-status}.phead .btns{view-transition-name:xq-btns}
 .phead .rub,.phead .lin-box{view-transition-name:xq-rub}
-:root:has(:target) :is(.phead.slab,.phead .say.mark.disp,.phead h1,.phead .lede,.phead .status,.phead .btns,.phead .rub,.phead .lin-box,.rail.strip){view-transition-name:none}
+:root:has(:target) :is(.phead.slab,.phead :is(.say,.tc-readings).mark.disp,.phead h1,.phead .lede,.phead .status,.phead .btns,.phead .rub,.phead .lin-box,.rail.strip){view-transition-name:none}
 ::view-transition-group(*){animation-duration:.3s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}
 /* words keep their size as they go over (only the slab and the rubbing grow or shrink): each image at its own size */
@@ -648,7 +643,6 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
 @media(min-width:641px) and (max-width:1023px){.lin{--lin-h:min(var(--monument),32svh,80vw)}}
 .status{margin:18px 0 0;font-size:var(--fs-ui);color:var(--on-face-prose);border-left:3px solid var(--bronze-lt);padding-left:var(--sp-3)}
 .band:not(.brown) .status{color:var(--ink);border-left-color:var(--bronze)}
-.band:not(.brown) .head .slash{color:var(--mute)}
 .btns{display:flex;gap:var(--sp-3);flex-wrap:wrap;margin-top:26px}
 .btn{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border-radius:var(--r-pill);font:700 var(--fs-md)/1 var(--kai);text-decoration:none;
   border:1.5px solid transparent;min-height:46px;cursor:pointer;
@@ -1066,14 +1060,7 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
 .tc-head{display:flex;align-items:baseline;gap:var(--sp-2);margin-bottom:var(--sp-2)}
 .tc-head b{font:700 18px/1.2 var(--kai);color:var(--on-face-strong)}
 .tc-head span{font-size:var(--fs-xs);color:var(--line2)}
-.tc-row{display:flex;align-items:flex-end;gap:var(--sp-3);flex-wrap:wrap}
-.tc-row + .tc-row{margin-top:var(--sp-2)}
-.tc-row .say{font-size:34px;color:var(--on-face-strong)}
-.tc-row .say .py{color:var(--bronze-lt)}.tc-row .say .jp{color:var(--line2)}
 .tc-label{font:400 var(--fs-xs)/1 var(--kai);color:var(--line2);min-width:4.6em;align-self:center}
-.tc-word{font:700 22px/1.2 var(--kai);color:var(--on-face-strong)}
-.tc-rd{color:var(--line2);align-self:center}
-.tc-alt{font:400 var(--fs-sm)/1.2 var(--kai);color:var(--line2);align-self:center;display:inline-flex;gap:var(--sp-2)}
 .tc-def{margin:10px 0 0;color:var(--on-face-prose);font-size:14.5px;max-width:none;text-wrap:pretty}
 /* --- a card's word and its readings, as Pleco, the dictionary app, sets an entry (js/terms.js, js/charcard.js):
    the characters large, the other script beside them in dash notation where it differs, then a line for each language,
@@ -1082,11 +1069,27 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
 .tc-big{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:0 0 4px}
 .tc-big b{font:400 38px/1.15 var(--kai);color:var(--on-face-strong)}
 .tc-dash{font:400 var(--fs-sm)/1.2 var(--kai);color:var(--line2);letter-spacing:.06em}
-.tc-readings{display:grid;grid-template-columns:max-content minmax(0,1fr) auto;grid-auto-rows:minmax(36px,auto);align-items:center;gap:6px 12px}  /* a voice that comes late changes nothing round it */
+/* --- the lines (js/terms.js window.XQ_LINES; Alex, 2026-12-03: "Labeled lines, as the cards"): wherever the site sets
+   how Mandarin and Cantonese say a thing, each language has a line, as Pleco sets an entry: its name, its word in the
+   page's script (none on a card whose headword stands above), its reading (tone marks and digits, never tone colors)
+   and, on a card, Hear it. The cards, Learn's table talk and a head that pairs two words (Table talk's, Play's) share
+   this; each surface gives the lines its colors and sizes (--tl-*). Cantonese's line comes first on the Cantonese
+   pages: the scripts and src/i18n.py put it first in the markup */
+.tc-readings{--tl-lab:var(--ink-soft);--tl-word:var(--ink);--tl-rd:var(--ink-soft);--tl-lab-fs:var(--fs-xs);--tl-word-fs:28px;
+  --tl-word-w:400;--tl-rd-fs:var(--fs-ui);display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;gap:4px 12px}
+.tc-readings.tc-words{grid-template-columns:max-content max-content minmax(0,1fr)}
 .tc-reading{display:contents}
-.tc-readings .tc-label{min-width:0}
-.tc-readings .tc-rd{font:500 16px/1.3 var(--sans);color:var(--on-face-strong);align-self:center}
-.tc-readings .tc-word{font:700 20px/1.2 var(--kai);margin-right:8px}
+.tc-readings .tc-label{font:400 var(--tl-lab-fs)/1.2 var(--kai);color:var(--tl-lab);min-width:0;align-self:baseline}
+.tc-readings .tc-word{font:var(--tl-word-w) var(--tl-word-fs)/1.15 var(--kai);color:var(--tl-word);letter-spacing:.04em}
+.tc-readings .tc-rd{font:500 var(--tl-rd-fs)/1.3 var(--sans);color:var(--tl-rd);align-self:baseline;text-wrap:balance}  /* (a long reading in two even lines) */
+.brown .tc-readings{--tl-lab:var(--line2);--tl-word:var(--line);--tl-rd:var(--reading)}
+/* on the board's dark card: a fingertip row for each line, its Hear it button at its end (a voice that comes late changes
+   nothing round it) */
+:is(.termcard,.cc) .tc-readings{--tl-lab:var(--line2);--tl-word:var(--on-face-strong);--tl-rd:var(--on-face-strong);--tl-word-fs:20px;
+  --tl-word-w:700;--tl-rd-fs:16px;grid-template-columns:max-content minmax(0,1fr) auto;grid-auto-rows:minmax(36px,auto);align-items:center;gap:6px 12px}
+:is(.termcard,.cc) .tc-readings.tc-words{grid-template-columns:max-content max-content minmax(0,1fr) auto}
+.termcard:has(.tc-words){max-width:min(420px,calc(100vw - 16px))}  /* (a word on each line: room for the reading beside it) */
+:is(.termcard,.cc) .tc-readings :is(.tc-label,.tc-rd){align-self:center}
 .tc-side{display:flex;align-items:baseline;gap:12px}
 .tc-side .tc-label{min-width:4.6em}
 .hear-b{position:relative;display:grid;place-items:center;width:36px;height:36px;margin:0;padding:0;
@@ -1138,13 +1141,7 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
   .picker .side-label{grid-column:1/-1;margin-top:var(--sp-1)}.say.mark:not(.disp){font-size:38px}}
 @media(max-width:400px){.tools{gap:10px}.now{gap:10px}.now .what{font-size:var(--fs-ui)}.tools button{padding:9px 13px}}
 @media(max-width:359px){.tools button{padding:9px 12px}.tools button .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
-@media(max-width:640px){.site-nav nav{gap:0;margin-right:-6px}.site-nav nav a{font-size:var(--fs-sm)}
-  /* the talk table becomes a list on a phone: the English, then the two ways to say it side by side */
-  table.talk thead{display:none}table.talk,table.talk tbody{display:block}
-  table.talk tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 14px;padding:10px 0;border-bottom:1px solid var(--hairline)}
-  .brown table.talk tr{border-color:var(--line-22)}
-  table.talk td{border:0;padding:0;white-space:normal}table.talk td:first-child{grid-column:1/-1;font-size:var(--fs-sm);opacity:.85}
-  table.talk td.zh span{font-size:19px}table.talk td.zh i{white-space:nowrap}}
+@media(max-width:640px){.site-nav nav{gap:0;margin-right:-6px}.site-nav nav a{font-size:var(--fs-sm)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation-duration:0s!important}.termcard,.cc{animation:none}}
 
 /* touch: a swipe up or down over a 3-D view scrolls the page (a sideways drag turns it); no gray flash on tap; no
