@@ -130,7 +130,7 @@ test("every link to a chapter goes straight to its page", () => {
   assert.match(read("docs/play.html"), /id="how-read" href="learn-reading\.html"/);
   assert.match(read("docs/print.html"), /<a href="learn-reading\.html">how to read them<\/a>/);
   // "Learn the pieces", wherever it is a button, opens the pieces
-  for (const page of ["index.html", "print.html", "sources.html", "404.html"]) {
+  for (const page of ["index.html", "print.html", "404.html"]) {  // (Sources ends on its licenses, with no button since 2026-12-02)
     const html = read("docs/" + page), btns = [...html.matchAll(/<a class="btn [^"]+" href="([^"]+)">(?:<svg[\s\S]*?<\/svg>)?(?:<span class="t">)?Learn the pieces/g)];
     assert.ok(btns.length, page);
     for (const m of btns) assert.equal(m[1], "learn-pieces.html", page);

@@ -31,13 +31,12 @@
   .bib-g h3,.bib-how{grid-column:1/4}
   .bib-g h3{grid-row:1}.bib-how{grid-row:2}
   .bib-list{grid-column:4/10;grid-row:1/span 3}}
-.back{margin-top:clamp(40px,5vw,72px)}
 /* the credits: what the set is made with (once the footer's "Made with"), one quiet run of links, and the play page's
    engine notice under it; on a wide screen both in the entries' columns, beside the heading */
 .credit-list{display:flex;flex-wrap:wrap;gap:2px 20px}
 @media(min-width:1024px){.credits .credit-list,.credits .credit-note{grid-column:4/10}.credits .credit-list{grid-row:1}.credits .credit-note{grid-row:2}}
 /* the licenses: a group of their own after the thanks, its heading at the left as every group's, its words beside it */
-.licenses{margin-top:clamp(28px,3vw,48px)}
+.credits,.licenses{margin-top:clamp(40px,5vw,72px)}  /* the same rhythm as the groups above them */
 @media(min-width:1024px){.licenses .credit-note{grid-column:4/10;grid-row:1}}
 .credit-list a{color:var(--ink);text-underline-offset:3px;line-height:2}
 /* the play page's engine, its licence and its source: the notice the play page carried */
