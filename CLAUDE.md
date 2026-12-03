@@ -712,24 +712,32 @@ site use the custom domain, and `tests/test_site.py` holds that.
     sheet (one at a time), in the tray beside the board.
   - **The stage** (play.css; the V2 design, 2026-12-01, made one screen on 2026-12-02 at Alex's ask: "read more like a
     single-page application… minimize the vertical scrolling… tuck things into little popovers or slide-overs").
-    The page is the board and a compact strip, filling the screen below the site's bar (`100svh`) before a game,
+    The page is the board and a compact strip, filling the screen below the site's bar (`100svh`; `100dvh` on a phone held upright) before a game,
     during one and at its end; only the colophon lies below. The board's place and size never change: one rule sizes
     it by its box (`--bw` from `--bh`, which each layout sets; tests/board-face.test.mjs holds it), and the strip's
     rows trade what they hold (before a game the lede and the choices' control with Start; during one the context
     row and Hint, Take back and Moves).
-    - **No band on a phone** (Alex, 2026-12-02, of a tall phone: "still a lot of unused blank space over here"). Held
-      upright, the board runs to an 8 px gutter: the board's alone, while the rows keep the site's. Every row of the
-      strip has its own height and none takes what is left over, which before was the context row's 1fr.
-      - The rows pack under the board at the site's gap (`align-content:start`). On a tall phone what is left lies
-        below the buttons, never between rows.
+    - **On a phone, an app's screen** (Alex, 2026-12-02: "still a lot of unused blank space over here", then "it should
+      still be full screen because it is an application… center the board in that area"). Held upright, the stage is
+      the window below the bar (`100dvh`, so the buttons stay on the foot as the toolbars come and go), and the board
+      runs to an 8 px gutter: the board's alone, while the rows keep the site's.
+      - The board's row is the stage's one flexible row (`1fr`); every other row has its own height. The buttons lie
+        on the stage's foot, with the context row and whose move right above them.
+      - The board lies in its row on a grid of its own (`minmax(0,1fr) auto minmax(--tk-room,1fr)`), so the spare
+        height splits evenly above and below it, and the room under it is never less than the piles need. At
+        320 × 568 there is no spare.
       - The context row is a box of one height, its one thing in the middle, so nothing below it moves: 64 px; on a
         short phone 52, and 64 again from 640 px tall.
       - A hint's purpose takes one line there. Below 640 px tall it waits behind Why, where the row has room for Play
         it alone.
+      - Before a game the rows are the game's: the lede stands where whose move will, and the choices and Start where
+        the buttons will, so the board never moves.
       - `--hud` is the other rows' sum, which sizes the board where the height binds.
-      - `tests/play-stage.test.mjs` holds all of it: no `fr` row, `--hud` equal to its sum, and the stage laid out at
-        320 × 568 to 430 × 932, an empty context row leaving at most 80 px between whose move and the buttons.
-        `just play-gaps` (src/play_gaps.py, outside `check`) measures the same in a browser, in every language.
+      - `tests/play-stage.test.mjs` holds all of it: one flexible row, the board's grid, `--hud` equal to its sum. It
+        lays the stage out at 320 × 568 to 430 × 932, with the board in the middle on a tall phone and an empty
+        context row leaving at most 80 px.
+      - `just play-gaps` (src/play_gaps.py, outside `check`) measures it in a browser, in every language and seven
+        states: the buttons on the screen's foot, the board in the middle, and no other gap over 84 px.
     - **The board as an object:** no frame, its own body its edge, a soft warm shadow on the page (site.css `--sh-obj`, the shadow of any 2D object on the page), its
       pieces discs with a shadow of their own (play.js `SHADOW`), a move gliding (`--glide`), a capture lifting the
       taken piece off onto its pile (`lift()`, `.flyer`). The piles (`#taken-them` at the computer's end, `#taken-mine`

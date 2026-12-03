@@ -2,16 +2,19 @@
 # requires-python = ">=3.11"
 # dependencies = ["playwright==1.64.0"]
 # ///
-"""Play's stage on a phone, measured in a browser: no band opens between its rows (Alex, 2026-12-02: "still a lot of
-unused blank space over here"), everything is on one screen, nothing overflows sideways, and the page says no error.
+"""Play's stage on a phone, measured in a browser: an app's screen (Alex, 2026-12-02: "still a lot of unused blank space
+over here"; "it should still be full screen because it is an application… center the board in that area"). The
+buttons lie on the screen's foot, the board in the middle of the room between the title and whose move, no other band
+opens between the rows, nothing overflows sideways, and the page says no error.
 
 At each size, language and state it lays out docs/play.html as a reader sees it and measures the ink of each row of
 the stage, top to bottom: the title (or whose move, on a short phone), the board, what each side has taken, whose
-move, the context row's one thing, the buttons. No gap between two of them may exceed --limit (an empty context row
-is the widest, its box and two gaps). What a tall phone has left lies below the buttons, and is reported, not limited.
+move, the context row's one thing, the buttons. The buttons must end within a few px of the screen's foot; on a tall
+phone the room above the board and below it must be within a few px of each other (on a shorter one the room below
+is the piles' at least); no other gap may exceed --limit (an empty context row is the widest, its box and two gaps).
 
-    just play-gaps                      # 320x568 375x667 390x844 430x932, EN 繁 简 粵, before a game, the first
-                                        # move's cue, a mid-game hint and nothing to say, in 2D
+    just play-gaps                      # 320x568 375x667 390x844 430x932, EN 繁 简 粵, in 2D: before a game, the first
+                                        # move's cue, a hint, nothing to say, check, an attacker looked at, a result
     just play-gaps --styles 2d,3d --sizes 390x844,430x932
 
 It serves docs/ itself and needs Playwright's Chromium (or --engine webkit). Not part of `just check`: CI has no
@@ -84,10 +87,14 @@ MEASURE = r"""() => {
     else out.push({ ...r });
   }
   const se = document.scrollingElement, last = out[out.length - 1].bottom;
+  // the room above the board and below it (to the next row that isn't the piles, which lie in that room)
+  const bi = out.findIndex(r => r.name.split("+").includes("board"));
+  const next = out.slice(bi + 1).find(r => r.name !== "taken");
+  const room = [Math.round(out[bi].top - out[bi - 1].bottom), next ? Math.round(next.top - out[bi].bottom) : null];
   return {
     gaps: out.slice(1).map((r, i) => [out[i].name + "|" + r.name, Math.round(r.top - out[i].bottom)]),
     below: Math.round(innerHeight - last), over: Math.round(last - innerHeight),
-    sideways: se.scrollWidth > se.clientWidth + 1, clip, state: ctx.dataset.state || "",
+    sideways: se.scrollWidth > se.clientWidth + 1, clip, state: ctx.dataset.state || "", room,
   };
 }"""
 TURN = """() => {
@@ -184,7 +191,16 @@ def main():
                             page.wait_for_timeout(2500)
                         m = page.evaluate(MEASURE)
                         ctx.close()
-                        wide = [f"{k}={g}" for k, g in m["gaps"] if g > a.limit]
+                        # (the room above and below the board is the board's own, split evenly; not a band)
+                        def boards(k):
+                            up, down = (part.split("+") for part in k.split("|"))
+                            return "board" in up or "board" in down or "taken" in up
+                        wide = [f"{k}={g}" for k, g in m["gaps"] if g > a.limit and not boards(k)]
+                        above, below = m["room"]
+                        if h > 740 and below is not None and abs(above - below) > 4:
+                            wide.append(f"the board off the middle: {above} above, {below} below")
+                        if m["below"] > 14:
+                            wide.append(f"the buttons {m['below']} px above the screen's foot")
                         faults = wide + [f"error: {e}" for e in errors]
                         if m["over"] > 0:
                             faults.append(f"past the screen's foot by {m['over']}")
@@ -193,14 +209,19 @@ def main():
                         if m["clip"]:
                             faults.append("the context row cuts off " + ", ".join(m["clip"]))
                         gaps = " ".join(f"{k}={g}" for k, g in m["gaps"])
-                        line = f"{size:8} {lang:8} {state:6} {style} [{m['state']}]  {gaps}  below={m['below']}"
+                        line = (f"{size:8} {lang:8} {state:6} {style} [{m['state']}]  {gaps}"
+                                f"  board room={m['room']}  foot={m['below']}")
                         print(("BAD " if faults else "ok  ") + line + ("  << " + "; ".join(faults) if faults else ""),
                               flush=True)
                         if faults:
                             bad.append(line)
         browser.close()
-    print(f"{len(bad)} layout(s) with a band over {a.limit} px, off the screen, overflowing or erring" if bad
-          else f"no gap between the stage's rows over {a.limit} px; one screen, nothing sideways, no errors")
+    if bad:
+        print(f"{len(bad)} layout(s) off: a band over {a.limit} px, the board off the middle, the buttons off the foot,"
+              " off the screen, overflowing or erring")
+    else:
+        print(f"the buttons on the screen's foot, the board in the middle of its room, no other gap over {a.limit} px;"
+              " one screen, nothing sideways, no errors")
     return 1 if bad else 0
 
 

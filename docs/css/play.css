@@ -361,7 +361,7 @@ a.mi{text-decoration:none}
 .menu .menu-style{display:none}
 
 /* --- the stage: one screen below the site's bar, before a game and during one (svh, so a phone's toolbars coming and
-   going don't resize it, or the 3D canvas). The board's place and size never change from the first frame: only the
+   going don't resize it, or the 3D canvas; dvh on a phone held upright, an app's screen, below). The board's place and size never change from the first frame: only the
    strip's rows trade what they hold (the lede for the context row, the choices' control and Start for the buttons).
    Below it, only the colophon. --------------------------------------------------------------------------------------- */
 .play-band,.play-band.gamemode{padding-block:0}
@@ -425,22 +425,27 @@ a.mi{text-decoration:none}
 .ctx-end{display:flex;align-items:center;gap:var(--sp-2);white-space:normal}
 .ctx-end .btn svg{width:13px;height:13px}
 
-/* a phone held upright (any narrow screen but a phone on its side, which has its own block below): the title and the
-   tools; the board as large as the width allows, which on a phone is the screen less a narrow gutter (the board's
-   alone: the rows keep the site's), and as the height allows once the rows have theirs (--hud, their sum, which
-   tests/play-stage.test.mjs holds); then, packed under it at the site's spacing, what each side has taken, whose
-   move, the context row (a box of one height with its one thing in the middle, so nothing below it ever moves; a
-   hint's purpose in a line, the whole of it behind Why) and the buttons. Every row has its own height and none takes
-   the rest: what a tall phone has left over lies below the buttons, never between the rows (Alex, 2026-12-02: "still a
-   lot of unused blank space over here"). Before a game the lede and the choices' control with Start pack under the
-   board in their place. A summoned thing is a sheet from the bottom. */
+/* a phone held upright (any narrow screen but a phone on its side, which has its own block below) is an app's screen,
+   exactly as tall as the window below the bar (dvh: it follows the phone's toolbars, so the buttons stay on the
+   screen's foot): the title and the tools at the top; the buttons at the foot, in the thumb's reach, with the context
+   row (a box of one height with its one thing in the middle, so nothing below it moves; a hint's purpose in a line,
+   the whole of it behind Why) and whose move right above them; and between them the board, as large as the width
+   allows (the screen less a narrow gutter: the board's alone, the rows keep the site's) and as the height allows once
+   the rows have theirs (--hud, their sum, which tests/play-stage.test.mjs holds), in the middle of the room it has.
+   The board's row is the stage's one flexible row, and the board lies in it on a grid of its own, the spare height
+   split evenly above and below it, the room under it never less than what each side has taken needs (Alex,
+   2026-12-02: "it should still be full screen because it is an application… center the board in that area"). Before
+   a game the lede stands where whose move will, and the choices' control with Start where the buttons will, so the
+   board never moves. A summoned thing is a sheet from the bottom. */
 @media(max-width:900px) and (orientation:portrait),(max-width:900px) and (min-height:521px){
-  .game{--tk-room:28px;--ctx-h:64px;--hud:274px;--bh:calc(var(--stage-h) - var(--hud));grid-template-columns:minmax(0,1fr) auto;
-    grid-template-rows:44px auto 44px var(--ctx-h) 46px;align-content:start;grid-template-areas:"title tools" "board board" "turn turn" "ctx ctx" "act act"}
-  .game:not(.on){grid-template-rows:44px auto auto auto;grid-template-areas:"title tools" "board board" "ctx ctx" "act act"}
+  .game{--stage-h:calc(100dvh - var(--nav-h));--tk-room:28px;--ctx-h:64px;--hud:274px;--bh:calc(var(--stage-h) - var(--hud));
+    grid-template-columns:minmax(0,1fr) auto;grid-template-rows:44px 1fr 44px var(--ctx-h) 46px;
+    grid-template-areas:"title tools" "board board" "turn turn" "ctx ctx" "act act"}
+  .game:not(.on) .lede{grid-row:3 / 5;align-self:start}
   .board-slot{container-type:inline-size;margin-left:calc(max(8px,env(safe-area-inset-left,0px)) - max(var(--pad),env(safe-area-inset-left,0px)));
-    margin-right:calc(max(8px,env(safe-area-inset-right,0px)) - max(var(--pad),env(safe-area-inset-right,0px)))}
-  .game.on .play-board{margin:0 0 var(--tk-room)}
+    margin-right:calc(max(8px,env(safe-area-inset-right,0px)) - max(var(--pad),env(safe-area-inset-right,0px)));
+    align-self:stretch;grid-template-rows:minmax(0,1fr) auto minmax(var(--tk-room),1fr);place-items:center}
+  .board-slot > .play-obj{grid-row:2}
   .hud-turn{display:flex}
   .tray{height:auto}
   /* what each side has taken: one row under the board, the reader's at the left and the computer's at the right */
@@ -486,8 +491,9 @@ a.mi{text-decoration:none}
    reader), and the rows close up; below 640 px the context row has room for a hint's Play it alone, and its purpose
    waits behind Why */
 @media(max-width:900px) and (orientation:portrait) and (max-height:740px){
-  .game{--ctx-h:52px;--tk-room:26px;--hud:196px;gap:6px;padding-block:6px;grid-template-rows:44px auto var(--ctx-h) 44px;
+  .game{--ctx-h:52px;--tk-room:26px;--hud:196px;gap:6px;padding-block:6px;grid-template-rows:44px 1fr var(--ctx-h) 44px;
     grid-template-areas:"title tools" "board board" "ctx ctx" "act act"}
+  .game:not(.on) .lede{grid-row:3;align-self:center}
   .ctx-hint + .ctx-sub{display:none}
   .game.on .play-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .game.on .hud-turn{grid-area:title}

@@ -1,9 +1,11 @@
-// Play on a phone held upright is one screen with no dead band in it (Alex, 2026-12-02: "still a lot of unused blank
-// space over here, don't you think?", of two empty bands between whose move, the context row and the buttons on a tall
-// phone). docs/css/play.css: every row of the stage has a height of its own and none takes what's left (no fr track),
-// the rows pack under the board (align-content:start), so what a tall phone has left lies below the buttons; the
-// board runs to a narrow gutter; --hud is the rows' sum, which sizes the board where the height binds. This reads
-// those rules and lays the stage out at a phone's sizes, as the CSS does. The browser's own measure of the same thing is
+// Play on a phone held upright is an app's screen (Alex, 2026-12-02: "still a lot of unused blank space over here",
+// of bands between whose move, the context row and the buttons; then "it should still be full screen because it is an
+// application… center the board in that area"). docs/css/play.css: the stage is the window below the bar (dvh); every
+// row has a height of its own but the board's, the one flexible row, so the buttons lie on the stage's foot with the
+// context row and whose move right above them; the board lies in its row on a grid of its own, the spare height split
+// evenly above and below it, the room under it never less than the piles need; the board runs to a narrow gutter;
+// --hud is the other rows' sum, which sizes the board where the height binds. This reads those rules and lays the
+// stage out at a phone's sizes, as the CSS does. The browser's own measure of the same thing is
 // src/play_gaps.py (`just play-gaps`, outside `just check`: CI has no browser). `node --test "tests/*.test.mjs"`.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -52,16 +54,22 @@ const TALL = layout(BASE, rule(PHONE, ".game"));
 const SMALL = layout(BASE, rule(PHONE, ".game"), rule(SHORT, ".game"));
 const MIDDLE = layout(BASE, rule(PHONE, ".game"), rule(SHORT, ".game"), rule(MID, ".game"));
 
-test("no row of a phone's stage takes what's left over: none flexible, packed under the board", () => {
+test("a phone's stage is the window: the board's row alone takes what's left, the board in its middle", () => {
+  assert.match(rule(PHONE, ".game"), /--stage-h:calc\(100dvh - var\(--nav-h\)\)/);
   for (const [name, l] of Object.entries({ TALL, SMALL, MIDDLE })) {
-    assert.ok(!l.rows.some(t => /fr\b/.test(t)), `${name}: ${l.rows.join(" ")}`);
-    assert.equal(l.rows.filter(t => t === "auto").length, 1, `${name}: the board's row alone is its content's height`);
-    assert.equal(l.align, "start", `${name}: what's left lies after the last row`);
+    assert.deepEqual(l.rows.filter(t => !/^\d+px$/.test(t)), ["1fr"], `${name}: ${l.rows.join(" ")}`);
+    assert.equal(l.rows[1], "1fr", `${name}: the flexible row is the board's, the buttons' the last`);
+    assert.equal(l.align, null, `${name}: the rows fill the stage`);
   }
-  // before a game the lede and the choices pack under the board too (the board's place set by the rows above it)
-  const pre = rule(PHONE, ".game:not(.on)");
-  assert.match(pre, /grid-template-rows:44px auto auto auto;/);
-  assert.match(pre, /grid-template-areas:"title tools" "board board" "ctx ctx" "act act"/);
+  // the board in its row: the spare height split evenly above and below it, the room under it never less than the piles'
+  const slot = rule(PHONE, ".board-slot");
+  assert.match(slot, /grid-template-rows:minmax\(0,1fr\) auto minmax\(var\(--tk-room\),1fr\);place-items:center/);
+  assert.match(slot, /align-self:stretch/);
+  assert.match(rule(PHONE, ".board-slot > .play-obj"), /^grid-row:2$/);
+  // before a game the rows are the game's, so the board never moves: the lede where whose move will stand, the choices
+  // and Start where the buttons will
+  assert.doesNotMatch(PHONE + SHORT + MID, /\.game:not\(\.on\)\{/);
+  assert.match(rule(PHONE, ".game:not(.on) .lede"), /grid-row:3 \/ 5;align-self:start/);
   // the board alone runs to a narrow gutter; the rows keep the site's
   assert.match(rule(PHONE, ".board-slot"), /margin-left:calc\(max\(8px,env\(safe-area-inset-left,0px\)\) - max\(var\(--pad\),env\(safe-area-inset-left,0px\)\)\)/);
   // the context row keeps its height whatever it holds (nothing below it moves), its one thing in the middle
@@ -71,25 +79,28 @@ test("no row of a phone's stage takes what's left over: none flexible, packed un
 
 test("--hud is the sum of the rows but the board's, so the board takes exactly what's left where the height binds", () => {
   for (const [name, l] of Object.entries({ TALL, SMALL, MIDDLE })) {
-    const fixed = l.rows.filter(t => t !== "auto").reduce((s, t) => s + parseFloat(t), 0);
+    const fixed = l.rows.filter(t => t !== "1fr").reduce((s, t) => s + parseFloat(t), 0);
     assert.equal(l.hud, l.pad + fixed + (l.rows.length - 1) * l.gap + l.tk, `${name}: --hud ${l.hud}`);
   }
 });
 
 // the stage laid out at a phone's size: the board as wide as the screen less the gutter allows, or as tall as --hud
-// leaves; each row's top and bottom; what is left below the buttons
+// leaves; the board's row is what the others leave, the board in its middle (the grid in it: minmax(0,1fr) auto
+// minmax(tk,1fr), whose two flexible rows are equal once each is at least its minimum); the gaps above and below the
+// board, and where the buttons end
 function stage(w, h) {
   const l = h > 740 ? TALL : h >= 640 ? MIDDLE : SMALL;
   const stageH = h - NAV, bh = stageH - l.hud, bw = Math.min(w - 16, bh * BW / BH), boardH = bw * BH / BW;
-  const heights = l.rows.map(t => (t === "auto" ? boardH + l.tk : parseFloat(t)));
-  const used = l.pad + heights.reduce((s, x) => s + x, 0) + (heights.length - 1) * l.gap;
-  return { l, bw, boardH, heights, left: stageH - used };
+  const fixed = l.rows.filter(t => t !== "1fr").reduce((s, t) => s + parseFloat(t), 0);
+  const row = stageH - l.pad - fixed - (l.rows.length - 1) * l.gap, free = row - boardH;
+  const below = Math.max(l.tk, free / 2), above = free - below;
+  return { l, bw, boardH, free, top: l.gap + above, bottom: below + l.gap, end: stageH - l.pad / 2 };
 }
 
-test("at a phone's sizes the stage fits, the board is as large as it can be, and no band opens between the rows", () => {
+test("at a phone's sizes the stage fills the window, the board as large as it can be and in the middle of its room", () => {
   for (const [w, h] of [[320, 568], [360, 640], [375, 667], [390, 664], [390, 844], [412, 915], [430, 932]]) {
     const s = stage(w, h);
-    assert.ok(s.left >= -0.5, `${w}x${h}: one screen (${s.left.toFixed(1)} px over)`);
+    assert.ok(s.free >= s.l.tk - 0.5, `${w}x${h}: one screen (${(s.l.tk - s.free).toFixed(1)} px over)`);
     // the board: the screen's width less 8 px a side, unless the height binds it
     assert.ok(s.bw >= Math.min(w - 16, 286) - 0.5, `${w}x${h}: board ${s.bw.toFixed(1)} wide`);
     // between whose move (or the board's piles, on a short phone) and the buttons: at most the context row's box
@@ -97,10 +108,10 @@ test("at a phone's sizes the stage fits, the board is as large as it can be, and
     const ctx = s.l.ctxH;
     assert.ok(ctx + 2 * s.l.gap <= 80, `${w}x${h}: an empty context row leaves ${ctx + 2 * s.l.gap} px`);
   }
-  // on the tall phones Alex looks at, what's left lies below the buttons
-  for (const [w, h] of [[390, 844], [430, 932]]) {
+  // on the tall phones Alex looks at, the board is in the middle: as much room above it as below it
+  for (const [w, h] of [[390, 844], [412, 915], [430, 932]]) {
     const s = stage(w, h);
     assert.equal(s.l, TALL);
-    assert.ok(s.left > 0, `${w}x${h}`);
+    assert.ok(Math.abs(s.top - s.bottom) <= 2, `${w}x${h}: ${s.top.toFixed(1)} above the board, ${s.bottom.toFixed(1)} below`);
   }
 });
