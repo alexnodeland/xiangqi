@@ -818,18 +818,30 @@ function after(text, byYou) {
   else if (side === you) advise();
 }
 
-// how the game ended: the result's term (with its readings, from data/set.json), and the sentence for the live region
+// how the game ended: the result's word with its readings (from data/set.json), and the sentence for the live region. A
+// word both languages say (將死, 困斃, 長將) is one stack; the draw, which Mandarin calls 和棋 and Cantonese 打和, is the
+// site's lines (terms.js window.XQ_LINES, from the table talk's "draw"): each language its word and reading, Cantonese's
+// first on the Cantonese pages
 const RESULT = {
   checkmate: { term: "checkmate", trad: "將死", simp: "将死", py: ["jiāng", "sǐ"], jp: ["zoeng1", "sei2"] },
   stalemate: { term: "stalemate", glossary: "stalemate" },
   perpetual: { term: "perpetual-check", glossary: "perpetual-check" },
-  repetition: { term: "draw", trad: "和棋", simp: "和棋", py: ["hé", "qí"], jp: ["wo4", "kei4"] },
-  material: { term: "draw", trad: "和棋", simp: "和棋", py: ["hé", "qí"], jp: ["wo4", "kei4"] },
+  repetition: { term: "draw", talk: "draw" },
+  material: { term: "draw", talk: "draw" },
 };
+// {term, chars: what a screen reader says for it, mark: its stack or its lines, hidden from a screen reader}
 function resultTerm(end) {
-  const r = RESULT[end.why], g = r.glossary && DATA && DATA.glossary.find(x => x.id === r.glossary);
+  const r = RESULT[end.why], L = window.XQ_LINES;
+  if (r.talk) {
+    const x = DATA && DATA.talk.find(t => t.en === r.talk);
+    if (!x || !L) return { term: r.term, chars: "", mark: "" };
+    const said = L.words(x);
+    return { term: r.term, chars: (L.JP_FIRST ? said.reverse() : said).join(", "),
+      mark: L.talk(x, { cls: "res-lines" }).replace(/^<div /, '<div aria-hidden="true" ') };
+  }
+  const g = r.glossary && DATA && DATA.glossary.find(x => x.id === r.glossary);
   const chars = g ? (HANS ? g.simp : g.trad) : HANS ? r.simp : r.trad;
-  return { term: r.term, chars, py: g ? g.pinyin : r.py, jp: g ? g.jyutping : r.jp };
+  return { term: r.term, chars, mark: stackOf(chars, g ? g.pinyin : r.py, g ? g.jyutping : r.jp) };
 }
 function resultLine(end) {
   const won = end.winner === you;
@@ -1748,7 +1760,7 @@ const CTX = {
   // 將死 (with its readings) / Review the game ▸
   result: ({ end }) => {
     const r = resultTerm(end);
-    return `<span class="term ctx-badge" data-term="${r.term}" tabindex="0"><span class="sr">${esc(r.chars)}</span>${stackOf(r.chars, r.py, r.jp)}</span>` +
+    return `<span class="term ctx-badge" data-term="${r.term}" tabindex="0"><span class="sr">${esc(r.chars)}</span>${r.mark}</span>` +
       `<div class="ctx-body"><p class="ctx-text ctx-end"><button type="button" class="btn dark small" data-k="again" id="ctx-again">${AGAIN_ICON}${esc(t("Play again"))}</button>` +
       `<button type="button" class="btn line small" data-k="review" id="review-game">${esc(t("Review the game"))}</button></p>` +
       (reviewProg ? `<p class="ctx-sub">${esc(reviewProg)}</p>` : "") + "</div>";
@@ -1910,7 +1922,7 @@ function renderEnding() {
   endEl.innerHTML = `<button type="button" class="adv-x end-x" id="end-x" aria-label="${esc(t("Close"))}">${CLOSE_X}</button>` +
     // (the mark is the result's word with its readings, not a term card: a card opened by a resting mouse would lie
     // over Play again)
-    `<span class="end-mark"><span class="sr">${esc(r.chars)}</span>${stackOf(r.chars, r.py, r.jp)}</span>` +
+    `<div class="end-mark"><span class="sr">${esc(r.chars)}</span>${r.mark}</div>` +
     `<div class="end-words"><h2 class="end-h">${esc(head)}</h2><p class="end-how">${esc(howLine(end))}</p>` +
     (!rs && reviewProg ? `<p class="end-sum">${esc(reviewProg)}</p>` : "") + `</div>` +
     // how the reader played, as a strip of every move and its counts, the flagged moves a tap from their review (on a
@@ -2152,10 +2164,14 @@ hintBtn.addEventListener("click", () => {
 });
 backBtn.addEventListener("click", back);
 newBtn.addEventListener("click", again);
-// a game this tab was playing (before a change of language) carries on, once the record's words are in
+// a game this tab was playing (before a change of language) carries on, once the record's words are in and the page's
+// deferred scripts have run (a drawn game's mark is terms.js's lines)
+const parsed = new Promise(r => document.readyState === "loading" ? addEventListener("DOMContentLoaded", r, { once: true }) : r());
 fetch(ROOT + "data/set.json").then(r => r.json()).then(d => {
   DATA = d;
   words();
+  return parsed;
+}).then(() => {
   const k = !started && kept();
   if (k) {
     setup.elements.side.value = k.you;

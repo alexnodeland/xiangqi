@@ -787,7 +787,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     top, name, moves, what it attacks; the name, with a quiet ⓘ, is a button to the piece's card, whose character opens
     the character card, and its top opens the same: `.ctx-pc`, the row staying under the card), a passing word, check
     (將軍 with readings, Answer the check, How), the review's
-    verdict on the reader's last move, the result (將死 / 困斃 / 長將 / 和棋 with readings, Review the game). A warning
+    verdict on the reader's last move, the result (將死 / 困斃 / 長將 with readings, a word both languages say; the draw, Mandarin's 和棋 and Cantonese's 打和, as the site's lines; Review the game). A warning
     takes the row from a verdict, which comes back when it's closed; an idea waits while a verdict or check is up. **The board
     does the pointing:** squares in words and the long sentences go only to the visually hidden live region
     (`#tray-live`, `announce()` joins a frame's sentences), which still says every sentence it did. A card, a read-out,
@@ -1107,8 +1107,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
   `lines()`, `talk()`; a card's Hear it is still given the data's own form, Mandarin simplified, Cantonese
   traditional), and one stylesheet, site.css `.tc-readings` (`.tc-words` where the lines carry their words; each
   surface sets only `--tl-*`, its colors and sizes): the term cards, the character card (its lines without a word, its
-  character above), Learn's table talk, and the two heads that pair 下棋 and 捉棋 (Table talk's, Play's title),
-  written by hand to the builder's markup with `.t` labels; `src/i18n.py` puts Cantonese's line first on 粵 and the
+  character above), Learn's table talk, Play's draw (its ending card and its context row: play.js `resultTerm()`, from the talk's
+  "draw"; 將死, 困斃 and 長將 are one word in both, so one stack), and the two heads that pair 下棋 and 捉棋 (Table
+  talk's, Play's title), written by hand to the builder's markup with `.t` labels; `src/i18n.py` puts Cantonese's line first on 粵 and the
   words in Simplified on 简. Prose that names the language in words (a lede's "Mandarin puts a piece down, 下棋") stays
   prose. The rules card's ledger is the exception: a printed table whose columns are labeled, mirroring the board's
   margins (Mandarin simplified, Cantonese traditional), with no room for a second line a row (its back is full: 513 of

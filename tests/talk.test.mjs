@@ -127,3 +127,40 @@ test("one component everywhere: the heads that pair two words are the builder's 
   assert.match(site, /\.tc-readings\{--tl-lab:var\(--ink-soft\);--tl-word:var\(--ink\);--tl-rd:var\(--ink-soft\);/);
   assert.match(site, /:is\(\.termcard,\.cc\) \.tc-readings\{--tl-lab:var\(--line2\);--tl-word:var\(--on-face-strong\);--tl-rd:var\(--on-face-strong\);/);
 });
+
+test("Play's result: a word both languages say is one stack; the draw, Mandarin's 和棋 and Cantonese's 打和, is the lines", () => {
+  // js/play.js RESULT and resultTerm, run as each page runs them (its lines, its data, the board's stackOf stood in)
+  const PLAY = read("docs/js/play.js"), from = PLAY.indexOf("const RESULT = {");
+  const src = PLAY.slice(from, PLAY.indexOf("\n}\n", PLAY.indexOf("function resultTerm(", from)) + 3);
+  const stack = (t, py, jp) => `STACK ${t} ${py.join(" ")} | ${jp.join(" ")}`;
+  const run = lang => new Function("window", "DATA", "HANS", "stackOf", src + "\nreturn resultTerm;")(
+    { XQ_LINES: lines(lang) }, SET, lang === "zh-Hans", stack);
+  const draw = talk("draw");
+  assert.notEqual(draw.mandarin_hant, draw.cantonese[0], "the data still says the draw two ways");
+  for (const why of ["repetition", "material"]) {
+    const en = run("en")({ why }), yue = run("yue-Hant")({ why }), hans = run("zh-Hans")({ why });
+    assert.equal(en.term, "draw");
+    assert.deepEqual(order(en.mark), ["cmn", "yue"]);
+    assert.deepEqual(wordsOf(en.mark), ["和棋", "打和"]);
+    assert.match(en.mark, /^<div aria-hidden="true" class="tc-readings tc-words res-lines">/, "hidden: its .sr says it");
+    assert.match(en.mark, /héqí[^]*daa2 wo4/);
+    assert.equal(en.chars, "和棋, 打和");
+    // the Cantonese pages: Cantonese's line first, and said first
+    assert.deepEqual(order(yue.mark), ["yue", "cmn"]);
+    assert.equal(yue.chars, "打和, 和棋");
+    assert.deepEqual(wordsOf(hans.mark), ["和棋", "打和"]);
+  }
+  // the others are one word in both languages, so one stack, read from their data
+  assert.equal(run("en")({ why: "checkmate" }).mark, "STACK 將死 jiāng sǐ | zoeng1 sei2");
+  assert.equal(run("zh-Hans")({ why: "checkmate" }).mark, "STACK 将死 jiāng sǐ | zoeng1 sei2");
+  assert.equal(run("en")({ why: "stalemate" }).mark, "STACK 困斃 kùn bì | kwan3 bai6");
+  assert.equal(run("en")({ why: "perpetual" }).mark, "STACK 長將 cháng jiāng | coeng4 zoeng1");
+  const mate = talk("checkmate");
+  assert.equal(mate.mandarin_hant, mate.cantonese[0], "checkmate: one word in both, so one stack");
+  // both places a result is shown take the one mark: the ending card and the context row (the desk on a wide screen)
+  assert.equal((PLAY.match(/<span class="sr">\$\{esc\(r\.chars\)\}<\/span>\$\{r\.mark\}/g) || []).length, 2);
+  assert.doesNotMatch(src.replace(/\/\/.*$/gm, ""), /和棋|打和|wo4/, "the draw's words are the data's, none written into the script");
+  // and the lines take the surface's sizes there (the slab's colors are site.css .brown's)
+  const css = read("docs/css/play.css");
+  for (const sel of [".end-mark .res-lines{", ".ctx-badge .res-lines{", ".desk-result .ctx-badge .res-lines{"]) assert.ok(css.includes(sel), sel);
+});
