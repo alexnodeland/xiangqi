@@ -111,7 +111,15 @@ window.XQ_HEAR = (() => {
     return null;
   };
   const LANG_OF = { cmn: "zh-CN", yue: "zh-HK" };
-  const can = k => !!S && typeof SpeechSynthesisUtterance === "function" && (!voices().length || !!voice(k));
+  // Firefox's engine on a Mac (Firefox, Zen, LibreWolf…) speaks each line through a macOS speech synthesizer that it
+  // makes for the line and lets go of the moment the word ends, and there the speakers give a loud, sharp pop (Alex's
+  // Mac, Zen on Firefox 160, 2026-12-03: every voice, speed and volume popped, and a pause after the word too; a
+  // recording didn't). So there the device's voice is never used: only the recordings play. Known by its voices'
+  // address (urn:moz-tts:osx:), or, before its voices are listed, by the browser's name
+  const UA = (window.navigator && window.navigator.userAgent) || "";
+  const POPS = /\bFirefox\//.test(UA) && /\bMacintosh\b/.test(UA);
+  const pops = () => POPS || voices().some(v => /^urn:moz-tts:osx:/.test(v.voiceURI || ""));
+  const can = k => !!S && typeof SpeechSynthesisUtterance === "function" && !pops() && (!voices().length || !!voice(k));
   // the button sounding is lit from the start to the end (or an error, a stop, another tap), then back at rest; a
   // voice that never says it has ended lets go after a while
   let lit = null, litT = 0;

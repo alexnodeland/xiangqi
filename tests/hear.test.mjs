@@ -10,13 +10,13 @@ const TERMS = read("docs/js/terms.js"), CC = read("docs/js/charcard.js");
 const block = TERMS.slice(TERMS.indexOf("window.XQ_HEAR = (() => {"), TERMS.indexOf("\n})();", TERMS.indexOf("window.XQ_HEAR = (() => {")) + 6);
 
 // the module, run against a stand-in window: its voices, what it spoke, what it canceled
-function hear(voices, T = {}, clips = null, say = SAY) {
+function hear(voices, T = {}, clips = null, say = SAY, ua = "") {
   const log = [], listeners = {};
   const S = { speaking: false, pending: false, getVoices: () => voices,
     speak: u => { log.push(["speak", u.text, u.lang, u.rate, u.voice && u.voice.name]); S.speaking = true; },
     cancel: () => { log.push(["cancel"]); S.speaking = false; }, addEventListener: (t, f) => { listeners[t] = f; } };
   const buttons = [];
-  const window = { speechSynthesis: S, XQ_T: T };
+  const window = { speechSynthesis: S, XQ_T: T, navigator: { userAgent: ua } };
   // a stand-in <audio> (and its <source>s) that records what it was asked to play
   const el = tag => tag === "audio" ? { kids: [], on: {}, appendChild(k) { this.kids.push(k); }, addEventListener(t, f) { this.on[t] = f; },
     play() { log.push(["play", this.kids.map(k => k.src + " " + k.type)]); media.push(this); return Promise.resolve(); },
@@ -117,6 +117,38 @@ test("a person's recording, where one is bundled in the line's reading: named fo
   assert.equal(log.filter(x => x[0] === "play").length, 1, "one play()");
   H.stop();
   assert.deepEqual(log.at(-1), ["pause"], "a card that closes stops the recording too");
+});
+
+// Alex, 2026-12-03: in Zen (Firefox 160) on his Mac every device-voice word ended in a loud pop, at any voice, speed or
+// volume and with a pause after it; the recording didn't. Firefox's engine makes a macOS speech synthesizer for each
+// line and lets go of it as the word ends. There the device's voice is never used, and no tap can reach it
+test("Firefox's engine on a Mac pops as each device-voice word ends: there only the recordings play", async () => {
+  const clips = { yue: { "帥": { jyutping: "seoi3", ogg: "audio/yue/5e25.ogg", mp3: "audio/yue/5e25.mp3", by: "Luilui6666", use: true } } };
+  const ZEN = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:160.0) Gecko/20100101 Firefox/160.0";
+  const osx = (name, lang, id) => V(name, lang, { voiceURI: "urn:moz-tts:osx:com.apple.voice.super-compact." + id });
+  const MAC = [osx("Tingting", "zh-CN", "zh-CN.Tingting"), osx("Sinji", "yue-HK", "zh-HK.Sinji"), osx("Meijia", "zh-TW", "zh-TW.Meijia")];
+  for (const [voices, ua, why] of [[MAC, ZEN, "known by its voices and its name"], [MAC, "", "known by its voices' address alone"],
+    [[], ZEN, "known by its name before its voices are listed"]]) {
+    const { H, log } = hear(voices, {}, clips, SAY, ua);
+    await H.ready;
+    assert.equal(H.can("cmn"), false, why);
+    assert.equal(H.can("yue"), false, why);
+    assert.match(H.button("cmn", "帅", "帥", "shuài"), /\(synthetic voice\)" title="[^"]+" hidden>/, "the Mandarin button stays hidden: " + why);
+    assert.equal(H.say("吃", "cmn"), false);
+    const s = wired(H, { hear: "cmn", say: "帅" });
+    s.listeners.click();
+    assert.equal(log.filter(x => x[0] === "speak").length, 0, "a synthetic button tapped all the same says nothing: " + why);
+    assert.doesNotMatch(H.button("yue", "帥", "帥", "seoi3"), / hidden>/, "a recording still shows");
+    const r = wired(H, { hear: "yue", say: "帥", ogg: "audio/yue/5e25.ogg", mp3: "audio/yue/5e25.mp3" });
+    r.listeners.click();
+    assert.equal(log.at(-1)[0], "play", "and plays: " + why);
+  }
+  // Firefox elsewhere, and Safari on the same Mac, keep the device's voice
+  for (const ua of ["Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:160.0) Gecko/20100101 Firefox/160.0",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"]) {
+    const { H } = hear([V("Tingting", "zh-CN")], {}, null, SAY, ua);
+    assert.equal(H.can("cmn"), true, ua);
+  }
 });
 
 test("the cards set their readings as Pleco does: the word large, its other script in dashes, a line and a button for each language", () => {

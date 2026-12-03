@@ -37,9 +37,11 @@ whole site is in American English.
   page); a self-hosted subset built by a script, like the other pages' Google Fonts subsets, would cut that.
 
 - **Hear each reading, in a person's voice.** The cards speak every reading now: twelve CC0 Cantonese recordings by
-  Luilui6666 (Lingua Libre, checked by ear), and the device's own voice, marked synthetic, for the rest. Still to
-  do: native Mandarin and Cantonese recordings of the other words through Lingua Libre, or a Mandarin syllable set
-  whose license is settled (hugolpz/audio-cmn states none).
+  Luilui6666 (Lingua Libre, checked by ear), and the device's own voice, marked synthetic, for the rest. Firefox's
+  engine on a Mac (Firefox, Zen) gets no device voice: each word it spoke ended in a loud pop, so there only the
+  twelve recordings play. Still to do: native Mandarin and Cantonese recordings of the other words through Lingua
+  Libre, or a Mandarin syllable set whose license is settled (hugolpz/audio-cmn states none); they would give
+  Firefox on a Mac its Mandarin back.
 - **Check the studio's filament types in Bambu Studio.** A studio download now names each slot's Bambu line (Silk+,
   Matte, …) as well as its color. Still to check: that "Adapt Settings" (P1S to X2D) keeps them.
 - **Studio files for the X2D.** The studio's 3MFs carry a project block that opens on the original P1S and asks
