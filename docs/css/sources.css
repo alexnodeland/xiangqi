@@ -36,6 +36,9 @@
    engine notice under it; on a wide screen both in the entries' columns, beside the heading */
 .credit-list{display:flex;flex-wrap:wrap;gap:2px 20px}
 @media(min-width:1024px){.credits .credit-list,.credits .credit-note{grid-column:4/10}.credits .credit-list{grid-row:1}.credits .credit-note{grid-row:2}}
+/* the licenses: a group of their own after the thanks, its heading at the left as every group's, its words beside it */
+.licenses{margin-top:clamp(28px,3vw,48px)}
+@media(min-width:1024px){.licenses .credit-note{grid-column:4/10;grid-row:1}}
 .credit-list a{color:var(--ink);text-underline-offset:3px;line-height:2}
 /* the play page's engine, its licence and its source: the notice the play page carried */
 .credit-note{margin:0;max-width:66ch;color:var(--mute);font-size:var(--fs-sm)}

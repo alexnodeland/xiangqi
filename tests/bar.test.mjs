@@ -258,7 +258,9 @@ test("the Sources page carries the credits the footer gave up, and the play page
       assert.ok(credits.includes(`href="${href}"`), `${d}sources.html: ${href}`);
     }
     // the licenses the footer gave up: the model's and its author, the code's, the engine's GPL, the fonts'
-    const legal = (credits.match(/<h3 id="licenses">[\s\S]*?<p class="credit-note legal">([\s\S]*?)<\/p>/) || [])[1];
+    // its own group after the thanks (in the thanks' grid, its heading and words lay over the thanks' own on a wide screen)
+    assert.doesNotMatch(credits, /id="licenses"/, `${d}sources.html: the licenses outside the thanks`);
+    const legal = (html.match(/<div class="bib-g licenses"><h3 id="licenses">[\s\S]*?<p class="credit-note legal">([\s\S]*?)<\/p>/) || [])[1];
     assert.ok(legal, `${d}sources.html: the licenses`);
     for (const must of ["https://makerworld.com/models/153096", "https://creativecommons.org/licenses/by-nc-sa/4.0/", "MIT", "GPL", "OFL"]) {
       assert.ok(legal.includes(must), `${d}sources.html: the licenses without ${must}`);
