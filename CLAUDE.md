@@ -52,7 +52,11 @@ site use the custom domain, and `tests/test_site.py` holds that.
   button come first there. Wherever the two languages each have a line (the site's lines, below: the cards, Learn's
   table talk, Table talk's and Play's heads) Cantonese's line comes first, in the markup itself (terms.js `XQ_LINES`;
   `src/i18n.py` `cantonese()` for a page's own), and the rules card's ledger gives Cantonese its column first, its
-  own script moving the column. A script that picks by the
+  own script moving the column. A mark that stands alone says its word as the page's language does: Table talk's,
+  Mandarin's 下棋 in Learn's strip and Strategy's way on (and so the phone's running head, which takes the strip's), is
+  Cantonese's 捉棋 on the Cantonese pages, with its Jyutping and no pinyin (`cantonese()` `YUE_MARKS`, the readings
+  from set.json's `site_marks`; `tests/test_cantonese.py`). A script that picks by the
+  page's language treats `yue-Hant` as Traditional and its data as `*_yue` (else `*_zh`): `tests/test_cantonese.py`
   page's language treats `yue-Hant` as Traditional and its data as `*_yue` (else `*_zh`): `tests/test_cantonese.py`
   fails any comparison with `"zh-Hant"` in the site's scripts that doesn't name `yue-Hant` on the same line.
 - **The data's own prose** (stories, rules, glossary definitions) carries `*_zh` twins in `data/set.json`; the

@@ -187,13 +187,51 @@ def simplify(soup):
 YUE_STYLE = (':root[data-readings="jyutping pinyin"] :is(.c,.lin-say)>.jp{order:-1}'
              ':root[data-readings="jyutping pinyin"] :is(.c,.lin-say)>.py{order:1}')
 SR_READINGS = re.compile(r"^([^,]+), ([^,]+), ([a-z0-9 ]*[1-6])(\W*)$")
+# a mark Cantonese says otherwise, as a mark standing alone on the Cantonese pages: Table talk's is Mandarin's 下棋, and
+# Cantonese plays chess with 捉棋 (zuk1 kei2), so the chapter's mark in the strip and a close's way on (and the phone's
+# running head, which takes the strip's) is 捉棋 there, its readings data/set.json's site_marks (Jyutping only: it is
+# no Mandarin word). Where the two words stand together (Table talk's head, Play's title) they are the site's lines.
+YUE_MARKS = {"下棋": "捉棋"}
+
+
+def site_mark(text):
+    """data/set.json's site_marks entry for a mark: {text, pinyin, jyutping}, a reading None where that language doesn't
+    say the word."""
+    marks = json.load(open(os.path.join(ROOT, "data", "set.json"), encoding="utf-8"))["site_marks"]
+    return next(m for m in marks if m["text"] == text)
+
+
+def stack_cells(soup, mark):
+    """A mark's reading stack as the English pages write one: a .c per character, its pinyin, the character and its
+    Jyutping (a reading the data doesn't give, left out)."""
+    def tag(name, text, cls=None):
+        t = soup.new_tag(name, attrs={"class": cls} if cls else {})
+        t.string = text
+        return t
+    cells = []
+    for i, ch in enumerate(mark["text"]):
+        c = soup.new_tag("span", attrs={"class": "c"})
+        if mark["pinyin"]:
+            c.append(tag("span", mark["pinyin"][i], "py"))
+        c.append(tag("b", ch))
+        if mark["jyutping"]:
+            c.append(tag("span", mark["jyutping"][i], "jp"))
+        cells.append(c)
+    return cells
 
 
 def cantonese(soup):
     """The Cantonese pages: Jyutping first, as html[data-readings] (which the scripts read for readings they write
     inline, and a "Hear it" control for its order) and as the stacks' order; a screen-reader label that reads a mark
-    out ("象棋, xiàngqí, zoeng6 kei4") gives the Jyutping first too."""
+    out ("象棋, xiàngqí, zoeng6 kei4") gives the Jyutping first too; and a mark Cantonese says otherwise (YUE_MARKS) is
+    Cantonese's word."""
     soup.find("html")["data-readings"] = READINGS["yue-Hant"]
+    for say in soup.select(".say"):
+        cells = say.select(":scope > .c")
+        said = "".join(c.b.get_text() for c in cells if c.b)
+        if said in YUE_MARKS and len(cells) == len(say.contents):
+            say.clear()
+            say.extend(stack_cells(soup, site_mark(YUE_MARKS[said])))
     style = soup.new_tag("style")
     style.string = YUE_STYLE
     soup.find("head").append(style)

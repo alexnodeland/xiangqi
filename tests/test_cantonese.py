@@ -136,6 +136,35 @@ def test_cantonese_pages_lead_with_jyutping():
     assert "將軍, zoeng1 gwan1, jiāngjūn" in guide and "將軍, jiāngjūn, zoeng1 gwan1" not in guide
 
 
+# a reading stack's cell: pinyin, character, Jyutping (either reading may be absent)
+CELL = r'<span class="c">(?:<span class="py">([^<]*)</span>)?<b>(.)</b>(?:<span class="jp">([^<]*)</span>)?</span>'
+CELLS = r'(?:<span class="c">(?:<span class="py">[^<]*</span>)?<b>.</b>(?:<span class="jp">[^<]*</span>)?</span>)+'
+
+
+def test_table_talks_mark_says_play_chess_as_its_page_does():
+    """Table talk's mark, wherever it stands alone (Learn's strip, Strategy's way on, and so the phone's running head,
+    which takes the strip's), is Mandarin's 下棋 on the English, 繁 and 简 pages, and Cantonese's 捉棋 on the 粵 pages,
+    with its Jyutping (zuk1 kei2) and no pinyin: no Mandarin word, so no Mandarin reading (src/i18n.py YUE_MARKS, from
+    data/set.json's site_marks)."""
+    to_talk = re.compile(r'<a [^>]*href="learn-talk\.html"[^>]*><span [^>]*class="[^"]*\bsay\b[^"]*"[^>]*>(%s)</span>'
+                         % CELLS)
+    stacks = re.compile(r'class="[^"]*\bsay\b[^"]*"[^>]*>(%s)</span>' % CELLS)
+    for d in ("", "zh-hant", "zh-hans", "yue"):
+        seen = []
+        for page in ("guide.html", "learn-pieces.html", "learn-reading.html", "learn-strategy.html", "learn-talk.html"):
+            html = (DOCS / d / page).read_text(encoding="utf-8")
+            marks = [re.findall(CELL, m.group(1)) for m in to_talk.finditer(html)]
+            assert marks, (d, page, "no mark on the way to Table talk")
+            seen += [(page, m) for m in marks]
+            if d == "yue":  # and no stack standing alone on a Cantonese page spells 下棋
+                spelt = ["".join(c[1] for c in re.findall(CELL, s)) for s in stacks.findall(html)]
+                assert "下棋" not in spelt, page
+        want = [("", "捉", "zuk1"), ("", "棋", "kei2")] if d == "yue" else [("xià", "下", ""), ("qí", "棋", "")]
+        assert all(m == want for _, m in seen), (d, [x for x in seen if x[1] != want])
+        # the strip on each of the five chapters, and Strategy's way on
+        assert len(seen) == 6, (d, len(seen))
+
+
 def test_scripts_know_the_cantonese_pages():
     """A script that picks by the page's language treats the Cantonese pages as Traditional (and their *_yue data as
     theirs): every comparison with "zh-Hant" in the site's scripts says what yue-Hant does on the same line."""
