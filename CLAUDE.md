@@ -11,6 +11,7 @@ source. Read `README.md` for what it is and `PRINTING.md` for the print and tech
 | `just pieces` | FreeCAD (`freecadcmd`) | 14 piece variants + plates → `out/pieces/` (3MF with per-part filament, STEP/STL) |
 | `just top-sets` | FreeCAD | the studio's other sets of tops (`out/glyphs/tops/<set>/`, from `just art`) → one print-mesh file per form, `docs/models/tops/<script>-<code point>.json` (checked in), through `src/piece_top.py`, the released tops' own construction; ~2.5 min |
 | `just board` | FreeCAD | the folding board + hinge coupon → `out/board/`; ~15 min (fold sweep, booleans) |
+| `just pauses` | uv script | `out/pieces/` and `out/board/` meshes → `docs/models/pauses.glb` (`src/cut_pauses.py`: the red chariot and a strip of each board half through one point, cut as they lie on the bed, the faces the cut made their own parts, the piece decimated); `docs/js/pauses.js` draws it printed up to each pause, `tests/pauses.test.mjs` holds the cut to print.html's `LR` |
 | `just render` / `animate` / `site` | Blender + ffmpeg | renders, loops (MP4/GIF) and glTF models → `render/`, `docs/` |
 | `just fallbacks` | python | `out/fallback/`: the 3MFs with a three-filament project block in the set's Bambu colors (what the studio starts from) |
 | `just presets` / `studio-proof` | Bambu Studio CLI | X2D presets flattened from the app's own profiles → `out/x2d/`; the studio's 3MFs sliced against the released ones |
@@ -389,8 +390,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
   loads only what it shows: the first no story.js, pause.js or import map; the pauses and the case story.js (their
   objects) and pause.js; every chapter `js/build.js` (the pending-design watcher below, and the downloads).
   - **Old links:** print.html's first script, before the language redirect and before anything paints, sends a place
-    on the old one long page to its chapter (`#pauses` to build-pauses.html, the ruler's and the drawing's ids with
-    their hash; `#board` and `#viewer` to build-case.html, `#close`, `#parts` and `#gallery` with theirs); `#order`,
+    on the old one long page to its chapter (`#pauses` to build-pauses.html, `#lrSay` and `#bxDraw` with their hash,
+    the old ruler's parts, `#lrStage`, `#lrStops` and `#lrCap`, to `#ruler`, the drawing that took its place; `#board`
+    and `#viewer` to build-case.html, `#close`, `#parts` and `#gallery` with theirs); `#order`,
     `#kit` and `#dl` stay. The landing page's `#board` and guide.html's `#set` go straight to the case chapter.
   - **開局, the prints** (`print.html`, `#order`): the kit as drawings to one scale with their counts (81 magnets, 77
     discs, 4 bumpers: `src/board.py`'s hardware; the five filaments as spools, the release's own, `--pla-*`; the
@@ -417,12 +419,34 @@ site use the custom domain, and `tests/test_site.py` holds that.
     three sections cut at the pause heights, the steel disc and the magnet between them, drawn from `LR` in the page's
     colors: the first paint and the reduced-motion and slow-line picture of `.obj[data-shot=explode]`, which
     js/story.js stands live over it as it nears the screen, with its leaders; its pause button comes once it moves, at
-    the picture's top left, clear of the caption under it) beside the rules for the magnets, then the layer ruler
-    (`#ruler`): a piece, or the board's two halves, cut through and hatched, to scale from `LR` in its script (the
-    measures of `src/pieces.py` and `src/board.py`), printed up to the height on its ruler; a finger drags the ruler's
-    column (`.lr-grip`), a mouse anywhere, the keyboard a layer at a time (`.lr-range`), the stops choose a pause
-    (`.seg`). The pauses' words are the page's own list (`#lrSay`), which is what shows without the script. Type and
-    handle are sized in screen pixels (`u`), the drawing in millimeters.
+    the picture's top left, clear of the caption under it) beside the rules for the magnets, then **the pauses drawn
+    from the real models** (Alex, 2026-12-03: the old 2D ruler was hard to parse "unless I'm intimately familiar with
+    the structure of the case"; "more integrated with the actual 3D models", keeping "the precision of these diagrams as
+    something like an engineering diagram"): `#ruler`, a `.pz` mount that `docs/js/pauses.js` fills with two figures
+    stacked, a piece and the board, sharing one WebGL context (each figure's own 2D canvas a copy of it, drawn only when
+    something changes). Each print is the real CAD cut as it lies on the bed (`docs/models/pauses.glb`, `just pauses`:
+    the red chariot through its axis; one strip of each board half through one point, along the diagonal to a well, as
+    LR always cut them; the faces the cut made are parts of their own, `<part>__cut`), drawn as an engineering drawing
+    in cabinet oblique (the section face front-on and to scale, so the ruler is true on it; what lies behind drawn back
+    at half depth), in the page's tokens (the piece's body `--act`, its top `--on-face`, the board's body `--case`, its
+    face `--face`; steel and nickel), every cut face hatched at 45 degrees, ink edges from a pass of normals and part
+    ids, an outline in `--ink` where a part's color is near the ground's, and nothing behind the section but the page's
+    ground (no ghost: Alex, 2026-12-03, "weird ghosting behind this"). It is printed up to a height: the layer is a live
+    clip plane, its cap the solid's own back faces. A pause button prints up to its pause, where the steel or the
+    magnet waits over its open pocket (lifted as the old drawing lifted it); pressed again, it drops in and the print
+    goes on over it; the ruler drags (a finger on its column, `.pz-grip`) and keys a layer at a time (`.pz-range`).
+    Numbered parts (a drawing's balloons, with a key) name what a newcomer can't: the top or the board's face on the
+    bed, printed first; the point's lines seen from behind at the floor of the lid's pocket; the move guide; a piece's
+    well; the rim's inscription; the saying printed last. When a figure first comes on screen its print stands face up,
+    as it is played on, turns over onto the bed and prints up to its first pause (once; with reduced motion it starts
+    there and a press jumps). The board has a locator, its printed face (`data/board-face.svg`) with each strip on it.
+    The measures and the words are the page's own: its script's `LR` (held to the CAD by `tests/build.test.mjs`; the
+    piece taken apart is drawn from it too) and its list `#lrSay`, passed to its `draw()`, which copies none of them; the
+    page imports the module (and three.js and the glb with it) only as the mount nears the screen, and not for a reader
+    saving data; without it (no script, no WebGL) the list shows. `docs/css/pauses.css` styles it inside `.bpause`
+    (whose `--steel`, `--nickel`, `--steel-hi` and `--drawn` it reads). `tests/pauses.test.mjs` holds the glb's cut
+    faces to `LR` (each pocket, wall, cap and the well), the data's size, the mount and its loading, the words'
+    translations and that nothing is drawn behind the section.
   - **楚河, the case** (`build-case.html`, `#board`): the fold beside what the board does; the insides as round close
     looks (`.bc-lp`, crops of a still that open it in the viewer); Up close (`#parts`: four loupes, a line each); the
     two loops. The fold and the two loops stand on the page (`.lp-obj[data-shot]`, above: "Objects on other pages"),

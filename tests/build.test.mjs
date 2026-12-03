@@ -1,6 +1,7 @@
 // Build (docs/print.html, docs/build-pauses.html, docs/build-case.html: three chapters, each a page, and
-// docs/css/build.css): what it draws is what the files are. The layer ruler's
-// measures are the CAD scripts' (src/pieces.py, src/board.py), its pauses and every print's are the builds' pause
+// docs/css/build.css): what it draws is what the files are. The pauses chapter's
+// measures (its LR) are the CAD scripts' (src/pieces.py, src/board.py; tests/pauses.test.mjs holds its drawing's cut to
+// them), its pauses and every print's are the builds' pause
 // heights, the kit's counts are the board's hardware, the spools are the release's filaments, every string its script
 // builds has a translation, every moving picture has its pause, and its stylesheet takes its colors from the tokens.
 // `node --test "tests/*.test.mjs"`.
@@ -14,7 +15,7 @@ const BUILD = ["print.html", "build-pauses.html", "build-case.html"];  // Build'
 const [ORDER, PAUSES, CASE] = BUILD.map(p => read("docs/" + p)), CSS = read("docs/css/build.css");
 const HTML = ORDER;  // the first chapter: the kit and the prints
 const inline = h => h.slice(h.indexOf("<script>\n{"), h.indexOf("</script>", h.indexOf("<script>\n{")));
-const SCRIPT = inline(PAUSES);  // the ruler and the piece taken apart
+const SCRIPT = inline(PAUSES);  // the pauses' measures and the piece taken apart
 const VIEWER = inline(CASE), BUILDJS = read("docs/js/build.js");
 
 /** The numeric constants a FreeCAD script assigns at its top level (NAME = expr, or A, B = x, y), evaluated in order. */
@@ -35,7 +36,7 @@ const P = constants("src/pieces.py"), B = constants("src/board.py");
 const LR = new Function(`return ${SCRIPT.match(/const LR = (\{[\s\S]*?\n\});/)[1]};`)();
 const near = (a, b, what) => assert.ok(Math.abs(a - b) < 0.006, `${what}: the page draws ${a}, the CAD says ${+b.toFixed(3)}`);
 
-test("the layer ruler draws a piece as src/pieces.py makes it, printed top down", () => {
+test("the pauses' measures are a piece as src/pieces.py makes it, printed top down", () => {
   const z = v => P.Z1 - v;  // print height: the top lies on the bed
   near(LR.piece.h, P.Z1 - P.Z0, "height");
   near(LR.piece.r, P.R_EQ, "radius");
@@ -52,7 +53,7 @@ test("the layer ruler draws a piece as src/pieces.py makes it, printed top down"
   assert.ok(LR.piece.magnet[1] <= LR.piece.mag[1], "the magnet sealed under the cap");
 });
 
-test("the layer ruler draws the board's two halves as src/board.py makes them, printed face down", () => {
+test("the pauses' measures are the board's two halves as src/board.py makes them, printed face down", () => {
   const { lid, tray } = LR.board;
   near(LR.board.h, B.T, "a half's thickness");
   near(lid.disc[0], B.SKIN_B, "the lid's skin over a disc"); near(lid.disc[1], B.SKIN_B + B.DISC_POCKET, "the disc pocket's mouth");

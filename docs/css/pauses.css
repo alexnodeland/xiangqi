@@ -1,0 +1,65 @@
+/* The two pauses, drawn from the real models (js/pauses.js): a piece and the board, each cut through and printed up to
+   a height, one over the other. Every color is the page's (the tokens) or the Build page's metals and drawn ink
+   (build.css's .bpause: --steel, --nickel, --steel-hi, --drawn), which the drawing reads through the two below. */
+.pz{--pz-steel:var(--steel);--pz-nickel:var(--nickel);display:grid;gap:clamp(40px,6vw,80px)}
+/* without the drawing (no script, no WebGL, a reader saving data), the pauses as the page's own list */
+.pz-list{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:var(--fs-ui);color:var(--ink)}
+.pz-list b{margin-right:.5em;font-family:var(--kai)}
+.pz-list i{display:none}
+.pz.pz-on > .pz-list{display:none}
+.pz-fig{margin:0;display:grid;gap:14px;min-width:0}
+.pz-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.pz-title{font:700 var(--fs-ui)/1.3 var(--kai);color:var(--ink)}
+.pz-face{font-size:var(--fs-sm);color:var(--ink-soft)}
+/* where on the board: its printed face, small, with each strip on it */
+.pz-where{display:flex;align-items:center;gap:16px}
+.pz-loc{display:block;flex:none;width:clamp(72px,18vw,104px);height:auto;overflow:visible}
+.pz-loc .lo-case{fill:var(--case)}
+.pz-loc .lo-f{fill:var(--face)}
+.pz-loc .lo-l{fill:var(--on-face)}
+.pz-loc .lo-x{fill:var(--act);stroke:var(--ground);stroke-width:120;paint-order:stroke}
+.pz-wtext{margin:0;max-width:46ch;font-size:var(--fs-sm);color:var(--ink-soft)}
+/* the drawing: its canvas, and over it the ruler, the layer, the names and the numbers; a finger drags the ruler's
+   column (the rest scrolls the page under a finger), a mouse anywhere */
+.pz-stage{position:relative;touch-action:pan-y;cursor:ns-resize;user-select:none;-webkit-user-select:none}
+.pz-c{display:block}
+.pz-svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.pz-grip{position:absolute;left:0;top:0;bottom:0;width:72px;touch-action:none}
+/* the slider is the keyboard's way in: out of sight, its focus drawn round the drawing it moves */
+.pz-range{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);opacity:0}
+.pz-fig:has(.pz-range:focus-visible) .pz-stage{outline:2px solid var(--focus);outline-offset:8px}
+.pz-scale path{fill:none;stroke:var(--ink-soft);stroke-width:1}
+.pz-scale path.mi{stroke:var(--edge)}
+.pz-scale text{font:400 12px/1 var(--sans);fill:var(--ink-soft);text-anchor:end}
+.pz-scale path.pz-mark{fill:var(--edge);stroke:none}
+.pz-scale path.pz-mark.on{fill:var(--ink)}
+.pz-bed{fill:none;stroke:var(--ink);stroke-width:2.5}
+.pz-layer .ln{fill:none;stroke:var(--act);stroke-width:2}
+.pz-layer .thumb{fill:var(--act);stroke:var(--act-edge);stroke-width:1}
+.pz-layer .grip{fill:var(--act)}
+.pz-layer .noz{fill:var(--steel-hi);stroke:var(--drawn);stroke-width:1.1;stroke-linejoin:round}
+.pz-z{font:700 13px/1 var(--sans);fill:var(--on-act);text-anchor:middle;font-variant-numeric:tabular-nums}
+.pz-lead{fill:none;stroke:var(--ink-soft);stroke-width:1}
+.pz-dot{fill:var(--ink-soft)}
+.pz-tag{font:700 14px/1 var(--kai);fill:var(--ink-soft)}
+.pz-lead.on{stroke:var(--ink)}
+.pz-dot.on,.pz-tag.on{fill:var(--ink)}
+.pz-lbl{font:700 15px/1 var(--kai);fill:var(--ink)}
+.pz-arrow{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* the numbered parts: a drawing's balloons, and their key under it */
+.pz-ball path{fill:none;stroke:var(--ink-soft);stroke-width:1}
+.pz-ball circle{fill:var(--ink-soft)}
+.pz-ball circle.b{fill:var(--ground);stroke:var(--ink);stroke-width:1.2}
+.pz-ball text{font:700 11px/1 var(--sans);fill:var(--ink);text-anchor:middle}
+.pz-key{margin:0;padding:0;list-style:none;display:grid;gap:8px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+  font-size:var(--fs-sm);line-height:1.45;color:var(--ink)}
+.pz-key li{display:flex;gap:10px;align-items:baseline;transition:color var(--t-hand) var(--ease)}
+.pz-key li.off{color:var(--ink-soft)}
+.pz-n{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--edge);
+  font:700 11px/1 var(--sans);color:var(--ink)}
+/* the pauses: buttons under the drawing (the site's .seg), their words under them */
+.pz-stops{display:flex;flex-wrap:wrap;gap:8px}
+.pz-stops button{display:inline-flex;align-items:baseline;gap:8px;font-weight:400;
+  transition:background-color var(--t-hand) var(--ease),border-color var(--t-hand) var(--ease),color var(--t-hand) var(--ease)}
+.pz-stops button b{font-weight:700;white-space:nowrap}
+.pz-say{margin:0;min-height:4.5em;max-width:62ch;font-size:var(--fs-ui);line-height:1.5;color:var(--ink)}

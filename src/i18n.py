@@ -226,7 +226,7 @@ ASSETS = ["css/site.css", "css/materials.css", "css/guide.css", "css/studio.css"
           "css/sources.css", "css/build.css", "js/terms.js", "js/studio.js",
           "js/try-moves.js", "js/board-ui.js", "js/play.js", "js/lessons-ui.js", "js/piece.js", "js/bar.js",
           "data/tops.svg", "js/story.js", "data/forms.svg", "js/rail.js", "js/pause.js", "js/charcard.js",
-          "js/build.js"]
+          "js/build.js", "css/pauses.css", "js/pauses.js"]
 
 
 # a module's own imports, stamped the same way: the page names the module by its hash, but the files it imports would

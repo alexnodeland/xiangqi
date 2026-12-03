@@ -185,66 +185,25 @@
 @media(min-width:1024px){
   .bx-explode{grid-column:1/6;grid-row:1}
   .bx-rules{grid-column:6/10;grid-row:1;align-self:center}
-  .lr{grid-column:1/10;grid-row:2}
+  .pz{grid-column:1/10;grid-row:2}
 }
-.lr{position:relative;margin:0;display:grid;gap:16px}
-.lr-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
-.lr-face{margin:0;font-size:var(--fs-sm);color:var(--ink-soft)}
-.lr[data-what=piece] .lr-board,.lr[data-what=board] .lr-piece{display:none}
-.lr-stage{position:relative;touch-action:pan-y;cursor:ns-resize;user-select:none;-webkit-user-select:none;border-radius:var(--r-sm)}
-/* the ruler's column, where a finger drags the height (the rest of the drawing scrolls the page under a finger) */
-.lr-grip{position:absolute;left:0;top:0;bottom:0;width:72px;touch-action:none}
-/* the slider is the keyboard's way in: out of sight, its focus drawn round the drawing it moves */
-.lr-range{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);opacity:0}
-.lr:has(.lr-range:focus-visible) .lr-stage{outline:2px solid var(--focus);outline-offset:8px}
-.lr-svg{display:block;max-width:100%;height:auto;overflow:visible}
-.lr-svg + .lr-svg{margin-top:18px}
-/* the section: the cut hatched as a drawing's is, in the set's materials as the page's tokens carry them: the piece's
-   body the buttons' bronze, its top the board's line color and its glyph the ink; the board the case, its face the
-   face; steel and nickel; a pocket the page itself showing through */
-.lr-scale path{fill:none;stroke:var(--ink-soft);stroke-width:1;vector-effect:non-scaling-stroke}
-.lr-scale path.mi{stroke:var(--edge)}
-.lr-scale text{font:400 calc(var(--u) * 12)/1 var(--sans);fill:var(--ink-soft);text-anchor:end}
-.lr-scale path.lr-mark{fill:var(--edge);stroke:none}.lr-scale path.lr-mark.on{fill:var(--ink)}
+/* the piece taken apart, drawn (#bxDraw, the explode's first paint): its sections cut and hatched as a drawing's are, in
+   the set's materials as the page's tokens carry them: the piece's body the buttons' bronze, its top the board's line
+   color and its glyph the ink; steel and nickel; a pocket the page itself showing through. The pauses' own drawing is
+   css/pauses.css */
 .lr-bed{fill:none;stroke:var(--ink);stroke-width:2.5;vector-effect:non-scaling-stroke}
-.lr-ghost{fill:none;stroke:var(--edge);stroke-width:1;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
 .lr-edge{fill:none;stroke:var(--drawn);stroke-width:1.25;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .m-body.body-piece{fill:var(--act)}
-.m-body.body-board{fill:var(--case)}
-.m-top,.m-line{fill:var(--on-face)}
+.m-top{fill:var(--on-face)}
 .m-glyph{fill:var(--ink)}
-.m-field{fill:var(--face)}
 .m-air{fill:var(--ground)}
 .lr-hatch{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1;vector-effect:non-scaling-stroke}
 .m-cut{pointer-events:none}
 .m-steel{fill:var(--steel);stroke:var(--drawn);stroke-width:1.1;vector-effect:non-scaling-stroke}
 .m-mag{fill:var(--nickel);stroke:var(--drawn);stroke-width:1.1;vector-effect:non-scaling-stroke}
-.lr-arrow{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .lr-axis{fill:none;stroke:var(--ink-soft);stroke-width:1;stroke-dasharray:10 3 2 3;vector-effect:non-scaling-stroke}
-.lr-break{fill:none;stroke:var(--drawn);stroke-width:1.1;vector-effect:non-scaling-stroke}
-.lr-lbl{font:700 calc(var(--u) * 15)/1 var(--kai);fill:var(--ink)}
 .lr-lead{fill:none;stroke:var(--ink-soft);stroke-width:1;vector-effect:non-scaling-stroke}
-.lr-dot{fill:var(--ink-soft)}
 .lr-tag{font:700 calc(var(--u) * 14)/1 var(--kai);fill:var(--ink-soft)}
-.lr-lead.on{stroke:var(--ink)}.lr-dot.on,.lr-tag.on{fill:var(--ink)}
-.lr-layer .ln{fill:none;stroke:var(--act);stroke-width:2;vector-effect:non-scaling-stroke}
-.lr-layer .noz{fill:var(--steel-hi);stroke:var(--drawn);stroke-width:1.1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.lr-layer .thumb{fill:var(--act);stroke:var(--act-edge);stroke-width:1;vector-effect:non-scaling-stroke}
-.lr-z{font:700 calc(var(--u) * 13)/1 var(--sans);fill:var(--on-act);text-anchor:middle;font-variant-numeric:tabular-nums;pointer-events:none}
-.lr-layer .grip{fill:var(--act)}
-/* the pauses: stops under the drawing; their words in the caption */
-.lr-stops{display:flex;flex-wrap:wrap;gap:8px}
-.lr-stops button{display:inline-flex;align-items:baseline;gap:8px;font-weight:400;
-  transition:background-color var(--t-hand) var(--ease),border-color var(--t-hand) var(--ease),color var(--t-hand) var(--ease)}
-.lr-stops button b{font-weight:700;white-space:nowrap}
-.lr figcaption{min-height:4.5em;margin:0;font-size:var(--fs-ui);line-height:1.5;color:var(--ink);max-width:62ch}
-.lr figcaption b{font-family:var(--kai)}
-.lr-hint{color:var(--ink-soft)}
-.lr-say{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:var(--fs-ui)}
-.lr-say b{margin-right:.5em;font-family:var(--kai)}
-.lr-say i{display:none}
-.lr.live .lr-say,.lr:not(.live) :is(.lr-top,.lr-stage,.lr-stops,figcaption){display:none}
-
 /* --- 楚河: the board is the case. The large moment, the fold, beside what the board does; its insides as close looks;
    its surfaces up close; the set settling and set up (the chapter's words are its page's head) ---------------------- */
 .bcase .g9{row-gap:clamp(32px,4vw,60px)}

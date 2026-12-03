@@ -79,8 +79,9 @@ test("the landing page's models wear the studio's first theme without a design, 
   };
   let n = 0;
   for (const file of readdirSync(new URL("../docs/models/", import.meta.url)).filter(f => f.endsWith(".glb"))) {
-    // a sliced piece's sections repeat its parts' names, which Blender suffixes (.001): the site reads them without it
-    for (const name of names(file).map(x => x.replace(/(body|text|disc|glyph|bottom)[._]?\d+$/, "$1"))) {
+    // a sliced piece's sections repeat its parts' names, which Blender suffixes (.001): the site reads them without it;
+    // the pauses' cut faces (pauses.glb, "<part>__cut") are their part's
+    for (const name of names(file).map(x => x.replace(/__cut$/, "").replace(/(body|text|disc|glyph|bottom)[._]?\d+$/, "$1"))) {
       if (/^(board|red|black)-/.test(name)) { assert.ok(meshSlot(name, STUDIO), `${file}: ${name}`); n++; }
     }
   }

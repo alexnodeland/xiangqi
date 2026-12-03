@@ -28,7 +28,8 @@
 <link rel="stylesheet" href="css/site.css?v=e5d7dae62a">
 <link rel="stylesheet" href="css/materials.css?v=9aa31fc724">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="stylesheet" href="css/build.css?v=878dfce9b6">
+<link rel="stylesheet" href="css/pauses.css?v=d5904189d5">
+<link rel="stylesheet" href="css/build.css?v=d5d814c88d">
 <script type="module" src="js/bar.js?v=52699cdbe9"></script>
 </head>
 <body>
@@ -73,24 +74,18 @@
   <figure class="bx-explode"><div class="obj ch-obj" data-shot="explode" role="img" aria-label="The piece in its three printed sections, with the steel disc and the magnet that drop in at the two pauses"><div class="poster bx-draw" id="bxDraw" aria-hidden="true"></div><div class="leaders" aria-hidden="true"><svg class="ld-lines"><line data-for="disc"/><line data-for="magnet"/></svg><span class="ld" data-for="disc"><b class="t">2.6 mm</b><span class="t">Steel disc</span></span><span class="ld" data-for="magnet"><b class="t">8.6 mm</b><span class="t">Magnet</span></span></div></div>
     <figcaption>The piece in its three printed sections, with the steel disc and the magnet that drop in at the two pauses.</figcaption></figure>
 
-  <!-- the layer ruler: each print cut through its middle, to scale, as it stands on the bed at the height on the
-       ruler; the script draws it from the source's measures (src/pieces.py, src/board.py) and gives the height to a
-       hand. Without it, the pauses as a list -->
-  <figure class="lr" id="ruler" data-what="piece">
-    <div class="lr-top">
-      <div class="seg lr-what" role="group" aria-label="Which print"><button type="button" aria-pressed="true" data-what="piece">A piece</button><button type="button" aria-pressed="false" data-what="board">The board</button></div>
-      <p class="lr-face"><span class="t lr-piece">Printed top down, so the ruler starts at the bed.</span><span class="t lr-board">Printed face down, so the ruler starts at the bed.</span></p>
-    </div>
-    <div class="lr-stage" id="lrStage" role="img" aria-label="Each print cut through its middle, printed up to the height on the ruler"></div>
-    <div class="lr-stops seg" id="lrStops" role="group" aria-label="Pauses"></div>
-    <ul class="lr-say" id="lrSay">
+  <!-- the pauses: a piece and the board, each cut through as it lies on the bed and printed up to each pause, drawn
+       from the real models by js/pauses.js (its data docs/models/pauses.glb, src/cut_pauses.py), which comes as this
+       nears the screen. Its words and the measures are the page's own: this list and the script's LR. Without
+       it (no script, no WebGL, a reader saving data), the pauses as this list -->
+  <div class="pz" id="ruler">
+    <ul class="pz-list" id="lrSay">
       <li data-what="piece" data-k="piece-disc" data-h="2.6"><b class="t">2.6 mm</b><i class="t">Steel disc</i><span class="t">At 2.6 mm the wide pocket stands open, ready for a steel disc in each piece. In Bambu Studio, add the pause on the 2.7 mm layer.</span></li>
       <li data-what="piece" data-k="piece-magnet" data-h="8.6"><b class="t">8.6 mm</b><i class="t">Magnet</i><span class="t">At 8.6 mm drop a magnet down each narrow pocket. It snaps onto the disc, so it needs no glue. Add the pause on the 8.7 mm layer.</span></li>
       <li data-what="board" data-k="board-disc" data-h="2.4"><b class="t">2.4 mm</b><i class="t">Steel discs</i><span class="t">At 2.4 mm drop the 45 steel discs into the lid's pockets, sticky side down if they have a backing. Add the pause on the 2.6 mm layer.</span></li>
       <li data-what="board" data-k="board-magnet" data-h="7.6"><b class="t">7.6 mm</b><i class="t">Magnets</i><span class="t">At 7.6 mm drop the 45 magnets into the other half, a dot of CA under each. Add the pause on the 7.8 mm layer.</span></li>
     </ul>
-    <figcaption id="lrCap" aria-live="polite"><span class="t lr-hint">Drag the drawing, or choose a pause, and it prints up to that height.</span></figcaption>
-  </figure>
+  </div>
   <ul class="bx-rules">
     <li>To add a pause in Bambu Studio's preview, right-click the layer slider on the first layer above each height and choose Add pause.</li>
     <li><b>One rule for every magnet.</b> Touch the end that goes in first to a finished piece's underside; if it pulls, drop it in that way. For the very first four, before any piece is finished, take them off one stacked column without turning them over.</li>
@@ -112,10 +107,11 @@
 {
 const T = window.XQ_T || {}, t = s => T[s] || s;  // see src/i18n.py
 
-// --- the layer ruler: each print cut through its middle, to scale, as it stands on the bed at the height the ruler
-// shows. Both print face down, so the bed is the piece's top and the board's face. Measures from src/pieces.py and
-// src/board.py (tests/build.test.mjs holds them): print z in mm, from the bed. The pauses' words are the page's own
-// list (#lrSay), which is what shows without this script.
+// --- the measures this page draws with: each print as it stands on the bed (both print face down, so the bed is the
+// piece's top and the board's face), print z in mm from the bed. From src/pieces.py and src/board.py
+// (tests/build.test.mjs holds them); the piece taken apart is drawn from them below, and the pauses' drawing
+// (js/pauses.js) takes them from here, its cut held to them by tests/pauses.test.mjs. The pauses' words are the page's
+// own list (#lrSay), which is what shows without the drawing.
 const LR = {
   piece: {
     h: 9, r: 10.704, bulge: 0.456, fillet: 1,
@@ -130,13 +126,10 @@ const LR = {
     tray: { span: [-4.5, 12], mag: [1.4, 7.6, 2.045], magnet: [1.4, 7.4, 2], well: [3.2, 8, 5.26], lineage: [2.8, 3.2] },  // half A: SKIN_A, MAG_POCKET, WELL_D
   },
 };
-const fig = document.getElementById("ruler"), stage = document.getElementById("lrStage"), lrStops = document.getElementById("lrStops");
 const SAY = [...document.querySelectorAll("#lrSay li")].map(li => ({ what: li.dataset.what, k: li.dataset.k, h: Number(li.dataset.h),
   mm: li.querySelector("b").innerHTML, name: li.querySelector("i").innerHTML, words: li.querySelector("span").innerHTML }));
-const hint = fig.querySelector(".lr-hint").outerHTML, cap = document.getElementById("lrCap");
-const H = 9;  // one scale for both prints: the piece is 9 mm tall, the board's halves 8 (its hinge and feet print on to 11.5)
-let what = "piece", z = 2.6, wide = true;
-const f1 = n => (Math.round(n * 10) / 10).toFixed(1), n3 = v => +v.toFixed(3);
+const H = 9;  // the piece's height: the explode's drawing is in print z, from the bed
+const n3 = v => +v.toFixed(3);
 const rect = (x, z0, z1, w, c) => `<rect class="${c}" x="${n3(x)}" y="${n3(H - z1)}" width="${n3(w)}" height="${n3(z1 - z0)}"/>`;
 // a piece cut through its axis: its barrel, the top's disc and glyph in their recess, the rim's text, the underside's
 // saying, the disc's wide pocket and the magnet's narrow one
@@ -157,143 +150,6 @@ function piece() {
     pockets: { "piece-disc": P.disc, "piece-magnet": P.mag },
     tags: { "piece-disc": [P.disc[2], (P.disc[0] + P.disc[1]) / 2, "right"], "piece-magnet": [P.mag[2], 5.6, "right"] } };
 }
-// a strip of each half of the board, cut through one of its points: the lid's floor over a disc, the other half's
-// magnet beside a well (its lineage under the well's floor). dx moves it along
-function half(which, dx) {
-  const B = LR.board, s = B[which], [a, b] = s.span, Y = v => n3(H - v), X = v => n3(v + dx);
-  const r = (x, z0, z1, w, c) => rect(x + dx, z0, z1, w, c);
-  let outline, inside = r(a, 0, B.face, b - a, "m-field") + r(-0.4, 0, B.face, 0.8, "m-line");
-  const out = { x0: a + dx, w: b - a, cx: dx, cut: b + dx, inserts: {}, pockets: {} };
-  if (which === "lid") {
-    outline = `M${X(a)} ${Y(0)}H${X(b)}V${Y(s.floor)}H${X(a)}Z`;
-    inside += r(-s.disc[2], s.disc[0], s.disc[1], 2 * s.disc[2], "m-air") +
-      [[a, 2.2], [-3.5, 5.5], [4.8, 1.8]].map(([x, w]) => r(x, s.guide[0], s.guide[1], w, "m-field")).join("");
-    out.inserts["board-disc"] = r(-s.steel[2], s.steel[0], s.steel[1], 2 * s.steel[2], "m-steel");
-    out.pockets["board-disc"] = s.disc;
-    out.tags = { "board-disc": [3.2, s.disc[1], "up"] };
-    out.label = "lid";
-  } else {
-    const w0 = s.well[2];
-    outline = `M${X(a)} ${Y(0)}H${X(b)}V${Y(s.well[0])}H${X(w0)}V${Y(B.h)}H${X(a)}Z`;
-    inside += r(-s.mag[2], s.mag[0], s.mag[1], 2 * s.mag[2], "m-air") +
-      [[1.2, 1.6], [3.6, 2.4], [6.6, 0.9]].map(([x, w]) => r(w0 + x, s.lineage[0], s.lineage[1], w, "m-field")).join("");
-    out.inserts["board-magnet"] = r(-s.magnet[2], s.magnet[0], s.magnet[1], 2 * s.magnet[2], "m-mag");
-    out.pockets["board-magnet"] = s.mag;
-    out.tags = { "board-magnet": [0, s.mag[1], "up"] };
-    out.label = "tray";
-  }
-  return Object.assign(out, { outline, inside });
-}
-let uid = 0;
-// one drawing: the parts, cut and hatched as a section is, printed up to the layer; their ruler on the left with its
-// handle at the layer and each pause marked; the bed; the nozzle on the layer (parked at a pause); each pocket named.
-// Drawn in millimeters; u is a CSS pixel in millimeters, so its type, ticks and handle keep their size on any screen
-function drawing(parts, stops, at, halfOnly, wpx) {
-  const lo = Math.min(...parts.map(p => halfOnly ? 0 : p.x0)), hi = Math.max(...parts.map(p => p.x0 + p.w));
-  const tags = parts.flatMap(p => Object.entries(p.tags || {}));
-  const side = tags.some(([, g]) => g[2] === "right") ? 22 + Math.max(...tags.map(([k]) => SAY.find(x => x.k === k).name.length)) * 7.6 : 14;
-  const top = -2.9, tall = H - top + 0.8;
-  const u = Math.max((hi - lo + 0.6) / Math.max(160, wpx - 62 - side), tall / (0.6 * innerHeight));
-  const rx = lo - 12 * u, x0 = rx - 52 * u, right = hi + side * u, W = right - x0;
-  const id = "lr" + (++uid), px = v => n3(v * u);
-  let svg = `<svg class="lr-svg" viewBox="${n3(x0)} ${top} ${n3(W)} ${n3(tall)}" style="width:${Math.round(W / u)}px;--u:${u}px" aria-hidden="true" focusable="false">` +
-    `<defs><pattern id="${id}h" patternUnits="userSpaceOnUse" width="${px(7)}" height="${px(7)}" patternTransform="rotate(45)"><path class="lr-hatch" d="M0 ${px(-20)}V${px(20)}"/></pattern>` +
-    `<clipPath id="${id}p"><rect x="${n3(halfOnly ? 0 : lo - 1)}" y="${n3(H - z)}" width="${n3(hi - lo + 2)}" height="${n3(z)}"/></clipPath>` +
-    `<clipPath id="${id}x"><rect x="${n3(halfOnly ? 0 : lo - 1)}" y="-9" width="${n3(hi - lo + 2)}" height="${H + 10}"/></clipPath></defs>`;
-  svg += `<g class="lr-scale"><path d="M${n3(rx)} ${H}V0"/>`;
-  for (let i = 0; i <= 45; i++) svg += `<path class="${i % 5 ? "mi" : "ma"}" d="M${n3(rx)} ${n3(H - i / 5)}h${px(i % 5 ? -5 : -10)}"/>`;
-  for (let i = 0; i <= 9; i += 3) if (Math.abs(i - z) * 1 / u > 18) svg += `<text x="${n3(rx - 14 * u)}" y="${n3(H - i + 4 * u)}">${i}</text>`;
-  for (const s of stops) svg += `<path class="lr-mark${at && at.k === s.k ? " on" : ""}" d="M${n3(rx + 2 * u)} ${n3(H - s.h)}l${px(9)} ${px(-5)}v${px(10)}z"/>`;
-  svg += `</g><path class="lr-bed" d="M${n3(rx)} ${H}H${n3(hi + 0.6)}"/>`;
-  for (const p of parts) {
-    svg += `<g clip-path="url(#${id}x)"><path class="lr-ghost" d="${p.outline}"/>`;
-    for (const pk of Object.values(p.pockets)) svg += rect(p.cx - pk[2], pk[0], pk[1], 2 * pk[2], "lr-ghost");
-    svg += `<g clip-path="url(#${id}p)"><path class="m-body ${p.label ? "body-board" : "body-piece"}" d="${p.outline}"/>` +
-      `<path class="m-cut" d="${p.outline}" fill="url(#${id}h)"/>${p.inside}`;
-    for (const [k, ins] of Object.entries(p.inserts)) if (z > stops.find(s => s.k === k).h + 0.05) svg += ins;
-    svg += `<path class="lr-edge" d="${p.outline}"/></g>`;
-    for (const [k, ins] of Object.entries(p.inserts)) {  // at a pause: what goes in, above its open pocket, on its way down
-      if (!at || at.k !== k) continue;
-      const pk = p.pockets[k], ax = p.cx + (halfOnly ? 1.4 : 0), ay = H - pk[1] - 4 * u;
-      svg += `<g class="lr-drop" transform="translate(0 ${n3(-Math.min(pk[1] - pk[0] + 1.1, 3.2))})">${ins}</g>` +
-        `<path class="lr-arrow" d="M${n3(ax)} ${n3(ay - 16 * u)}v${px(16)}m${px(-6)} ${px(-6)}l${px(6)} ${px(6)} ${px(6)} ${px(-6)}"/>`;
-    }
-    svg += "</g>";
-    // each pocket named, with a leader: out to the right of a piece, up into the empty tray of a board's half
-    for (const [k, [dx, zz, way]] of Object.entries(p.tags || {})) {
-      const s = SAY.find(x => x.k === k), x1 = p.cx + dx, y1 = H - zz, on = at && at.k === k ? " on" : "";
-      const dot = `<circle class="lr-dot${on}" cx="${n3(x1)}" cy="${n3(y1)}" r="${px(3)}"/>`;
-      if (way === "right") svg += `<path class="lr-lead${on}" d="M${n3(x1)} ${n3(y1)}H${n3(hi + 14 * u)}"/>${dot}<text class="lr-tag${on}" x="${n3(hi + 18 * u)}" y="${n3(y1 + 4.5 * u)}">${s.name}</text>`;
-      else svg += `<path class="lr-lead${on}" d="M${n3(x1)} ${n3(y1)}V${n3(H - 9.4)}"/>${dot}<text class="lr-tag${on}" x="${n3(x1)}" y="${n3(H - 9.4 - 7 * u)}" text-anchor="middle">${s.name}</text>`;
-    }
-    if (halfOnly) svg += `<path class="lr-axis" d="M0 ${top + 0.6}V${H + 0.4}"/>`;
-    if (p.cut !== undefined) svg += `<path class="lr-break" d="M${n3(p.cut)} ${H}l-0.35 -1.2 0.7 -1.1 -0.35 -1.2"/>`;
-    if (p.label) svg += `<text class="lr-lbl" x="${n3(p.x0)}" y="${n3(top + 16 * u)}">${p.label === "lid" ? t("The lid") : t("The other half")}</text>`;
-  }
-  // the layer being printed, and the nozzle printing it (parked at a pause); the height on the ruler's handle
-  const y = H - z, nx = lo + (hi - lo) * 0.18 + (halfOnly ? 1.4 : 0);
-  svg += `<g class="lr-layer"><path class="ln" d="M${n3(rx)} ${n3(y)}H${n3(hi + 0.6)}"/>` +
-    (at ? "" : `<path class="noz" d="M${n3(nx - 0.9)} ${n3(y - 2.1)}h1.8v1h-0.38l-0.42 0.95h-0.2l-0.42 -0.95h-0.38z"/>`) +
-    `<rect class="thumb" x="${n3(rx - 50 * u)}" y="${n3(y - 12 * u)}" width="${px(46)}" height="${px(24)}" rx="${px(12)}"/>` +
-    `<path class="grip" d="M${n3(rx - 4 * u)} ${n3(y)}l${px(-6)} ${px(-5)}v${px(10)}z"/>` +
-    `<text class="lr-z" x="${n3(rx - 27 * u)}" y="${n3(y + 4.5 * u)}">${f1(z)}</text></g></svg>`;
-  return svg;
-}
-function draw() {
-  const stops = SAY.filter(s => s.what === what), at = stops.find(s => Math.abs(s.h - z) < 0.05);
-  let svg;
-  const w = stage.clientWidth || 600;
-  if (what === "piece") svg = drawing([piece()], stops, at, !wide, w);
-  else if (wide) svg = drawing([half("lid", 7.5), half("tray", 15 + 3 + 4.5)], stops, at, false, w);
-  else svg = drawing([half("lid", 7.5)], stops.filter(s => s.k === "board-disc"), at && at.k === "board-disc" ? at : null, false, w) +
-    drawing([half("tray", 4.5)], stops.filter(s => s.k === "board-magnet"), at && at.k === "board-magnet" ? at : null, false, w);
-  stage.innerHTML = svg + '<span class="lr-grip" aria-hidden="true"></span>';
-  cap.innerHTML = at ? at.words : hint;
-  lrStops.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(!!at && b.dataset.k === at.k)));
-  slider.value = z;
-  slider.setAttribute("aria-valuetext", at ? `${at.mm}: ${at.name}` : `${f1(z)} / ${f1(LR[what].h)}`);
-}
-// the height: the drawing itself to drag, a slider for the keyboard (a layer at a time; Page keys a millimeter), and
-// the pauses as stops
-const slider = document.createElement("input");
-Object.assign(slider, { type: "range", min: 0, max: 9, step: 0.1, className: "lr-range" });
-slider.setAttribute("aria-label", fig.querySelector(".lr-stage").getAttribute("aria-label"));
-stage.before(slider);
-slider.addEventListener("input", () => { z = Math.min(Number(slider.value), LR[what].h); draw(); });
-function stops() {
-  slider.max = LR[what].h;
-  lrStops.innerHTML = SAY.filter(s => s.what === what).map(s => `<button type="button" data-k="${s.k}" aria-pressed="false"><b>${s.mm}</b><span>${s.name}</span></button>`).join("");
-}
-lrStops.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { z = SAY.find(s => s.k === b.dataset.k).h; draw(); } });
-fig.querySelector(".lr-what").addEventListener("click", e => {
-  const b = e.target.closest("button[data-what]");
-  if (!b || b.dataset.what === what) return;
-  what = fig.dataset.what = b.dataset.what;
-  fig.querySelectorAll(".lr-what button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-  z = SAY.find(s => s.what === what).h; stops(); draw();
-});
-let dragging = false;
-const fromY = e => {
-  const svg = e.target.closest && e.target.closest(".lr-svg") || stage.querySelector(".lr-svg"), r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
-  const v = H - ((e.clientY - r.top) / r.height * vb.height + vb.y);
-  return Math.round(Math.max(0, Math.min(LR[what].h, v)) * 10) / 10;
-};
-// a finger drags the ruler's column (the handle and the scale) and scrolls the page anywhere else; a mouse drags anywhere
-stage.addEventListener("pointerdown", e => {
-  if (e.pointerType === "touch" && !e.target.closest(".lr-grip")) return;
-  dragging = true; stage.setPointerCapture(e.pointerId); z = fromY(e); draw();
-});
-stage.addEventListener("pointermove", e => { if (dragging) { z = fromY(e); draw(); } });
-stage.addEventListener("pointerup", () => { dragging = false; });
-stage.addEventListener("pointercancel", () => { dragging = false; });
-let lastW = 0;
-// redrawn a frame later, never inside the observer's own delivery (WebKit reports the loop if the drawing's new
-// height lands in the same one)
-new ResizeObserver(() => requestAnimationFrame(() => { const cw = stage.clientWidth; if (Math.abs(cw - lastW) > 2) { lastW = cw; wide = cw >= 520; draw(); } })).observe(stage);
-wide = stage.clientWidth >= 520;
-fig.classList.add("live");
-stops(); draw();
-
 // --- the piece taken apart as it was printed: its three sections, cut at the two pause heights and lifted apart, the
 // steel disc and the magnet between them where each drops in. The ruler's own measures and drawing, so the two agree;
 // in the page's colors, so it is in the reader's design from the first paint
@@ -322,6 +178,20 @@ stops(); draw();
   const el = box.firstElementChild, fit = () => { if (el.clientWidth) el.style.setProperty("--u", `${el.viewBox.baseVal.width / el.clientWidth}px`); };
   new ResizeObserver(() => requestAnimationFrame(fit)).observe(box); fit();
 })();
+
+// --- the pauses drawn from the real models (js/pauses.js), given the page's own measures and words: it and three.js and
+// its models load only as it nears the screen, and not where the reader asked to save data; if it can't run (no
+// WebGL), the list stays
+const pz = document.getElementById("ruler");
+if ("IntersectionObserver" in window && !(navigator.connection && navigator.connection.saveData)) {
+  const io = new IntersectionObserver(es => {
+    if (!es.some(e => e.isIntersecting)) return;
+    io.disconnect();
+    import((document.documentElement.dataset.root || "./") + "js/pauses.js?v=2669dfcc58").then(m => m.draw(pz, { lr: LR, say: SAY }))
+      .catch(e => console.warn("pauses:", e));
+  }, { rootMargin: "300px 0px" });
+  io.observe(pz);
+}
 }
 </script>
 <script type="module" src="js/story.js?v=d4987af58f"></script>

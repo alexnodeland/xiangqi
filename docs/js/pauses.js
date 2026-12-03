@@ -1,0 +1,562 @@
+// The two pauses, drawn from the real models (Alex, 2026-12-03: the diagram "more integrated with the actual 3D models",
+// keeping "the precision of these diagrams as something like an engineering diagram"). A piece and the board, each cut
+// through and drawn as an engineering drawing in cabinet oblique: the section face front-on and to scale, so the ruler
+// beside it is true, what lies behind it drawn back up and to the right at half its depth; in the page's colors (the
+// tokens, so it is in the reader's design and mode), every cut face hatched at 45 degrees, ink edges, nothing behind the
+// section but the page's ground (Alex: no ghost of the part still to print). Each is printed up to a height: a pause
+// button prints up to its pause, where the steel or the magnet waits over its open pocket; pressed again, it drops in
+// and the print goes on over it, to the next pause or the top. The ruler drags and keys a layer at a time, as before.
+// When a figure first comes on screen its print stands face up, as it is played on, and turns over onto the bed, as it
+// prints (with reduced motion it starts face down, and a press jumps).
+//
+// The blocks are docs/models/pauses.glb (src/cut_pauses.py: the CAD meshes cut as they lie on the bed, held to LR by
+// tests/pauses.test.mjs). The measures and the pauses' words are the page's own, passed to draw(): its LR and its list
+// of pauses (#lrSay), never copied here. One WebGL context draws both figures, each into its own canvas; it draws only
+// when something changed. If it can't run (no WebGL), draw() throws and the page keeps its own drawing.
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+
+const T = window.XQ_T || {}, t = s => T[s] || s;  // see src/i18n.py
+const ROOT = document.documentElement.dataset.root || "";
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const coarse = () => matchMedia("(pointer: coarse)").matches;
+const NS = "http://www.w3.org/2000/svg";
+// cabinet oblique: what lies a millimeter behind the section is drawn half a millimeter back, up and to the right
+const OB = { k: 0.5, a: 38 * Math.PI / 180 }, KC = OB.k * Math.cos(OB.a), KS = OB.k * Math.sin(OB.a);
+
+// what each print shows: its blocks, its words, its numbered parts (each where the drawing's own cut shows it, from
+// the height its layer is printed)
+// (each part is shown once the layer its cut begins at is printed; `side` looks for its cut toward that end of the
+// section, `at` places it from the page's measures)
+const PRINTS = {
+  piece: {
+    title: () => t("A piece"), face: () => t("Printed top down, so the ruler starts at the bed."), blocks: ["piece"],
+    parts: [
+      { say: () => t("The top, printed first, face down on the bed"), on: "red-chariot-disc__cut", side: -1 },
+      { say: () => t("The rim's inscription, inlaid in the top's color"), on: "red-chariot-text__cut", side: 1 },
+      { say: () => t("The saying underneath, printed last"), on: "red-chariot-bottom__cut", side: 1 },
+    ],
+  },
+  board: {
+    title: () => t("The board"), face: () => t("Printed face down, so the ruler starts at the bed."), blocks: ["lid", "tray"],
+    parts: [
+      { say: () => t("The board's face, printed first, face down on the bed"), block: "lid", on: "board-field-B__cut", side: -1 },
+      // the point's lines at the floor of its open pocket, a quarter of the way out along one arm (the strip runs along
+      // the diagonal, so an arm runs at 45 degrees to it); gone once the disc is in
+      { say: () => t("The point's lines, seen from behind"), block: "lid", at: lr => { const d = lr.board.lid.disc; return [d[2] / 4, d[2] / 4, d[0]]; }, until: "board-disc" },
+      { say: () => t("The move guide inside the lid"), block: "lid", on: "board-guide__cut", side: 1 },
+      // the well's floor, halfway along the part of it the strip holds
+      { say: () => t("A piece's well, its character's lineage on the floor"), block: "tray", at: (lr, e) => { const w = lr.board.tray.well; return [(w[2] + e.u[1]) / 2, e.v[1] / 5, w[0]]; } },
+    ],
+  },
+};
+const NAMES = { lid: () => t("The lid"), tray: () => t("The other half") };
+
+// --- the page's colors, read through a probe and back as pixels (color-mix() and light-dark() too) ---------------------
+function tokens(host) {
+  const probe = document.createElement("span"), c = document.createElement("canvas");
+  probe.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+  host.append(probe);
+  c.width = c.height = 1;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  const read = name => {
+    probe.style.color = `var(${name})`;
+    x.clearRect(0, 0, 1, 1); x.fillStyle = getComputedStyle(probe).color; x.fillRect(0, 0, 1, 1);
+    const d = x.getImageData(0, 0, 1, 1).data;
+    return [d[0] / 255, d[1] / 255, d[2] / 255];
+  };
+  const K = Object.fromEntries(["--act", "--case", "--face", "--on-face", "--ink", "--ground", "--pz-steel", "--pz-nickel", "--drawn"].map(n => [n, read(n)]));
+  probe.remove();
+  const lum = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  // the inner lines and the hatching in the darker of the drawn ink and the ground; the outline in the ink that reads on
+  // the ground, so a print in a color near the ground's (a dark case in dark mode) still has its edge
+  K.dark = lum(K["--drawn"]) < lum(K["--ground"]) ? K["--drawn"] : K["--ground"].map(v => v * 0.85);
+  K.light = lum(K["--drawn"]) < lum(K["--ground"]) ? K["--ground"] : K["--drawn"];
+  K.outline = K["--ink"];
+  K.lum = lum;
+  return K;
+}
+// which token a part is drawn in, as the page's drawings draw it: the piece's body --act, its top --on-face, its glyph
+// --ink; the board's body --case, its field --face, its lines --on-face; the metals their own
+function tokenOf(name) {
+  if (name === "steel") return "--pz-steel";
+  if (name === "magnet") return "--pz-nickel";
+  if (/body/.test(name)) return name.startsWith("board") ? "--case" : "--act";
+  if (/field|lineage|guide/.test(name)) return "--face";
+  if (/glyph/.test(name)) return "--ink";
+  return "--on-face";
+}
+
+// --- the drawing's shaders: flat fills toned a little by facing; every cut face (the section, and the layer being
+// printed, which is the solid's own back faces where the layer has cut it open) the part's color hatched in screen space;
+// a pass of normals and part ids from which the edges are drawn
+const VS = `
+#include <common>
+#include <clipping_planes_pars_vertex>
+varying vec3 vN;
+void main() {
+  #include <begin_vertex>
+  #include <project_vertex>
+  #include <clipping_planes_vertex>
+  vN = normalize(normalMatrix * normal);
+}`;
+const FS = `
+#include <clipping_planes_pars_fragment>
+uniform vec3 base, ink, capN, L; uniform float isCut, pass, id, px;
+varying vec3 vN;
+void main() {
+  #include <clipping_planes_fragment>
+  // a cap wins over a neighbor's face on the same plane (the body's underside on the face's top)
+  gl_FragDepth = gl_FragCoord.z - (gl_FrontFacing ? 0.0 : 2e-5);
+  bool cap = isCut > 0.5 || !gl_FrontFacing;
+  vec3 n = isCut > 0.5 ? normalize(vN) : (gl_FrontFacing ? normalize(vN) : capN);
+  if (pass > 0.5) { gl_FragColor = vec4(n * 0.5 + 0.5, (id + (cap ? (gl_FrontFacing ? 64.0 : 128.0) : 0.0)) / 255.0); return; }
+  vec3 c = base;
+  if (cap) c = mix(base, ink, 0.26 * step(mod(gl_FragCoord.x + gl_FragCoord.y, 7.0 * px), 1.15 * px));
+  else c = base * (0.45 + 0.55 * (0.55 + 0.6 * max(dot(n, L), 0.0)));
+  gl_FragColor = vec4(c, 1.0);
+}`;
+const EDGE_FS = `
+uniform sampler2D tNormal, tDepth; uniform vec2 texel; uniform vec3 ink, outline; uniform float dth;
+varying vec2 vUv;
+// 1 where a neighbor is another part or the ground, a fold or a step in depth (never across a cap: its depth isn't its
+// own); 2 where it is the ground (the outline)
+float differs(vec4 a, float da, vec2 uv) {
+  vec4 b = texture2D(tNormal, uv); float db = texture2D(tDepth, uv).r;
+  if (abs(a.a - b.a) > 0.5 / 255.0) return (a.a == 0.0 || b.a == 0.0) ? 2.0 : 1.0;
+  if (a.a == 0.0) return 0.0;
+  if (dot(a.xyz * 2.0 - 1.0, b.xyz * 2.0 - 1.0) < 0.82) return 1.0;
+  if (floor(a.a * 255.0 + 0.5) < 64.0 && abs(da - db) > dth) return 1.0;
+  return 0.0;
+}
+void main() {
+  vec4 a = texture2D(tNormal, vUv); float da = texture2D(tDepth, vUv).r;
+  float e = max(max(differs(a, da, vUv + vec2(texel.x, 0.0)), differs(a, da, vUv - vec2(texel.x, 0.0))),
+                max(differs(a, da, vUv + vec2(0.0, texel.y)), differs(a, da, vUv - vec2(0.0, texel.y))));
+  gl_FragColor = e > 1.5 ? vec4(outline, 1.0) : vec4(ink, e);
+}`;
+const QUAD_VS = `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+
+// the print as a timeline, p from 0 to 1: printing up to each pause, the pause (the metal over its pocket), the metal
+// dropping in, on to the top
+function timeline(pauses, top) {
+  const seg = [];
+  let z = 0;
+  for (const s of pauses) { seg.push({ kind: "print", z0: z, z1: s.h, w: (s.h - z) * 0.32 }, { kind: "hold", k: s.k, w: 0.4 }, { kind: "drop", k: s.k, w: 0.45 }); z = s.h; }
+  seg.push({ kind: "print", z0: z, z1: top, w: (top - z) * 0.32 + 0.15 });
+  const total = seg.reduce((a, s) => a + s.w, 0);
+  const at = p => {
+    let r = Math.max(0, Math.min(1, p)) * total, zz = 0;
+    const drop = Object.fromEntries(pauses.map(s => [s.k, -1]));  // -1 not yet, 0 over its pocket, 1 in
+    for (const s of seg) {
+      const f = Math.min(1, r / s.w);
+      if (s.kind === "print") zz = s.z0 + (s.z1 - s.z0) * Math.max(0, f);
+      else if (r > 0) drop[s.k] = s.kind === "hold" ? 0 : f;
+      if (r <= s.w) break;
+      r -= s.w;
+    }
+    return { z: zz, drop };
+  };
+  // where each pause holds (its metal over its pocket), as p
+  const holds = Object.fromEntries(pauses.map(s => { let a = 0; for (const g of seg) { if (g.kind === "hold" && g.k === s.k) break; a += g.w; } return [s.k, (a + 0.02) / total]; }));
+  // p for a height the ruler sets: on the print segment that reaches it
+  const ofZ = z => { let a = 0; for (const g of seg) { if (g.kind === "print" && z <= g.z1 + 1e-6 && z >= g.z0 - 1e-6) return (a + g.w * (g.z1 > g.z0 ? (z - g.z0) / (g.z1 - g.z0) : 1)) / total; a += g.w; } return 1; };
+  return { at, holds, ofZ };
+}
+
+const loader = new GLTFLoader();
+let blocks = null;
+const model = () => blocks || (blocks = new Promise((ok, fail) => loader.load(`${ROOT}models/pauses.glb`, g => ok(g.scene), undefined, fail)));
+
+/**
+ * Draw the piece's and the board's pauses into root. lr: the page's measures (print.html's LR); say: the page's
+ * pauses ({what, k, h, mm, name, words}, from its own list). Throws where WebGL can't run.
+ */
+export async function draw(root, { lr, say }) {
+  const gl = document.createElement("canvas");
+  const r = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: false });
+  r.setClearColor(0x000000, 0);
+  r.localClippingEnabled = true;
+  r.autoClear = false;
+  const src = await model();
+  const meta = {};
+  src.traverse(o => { if (o.userData && o.userData.u) meta[o.name] = o.userData; });
+  const dpr = () => Math.min(devicePixelRatio || 1, coarse() ? 1.5 : 2);
+  let K = tokens(root);
+  const figs = [];
+  const box = () => figs.reduce((a, f) => [Math.max(a[0], f.W), Math.max(a[1], f.H)], [1, 1]);
+  // one context: each figure drawn in turn into the corner of its canvas, and copied into the figure's own
+  function paint(f) {
+    if (!f.W || !f.H) return;
+    const [bw, bh] = box(), p = dpr();
+    if (gl.width !== Math.round(bw * p) || gl.height !== Math.round(bh * p)) { r.setPixelRatio(p); r.setSize(bw, bh, false); }
+    r.setViewport(0, 0, f.W, f.H); r.setScissor(0, 0, f.W, f.H); r.setScissorTest(true);
+    f.render();
+    r.setScissorTest(false);
+    const c = f.canvas, w = Math.round(f.W * p), h = Math.round(f.H * p);
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    const x = c.getContext("2d");
+    x.clearRect(0, 0, w, h);
+    x.drawImage(gl, 0, gl.height - h, w, h, 0, 0, w, h);
+  }
+  const dirty = new Set();
+  let raf = 0;
+  const redraw = f => { dirty.add(f); if (!raf) raf = requestAnimationFrame(() => { raf = 0; for (const g of dirty) { g.frame(); paint(g); } dirty.clear(); }); };
+  for (const what of ["piece", "board"]) figs.push(figure(what));
+  root.classList.add("pz-on");
+  // the page's colors change with the mode and the reader's design
+  const recolor = () => { K = tokens(root); for (const f of figs) { f.recolor(); redraw(f); } };
+  addEventListener("xqdesign:change", recolor);
+  new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", recolor);
+  new ResizeObserver(() => { for (const f of figs) if (f.relayout()) redraw(f); }).observe(root);
+  for (const f of figs) { f.relayout(); redraw(f); }
+  return { figures: figs, redraw };
+
+  // --- one print's figure -------------------------------------------------------------------------------------------------
+  function figure(what) {
+    const P = PRINTS[what], top = lr[what].h, stops = say.filter(s => s.what === what);
+    // the metal for each pause, from the page's measures: where it lies, how big, which block, at which pockets
+    const pauses = stops.map(s => {
+      const M = what === "piece" ? (s.k.endsWith("disc") ? { z: lr.piece.steel, pocket: lr.piece.disc, metal: "steel", block: "piece" } : { z: lr.piece.magnet, pocket: lr.piece.mag, metal: "magnet", block: "piece" })
+        : s.k.endsWith("disc") ? { z: lr.board.lid.steel, pocket: lr.board.lid.disc, metal: "steel", block: "lid" } : { z: lr.board.tray.magnet, pocket: lr.board.tray.mag, metal: "magnet", block: "tray" };
+      const e = meta[M.block], rr = M.z[2];
+      // the block's own pocket, at its point, which the section cuts through
+      const at = [[0, 0]];
+      return { ...s, ...M, r: rr, at };
+    });
+    const line = timeline(pauses, top);
+    // the markup: its title and how it lies, the drawing, the pauses, their words, its numbered parts
+    const el = document.createElement("figure");
+    el.className = "pz-fig"; el.dataset.what = what;
+    el.innerHTML = `<figcaption class="pz-head"><b class="pz-title">${P.title()}</b><span class="pz-face">${P.face()}</span></figcaption>` +
+      (what === "board" ? `<div class="pz-where"><svg class="pz-loc" aria-hidden="true" focusable="false"></svg><p class="pz-wtext">${t("A strip of each half, cut through one point. The board prints face down, so you look down on its back, as the nozzle does.")}</p></div>` : "") +
+      `<div class="pz-stage"><canvas class="pz-c" role="img" aria-label="${t("Each print cut through its middle, printed up to the height on the ruler")}"></canvas><svg class="pz-svg" aria-hidden="true" focusable="false"></svg><span class="pz-grip" aria-hidden="true"></span></div>` +
+      `<div class="seg pz-stops" role="group" aria-label="${t("Pauses")}">${stops.map(s => `<button type="button" data-k="${s.k}" aria-pressed="false"><b>${s.mm}</b><span>${s.name}</span></button>`).join("")}</div>` +
+      `<p class="pz-say" aria-live="polite"></p>` +
+      `<ol class="pz-key">${P.parts.map((q, i) => `<li data-n="${i + 1}"><span class="pz-n" aria-hidden="true">${i + 1}</span>${q.say()}</li>`).join("")}</ol>`;
+    root.append(el);
+    const canvas = el.querySelector(".pz-c"), svg = el.querySelector(".pz-svg"), stage = el.querySelector(".pz-stage");
+    const slider = document.createElement("input");
+    Object.assign(slider, { type: "range", min: 0, max: top, step: 0.1, className: "pz-range" });
+    slider.setAttribute("aria-label", t("Each print cut through its middle, printed up to the height on the ruler"));
+    stage.before(slider);
+
+    // the scene: each block in its frame (u, v, print z) turned into three's (x = u, y = z, z = -v); the board's two
+    // side by side on a wide screen, one over the other on a narrow one; each printed up to z by its own plane
+    const scene = new THREE.Scene(), world = new THREE.Group(); scene.add(world);
+    const place = {}, mats = [], capUp = new THREE.Vector3();
+    let ids = 1;
+    const mat = (name, cut, plane) => {
+      const m = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, clipping: true, side: THREE.DoubleSide,
+        uniforms: { base: { value: new THREE.Vector3() }, ink: { value: new THREE.Vector3() }, capN: { value: capUp },
+          L: { value: new THREE.Vector3(-0.45, 0.75, 0.5).normalize() }, isCut: { value: cut ? 1 : 0 }, pass: { value: 0 },
+          id: { value: 1 }, px: { value: 1 } } });
+      if (plane) m.clippingPlanes = [plane];
+      m.userData.token = tokenOf(name);
+      mats.push(m);
+      return m;
+    };
+    const partIds = new Map(), mesh = (geo, name, cut, plane) => {
+      if (!partIds.has(name)) partIds.set(name, (ids++ % 60) + 1);
+      const m = new THREE.Mesh(geo, mat(name, cut, plane)); m.frustumCulled = false; m.material.uniforms.id.value = partIds.get(name);
+      return m;
+    };
+    for (const b of P.blocks) {
+      const e = meta[b], holder = new THREE.Group(), turn = new THREE.Group(), inner = new THREE.Group(), g = new THREE.Group();
+      g.rotation.x = -Math.PI / 2;  // (u, v, z) -> (u, z, -v)
+      inner.add(g); turn.add(inner); holder.add(turn); world.add(holder);
+      const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), top);
+      src.getObjectByName(b).children.forEach(o => {
+        const name = o.name.replace(/__cut$/, ""), cut = o.name.endsWith("__cut");
+        // the CAD meshes come without normals: smooth round a curve, sharp at a crease (30 degrees)
+        if (!o.userData.creased) { o.geometry = toCreasedNormals(o.geometry, Math.PI / 6); o.userData.creased = true; }
+        g.add(mesh(o.geometry, name, cut, plane));
+      });
+      place[b] = { e, holder, turn, inner, plane, off: [0, 0] };
+    }
+    // the metal: a cylinder at its measures over each pocket the block holds; the one the section crosses cut in half
+    const metal = [];
+    for (const s of pauses) for (const [u, v] of s.at) {
+      const h = s.z[1] - s.z[0], half = v === 0, g = new THREE.Group();
+      g.add(mesh(new THREE.CylinderGeometry(s.r, s.r, h, 96, 1, false, half ? Math.PI / 2 : 0, half ? Math.PI : Math.PI * 2), s.metal, false, null));
+      if (half) g.add(mesh(new THREE.PlaneGeometry(2 * s.r, h), s.metal, true, null));
+      g.userData = { k: s.k, u, v, y0: (s.z[0] + s.z[1]) / 2, h, lift: Math.min(s.pocket[1] - s.pocket[0] + 1.1, 3.2) };
+      place[s.block].inner.add(g); metal.push(g);
+    }
+    const recolor = () => {
+      for (const m of mats) {
+        const base = K[m.userData.token];
+        m.uniforms.base.value.set(...base);
+        m.uniforms.ink.value.set(...(K.lum(base) < 0.3 ? K.light : K.dark));  // the hatching reads on a dark part too
+      }
+      quad.material.uniforms.ink.value.set(...K.dark); quad.material.uniforms.outline.value.set(...K.outline);
+    };
+    // the edges: a pass of normals and ids with its depth, then the ink over the color where they change
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: EDGE_FS,
+      depthTest: false, depthWrite: false, transparent: true, uniforms: { tNormal: { value: null }, tDepth: { value: null },
+        texel: { value: new THREE.Vector2() }, ink: { value: new THREE.Vector3() }, outline: { value: new THREE.Vector3() }, dth: { value: 0.004 } } }));
+    quad.frustumCulled = false;
+    const qScene = new THREE.Scene(), qCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); qScene.add(quad);
+    let rt = null;
+    recolor();
+
+    // --- the layout: the camera, an oblique projection fitted to the blocks, the canvas's size --------------------------
+    let camera = null, W = 0, H = 0, unit = 1, stack = false, phone = false;
+    function relayout() {
+      const w = stage.clientWidth;
+      if (!w || w === W && camera) return false;
+      W = w; phone = w < 600; stack = what === "board" && w < 700;
+      let x = 0, y = 0;
+      for (const b of P.blocks) {
+        const e = place[b].e;
+        place[b].off = stack ? [-e.u[0], y] : [x - e.u[0], 0];
+        place[b].holder.position.set(place[b].off[0], place[b].off[1], 0);
+        if (stack) y -= top + (e.v[1] - e.v[0]) * KS + 10 + 3.2; else x += e.u[1] - e.u[0] + 9 + (e.v[1] - e.v[0]) * KC;
+      }
+      // the extent: each block's corners, and the metal over its pocket, as the projection places them
+      const pts = [];
+      for (const { e, off } of Object.values(place)) for (const u of e.u) for (const v of e.v) for (const z of [0, top]) pts.push([off[0] + u + KC * v, off[1] + z + KS * v]);
+      for (const g of metal) { const o = place[pauses.find(s => s.k === g.userData.k).block].off, d = g.userData; pts.push([o[0] + d.u + KC * d.v, o[1] + d.y0 + d.lift + d.h / 2 + KS * d.v]); }
+      const X0 = Math.min(...pts.map(q => q[0])), X1 = Math.max(...pts.map(q => q[0])), Y0 = Math.min(...pts.map(q => q[1])), Y1 = Math.max(...pts.map(q => q[1]));
+      const pad = { l: phone ? 66 : 92, r: what === "board" ? 16 : phone ? 6 : 150, t: stack ? 34 : 16, b: what === "board" || phone ? 42 : 20 };
+      unit = Math.min((W - pad.l - pad.r) / (X1 - X0), what === "piece" ? 40 : stack ? 16 : 22);  // CSS px a mm
+      H = Math.round((Y1 - Y0) * unit + pad.t + pad.b);
+      const cx = X0 - pad.l / unit, cy = Y1 + pad.t / unit;
+      camera = new THREE.OrthographicCamera(cx, cx + W / unit, cy, cy - H / unit, 1, 400);
+      camera.position.set(0, 0, 200); camera.updateMatrixWorld(true); camera.updateProjectionMatrix();
+      camera.projectionMatrix.multiply(new THREE.Matrix4().set(1, 0, -KC, -200 * KC, 0, 1, -KS, -200 * KS, 0, 0, 1, 0, 0, 0, 0, 1));
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+      canvas.style.width = W + "px"; canvas.style.height = H + "px"; stage.style.height = H + "px";
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = W + "px"; svg.style.height = H + "px";
+      const p = dpr(), rw = Math.round(W * p), rh = Math.round(H * p);
+      rt?.dispose(); rt = new THREE.WebGLRenderTarget(rw, rh, { type: THREE.UnsignedByteType });
+      rt.depthTexture = new THREE.DepthTexture(rw, rh); rt.depthTexture.type = THREE.UnsignedIntType;
+      quad.material.uniforms.tNormal.value = rt.texture; quad.material.uniforms.tDepth.value = rt.depthTexture; quad.material.uniforms.texel.value.set(1 / rw, 1 / rh);
+      for (const m of mats) m.uniforms.px.value = p;
+      if (what === "board") locator();
+      return true;
+    }
+    // a point of a block on the screen (CSS px), as the block now stands
+    const v3 = new THREE.Vector3();
+    const scr = (b, u, v, z) => { v3.set(u, z, -v); place[b].inner.localToWorld(v3); v3.project(camera); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; };
+
+    // --- the state: the height printed to, each metal's place, the turn ---------------------------------------------------
+    let state = { z: top, drop: Object.fromEntries(pauses.map(s => [s.k, 1])) }, turn = 1, pNow = 1;
+    const ease = x => x * x * (3 - 2 * x);
+    function frame() {
+      if (!camera) return;
+      const { z, drop } = state;
+      for (const b of P.blocks) {
+        const { e, turn: tg, plane, off } = place[b];
+        // the turn: about the block's own middle, in the drawing's plane, drawn in a little as it goes over so its corners
+        // stay in the drawing's room
+        const cu = (e.u[0] + e.u[1]) / 2, ch = top / 2, th = Math.PI * (1 - ease(turn)), k = 1 - 0.45 * Math.sin(Math.PI * ease(turn)) ** 0.6;
+        tg.position.set(cu, ch, 0);
+        tg.rotation.set(0, 0, th);
+        tg.scale.setScalar(k);
+        tg.children[0].position.set(-cu, -ch, 0);
+        tg.updateMatrixWorld(true);
+        plane.constant = turn < 1 ? 1e3 : off[1] + z - 1e-3;  // turning, the whole print; on the bed, up to the layer
+      }
+      for (const g of metal) {
+        const d = turn < 1 ? 1 : drop[g.userData.k] ?? 1;
+        g.visible = d >= 0;
+        g.position.set(g.userData.u, g.userData.y0 + g.userData.lift * (1 - Math.max(0, d) ** 2), -g.userData.v);
+      }
+      overlay();
+    }
+    function render() {
+      world.updateMatrixWorld(true);
+      capUp.set(0, 1, 0).transformDirection(camera.matrixWorldInverse);
+      world.traverse(o => { if (o.isMesh) o.material.uniforms.pass.value = 1; });
+      r.setRenderTarget(rt); r.setViewport(0, 0, W, H); r.setClearColor(0x000000, 0); r.clear(); r.render(scene, camera);
+      world.traverse(o => { if (o.isMesh) o.material.uniforms.pass.value = 0; });
+      r.setRenderTarget(null); r.setViewport(0, 0, W, H); r.clear(); r.render(scene, camera); r.render(qScene, qCam);
+    }
+
+    // --- the overlay: the ruler and the bed, the layer and its height, the nozzle, the metal's names, the parts' numbers
+    function overlay() {
+      const { z, drop } = state, at = turn < 1 ? null : pauses.find(s => drop[s.k] === 0 || (drop[s.k] > 0 && drop[s.k] < 1));
+      const f1 = n => (Math.round(n * 10) / 10).toFixed(1);
+      let o = "";
+      if (turn >= 1) {
+        const rulers = stack ? P.blocks : [P.blocks[0]];
+        for (const b of rulers) {
+          const e = place[b].e, u = e.u[0] - 16 / unit, last = stack ? b : P.blocks[P.blocks.length - 1];
+          const [x0, yb] = scr(b, u, 0, 0), [, yt] = scr(b, u, 0, 9), [bx, by] = scr(last, place[last].e.u[1], 0, 0);
+          o += `<g class="pz-scale"><path d="M${x0} ${yb}V${yt}"/>`;
+          for (let i = 0; i <= 45; i++) {
+            const [, py] = scr(b, u, 0, i / 5);
+            o += `<path class="${i % 5 ? "mi" : "ma"}" d="M${x0} ${py}h${i % 5 ? -5 : -10}"/>`;
+            if (i % 15 === 0 && Math.abs(i / 5 - z) * unit > 16) o += `<text x="${x0 - 14}" y="${py + 4}">${i / 5}</text>`;
+          }
+          for (const s of pauses.filter(s => stack ? s.block === b : true)) o += `<path class="pz-mark${at && at.k === s.k ? " on" : ""}" d="M${x0 + 2} ${scr(b, u, 0, s.h)[1]}l9 -5v10z"/>`;
+          o += `</g><path class="pz-bed" d="M${x0} ${yb}H${bx + 4}"/>`;
+          const [, ly] = scr(b, u, 0, z), [ex] = scr(last, place[last].e.u[1], 0, z);
+          o += `<g class="pz-layer"><path class="ln" d="M${x0} ${ly}H${ex}"/><rect class="thumb" x="${x0 - 50}" y="${ly - 12}" width="46" height="24" rx="12"/>` +
+            `<path class="grip" d="M${x0 - 4} ${ly}l-6 -5v10z"/><text class="pz-z" x="${x0 - 27}" y="${ly + 4.5}">${f1(z)}</text></g>`;
+        }
+        // the metal's names, from each pocket on the section: out to the right of the piece (on a phone, down past the
+        // bed), down past the bed under each strip, with the strip's name
+        for (const s of pauses) {
+          if (z <= s.pocket[0] + 0.05) continue;
+          const on = at && at.k === s.k ? " on" : "", b = s.block, e = place[b].e, zz = (s.pocket[0] + s.pocket[1]) / 2, [, by] = scr(b, 0, 0, 0);
+          if (what === "piece" && !phone) {
+            const [ax, ay] = scr(b, s.r * 0.55, 0, zz), [rx] = scr(b, e.u[1], e.v[1], zz);
+            o += `<path class="pz-lead${on}" d="M${ax} ${ay}H${rx + 14}"/><circle class="pz-dot${on}" cx="${ax}" cy="${ay}" r="3"/><text class="pz-tag${on}" x="${rx + 18}" y="${ay + 5}">${s.name}</text>`;
+          } else {
+            const left = what === "piece" && s.metal === "magnet", [ax, ay] = scr(b, what === "piece" ? (left ? -0.55 : 0.6) * s.r : 0, 0, zz);
+            o += `<path class="pz-lead${on}" d="M${ax} ${ay}V${by + 14}"/><circle class="pz-dot${on}" cx="${ax}" cy="${ay}" r="3"/>` +
+              `<text class="pz-tag${on}" x="${ax + (what === "piece" ? (left ? -4 : 4) : 0)}" y="${by + 28}" text-anchor="${what === "piece" ? (left ? "end" : "start") : "middle"}">${s.name}</text>`;
+          }
+        }
+        // each strip's name: under it at its end beside the metal's name; one over the other, over each at its ruler
+        if (what === "board") for (const b of P.blocks) {
+          if (stack) { const [nx] = scr(b, place[b].e.u[0] - 16 / unit, 0, 0), [, ny] = scr(b, place[b].e.u[0], 0, 9); o += `<text class="pz-lbl" x="${nx - 50}" y="${ny - 14}">${NAMES[b]()}</text>`; }
+          else { const [nx, ny] = scr(b, place[b].e.u[1], 0, 0); o += `<text class="pz-lbl" x="${nx}" y="${ny + 28}" text-anchor="end">${NAMES[b]()}</text>`; }
+        }
+        // at a pause: an arrow down over each piece of metal on its way in
+        if (at) for (const g of metal.filter(g => g.userData.k === at.k)) {
+          const [ax, ay] = scr(at.block, g.userData.u, g.userData.v, g.userData.y0 + g.userData.lift * (1 - Math.max(0, drop[at.k]) ** 2) + g.userData.h / 2 + 0.5);
+          o += `<path class="pz-arrow" d="M${ax} ${ay - 16}v16m-6 -6l6 6 6 -6"/>`;
+        }
+        // the nozzle on the layer while it prints (parked at a pause)
+        if (!at && z > 0.01 && z < top - 0.01 && printing) {
+          const b = P.blocks[what === "board" && z > pauses[0].h ? 1 : 0], e = place[b].e, ph = (z * 7.3) % 2;
+          const [nx, ny] = scr(b, e.u[0] + 2 + (e.u[1] - e.u[0] - 4) * (ph < 1 ? ph : 2 - ph), (e.v[1] - e.v[0]) / 2, z), s = unit;
+          o += `<g class="pz-layer"><path class="noz" d="M${nx - 0.9 * s} ${ny - 2.1 * s}h${1.8 * s}v${s}h${-0.38 * s}l${-0.42 * s} ${0.95 * s}h${-0.2 * s}l${-0.42 * s} ${-0.95 * s}h${-0.38 * s}z"/></g>`;
+        }
+        // the numbered parts, each from where the drawing's own cut shows it, once its layer is printed
+        P.parts.forEach((q, i) => {
+          const b = q.block || P.blocks[0], [u, v, zz, from] = q.at ? [...q.at(lr, place[b].e), q.at(lr, place[b].e)[2]] : anchorOf(b, q.on, q.side);
+          const shown = z > from + 0.05 && !(q.until && drop[q.until] === 1);
+          el.querySelector(`.pz-key li[data-n="${i + 1}"]`)?.classList.toggle("off", !shown);
+          if (!shown) return;
+          const [ax, ay] = scr(b, u, v, Math.min(zz, z - 0.05));
+          const dx = u > 0 ? 22 : -22, dy = -22, bxp = ax + dx, byp = ay + dy;
+          o += `<g class="pz-ball"><path d="M${ax} ${ay}L${bxp} ${byp}"/><circle cx="${ax}" cy="${ay}" r="2.2"/><circle class="b" cx="${bxp}" cy="${byp}" r="9"/><text x="${bxp}" y="${byp + 4}">${i + 1}</text></g>`;
+        });
+      }
+      svg.innerHTML = o;
+      el.querySelectorAll(".pz-stops button").forEach(b => b.setAttribute("aria-pressed", String(!!at && b.dataset.k === at.k)));
+      const sayEl = el.querySelector(".pz-say"), words = at ? at.words : t("Choose a pause to print up to it, then choose it again to drop the steel or the magnet in.");
+      if (sayEl.innerHTML !== words) sayEl.innerHTML = words;
+      slider.value = z;
+      slider.setAttribute("aria-valuetext", at ? `${at.mm}: ${at.name}` : `${f1(z)} / ${f1(top)}`);
+    }
+    // a part's place on the section, from the block's own cut: the cut triangle farthest toward its side, at the middle of
+    // the cut's height; and the height its layer begins at
+    const anchors = new Map();
+    function anchorOf(b, name, side) {
+      const key = b + name;
+      if (!anchors.has(key)) {
+        const o = src.getObjectByName(b).children.find(c => c.name === name);
+        let best = [0, 0, 0, 0], far = -Infinity, z0 = Infinity, z1 = -Infinity;
+        if (o) {
+          const p = o.geometry.attributes.position, idx = o.geometry.index, n = idx ? idx.count : p.count, tris = [];
+          for (let i = 0; i < n; i += 3) {
+            let u = 0, v = 0, z = 0;
+            for (let k = 0; k < 3; k++) { const j = idx ? idx.getX(i + k) : i + k; u += p.getX(j) / 3; v += p.getY(j) / 3; z += p.getZ(j) / 3; z0 = Math.min(z0, p.getZ(j)); z1 = Math.max(z1, p.getZ(j)); }
+            if (Math.abs(v) < 1e-3) tris.push([u, z]);  // on the section only
+          }
+          const mid = (z0 + z1) / 2;
+          for (const [u, z] of tris) { const f = side * u - Math.abs(z - mid) * 2; if (f > far) { far = f; best = [u, 0, z, z0]; } }
+        }
+        anchors.set(key, best);
+      }
+      return anchors.get(key);
+    }
+
+    // --- the board's locator: its printed face (data/board-face.svg) with each strip's footprint on it --------------------
+    let faceDefs = null;
+    async function locator() {
+      const loc = el.querySelector(".pz-loc");
+      if (!faceDefs) faceDefs = fetch(`${ROOT}data/board-face.svg`).then(x => x.text()).then(s => new DOMParser().parseFromString(s, "image/svg+xml").querySelector("defs"));
+      const defs = await faceDefs;
+      loc.setAttribute("viewBox", "-11250 -12300 22500 24600");
+      let o = `<defs>${defs.innerHTML}</defs><g transform="scale(1 -1)"><rect class="lo-case" x="-11250" y="-12300" width="22500" height="24600" rx="300"/><use href="#field" class="lo-f"/><use href="#lines" class="lo-l"/>`;
+      for (const b of P.blocks) {
+        const e = meta[b], [ax, ay] = e.at, d = [Math.SQRT1_2, -Math.SQRT1_2], n = [-Math.SQRT1_2, -Math.SQRT1_2];
+        const pt = (u, v) => `${(ax + u * d[0] + v * n[0]) * 100} ${(ay + u * d[1] + v * n[1]) * 100}`;
+        o += `<path class="lo-x" d="M${pt(e.u[0], 0)}L${pt(e.u[1], 0)}L${pt(e.u[1], e.v[1])}L${pt(e.u[0], e.v[1])}Z"/>`;
+      }
+      loc.innerHTML = o + "</g>";
+      loc.querySelectorAll("#field path, #lines path").forEach(p => p.removeAttribute("class"));
+    }
+
+    const api = { el, canvas, frame, render, relayout, recolor, get W() { return W; }, get H() { return H; },
+      setZ: z => setZ(z), play: p => play(p), state: () => ({ ...state, turn }), holds: line.holds };
+    // --- the hand: a pause button plays the print up to it, again drops the metal in and plays on; the ruler sets the
+    // height directly (a finger on its column, a mouse anywhere, the keys a layer at a time)
+    let anim = 0, printing = false;
+    const setP = p => { pNow = p; state = line.at(p); redraw(api); };
+    function play(to) {
+      cancelAnimationFrame(anim);
+      const from = pNow, t0 = performance.now(), dur = reduced ? 0 : Math.min(2600, 350 + Math.abs(to - from) * 5200);
+      printing = true;
+      const step = now => { const k = dur ? Math.min(1, (now - t0) / dur) : 1; setP(from + (to - from) * k); if (k < 1) anim = requestAnimationFrame(step); else { printing = false; redraw(api); } };
+      anim = requestAnimationFrame(step);
+    }
+    el.querySelector(".pz-stops").addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b || turning) return;
+      if (opening) { skip(); if (b.dataset.k === first) return; }  // pressed before its turn: face down, at once
+      const hold = line.holds[b.dataset.k];
+      if (Math.abs(pNow - hold) < 1e-3) play(Object.values(line.holds).find(p => p > hold + 1e-3) ?? 1);
+      else play(hold);
+    });
+    const setZ = z => {
+      cancelAnimationFrame(anim); printing = false;
+      z = Math.round(Math.max(0, Math.min(top, z)) * 10) / 10;
+      const s = pauses.find(s => Math.abs(z - s.h) < 0.05);
+      pNow = s ? line.holds[s.k] : line.ofZ(z);
+      const drop = Object.fromEntries(pauses.map(q => [q.k, z > q.h + 0.05 ? 1 : Math.abs(z - q.h) < 0.05 ? 0 : -1]));
+      state = { z, drop }; redraw(api);
+    };
+    slider.addEventListener("input", () => { if (turning) return; if (opening) skip(); setZ(Number(slider.value)); });
+    const fromY = ey => {
+      const r0 = stage.getBoundingClientRect(), b = P.blocks.find(b => !stack || scr(b, 0, 0, 0)[1] >= ey - r0.top - 4) || P.blocks[0];
+      const [, y0] = scr(b, 0, 0, 0), [, y9] = scr(b, 0, 0, 9);
+      return (ey - r0.top - y0) / (y9 - y0) * 9;
+    };
+    let dragging = false;
+    stage.addEventListener("pointerdown", e => {
+      if (turning || e.pointerType === "touch" && !e.target.closest(".pz-grip")) return;
+      if (opening) skip();
+      dragging = true; stage.setPointerCapture(e.pointerId); setZ(fromY(e.clientY));
+    });
+    stage.addEventListener("pointermove", e => { if (dragging) setZ(fromY(e.clientY)); });
+    for (const k of ["pointerup", "pointercancel"]) stage.addEventListener(k, () => { dragging = false; });
+
+    // --- the opening: face up, as it is played on, turned over onto the bed, as it prints; then the print taken back to
+    // its first pause. Once, when it first comes on screen; with reduced motion it starts at the first pause
+    const first = pauses[0].k;
+    let opening = !reduced, turning = false, io = null;
+    // (a press, or the slider, before the turn has played: none, face down at the first pause)
+    const skip = () => { io?.disconnect(); opening = false; turn = 1; canvas.style.opacity = 1; setP(line.holds[first]); };
+    if (reduced) { turn = 1; setP(line.holds[first]); } else {
+      turn = 0;
+      // when most of it is on screen, or it fills most of a short window
+      io = new IntersectionObserver(es => {
+        if (!es.some(x => x.isIntersecting && (x.intersectionRatio > 0.6 || x.intersectionRect.height > x.rootBounds.height * 0.5))) return;
+        io.disconnect(); turning = true;
+        // turned over (1.3 s), held, then the print begins again from the bed: the finished print fades, and it prints up
+        // to its first pause
+        const t0 = performance.now(), T1 = 1300, T2 = 1700, T3 = 1900;
+        state = { z: top, drop: Object.fromEntries(pauses.map(s => [s.k, 1])) };
+        const step = now => {
+          const k = now - t0;
+          turn = Math.min(1, k / T1);
+          canvas.style.opacity = k < T2 ? 1 : Math.max(0, 1 - (k - T2) / (T3 - T2));
+          redraw(api);
+          if (k < T3) { requestAnimationFrame(step); return; }
+          setP(0); canvas.style.opacity = 1; opening = turning = false; play(line.holds[first]);
+        };
+        requestAnimationFrame(step);
+      }, { threshold: [0, 0.25, 0.5, 0.6, 0.75, 1] });
+      io.observe(stage);
+    }
+    return api;
+  }
+}

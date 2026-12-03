@@ -49,8 +49,9 @@ assert.equal(PIECES.length, 7);
 // #set to Up close), with where each must land now
 const OLD_BUILD = {
   order: "print.html#order", kit: "print.html#kit", dl: "print.html#dl", secnav: "print.html#secnav", "rail-list": "print.html#rail-list",
-  pauses: "build-pauses.html", bxDraw: "build-pauses.html#bxDraw", ruler: "build-pauses.html#ruler", lrStage: "build-pauses.html#lrStage",
-  lrStops: "build-pauses.html#lrStops", lrSay: "build-pauses.html#lrSay", lrCap: "build-pauses.html#lrCap",
+  // (the old ruler's parts go to the drawing that took its place, which keeps its id)
+  pauses: "build-pauses.html", bxDraw: "build-pauses.html#bxDraw", ruler: "build-pauses.html#ruler", lrStage: "build-pauses.html#ruler",
+  lrStops: "build-pauses.html#ruler", lrSay: "build-pauses.html#lrSay", lrCap: "build-pauses.html#ruler",
   board: "build-case.html", viewer: "build-case.html", close: "build-case.html#close", parts: "build-case.html#parts",
   gallery: "build-case.html#gallery",
 };
@@ -94,7 +95,7 @@ for (const [book, [first, says, old]] of Object.entries(FORWARDS)) test(`every p
     for (const h of ["", "#", "#play", "#order", "#nothing-here"]) assert.equal(forward(html, h, says).to, null, `${d}${h || "(none)"}`);
     // an escaped address is read as written
     if (book === "Learn") assert.equal(forward(html, "#black%2Dhorse", says).to, "learn-pieces.html#black-horse", d);
-    else assert.equal(forward(html, "#lr%53tage", says).to, "build-pauses.html#lrStage", d);
+    else assert.equal(forward(html, "#lr%53tage", says).to, "build-pauses.html#ruler", d);
   }
 });
 

@@ -55,6 +55,11 @@ site:
 lite:
     {{blender}} -b --python-exit-code 1 -P src/lite_models.py
 
+# the pauses chapter's drawing (docs/models/pauses.glb): the piece and a strip of each board half, cut as they lie on
+# the bed, after `just pieces` or `just board`; tests/pauses.test.mjs holds the cut to the page's measures
+pauses:
+    uv run --script src/cut_pauses.py
+
 # everything, in order
 all: art pieces board fallbacks render animate site lite
 
