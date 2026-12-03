@@ -14,7 +14,7 @@ eye right, eye stood on end). The guide says so.
 
 Pipeline per top: rsvg-convert -> ink mask -> scale so the ink fits a TOP_D circle -> every stroke
 thickened to at least MIN_STROKE (skeleton dilation, so thick strokes keep their shape) -> outlines ->
-out/glyphs/<id>.json (polygons with holes, mm, centred) + a preview PNG + checks.
+out/glyphs/<id>.json (polygons with holes, mm, centered) + a preview PNG + checks.
 """
 
 import json
@@ -37,7 +37,7 @@ GLY = os.path.join(ROOT, "ref", "glyphs")
 OUT = os.path.join(ROOT, "out", "glyphs")
 os.makedirs(OUT, exist_ok=True)
 
-TOP_D = 15.0  # the glyph's ink fits this circle; the top's colour disc is 17.84
+TOP_D = 15.0  # the glyph's ink fits this circle; the top's color disc is 17.84
 # Printability by nozzle: the pieces print with 0.2 mm hotends, the board with 0.4 (src/pieces.py, src/board.py).
 # Every stroke at least STROKE wide; background gaps narrower than GAP are closed (the slicer would merge them).
 RULES = {0.4: {"stroke": 0.5, "gap": 0.3}, 0.2: {"stroke": 0.28, "gap": 0.18}}
@@ -67,7 +67,7 @@ TOPS = {
 # form as TOPS, which is the set the studio starts from ("oldest"). A scripted set is that script's column of LINEAGE
 # below (bronze 1, seal 2), so a top and its well floor agree; where the column has no traced form, the set says what it
 # takes instead. Where both sides share a character in one script the two tops are the same, as on the Song dynasty's
-# bronze xiangqi coins, and only the colours tell the sides apart. "modern" is the characters a set carries today, in
+# bronze xiangqi coins, and only the colors tell the sides apart. "modern" is the characters a set carries today, in
 # the regular script of the site's own font (MODERN_TOPS_FONT). tests/test_studio.py holds the studio's sets to these,
 # and tests/test_data.py the scripted sets to LINEAGE.
 TOP_SETS = {
@@ -141,7 +141,7 @@ def render(char, script):
                    check=True)
     img = np.asarray(Image.open(png).convert("L"))
     os.remove(png)
-    return img < 128  # the tracings are black ink; grey (reconstructed) parts are left out
+    return img < 128  # the tracings are black ink; gray (reconstructed) parts are left out
 
 
 def crop(mask):
@@ -197,7 +197,7 @@ def top_mask(char, script):
 
 
 def enclosing(mask):
-    """Centre and radius (px) of a circle holding all the ink (minimum bounding circle of the hull)."""
+    """Center and radius (px) of a circle holding all the ink (minimum bounding circle of the hull)."""
     from shapely import minimum_bounding_circle
     from shapely.geometry import MultiPoint
     ys, xs = np.nonzero(mask)
@@ -225,7 +225,7 @@ def closing(mask, r):
 
 
 def outlines(mask, mm_per_px, cx, cy):
-    """Mask -> shapely MultiPolygon in mm, y up, centred on (cx, cy)."""
+    """Mask -> shapely MultiPolygon in mm, y up, centered on (cx, cy)."""
     padded = np.pad(mask, 2)
     polys = []
     for c in measure.find_contours(padded.astype(float), 0.5):
@@ -250,7 +250,7 @@ def thin_fraction(mask, width_px):
 
 
 def make_glyph(mask, radius, lighten=0.0, nozzle=BOARD_NOZZLE):
-    """Mask -> printable outlines fitting a circle of `radius` mm, centred on (0, 0). Returns (polys, stats).
+    """Mask -> printable outlines fitting a circle of `radius` mm, centered on (0, 0). Returns (polys, stats).
     lighten: mm eroded from each side of every stroke first (a lighter weight for bold font glyphs)."""
     MIN_STROKE, MIN_GAP = RULES[nozzle]["stroke"], RULES[nozzle]["gap"]  # noqa: N806
     mask = np.pad(mask, 60)
@@ -262,7 +262,7 @@ def make_glyph(mask, radius, lighten=0.0, nozzle=BOARD_NOZZLE):
     thick = mask | dilate(morphology.skeletonize(mask), MIN_STROKE / 2 / mm_px)
     thick = closing(thick, MIN_GAP / 2 / mm_px)  # gaps the slicer can't print are closed on purpose
     after = thin_fraction(thick, (MIN_STROKE - 0.02) / mm_px)
-    # disc colour still trapped between strokes, ignoring the small wedges where strokes meet
+    # disc color still trapped between strokes, ignoring the small wedges where strokes meet
     narrow = ~thick & ~opening(~thick, (MIN_GAP + 0.04) / 2 / mm_px)
     lab, n = ndimage.label(narrow)
     sizes = ndimage.sum(narrow, lab, range(1, n + 1)) * mm_px ** 2 if n else np.array([])
@@ -358,11 +358,11 @@ for tid, (char, script, _what) in TOPS.items():
 # None = no traced form (unattested, disputed, or no public-domain tracing); left blank.
 # ---------------------------------------------------------------------------
 LIN_R = 4.8  # each form fits this circle (9.6 mm)
-# The four forms sit on a 2 x 2 grid, centres LIN_OFF from the well's centre lines. Every form stays inside
+# The four forms sit on a 2 x 2 grid, centers LIN_OFF from the well's center lines. Every form stays inside
 # LIN_FLOOR_R, the well floor (board.py checks the lineage against WELL_R - 0.4 = 10.6 mm; tests/test_data.py ties the
 # two): a form that would cross it is re-made a little smaller, so the printability rules hold at its new size.
-# Neighbouring forms keep at least LIN_APART between them, more than the 0.4 mm nozzle's smallest printable gap;
-# a form that would come closer to one already placed is re-made smaller too, so a different rasteriser can't fail it.
+# Neighboring forms keep at least LIN_APART between them, more than the 0.4 mm nozzle's smallest printable gap;
+# a form that would come closer to one already placed is re-made smaller too, so a different rasterizer can't fail it.
 LIN_OFF = 4.5
 LIN_FLOOR_R = 10.5
 LIN_APART = 0.4
@@ -396,12 +396,12 @@ def modern_mask(ch):
 
 
 def reach(polys):
-    """The farthest any outline point gets from the well's centre (0, 0), in mm."""
+    """The farthest any outline point gets from the well's center (0, 0), in mm."""
     return max((float(np.hypot(*np.asarray(p.exterior.coords).T).max()) for p in polys), default=0.0)
 
 
 def on_grid(polys, qx, qy):
-    """Move a form (centred on 0, 0) to the (qx, qy) quarter of the well."""
+    """Move a form (centered on 0, 0) to the (qx, qy) quarter of the well."""
     return [affinity.translate(p, qx * LIN_OFF, qy * LIN_OFF) for p in polys]
 
 
@@ -432,7 +432,7 @@ for lid, forms in LINEAGE.items():
         lineage_report.setdefault(lid, []).append(dict(form=tag, radius=r, **st))
     apart = min((a.distance(b) for i, a in enumerate(groups) for b in groups[i + 1:]), default=99.0)
     check("lineage %s on the well floor" % lid, reach(allp) <= LIN_FLOOR_R and apart >= LIN_APART,
-          "reaches %.2f mm from the well centre (floor %.1f); forms %.2f mm apart; sizes %s" % (
+          "reaches %.2f mm from the well center (floor %.1f); forms %.2f mm apart; sizes %s" % (
               reach(allp), LIN_FLOOR_R, apart, [f["radius"] for f in lineage_report.get(lid, [])]))
     with open(os.path.join(OUT, "lineage-%s.json" % lid), "w") as fh:
         json.dump({"id": lid, "forms": [f if f is None or isinstance(f, str) else list(f) for f in forms],

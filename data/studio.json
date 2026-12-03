@@ -1,5 +1,5 @@
 {
- "_about": "The model studio (docs/studio.html). Each print file has three filament slots (src/board.py, src/pieces.py): 'slots' says which web-model meshes print in which slot; 'features' says which meshes each inscription checkbox controls and the slot it prints in when left off (the colour around it, since every inscription is a flush inlay). Themes are whole-set looks made only of Bambu Lab PLA colours, named by product code in data/bambu-pla.json, as [slot 1, slot 2, slot 3] per print. src/i18n.py copies this file to docs/data/ with Simplified names; tests/test_studio.py checks the codes, the contrast of every inlay against what it is inlaid in, and the mesh names.",
+ "_about": "The model studio (docs/studio.html). Each print file has three filament slots (src/board.py, src/pieces.py): 'slots' says which web-model meshes print in which slot; 'features' says which meshes each inscription checkbox controls and the slot it prints in when left off (the color around it, since every inscription is a flush inlay). Themes are whole-set looks made only of Bambu Lab PLA colors, named by product code in data/bambu-pla.json, as [slot 1, slot 2, slot 3] per print. src/i18n.py copies this file to docs/data/ with Simplified names; tests/test_studio.py checks the codes, the contrast of every inlay against what it is inlaid in, and the mesh names.",
  "slots": {
   "board": {
    "1": [
@@ -465,7 +465,7 @@
   }
  ],
  "file_slots": {
-  "_about": "Which filament slot of each print file holds each of the studio's slots (roles). The pieces' files number their slots by colour, not by role: slot 2 is the off-white filament and slot 3 the black in both, so the black pieces' top, rim and saying (black) are in slot 3 and their glyph (off-white) in slot 2. tests/threemf.test.mjs checks this against the released files.",
+  "_about": "Which filament slot of each print file holds each of the studio's slots (roles). The pieces' files number their slots by color, not by role: slot 2 is the off-white filament and slot 3 the black in both, so the black pieces' top, rim and saying (black) are in slot 3 and their glyph (off-white) in slot 2. tests/threemf.test.mjs checks this against the released files.",
   "board": {
    "1": 1,
    "2": 2,

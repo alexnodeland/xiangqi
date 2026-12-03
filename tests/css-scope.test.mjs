@@ -1,6 +1,6 @@
 // site.css is on every page, and SVG2 makes a shape's geometry (width, height, x, y, r, rx, cx, cy, transform) CSS
 // properties: so a bare class rule there that sizes or places an HTML control also sizes every board shape that shares
-// its class. The colourway's buttons were `.way` with width:100%, and the board's square round a piece in the way
+// its class. The colorway's buttons were `.way` with width:100%, and the board's square round a piece in the way
 // (`<rect class="way">`, try-moves.js MARK.square) stretched across the whole board on Play and Learn. No bare class
 // rule in site.css may set geometry on a class the scripts or pages draw on an SVG shape.
 // `node --test "tests/*.test.mjs"`.

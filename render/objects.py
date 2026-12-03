@@ -65,7 +65,7 @@ PIECE_H, T = _P["PIECE_H"], _P["T"]
 
 # the light, in radians against the camera's own bearing (0: from the camera's side) and above the table: docs/js/
 # viewer.js KEY and its fill and rim; strengths as three.js's (a sun's W/m2 is a directional light's intensity), and
-# the room's light (three's RoomEnvironment at 0.6) as an even grey world
+# the room's light (three's RoomEnvironment at 0.6) as an even gray world
 # a loop's camera on the page, where it stands free: animate.py's own, drawn back a little so nothing of the object is
 # cut by the picture's edge (docs/js/loops.js SHOTS[...].clearCamera, held equal by a test)
 CLEAR_CAMERA = {"explode": ((0.030, -0.0823, 0.0647), (0, 0, 0.0195))}
@@ -99,7 +99,7 @@ try:
     for d in prefs.devices:
         d.use = True
     scene.cycles.device = "GPU"
-    scene.cycles.kernel_optimization_level = "OFF"  # the optimised Metal kernels' background compile crashes Blender
+    scene.cycles.kernel_optimization_level = "OFF"  # the optimized Metal kernels' background compile crashes Blender
 except Exception as e:
     print("GPU setup skipped:", e)
 scene.view_settings.view_transform = "Khronos PBR Neutral"
@@ -164,7 +164,7 @@ def piece(side, kind, parent):
 
 def board(parent, prefix="board-"):
     """Both halves, each under its own empty (half B is the lid: the guide is in it, the lineage in half A). A part
-    of another model of the board (the hinge test's hinge-coupon-*.stl) takes the board's own name, so it is coloured
+    of another model of the board (the hinge test's hinge-coupon-*.stl) takes the board's own name, so it is colored
     as the board's part and render/passes.py knows its slot."""
     halves = {"A": empty("halfA", parent), "B": empty("halfB", parent)}
     for f in sorted(os.listdir(B)):
@@ -213,7 +213,7 @@ def camera(loc, target, fov_y=None, lens=None, ortho=None):
     if fov_y:  # three.js's lens: a vertical angle, whatever the box's width
         cam.data.sensor_fit = "VERTICAL"
         cam.data.angle_y = math.radians(fov_y)
-    elif ortho:  # render_pieces.py's flat views: the frame's wider side, in metres
+    elif ortho:  # render_pieces.py's flat views: the frame's wider side, in meters
         cam.data.type = "ORTHO"
         cam.data.ortho_scale = ortho
     else:  # Blender's: across a 36 mm sensor's width
@@ -290,14 +290,14 @@ def pieces_at(placed):
 
 
 def frame_three(lo, hi, dist, elev):
-    """viewer.js frame(): the camera above the box's centre and in front of it, by the box's diagonal."""
+    """viewer.js frame(): the camera above the box's center and in front of it, by the box's diagonal."""
     c, size = (lo + hi) / 2, (hi - lo).length
     return c + Vector((0, -size * dist * 0.5, size * elev)), c
 
 
 for shot in SHOTS:
     clear()
-    if shot == "piece":  # viewer.js: the black chariot, centred, the camera framed by frame(…, 3.65, 1.22), fov 28
+    if shot == "piece":  # viewer.js: the black chariot, centered, the camera framed by frame(…, 3.65, 1.22), fov 28
         root, _ = piece("black", "chariot", None)
         lo, hi = box(root)
         catcher(lo.z)

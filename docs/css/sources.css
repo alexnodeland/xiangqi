@@ -7,7 +7,7 @@
 
 /* --- the bibliography, annotated: by what each source supports, each group's name and how the site used its kind of
    source on the first three of the board's files, its entries beside them on the other six (under 1024 px, one
-   column); each entry hangs from its title (the link), who publishes it, its licence where the site reuses its
+   column); each entry hangs from its title (the link), who publishes it, its license where the site reuses its
    material, and what the site used it for, indented under the title */
 .bib{display:grid;gap:clamp(40px,5vw,72px)}
 .bib-g{display:grid;grid-template-columns:minmax(0,1fr);gap:10px var(--gut);align-items:start}
@@ -39,7 +39,7 @@
 .credits,.licenses{margin-top:clamp(40px,5vw,72px)}  /* the same rhythm as the groups above them */
 @media(min-width:1024px){.licenses .credit-note{grid-column:4/10;grid-row:1}}
 .credit-list a{color:var(--ink);text-underline-offset:3px;line-height:2}
-/* the play page's engine, its licence and its source: the notice the play page carried */
+/* the play page's engine, its license and its source: the notice the play page carried */
 .credit-note{margin:0;max-width:66ch;color:var(--mute);font-size:var(--fs-sm)}
 /* the setting of the words (copy pass 2): prose never ends on one short word or a lone character */
 .bib-how,.bib-use,.credit-note{text-wrap:pretty}  /* (the lede is site.css's) */

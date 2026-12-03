@@ -6,14 +6,14 @@ face as a cut through the print really looks (for the site's explode: render/exp
 The pieces print top face down (print z = Z1 - z here), and pause twice (src/pieces.py PIECE_PAUSES): at 2.6 mm to drop
 the steel disc into its pocket, at 8.6 mm to drop the magnet into its own. So the printer makes three sections: the top
 face to 2.6 (section 1, the disc's pocket open in it), 2.6 to 8.6 (section 2, the magnet's pocket open in it), and the
-0.4 mm cap (section 3, the underside's saying inlaid in it). Every part (the body and each colour inlay) is cut by the
-same planes and keeps its own name and colour, so each section keeps its inlays fused inside it, as printed.
+0.4 mm cap (section 3, the underside's saying inlaid in it). Every part (the body and each color inlay) is cut by the
+same planes and keeps its own name and color, so each section keeps its inlays fused inside it, as printed.
 
 A cut face shows what a cut through the print shows (the pieces' 0.2 mm process, out/x2d/process-0.2.json): four wall
 loops of 0.22 mm as a solid ring at every perimeter (the outside and each pocket's mouth), the 15 % grid infill inside
 them at 45 degrees as lines standing proud of a floor RELIEF below them, and solid where the print is solid: the
 layers that bridge over the disc after the first pause, and the shell under the bottom face, where the second pause
-falls. A colour inlay's cut is a flat cap.
+falls. A color inlay's cut is a flat cap.
 """
 # /// script
 # dependencies = ["numpy", "scipy", "trimesh==4.5.3", "shapely", "mapbox-earcut", "networkx", "rtree"]

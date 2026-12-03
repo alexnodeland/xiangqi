@@ -2,11 +2,11 @@
    site's page head (site.css .phead); then three chapters, each with one large moment: what to gather and the five
    prints in order, each a point on one of the board's files (the prints); the two pauses, each print cut through on
    a ruler of its height (the ruler); and the board that is its own case (the fold), its insides and its surfaces as
-   round close looks. Colours are the token contract's (site.css) or mixed from it; pictures of the set are objects on
+   round close looks. Colors are the token contract's (site.css) or mixed from it; pictures of the set are objects on
    the ground (site.css .obj, .loupe). */
 
 /* the set's own filaments, as the release's files print them (the studio's first theme: data/studio.json, Bambu's
-   catalogue; Black softened as every drawing of the set on the site is): the kit's spools are a picture of these
+   catalog; Black softened as every drawing of the set on the site is): the kit's spools are a picture of these
    files, so they keep them under any design. tests/build.test.mjs holds them to the data */
 .bprint{--pla-bronze:#847D48;--pla-beige:#F7E6DE;--pla-black:#1E1D1C;--pla-latte:#D3B7A7;--pla-cocoa:#6F5034}
 /* the hardware's own metals, as bought: steel, and the magnets' nickel plating (a design's ink may be red; steel is not) */
@@ -43,7 +43,7 @@
   .bprint > .wrap > *{grid-column:2/-1}
   .bp-top{grid-template-columns:repeat(8,minmax(0,1fr))}.bp-top .head{grid-column:1/4}.bp-words{grid-column:4/9}}
 
-/* the kit: what to buy, laid out on the page as on a bench, the hardware drawn to one scale (8 units a millimetre),
+/* the kit: what to buy, laid out on the page as on a bench, the hardware drawn to one scale (8 units a millimeter),
    each with its count at display size; five things in a row, three and two at middle widths */
 .kit-h{margin:clamp(52px,6vw,88px) 0 clamp(14px,1.6vw,22px);font-size:var(--fs-h3)}
 .kit{list-style:none;margin:0;padding:0;display:grid;gap:clamp(32px,3.4vw,48px) var(--gut);grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -56,7 +56,7 @@
 @media(min-width:640px){.kit{grid-template-columns:repeat(6,minmax(0,1fr))}
   .kit > li{grid-column:span 2}.kit > :is(.k-pla,.k-hot){grid-column:span 3;order:0}}
 @media(min-width:1100px){.kit{grid-template-columns:1fr 1.25fr 1.1fr 1.5fr 1fr}.kit > li,.kit > :is(.k-pla,.k-hot){grid-column:auto}}
-/* the drawings: flat colours and one ink, lit from the upper left */
+/* the drawings: flat colors and one ink, lit from the upper left */
 .k-shadow{fill:var(--contact)}
 .k-nickel{fill:var(--nickel)}.k-nickel-hi{fill:var(--nickel-hi)}
 .k-steel{fill:var(--steel)}.k-steel-hi{fill:var(--steel-hi)}
@@ -67,7 +67,7 @@
 .k-sheet{fill:var(--ground-2);stroke-dasharray:4 3}
 .k-block{fill:var(--seam)}.k-brass{fill:var(--act)}
 .k-lbl{font:700 18px/1 var(--kai);fill:var(--ink);text-anchor:middle}
-/* the spools, in the release's own colours, and their names in slot order */
+/* the spools, in the release's own colors, and their names in slot order */
 .sp-flange{fill:var(--ground-2);stroke:var(--drawn);stroke-width:1.1;vector-effect:non-scaling-stroke}
 .sp-fil{stroke:var(--drawn);stroke-width:1;vector-effect:non-scaling-stroke}
 .sp-wind{fill:none;stroke:color-mix(in srgb,var(--pla-black) 16%,transparent);stroke-width:1;stroke-dasharray:1 3;vector-effect:non-scaling-stroke}
@@ -181,7 +181,7 @@
 .lr-svg{display:block;max-width:100%;height:auto;overflow:visible}
 .lr-svg + .lr-svg{margin-top:18px}
 /* the section: the cut hatched as a drawing's is, in the set's materials as the page's tokens carry them: the piece's
-   body the buttons' bronze, its top the board's line colour and its glyph the ink; the board the case, its face the
+   body the buttons' bronze, its top the board's line color and its glyph the ink; the board the case, its face the
    face; steel and nickel; a pocket the page itself showing through */
 .lr-scale path{fill:none;stroke:var(--ink-soft);stroke-width:1;vector-effect:non-scaling-stroke}
 .lr-scale path.mi{stroke:var(--edge)}
@@ -258,7 +258,7 @@
 .pt-loop video{width:100%;height:100%;object-fit:cover}
 @media(min-width:1024px){.parts{grid-column:2/10;grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* the viewer's stills: out of sight; for a reader's design, a pixel square at the chapter's foot, so they are
-   recoloured after the pictures a reader sees first (js/renders.js recolours what comes near the screen) */
+   recolored after the pictures a reader sees first (js/renders.js recolors what comes near the screen) */
 .bcase .wrap{position:relative}
 .stills{display:none}
 :root.xq-saved:not(.xq-orig) .stills{display:block;position:absolute;left:0;bottom:0;width:1px;height:1px;margin:0;padding:0;overflow:hidden;pointer-events:none;opacity:.01}
@@ -286,8 +286,8 @@
 .obj video,.loupe video{display:block;width:100%}
 .bx-explode figcaption,.bc-fold figcaption,.bc-loops figcaption{font:400 var(--fs-ui)/1.4 var(--kai);color:var(--ink-soft);margin-top:var(--sp-2)}
 
-/* --- a reader's design: a picture of the set not in it yet is grey, never in the wrong colours (js/renders.js fades the
-   recoloured still in over it on a cover that carries no data-render); one the renders couldn't reach is shown as it
+/* --- a reader's design: a picture of the set not in it yet is gray, never in the wrong colors (js/renders.js fades the
+   recolored still in over it on a cover that carries no data-render); one the renders couldn't reach is shown as it
    is, with a word saying so (the page's script). The kit's spools stay the set's own, and say so */
 :root.xq-saved:not(.xq-orig) main :is(img[data-render]:not([src^="blob:"]),video[data-render]:not([poster^="blob:"])):not([data-own-colours]){filter:grayscale(1);opacity:.6;transition:filter .45s ease,opacity .45s ease}
 /* (the word itself is site.css's .own-c, the landing page's story's too: here, where it sits) */

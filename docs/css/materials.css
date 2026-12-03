@@ -1,14 +1,14 @@
-/* The slabs' material: each filament line's texture as --tex, a layer a surface puts over its flat face colour
+/* The slabs' material: each filament line's texture as --tex, a layer a surface puts over its flat face color
    (background: var(--tex), var(--face)). docs/js/design.js sets the root's xq-mat-<line> from the face's filament
    (design.js MATS); with no design, the bare :root is the first theme's face, PLA Basic. The classes work on any
-   element, so a swatch of another colour (its own --face and --tex-damp) wears its line's grain too.
+   element, so a swatch of another color (its own --face and --tex-damp) wears its line's grain too.
 
-   Every texture is only grain, uniform, in light and dark specks round the face's own colour (so it reads on a white
-   face and a black one, and the face's mean colour stays its own): invisible at arm's length, felt up close. No
+   Every texture is only grain, uniform, in light and dark specks round the face's own color (so it reads on a white
+   face and a black one, and the face's mean color stays its own): invisible at arm's length, felt up close. No
    gradients, no sheen (DIRECTION.md, "No gradients"). Each is an SVG feTurbulence tile, its noise stitched at the tile's
    edges; never at a whole-number baseFrequency, where Perlin noise is zero on every pixel and WebKit draws nothing.
 
-   Grain shows more on a pale face, so the face's own colour veils it: a flat layer of the face (both its stops the
+   Grain shows more on a pale face, so the face's own color veils it: a flat layer of the face (both its stops the
    same) at --tex-damp (design.js texDamp(): none to OKLCH L 0.35, half on white), over the grain, resolved on the
    element that wears the class. The default is the first theme's. tests/chrome.test.mjs holds all of it. */
 
@@ -23,7 +23,7 @@
 /* silk: a finer, smoother grain */
 .xq-mat-silk{--tex:linear-gradient(color-mix(in srgb,var(--face) var(--tex-damp),transparent),color-mix(in srgb,var(--face) var(--tex-damp),transparent)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.8' numOctaves='1' seed='7' stitchTiles='stitch' result='n'/%3E%3CfeColorMatrix in='n' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.1 0 0 0 -0.05' result='w'/%3E%3CfeColorMatrix in='n' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.1 0 0 0 0.05' result='k'/%3E%3CfeMerge%3E%3CfeMergeNode in='w'/%3E%3CfeMergeNode in='k'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3C/svg%3E")}
 
-/* wood: faint fibres */
+/* wood: faint fibers */
 .xq-mat-wood{--tex:linear-gradient(color-mix(in srgb,var(--face) var(--tex-damp),transparent),color-mix(in srgb,var(--face) var(--tex-damp),transparent)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='160'%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.7' numOctaves='3' seed='11' stitchTiles='stitch' result='n'/%3E%3CfeColorMatrix in='n' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.07 0 0 0 -0.035' result='w'/%3E%3CfeColorMatrix in='n' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.07 0 0 0 0.035' result='k'/%3E%3CfeMerge%3E%3CfeMergeNode in='w'/%3E%3CfeMergeNode in='k'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)'/%3E%3C/svg%3E")}
 
 /* metal: faint brushing */

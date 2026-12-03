@@ -28,7 +28,7 @@ test("the board's face text goes to the face, its inlays in the body go to the b
   for (const [, [names, s]] of Object.entries(FEATURES.board)) assert.ok(names.length && [1, 2].includes(s));
 });
 
-test("colours: three slots, written as Bambu Studio writes them", () => {
+test("colors: three slots, written as Bambu Studio writes them", () => {
   const out = JSON.parse(recolour(JSON.stringify({ filament_colour: ["#000000", "#000000", "#000000"], x: 1 }),
     { 1: "#847d48", 2: "#ffffff", 3: "#000000" }));
   assert.deepEqual(out.filament_colour, ["#847D48", "#FFFFFF", "#000000"]);
@@ -47,7 +47,7 @@ test("zip round trip keeps names, order and bytes", async () => {
 // the released files themselves, where they've been built (`just fallbacks`)
 const REAL = { pieces: "out/fallback/xiangqi-pieces-red.3mf", board: "out/fallback/xiangqi-board.3mf" };
 for (const [group, path] of Object.entries(REAL)) {
-  test(`the released ${group} file: everything left out, recoloured, still a whole 3MF`, { skip: !existsSync(path) }, async () => {
+  test(`the released ${group} file: everything left out, recolored, still a whole 3MF`, { skip: !existsSync(path) }, async () => {
     const all = Object.fromEntries(Object.keys(FEATURES[group]).map(f => [f, false]));
     const { bytes, moved } = await rewrite3mf(readFileSync(path), group, { 1: "#111111", 2: "#222222", 3: "#333333" }, all);
     const want = Object.values(FEATURES[group]).reduce((n, [names]) => n + names.length, 0) * (group === "pieces" ? 16 : 1);
@@ -59,7 +59,7 @@ for (const [group, path] of Object.entries(REAL)) {
   });
 }
 
-// the studio's slots against the released files' own: a role in the wrong slot recolours the wrong parts
+// the studio's slots against the released files' own: a role in the wrong slot recolors the wrong parts
 const STUDIO = JSON.parse(readFileSync("data/studio.json", "utf8"));
 const ROLES = { pieces: { "body": 1, "top disc": 2, "side text": 2, "underside saying": 2, "top glyph": 3 } };
 for (const [which, file] of [["red", "xiangqi-pieces-red"], ["black", "xiangqi-pieces-black"]]) {
@@ -71,13 +71,13 @@ for (const [which, file] of [["red", "xiangqi-pieces-red"], ["black", "xiangqi-p
       const name = block.match(/key="name" value="([^"]*)"/)[1], slot = +block.match(/key="extruder" value="(\d+)"/)[1];
       assert.equal(slot, map[ROLES.pieces[name]], `${which} ${name}`);
     }
-    // and the project block colours the top as the set is printed: red's white, black's black
+    // and the project block colors the top as the set is printed: red's white, black's black
     const ps = JSON.parse(new TextDecoder().decode((await unzip(readFileSync(path))).find(e => e.name === "Metadata/project_settings.config").data));
-    assert.equal(ps.filament_colour[map[2] - 1], which === "red" ? "#FFFFFF" : "#000000", `${which} top's colour`);
+    assert.equal(ps.filament_colour[map[2] - 1], which === "red" ? "#FFFFFF" : "#000000", `${which} top's color`);
   });
 }
 
-test("a catalogue colour carries its line's filament; a custom colour keeps the block's", () => {
+test("a catalog color carries its line's filament; a custom color keeps the block's", () => {
   const block = JSON.stringify({ filament_colour: ["#000000", "#000000", "#000000"], filament_ids: ["GFA00", "GFL01", "GFA01"],
     filament_settings_id: ["Bambu PLA Basic @BBL X1C", "PolyTerra PLA @BBL X1C", "Bambu PLA Matte @BBL X1C"],
     filament_vendor: ["Bambu Lab", "Polymaker", "Bambu Lab"] });
@@ -91,12 +91,12 @@ test("a catalogue colour carries its line's filament; a custom colour keeps the 
 const CAT = JSON.parse(readFileSync("data/bambu-pla.json", "utf8"));
 for (const file of ["xiangqi-board", "xiangqi-pieces-red", "xiangqi-pieces-black", "xiangqi-coupon", "xiangqi-hinge-coupon"]) {
   const path = `out/fallback/${file}.3mf`;
-  test(`${file}: each slot names the Bambu line of its colour`, { skip: !existsSync(path) }, async () => {
+  test(`${file}: each slot names the Bambu line of its color`, { skip: !existsSync(path) }, async () => {
     const ps = JSON.parse(new TextDecoder().decode((await unzip(readFileSync(path))).find(e => e.name === "Metadata/project_settings.config").data));
     ps.filament_colour.forEach((hex, i) => {
       const lines = new Set(CAT.colours.filter(c => c.hex === hex).map(c => c.line));
       const line = Object.keys(CAT.line_info).find(l => CAT.line_info[l].profile === ps.filament_settings_id[i]);
-      assert.ok(line && lines.has(line), `slot ${i + 1}: ${hex} is not a ${ps.filament_settings_id[i]} colour`);
+      assert.ok(line && lines.has(line), `slot ${i + 1}: ${hex} is not a ${ps.filament_settings_id[i]} color`);
       assert.equal(ps.filament_ids[i], CAT.line_info[line].id);
     });
     assert.equal(ps.inherits_group.length, 5, "process, three filaments, printer");

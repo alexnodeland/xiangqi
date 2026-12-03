@@ -3,7 +3,7 @@
 Vector tracings of attested ancient forms from Wikimedia Commons' Ancient Chinese Characters project,
 downloaded 2026-11-29. Every file is marked **Public domain** on its Commons page. SHA-1 checked against Commons.
 
-| File | Commons page | Licence | SHA-1 |
+| File | Commons page | License | SHA-1 |
 |---|---|---|---|
 | 兵-bronze.svg | https://commons.wikimedia.org/wiki/File:%E5%85%B5-bronze.svg | Public domain | ee4606cc3b5bbb249b9e40e11b4af08c6f56d128 |
 | 兵-oracle.svg | https://commons.wikimedia.org/wiki/File:%E5%85%B5-oracle.svg | Public domain | c878b3d4a9fa23ee191d364410f85d9fe0eafaf1 |
@@ -67,6 +67,6 @@ bronze 相 (5 of 66), but no tracing of one exists, so the bronze set takes the 
 
 The studio's "Modern" set draws each top from the site's own kaishu font, cut to the fourteen piece characters.
 
-| File | Source | Licence | SHA-1 |
+| File | Source | License | SHA-1 |
 |---|---|---|---|
 | fonts/LXGWWenKaiTC-Bold-pieces.ttf | LXGW WenKai TC 700 (v1.330), as Google Fonts serves it: `https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&text=帥仕相俥傌炮兵將士象車馬砲卒`, fetched 2026-12-02 | SIL OFL 1.1 (fonts/LICENSE-LXGW-WenKai-TC.txt) | fad2adee2852729418e6a606b50ce3773457268b |

@@ -118,17 +118,17 @@ test("every word the bar shows is translated", () => {
   for (const k of ["Colors: {mode}", "Colors: {mode}, {name}"]) for (const v of ["{mode}", ...k.includes("{name}") ? ["{name}"] : []]) assert.ok(zh[k].includes(v), k);
   // the strings the bar no longer shows are gone with it (their British spellings went too, and just spelling-check holds
   // every key to American: "Colorway", "Colors: {mode}" and "Your own colors" are the bar's own words again)
-  for (const k of ["Colourway: {name}", "Turn to the black side (dark)", "Turn to the red side (light)", "Mix your own in the studio"]) assert.equal(zh[k], undefined, k);
+  for (const k of ["Colorway: {name}", "Turn to the black side (dark)", "Turn to the red side (light)", "Mix your own in the studio"]) assert.equal(zh[k], undefined, k);
 });
 
-test("a colourway keeps the reader's inscriptions and view; the first theme is no design at all", () => {
+test("a colorway keeps the reader's inscriptions and view; the first theme is no design at all", () => {
   const stored = "d=1&board=10104.10100.10101&red=13405.10401.10205&black=10604.11602.10100&off=river.numbers&view=red-horse";
   const ink = STUDIO.themes.find(t => t.id === "ink");
   const text = D.withTheme(stored, ink), p = new URLSearchParams(text);
   assert.deepEqual([p.get("board"), p.get("red"), p.get("black"), p.get("off"), p.get("view")],
     [ink.board.join("."), ink.red.join("."), ink.black.join("."), "river.numbers", "red-horse"]);
   assert.equal(D.themeOf(D.parse(text, STUDIO, CATALOGUE), STUDIO), "ink");
-  assert.equal(D.themeOf(D.parse(stored, STUDIO, CATALOGUE), STUDIO), null, "the reader's own colours");
+  assert.equal(D.themeOf(D.parse(stored, STUDIO, CATALOGUE), STUDIO), null, "the reader's own colors");
   assert.equal(D.themeOf(null, STUDIO), STUDIO.themes[0].id, "no design: the first theme");
   // choosing the first theme, nothing left off, is the site's own look: no note, no classes, no custom properties
   const first = D.resolve(D.withTheme("d=1&view=board", STUDIO.themes[0]), STUDIO, CATALOGUE);
@@ -143,7 +143,7 @@ test("a design is shown at once through one door, which the studio and the bar s
   assert.match(src, /export function use\(stored\) \{\n  store\.set\(ORIGINAL, null\);\n  return applyDesign\(stored\);/);
   // what follows a design saved in another tab follows one shown on this page too: the same storage event
   assert.match(src, /window\.dispatchEvent\(new StorageEvent\("storage", \{ key: STORE, newValue: stored \}\)\)/);
-  // the studio takes a colourway chosen in its bar as it takes a pasted link
+  // the studio takes a colorway chosen in its bar as it takes a pasted link
   assert.match(read("docs/js/studio.js"), /addEventListener\("hashchange", \(\) => \{/);
   assert.match(read("docs/js/bar.js"), /dispatchEvent\(new HashChangeEvent\("hashchange"\)\)/);
 });
@@ -187,7 +187,7 @@ test("the one toggle and the colorways are radio groups: arrow keys, one tab sto
   assert.match(bar, /b\.tabIndex = b === on \? 0 : -1/);
 });
 
-test("a range is flat: its track one colour, its thumb the piece's body edged to read on the ground", () => {
+test("a range is flat: its track one color, its thumb the piece's body edged to read on the ground", () => {
   const css = read("docs/css/site.css").replace(/\/\*[\s\S]*?\*\//g, "");
   for (const m of css.matchAll(/input\[type=range\][^{]*\{([^}]*)\}/g)) assert.doesNotMatch(m[1], /gradient/, m[0].slice(0, 80));
   assert.match(css, /--puck:var\(--act\);/);

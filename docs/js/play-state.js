@@ -17,7 +17,7 @@
 //   empty point or off the panel) does. A move read out from a notation inside a view opens over it, and closing it
 //   brings that view back; the hint's whole view closes to the hint's own row, Play it still one tap away; a close
 //   there puts the hint away, and the status shows.
-import { analyse, pieceAt } from "./moves.js?v=5b13de99b0";
+import { analyse, pieceAt } from "./moves.js?v=6cd081f23e";
 
 /** The piece on (x, y), its legal moves now and the pieces it could take: {piece, moves, threats}, or null. */
 export function look(pos, x, y) {

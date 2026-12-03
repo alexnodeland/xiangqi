@@ -14,7 +14,7 @@ V = App.Vector
 
 
 def top_parts(data, recess_r, recess_z, z1, check, tag):
-    """The glyph (src/glyphs.py's polygons, mm, centred) extruded from the recess floor to the top face, and the disc:
+    """The glyph (src/glyphs.py's polygons, mm, centered) extruded from the recess floor to the top face, and the disc:
     the recess's cylinder less the glyph. Checks that the two fill the recess exactly, that the glyph keeps 1 mm inside
     the disc's edge and that both are valid solids. Returns (glyph, disc)."""
     faces = []

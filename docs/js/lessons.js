@@ -9,8 +9,8 @@
 // - readFen(), legalPosition() and tipBoard(): the strategy board's positions (data/lessons.json), each a legal position
 //   with its marks resolved to points and checked against the rules as they are drawn, and opening(): an opening's
 //   moves stepped through from the start.
-import { analyse, current, facing, fromIccs, inCheck, inPalace, move, newGame, notationParts, other, outcome, pieceAt, play } from "./moves.js?v=5b13de99b0";
-import { readings, wordsFor } from "./play-state.js?v=8a85b66f77";
+import { analyse, current, facing, fromIccs, inCheck, inPalace, move, newGame, notationParts, other, outcome, pieceAt, play } from "./moves.js?v=6cd081f23e";
+import { readings, wordsFor } from "./play-state.js?v=74c7dbb76f";
 
 /**
  * The examples: the moves before each (ICCS, from the opening) and the move itself. Their order is the page's.

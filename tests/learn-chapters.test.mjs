@@ -105,7 +105,7 @@ test("each chapter loads only what it shows", () => {
   };
   for (const page of LEARN) {
     const { html, tray, lessons, cards } = loads(page);
-    // nothing of the set's 3D: no three.js, no models, no loops or stills to recolour
+    // nothing of the set's 3D: no three.js, no models, no loops or stills to recolor
     assert.doesNotMatch(html, /vendor\/three|three(\.module)?(\.min)?\.js|\.glb|js\/(loops|story|renders|studio|play3d)\.js/, page);
     assert.ok(cards, page + ": its characters open their cards");
     // the tray and its boards only with the pieces; the move explainer and the strategy board only on their own pages

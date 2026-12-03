@@ -42,7 +42,7 @@ FILES = [PITCH * i for i in range(-4, 5)]
 RANKS = [11.5 + PITCH * k for k in range(5)]
 SEAM = 0.2  # each half's river edge is SEAM from the fold line
 T = 8.0  # half thickness; closed, the case is 2T = 16.0 thick (+ the hinge spine)
-INLAY = 1.0  # the coloured face layer (field, lines, river text), as in the original
+INLAY = 1.0  # the colored face layer (field, lines, river text), as in the original
 WALL, RIVER_WALL, FAR_WALL = 3.0, 3.6, 15.0
 # --- magnets and steel ----------------------------------------------------------------------------------------
 MAG_D, MAG_L, MAG_MOUTH = 4.09, 6.0, 5.0  # Josh-3D's 4 x 6 pocket (the mouth chamfer is for the catches)
@@ -52,7 +52,7 @@ SKIN_A = T - MAG_CAP - MAG_POCKET  # 1.4 mm of plastic between a board magnet an
 # prints face down, so a disc of any thickness up to the pocket's lies against the 1.0 mm skin under the face.
 DISC_D, DISC_T, SKIN_B = 13.2, 1.0, 1.0
 DISC_POCKET, DISC_CAP = DISC_T + 0.4, 0.2  # deep enough for a disc with a self-adhesive backing too
-DISC_WALL = 0.8  # least plastic around a disc pocket (the hinge notches, the edges, its neighbours)
+DISC_WALL = 0.8  # least plastic around a disc pocket (the hinge notches, the edges, its neighbors)
 GUIDE_T = 0.4  # the move guide inlay on the lid's floor
 FLOOR_B = SKIN_B + DISC_POCKET + DISC_CAP + GUIDE_T  # 2.8
 LAYER = 0.2
@@ -67,7 +67,7 @@ LINEAGE_T = 0.4  # the lineage inlay on each well's floor (two 0.2 mm layers)
 R_K = 3.5
 N_KN, KN_X, KN_GAP = 7, 104.0, 0.5  # 0.5 mm between knuckles: little side play, still prints apart
 PIN_RB, PIN_CLR = 2.6, 0.45  # cone pin base radius at the knuckle face; clearance normal to the cone
-SOCKET_R = PIN_RB - KN_GAP + PIN_CLR * math.sqrt(2)  # socket radius at the neighbour's face
+SOCKET_R = PIN_RB - KN_GAP + PIN_CLR * math.sqrt(2)  # socket radius at the neighbor's face
 FILL_TIP = math.hypot(SEAM, R_K * math.sqrt(2) + SEAM)  # farthest point of a knuckle's 45-degree print fill
 NOTCH_R = FILL_TIP + 0.4  # the other half is cut back to this radius around each knuckle
 # --- feet, recesses, catches ---------------------------------------------------------------------------------
@@ -318,7 +318,7 @@ check("lineage_in_wells", outside < 0.01 and lin.Volume > 50,
 # --- print layout: face down, open -----------------------------------------------------------------------------
 whole = Part.makeCompound([p for p, _ in parts.values()])
 bb = whole.BoundBox
-PLACE_X = 138.5  # centre of the X2D two-nozzle zone (x 20.5..256), rounded
+PLACE_X = 138.5  # center of the X2D two-nozzle zone (x 20.5..256), rounded
 x_lo, x_hi = PLACE_X - bb.XLength / 2, PLACE_X + bb.XLength / 2
 check("fits_x2d_bed", x_lo >= BED - DUAL_X + 1 and x_hi <= BED - 1 and bb.YLength <= BED - 4,
       "%.1f x %.1f mm, placed at x %.1f..%.1f (both nozzles reach x >= %.1f)"
@@ -352,7 +352,7 @@ def write_obj(path, name, shapes, plate_name, cx=PLACE_X, cy=128.0):
 
 
 print("exporting ...")
-# CAD for remixers: the two halves' structure (hinge, wells, pockets, feet) without the colour inlays, whose
+# CAD for remixers: the two halves' structure (hinge, wells, pockets, feet) without the color inlays, whose
 # thousands of glyph edges make a full STEP ~300 MB. The inlays ship as STL/3MF parts.
 Part.makeCompound([A_STRUCT, B_STRUCT]).exportStep(os.path.join(OUT, "board.step"))
 write_obj(os.path.join(OUT, "xiangqi-board.3mf"), "board", parts, "Folding board")

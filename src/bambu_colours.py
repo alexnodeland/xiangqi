@@ -2,13 +2,13 @@
 # requires-python = ">=3.11"
 # dependencies = ["opencc-python-reimplemented==0.1.7"]
 # ///
-"""The real Bambu Lab PLA colours, for the studio's swatches and themes: data/bambu-pla.json.
+"""The real Bambu Lab PLA colors, for the studio's swatches and themes: data/bambu-pla.json.
 
     uv run --script src/bambu_colours.py [path to filaments_color_codes.json]
 
 Read from Bambu Studio's own table (Resources/profiles/BBL/filament/filaments_color_codes.json), which carries each
-filament's colour, product code and its name in twelve languages. Kept: the single-colour, opaque, decorative PLA
-lines (not translucent, glow, or engineering grades). Bambu names colours in Simplified Chinese; the Traditional
+filament's color, product code and its name in twelve languages. Kept: the single-color, opaque, decorative PLA
+lines (not translucent, glow, or engineering grades). Bambu names colors in Simplified Chinese; the Traditional
 name is OpenCC's Hong Kong conversion, as for the rest of the site. The file records the Bambu Studio version and
 date it was read from, and is checked in, since the build machines have no Bambu Studio.
 """
@@ -32,7 +32,7 @@ table = json.load(open(SRC, encoding="utf-8"))["data"]
 s2hk = OpenCC("s2hk")
 colours, seen = [], set()
 for e in table:
-    if e["fila_type"] not in LINES or len(e["fila_color"]) != 1:  # one colour, not a gradient or a blend
+    if e["fila_type"] not in LINES or len(e["fila_color"]) != 1:  # one color, not a gradient or a blend
         continue
     key = (e["fila_type"], e["fila_color_code"])
     if key in seen:
@@ -42,7 +42,7 @@ for e in table:
     colours.append({"line": e["fila_type"], "code": e["fila_color_code"], "hex": e["fila_color"][0][:7].upper(),
                     "en": names["en"], "zh_hans": names["zh"], "zh_hant": s2hk.convert(names["zh"])})
 colours.sort(key=lambda c: (LINES.index(c["line"]), c["code"]))
-# each line's Bambu filament id and system profile, so a 3MF can name the filament as well as its colour: the profile
+# each line's Bambu filament id and system profile, so a 3MF can name the filament as well as its color: the profile
 # is the one for the X1C/P1S family (the project block the print files carry), which Bambu Studio adapts to the X2D
 PROFILES = os.path.expanduser("~/Library/Application Support/BambuStudio/system/BBL/filament")
 if not os.path.isdir(PROFILES):
@@ -71,4 +71,4 @@ json.dump({"source": "Bambu Studio %s, Resources/profiles/BBL/filament/filaments
            "read": datetime.date.today().isoformat(), "lines": LINES, "line_info": line_info, "colours": colours},
           open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 open(OUT, "a", encoding="utf-8").write("\n")
-print("%d colours in %d lines -> %s" % (len(colours), len({c["line"] for c in colours}), os.path.relpath(OUT)))
+print("%d colors in %d lines -> %s" % (len(colours), len({c["line"] for c in colours}), os.path.relpath(OUT)))

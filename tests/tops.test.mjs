@@ -79,7 +79,7 @@ test("every set gives fourteen valid tops: a piece keeps its own or takes a ship
 });
 
 test("a prism from a face: a square's two triangles make a closed box of the right volume", () => {
-  // micrometres, each pair and each corner kept as its difference from the one before (src/top_sets.py deltas())
+  // micrometers, each pair and each corner kept as its difference from the one before (src/top_sets.py deltas())
   const p = [0, 0, 1000, 0, 0, 1000, -1000, 0], t = [0, 1, 1, -2, 2, 1];  // (0,0) (1,0) (1,1) (0,1); (0,1,2) (0,2,3)
   const m = prism({ p, t }, 3.5, 4.5);
   assert.ok(closed(m));

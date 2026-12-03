@@ -91,7 +91,7 @@ def save(url, path):
 
 def neutral_lut(d, n=33, lo=-12.0, hi=6.0):
     """three.js's NeutralToneMapping (exposure 1) and its sRGB output, as the 3D LUT render/passes.py writes for
-    Blender's view transform: n^3 linear colours on a log2 shaper, n*n wide by n tall (r fastest, then g; b by row,
+    Blender's view transform: n^3 linear colors on a log2 shaper, n*n wide by n tall (r fastest, then g; b by row,
     bottom up)."""
     x = np.array([0.0] + [2.0 ** (lo + (hi - lo) * i / (n - 1)) for i in range(1, n)])
     b, g, r = np.meshgrid(x, x, x, indexing="ij")

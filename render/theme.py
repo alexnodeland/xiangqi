@@ -1,10 +1,10 @@
 """The studio's first theme as the render scripts' materials: what every board on the site shows to a reader without a
-design of their own (docs/js/design.js), so the site's renders of the set show it too, in the same colours and
+design of their own (docs/js/design.js), so the site's renders of the set show it too, in the same colors and
 finishes the reader's own designs get (render/designs.json "default": a test holds it to design.js).
 
 A part is known by its model's own name (a file, board-field-A.stl, or the object Blender makes of it, red-horse-text):
 a filament slot and the inscription it carries, as data/studio.json's slots say. The table, the tile cream behind the
-guide's piece views and the exploded piece's steel are not the studio's to colour, and keep the scripts' own.
+guide's piece views and the exploded piece's steel are not the studio's to color, and keep the scripts' own.
 
     sys.path.insert(0, HERE); import theme
     ob.data.materials.append(theme.material(path) or M["white"])
@@ -30,7 +30,7 @@ PIECE_RE = re.compile(r"^(red|black)-[a-z]+-(%s)(\.\d+)?$" % "|".join(PIECE_SLOT
 
 
 def part_of(name):
-    """(slot group, slot number, inscription or None) for a part the studio colours, by its model's name (a path or
+    """(slot group, slot number, inscription or None) for a part the studio colors, by its model's name (a path or
     a file name is taken by its stem); None for anything else."""
     name = os.path.basename(name)
     if name.endswith(".stl"):
@@ -45,13 +45,13 @@ def part_of(name):
 
 
 def lin(h):
-    """A hex colour in linear light, as Blender's base colour takes it."""
+    """A hex color in linear light, as Blender's base color takes it."""
     c = [int(h[i : i + 2], 16) / 255 for i in (1, 3, 5)]
     return tuple(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c)
 
 
 def finish(slot, design=None):
-    """A slot's (linear colour, roughness, metalness) in a design (render/designs.json)."""
+    """A slot's (linear color, roughness, metalness) in a design (render/designs.json)."""
     hexa, rough, metal = DESIGNS[design or DESIGN][SLOTS.index(slot)]
     return lin(hexa), rough, metal
 
@@ -59,7 +59,7 @@ def finish(slot, design=None):
 def material(name, design=None):
     """The material of a model part in the first theme (or another design), made once per scene and found again by
     its name (a script that starts a new scene, as animate.py does per loop, gets new ones); None for a part the
-    studio doesn't colour."""
+    studio doesn't color."""
     import bpy
 
     p = part_of(name)

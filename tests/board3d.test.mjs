@@ -1,5 +1,5 @@
 // docs/js/board3d.js, the pure part of the play page's 3D board: points and the studio's model, taps, the camera's
-// side, and the reader's studio colours. `node --test "tests/*.test.mjs"`.
+// side, and the reader's studio colors. `node --test "tests/*.test.mjs"`.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -76,7 +76,7 @@ test("a tap lands on the piece it meets first, then on the face's nearest point"
   assert.equal(tapPoint({ x: 0, y: 0.5, z: 0 }, { x: 0, y: 1, z: 0 }, pieces), null);
 });
 
-test("the reader's studio colours: a saved design, or the studio's first theme when there is none or it's unreadable", () => {
+test("the reader's studio colors: a saved design, or the studio's first theme when there is none or it's unreadable", () => {
   const hex = code => CATALOGUE.colours.find(e => e.code === code).hex.toUpperCase();
   const theme = STUDIO.themes[0];
   const plain = readDesign(null, STUDIO, CATALOGUE);
@@ -85,12 +85,12 @@ test("the reader's studio colours: a saved design, or the studio's first theme w
   for (const junk of ["", "garbage", "d=2&board=1.2.3", "%%%", 42, undefined]) {
     assert.deepEqual(readDesign(junk, STUDIO, CATALOGUE), plain, String(junk));
   }
-  // a design as the studio saves it: one group with a custom colour, one with a catalogue colour, one unreadable
+  // a design as the studio saves it: one group with a custom color, one with a catalog color, one unreadable
   const code = CATALOGUE.colours.find(e => e.line === "PLA Matte" && !SOFT[e.hex.toUpperCase()]).code;
   const d = readDesign(`d=1&board=${theme.board.join(".")}&red=ff8800.${code}.${theme.red[2]}&black=nonsense&off=river.bogus&view=set`,
     STUDIO, CATALOGUE);
   assert.equal(d.saved, true);
-  assert.deepEqual(d.slots.red[0], { hex: "#FF8800", roughness: 0.5, metalness: 0 }, "a custom colour prints like PLA Basic");
+  assert.deepEqual(d.slots.red[0], { hex: "#FF8800", roughness: 0.5, metalness: 0 }, "a custom color prints like PLA Basic");
   assert.deepEqual(d.slots.red[1], { hex: SOFT[hex(code)] || hex(code), roughness: FINISH["PLA Matte"][0], metalness: FINISH["PLA Matte"][1] });
   assert.deepEqual(d.slots.black, plain.slots.black, "an unreadable group keeps the theme");
   assert.deepEqual([...d.off], ["river"], "only features the studio has");
@@ -116,7 +116,7 @@ test("every mesh of the models wears a slot, as in the studio, and a feature lef
   assert.equal(meshSlot("halfA", STUDIO), null);
 });
 
-test("the 3D board's finishes and softened colours are the studio's own", () => {
+test("the 3D board's finishes and softened colors are the studio's own", () => {
   // the studio keeps these in docs/js/studio.js; play3d.js must never drift from them
   const src = read("docs/js/studio.js");
   const lit = name => new Function("return " + src.match(new RegExp(`const ${name} = (\\{[\\s\\S]*?\\});`))[1])();
@@ -126,12 +126,12 @@ test("the 3D board's finishes and softened colours are the studio's own", () => 
   assert.equal(PITCH, 0.023);
 });
 
-test("the playing view fills its box: the near edge at 92–96% of the width, centred, tilted by the box's shape", () => {
+test("the playing view fills its box: the near edge at 92–96% of the width, centered, tilted by the box's shape", () => {
   const BOX = 2 * BOARD.x / (2 * BOARD.z);  // the play page's board box, the same in 2D and 3D: the whole open board
   for (const side of ["red", "black"]) {
     const v = playView(BOX, side), f = v.fill;
     assert.ok(f.w >= 0.92 && f.w <= 0.96, `${side}: width ${f.w}`);
-    assert.ok(Math.abs(f.cy) < 0.005, `${side}: centred top to bottom (${f.cy})`);
+    assert.ok(Math.abs(f.cy) < 0.005, `${side}: centered top to bottom (${f.cy})`);
     // the box is the board's own shape, so the view fills 85% of its height before the steepest tilt, at about 66°
     assert.ok(f.h >= VIEW.height && v.elev < VIEW.high - 0.05 && v.elev > 1.1, `${side}: ${v.elev}, height ${f.h}`);
   }
@@ -150,7 +150,7 @@ test("the playing view fills its box: the near edge at 92–96% of the width, ce
     return Math.hypot((b.x - a.x) * BOX, b.y - a.y);  // in box heights
   };
   const now = camera("red", playView(BOX, "red").elev, playView(BOX, "red").dist, playView(BOX, "red").tz, VIEW.fov, BOX);
-  const old = (() => {  // the first view: aimed at the centre, at a distance that fit every corner of the board with 3% to spare
+  const old = (() => {  // the first view: aimed at the center, at a distance that fit every corner of the board with 3% to spare
     const E = 1.02, tv = Math.tan(11 * Math.PI / 180), th = tv * BOX;
     let d = 0;
     for (const x of [-0.1125, 0.1125]) for (const y of [0, 0.018]) for (const z of [-0.123, 0.123]) {

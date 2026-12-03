@@ -1,13 +1,13 @@
 // The reader's studio design, everywhere the site draws the set. The studio (studio.js) keeps the design the reader last
 // made in localStorage "xq-studio", as the query string of its link: d=1&board=<slot 1>.<slot 2>.<slot 3>&red=…&black=…
-// &off=<features left off>&tops=<the set on the tops, none for the oldest>&view=…, each colour a Bambu product code or
-// six hex digits. This module reads it, resolves it into colours by role, and applies them:
+// &off=<features left off>&tops=<the set on the tops, none for the oldest>&view=…, each color a Bambu product code or
+// six hex digits. This module reads it, resolves it into colors by role, and applies them:
 // - the 2D drawings (try-moves.js boards and diagrams, pieces standing alone, lineage tiles) take CSS custom
-//   properties on the root (--xq-field, --xq-line, --xq-red-disc, …), and an SVG filter that recolours the lineage
-//   images (their luminance mapped between the design's two colours, so the traced outlines and their edges stay
-//   exactly as rendered). A piece is drawn as printed (piece.js), never a recoloured image. A 2D board is the 3D board
-//   seen from above: every role is a slot's colour as the 3D material has it. Without a design everything shows the
-//   studio's first theme, as the 3D board does: the fallbacks in guide.css and play.css, the colours of a piece
+//   properties on the root (--xq-field, --xq-line, --xq-red-disc, …), and an SVG filter that recolors the lineage
+//   images (their luminance mapped between the design's two colors, so the traced outlines and their edges stay
+//   exactly as rendered). A piece is drawn as printed (piece.js), never a recolored image. A 2D board is the 3D board
+//   seen from above: every role is a slot's color as the 3D material has it. Without a design everything shows the
+//   studio's first theme, as the 3D board does: the fallbacks in guide.css and play.css, the colors of a piece
 //   standing alone in site.css, and the lineage filter in the static #xq-defs0 of the pages that show tiles, are
 //   defaultLook() (a test holds them to it);
 // - the 3D models (viewer.js) take one material per filament slot, with the studio's finish per Bambu line.
@@ -35,7 +35,7 @@ export function carried(l) {
     "--face-rubbing": v["--face-rubbing"] || `color-mix(in oklab,${v["--on-face"]} 9%,${v["--face"]})` } };
 }
 export const GROUPS = ["board", "red", "black"];
-// how each line's plastic catches the light: [roughness, metalness]; a custom colour prints like PLA Basic. The studio's
+// how each line's plastic catches the light: [roughness, metalness]; a custom color prints like PLA Basic. The studio's
 // own table (studio.js FINISH), as board3d.js's is: tests/design.test.mjs holds all three equal.
 export const FINISH = { "PLA Basic": [0.5, 0], "PLA Matte": [0.88, 0], "PLA Silk": [0.3, 0.3], "PLA Silk+": [0.26, 0.35],
   "PLA Metal": [0.36, 0.55], "PLA Wood": [0.82, 0], "PLA Marble": [0.68, 0], "PLA Sparkle": [0.42, 0.2], "PLA Galaxy": [0.42, 0.2] };
@@ -77,14 +77,14 @@ export function parse(stored, studio, catalogue) {
   return { colours, off: new Set((p.get("off") || "").split(".").filter(id => ids.includes(id))) };
 }
 
-/** Which of the studio's themes a design's colours are (its id; no design is the first), or null for the reader's own. */
+/** Which of the studio's themes a design's colors are (its id; no design is the first), or null for the reader's own. */
 export function themeOf(design, studio) {
   if (!design) return studio.themes[0].id;
   const t = studio.themes.find(th => GROUPS.every(g => th[g].every((c, i) => c === design.colours[g][i])));
   return t ? t.id : null;
 }
 
-/** A store's text with a theme's colours, keeping the inscriptions it leaves off, the characters on its tops (tops=, the
+/** A store's text with a theme's colors, keeping the inscriptions it leaves off, the characters on its tops (tops=, the
  * studio's set: js/tops.js) and the piece the studio last showed. */
 export function withTheme(stored, theme) {
   const p = new URLSearchParams(typeof stored === "string" ? stored.replace(/^#/, "") : "");
@@ -101,7 +101,7 @@ export function differs(design, studio) {
   return { colours: GROUPS.some(g => design.colours[g].some((c, i) => c !== theme[g][i])), off: design.off.size > 0 };
 }
 
-/** A colour of the design as the site shows it: {hex (softened), line, roughness, metalness}. */
+/** A color of the design as the site shows it: {hex (softened), line, roughness, metalness}. */
 export function material(c, byCode) {
   const e = byCode.get(c), raw = (e ? e.hex : c).toUpperCase(), [roughness, metalness] = FINISH[e?.line] || FINISH["PLA Basic"];
   return { hex: SOFT[raw] || raw, line: e ? e.line : null, roughness, metalness };
@@ -114,8 +114,8 @@ export function materials(design, catalogue) {
 }
 
 /**
- * Which slot's colour a mesh of the models wears ({group, slot}, slot 1–3), or null for a mesh the studio doesn't
- * colour, by its name (render/export_glb.py names each after its STL), as the studio's role() and dress() do: an
+ * Which slot's color a mesh of the models wears ({group, slot}, slot 1–3), or null for a mesh the studio doesn't
+ * color, by its name (render/export_glb.py names each after its STL), as the studio's role() and dress() do: an
  * inscription left off prints in the slot around it. board3d.js meshSlot() is the same rule (a test holds them equal).
  */
 export function meshSlot(name, studio, off = new Set()) {
@@ -131,18 +131,18 @@ export function meshSlot(name, studio, off = new Set()) {
   return { group, slot: feature && off.has(feature.id) ? feature.off : slot };
 }
 
-// --- colour arithmetic -----------------------------------------------------------------------------------------------
+// --- color arithmetic -----------------------------------------------------------------------------------------------
 const rgb = hex => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
-/** WCAG relative luminance of a #rrggbb colour. */
+/** WCAG relative luminance of a #rrggbb color. */
 export const luminance = hex => { const [r, g, b] = rgb(hex); return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b); };
-/** WCAG contrast ratio of two #rrggbb colours (1–21). */
+/** WCAG contrast ratio of two #rrggbb colors (1–21). */
 export const contrast = (a, b) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 const rgba = (hex, a) => `rgba(${rgb(hex).join(",")},${a})`;
 
 /**
- * The marks for a field colour: the set whose mark and accent stand out more against it, each at least 3:1 (an accent
- * that can't becomes the mark itself; the marks are told apart by shape, never by colour).
+ * The marks for a field color: the set whose mark and accent stand out more against it, each at least 3:1 (an accent
+ * that can't becomes the mark itself; the marks are told apart by shape, never by color).
  */
 export function marksFor(field) {
   const k = contrast(MARKS.light.mark, field) >= contrast(MARKS.dark.mark, field) ? "light" : "dark", s = MARKS[k];
@@ -150,9 +150,9 @@ export function marksFor(field) {
 }
 
 /**
- * An feColorMatrix that maps an image of two tones onto two colours: each pixel's luminance (Rec. 709 weights on the
+ * An feColorMatrix that maps an image of two tones onto two colors: each pixel's luminance (Rec. 709 weights on the
  * sRGB values, as the filter sees them with color-interpolation-filters="sRGB") placed between the tones' and the
- * colour taken the same distance between the two targets. Edges, antialiased between the tones, stay antialiased.
+ * color taken the same distance between the two targets. Edges, antialiased between the tones, stay antialiased.
  */
 export function duotone(fromA, fromB, toA, toB) {
   const Y = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
@@ -164,13 +164,13 @@ export function duotone(fromA, fromB, toA, toB) {
   return [...rows, [0, 0, 0, 1, 0]].flat().map(v => +v.toFixed(5)).join(" ");
 }
 
-// --- OKLab, OKLCH and colour-blind sight -----------------------------------------------------------------------------
+// --- OKLab, OKLCH and color-blind sight -----------------------------------------------------------------------------
 
 // OKLab (Bjorn Ottosson, 2020, bottosson.github.io/posts/oklab): [L, a, b] from linear sRGB, and back
 const gam = c => c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
 const linRGB = hex => rgb(hex).map(lin);
 const hexLin = v => "#" + v.map(c => Math.round(255 * gam(Math.min(1, Math.max(0, c)))).toString(16).padStart(2, "0")).join("").toUpperCase();
-/** OKLab of a #rrggbb colour: [L 0-1, a, b]. */
+/** OKLab of a #rrggbb color: [L 0-1, a, b]. */
 export function oklab(hex) {
   const [r, g, b] = linRGB(hex);
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
@@ -185,12 +185,12 @@ const labLin = ([L, a, b]) => {
   return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
     -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s];
 };
-/** OKLCH of a #rrggbb colour: [L 0-1, C, h in degrees, 0-360]. */
+/** OKLCH of a #rrggbb color: [L 0-1, C, h in degrees, 0-360]. */
 export function oklch(hex) {
   const [L, a, b] = oklab(hex), h = Math.atan2(b, a) * 180 / Math.PI;
   return [L, Math.hypot(a, b), h < 0 ? h + 360 : h];
 }
-/** The #RRGGBB of an OKLCH colour: its lightness and hue kept, its chroma lowered until sRGB can show it. */
+/** The #RRGGBB of an OKLCH color: its lightness and hue kept, its chroma lowered until sRGB can show it. */
 export function fromOklch([L, C, h]) {
   const l = Math.min(1, Math.max(0, L)), rad = h * Math.PI / 180;
   const at = c => labLin([l, c * Math.cos(rad), c * Math.sin(rad)]), inside = v => v.every(x => x >= -1e-7 && x <= 1 + 1e-7);
@@ -199,22 +199,22 @@ export function fromOklch([L, C, h]) {
   for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (inside(at(mid))) lo = mid; else hi = mid; }
   return hexLin(at(lo));
 }
-/** Two colours mixed in OKLab, t of the way from a to b. */
+/** Two colors mixed in OKLab, t of the way from a to b. */
 export const mix = (a, b, t) => { const x = oklab(a), y = oklab(b); return hexLin(labLin(x.map((v, i) => v + (y[i] - v) * t))); };
 
-// Colour-blind sight, as Machado, Oliveira and Fernandes model it ("A Physiologically-based Model for Simulation of Color
+// Color-blind sight, as Machado, Oliveira and Fernandes model it ("A Physiologically-based Model for Simulation of Color
 // Vision Deficiency", IEEE TVCG 15(6), 2009): their matrices at severity 1.0 (dichromacy), from the authors' table
 // (inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html), applied to linear sRGB. Alex is red-green
-// colour-blind, so every pair the site asks a reader to read is held to 3:1 as a protanope and a deuteranope see it.
+// color-blind, so every pair the site asks a reader to read is held to 3:1 as a protanope and a deuteranope see it.
 export const CVD = {
   protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
   deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]],
 };
 export const CVD_FLOOR = 3;
 const seen = (hex, kind) => { const v = linRGB(hex); return CVD[kind].map(r => Math.min(1, Math.max(0, r[0] * v[0] + r[1] * v[1] + r[2] * v[2]))); };
-/** A colour as a protanope or a deuteranope sees it (kind "protan" or "deutan"). */
+/** A color as a protanope or a deuteranope sees it (kind "protan" or "deutan"). */
 export const simulate = (hex, kind) => hexLin(seen(hex, kind));
-/** The WCAG contrast of two colours as a protanope or a deuteranope sees them. */
+/** The WCAG contrast of two colors as a protanope or a deuteranope sees them. */
 export const cvdContrast = (a, b, kind) => {
   const Y = v => 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2], x = Y(seen(a, kind)), y = Y(seen(b, kind));
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
@@ -228,7 +228,7 @@ export const reads = (fg, bgs, floor) => [].concat(bgs).every(s => {
 
 /**
  * fg as it can be drawn on bgs: itself where it reads at the floor; else the nearest OKLCH lightness at which it reads
- * at `aim` (the floor, or more for a colour that has to move anyway), its hue and chroma kept where sRGB holds them.
+ * at `aim` (the floor, or more for a color that has to move anyway), its hue and chroma kept where sRGB holds them.
  */
 export function fit(fg, bgs, floor, aim = floor) {
   if (reads(fg, bgs, floor)) return fg;
@@ -249,12 +249,12 @@ export function fit(fg, bgs, floor, aim = floor) {
   return worst("#000000") >= worst("#FFFFFF") ? "#000000" : "#FFFFFF";
 }
 
-// --- the chrome: the whole site's colours from the board and its pieces ----------------------------------------------
+// --- the chrome: the whole site's colors from the board and its pieces ----------------------------------------------
 // The site is the board (Alex, 2026-12-01). Its face is the slabs, with its lines as their type; its case rims the
 // slabs and tints the colophon. The page is the table the renders stand the set on: a mid-light tone in the board's
-// own colour family in light mode, the red piece's side (its darker colour the ink and display marks, its body the
+// own color family in light mode, the red piece's side (its darker color the ink and display marks, its body the
 // buttons), and a dark one in dark mode, the black piece's. The face, the case and the buttons' fill stay the
-// filaments' own colours; what is drawn on them moves (fit()) until it reads.
+// filaments' own colors; what is drawn on them moves (fit()) until it reads.
 
 /** The tokens on the face (the same in light and dark: the slab is the board) and on the page (light-dark() pairs). */
 export const FACE_TOKENS = ["face", "on-face", "on-face-soft", "on-face-prose", "on-face-strong", "reading", "case", "face-lo", "face-edge",
@@ -304,24 +304,24 @@ export const PAIRS = [
 ];
 /** The watermarks, [where, token, the surface it lies on]: each held between WATERMARK.min and max against it. */
 export const WATERMARKS = [["face", "face-rubbing", "face"], ["page", "rubbing", "ground"]];
-// the site's own two colours on the page, kept as near as they read: Mandarin's bronze (the readings, the focus ring)
+// the site's own two colors on the page, kept as near as they read: Mandarin's bronze (the readings, the focus ring)
 // and the red side's red
 export const BRAND = { bronze: ["#7A5A20", "#D6B26A"], red: ["#A8261C", "#FF8B7C"] };
 // The page is the table (Alex, 2026-12-01: the renders' backdrops, "the color that matches the boards"). Its hue is the
-// piece's own where it has one (light: the red piece's paler colour; dark: the black piece's darker), else the case's,
-// else the face's, else none; light at L 0.84 (anywhere in 0.80-0.88 that keeps more of the board's true colours),
+// piece's own where it has one (light: the red piece's paler color; dark: the black piece's darker), else the case's,
+// else the face's, else none; light at L 0.84 (anywhere in 0.80-0.88 that keeps more of the board's true colors),
 // chroma to 0.05; dark at L 0.20, chroma to 0.03. ground-2, an alternate surface, sits a step lighter; the colophon is
 // the case mixed into the ground, a little (12 % light, 8 % dark: on a mid-tone table more would darken it past the
 // marks).
 export const GROUND = { light: { L: [0.84, 0.86, 0.82, 0.88, 0.8], C: 0.05, step: 0.04, colophon: 0.12 },
   dark: { L: [0.2], C: 0.03, step: 0.045, colophon: 0.08 } };
 // The face's filament line as the slabs' texture (docs/css/materials.css). Silk and Silk+ are one sheen; Galaxy is
-// glitter in a dark base, as Sparkle is; a custom colour prints like PLA Basic, as FINISH has it.
+// glitter in a dark base, as Sparkle is; a custom color prints like PLA Basic, as FINISH has it.
 export const MATS = { "PLA Basic": "basic", "PLA Matte": "matte", "PLA Silk": "silk", "PLA Silk+": "silk", "PLA Metal": "metal",
   "PLA Wood": "wood", "PLA Marble": "marble", "PLA Sparkle": "sparkle", "PLA Galaxy": "sparkle" };
 /** The root's material class for a design's materials: xq-mat-<the face's line>. */
 export const matClass = m => "xq-mat-" + (MATS[m.board[1].line] || "basic");
-/** How much of the texture a face's own colour veils (materials.css): grain shows more on a pale face, so a face gets
+/** How much of the texture a face's own color veils (materials.css): grain shows more on a pale face, so a face gets
  * less of it as it pales, none veiled to OKLCH L 0.35 and half on white. */
 export const texDamp = hex => Math.round(50 * Math.min(1, Math.max(0, (oklch(hex)[0] - 0.35) / 0.6))) + "%";
 
@@ -331,7 +331,7 @@ const away = (surface, writing, by) => {
   const [l, c, h] = oklch(surface);
   return fromOklch([l + (oklch(writing)[0] > l ? -by : by), c, h]);
 };
-// A hover's wash on a surface: toward its writing, as the old 12 % of the lines' colour was, only as far as the writing
+// A hover's wash on a surface: toward its writing, as the old 12 % of the lines' color was, only as far as the writing
 // still reads on it; where it has no room, away from it.
 const wash = (surface, writing) => [0.12, 0.09, 0.06].map(k => mix(surface, writing, k)).find(c => reads(writing, c, 4.5)) ||
   away(surface, writing, 0.05);
@@ -367,11 +367,11 @@ export function watermark(surface, writing, ch = oklch(surface).slice(1)) {
 function side(piece, mode, kase, face) {
   const [body, top, glyph] = piece.map(x => x.hex), lt = oklch(top)[0], lg = oklch(glyph)[0];
   const light = mode === "light", g = GROUND[mode];
-  // the piece's paler colour in light mode and its darker in dark mode gives the table its hue; the other is the writing
+  // the piece's paler color in light mode and its darker in dark mode gives the table its hue; the other is the writing
   // (the same lightness: the top gives the hue, the glyph writes)
   const [paper, writing] = lt === lg || (light ? lt > lg : lt < lg) ? [top, glyph] : [glyph, top];
   const [, hc, hh] = [paper, kase, face].map(oklch).find(c => c[1] >= 0.02) || [0, 0, 0];
-  // the board's hue for the rubbing: the face's; where it is white, grey or black, the writing's, then the table's
+  // the board's hue for the rubbing: the face's; where it is white, gray or black, the writing's, then the table's
   const [, rc, rh] = [face, writing, paper].map(oklch).find(c => c[1] >= 0.03) || [0, 0, 0];
   // the running text: the writing made calm (display type, the marks, keeps the writing itself)
   const quiet = calm(writing, CALM[mode]);
@@ -387,7 +387,7 @@ function side(piece, mode, kase, face) {
     return {
       ground, "ground-2": ground2, colophon, ink, "ink-soft": fit(mix(ink, ground, 0.4), on, FLOOR.soft),
       "mark-ink": fit(writing, on, FLOOR.display, FLOOR.ui), rubbing, edge: fit(mix(ink, ground, 0.6), [ground, ground2, colophon], FLOOR.display),
-      // a button is the piece's rim: its body, written in its top's colour, as the rim's readings are printed
+      // a button is the piece's rim: its body, written in its top's color, as the rim's readings are printed
       act: body, "on-act": onAct, "act-edge": fit(body, [ground, ground2], FLOOR.display), "act-hover": away(body, onAct, 0.06),
       // the readings and links' bronze and the red side's red: secondary text, at 5:1
       bronze: fit(BRAND.bronze[light ? 0 : 1], on, FLOOR.soft), red: fit(BRAND.red[light ? 0 : 1], on, FLOOR.soft),
@@ -399,7 +399,7 @@ function side(piece, mode, kase, face) {
   return g.L.map(at).reduce((best, t) => kept(t) > kept(best) ? t : best);
 }
 
-/** Every chrome token's colour for a design's materials: {face: {token: hex}, light, dark, mat}. */
+/** Every chrome token's color for a design's materials: {face: {token: hex}, light, dark, mat}. */
 export function palette(m) {
   const face = m.board[1].hex, line = m.board[2].hex, kase = m.board[0].hex;
   // the slab's shade (popovers, menus, the play page's panels): the face a step away from its lines; its rubbing (and
@@ -419,7 +419,7 @@ export function palette(m) {
       // an outline control's edge on the slab, and the wash of a thing hovered or pressed on it and on its shade
       "face-edge": fit(mix(onFace, face, 0.35), [face, lo], FLOOR.display), "face-wash": wash(face, onFace), "face-lo-wash": wash(lo, onFace),
       // emphasis on the slab (the chosen stop, a hover, the focus ring): white or black, whichever reads more strongly on it
-      // (where neither reads, the lines' own colour, which does)
+      // (where neither reads, the lines' own color, which does)
       "on-face-strong": ["#FFFFFF", "#000000"].filter(c => reads(c, [face, lo], FLOOR.ui)).sort((x, y) => contrast(y, face) - contrast(x, face))[0] ||
         fit(line, [face, lo], FLOOR.ui),
     },
@@ -427,8 +427,8 @@ export function palette(m) {
   };
 }
 
-/** The chrome as CSS custom properties: the face's as colours, the page's as light-dark(light, dark), and how much of
- * the face's texture its colour veils (--tex-damp). */
+/** The chrome as CSS custom properties: the face's as colors, the page's as light-dark(light, dark), and how much of
+ * the face's texture its color veils (--tex-damp). */
 export function chrome(m) {
   const p = palette(m);
   return Object.fromEntries([...FACE_TOKENS.map(k => ["--" + k, p.face[k]]),
@@ -482,8 +482,8 @@ export function applyMode(root, choice) {
 
 // --- the look --------------------------------------------------------------------------------------------------------
 
-/** The 2D roles of a design's materials, as CSS custom properties: each a slot's colour as the 3D material has it, and
- * the marks' set for its field; and the chrome (chrome()), the whole site's colours from the board and its pieces. */
+/** The 2D roles of a design's materials, as CSS custom properties: each a slot's color as the 3D material has it, and
+ * the marks' set for its field; and the chrome (chrome()), the whole site's colors from the board and its pieces. */
 export function roles(m) {
   const field = m.board[1].hex, marks = marksFor(field);
   return {
@@ -499,8 +499,8 @@ export function roles(m) {
 /**
  * The boards' look with no design (or the first theme, or "Show the original"): the studio's first theme, as the 3D
  * board shows it. {vars, cls, defs0}: the custom properties' values, which guide.css and play.css carry as their
- * fallbacks (and site.css as a standing piece's colours, and as its chrome tokens); the material class whose texture
- * materials.css gives the bare :root; and #xq-defs0, the filter that recolours a lineage tile, which the pages that show
+ * fallbacks (and site.css as a standing piece's colors, and as its chrome tokens); the material class whose texture
+ * materials.css gives the bare :root; and #xq-defs0, the filter that recolors a lineage tile, which the pages that show
  * tiles carry in their markup.
  */
 export function defaultLook(studio, catalogue) {
@@ -512,7 +512,7 @@ export function defaultLook(studio, catalogue) {
 /**
  * Everything a page needs to show a design, from the store's text: {v, key, custom, colours, off, vars, cls, defs}.
  * custom: the design differs from the site's own look (the note shows). vars: CSS custom properties for the 2D roles
- * and the chrome, only when its colours differ. cls: the root's classes (xq-theme when the colours differ; xq-tops-red,
+ * and the chrome, only when its colors differ. cls: the root's classes (xq-theme when the colors differ; xq-tops-red,
  * xq-tops-black and xq-tiles where the guide's figures stay legible in them; xq-mat-<line>, the face's material;
  * xq-no-<feature> for each of the face's inscriptions,
  * which every 2D board shows). defs: the SVG filter for the lineage tiles.
@@ -528,8 +528,8 @@ export function resolve(stored, studio, catalogue) {
   if (d.colours) {
     const m = materials(design, catalogue);
     look.vars = roles(m);
-    // the guide's figures that teach (a top in a card, a lineage tile) follow the design only while their two colours
-    // stay as legible as tests/test_studio.py holds a theme's inlays (3:1, on the catalogue's own colours); a design
+    // the guide's figures that teach (a top in a card, a lineage tile) follow the design only while their two colors
+    // stay as legible as tests/test_studio.py holds a theme's inlays (3:1, on the catalog's own colors); a design
     // that hides them keeps the original's
     const byCode = new Map(catalogue.colours.map(e => [e.code, e])), raw = c => (byCode.get(c)?.hex || c).toUpperCase();
     const legible = (g, a, b) => contrast(raw(design.colours[g][a]), raw(design.colours[g][b])) >= 3;
@@ -541,8 +541,8 @@ export function resolve(stored, studio, catalogue) {
   return look;
 }
 
-// The filter: a lineage tile's luminance mapped between the design's two colours (the tray's floor is the body, the
-// inlay slot 2). A piece is drawn, not filtered: its disc, glyph and rim take the roles' colours (piece.js).
+// The filter: a lineage tile's luminance mapped between the design's two colors (the tray's floor is the body, the
+// inlay slot 2). A piece is drawn, not filtered: its disc, glyph and rim take the roles' colors (piece.js).
 const filter = (id, matrix) => `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${matrix}"/></filter>`;
 const linMatrix = m => duotone(TONES.lineage.floor, TONES.lineage.form, m.board[0].hex, m.board[1].hex);
 function defs(m) {
@@ -617,7 +617,7 @@ function refresh(dispatch = true) {
 }
 
 /**
- * Show a design on this page now and keep it, for the studio as each colour is picked and for the bar's colourways: the
+ * Show a design on this page now and keep it, for the studio as each color is picked and for the bar's colorways: the
  * store's text (the studio's link) saved as the studio saves it ("Show the original" turned off when it changes the
  * design), its look cached for the next page's first paint, the
  * chrome and the 2D roles repainted, and "xqdesign:change" fired on the window (detail: state) for whatever is drawn
@@ -626,7 +626,7 @@ function refresh(dispatch = true) {
  */
 export async function applyDesign(stored) {
   await load();
-  // a design changed here (an edit in the studio, a colourway chosen) shows itself, even after "Show the original"
+  // a design changed here (an edit in the studio, a colorway chosen) shows itself, even after "Show the original"
   if (keyOf(stored) !== keyOf(store.get(STORE))) store.set(ORIGINAL, null);
   save(stored, state.studio, state.catalogue);
   await start();
@@ -634,7 +634,7 @@ export async function applyDesign(stored) {
   return state;
 }
 
-/** A colourway chosen in the bar: shown at once, with "Show the original" turned off. */
+/** A colorway chosen in the bar: shown at once, with "Show the original" turned off. */
 export function use(stored) {
   store.set(ORIGINAL, null);
   return applyDesign(stored);
@@ -642,7 +642,7 @@ export function use(stored) {
 
 /**
  * Show the reader's design on this page: the cached look at once, then the design read afresh from the data (a
- * changed catalogue, or a look not cached yet), and again whenever the studio changes it in another tab or the reader
+ * changed catalog, or a look not cached yet), and again whenever the studio changes it in another tab or the reader
  * turns it off or on. Resolves with the state once the data is in; "xqdesign:change" fires on the window after.
  */
 export function start() {

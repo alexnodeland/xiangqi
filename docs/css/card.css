@@ -2,7 +2,7 @@
    104 mm deep (src/board.py: BY - FAR_WALL - SEAM - RIVER_WALL), too shallow for a whole A6 card to lie flat on the
    pieces. Everything inside a card is sized in em of its font size, so the screen preview is the cut card scaled
    (2.664cqw of a side's width is 7.4 pt of 98 mm); on a phone the card keeps a readable size and grows taller
-   instead. Paper colours in both themes: it is a picture of the print. The page's own chrome (its head, the print
+   instead. Paper colors in both themes: it is a picture of the print. The page's own chrome (its head, the print
    button, the labels) is the token contract's, site.css's */
 /* the head: the site's page head (site.css .phead), its rubbing (將 in seal script) large at the slab's right, cropped by
    its edges */
@@ -68,7 +68,7 @@
   .card{font-size:max(12.5px,2.664cqw);aspect-ratio:auto;padding:1.6em 1.4em}
   .ctalk i{white-space:normal}.ctalk .zh{display:block}}
 
-/* print: only the two sides, one A6 page each, ink on white, each card centred on its page inside a thin outline,
+/* print: only the two sides, one A6 page each, ink on white, each card centered on its page inside a thin outline,
    the cut line (3.5 mm in from the long edges and 4 mm from the short ones, inside most printers' margins) */
 @page{size:105mm 148mm;margin:0}
 @media print{

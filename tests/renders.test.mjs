@@ -82,7 +82,7 @@ test("every marked shot is rendered by its own script, and has its passes, masks
     }
     const man = JSON.parse(read(`docs/renders/${shot}/manifest.json`));
     assert.equal(man.shot, shot);
-    assert.deepEqual(man.rough, [0.26, 0.5, 0.88], "the catalogue's extremes and PLA Basic's own roughness");
+    assert.deepEqual(man.rough, [0.26, 0.5, 0.88], "the catalog's extremes and PLA Basic's own roughness");
     assert.deepEqual([...man.features].sort(), STUDIO.features.map(f => f.id).sort(), "a mask for every inscription");
     for (const [f, n] of Object.entries(man.bytes)) {
       if (f === "total") continue;
@@ -159,7 +159,7 @@ test("no shader names a variable with a word GLSL ES 3.00 reserves (\"flat\" onc
       }
     }
   }
-  // and the one that did it, by name: the flat colour is flatColour
+  // and the one that did it, by name: the flat color is flatColour
   assert.match(read("docs/js/renders.js"), /uniform vec4 flatColour;/);
 });
 
@@ -168,8 +168,8 @@ test("the note beside the renders is the guide's own, translated, and the one wa
   const note = src.match(/^const NOTE = '([^']+)';$/m)[1];
   assert.ok(read("docs/learn-pieces.html").includes(`<p class="xq-note">${note}</p>`), "Learn's note by the tray, word for word");
   assert.ok(zh[note], "its translation, for the Chinese pages");
-  // no button on a loop (it read as a status, and played the old colours): the note's "Show the original" is the way
-  for (const s of ["The original colours", "Play it in the original colours", "Back to your colours"]) {
+  // no button on a loop (it read as a status, and played the old colors): the note's "Show the original" is the way
+  for (const s of ["The original colors", "Play it in the original colors", "Back to your colors"]) {
     assert.ok(!src.includes(s) && !loops.includes(s) && !(s in zh), `"${s}" is gone`);
   }
   assert.doesNotMatch(src, /createElement\("button"\)/, "renders.js makes no button");
@@ -301,7 +301,7 @@ test("the designs the renders are made and scored in are design.js's: the first 
 });
 
 test("the live exploded piece is the print: three sections cut at the pauses, the steel disc and the magnet", () => {
-  // Alex, 2026-12-01: not the colours parting, but the slices at the pauses and the disc and magnet put in. (The
+  // Alex, 2026-12-01: not the colors parting, but the slices at the pauses and the disc and magnet put in. (The
   // original video, render/animate.py's explode(), is still the earlier one: a Blender re-render will follow.)
   const loops = read("docs/js/loops.js"), shot = loops.slice(loops.indexOf("  explode: {"), loops.indexOf("  story: {"));
   assert.match(shot, /const P = await printed\("black", dress, zUp\)/);
@@ -337,6 +337,6 @@ test("the Build page's live turning piece is render/anatomy.py's, laid on the li
   // a shadow catcher on film made transparent, laid on the tile cream: the site's frames and the live loop alike
   assert.match(an, /is_shadow_catcher = True/); assert.match(an, /film_transparent = True/);
   assert.ok(assets.includes('TILE = "0xd8c3b2"')); assert.ok(shot.includes('flat: "#d8c3b2"'));
-  // the piece stands on the table by its underside (the models are centred: half its height up)
+  // the piece stands on the table by its underside (the models are centered: half its height up)
   assert.match(an, /root\.location = \(0, 0, -Z0\)/); assert.match(shot, /turn\.position\.z = PIECE_H \/ 2 \* S/);
 });

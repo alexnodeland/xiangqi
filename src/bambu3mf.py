@@ -1,7 +1,7 @@
 """Write a single-plate 3MF that Bambu Studio opens with every part's filament already assigned.
 
 Mirrors the structure Bambu Studio itself writes (see ref/unz from Josh-3D's project):
-one object per piece, one mesh part per colour region, extruder per part in
+one object per piece, one mesh part per color region, extruder per part in
 Metadata/model_settings.config. No project_settings.config: Bambu Studio keeps
 whatever printer and filaments are selected (the X2D), so nothing is forced on it.
 

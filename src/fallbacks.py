@@ -1,12 +1,12 @@
 """3MFs with project settings: the same files with a three-filament project block (python3 -I src/fallbacks.py).
 
 Bambu Studio's command-line slicer needs a project block to slice a file at all; with this one, every file slices on
-X2D presets with each part's filament honoured. The block is Josh-3D's original, trimmed from his six filaments to
-the three these files use, with the colours of the set's own Bambu filaments (data/bambu-pla.json), so the slots
-open showing the right colours. Opening one asks you to switch the printer from the original's P1S to your X2D.
+X2D presets with each part's filament honored. The block is Josh-3D's original, trimmed from his six filaments to
+the three these files use, with the colors of the set's own Bambu filaments (data/bambu-pla.json), so the slots
+open showing the right colors. Opening one asks you to switch the printer from the original's P1S to your X2D.
 
 The studio (docs/js/threemf.js) starts from these files: it leaves features out by moving parts between the three
-slots, and writes your colours into the block.
+slots, and writes your colors into the block.
 """
 
 import json
@@ -19,13 +19,13 @@ SETTINGS = os.path.join(ROOT, "ref", "unz", "Metadata", "project_settings.config
 CAT = json.load(open(os.path.join(ROOT, "data", "bambu-pla.json")))
 COLOURS, LINE_INFO = CAT["colours"], CAT["line_info"]
 CATALOGUE = {(c["line"], c["code"]): c for c in COLOURS}
-# each file's three slots, as (Bambu line, colour code): what the set is printed in
+# each file's three slots, as (Bambu line, color code): what the set is printed in
 BRONZE, WHITE, BLACK = ("PLA Basic", "10801"), ("PLA Basic", "10100"), ("PLA Basic", "10101")
 LATTE, COCOA = ("PLA Matte", "11800"), ("PLA Basic", "10802")
 FILES = {
     "out/pieces/xiangqi-coupon.3mf": (BRONZE, WHITE, BLACK),
     "out/pieces/xiangqi-pieces-red.3mf": (BRONZE, WHITE, BLACK),     # body, top disc + side text + saying, glyph
-    # (the pieces' files number slots by colour: 2 is off-white and 3 black in both, so the roles swap for black)
+    # (the pieces' files number slots by color: 2 is off-white and 3 black in both, so the roles swap for black)
     "out/pieces/xiangqi-pieces-black.3mf": (BRONZE, WHITE, BLACK),   # body, glyph, top disc + side text + saying
     "out/board/xiangqi-hinge-coupon.3mf": (LATTE, COCOA, WHITE),
     "out/board/xiangqi-board.3mf": (LATTE, COCOA, WHITE),            # body + inlays, face, lines + text

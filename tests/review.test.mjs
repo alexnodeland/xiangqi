@@ -27,8 +27,8 @@ const types = p => p.facts.map(f => f.type);
 const has = (p, type, more = {}) => p.facts.some(f => f.type === type && Object.entries(more).every(([k, v]) => f[k] === v));
 const fromList = list => list.reduce((g, s) => { const m = fromIccs(s); return move(g, m.from.x, m.from.y, m.x, m.y); }, newGame());
 
-// --- defence ----------------------------------------------------------------------------------------------------------
-test("defence: getting out of check, by each of the four ways, and none when there was no check", () => {
+// --- defense ----------------------------------------------------------------------------------------------------------
+test("defense: getting out of check, by each of the four ways, and none when there was no check", () => {
   // a black chariot checks down file 4; red answers by stepping aside, blocking, or taking it
   const chk = [R("general", 4, 9), B("general", 3, 0), B("chariot", 4, 4)];
   const general = P(chk, 4, 9, 5, 9);
@@ -45,7 +45,7 @@ test("defence: getting out of check, by each of the four ways, and none when the
   assert.ok(!types(P([...kings, R("chariot", 0, 9)], 0, 9, 0, 8)).includes("escape"));
 });
 
-test("defence: a checkmate threatened next move, stopped; and not when the move leaves it", () => {
+test("defense: a checkmate threatened next move, stopped; and not when the move leaves it", () => {
   // red threatens 車 to a0, checkmate (the chariot on rank 1 holds the general's step up); black's horse takes the chariot
   const threat = [R("general", 5, 9), R("chariot", 0, 5), R("chariot", 8, 1), B("general", 3, 0), B("horse", 1, 3), B("soldier", 8, 3)];
   const stop = P(threat, 1, 3, 0, 5);
@@ -56,7 +56,7 @@ test("defence: a checkmate threatened next move, stopped; and not when the move 
   assert.ok(!types(P(threat, 8, 3, 8, 4)).includes("mate-stop"));
 });
 
-test("defence: a piece the other side could take at a profit, saved by moving, taking, guarding or blocking", () => {
+test("defense: a piece the other side could take at a profit, saved by moving, taking, guarding or blocking", () => {
   // a black chariot looks down file 2 at a red horse, and nothing red can take back
   const bare = [...kings, R("horse", 2, 7), B("chariot", 2, 2)];
   const moves = P(bare, 2, 7, 0, 8);
@@ -88,7 +88,7 @@ test("defence: a piece the other side could take at a profit, saved by moving, t
   assert.ok(has(g, "save", { how: "moves-guarded" }), JSON.stringify(types(g)));
 });
 
-test("defence: taking a piece that attacked two at once", () => {
+test("defense: taking a piece that attacked two at once", () => {
   // a red horse on e5 attacks black's chariot and cannon; black's chariot on rank 4 takes it
   const f = [R("general", 4, 9), B("general", 5, 0), R("horse", 4, 4), B("chariot", 3, 2), B("cannon", 5, 2), B("chariot", 8, 4)];
   const p = P(f, 8, 4, 4, 4);
@@ -325,7 +325,7 @@ test("the verdict: by the margins, and by forced ends", () => {
   assert.deepEqual([verdict(rv({ score: -9996, bestScore: 20, end: { played: lose, best: null } })).loss, verdict(rv({ score: 50, bestScore: 9995, end: { played: null, best: win } })).points],
     [null, null], "no loss in units across a forced end");
   assert.equal(verdict(rv({ score: -9990, bestScore: -9990, end: { played: lose, best: lose } })).verdict, "good");
-  // the symbols carry the verdict, never a colour
+  // the symbols carry the verdict, never a color
   assert.deepEqual(SYMBOLS, { best: "!", good: "", inaccuracy: "?!", mistake: "?", blunder: "??", only: "" });
 });
 

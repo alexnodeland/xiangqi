@@ -1,7 +1,7 @@
 // The review on the play page (play.html): what a move is for, how it compares with the computer's own choice, and the
 // sentences that say so. Pure: no page and no engine. The engine's numbers come from play-worker.js ("review" and
 // "confirm" messages) through an ask() the page supplies, so this file stays MIT and the worker GPL.
-// - purpose(game, ply): one primary kind (defence, mate, capture, opening, attack, development, position) and the facts
+// - purpose(game, ply): one primary kind (defense, mate, capture, opening, attack, development, position) and the facts
 //   behind it, each read off the rules in moves.js and advise.js. A fact about material (a piece that would have been
 //   lost, a capture that wins, an attack on a piece) carries a claim the engine must confirm at depths 3, 4 and 5 before
 //   it is said (settle()); where the rules and the engine disagree, the fact is dropped. Nothing here is strategy the
@@ -12,8 +12,8 @@
 //   said only when the line's material roughly matches the engine's loss.
 // - reviewMove() and reviewGame() put the three together; why(), comment(), better() and summaryLine() say them. Every
 //   sentence goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js".
-import { allMoves, analyse, fromIccs, iccs, inCheck, legal, move, notationParts, opening, other, outcome, pieceAt, toMove } from "./moves.js?v=5b13de99b0";
-import { capturesOn, checkers, effects, exchange, fork, inDanger, mateThreat, worth } from "./advise.js?v=9a46da5882";
+import { allMoves, analyse, fromIccs, iccs, inCheck, legal, move, notationParts, opening, other, outcome, pieceAt, toMove } from "./moves.js?v=6cd081f23e";
+import { capturesOn, checkers, effects, exchange, fork, inDanger, mateThreat, worth } from "./advise.js?v=a4a5029a29";
 
 // --- what a move is for ---------------------------------------------------------------------------------------------
 
@@ -104,14 +104,14 @@ const onStart = p => opening().some(q => q.side === p.side && q.kind === p.kind 
 
 /**
  * What the move at `ply` of `game` ({positions, moves}, moves.js) is for: {kind, facts, claims}.
- * kind: "mate" | "defence" | "capture" | "opening" | "attack" | "development" | "position" | null (nothing true and
+ * kind: "mate" | "defense" | "capture" | "opening" | "attack" | "development" | "position" | null (nothing true and
  * interesting to say). facts: [{type, ...}], the primary kind's first; claims: the material claims behind them for the
  * engine to confirm, [{fact, at: "before" | "after", side, move: {from, x, y}, net}], `side` taking with `move` in the
  * position before or after the move and coming out `net` points ahead; a fact with `need` > 0 stands only when that
  * many of its claims are confirmed (settle()). openings: data/set.json "openings".
  *
  * The facts, each true by the rules of the positions before and after:
- * - defence (a threat that was there before the move, and what the move does about it):
+ * - defense (a threat that was there before the move, and what the move does about it):
  *   escape {how: general | take | block | screen, checker}: it ends a check;
  *   mate-stop {piece, to}: the other side could checkmate next move (piece to `to`) and after it can't;
  *   save {piece, how: moves | moves-guarded | takes | guards | safe, attacker, loss}: a piece the other side could
@@ -144,7 +144,7 @@ export function purpose(game, ply, openings = []) {
   const over = !allMoves(after, opp).length;  // checkmate, or stalemate (which loses in xiangqi too)
   if (over) add({ type: "mate", stalemate: !givesCheck });
 
-  // --- defence: what was threatened before the move
+  // --- defense: what was threatened before the move
   if (wasCheck) {
     const chk = checkers(pos, side), g = general(pos, side);
     const on = (c, x, y) => {  // (x, y) on a checking line, or on a checking horse's leg

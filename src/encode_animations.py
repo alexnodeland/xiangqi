@@ -26,7 +26,7 @@ for name in sorted(os.listdir(SRC)):
                         "0", gif], check=True)
         if os.path.getsize(gif) <= GIF_MAX:
             break
-    print("%-10s mp4 %6.0f KB   gif %6.0f KB (%d px, %d fps, %d colours)" % (
+    print("%-10s mp4 %6.0f KB   gif %6.0f KB (%d px, %d fps, %d colors)" % (
         name, os.path.getsize(mp4) / 1024, os.path.getsize(gif) / 1024, w, fps, colours))
     if os.path.getsize(gif) > GIF_MAX:
         sys.exit("%s.gif is still over %.1f MB at the smallest setting: shorten the loop" % (name, GIF_MAX / 1e6))

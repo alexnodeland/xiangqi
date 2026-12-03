@@ -1,4 +1,4 @@
-"""Text -> shapely outlines (mm, baseline at y = 0), rasterised from the same Noto fonts the pieces use."""
+"""Text -> shapely outlines (mm, baseline at y = 0), rasterized from the same Noto fonts the pieces use."""
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont

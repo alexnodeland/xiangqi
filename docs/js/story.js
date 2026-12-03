@@ -1,7 +1,7 @@
 // The landing page as one object (DIRECTION.md, "The site is the board"): the real set (js/loops.js SHOTS.story) on a
 // stage that stays on screen while the chapters' words scroll past, moving through its real states as the reader
 // scrolls: the case closed on the table, opened on its hinge (Learn), the pieces set beside it and the board turned
-// over and set up (Play); then, past the river, its colourway through the studio's themes (Design), a piece lifted
+// over and set up (Play); then, past the river, its colorway through the studio's themes (Design), a piece lifted
 // aside and taken apart, which the reader can turn in hand (Build), and the set turned slowly round under the colophon.
 // The story is in two halves around the river, each with a stage of its own (.story-obj); the one live set is drawn
 // in whichever is on screen. The scroll is the only clock: each block names the span of the timeline it plays
@@ -204,7 +204,7 @@ const nearby = (s, y) => { const [a, b] = stageAt(stages.indexOf(s), y); return 
 function still(s, t, y) {
   let best = s.posters[0];
   for (const p of s.posters) if (Math.abs(p.at - t) < Math.abs(best.at - t)) best = p;
-  // fetched only once its stage is within two screens: this one, and then its neighbours, so the next is in hand before
+  // fetched only once its stage is within two screens: this one, and then its neighbors, so the next is in hand before
   // it's needed (src/i18n.py points data-src at ../ on the Chinese pages)
   if (stageAt(stages.indexOf(s), y)[0] < 2 * G.vh) {
     const i = s.posters.indexOf(best), load = p => { if (p.img && !p.img.getAttribute("src") && p.img.dataset.src) p.img.src = p.img.dataset.src; };
@@ -472,7 +472,7 @@ const wanted = storage => {
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: no design */ }
 let started = null;
-const design = () => import("./design.js?v=c2b3223df3");
+const design = () => import("./design.js?v=9ae36284b0");
 const begin = () => started || (started = design().then(D => D.start().then(() => D)));
 if (store && wanted(store)) begin().catch(() => {});
 else if (store) {  // a design made in the studio in another tab, while this page is open
@@ -504,7 +504,7 @@ async function build() {
   const my = gen;
   const ROOT = document.documentElement.dataset.root || "";
   cells = cells || fetch(ROOT + "renders/fold/cells.json").then(r => r.json());
-  const [{ stand, SWEEP }, L, c] = await Promise.all([import("./loops.js?v=9518eb0c3c"), look(), cells]);
+  const [{ stand, SWEEP }, L, c] = await Promise.all([import("./loops.js?v=c1bcc098f4"), look(), cells]);
   if (my !== gen) return;
   // while the set wears the studio's other colorways, from the first wipe out of the reader's own to the last back in
   sweepSpan = [SWEEP[0] + SWEEP[1] * SWEEP[2], SWEEP[0] + SWEEP[1] * (L.sweep.length + 1)];
@@ -528,16 +528,16 @@ addEventListener("xqdesign:change", () => {
   letGo();
   build().catch(() => {});
 });
-// the mode or the reader's colours changed: the shadow's shade with them
+// the mode or the reader's colors changed: the shadow's shade with them
 const reshade = () => { if (live) { const c = shadeOf(stage); if (c) { live.l.shade(c); live.f = null; ask(); } } };
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", reshade);
 new MutationObserver(reshade).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme", "data-mode"] });
 
 // a reader's design the stills can't be shown in here (no WebGL2; the renders refused): a still that has had its source
 // (still() gives it one as its stage nears) for eight seconds with its stage on screen, and is still not in the design
-// (js/renders.js's blob), is shown as it is, in the set's own colours, as the Build page's are; a still that never had
-// its source is never marked, so it stays grey until it is in the design. The word saying so lies on the stage, and
-// site.css shows it only while the still on show is one shown as it is (never over a recoloured one, nor the live set)
+// (js/renders.js's blob), is shown as it is, in the set's own colors, as the Build page's are; a still that never had
+// its source is never marked, so it stays gray until it is in the design. The word saying so lies on the stage, and
+// site.css shows it only while the still on show is one shown as it is (never over a recolored one, nor the live set)
 if (stage && store && wanted(store) && "IntersectionObserver" in window) {
   const T = window.XQ_T || {}, t = s => T[s] || s;  // see src/i18n.py
   const timers = new Map(), shown = new Set();
@@ -545,7 +545,7 @@ if (stage && store && wanted(store) && "IntersectionObserver" in window) {
     timers.delete(img);
     if (!shown.has(el) || img.src.startsWith("blob:")) return;
     img.dataset.ownColours = "";
-    if (!el.querySelector(":scope > .own-c")) el.insertAdjacentHTML("beforeend", `<span class="own-c">${t("In the set's own colours")}</span>`);
+    if (!el.querySelector(":scope > .own-c")) el.insertAdjacentHTML("beforeend", `<span class="own-c">${t("In the set's own colors")}</span>`);
   };
   const arm = el => el.querySelectorAll(".poster img[data-render]").forEach(img => {
     if (timers.has(img) || !img.getAttribute("src") || img.src.startsWith("blob:") || "ownColours" in img.dataset) return;
@@ -557,7 +557,7 @@ if (stage && store && wanted(store) && "IntersectionObserver" in window) {
   }));
   stages.forEach(s => {
     own.observe(s.el);
-    // a still given its source (or its recoloured blob) while its stage is on screen: its eight seconds start then
+    // a still given its source (or its recolored blob) while its stage is on screen: its eight seconds start then
     new MutationObserver(() => { if (shown.has(s.el)) arm(s.el); }).observe(s.el, { subtree: true, attributes: true, attributeFilter: ["src"] });
   });
 }
@@ -578,10 +578,10 @@ if (stage) {
 // Each is a loop of loops.js standing on the page (stand()), played calmly by the clock while it's the page's most
 // visible one and on screen, in the reader's design (its stand-in shows until then and after: a still of the frame it
 // starts from, src/story_posters.py's, which js/renders.js shows in the reader's design; or a drawing in the page's own
-// colours, as the Build page's explode is); given back (its WebGL with it) once it leaves the screen, and only one at a
+// colors, as the Build page's explode is); given back (its WebGL with it) once it leaves the screen, and only one at a
 // time. Held (the page's pause button: data-held and the xq:hold event), its clock stops and the stand-in shows. With
 // reduced motion, or on a slow line, it stays its stand-in, but for a reader with a design whose stand-in is a still
-// nothing recolours (the first theme's): then it comes, with reduced motion as one frame, never moving. And it plays on
+// nothing recolors (the first theme's): then it comes, with reduced motion as one frame, never moving. And it plays on
 // demand there: each one this won't move by itself is marked data-ask, which js/pause.js shows as its button, held
 // (Play the loop), from the first; played, it comes and moves until it is held again, as a video's play button did.
 {
@@ -592,8 +592,8 @@ if (stage) {
   const FPS = 24;
   let on = null, made = null, tok = 0, clock = 0;
   const vis = new Map(objs.map(el => [el, 0]));
-  // a stand-in drawn in the page's colours (no image: the Build page's explode) already wears the reader's design
-  // (a still js/renders.js recolours, data-render, is in the reader's design too, from its passes)
+  // a stand-in drawn in the page's colors (no image: the Build page's explode) already wears the reader's design
+  // (a still js/renders.js recolors, data-render, is in the reader's design too, from its passes)
   const designed = el => !!store && wanted(store) && !!el.querySelector(".poster img:not([data-render])");
   // what moves by itself, and what the reader has asked to (its button played: an xq:hold that lets go)
   const auto = el => (!slow() && !reduced) || designed(el);
@@ -617,7 +617,7 @@ if (stage) {
     const fold = el.dataset.shot === "fold";  // its pieces in their wells (the cells), as the story's
     if (fold) cells = cells || fetch((document.documentElement.dataset.root || "") + "renders/fold/cells.json").then(r => r.json())
       .catch(e => { cells = null; throw e; });
-    const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=9518eb0c3c"), look(), fold ? cells : null]);
+    const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=c1bcc098f4"), look(), fold ? cells : null]);
     if (my !== tok) return;
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");

@@ -8,7 +8,7 @@
    marks and the panel. Marks are told apart by shape, never by red against green: a ring (can move), a ring round a
    piece (can capture), a cross (not allowed), a dot and four corners (the last move: the corners on the board mean
    that and nothing else), a ring with spokes (check), an arrow (a hint; dashed for the better move).
-   Every colour is the token contract's (site.css) or a mix of it.
+   Every color is the token contract's (site.css) or a mix of it.
    ONE SCREEN, ONE DISCLOSURE MODEL. The page is the board and a compact strip, and nothing opens inline or moves the
    board. The strip's context row says one thing at a time, in a line. What explains something briefly (a piece's
    card, a move read out, a hint's why, the advisor's whole note) is a POPOVER: the board's dark card, grown from the
@@ -56,7 +56,7 @@
 /* --- the board, an object on the page ----------------------------------------------------------------------------
    Its box is the whole open board, body and all (try-moves.js VIEW), so the body is its own edge: a corner as soft as
    the print's, a one-pixel catch of light along its upper left, and its shadow on the page. The pieces lie on it with
-   theirs (play.js SHADOW, one blurred layer, coloured here), a move glides as a piece pushed across the board, and a
+   theirs (play.js SHADOW, one blurred layer, colored here), a move glides as a piece pushed across the board, and a
    taken piece lifts off onto its pile (.flyer). In 3D the model is the object, and the drawing's shadow goes. */
 .play-obj{margin:0;position:relative}
 .play-board{position:relative;width:100%;grid-area:auto}  /* not the guide card's "board" area */
@@ -149,7 +149,7 @@
 .start svg{width:15px;height:15px}
 .go .xq-note{margin:0}
 
-/* 2D / 3D and the advisor: the one toggle, labelled */
+/* 2D / 3D and the advisor: the one toggle, labeled */
 .style-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
 .style{display:inline-flex;align-items:center;gap:10px}
 .style .t{font:700 var(--fs-md)/1 var(--kai)}
@@ -200,7 +200,7 @@
   box-shadow:var(--sh-2)}
 .latest-btn svg{width:15px;height:15px}
 .latest-btn[hidden]{display:none}
-/* a move read out in the list (a phone's sheet), on the page's own colours */
+/* a move read out in the list (a phone's sheet), on the page's own colors */
 .readout.inline{background:var(--ground-2);border-radius:var(--r-md);padding:8px 12px 10px;color:var(--ink)}
 .readout.inline .say{color:var(--ink)}
 .readout.inline .say .py{color:var(--bronze)}

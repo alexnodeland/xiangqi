@@ -135,7 +135,7 @@
 .pw-say{margin:0;font-size:var(--fs-lede);max-width:34ch}
 .pw-grid.start{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}
 .start .pw-slot{width:min(100%,480px)}
-/* the well floor, close: round as the well, sunk into the page, in the case's colour with the lineage in the face's,
+/* the well floor, close: round as the well, sunk into the page, in the case's color with the lineage in the face's,
    as the tray prints it; the piece lifted from it stands beside it, its shadow on the page */
 .pw .lw-floor{width:min(100%,400px)}
 .pw .lw-stops{width:min(100%,460px)}
@@ -232,7 +232,7 @@
 @media(max-width:400px){.rm-ch{padding-inline:1px}.rm-ex button{padding:8px 8px;font-size:17px}}
 
 /* --- table talk: a ledger in the two spoken languages, each phrase as the pieces' rims set a word: Mandarin's reading
-   (bronze) over its characters, Cantonese's (warm grey) under them; a phone gives each phrase its own row */
+   (bronze) over its characters, Cantonese's (warm gray) under them; a phone gives each phrase its own row */
 .talk-in{max-width:62ch}
 table.talk{margin-top:clamp(18px,2.4vw,30px);font-size:var(--fs-body);max-width:940px}
 @media(min-width:641px){table.talk thead th:first-child{width:34%}}
@@ -381,12 +381,12 @@ table.talk .off .rd{font-size:var(--fs-sm)}
 .mg .ar{fill:none;stroke:var(--xq-accent,#dcb873);stroke-width:3.2;stroke-linejoin:round}.mg .ah{fill:var(--xq-accent,#dcb873)}
 
 /* every board (js/try-moves.js grid()) is the printed board seen from above: the body, the field, and the face's lines
-   and inscriptions (data/board-face.svg, the print's own outlines), each in its filament slot's colour */
+   and inscriptions (data/board-face.svg, the print's own outlines), each in its filament slot's color */
 :is(.try-field,.board) .body{fill:var(--xq-body,#D3B7A7)}
 :is(.try-field,.board) .face .field{fill:var(--xq-field,#6F5034)}
 :is(.try-field,.board) .face use:not(.field){fill:var(--xq-line,#F7E6DE)}
 
-/* the reader's studio design (js/design.js): a 2D board is the 3D board seen from above. The colours above are custom
+/* the reader's studio design (js/design.js): a 2D board is the 3D board seen from above. The colors above are custom
    properties on the root, whose fallbacks are the studio's first theme as the 3D board shows it (design.js
    defaultLook(), which a test holds them to). A piece is its disc, its glyph (data/tops.svg) and its rim, each its
    side's slot. site.css does the pieces and tiles that stand alone. The inscriptions the design leaves off leave the
@@ -395,7 +395,7 @@ table.talk .off .rd{font-size:var(--fs-sm)}
 :is(.try-field,.board) .glyph.red{fill:var(--xq-red-glyph,#1E1D1C)}
 :is(.try-field,.board) .disc.black{fill:var(--xq-black-disc,#1E1D1C)}
 :is(.try-field,.board) .glyph.black{fill:var(--xq-black-glyph,#F7E6DE)}
-/* a piece's rim: its body's colour from the top's disc to the piece's edge (r 38.77-46.54, 8.918 and 10.704 mm), as
+/* a piece's rim: its body's color from the top's disc to the piece's edge (r 38.77-46.54, 8.918 and 10.704 mm), as
    the printed piece's body rings its disc (try-moves.js PIECE) */
 :is(.try-field,.board) .rim{fill:none;stroke-width:7.77}
 :is(.try-field,.board) .rim.red{stroke:var(--xq-red-body,#847D48)}

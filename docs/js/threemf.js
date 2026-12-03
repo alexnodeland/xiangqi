@@ -1,9 +1,9 @@
-// A 3MF made to a studio design: the released print file with features left out and the colours chosen.
+// A 3MF made to a studio design: the released print file with features left out and the colors chosen.
 //
 // Every inscription on the set is a flush inlay, a part of its own printed in one of the file's three filament
-// slots. Leaving a feature out means printing its part in the colour around it, so the geometry never changes:
-// only each part's slot in Metadata/model_settings.config, and the slots' colours in project_settings.config.
-// Checked by slicing: with the pieces' side script and saying left out, the coupon slices with 9 colour changes
+// slots. Leaving a feature out means printing its part in the color around it, so the geometry never changes:
+// only each part's slot in Metadata/model_settings.config, and the slots' colors in project_settings.config.
+// Checked by slicing: with the pieces' side script and saying left out, the coupon slices with 9 color changes
 // instead of 69, and slot 2 keeps only the top discs (tests/threemf.test.mjs, `just studio-proof`).
 //
 // A set of tops other than the released one (js/tops.js) changes geometry, but only the tops': each piece's "top disc"
@@ -12,7 +12,7 @@
 //
 // No dependencies beyond js/tops.js: a small zip reader and writer on the platform's deflate streams, so the same
 // module runs in the browser and in Node.
-import { meshXML, topMeshes } from "./tops.js?v=51362c61ba";
+import { meshXML, topMeshes } from "./tops.js?v=a65f6111c2";
 
 // feature -> [part names in the file, the slot it prints in when left out]
 export const FEATURES = {
@@ -50,7 +50,7 @@ export function leaveOut(xml, group, features) {
   return [out, moved];
 }
 
-/** project_settings.config: the three slots' colours, as Bambu Studio shows and matches them to the AMS, and, for a
+/** project_settings.config: the three slots' colors, as Bambu Studio shows and matches them to the AMS, and, for a
  * slot given one, its filament ({id, profile, vendor} of a Bambu line, data/bambu-pla.json line_info), so Bambu Studio
  * uses that line's profile. A slot without one keeps the filament the block names. */
 export function recolour(json, colours, filaments = {}) {
@@ -211,8 +211,8 @@ export function retop(entries, forms, set) {
 
 /**
  * The released 3MF (with its three-filament project settings) made to a design.
- * group: "pieces" or "board"; colours: {1: "#rrggbb", 2: ..., 3: ...}; features: {side: false, ...} (absent = kept);
- * filaments (optional): {1: {id, profile, vendor}, ...} for slots whose colour is a catalogue colour.
+ * group: "pieces" or "board"; colors: {1: "#rrggbb", 2: ..., 3: ...}; features: {side: false, ...} (absent = kept);
+ * filaments (optional): {1: {id, profile, vendor}, ...} for slots whose color is a catalog color.
  * tops (optional, a pieces file): {set, forms: {top id: form}} for a set of tops other than the released (retop()).
  * Returns {bytes, moved, swapped}: the new file, how many parts changed slot and how many top meshes were swapped.
  */
@@ -230,6 +230,6 @@ export async function rewrite3mf(buf, group, colours, features, filaments = {}, 
       settings = true;
     }
   }
-  if (!settings) throw new Error("this 3MF has no project settings to carry colours");
+  if (!settings) throw new Error("this 3MF has no project settings to carry colors");
   return { bytes: await zip(entries), moved, swapped };
 }

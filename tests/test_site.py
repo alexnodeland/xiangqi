@@ -215,7 +215,7 @@ def test_footnotes_cite_what_was_used():
 def test_sources_are_the_footnotes_own():
     """The Sources page is generated from the footnotes' own records (src/refs.py, written into sources.html by
     src/i18n.py): the page holds exactly what the generator writes, every link in it is a source's home from
-    refs.SOURCES, the remix's licence is among them, and every source a footnote cites has its entry on each language's
+    refs.SOURCES, the remix's license is among them, and every source a footnote cites has its entry on each language's
     page, which the footnote's card in the guide links to."""
     import json
     import sys
@@ -289,7 +289,7 @@ NOT_SHOWN = {"": re.compile(r"(_zh|_zh_hans|_yue|^zh_hans|^zh_hant)$"),
 def test_fonts_are_subsets_of_what_the_pages_show():
     """The fonts are Google Fonts subsets of exactly what each language can show (src/i18n.py, the css2 API's text=):
     a character left out would draw in a fallback font. Every character of the page, of the scripts and stylesheets,
-    and of the data the page renders is in its subset, and every link stays short enough for the API to honour."""
+    and of the data the page renders is in its subset, and every link stays short enough for the API to honor."""
     import html as htmllib
     import json
     import unicodedata
@@ -451,7 +451,7 @@ def test_play_page_has_the_advisor():
 
 def test_vendored_engine_is_unmodified_and_loads_only_for_a_game():
     """The play page's computer opponent, XQWLight (GPL-2.0-or-later), is served exactly as published: every file
-    matches the size and SHA-256 its README lists, and the licence is beside it. Only the play page's worker loads it,
+    matches the size and SHA-256 its README lists, and the license is beside it. Only the play page's worker loads it,
     only the play page's script starts that worker, and only the play pages load that script."""
     import hashlib
 

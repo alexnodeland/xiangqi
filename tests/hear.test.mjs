@@ -9,7 +9,7 @@ const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const TERMS = read("docs/js/terms.js"), CC = read("docs/js/charcard.js");
 const block = TERMS.slice(TERMS.indexOf("window.XQ_HEAR = (() => {"), TERMS.indexOf("\n})();", TERMS.indexOf("window.XQ_HEAR = (() => {")) + 6);
 
-// the module, run against a stand-in window: its voices, what it spoke, what it cancelled
+// the module, run against a stand-in window: its voices, what it spoke, what it canceled
 function hear(voices, T = {}, clips = null, say = SAY) {
   const log = [], listeners = {};
   const S = { speaking: false, pending: false, getVoices: () => voices,

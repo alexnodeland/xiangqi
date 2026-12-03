@@ -19,7 +19,7 @@ def size(png):
 
 
 def test_icon_is_the_first_themes_black_chariot():
-    """The favicon is the piece as the site draws it: the glyph from docs/data/tops.svg, the first theme's colours."""
+    """The favicon is the piece as the site draws it: the glyph from docs/data/tops.svg, the first theme's colors."""
     assert (DOCS / "img" / "icon.svg").read_text(encoding="utf-8") == icons.svg(), "run `just i18n`"
     body, disc, glyph = icons.colours()
     assert (body, disc, glyph) == ("#847D48", "#1E1D1C", "#F7E6DE")

@@ -4,7 +4,7 @@
 // "oldest" is the set every released file and every page carries. A set's top that differs from a piece's own is a
 // form, its character and script, shipped once as models/tops/<script>-<code point>.json by src/top_sets.py: the
 // glyph's and the disc's top faces as FreeCAD meshed them for print (src/piece_top.py, the released tops' own
-// construction), in micrometres in the piece's frame, each number kept as its difference from the one before. A top
+// construction), in micrometers in the piece's frame, each number kept as its difference from the one before. A top
 // is a prism, so prism() makes the whole closed mesh from that face: the face at the piece's top, the same face turned
 // over on the recess floor, and a wall down each edge of its outline, as src/top_sets.py made and checked it. Pure: no
 // page touched, so node runs it too (tests/tops.test.mjs).
@@ -28,7 +28,7 @@ export function swaps(sets, set) {
 const undelta = (v, stride) => { const out = v.slice(); for (let i = stride; i < out.length; i++) out[i] += out[i - stride]; return out; };
 
 /**
- * The closed mesh of one part of a top ({p, t}: its top face's points, x y in micrometres, and triangles) between the
+ * The closed mesh of one part of a top ({p, t}: its top face's points, x y in micrometers, and triangles) between the
  * recess floor z0 and the top face z1 (mm). Returns {positions: [x, y, z, …] mm, triangles: [a, b, c, …]}, every
  * triangle counter-clockwise seen from outside.
  */
@@ -88,7 +88,7 @@ export function closed({ triangles }) {
   return true;
 }
 
-/** A closed mesh's volume in cubic millimetres (positive when wound outward). */
+/** A closed mesh's volume in cubic millimeters (positive when wound outward). */
 export function volume({ positions: P, triangles: T }) {
   let v = 0;
   for (let k = 0; k < T.length; k += 3) {

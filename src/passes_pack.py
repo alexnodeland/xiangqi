@@ -9,7 +9,7 @@
 DIR is render/passes.py's folder for the shot, or src/story_posters.py's (the live renderer's passes,
 src/live_passes.js). Writes docs/renders/<shot>/: the light passes as 8-bit WebP (x -> sqrt(x / (1 + x)), so the
 bright end keeps its steps), the slot and inscription masks as lossless WebP (and the coverage, for a shot the site
-lays on a flat colour or one that stands on the page with its alpha), the view transform as a LUT, and manifest.json;
+lays on a flat color or one that stands on the page with its alpha), the view transform as a LUT, and manifest.json;
 then rebuilds the shot offline the way docs/js/renders.js does, in the script's own materials, the studio's first
 theme and a strongly different design (with and without inscriptions left off), and scores each against the
 renderer's own picture of it (CIEDE2000 mean and 95th percentile, SSIM), losslessly and from the shipped files; and
@@ -37,7 +37,7 @@ STUDIO = json.load(open(os.path.join(ROOT, "data", "studio.json")))
 DESIGNS = json.load(open(os.path.join(ROOT, "render", "designs.json")))
 SLOTS = ["board1", "board2", "board3", "red1", "red2", "red3", "black1", "black2", "black3"]
 FEATURES = ["side", "saying", "river", "palace", "numbers", "talk", "lineage", "guide"]
-ROUGH = (0.26, 0.5, 0.88)  # the glossy passes: the catalogue's extremes, and PLA Basic's own roughness
+ROUGH = (0.26, 0.5, 0.88)  # the glossy passes: the catalog's extremes, and PLA Basic's own roughness
 NAMES = {
     "Diffuse Direct": "DiffDir",
     "Diffuse Indirect": "DiffInd",
@@ -175,8 +175,8 @@ def masks_with(slots, feat, off):
 
 
 def gloss_at(gl, rough):
-    """The glossy light and colour at a roughness: piecewise linear between the passes at ROUGH (clamped at the ends,
-    which are the catalogue's own extremes)."""
+    """The glossy light and color at a roughness: piecewise linear between the passes at ROUGH (clamped at the ends,
+    which are the catalog's own extremes)."""
     r = float(np.clip(rough, ROUGH[0], ROUGH[-1]))
     k = 0 if r <= ROUGH[1] else 1
     t = (r - ROUGH[k]) / (ROUGH[k + 1] - ROUGH[k])
@@ -214,7 +214,7 @@ def webp(arr, lossless=False):
 
 def load8(path, size=None):
     im = Image.open(path)
-    if im.mode == "RGBA" and ON:  # laid on the flat colour as src/site_assets.py lays it (or, scored, on a ground)
+    if im.mode == "RGBA" and ON:  # laid on the flat color as src/site_assets.py lays it (or, scored, on a ground)
         bg = Image.new("RGBA", im.size, ON)
         im = Image.alpha_composite(bg, im)
     im = im.convert("RGB")
@@ -222,7 +222,7 @@ def load8(path, size=None):
 
 
 def view(lin, alpha):
-    """Blender's view transform; for a shot laid on a flat colour, the coverage unpremultiplied and laid on it, in
+    """Blender's view transform; for a shot laid on a flat color, the coverage unpremultiplied and laid on it, in
     display values as src/site_assets.py does."""
     if not ON:
         return to8(lut(lin))

@@ -45,7 +45,7 @@ def test_sheet_is_the_built_face():
 
 
 def test_sheet_is_faithful_and_small():
-    """Within a few hundredths of a millimetre of the print (well under a pixel on the largest board the site draws),
+    """Within a few hundredths of a millimeter of the print (well under a pixel on the largest board the site draws),
     and light enough for a phone."""
     f = face()
     assert fw.deviation(f) <= fw.TOL_MM + 0.0072  # the tolerance, and rounding to the hundredth (half of its diagonal)
@@ -53,7 +53,7 @@ def test_sheet_is_faithful_and_small():
 
 
 def test_sheet_parts_are_the_studios():
-    """Every part is one the studio prints, in the slot the page colours it by: the field in slot 2, the lines and the
+    """Every part is one the studio prints, in the slot the page colors it by: the field in slot 2, the lines and the
     inscriptions in slot 3, and the inscriptions are exactly the features the studio can leave off the face."""
     studio = json.loads((ROOT / "data" / "studio.json").read_text(encoding="utf-8"))
     ids = re.findall(r'<g id="([a-z]+)">', SHEET)
@@ -172,7 +172,7 @@ def test_forms_are_the_built_forms():
 
 def test_forms_are_traced_and_attested():
     """Every ancient form on the sheet is a public-domain tracing ref/glyphs/SOURCES.md records, and the hero's are 象
-    as oracle bone, bronze and seal; the kaishu is the site's own font, its one glyph kept with its licence."""
+    as oracle bone, bronze and seal; the kaishu is the site's own font, its one glyph kept with its license."""
     rows = (ROOT / "ref" / "glyphs" / "SOURCES.md").read_text(encoding="utf-8").splitlines()
     found = re.findall(r'<path id="f-([a-z-]+)" data-char="(.)" data-script="([a-z]+)" data-use="([a-z]+)"', FORMS)
     assert found

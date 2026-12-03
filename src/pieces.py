@@ -7,11 +7,11 @@ Side: simplified character, Mandarin pinyin, traditional character, Cantonese Jy
 Run headless from the project root:
     /Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd src/pieces.py
 
-The side text is a flush inlay 0.8 mm deep in the piece's own face colour (white on red's pieces,
+The side text is a flush inlay 0.8 mm deep in the piece's own face color (white on red's pieces,
 black on black's), so it adds no new filament to the plate.
 
 The bronze body is rebuilt as clean CAD from measurements of the original mesh (same profile,
-magnet pocket and top recess, checked by volume). Writes out/pieces/*.3mf (one per plate, colours
+magnet pocket and top recess, checked by volume). Writes out/pieces/*.3mf (one per plate, colors
 pre-assigned), per-variant STEP/STL, and out/pieces/report.json.
 """
 
@@ -41,7 +41,7 @@ FONT_TC = os.path.join(ROOT, "fonts", "NotoSansTC-Bold.otf")
 # Body, measured from the original PieceBody mesh (src/probe_piece*.py)
 # ---------------------------------------------------------------------------
 R_EQ = 10.704  # radius at the equator, z = 0
-R_BARREL = 22.41  # profile arc radius: the side is very slightly barrelled
+R_BARREL = 22.41  # profile arc radius: the side is very slightly barreled
 FILLET = 1.0  # top and bottom outer edges
 Z0, Z1 = -4.5, 4.5  # 9.0 tall
 MAG_R, MAG_TOP, MAG_CH = 2.05, 1.5, 0.5  # 4 x 6 mm magnet pocket from the bottom, 0.5 chamfer at the mouth
@@ -51,13 +51,13 @@ MESH_BODY_VOL = 2798.8  # volume of the original body mesh
 # ---------------------------------------------------------------------------
 # Side text
 # ---------------------------------------------------------------------------
-INLAY_D = 0.8  # radial depth of the colour inlay (two 0.4 mm lines)
+INLAY_D = 0.8  # radial depth of the color inlay (two 0.4 mm lines)
 CJK_INK_H = 5.4  # tallest character's ink height
 PINYIN_CAP = 3.7  # pinyin cap height (FreeCAD's ShapeString Size is the cap height); x-height about 2.8 mm
 BAND = 2.95  # every glyph stays within |z| <= BAND, clear of the edge fillets (they start at |z| = 3.66)
 NOZZLE = 0.2  # the pieces print with 0.2 mm hotends (a matched pair on the X2D)
 MIN_STROKE = 0.25  # strokes thinner than this would be under about one 0.2 mm line
-LABEL_GAP_MIN = 2.5  # mm of bare bronze between neighbouring labels around the side
+LABEL_GAP_MIN = 2.5  # mm of bare bronze between neighboring labels around the side
 
 # filaments, as in the original project: 1 bronze body, 2 off-white, 3 black
 F_BODY, F_WHITE, F_BLACK = 1, 2, 3
@@ -72,7 +72,7 @@ DATA = json.load(open(os.path.join(ROOT, "data", "set.json"), encoding="utf-8"))
 PIECES = {p["kind"]: {side: (p[side]["simp"], p[side]["trad"], p[side]["pinyin"], p[side]["jyutping"])
                       for side in ("red", "black")} for p in DATA["pieces"]}
 COUNT = {"General": 1, "Advisor": 2, "Elephant": 2, "Chariot": 2, "Horse": 2, "Canon": 2, "Soldier": 5}
-# the test print: hardest characters (將 傌 俥), all four tone marks, both text colours
+# the test print: hardest characters (將 傌 俥), all four tone marks, both text colors
 COUPON = [("black", "General"), ("red", "Horse"), ("red", "Chariot"), ("black", "Soldier")]
 # faces per syllable in Noto Sans CJK: i/j carry a dot, a pinyin tone mark is its own face, a Jyutping tone
 # number is one face (so a missing mark or number shows up as a wrong count)
@@ -166,14 +166,14 @@ def compound_bb(faces):
 all_chars = {c for p in PIECES.values() for s in p.values() for c in s[:2]}
 probe = max(compound_bb(glyph_faces(c, FONT_TC if c in "帥將俥車傌馬砲" else FONT_SC, 10.0)).YLength for c in all_chars)
 CJK_SIZE = 10.0 * CJK_INK_H / probe
-# one baseline for every syllable (ShapeString puts it at y = 0): centre the span from the lowest
+# one baseline for every syllable (ShapeString puts it at y = 0): center the span from the lowest
 # descender to the highest tone mark on z = 0, so jiàng and mǎ share a baseline
 _ext = [compound_bb(glyph_faces(s, FONT_SC, PINYIN_CAP)) for s in ROMAN_FACES]
 PINYIN_BASE = -(min(b.YMin for b in _ext) + max(b.YMax for b in _ext)) / 2
 
 
 def element(text, font, size, cjk):
-    """Faces of one label, centred horizontally on x = 0 and vertically on z = 0 (in the XY plane)."""
+    """Faces of one label, centered horizontally on x = 0 and vertically on z = 0 (in the XY plane)."""
     faces = glyph_faces(text, font, size)
     bb = compound_bb(faces)
     dy = -(bb.YMin + bb.YMax) / 2 if cjk else PINYIN_BASE
@@ -186,7 +186,7 @@ RES = 0.02  # raster pitch for the stroke-width check, mm
 
 
 def raster(face):
-    """Even-odd fill of the face's discretised outlines on a RES grid (pixel centres), padded."""
+    """Even-odd fill of the face's discretized outlines on a RES grid (pixel centers), padded."""
     bb = face.BoundBox
     pad = MIN_STROKE
     xs = np.arange(bb.XMin - pad, bb.XMax + pad, RES) + RES / 2
@@ -242,7 +242,7 @@ def build_variant(side, kind):
     gap = (circ - sum(widths)) / len(widths)  # equal bronze gaps between the four labels
     check("labels_fit_around: %s %s" % (side, kind), gap >= LABEL_GAP_MIN,
           "gap %.1f mm (labels %.1f of %.1f mm)" % (gap, sum(widths), circ))
-    slots, s = [], 0.0  # the simplified character is centred on angle 0 (facing -y)
+    slots, s = [], 0.0  # the simplified character is centered on angle 0 (facing -y)
     for i, w in enumerate(widths):
         if i:
             s += widths[i - 1] / 2 + gap + w / 2
@@ -274,7 +274,7 @@ def build_variant(side, kind):
 
 
 # ---------------------------------------------------------------------------
-# the top: ancient glyph (icon colour) inlaid flush in the disc (disc colour), filling the 1 mm recess
+# the top: ancient glyph (icon color) inlaid flush in the disc (disc color), filling the 1 mm recess
 # ---------------------------------------------------------------------------
 def top_parts(side, kind):
     """src/piece_top.py's construction and checks, which the studio's other sets of tops share (src/top_sets.py)."""
@@ -292,7 +292,7 @@ def top_parts(side, kind):
 SAYINGS = {(side, p["kind"]): p[side]["saying"]["text"] for p in DATA["pieces"] for side in ("red", "black")}
 COIN_RIM, COIN_RIM_W = 9.1, 0.5  # outer rim ring (the flat underside ends at r 9.4)
 COIN_SQ, COIN_SQ_W = 3.3, 0.5  # square frame round the magnet (its chamfered mouth is r 2.55)
-COIN_CHAR_R, COIN_CHAR_H = 6.05, 4.1  # character centres, ink height
+COIN_CHAR_R, COIN_CHAR_H = 6.05, 4.1  # character centers, ink height
 BOTTOM_T = 0.4  # two layers; the underside prints last (pieces print top face down)
 
 

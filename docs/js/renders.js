@@ -1,17 +1,17 @@
 // The set's Blender renders in the reader's studio design. A picture marked data-render="<shot>" is rebuilt from the
 // shot's passes (docs/renders/<shot>/, made by render/passes.py and src/passes_pack.py): for each filament slot, the
-// design's colour times the diffuse light (less the metal's share), plus the glossy light at the slot's roughness
-// (piecewise between passes at 0.26, 0.5 and 0.88) times its colour, tinted toward the colour by the metalness, as the
+// design's color times the diffuse light (less the metal's share), plus the glossy light at the slot's roughness
+// (piecewise between passes at 0.26, 0.5 and 0.88) times its color, tinted toward the color by the metalness, as the
 // studio's finishes; the table keeps the render's own light; an inscription the design leaves off moves into the slot
-// around it; then Blender's own view transform, as a LUT (and, for a shot the site lays on a flat colour, the render's
+// around it; then Blender's own view transform, as a LUT (and, for a shot the site lays on a flat color, the render's
 // coverage laid on it). One WebGL2 context for the page, a texture upload per idle moment, the result kept in Cache
 // Storage by design and shot, so another page or a later visit shows it at once.
 // A picture crossfades in place (an overlay for the fade, removed after): its box, alt text and place in the layout
 // never change. A loop marked data-render="<loop>" shows the still of its key frame as its poster, its video held back
-// (nothing downloads or plays), and a live loop (js/loops.js) takes over from it in the reader's colours.
+// (nothing downloads or plays), and a live loop (js/loops.js) takes over from it in the reader's colors.
 // "Show the original" (the note beside the pictures), or no design, puts every original back, the videos with them. Loaded by js/terms.js, only with a design of the
 // reader's own, or for every visitor once RENDERS_FOR_ALL there is true.
-import { load, materials, parse, start as designStart, state } from "./design.js?v=c2b3223df3";
+import { load, materials, parse, start as designStart, state } from "./design.js?v=9ae36284b0";
 
 const ROOT = document.documentElement.dataset.root || "";
 const CACHE = "xq-renders-1";
@@ -30,7 +30,7 @@ uniform sampler2D tDiff, tBg, tGl0, tGl1, tGl2, tGc0, tGc1, tGc2, tSb, tSr, tSk,
 uniform sampler3D tLut; uniform float lutN, lutLo, lutHi;
 uniform vec3 alb[9]; uniform float rough[9], metal[9], off[8];
 uniform vec3 R;  // the glossy passes' roughnesses
-uniform vec4 flatColour;  // the flat colour a shot is laid on (display values; a = 1), or none (a = 0): not "flat", which
+uniform vec4 flatColour;  // the flat color a shot is laid on (display values; a = 1), or none (a = 0): not "flat", which
                           // GLSL ES 3.00 reserves (an interpolation qualifier), and the shader wouldn't compile
 uniform float keepAlpha;  // a shot that stands on the page (render/objects.py's): its coverage kept as the picture's alpha
 vec3 dec(vec3 y) { vec3 v = y * y; return v / max(1.0 - v, vec3(1e-4)); }
@@ -63,7 +63,7 @@ void main() {
     vec3 g = rr <= R.y ? mix(g0, g1, t) : mix(g1, g2, t), gc = rr <= R.y ? mix(c0, c1, t) : mix(c1, c2, t);
     col += w * (alb[i] * diff * (1.0 - metal[i]) + g * ((1.0 - metal[i]) * gc + metal[i] * alb[i]));
   }
-  if (flatColour.a > 0.5) {  // the render's coverage (its light premultiplied by it), laid on the colour as the site does
+  if (flatColour.a > 0.5) {  // the render's coverage (its light premultiplied by it), laid on the color as the site does
     float a = clamp(texture(tAlpha, uv).r, 0.0, 1.0);
     o = vec4(view(col / max(a, 1e-4)) * a + flatColour.rgb * (1.0 - a), 1.0);
   } else if (keepAlpha > 0.5) {  // an object on the page: its own light, unpremultiplied, and its coverage
@@ -215,12 +215,12 @@ const loopsShown = new Map();  // video -> {poster, dataPoster, controls, url}
 // the loops played live over their still (js/loops.js, three.js and the set's models, loaded only as such a loop nears
 // the screen; js/terms.js gives the page three.js's import map for them); the others stay stills. The fold, the flyover
 // and the settling set aren't videos any more: they stand on the Build page (.obj[data-shot], js/story.js), their
-// stills recoloured here as any other (obj-<loop>). Nor the explode: loops.js's is the piece as printed now (story.js
+// stills recolored here as any other (obj-<loop>). Nor the explode: loops.js's is the piece as printed now (story.js
 // stands it), and the video's, animate.py's earlier one, would turn into it as it went live
 export const LIVE = new Set(["anatomy-side"]);
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let loops = null;
-const liveLoops = () => loops || (loops = import("./loops.js?v=9518eb0c3c").catch(e => { loops = null; throw e; }));  // not kept if it fails
+const liveLoops = () => loops || (loops = import("./loops.js?v=c1bcc098f4").catch(e => { loops = null; throw e; }));  // not kept if it fails
 
 function still(v, url) {
   let s = loopsShown.get(v);
@@ -242,11 +242,11 @@ function unstill(v, s) {
 }
 
 // --- the note ------------------------------------------------------------------------------------------------------
-// "Shown in your studio colours. Change them · Show the original": the guide's own note (its markup, its translation),
+// "Shown in your studio colors. Change them · Show the original": the guide's own note (its markup, its translation),
 // put beside the page's first pictures when the first render shows, unless their section has a note of its own: in
 // that picture's figure, below its caption; after a grid of pictures (the guide's piece views); or in the picture's
 // own box. design.js shows it only with a design and handles its buttons, as on every page.
-const NOTE = '<span class="xq-now">Shown in your studio colours. <a href="studio.html">Change them</a> · <button type="button" class="xq-toggle">Show the original</button></span><span class="xq-was">Shown in the original colours. <button type="button" class="xq-toggle">Show your studio colours</button></span>';
+const NOTE = '<span class="xq-now">Shown in your studio colors. <a href="studio.html">Change them</a> · <button type="button" class="xq-toggle">Show the original</button></span><span class="xq-was">Shown in the original colors. <button type="button" class="xq-toggle">Show your studio colors</button></span>';
 function note() {
   // the first picture of the set the page shows (not a download's thumbnail, whose list item is about its file)
   const marked = [...document.querySelectorAll("[data-render]")].filter(el => !el.closest(".story-obj"));  // the story's stage: no room for one
@@ -365,7 +365,7 @@ function show(key, mats, off) {
   });
 }
 // a still the page hasn't asked for yet (the landing page's story keeps each state's still in data-src until its stage
-// nears that state: js/story.js): recoloured only once the page gives it its source, so a stage of stills stacked in one
+// nears that state: js/story.js): recolored only once the page gives it its source, so a stage of stills stacked in one
 // box isn't rebuilt all at once
 const asked = new WeakSet();
 function wanted(img) {

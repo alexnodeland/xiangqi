@@ -1,6 +1,6 @@
 """The site's pictures of objects standing on the page (render/objects.py's stills): for each shot, the object alone
 as an alpha WebP (docs/img/obj/<shot>.webp) and its shadow as a mask (<shot>-shadow.webp: black, its alpha the shadow's
-strength, a CSS mask as every browser takes one), which site.css fills with --obj-shade, the colour the live
+strength, a CSS mask as every browser takes one), which site.css fills with --obj-shade, the color the live
 views' shadow catchers take. The shadow is what the catcher added: where the object alone leaves the picture clear,
 the full render's coverage over it.
 

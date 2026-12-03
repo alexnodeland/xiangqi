@@ -1,4 +1,4 @@
-"""The site's visual system holds together: every colour comes from site.css's token block (or a page's own documented
+"""The site's visual system holds together: every color comes from site.css's token block (or a page's own documented
 token block), every section head carries the shared mark, every interactive element keeps a visible focus ring, and
 every dismissible panel closes the same way."""
 
@@ -12,12 +12,12 @@ PAGES = ["index.html", "guide.html", "learn-pieces.html", "learn-reading.html", 
          "learn-talk.html", "play.html", "studio.html", "print.html",
          "rules-card.html", "sources.html", "404.html"]
 
-# raw colours allowed outside a token block, each with its reason
+# raw colors allowed outside a token block, each with its reason
 ALLOW = {
     # the studio's first theme on a piece standing alone: literal, held to design.js defaultLook() by
     # tests/pieces-alone.test.mjs (a var() fallback would be the same value)
     "site.css": {"#F7E6DE", "#1E1D1C", "#847D48"},
-    # the custom colour well: every hue round a circle, a picture of choice rather than a colour of the site
+    # the custom color well: every hue round a circle, a picture of choice rather than a color of the site
     "studio.css": {"#e05050", "#e0c050", "#50c070", "#50a0e0", "#9060d0"},
     # the printed card on paper: its frame's cut line and the table rule, fixed for print
     "card.css": {"#cdbfa9", "#b3a792", "#fff"},
@@ -39,7 +39,7 @@ def strip_tokens(name, css):
 def test_colours_come_from_the_tokens():
     for f in ("site.css", "guide.css", "play.css", "studio.css", "card.css", "sources.css"):
         left = set(COLOUR.findall(strip_tokens(f, (CSS / f).read_text(encoding="utf-8")))) - ALLOW.get(f, set())
-        assert not left, "%s: raw colours outside the tokens: %s" % (f, sorted(left))
+        assert not left, "%s: raw colors outside the tokens: %s" % (f, sorted(left))
 
 
 def test_every_token_is_used():
@@ -72,7 +72,7 @@ def test_every_section_head_carries_the_mark():
             assert 'class="say mark' in head, "%s: a section head without its mark: %s" % (page, head[:120])
         for cls, sect in re.findall(r'<section class="(band[^"]*)"[^>]*>(.*?)</section>', html, flags=re.S):
             h = re.search(r"<h2[ >]", sect)
-            # (the studio's panels name its controls: "Look at", "Colours"; they head panels, not sections; a Learn
+            # (the studio's panels name its controls: "Look at", "Colors"; they head panels, not sections; a Learn
             # chapter's band is the body of a page whose head carries the chapter's mark, and its h2s are its parts)
             bare = h and "class=\"head" not in sect[:h.start()] and "studioband" not in cls and " lc " not in cls + " "
             assert not bare, "%s: a band's h2 outside a .head: %s" % (page, sect[h.start():h.start() + 80])

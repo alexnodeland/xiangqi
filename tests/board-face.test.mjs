@@ -47,7 +47,7 @@ test("every point lies where the 3D board's lies, as a share of the same box", (
   }
   // the 3D board's straight-down view scales the same box by the same board (play3d.js topPose)
   assert.match(read("docs/js/play3d.js"), /perMetre = Math\.min\(w \/ \(2 \* BOARD\.x\), h \/ \(2 \* BOARD\.z\)\)/);
-  // and the face's millimetres land on the points: the sheet's frame (y up, fold line at 0) under grid()'s transform
+  // and the face's millimeters land on the points: the sheet's frame (y up, fold line at 0) under grid()'s transform
   const svg = TM.grid(), [, k] = svg.match(/<g transform="matrix\(([\d.e-]+) 0 0 -[\d.e-]+ 460 568\)">/);
   for (let x = 0; x <= 8; x++) for (let y = 0; y <= 9; y++) {
     const mm = { x: (x - 4) * 23, y: (4.5 - y) * 23 };  // red's half (y 5-9) is y < 0, the face's half A
@@ -68,7 +68,7 @@ test("grid() draws the body, the field and every part of the printed face, from 
   // the layers the pages draw into, over the face
   assert.match(svg, /<\/g>\n<g class="under"><\/g><g class="pcs"><\/g><g class="over"><\/g>$/);
   assert.doesNotMatch(svg, /NaN|undefined|<text/);
-  // turned round for black at the bottom, about the board's centre (the point between the two middle ranks)
+  // turned round for black at the bottom, about the board's center (the point between the two middle ranks)
   assert.doesNotMatch(svg, /rotate\(/);
   assert.match(TM.grid(true), /<g class="face" transform="rotate\(180 460 568\)">/);
   assert.equal((TM.Y(4) + TM.Y(5)) / 2, 568);
@@ -86,7 +86,7 @@ test("the sheet holds every part grid() draws, each a feature the studio prints 
     const g = SHEET.match(new RegExp(`<g id="${id}">(.*?)</g>`))[1];
     assert.deepEqual([...g.matchAll(/<path class="([ab])" fill-rule="evenodd" d="M[-\d]/g)].map(m => m[1]), ["a", "b"], id);
   }
-  assert.doesNotMatch(SHEET, /\bfill=|stroke|style=/, "the page gives the colours");
+  assert.doesNotMatch(SHEET, /\bfill=|stroke|style=/, "the page gives the colors");
 });
 
 test("each inscription leaves every 2D board when the design leaves it out, as on the 3D board", () => {
@@ -102,7 +102,7 @@ test("each inscription leaves every 2D board when the design leaves it out, as o
   // features not on the face (the tray's lineage, the lid's guide, the pieces') leave the boards alone
   const l = D.resolve("d=1&board=10104.10100.10101&red=13405.10401.10205&black=10604.11602.10100&off=lineage.guide.side.saying", STUDIO, CATALOGUE);
   assert.doesNotMatch(l.cls, /xq-no-/);
-  // and every part takes its slot's colour: body slot 1, field slot 2, the rest slot 3
+  // and every part takes its slot's color: body slot 1, field slot 2, the rest slot 3
   assert.match(css, /:is\(\.try-field,\.board\) \.body\{fill:var\(--xq-body,/);
   assert.match(css, /:is\(\.try-field,\.board\) \.face \.field\{fill:var\(--xq-field,/);
   assert.match(css, /:is\(\.try-field,\.board\) \.face use:not\(\.field\)\{fill:var\(--xq-line,/);
@@ -117,7 +117,7 @@ test("a piece on a board is the printed piece from above: its disc, its glyph as
   assert.ok(Math.abs(TM.PIECE.r - edge * TM.MM) < 0.01 && Math.abs(TM.PIECE.disc - recess * TM.MM) < 0.01);
   const svg = TM.piece({ side: "red", kind: "cannon" }, 160, 218);
   assert.match(svg, new RegExp(`^<circle class="disc red" cx="160" cy="218" r="${TM.PIECE.disc}"/>`));
-  // the glyph is the sheet's, in its millimetres (y up) centred on the point
+  // the glyph is the sheet's, in its millimeters (y up) centered on the point
   const [, href, k] = svg.match(/<use class="glyph red" href="([^"]+)" transform="matrix\(([\d.e-]+) 0 0 -[\d.e-]+ 160 218\)"\/>/);
   assert.equal(href, TM.TOPS + "#red-canon");
   assert.ok(Math.abs(+k * 100 - TM.MM) < 1e-9);
@@ -125,7 +125,7 @@ test("a piece on a board is the printed piece from above: its disc, its glyph as
   for (const side of ["red", "black"]) for (const kind of ["general", "advisor", "elephant", "horse", "chariot", "cannon", "soldier"]) {
     assert.match(TOPS, new RegExp(`<g id="${TM.topId({ side, kind })}"><path class="a" fill-rule="evenodd" d="M`));
   }
-  assert.doesNotMatch(TOPS, /\bfill=|stroke|style=/, "the page gives the colours");
+  assert.doesNotMatch(TOPS, /\bfill=|stroke|style=/, "the page gives the colors");
   const [, r] = svg.match(/<circle class="rim red" cx="160" cy="218" r="([\d.]+)"\/>/);
   const band = +read("docs/css/guide.css").match(/:is\(\.try-field,\.board\) \.rim\{fill:none;stroke-width:([\d.]+)\}/)[1];
   assert.ok(Math.abs(+r - band / 2 - TM.PIECE.disc) < 0.01 && Math.abs(+r + band / 2 - TM.PIECE.r) < 0.01, `${r} ± ${band / 2}`);

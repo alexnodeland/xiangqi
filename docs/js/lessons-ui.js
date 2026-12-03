@@ -7,8 +7,8 @@
 // Every word goes through t() with a literal string (tests/moves.test.mjs checks each has its translation); what a
 // character says is the play page's own wording (play.js gloss()), word for word, with the reader sitting at red
 // (tests/lessons.test.mjs checks the words are still play.js's).
-import * as TM from "./try-moves.js?v=bc0613ce5f";
-import { EXAMPLES, VALUE, example, opening, record, tipBoard, track } from "./lessons.js?v=6ccbe5ce55";
+import * as TM from "./try-moves.js?v=226a427a61";
+import { EXAMPLES, VALUE, example, opening, record, tipBoard, track } from "./lessons.js?v=28a821aef9";
 
 const { ROOT, LANG, EN, NUM, NAME, REDUCE, t, fill, esc, X, Y, grid, arrow, MARK } = TM;
 const HANS = LANG === "zh-Hans", ZH = HANS ? "zh-Hans" : "zh-Hant";
@@ -49,7 +49,7 @@ const LINE = {
 const WAY = { forward: "進", back: "退", across: "平" };
 
 // the board's box, and where each side's file numbers are printed: behind its back rank, halfway between the last rank
-// line's outer edge and the field's (src/boardface.py FAR_C: (103.5 + 0.8 + 115.5) / 2 mm from the face's centre,
+// line's outer edge and the field's (src/boardface.py FAR_C: (103.5 + 0.8 + 115.5) / 2 mm from the face's center,
 // (460, 568)); the lesson draws its own numbers there, so they show even when a design leaves the board's out
 const VB = TM.VIEWBOX, FAR_C = 109.9;
 const edge = side => 568 + (side === "red" ? 1 : -1) * FAR_C * TM.MM;
@@ -176,7 +176,7 @@ function wire() {
 const sb = document.getElementById("sb");
 const cap = s => (EN ? s[0].toUpperCase() + s.slice(1) : s);
 
-// one position with its marks: arrows as the play page draws a line's (under the pieces, from the piece's centre, each
+// one position with its marks: arrows as the play page draws a line's (under the pieces, from the piece's center, each
 // numbered partway along), and the lid's symbols
 function sbDraw(b, label) {
   const field = sb.querySelector(".sb-field");

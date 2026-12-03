@@ -12,9 +12,9 @@ source. Read `README.md` for what it is and `PRINTING.md` for the print and tech
 | `just top-sets` | FreeCAD | the studio's other sets of tops (`out/glyphs/tops/<set>/`, from `just art`) → one print-mesh file per form, `docs/models/tops/<script>-<code point>.json` (checked in), through `src/piece_top.py`, the released tops' own construction; ~2.5 min |
 | `just board` | FreeCAD | the folding board + hinge coupon → `out/board/`; ~15 min (fold sweep, booleans) |
 | `just render` / `animate` / `site` | Blender + ffmpeg | renders, loops (MP4/GIF) and glTF models → `render/`, `docs/` |
-| `just fallbacks` | python | `out/fallback/`: the 3MFs with a three-filament project block in the set's Bambu colours (what the studio starts from) |
+| `just fallbacks` | python | `out/fallback/`: the 3MFs with a three-filament project block in the set's Bambu colors (what the studio starts from) |
 | `just presets` / `studio-proof` | Bambu Studio CLI | X2D presets flattened from the app's own profiles → `out/x2d/`; the studio's 3MFs sliced against the released ones |
-| `just colours` | uv script | Bambu Studio's colour table → `data/bambu-pla.json` (checked in: CI has no Bambu Studio) |
+| `just colours` | uv script | Bambu Studio's color table → `data/bambu-pla.json` (checked in: CI has no Bambu Studio) |
 | `just spelling` / `spelling-check` | python | British spellings to American, in place (then `just art`, `just i18n`) / the gate in `just check` |
 | `just check` | ruff + pytest + node | what CI runs; also gates on `out/*/report.json` and `out/fallback/` when present |
 | `just release vX.Y.Z` | gh | `src/package_release.py` refuses on any failed build check |
@@ -73,19 +73,19 @@ site use the custom domain, and `tests/test_site.py` holds that.
   passes: give it `class="t"`.
 - **The model studio** (`docs/studio.html`, `docs/js/studio.js`) reads `data/studio.json` (which mesh prints in
   which filament slot, what each inscription checkbox changes, the themes by Bambu product code) and
-  `data/bambu-pla.json` (Bambu Studio's own colour table); `just i18n` copies both into `docs/data/`.
-  `tests/test_studio.py` holds the themes to the catalogue (and to 3:1 contrast for every inlay) and the mesh names
-  to the models. A catalogue colour is its code, never its hex: several share one (Jade White and Ivory White are
+  `data/bambu-pla.json` (Bambu Studio's own color table); `just i18n` copies both into `docs/data/`.
+  `tests/test_studio.py` holds the themes to the catalog (and to 3:1 contrast for every inlay) and the mesh names
+  to the models. A catalog color is its code, never its hex: several share one (Jade White and Ivory White are
   both #FFFFFF).
   - **The page is the set's configurations** (V2, 2026-12-01): the face slab head (設計 beside the chariot's oracle
     rubbing); the set standing on the ground as an `.obj` (studio.js: a clear canvas, main's `RIG`, a ShadowMaterial
     catcher and a soft contact shade under the board's footprint or the piece), held beside the controls on a wide
     screen and docked as a strip under the bar on a phone once scrolled past; the board's printed face as its poster
-    from the first paint (`board-face.svg`, in the design's colours), with the turning controls off and the load as a
+    from the first paint (`board-face.svg`, in the design's colors), with the turning controls off and the load as a
     percentage until the model is in. It turns without a drag (WCAG 2.5.7): Turn left, Turn right, Turn it over, and the
     arrow keys, Home and +/- on the focused canvas. Every choice is one radio group with arrows (the views, the
     pieces, the themes, the nine parts, the lines, the filaments). The nine parts are spools beside the board, a red
-    piece and a black piece; the catalogue shows one Bambu line at a time (the lines as the one toggle, opened at the
+    piece and a black piece; the catalog shows one Bambu line at a time (the lines as the one toggle, opened at the
     part's own line, each with a sentence on its plastic). The inscriptions are switches grouped by where they print,
     with Show where. **The characters on the tops** (Alex, 2026-12-02) come first among them: one radio group of four
     sets, Oldest (the released tops, `src/glyphs.py` TOPS, and the default), Mostly bronze, Seal and Modern
@@ -165,7 +165,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     the case's outside); 1 opened on its hinge, trays up, the pieces in half A's wells and the guide in the lid; 2 the
     pieces carried out and set on the table beside it, red to the left, the wells' lineage bare and seen close; 3 the open board
     turned over in the hands (briefly on edge, its shadow lighter), face up on its feet; 4 the pieces arcing onto their
-    points, set up; then the colourway through the studio's themes and home (4 to 5: each held, the next wiping across
+    points, set up; then the colorway through the studio's themes and home (4 to 5: each held, the next wiping across
     file by file, never a color between two, `uWipe` in the slots' shaders; loops.js `SWEEP` times it, and the Design
     chapter's "Shown in your studio colors" steps aside, `.away`, while the set wears another colorway); the red chariot lifted off and set
     on the table beside the board, and taken apart as it was printed (below) and closed again (5 to 6), with quiet
@@ -238,14 +238,14 @@ site use the custom domain, and `tests/test_site.py` holds that.
     scene redrawn into a float target with the slots' materials swapped, white less black for the diffuse light, a
     metal's and a dielectric's specular at the three roughnesses, the slot and inscription masks, the coverage; a LUT of
     three's NeutralToneMapping) and `src/passes_pack.py` packs them as Blender's (`docs/renders/story-s<n>/`, scored
-    against the live drawing: dE 0.1-0.5 in the first theme, 0.2-0.7 strong), so js/renders.js recolours a still the
-    moment story.js asks for it (it waits in `data-src`; renders.js recolours only stills the page has given a source,
-    so a stage's stack isn't rebuilt at once). Until then it is grey (site.css's story block: `:root.xq-saved`),
-    never the first theme's colours; after eight seconds on screen still grey (no WebGL2, the renders refused) it shows
+    against the live drawing: dE 0.1-0.5 in the first theme, 0.2-0.7 strong), so js/renders.js recolors a still the
+    moment story.js asks for it (it waits in `data-src`; renders.js recolors only stills the page has given a source,
+    so a stage's stack isn't rebuilt at once). Until then it is gray (site.css's story block: `:root.xq-saved`),
+    never the first theme's colors; after eight seconds on screen still gray (no WebGL2, the renders refused) it shows
     as it is (`data-own-colours`, story.js: only a still that has had its source eight seconds; one still waiting in
-    `data-src` stays grey), and "In the set's own colours" lies on the stage (site.css `.own-c`, the Build page's word
-    too), shown only while the still on show is one of those: never over a recoloured still, nor the live set. `s5` (T 4.5, mid-sweep) wears the studio's third theme for every reader
-    and has no passes and no grey. Measured (WebKit, 390x844 at DPR 3, a saved Ink-and-jade design, cold, headless Mac,
+    `data-src` stays gray), and "In the set's own colors" lies on the stage (site.css `.own-c`, the Build page's word
+    too), shown only while the still on show is one of those: never over a recolored still, nor the live set. `s5` (T 4.5, mid-sweep) wears the studio's third theme for every reader
+    and has no passes and no gray. Measured (WebKit, 390x844 at DPR 3, a saved Ink-and-jade design, cold, headless Mac,
     no throttle): each still in the design 0.8-1.6 s after it's asked for; the live set at 1.2-1.3 s. Reduced
     motion: the stills only. Save-Data
     or a 2G/3G `effectiveType`: the stills too; three.js and the models (about 3 MB: the light models 2.4 MB of it, the full ones were 6) load only on a fast line, once
@@ -255,7 +255,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     1.1 s unthrottled). `#story` lets taps through to the head's stops and buttons. Measured (Fast 3G + 4x CPU, 390 px): words, buttons and the first still at 2.2 s, the H1 in its font 4.6 s,
     546 kB before any interaction, CLS 0.007, no models; unthrottled, the live set at 2.1 s.
   - **The explode is the print** (Alex, 2026-12-01): the chariot taken apart the way the printer makes it, never its
-    colours parting. `src/slice_pieces.py` (uv: trimesh, shapely) cuts every part of a chariot (body and each inlay)
+    colors parting. `src/slice_pieces.py` (uv: trimesh, shapely) cuts every part of a chariot (body and each inlay)
     at the two print pauses of `src/pieces.py` `PIECE_PAUSES` (2.6 and 8.6 mm print z: the piece prints top face down,
     so model z 1.9 and -4.1) into the three sections the printer makes, each keeping its inlays fused in it (the rim
     text splits at 2.6 mm as it does in the print); each body cut face shows the 0.2 mm process
@@ -276,7 +276,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     live renderer's own frame of it (`docs/img/obj/<loop>.webp`, src/story_posters.py `LOOPS`, the frame story.js
     `KEYS` starts it from, held equal by a test), from the loop's `clearCamera` (loops.js: a camera that holds the
     whole motion in a 16:9 box; stand() then ignores the loop's own moving camera; `near` 0.05, or WebKit's depth
-    buffer lets the face's flush inlays fight it), and js/renders.js recolours it from its passes (`obj-<loop>`), as
+    buffer lets the face's flush inlays fight it), and js/renders.js recolors it from its passes (`obj-<loop>`), as
     it does the story's. The fold, the flyover and the settling set are drawn from the light models, as the story is
     (loops.js `lite()`: at Build's sizes, 1440 at DPR 2 and 390 at DPR 3, the full and the light can't be told apart;
     a full scroll of Build for a reader without a design, uncompressed, came to 7.9 MB with 6.0 MB of full models, and
@@ -284,7 +284,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     the turning piece and the chariot taken apart stay full. Held by the page's pause button (`data-held`, the
     `xq:hold` event), its clock stops. With
     reduced motion, or on a slow line, it stays its poster, but for a reader with a design whose poster is a still
-    nothing recolours (the first theme's: one piece's model, about 0.6 MB with three.js, so the colours follow theirs),
+    nothing recolors (the first theme's: one piece's model, about 0.6 MB with three.js, so the colors follow theirs),
     and then with reduced motion as one frame, never moving; a drawn poster (the explode's) is in the reader's design
     already. There it plays on demand (`data-ask`, the pause below). In a box much wider than its own frame (the
     Build page's 2:1 drawing), a shot with a `fit` (loops.js `SHOTS.explode.fit`) fills the drawing's extent: stand()
@@ -306,7 +306,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     up, its lid folded `HINGE_FOLD` 60 degrees, three-quarters from the front left; `pieces-turn-red-horse`,
     `pieces-turn-black-general`, `board-closed`), each from its own render's camera (render_pieces.py's,
     render_board.py's) drawn in by `CROP` (lens and shift only: the object with 7 % of its larger side round it and its
-    shadow inside, measured from an `--uncropped` render), and each recolours from its passes (`obj-<shot>`, below).
+    shadow inside, measured from an `--uncropped` render), and each recolors from its passes (`obj-<shot>`, below).
     The explode has no still on any page (the Build page's explode is drawn; `docs/img/obj/explode*` are gone) and no passes; a still whose box isn't its frame's shape is contained in it, and a
     view that passes its stage's edge fades there (`.story-obj > canvas`), never a straight cut. Its budget (loops.js
     `stand()`): at most 1.5 pixels a CSS pixel on a touch screen, 2 elsewhere, always 4x multisampled (2026-12-02: at
@@ -334,7 +334,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     (`--sh-obj`, `--shade-obj`, `--shade-obj-soft`, `--obj-edge`); one hairline for a divider that is no control's
     edge (`--hairline`; a control's edge is `--edge`, at 3:1). The old aliases `--board2`, `--blk`, `--rule`, `--hair`
     and `--chip` are gone.
-- **The site is the board** (DIRECTION.md, 2026-12-01): every chrome colour comes from the token contract at the top
+- **The site is the board** (DIRECTION.md, 2026-12-01): every chrome color comes from the token contract at the top
   of `site.css` (`--face`, `--on-face`, `--on-face-soft`, `--on-face-prose`, `--reading`, `--case`, `--face-rubbing`;
   `--ground`, `--ground-2`, `--ink`, `--ink-soft`, `--mark-ink`, `--rubbing`, `--edge`; `--act`, `--on-act`,
   `--act-edge`; `--tex`) or is derived from it with `color-mix`. Light mode is the red piece and dark mode the black; the face is the slabs in both. Its defaults
@@ -383,9 +383,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
     its words). Each print's object is its
     still standing on the page (`figure.obj.sq-obj`: `img/obj/<shot>.webp` marked `obj-<shot>`, over `i.sq-sh.<shot>`,
     its shadow's mask in build.css), the hinge test's a render of its own. The studio makes the same files in the
-    reader's colours ("colour it first"), and its last step links here.
+    reader's colors ("color it first"), and its last step links here.
   - **棋子, the pauses** (`#pauses`): the piece taken apart as it was printed (`#bxDraw`: its three sections cut at the
-    pause heights, the steel disc and the magnet between them, drawn from `LR` in the page's colours: the first paint
+    pause heights, the steel disc and the magnet between them, drawn from `LR` in the page's colors: the first paint
     and the reduced-motion and slow-line picture of `.obj[data-shot=explode]`, which js/story.js stands live over it
     as it nears the screen, with its leaders; its pause button comes once it moves, at the picture's top left, clear of
     the caption under it), then the
@@ -393,12 +393,12 @@ site use the custom domain, and `tests/test_site.py` holds that.
     script (the measures of `src/pieces.py` and `src/board.py`), printed up to the height on its ruler; a finger
     drags the ruler's column (`.lr-grip`), a mouse anywhere, the keyboard a layer at a time (`.lr-range`), the stops
     choose a pause (`.seg`). The pauses' words are the page's own list (`#lrSay`), which is what shows without the
-    script. Type and handle are sized in screen pixels (`u`), the drawing in millimetres.
+    script. Type and handle are sized in screen pixels (`u`), the drawing in millimeters.
   - **楚河, the case** (`#board`): the fold; the insides as round close looks (`.bc-lp`, crops of a still that open
     it in the viewer); Up close (`#parts`: four loupes, a line each); the two loops; where to go while it prints. The
     fold and the two loops stand on the page (`.lp-obj[data-shot]`, above: "Objects on other pages"), no videos. The
     viewer steps through every still of the set (`#gallery`, out of sight; with a design it stands a pixel square
-    at the chapter's top so renders.js recolours it).
+    at the chapter's top so renders.js recolors it).
   - **Every moving picture has its pause** (WCAG 2.2.2; the site's: `js/pause.js`, site.css `.loopbtn`, loaded before
     the page's own script): a `.loopbtn` on its figure holds a video, the live loop over
     it (loops.js) or a standing object by the class `held`, which shows the still (`data-held` and the `xq:hold`
@@ -406,15 +406,15 @@ site use the custom domain, and `tests/test_site.py` holds that.
     plays any of them on demand: a video, or a standing object js/story.js won't move by itself, which it marks
     `data-ask` (its own judge of the line, the measured one where `navigator.connection` is missing), so pause.js gives
     it its button held (Play the loop) from the first; pressed, it comes live and moves (the one pressed has the turn
-    over its neighbour) until it is held again.
+    over its neighbor) until it is held again.
   - **Every picture takes the reader's design:** the page carries the `xq-look` head script (the cached look before
-    the first paint), every still and loop of the set is `data-render` (renders.js recolours it as it nears the
-    screen, a loop then plays live), and the drawings are in the page's colours. Until a picture has the design it is
-    grey, never the wrong colours (`build.css`); one still in the set's own colours after eight seconds on screen
-    says so ("In the set's own colours", site.css `.own-c`, the landing page's story's word too). The kit's spools stay
+    the first paint), every still and loop of the set is `data-render` (renders.js recolors it as it nears the
+    screen, a loop then plays live), and the drawings are in the page's colors. Until a picture has the design it is
+    gray, never the wrong colors (`build.css`); one still in the set's own colors after eight seconds on screen
+    says so ("In the set's own colors", site.css `.own-c`, the landing page's story's word too). The kit's spools stay
     the release's filaments and say so.
   - `tests/build.test.mjs` holds the ruler to the CAD, every pause named to the builds', the kit to the hardware, the
-    spools to the catalogue, the script's strings to their translations, every moving picture to a pause and
+    spools to the catalog, the script's strings to their translations, every moving picture to a pause and
     build.css to the tokens (but for the set's own materials, `--pla-*` and `--metal-*`).
 - **The bar** links Learn, Play, Design and Build, the landing page's story in order (the mark is home; Play is 下棋 in
   both Chinese bars), and each page's heading matches it: Learn opens on How to play (its first chapter), Design your
@@ -562,7 +562,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
   focus. A tap on a well or a piece on the board, a touch swipe on the card (the board answers only taps), the card's
   arrows and the address all choose: `#horse` lands on red's horse and `#black-horse` on black's, `#pieces` only
   scrolls and keeps the piece chosen, and the address follows the choice by `replaceState`; a piece lifted from the
-  tray brings its card into view. The studio-colours note sits above the tray. The inline script builds it only after
+  tray brings its card into view. The studio-colors note sits above the tray. The inline script builds it only after
   `data/set.json`, `data/move-guide.json` and `docs/js/try-moves.js` have all loaded (without try-moves.js the cards
   still show the rule and the words); the builders (`trayOf`, `cardOf`, `startOf`, `stopsOf`) are strings apart from
   the wiring, which the test runs.
@@ -592,7 +592,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
   doesn't export it), so a design that hides the board's still shows the count. What a character says is the play page's own wording (play.js `gloss()`), copied in one marked block
   with the reader at red; the test fails when play.js stops saying one of those words, so change both together.
 - **The strategy board** (`learn-strategy.html`, `#strategy`, the same two modules, positions in `data/lessons.json`): the tips
-  (Opening, Attack, Defence: a heading and one line each) beside ONE board, sticky on the right on a wide screen and
+  (Opening, Attack, Defense: a heading and one line each) beside ONE board, sticky on the right on a wide screen and
   compact above them on a phone (a two-column read: each tip a row a fingertip tall, the chosen one in the position
   marks). The game's three parts are one toggle above the list (`.sg-phase`, a radio group), one part showing at a time
   (without the script all three show); choosing one shows its tips and its first tip on the board. A tip shows while the mouse or the keyboard is on it and stays once tapped, clicked, or pressed with Enter
@@ -619,7 +619,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
   the guide's board (try-moves.js exports its grid, pieces and marks). The rules, the end of a game, the engine's
   notation (FEN, ICCS) and the traditional notation (炮二平五) are pure functions in `moves.js`.
   - **The engine is XQWLight** (GPL-2.0-or-later), vendored unmodified in `docs/vendor/xqwlight-<commit>/` with its
-    licence and a README of SHA-256 sums that `tests/test_site.py` checks; `.gitattributes` and the whitespace hooks
+    license and a README of SHA-256 sums that `tests/test_site.py` checks; `.gitattributes` and the whitespace hooks
     leave those files alone (CRLF, no final newline). Fairy-Stockfish's browser builds need SharedArrayBuffer: GitHub
     Pages can't send the headers, and a service worker scoped to the play page alone broke the engine's threads.
   - **`docs/js/play-worker.js`** (ours, but GPL-2.0-or-later: it calls the engine directly; the rest of the site's
@@ -630,7 +630,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     After a clear mistake it names what was left to be taken only when the engine's best reply is a capture that
     explains most of the loss and `moves.js` `capture()` agrees (taken back or not); otherwise a plain sentence.
   - **2D or 3D:** a switch (kept in localStorage `xq-play-style`) draws the same `marks()` on the studio's full set
-    instead (`docs/js/play3d.js`, in the reader's studio colours as every page shows them: `xq-studio`, the studio's
+    instead (`docs/js/play3d.js`, in the reader's studio colors as every page shows them: `xq-studio`, the studio's
     first theme for none or for "Show the original", restyled live on `xqdesign:change`, its marks in the design's
     light or dark set). play.js reaches it only by a
     dynamic `import()`, so three.js, the Draco decoder and the models (about 5.7 MB) load when 3D is chosen and never
@@ -683,7 +683,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
       the hint's piece picks it up rather than putting it down (play-state.js `hinted()`). Put down, it takes the hint
       with it.
     - The tray is a **HUD**: the turn
-    row (`#hud-turn`: whose move as a disc in that side's top colour, a spinner while the computer thinks, the result at
+    row (`#hud-turn`: whose move as a disc in that side's top color, a spinner while the computer thinks, the result at
     the end; the last move as a chip that reads it out) and the context row (`#hud-ctx`, in a box of a fixed height so
     the board never moves: one thing at a time, two short lines at most, worked out from the state each time by
     `ctxState()`: the advisor's note, a hint (Play it, the move, its purpose in a line, Why), the piece looked at (its
@@ -781,12 +781,12 @@ site use the custom domain, and `tests/test_site.py` holds that.
     - **No prose on the page** (Alex, 2026-12-02: a move explains itself at a tap, and Learn teaches the notation):
       the score sheet is the moves alone. The ⋯ menu's foot holds two quiet links away from the game, How to read a
       move (`learn-reading.html`) and About the computer (`sources.html#xqwlight`, the engine's notice in the Sources
-      page's credits); the game is kept for the tab, so it is there to come back to. The colophon's licence line names
+      page's credits); the game is kept for the tab, so it is there to come back to. The colophon's license line names
       the GPL.
     - A game in progress is kept in sessionStorage `xq-play-game` (side, level, moves), so the bar's language switch
       carries it to the other page, and a finished one comes back as its ending.
   - **The review** (`docs/js/review.js`, pure, MIT; the engine's side is the worker's `review` message): what a move is
-    for (`purpose()`: mate, defence, capture, a named opening from `set.json` "openings" at its moment, attack,
+    for (`purpose()`: mate, defense, capture, a named opening from `set.json` "openings" at its moment, attack,
     development or position, each fact read off the rules; one about material is said only when `confirm` finds it at
     depths 3 to 6) and how it compares with the engine's choice (`verdict()`: best, good, inaccuracy, mistake, blunder
     from a deterministic search at depth 5, `MARGINS` set above the noise between depth 5 and 7), with the line that
@@ -795,7 +795,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     and self-play games, one search deeper (depth 7). On the page (play.js, a worker of its own so it never holds up the
     computer's move or a hint): with the advisor on, each of the reader's moves is reviewed as the game goes
     (`reviewGame()` and its promise cache): its symbol in the list ("!", none, "?!", "?", "??"; symbols and words, never
-    colour), its `comment()` in the move's read-out with See the line (the punishing line) and See the better move (the
+    color), its `comment()` in the move's read-out with See the line (the punishing line) and See the better move (the
     engine's line from its choice, each move proved legal), and after an inaccuracy or worse the verdict in the context
     row, Take back then showing the computer's choice as the dashed arrow. At the end Review the game (offered with the
     advisor on or off) shows `summaryCounts()` (the counts, on the ending's card and at the review's head, which a
@@ -806,7 +806,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
   writes its design through `design.js` `save()`: localStorage `xq-studio` (its link's query string, unchanged) and
   `xq-look`, the design resolved into 2D roles, cached so the next page paints in it from its first frame.
   - **A 2D board is the 3D board seen from above** (Alex, 2026-12-01): field, frame (the body), lines, river text, and
-    each side's disc, glyph and rim are a slot's colour exactly as the 3D material has it (`board3d.js` readDesign,
+    each side's disc, glyph and rim are a slot's color exactly as the 3D material has it (`board3d.js` readDesign,
     softened white and black included), under any design and without one.
   - **Every 2D board draws the printed board** (try-moves.js `grid()`): its box is the whole open board, body and all
     (`VIEW`, 225 × 246 mm, `board3d.js` `BOARD`; 100 units a point, `X()`/`Y()` unchanged, `pct()` for anything laid
@@ -815,7 +815,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     can't run the CAD build, and `tests/test_face_web.py` holds it to face.json where `just art` has run), drawn once
     per page and `<use>`d by every board. Each face feature the design leaves out leaves the 2D boards too
     (`xq-no-<id>`, from studio.json's features printed on the face). Black at the bottom turns the face round. Without a design (or with the first theme,
-    or "Show the original") the boards show the studio's first theme, as the 3D board does: every board colour is a
+    or "Show the original") the boards show the studio's first theme, as the 3D board does: every board color is a
     `var(--xq-…, <the first theme's>)` in `guide.css`/`play.css` (a standing piece's are site.css's literals), and the
     guide and the landing page carry the first theme's lineage filter in a static `#xq-defs0`; all are `design.js`
     `defaultLook()`, which `tests/design.test.mjs` and `tests/pieces-alone.test.mjs` hold them to.
@@ -835,7 +835,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     a returning reader sees one small shift, never the site's own colors first (Alex, 2026-12-02: no flash).
   - **Showing a design at once:** `design.js` `applyDesign(stored)` saves a design as the studio does, caches its
     look, repaints the chrome and fires `xqdesign:change` (detail: its state) and a same-tab storage event; it turns
-    "Show the original" off when the design changes. The studio calls it as each colour is picked; the bar's colourway
+    "Show the original" off when the design changes. The studio calls it as each color is picked; the bar's colorway
     calls it through `use()`. The play page's own marks (play.css), the HUD's turn
     disc and its pieces take the design too; its note sits under the 2D/3D switch.
     `design.js` itself loads (by a dynamic import from try-moves.js and story.js) only when a design of the reader's
@@ -843,21 +843,21 @@ site use the custom domain, and `tests/test_site.py` holds that.
     cached, needs nothing), or once the studio saves one in another tab: a reader without one loads nothing more.
     story.js builds the live set only once the design is read (the models need design.js's slots, so a fast line's
     live set loads it either way); without one, in the first theme.
-  - **A piece is drawn as printed, never as a recoloured image:** `docs/js/piece.js` `piece()` (every board, through
+  - **A piece is drawn as printed, never as a recolored image:** `docs/js/piece.js` `piece()` (every board, through
     try-moves.js) and `icon()` (a piece standing alone: the Learn picker and cards, the play page's setup, tray, card
     and advisor, the landing and studio pickers, the rules card; class `xq-pc`) are its disc
     (17.84 mm), its glyph as inlaid (`docs/data/tops.svg`, the fourteen glyphs' own outlines from `out/glyphs/`, made
     by `src/face_web.py` like the face, held by `tests/test_face_web.py`) and its rim, the body's band out to the
     piece's edge, 21.4 mm (`PIECE`, from `src/pieces.py`), each its side's slot (`--xq-red-disc`, `--xq-red-glyph`,
     `--xq-red-body`, …). A filter on an SVG `<image>` drew the tops washed out in WebKit below the image's own size
-    (an HTML `<img>` under the same filter is fine). **Lineage tiles are recoloured, never redrawn:** an SVG
+    (an HTML `<img>` under the same filter is fine). **Lineage tiles are recolored, never redrawn:** an SVG
     `feColorMatrix` maps the image's luminance between its two tones (`TONES`, from `src/glyphs.py` preview()) onto
-    the design's two colours, and the tile is clipped round, as the well it lines (r 11 mm of the 23 mm tile).
+    the design's two colors, and the tile is clipped round, as the well it lines (r 11 mm of the 23 mm tile).
     Figures that teach (a piece standing alone, a lineage tile: `xq-pc`, `xq-lin`) follow the design only at 3:1 or
     better (`xq-tops-red`, `xq-tops-black`, `xq-tiles`), as `test_studio.py` holds the themes' inlays; on the studio
     page every piece wears the design being made, whatever its contrast (studio.js `paint()`, `--sd-<group>-<slot>`).
-  - **Marks** take the light or dark set by contrast against the field (`marksFor`; tested at 3:1 on every catalogue
-    colour). Under the note (`.xq-note`, static and translated), "Show the original" sets `xq-original`: the design is
+  - **Marks** take the light or dark set by contrast against the field (`marksFor`; tested at 3:1 on every catalog
+    color). Under the note (`.xq-note`, static and translated), "Show the original" sets `xq-original`: the design is
     kept and every page shows the first theme until it's turned back.
   - Not themed on purpose: photos, the rules card (printed on paper: the first theme),
     the icons and the site's own UI. **The icons** (`docs/img/icon.svg`, `icon-48.png`, `apple-touch-icon.png` on the
@@ -866,7 +866,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     holds them and every page's links.
 - **The site's originals are in the studio's first theme:** the render scripts take every part's material from
   `render/theme.py` (the first theme with each line's finish, `render/designs.json` "default", which a test holds to
-  design.js), so `just render`, `anatomy.py` and `just animate` make stills and loops in the colours every board on the
+  design.js), so `just render`, `anatomy.py` and `just animate` make stills and loops in the colors every board on the
   site shows. The table, the tile cream and the steel keep the scripts' own. `XQ_DESIGN=strong` renders a script in
   another of designs.json's designs instead (a truth to measure a live loop against; never for the site's originals).
 - **The renders in the reader's design:** every still of the set, and each loop's key frame, follows the reader's
@@ -875,7 +875,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     (`img/board-open.jpg` is `board-open`, `img/anatomy/top.jpg` is `anatomy-top`, `img/obj/fold.webp` is `obj-fold`,
     `img/story/s1.webp` is `story-s1`, a loop is its video's name). Pages change by that attribute only.
   - **Making a shot:** `render/passes.py -- --shots a,b --out DIR --root <checkout with out/>` runs the shot's own
-    script (render_board.py, render_pieces.py, anatomy.py, animate.py) with its render call caught, recolours the
+    script (render_board.py, render_pieces.py, anatomy.py, animate.py) with its render call caught, recolors the
     models by their names (a slot and an inscription each) and renders: the light passes (diffuse; glossy at 0.26,
     0.5 and 0.88) with AOV masks, Blender's view transform as a LUT, and Cycles' truth in the script's materials, the
     studio's first theme and a strong design (`render/designs.json`). A loop is its key frame (`KEY`), in Cycles.
@@ -892,11 +892,11 @@ site use the custom domain, and `tests/test_site.py` holds that.
     and gives a loop its key frame as the poster
     with its video held back (nothing downloads or plays), for its live loop to take over. There is no button on a
     loop: the note's "Show the original" is the one way back to the originals, the videos with them (a per-loop
-    "original colours" button read as a status, and played the old colours: Alex, 2026-12-01).
+    "original colors" button read as a status, and played the old colors: Alex, 2026-12-01).
   - **Loading it:** the loader at the end of `docs/js/terms.js` (on index, guide, print): nothing without a
     `data-render` on the page or a design of the reader's own; `RENDERS_FOR_ALL` there shows every reader the first
     theme's renders once flipped.
-  - **The note:** the guide's "Shown in your studio colours · Show the original" note is put beside a page's first
+  - **The note:** the guide's "Shown in your studio colors · Show the original" note is put beside a page's first
     renders by renders.js when they first show (in their figure, after the guide's grid of piece views), unless that
     section has its own; design.js shows it and handles it, on print.html too.
   - **Known limit:** the stills are rendered 1200 px wide (the originals 1600), and the Build page's picture viewer
@@ -910,7 +910,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     tab; reduced motion keeps the still. The Build page's turning piece (anatomy-side) is live too, on a shadow catcher
     like anatomy.py's (three's ShadowMaterial over a clear frame, the table's bounce as the lighting's lower half) and
     laid on the tile cream in the LUT pass, as src/site_assets.py lays the original frames. Each loop's `gain` (the light before the
-    LUT) is fitted on the script's own colours against its EEVEE frames and checked on the other designs. Live so far,
+    LUT) is fitted on the script's own colors against its EEVEE frames and checked on the other designs. Live so far,
     CIEDE2000 against the EEVEE frames: the fold 0.7, the flyover 1.3-1.5, the settling set (assemble) 0.9-1.0, the
     exploded piece 0.9 (its layers are the chariot model's own nodes, each holding the model's mm -> m scale; its steel
     disc and magnet are cylinders, as the script makes them), the Build page's turning piece 0.9 (against anatomy.py's
@@ -964,7 +964,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
   itself, at rate 0.8, and a card that closes stops it. **Only its ×, Escape, a tap elsewhere or focus moving to another
   element closes a dictionary card**: focus that goes nowhere never does (Alex, 2026-12-02, on his iPhone: "I hear the
   first beginning of the voice, and then it quickly closes the popover" — iOS takes focus from the word to nothing a
-  beat after a button in the card is tapped, and the old blur rule closed the card 120 ms later and cancelled the
+  beat after a button in the card is tapped, and the old blur rule closed the card 120 ms later and canceled the
   speech). Headless browsers have no voices; the tests and the browser checks stand speechSynthesis in.
   `tests/hear.test.mjs` holds the sound to its tap (no await, .then or timer before `speak()`/`play()`, and a run that
   speaks before the click handler returns) and the close rules; `just hear-check` (WebKit with touch, not part of
@@ -985,13 +985,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
   Luilui6666", and a quiet word, "recorded", beside it: never a fill, which read as a button stuck down); it fetches the
   clip only at the tap (Ogg Opus where the browser
   plays it, else MP3, else the device's voice). Every clip is Luilui6666's, for Lingua Libre on Wikimedia Commons, and
-  its file page's wikitext carries `{{cc-0}}` (read per file: the API shows only the first licence); downloads come only
+  its file page's wikitext carries `{{cc-0}}` (read per file: the API shows only the first license); downloads come only
   from upload.wikimedia.org, checked against the Commons sha1, cached in `out/audio/`; outputs are checked in, so CI
   needs neither the network nor ffmpeg. A clip plays only once it has been checked by ear (`verified: true`, with who
   and when in `heard`): Alex heard all twelve on 2026-12-02 ("Yes, play all 12."); `risk: "check"` marks those whose
   characters have another reading, to listen to closely. Each file
   has its own entry on the Sources page (refs.py's Recordings group, from the manifest) and its row in
-  `ref/sayings-and-talk.md`. Mandarin has no recordings yet (hugolpz/audio-cmn's licence is unstated; asking is Alex's
+  `ref/sayings-and-talk.md`. Mandarin has no recordings yet (hugolpz/audio-cmn's license is unstated; asking is Alex's
   call). `tests/test_audio.py` holds the manifest, the files and the site's copy together.
 - **The rules' characters** (Learn's "rules in a minute", Alex 2026-12-02: "These should all be underlined and be
   clickable so that I could learn how to say them"): each is a `button.ic` with its reading stack and a dictionary
@@ -1003,7 +1003,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
 
 ## Print files and the studio
 
-- **Every print file has three filament slots, and the pieces' files number them by colour:** slot 2 is off-white and
+- **Every print file has three filament slots, and the pieces' files number them by color:** slot 2 is off-white and
   slot 3 black in both, so red's top, rim and saying are slot 2 and its glyph slot 3, and black's the other way round.
   The studio's slots are roles (top and text, glyph); `data/studio.json` `file_slots` maps them, and
   `tests/threemf.test.mjs` checks every part of the built files against it. The board: 1 body, 2 face + tray
@@ -1030,7 +1030,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
   (`docs/sources.html`, its own `css/sources.css`; the site's bar with no page of it current, the 出處 mark over its
   h1, and every page's footer leads to it from its Source column), a
   bibliography of the same records: `refs.bibliography()` groups every source the footnotes cite by what it supports
-  (glyph forms, etymologies, readings, sayings, the model), each once per group, with its home, publisher, licence
+  (glyph forms, etymologies, readings, sayings, the model), each once per group, with its home, publisher, license
   where the site reuses its material and what it was used for, all from `refs.SOURCES` (the one place to add a source;
   a footnote citing a source with no entry there fails the build). `just i18n` writes it into sources.html between its
   two markers, each English text a unit of its own; every footnote record carries its entry's id (`bib`), and the

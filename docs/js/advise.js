@@ -3,7 +3,7 @@
 // no page, so tests/advise.test.mjs holds each claim to real positions. Material claims (a piece that can be taken
 // for nothing, a capture that wins) are also checked by the engine before the page says them (play-worker.js
 // "confirm"); where the two disagree, the advisor says nothing.
-import { allMoves, analyse, inCheck, other, ownHalf, pieceAt, play } from "./moves.js?v=5b13de99b0";
+import { allMoves, analyse, inCheck, other, ownHalf, pieceAt, play } from "./moves.js?v=6cd081f23e";
 
 // the guide's rough values ("Count before you trade"): a soldier is worth more once it has crossed the river
 export const WORTH = { soldier: 1, advisor: 2, elephant: 2, horse: 4, cannon: 4.5, chariot: 9, general: 100 };

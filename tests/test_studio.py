@@ -1,5 +1,5 @@
-"""The model studio (docs/studio.html): its themes are real Bambu colours that print and read clearly, and its
-checkboxes and colour slots name the meshes the web models actually have."""
+"""The model studio (docs/studio.html): its themes are real Bambu colors that print and read clearly, and its
+checkboxes and color slots name the meshes the web models actually have."""
 
 import json
 import re
@@ -35,7 +35,7 @@ def scheme(model):
 
 
 def test_catalogue_codes_are_unique():
-    """A colour is named by its product code: several share a hex (Jade White and Ivory White are both #FFFFFF)."""
+    """A color is named by its product code: several share a hex (Jade White and Ivory White are both #FFFFFF)."""
     codes = [c["code"] for c in CATALOGUE["colours"]]
     assert len(codes) == len(set(codes))
     assert all(re.fullmatch(r"\d{5}", c) for c in codes)
@@ -92,7 +92,7 @@ def test_theme_inscriptions_read(theme):
 
 def test_the_first_theme_is_the_set_as_designed():
     """The site's renders: cream body, brown field, white lines; bronze pieces, red's tops off-white with black glyphs,
-    black's tops black with off-white glyphs. The nearest catalogue colours, by name."""
+    black's tops black with off-white glyphs. The nearest catalog colors, by name."""
     first = STUDIO["themes"][0]
     names = {g: [BY_CODE[c]["en"] for c in first[g]] for g in GROUPS}
     assert names == {"board": ["Latte Brown", "Cocoa Brown", "Beige"], "red": ["Bronze", "Beige", "Black"],
@@ -148,7 +148,7 @@ def test_piece_models_have_every_part():
 
 def test_board_model_has_every_part():
     """The board's face text is split by feature (render/export_glb.py); a board.glb exported before that has one
-    board-text-A/B mesh, which the studio colours as lines, and only its split names are excused."""
+    board-text-A/B mesh, which the studio colors as lines, and only its split names are excused."""
     names = glb_nodes(DOCS / "models" / "board.glb")
     split = {"board-%s-%s" % (f, h) for h in "AB" for f in FACE_TEXT}
     assert BOARD_MESHES - split <= names, sorted(BOARD_MESHES - split - names)
@@ -181,7 +181,7 @@ def ranges(name):
 
 
 def test_font_covers_the_colour_and_theme_names():
-    """The studio shows Bambu's colour names and the theme names in the page's script."""
+    """The studio shows Bambu's color names and the theme names in the page's script."""
     cjk = re.compile(r"[㐀-鿿豈-﫿⺀-⿟]")
     covered = ranges("lxgw-wenkai-tc") | ranges("lxgw-wenkai")
     for f in ("bambu-pla.json", "studio.json"):
@@ -198,7 +198,7 @@ def studio_page():
 
 def test_studio_css_has_no_gradients():
     """No gradient anywhere on the page (DIRECTION.md, "No gradients"): the stage stands on the ground, the fold's
-    handle is a flat disc, and the custom colour is a spool, not a rainbow wheel."""
+    handle is a flat disc, and the custom color is a spool, not a rainbow wheel."""
     css = re.sub(r"/\*.*?\*/", "", (DOCS / "css" / "studio.css").read_text(encoding="utf-8"), flags=re.S)
     assert "gradient(" not in css
     assert "--puck" not in css and "--sstage" not in css
@@ -341,7 +341,7 @@ def test_each_shipped_form_is_its_sets_drawn_top():
             p = list(form["glyph"]["p"])
             for i in range(2, len(p)):
                 p[i] += p[i - 2]
-            xs, ys = [v / 10 for v in p[0::2]], [v / 10 for v in p[1::2]]  # micrometres -> the sheet's hundredths
+            xs, ys = [v / 10 for v in p[0::2]], [v / 10 for v in p[1::2]]  # micrometers -> the sheet's hundredths
             d = re.search(r'<g id="%s"><path class="a" fill-rule="evenodd" d="([^"]*)"/></g>' % tid, sheet).group(1)
             sx, sy = [], []
             for sub in re.findall(r"M[^M]*", d):

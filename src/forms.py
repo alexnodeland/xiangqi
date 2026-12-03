@@ -11,7 +11,7 @@ drawn by hand:
   LINEAGE  象 as oracle bone, bronze and seal, for the landing page's hero ("象 grows up"), where they turn into the
            kaishu 象 the page sets in the site's own font (LXGW WenKai TC at 400: at display size the brush reads finer
            than bold). Each is scaled to one ink height and
-           centred on the kaishu's ink, and its strokes are brought to its own script's weight, set against the
+           centered on the kaishu's ink, and its strokes are brought to its own script's weight, set against the
            kaishu's at that size: the thin line a knife cut in bone, the heavier cast line of a bronze, seal's even
            line, then the brush (thin strokes thickened along their skeleton, heavy ones eroded, a cast blob kept). So
            one form follows the next without jumping in size, and the line visibly thickens from knife to cast, evens
@@ -24,7 +24,7 @@ drawn by hand:
   RUBBINGS the forms behind the chapters' marks, shown faint (as found: the tracing's own weights).
   WELLS    every form the tray's well floors show (src/glyphs.py LINEAGE, read from its source, so the Learn page's
            wells and the printed floors are one list), for the Learn page, where a piece lifted from its well shows
-           its character growing up: each in a square, its ink fitted to one size and centred, as found (the
+           its character growing up: each in a square, its ink fitted to one size and centered, as found (the
            tracing's own weights), cut into strokes the same way: the skeleton's lines, each carried straight through
            a junction where it goes on, in the usual order (top before bottom, left before right, a level line before
            an upright one it crosses). No order is attested for these either.
@@ -117,7 +117,7 @@ KAI_ORDER = [
 STUB_FLOOR = 0.05  # no ancient form's stroke is shorter than this share of the form's longer side (a stub is a line's
 #                   end, joined to it: src/strokes.py STUB)
 # The ancient forms have no attested stroke order: nobody recorded how a knife cut the oracle bone's elephant,
-# how the bronze's mould was drawn, or how a seal hand wrote. These orders are RECONSTRUCTIONS, placed by hand
+# how the bronze's mold was drawn, or how a seal hand wrote. These orders are RECONSTRUCTIONS, placed by hand
 # as the kaishu's are (the points each stroke passes through, in the order and direction it is written; sheet
 # units, y down), each stroke one continuous line along its skeleton. The oracle-bone elephant,
 # drawn on end (trunk at the top, feet to the left): the trunk from its curled tip down to the head; the
@@ -180,7 +180,7 @@ def raster(char, script, px):
     subprocess.run(["rsvg-convert", "-a", "-w", str(px), "-h", str(px), "-b", "white", src, "-o", png], check=True)
     img = np.asarray(Image.open(png).convert("L"))
     os.remove(png)
-    return img < 128  # black ink; grey (reconstructed) parts are left out, as src/glyphs.py does
+    return img < 128  # black ink; gray (reconstructed) parts are left out, as src/glyphs.py does
 
 
 def crop(mask, pad=0):
@@ -196,7 +196,7 @@ def sized(char, script, height_px):
 
 
 def kaishu():
-    """The kaishu 象 as the page sets it: the font's glyph at KAI_SIZE, its ink centred in the box. Returns the mask
+    """The kaishu 象 as the page sets it: the font's glyph at KAI_SIZE, its ink centered in the box. Returns the mask
     over the whole box, the text's start and baseline (where the page sets it), and the ink's box in the font's
     thousandths of an em (left, top, right, bottom; from the start and the baseline, down)."""
     # as textpoly.py: one text layout on every machine
@@ -376,8 +376,8 @@ for fid, (char, script) in LINEAGE.items():
           % (after, before, STROKE[script], WEIGHT[script], KAI_STROKE))
     check("lineage height: " + fid, abs((by1 - by0) - LINEAGE_H) <= 0.02 * LINEAGE_H + 2 * STROKE[script] / 3,
           "ink %.0f units tall (target %d)" % (by1 - by0, LINEAGE_H))
-    check("lineage centred: " + fid, abs((bx0 + bx1) / 2 - CX) <= 3 and abs((by0 + by1) / 2 - CY) <= 3,
-          "ink centre (%.1f, %.1f), the kaishu's (%.0f, %.0f)" % ((bx0 + bx1) / 2, (by0 + by1) / 2, CX, CY))
+    check("lineage centered: " + fid, abs((bx0 + bx1) / 2 - CX) <= 3 and abs((by0 + by1) / 2 - CY) <= 3,
+          "ink center (%.1f, %.1f), the kaishu's (%.0f, %.0f)" % ((bx0 + bx1) / 2, (by0 + by1) / 2, CX, CY))
     check("lineage in the box: " + fid, bx0 >= 0 and by0 >= 0 and bx1 <= BOX[0] and by1 <= BOX[1],
           "ink %.0f..%.0f x %.0f..%.0f in %d x %d" % (bx0, bx1, by0, by1, *BOX))
 

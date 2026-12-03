@@ -1,7 +1,7 @@
 // The Build page (docs/print.html, docs/css/build.css): what it draws is what the files are. The layer ruler's
 // measures are the CAD scripts' (src/pieces.py, src/board.py), its pauses and every print's are the builds' pause
 // heights, the kit's counts are the board's hardware, the spools are the release's filaments, every string its script
-// builds has a translation, every moving picture has its pause, and its stylesheet takes its colours from the tokens.
+// builds has a translation, every moving picture has its pause, and its stylesheet takes its colors from the tokens.
 // `node --test "tests/*.test.mjs"`.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -83,7 +83,7 @@ test("the kit's counts are the board's hardware", () => {
   assert.equal(n("k-bump"), hw["rubber bumpers 8 mm x 2-2.5 mm (feet)"]);
 });
 
-test("the spools are the release's filaments: the studio's first theme, in Bambu's catalogue", () => {
+test("the spools are the release's filaments: the studio's first theme, in Bambu's catalog", () => {
   const studio = JSON.parse(read("data/studio.json")), cat = JSON.parse(read("data/bambu-pla.json"));
   const hex = code => cat.colours.find(c => c.code === code).hex.toUpperCase(), t = studio.themes[0];
   const pla = Object.fromEntries([...CSS.matchAll(/--pla-([a-z]+):(#[0-9A-Fa-f]{6})/g)].map(m => [m[1], m[2].toUpperCase()]));
@@ -93,12 +93,12 @@ test("the spools are the release's filaments: the studio's first theme, in Bambu
   assert.equal(hex(t.red[2]), "#000000"); assert.match(read("docs/css/site.css"), new RegExp(`var\\(--xq-red-glyph,${pla.black}\\)`));
 });
 
-test("build.css takes every colour from the tokens, but for the set's own materials: its filaments and its metals", () => {
+test("build.css takes every color from the tokens, but for the set's own materials: its filaments and its metals", () => {
   const css = CSS.replace(/\/\*[\s\S]*?\*\//g, "").replace(/--(?:pla|metal)-[a-z-]+:#[0-9A-Fa-f]{6}/g, "");
-  // the metals are greys, whatever the design: no hue a reader could take for a colour of the set
+  // the metals are grays, whatever the design: no hue a reader could take for a color of the set
   for (const [, h] of CSS.matchAll(/--metal-[a-z-]+:#([0-9A-Fa-f]{6})/g)) {
     const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
-    assert.ok(Math.max(r, g, b) - Math.min(r, g, b) <= 10, `#${h} is a grey`);
+    assert.ok(Math.max(r, g, b) - Math.min(r, g, b) <= 10, `#${h} is a gray`);
   }
   assert.deepEqual(css.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|(?:linear|radial|conic)-gradient/g) || [], []);
   for (const v of css.matchAll(/border-radius:([^;}!]+)/g)) assert.ok(v[1].split(/\s+/).every(p => p === "50%" || p === "0" || p.startsWith("var(--r-")), v[1]);
@@ -176,11 +176,11 @@ test("the rail is one component: Build's chapters and Learn's chapter pages shar
   assert.match(bar, /addEventListener\("xq:chapter"/, "and the running head shows it");
 });
 
-test("every picture of the set takes a reader's design, and none shows the wrong colours while it waits", () => {
+test("every picture of the set takes a reader's design, and none shows the wrong colors while it waits", () => {
   // the look cached for the design, applied before the first paint: the same script as every page that draws the set
   const look = s => s.match(/<script id="xq-look">[\s\S]*?<\/script>/)[0];
   assert.equal(look(HTML), look(read("docs/guide.html")));
-  // every still and loop of the set on the page is one js/renders.js recolours, or a drawing in the page's colours
+  // every still and loop of the set on the page is one js/renders.js recolors, or a drawing in the page's colors
   const body = HTML.slice(HTML.indexOf("<main>"), HTML.indexOf("</main>"));
   for (const m of body.matchAll(/<(img|video)\b[^>]*>/g)) assert.match(m[0], /data-render="/, m[0].slice(0, 90));
   // each print stands on the page as its own still (render/objects.py's, with its alpha), on its shadow's mask, in the
@@ -194,7 +194,7 @@ test("every picture of the set takes a reader's design, and none shows the wrong
     assert.ok(fig[1] === fig[2] && fig[2] === fig[3], li[1]);
     assert.ok(css.includes(`.sq-sh.${fig[1]}{-webkit-mask-image:url(../img/obj/${fig[1]}-shadow.webp);mask-image:url(../img/obj/${fig[1]}-shadow.webp)}`), `${fig[1]}: its shadow`);
   }
-  // until it is recoloured a picture is grey, and one the renders never reach says it is in the set's own colours
+  // until it is recolored a picture is gray, and one the renders never reach says it is in the set's own colors
   assert.match(CSS, /:root\.xq-saved:not\(\.xq-orig\) main :is\(img\[data-render\]:not\(\[src\^="blob:"\]\),video\[data-render\]:not\(\[poster\^="blob:"\]\)\)[^{]*\{filter:grayscale\(1\)/);
-  assert.match(SCRIPT, /t\("In the set's own colours"\)/);
+  assert.match(SCRIPT, /t\("In the set's own colors"\)/);
 });

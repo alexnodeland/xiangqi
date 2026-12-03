@@ -1,7 +1,7 @@
 # Printing and technical notes
 
 A remix of **Josh-3D's "Chinese Chess w/magnets!"** ([MakerWorld 153096](https://makerworld.com/models/153096),
-**CC BY-NC-SA**). The magnetic pucks and board geometry are his. This remix keeps the licence: personal and
+**CC BY-NC-SA**). The magnetic pucks and board geometry are his. This remix keeps the license: personal and
 non-commercial use, share-alike, credit to Josh-3D.
 
 What changed:
@@ -9,7 +9,7 @@ What changed:
 - **Tops:** the oldest attested form of each piece's character (oracle bone, bronze or seal script), from
   public-domain vector tracings of attested forms. They replace the original pictograms.
 - **Sides:** simplified character · Mandarin pinyin · traditional character · Cantonese Jyutping, evenly spaced around
-  each puck. They're inlaid flush in the piece's own face colour.
+  each puck. They're inlaid flush in the piece's own face color.
 - **Undersides:** each piece carries a well-known saying containing its own character, laid out like a Chinese cash
   coin around the magnet (red's in simplified, black's in traditional).
 - **Board margins:** file numbers 一…九 behind each back rank, and table talk along the sides (check, capture,
@@ -48,8 +48,8 @@ over empty. These pieces are for testing only.
 | Piece magnet pocket, at the 8.6 mm pause | 4.1 mm across | A 4 mm magnet needs ≥ 4.05 mm: raise `MAG_R` |
 | Board disc pockets (hinge coupon, half B), at 2.4 mm | 13.2 mm across, 1.4 mm deep | Raise `DISC_D` / `DISC_POCKET` in `src/board.py` |
 | Board magnet pockets (hinge coupon, half A), at 7.6 mm | 4.09 mm across, 6.2 mm deep | Raise `MAG_D` / `MAG_POCKET` |
-| Tone marks and pinyin on the rim | Every mark separate and readable | Thin or merged strokes: raise the rim text size, or check the purge between colours |
-| Top glyph, underside saying | Clean edges, no colour bleeding into the body | Bleed: raise the flushing volumes in Bambu Studio before touching the CAD |
+| Tone marks and pinyin on the rim | Every mark separate and readable | Thin or merged strokes: raise the rim text size, or check the purge between colors |
+| Top glyph, underside saying | Clean edges, no color bleeding into the body | Bleed: raise the flushing volumes in Bambu Studio before touching the CAD |
 | Hinge coupon | Folds a full 180° by hand, without force or clicking, and stops flat when opened | Welded or stiff: raise `KN_GAP` (0.5 mm); doesn't stop flat: check `flat_open_stop` |
 | 九宮 with its readings, and the margin talk (on the full board only) | Readable at arm's length | The characters are already as large as the palace allows; the readings and talk are 3.4 mm (`ROM_EM`, `TALK_FONT` in `src/boardface.py`) |
 
@@ -80,7 +80,7 @@ What has been checked:
 
 | Path | What |
 |---|---|
-| `out/pieces/xiangqi-coupon.3mf` | **Print first.** 4 real pieces (將 傌 俥 卒) covering every tone mark, the hardest strokes and both text colours. |
+| `out/pieces/xiangqi-coupon.3mf` | **Print first.** 4 real pieces (將 傌 俥 卒) covering every tone mark, the hardest strokes and both text colors. |
 | `out/pieces/xiangqi-pieces-red.3mf`, `-black.3mf` | 16 pieces per plate, every part's filament pre-assigned. |
 | `out/board/xiangqi-hinge-coupon.3mf` | **Print first.** The middle 80 mm of the hinge, both halves, print-in-place. Check that it folds 180° freely. |
 | `out/board/xiangqi-board.3mf` | The folding board, open, face down, hinge printed in place. |
@@ -101,12 +101,12 @@ What has been checked:
 
 | Slot | Pieces | Board | Nozzle |
 |---|---|---|---|
-| 1 | bronze body | cream body | **right** (the single spool: the bulk colour) |
+| 1 | bronze body | cream body | **right** (the single spool: the bulk color) |
 | 2 | off-white: red's tops, side text and underside; black's glyphs | brown: field, lineage, move guide | left (AMS) |
 | 3 | black: black's tops, side text and underside; red's glyphs | white: lines and margin text | left (AMS) |
 
 With this mapping, every layer of the pieces' side-text band switches nozzles rather than swapping filament. The
-AMS only swaps between 2 and 3 in a piece's top and bottom millimetre and in the board's face layers. Set the
+AMS only swaps between 2 and 3 in a piece's top and bottom millimeter and in the board's face layers. Set the
 filament-to-nozzle grouping in Bambu Studio's filament panel.
 
 Red's pieces are the white-topped ones; red moves first. Put a real red in slot 2 if you like.
@@ -136,7 +136,7 @@ become fast nozzle swaps.
 - **Board:**
   - Print at 0.2 mm layers, face down and open, about 225 × 246 mm.
   - It sits at x 26–251 mm, inside the X2D's two-nozzle zone (x ≥ 20.5).
-  - Only the first 1 mm (the face) and the 0.4 mm lineage layer on half A's tray floor change colour.
+  - Only the first 1 mm (the face) and the 0.4 mm lineage layer on half A's tray floor change color.
   - The hinge works the way Josh-3D's case hinge does: short 45° cone pins in cone sockets, which need no
     support, with 0.45 mm clearance and 0.5 mm between knuckles. The halves are 0.4 mm apart where closest.
     This exact hinge is new and unprinted, so the hinge coupon comes first.
@@ -263,7 +263,7 @@ Readings come from Wiktionary's pronunciation sections. The Cantonese is cross-c
 
 - **車:** read jū in Mandarin and geoi1 in Cantonese when it is the chess piece (not chē / ce1).
 - **仕 / 士:** both si6. CUHK's 粵語審音配詞字庫 lists 仕 with that single reading, so it is a homophone of 士 in Cantonese too.
-- **Jyutping:** the Linguistic Society of Hong Kong's standard romanisation. The number is the tone (1–6).
+- **Jyutping:** the Linguistic Society of Hong Kong's standard romanization. The number is the tone (1–6).
 
 | Piece | Red 简 / 繁 · pinyin · Jyutping | Black 简 / 繁 · pinyin · Jyutping | Top: red / black |
 |---|---|---|---|
@@ -296,8 +296,8 @@ The stories in brief, with disputes flagged:
 - **車:** a chariot from above, two wheels on an axle and a pole to the yoke.
 - **馬:** a horse drawn on end with a flowing mane. The four dots at the bottom are legs, not fire.
 - **象:** an elephant with its trunk raised.
-- **相:** an eye looking at a tree, "to inspect". "Minister" came later, and 相 and 象 are homophones (xiàng).
-- **兵:** two hands gripping an axe or adze. It meant "weapon" first, then "soldier". The 丘 + 八 story is folk
+- **相:** an eye looking at a tree, "to inspect." "Minister" came later, and 相 and 象 are homophones (xiàng).
+- **兵:** two hands gripping an axe or adze. It meant "weapon" first, then "soldier." The 丘 + 八 story is folk
   etymology.
 - **卒:** a garment (衣) with a mark. Scholars disagree whether the mark meant "finished sewing" or a uniform.
 - **士:** most scholars see an axe blade, the warrior's weapon. 說文's "one + ten" reading is later.

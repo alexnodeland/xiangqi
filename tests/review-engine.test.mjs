@@ -115,7 +115,7 @@ function audit(f, s, game, ply, before, after) {
   const mates = (list, side, mv) => { const p = as(list, side); return p.legalMove(xqMove(mv)) && p.makeMove(xqMove(mv)) && p.isMate() && p.inCheck(); };
   const reach = (list, side, x, y) => { const p = as(list, side), sq = xqMove(iccs({ from: { x, y }, x, y })) & 255; return legalOf(p).filter(v => (v & 255) === sq).length; };
   switch (f.type) {
-    // defence: the threat was there before the move
+    // defense: the threat was there before the move
     case "escape": return replay(before).inCheck();
     case "mate-stop": {
       if (!mates(before, opp, iccs({ from: f.piece, x: f.to.x, y: f.to.y }))) return false;
@@ -141,7 +141,7 @@ function audit(f, s, game, ply, before, after) {
   }
 }
 
-test("every fact the review says names a threat that was really there (defence) or really is (attack), audited deeper", async () => {
+test("every fact the review says names a threat that was really there (defense) or really is (attack), audited deeper", async () => {
   const rnd = seeded(47), tally = { moves: 0, made: 0, confirmed: 0, silenced: 0, refuted: 0, ruleOnly: 0, byType: {} };
   const refuted = [];
   for (let n = 0; n < 10; n++) {

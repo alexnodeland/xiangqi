@@ -1,8 +1,8 @@
-// The model studio: look at the board, the full set or any piece; colour the set in Bambu Lab PLA; leave
+// The model studio: look at the board, the full set or any piece; color the set in Bambu Lab PLA; leave
 // inscriptions off. Everything it knows comes from two files src/i18n.py copies into docs/data/:
 //   studio.json     which mesh prints in which filament slot, what each checkbox changes, and the themes
-//   bambu-pla.json  Bambu's own colour table (name in three scripts, product line and code, hex)
-// A colour is a catalogue colour's product code ("10802"), or a custom "#rrggbb": several catalogue colours share a
+//   bambu-pla.json  Bambu's own color table (name in three scripts, product line and code, hex)
+// A color is a catalog color's product code ("10802"), or a custom "#rrggbb": several catalog colors share a
 // hex (Jade White and Ivory White are both #FFFFFF), so the code is what names it.
 // The design lives in the page's hash, so a link reproduces it, and in localStorage, where design.js keeps it with its
 // resolved look for the rest of the site. The page itself wears the design as it is made (wear(): the look design.js
@@ -13,9 +13,9 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import * as D from "./design.js?v=c2b3223df3";
-import { icon, MM } from "./piece.js?v=a36dd96f6c";
-import * as TS from "./tops.js?v=51362c61ba";
+import * as D from "./design.js?v=9ae36284b0";
+import { icon, MM } from "./piece.js?v=b5757409db";
+import * as TS from "./tops.js?v=a65f6111c2";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // the Chinese pages live one directory down and carry their strings (src/i18n.py), as for js/viewer.js
@@ -39,11 +39,11 @@ const KINDS = ["chariot", "horse", "elephant", "advisor", "general", "canon", "s
 const IDS = { chariot: "chariot", horse: "horse", elephant: "elephant", advisor: "advisor", general: "general", canon: "cannon", soldier: "soldier" };
 const PIECES = SIDES.flatMap(s => KINDS.map(k => `${s}-${k}`));
 const STORE = "xq-studio";
-// how each line's plastic catches the light: [roughness, metalness]; a custom colour prints like PLA Basic
+// how each line's plastic catches the light: [roughness, metalness]; a custom color prints like PLA Basic
 const FINISH = { "PLA Basic": [0.5, 0], "PLA Matte": [0.88, 0], "PLA Silk": [0.3, 0.3], "PLA Silk+": [0.26, 0.35],
   "PLA Metal": [0.36, 0.55], "PLA Wood": [0.82, 0], "PLA Marble": [0.68, 0], "PLA Sparkle": [0.42, 0.2], "PLA Galaxy": [0.42, 0.2] };
 // Bambu lists its whites as #FFFFFF and its blacks as #000000; no plastic is that pure, so the 3D view softens them
-// (the catalogue value is what the design and the download carry)
+// (the catalog value is what the design and the download carry)
 const SOFT = { "#FFFFFF": "#F1EEE8", "#000000": "#1E1D1C" };
 // each line's plastic, as it prints: the rack's shelves say it, and studio.css gives its chips the same finish
 const MAT = { "PLA Basic": "basic", "PLA Matte": "matte", "PLA Silk": "silk", "PLA Silk+": "silk", "PLA Metal": "metal", "PLA Wood": "wood",
@@ -53,11 +53,11 @@ const LINE_SAYS = {
   "PLA Matte": "No shine at all. Its dry, chalky surface hides the layer lines.",
   "PLA Silk": "A glossy, silky sheen.",
   "PLA Silk+": "Silk's sheen, brighter and smoother.",
-  "PLA Metal": "A soft metallic lustre.",
-  "PLA Wood": "Wood fibres mixed into the plastic give it a grainy, matte finish.",
+  "PLA Metal": "A soft metallic luster.",
+  "PLA Wood": "Wood fibers mixed into the plastic give it a grainy, matte finish.",
   "PLA Marble": "Fine dark flecks, like stone.",
   "PLA Sparkle": "Glitter flakes that catch the light.",
-  "PLA Galaxy": "Fine sparkling specks through the colour.",
+  "PLA Galaxy": "Fine sparkling specks through the color.",
 };
 
 // --- data and the design --------------------------------------------------------------------------------------
@@ -68,12 +68,12 @@ const topsSet = () => (design && design.tops) || TS.DEFAULT;  // the set on the 
 let view = "board";
 const lastOf = { red: "red-general", black: "black-general" };
 let lastSide = "red";
-let active = { group: "board", slot: 2 };  // the part the rack colours
+let active = { group: "board", slot: 2 };  // the part the rack colors
 let ready;
 const loaded = new Promise(ok => { ready = ok; });
 
 const hexOf = c => (byCode.get(c)?.hex || c).toUpperCase();
-const shown = c => SOFT[hexOf(c)] || hexOf(c);  // a colour as the set shows it
+const shown = c => SOFT[hexOf(c)] || hexOf(c);  // a color as the set shows it
 const colourName = e => LANG === "zh-Hant" || LANG === "yue-Hant" ? e.zh_hant : LANG === "zh-Hans" ? e.zh_hans : e.en;
 const themeName = th => zh(th, "name");
 const featureIds = () => studio.features.map(f => f.id);
@@ -144,7 +144,7 @@ function save() {
 }
 
 // what the 3MF download reads: { colours: { board: {1: "#RRGGBB", 2, 3}, red, black }, features: { side: true, ... },
-// names: { board: {1: {en, zh_hans, zh_hant, line, code} or null for a custom colour, ...}, ... }, tops: the set }, and
+// names: { board: {1: {en, zh_hans, zh_hant, line, code} or null for a custom color, ...}, ... }, tops: the set }, and
 // forms(side), the tops it swaps in
 const api = {
   ready: loaded,
@@ -497,7 +497,7 @@ function role(name) {  // { group, slot, feature } of a mesh, from its name (ren
     const tmpl = model === "piece" ? name.replace(/^(red|black)-[a-z]+-/, "{side}-{kind}-") : name;
     let slot = null;
     for (const [s, list] of Object.entries(studio.slots[model])) if (list.includes(tmpl)) slot = +s;
-    // a board.glb from before the face's text was split by feature: its one text mesh keeps the lines' colour
+    // a board.glb from before the face's text was split by feature: its one text mesh keeps the lines' color
     if (slot === null && /^board-text-[AB]$/.test(name)) slot = 3;
     roles.set(name, { group, slot, feature: studio.features.find(f => f.meshes.includes(tmpl)) || null });
   }
@@ -527,7 +527,7 @@ function loadForm(file) {  // models/tops/<form>.json, by its hash as served (sr
   }
   return formsIn.get(file);
 }
-// a form's glyph and disc as the models carry a piece's (render/export_glb.py: millimetres under a node scaled to metres,
+// a form's glyph and disc as the models carry a piece's (render/export_glb.py: millimeters under a node scaled to meters,
 // y up, so the print's (x, y, z) is (x, z, -y)), each triangle its own, so every face shades flat as the printed one does
 function geoOf(file) {
   if (!geos.has(file)) {
@@ -636,7 +636,7 @@ async function buildSet() {
   for (const side of SIDES) {
     for (const [x, y, kind] of SPOTS) {
       const p = srcs[PIECES.indexOf(`${side}-${kind}`)].clone(true);
-      p.position.set(x / 1000, 0.0125, (side === "red" ? y : -y) / 1000);  // centre 4.5 mm above the 8 mm face
+      p.position.set(x / 1000, 0.0125, (side === "red" ? y : -y) / 1000);  // center 4.5 mm above the 8 mm face
       p.rotation.y = side === "red" ? 0 : Math.PI;
       group.add(p);
     }
@@ -702,7 +702,7 @@ async function show(v, { quiet = false } = {}) {
 }
 
 // until the model comes (and if it never does): the printed face, from the sheet every 2D board on the site draws
-// (try-moves.js grid()), in the design's colours, or the piece as printed; the colours work on it straight away
+// (try-moves.js grid()), in the design's colors, or the piece as printed; the colors work on it straight away
 const BODY = { x: 112.5, y: 123 };  // the open board's half-extents, mm (try-moves.js BODY)
 const VIEW = { x: 460 - BODY.x * MM, y: 568 - BODY.y * MM, w: 2 * BODY.x * MM, h: 2 * BODY.y * MM };
 const miniBoard = () => `<svg class="mini" viewBox="0 0 56 56" aria-hidden="true"><rect class="body o" x="1" y="1" width="54" height="54" rx="7"/>` +
@@ -935,11 +935,11 @@ function slots() {
   kit();
 }
 
-// the rack: Bambu's catalogue a line at a time (the line's tab, what its plastic is like, its colours), opened at the
+// the rack: Bambu's catalog a line at a time (the line's tab, what its plastic is like, its colors), opened at the
 // chosen part's own line; every shelf is built once, and only the one on show is in the way of a hand or a key
 const linesEl = $("lines");
 let browsing = "PLA Basic";
-function follow() {  // the line of the chosen part's colour, where it has one (a custom colour keeps the line on show)
+function follow() {  // the line of the chosen part's color, where it has one (a custom color keeps the line on show)
   const e = byCode.get(design.colours[active.group][active.slot - 1]);
   if (e) browsing = e.line;
 }
@@ -978,7 +978,7 @@ function palette() {
   spool($("anySpool"), custom ? shown(cur) : "transparent");
   warnEl.hidden = !(pieces && e && noFine(e.line));
 }
-function caption(code) {  // the colour under the pointer or focus, else the part's own
+function caption(code) {  // the color under the pointer or focus, else the part's own
   const c = code || design.colours[active.group][active.slot - 1], e = byCode.get(c);
   captionEl.textContent = e ? `${colourName(e)}${DOT}${e.line}${DOT}${e.code}` : `${t("Custom")}${DOT}${hexOf(c)}`;
 }
@@ -1092,7 +1092,7 @@ function kit() {
       fig.innerHTML = g === "board" ? miniBoard() : icon({ side: g, kind: "general", tops: topsSet() });
       fig.dataset.tops = topsSet();
     }
-    // the file's own slot order (the black pieces' file numbers its slots by colour: data/studio.json file_slots)
+    // the file's own slot order (the black pieces' file numbers its slots by color: data/studio.json file_slots)
     const map = studio.file_slots[g], bySlot = [1, 2, 3].map(fs => +Object.keys(map).find(r => map[r] === fs));
     li.querySelector(".loads").innerHTML = bySlot.map(r => {
       const c = design.colours[g][r - 1], e = byCode.get(c);
@@ -1160,7 +1160,7 @@ $("copyLink").addEventListener("click", async () => {
   clearTimeout(copiedT);
   copiedT = setTimeout(() => { copied.textContent = ""; }, 4000);
 });
-// the same design kept elsewhere: the bar's colourway switch on this page (design.js tells the window), or the studio
+// the same design kept elsewhere: the bar's colorway switch on this page (design.js tells the window), or the studio
 // in another tab (the store tells this one); the studio takes it up, keeping what it shows
 function adopt() {
   if (!studio) return;

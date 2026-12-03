@@ -12,7 +12,7 @@ What's planned, in rough order. Open an issue if you'd like to help with one.
 ## On the website
 
 The site's V1 is tagged `site-v1`: Learn, Play, Design and Build, every board and picture drawn from the printed set
-in the reader's own colours, and one shared set of design tokens (`docs/css/site.css`).
+in the reader's own colors, and one shared set of design tokens (`docs/css/site.css`).
 
 - **V2: a detailed design, UX and interaction pass.** Next. Points the V1 pass left open on purpose, as design
   questions rather than fixes:
@@ -22,8 +22,8 @@ in the reader's own colours, and one shared set of design tokens (`docs/css/site
   - **Dark-mode contrast:** primary buttons sit at 1.72:1 against the page, outline controls' borders at
     1.3–1.5:1. Both are named by their text, but they're faint.
   - **Piece pickers at 320 px:** the 7-across pickers can't reach 44 px targets.
-  - **Recoloured stills:** 1200 px wide, so the picture viewer shows them softer than the 1600 px originals.
-  - **Live loops on a slow phone:** about 30–40 s to arrive (the 3D models), with the recoloured still meanwhile.
+  - **Recolored stills:** 1200 px wide, so the picture viewer shows them softer than the 1600 px originals.
+  - **Live loops on a slow phone:** about 30–40 s to arrive (the 3D models), with the recolored still meanwhile.
   - **Firefox:** untested; Chromium and WebKit are checked.
 - **Chinese lines since the sign-off.** The play page, its ratings and advisor, the landing page, the Learn page's
   new sections and the bibliography added about two hundred lines in Traditional Chinese (Simplified follows by
@@ -38,10 +38,10 @@ in the reader's own colours, and one shared set of design tokens (`docs/css/site
   native recordings on Wikimedia Commons (Lingua Libre and others) cover 13 of the set's 57 words in Mandarin and 12
   in Cantonese, none of the 14 sayings, and get the readings that matter most wrong or leave them out (車 as jū /
   geoi1, 將 as zoeng3). So: either a native Mandarin and a native Cantonese speaker record all 57 through Lingua
-  Libre (about an hour each, open licence, and Wiktionary gains them too), or synthesised speech from the readings
-  in `data/set.json`, labelled as synthetic and spot-checked by a native speaker.
+  Libre (about an hour each, open license, and Wiktionary gains them too), or synthesized speech from the readings
+  in `data/set.json`, labeled as synthetic and spot-checked by a native speaker.
 - **Check the studio's filament types in Bambu Studio.** A studio download now names each slot's Bambu line (Silk+,
-  Matte, …) as well as its colour. Still to check: that "Adapt Settings" (P1S to X2D) keeps them.
+  Matte, …) as well as its color. Still to check: that "Adapt Settings" (P1S to X2D) keeps them.
 - **Studio files for the X2D.** The studio's 3MFs carry a project block that opens on the original P1S and asks
   to switch to the X2D. An X2D project block would open directly; it needs a check in Bambu Studio itself, since
   the command-line slicer can't slice one.

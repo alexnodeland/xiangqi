@@ -9,7 +9,7 @@ out/glyphs/tops/<set>/. A form is its character and script, made once however ma
 sides' chariot), and a form that is already the piece's own top needs nothing.
 
 Each form ships as docs/models/tops/<script>-<code point>.json: the glyph's and the disc's top faces as FreeCAD meshed
-them (points in micrometres, x and y in the piece's own frame, each pair less the one before; triangles' corners, each
+them (points in micrometers, x and y in the piece's own frame, each pair less the one before; triangles' corners, each
 less the one before). A top is a prism, so its whole mesh is that
 face, the same face turned over on the recess floor, and a wall along each edge of its outline (docs/js/tops.js
 prism()); this script builds it that way too and checks it is closed, every edge shared by two faces running opposite
@@ -29,7 +29,7 @@ import piece_top  # noqa: E402
 
 OUT = os.path.join(ROOT, "docs", "models", "tops")
 REPORT = os.path.join(ROOT, "out", "pieces", "top-sets.json")
-UM = 1000  # points a millimetre
+UM = 1000  # points a millimeter
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(os.path.dirname(REPORT), exist_ok=True)
 checks = []

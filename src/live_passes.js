@@ -8,9 +8,9 @@
 //   L-alpha    its coverage
 //   L-diff     the diffuse light: white less black, at each roughness, averaged (the specular cancels; three.js's
 //              own energy balance between them is kept)
-//   L-gloss-r  the specular light with the colour of a metal (white, metalness 1) at roughness r
+//   L-gloss-r  the specular light with the color of a metal (white, metalness 1) at roughness r
 //   L-gcol-r   a dielectric's specular against it (black, metalness 0, over the metal's): the share renders.js gives
-//              (1 - metalness), as it does Blender's glossy colour
+//              (1 - metalness), as it does Blender's glossy color
 //   L-slots-*  which slot owns each pixel (board, red, black: slots 1 to 3 in r, g, b), antialiased
 //   L-feat-*   which inscription: side, saying, river / palace, numbers, talk / lineage, guide
 // and the truths it is scored against (src/passes_pack.py): the drawing itself in the first theme, in the strong design,

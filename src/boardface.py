@@ -38,7 +38,7 @@ os.makedirs(OUT, exist_ok=True)
 FONT_SC = os.path.join(ROOT, "fonts", "NotoSansSC-Bold.otf")
 FONT_TC = os.path.join(ROOT, "fonts", "NotoSansTC-Bold.otf")
 
-PITCH, LINE_W, FRAME_R = 23.0, 1.6, 6.8  # measured: pitch, line width, frame corner radius at the centreline
+PITCH, LINE_W, FRAME_R = 23.0, 1.6, 6.8  # measured: pitch, line width, frame corner radius at the centerline
 FILES = [PITCH * i for i in range(-4, 5)]
 RANKS = [11.5 + PITCH * k for k in range(5)]  # |y| of each half's rank lines
 SEAM = 0.2
@@ -97,13 +97,13 @@ lines_a, lines_b = grid(-1, FILLET), grid(1, FILLET)
 
 
 def river(items, centre_y, upright_sign):
-    """items: [(text, font, em_mm, is_cjk)], laid left to right, centred on x = 0 and on the band."""
+    """items: [(text, font, em_mm, is_cjk)], laid left to right, centered on x = 0 and on the band."""
     gap = 4.0
     geoms = [text_poly(t, f, e) for t, f, e, _ in items]
     widths = [g.bounds[2] - g.bounds[0] for g in geoms]
     x = -(sum(widths) + gap * (len(items) - 1)) / 2
     placed = []
-    # one baseline: CJK centred on the band, romanisation x-height centred on it too
+    # one baseline: CJK centered on the band, romanization x-height centered on it too
     for (_t, f, e, cjk), g, w in zip(items, geoms, widths):
         b = g.bounds
         if cjk:
@@ -135,7 +135,7 @@ for name, r, s in (("river_a", river_a, -1), ("river_b", river_b, 1)):
 # File numbers as on Chinese boards: each player counts files 1-9 from their own right; red in Chinese
 # numerals and (by Alex's choice) black too, though printed notation uses 1-9 for black. Behind each back
 # rank, upright for that player.
-FAR_C = (RANKS[-1] + LINE_W / 2 + FY) / 2  # centre of the brown strip behind the back rank
+FAR_C = (RANKS[-1] + LINE_W / 2 + FY) / 2  # center of the brown strip behind the back rank
 NUM_EM = 6.0
 
 
@@ -167,15 +167,15 @@ TALK = {  # (half, side of the player): [line, line]; a line is [(text, kind)], 
 # piece's jiàng / zoeng3; Cantonese says 食 for capture and 打和 for a draw; 悔棋's 棋 takes the changed tone kei2.
 TALK_FONT = {"en": (FONT_SC, 3.4), "sc": (FONT_SC, 4.0), "tc": (FONT_TC, 4.0), "rom": (FONT_SC, 3.4)}
 GAP_AFTER = {"en": 3.2, "sc": 1.0, "tc": 1.0, "rom": 3.2}
-SIDE_C = (92 + LINE_W / 2 + FX) / 2  # centre of the side margin strip
+SIDE_C = (92 + LINE_W / 2 + FX) / 2  # center of the side margin strip
 STRIP = (RANKS[0] + 1.5, RANKS[-1] - 1.5)  # |y| span along the strip
 
 # The palace label: 九 and 宮 large in each palace's front half, one in each triangle the diagonals make either side of
-# the centre file (empty at the start of play; only the general can step onto the front-centre point), each under its
+# the center file (empty at the start of play; only the general can step onto the front-center point), each under its
 # readings, pinyin over Jyutping, just outside the palace toward the river. Upright for that half's player. One
 # script per side, as on the pieces' undersides: red's palace (half A) in Simplified, black's (half B) in Traditional.
 # The characters are set as large as fits with everything clear of every line; the readings at the margin talk's size.
-TALK_C = sum(STRIP) / 2  # the talk, centred in its strip
+TALK_C = sum(STRIP) / 2  # the talk, centered in its strip
 PALACE_LABEL = {"a": (("九", "jiǔ", "gau2"), ("宫", "gōng", "gung1"), FONT_SC),
                 "b": (("九", "jiǔ", "gau2"), ("宮", "gōng", "gung1"), FONT_TC)}
 LABEL_CLEAR, LABEL_GAP = 0.6, 0.5  # from every line; between the two readings
@@ -192,7 +192,7 @@ def talk_line(items):
 
 
 def strip(lines, side):
-    """Two lines, centred, along a side margin of half A (the player sits at -y); tops toward the edge."""
+    """Two lines, centered, along a side margin of half A (the player sits at -y); tops toward the edge."""
     placed = []
     for k, line in enumerate(lines):
         g = talk_line(line)
@@ -204,14 +204,14 @@ def strip(lines, side):
 
 
 def put(g, cx, top=None, bottom=None):
-    """g centred on x = cx, with its top (or bottom) at the given y."""
+    """g centered on x = cx, with its top (or bottom) at the given y."""
     b = g.bounds
     return affinity.translate(g, cx - (b[0] + b[2]) / 2, (top - b[3]) if top is not None else (bottom - b[1]))
 
 
 def palace_label(half, em, lines):
     """Half A's frame (the player at -y). Each character hangs just inside the palace's front line, slid out from the
-    centre file until it and its readings clear every line; None if a character of this size doesn't fit."""
+    center file until it and its readings clear every line; None if a character of this size doesn't fit."""
     left, right, font = PALACE_LABEL[half]
     inside, outside = -RANKS[2] - LINE_W / 2 - LABEL_CLEAR - 0.2, -RANKS[2] + LINE_W / 2 + LABEL_CLEAR + 0.05
     out = []

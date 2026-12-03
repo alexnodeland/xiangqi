@@ -9,7 +9,7 @@
 Eight panels, 4 x 2, read like the traditional piece order. Back row: the key, General, Advisor, Elephant.
 Front row: Horse, Chariot, Cannon, Soldier. Each panel has the piece's two tops (red's and black's, the same
 glyphs printed on the pieces) with their characters and pinyin, the English name, a diagram on board points,
-and a short note. One colour (brown on the cream floor), so symbols differ by shape:
+and a short note. One color (brown on the cream floor), so symbols differ by shape:
   ● this piece   ○ can move here   ■ a piece in the way   ✕ not allowed   ◉ can capture   ≈ the river
 
 The diagrams come from data/move-guide.json, which the website's piece cards draw too.

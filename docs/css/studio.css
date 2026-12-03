@@ -1,10 +1,10 @@
 /* The model studio (Design): the configurations of the board. Tokens, type, the bar, the colophon, buttons, the reading
-   stack, the position marks (.pm), the one toggle (.seg), slabs and the fold slider come from site.css; every colour
+   stack, the position marks (.pm), the one toggle (.seg), slabs and the fold slider come from site.css; every color
    here is the token contract's or a color-mix of it, and nothing is a gradient.
 
    The set stands on the page's own ground as an object (no box, no backdrop): a clear canvas, its shadow on a catcher
    (js/studio.js). On a wide screen it is held beside one column of controls; on a phone it sits above them and, once
-   scrolled past, docks as a strip under the bar so the part being coloured stays in sight. The download is the last
+   scrolled past, docks as a strip under the bar so the part being colored stays in sight. The download is the last
    step, on the board's face, and leads on to the Build page. */
 .shead [hidden],.studioband [hidden],.kit [hidden]{display:none!important}
 html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself */
@@ -49,10 +49,10 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 /* the stage: the set on the ground, its shadow falling down and right; nothing behind it */
 .dockspace{height:var(--stage-h)}
 .sstage{position:relative;height:100%}
-/* (site.css .obj: the canvas shows once the model is in, .is-in; the shadow's colour is --obj-shade, read through .obj-shade) */
+/* (site.css .obj: the canvas shows once the model is in, .is-in; the shadow's color is --obj-shade, read through .obj-shade) */
 .sstage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;border-radius:var(--r-pic);outline-offset:-3px}
 .sstage canvas:active{cursor:grabbing}
-/* until the model comes: the printed face in the design's colours, laid back as the camera sees it; colours work on it */
+/* until the model comes: the printed face in the design's colors, laid back as the camera sees it; colors work on it */
 .sstage .poster{position:absolute;inset:0 0 54px;display:grid;place-items:center;perspective:1500px;pointer-events:none;
   transition:opacity .24s var(--ease)}
 .sstage.is-in .poster{opacity:0;visibility:hidden}
@@ -69,7 +69,7 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
   margin:0;max-width:none;pointer-events:none}
 .sstage .loading::before{width:14px;height:14px;margin:0;flex:none}
 .sstage .loading span{margin:0}
-/* a failed load says so on a plate of the ground, centred, so two lines on a phone never run over the board */
+/* a failed load says so on a plate of the ground, centered, so two lines on a phone never run over the board */
 .sstage .loading.failed span{max-width:min(36ch,92%);padding:5px 12px;border-radius:var(--r-sm);text-align:center;text-wrap:balance;
   background:color-mix(in oklab,var(--ground) 90%,transparent)}
 .sstage .hint{position:absolute;left:0;bottom:12px;display:inline-flex;align-items:center;gap:6px;margin:0;font-size:var(--fs-xs);
@@ -96,7 +96,7 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 .stools .now .what.solo{font:700 var(--fs-body)/1.3 var(--kai);color:var(--ink);padding-bottom:0}
 .stools .fold{flex:1 1 auto;margin-top:0}
 .stools .fold label{color:var(--ink)}
-/* the slider flat: the face's colour along its track, a plain disc of the buttons' colour to hold */
+/* the slider flat: the face's color along its track, a plain disc of the buttons' color to hold */
 #foldRange::-webkit-slider-runnable-track{background:var(--track)}
 #foldRange::-webkit-slider-thumb{background:var(--act);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--on-act) 25%,transparent),0 0 0 1.5px var(--act-edge),var(--sh-0)}
 #foldRange::-moz-range-thumb{background:var(--act);box-shadow:0 0 0 1.5px var(--act-edge),var(--sh-0)}
@@ -132,7 +132,7 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 .psec h3{font-size:var(--fs-body);line-height:1.3;margin:0}
 .pnote{color:var(--ink);font-size:var(--fs-ui);line-height:1.55;margin:0 0 var(--sp-4)}  /* running text, 7:1 */
 
-/* themes: a little board and two pieces in each theme's nine colours, flat on the ground */
+/* themes: a little board and two pieces in each theme's nine colors, flat on the ground */
 .themes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 12px;padding:8px 6px}
 .theme{display:grid;justify-items:center;align-content:start;gap:8px;padding:8px 2px 6px;border:0;background:none;color:var(--ink);cursor:pointer;
   font:400 var(--fs-sm)/1.25 var(--kai);text-align:center;--pm-g:-2px;--pm-a:9px;--pm-w:2px;--pm-c:var(--mark-ink);
@@ -143,7 +143,7 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 .theme[aria-checked=true] .tn{font-weight:700}
 @media(hover:hover){.theme:hover{transform:translateY(-2px)}}
 
-/* a spool: the filament wound on it, its flange and its hub (the colour is --c) */
+/* a spool: the filament wound on it, its flange and its hub (the color is --c) */
 .spool{display:block;width:40px;height:40px;flex:none}
 .spool svg{display:block;width:100%;height:100%;overflow:visible}
 .spool .fl{fill:color-mix(in oklab,var(--ink) 8%,var(--ground));stroke:var(--edge);stroke-width:1.2}
@@ -171,7 +171,7 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
   .slot{grid-template-columns:minmax(0,1fr);grid-template-areas:"spool" "pt" "name";justify-items:center;text-align:center;row-gap:3px;padding:6px 2px}
 }
 
-/* the rack: the chosen part, then Bambu's catalogue a line at a time, the lines as the one toggle */
+/* the rack: the chosen part, then Bambu's catalog a line at a time, the lines as the one toggle */
 .rack{margin-top:var(--sp-5)}
 .rackhead{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;align-items:center;padding:12px 0;margin-bottom:var(--sp-3);
   border-top:1px solid var(--hairline)}
@@ -188,7 +188,7 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 .sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:2px}
 .sw{position:relative;aspect-ratio:1/1;min-height:44px;border:0;padding:0;background:none;cursor:pointer;border-radius:50%;
   --pm-g:-3px;--pm-a:8px;--pm-w:2px;--pm-c:var(--mark-ink)}
-/* the chip: the filament's colour, edged so a white reads on a white ground and a black on a black one, with its line's
+/* the chip: the filament's color, edged so a white reads on a white ground and a black on a black one, with its line's
    finish: matte flat, the glossy lines a one-pixel rim of light at the upper left, the filled ones their flecks */
 .sw::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--sw-tex,none),var(--c);transition:transform .14s var(--ease);
   box-shadow:var(--sw-lit,0 0 transparent),inset 0 0 0 1px var(--swatch-edge),0 0 0 1px color-mix(in srgb,var(--ink) 16%,transparent)}
@@ -207,7 +207,7 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 .warn{display:flex;gap:var(--sp-2);align-items:flex-start;font-size:var(--fs-sm);line-height:1.45;margin:10px 0 0;padding:8px 10px;border-radius:var(--r-sm);max-width:none;
   background:var(--warn-bg);border-left:3px solid var(--warn-edge)}
 .warn svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--warn-ink)}
-/* any colour: a spool of a filament that isn't listed (the browser's own colour picker) */
+/* any color: a spool of a filament that isn't listed (the browser's own color picker) */
 .any{position:relative;display:flex;align-items:center;gap:var(--sp-3);margin-top:var(--sp-4);cursor:pointer;min-height:48px;width:max-content;max-width:100%}
 .any .spool{position:relative}
 .any input{position:absolute;left:0;top:50%;width:44px;height:44px;margin:-22px 0 0 -2px;opacity:0;cursor:pointer}
@@ -243,7 +243,7 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 @media(hover:hover){.feat:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}}
 .feat:active{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 /* the characters on the tops: the same rows as one choice, a round radio where a switch stands, chosen as the switch
-   is on (filled in the act colour, edged at 3:1 on the ground, its dot in the colour that reads on it) */
+   is on (filled in the act color, edged at 3:1 on the ground, its dot in the color that reads on it) */
 .feat.pick input{width:26px;height:26px;margin-right:10px;border-radius:50%;background:transparent}
 .feat.pick input::before{top:6.5px;left:6.5px;width:10px;height:10px;background:var(--on-act);box-shadow:none;transform:scale(0)}
 .feat.pick input:checked{background:var(--act);border-color:var(--act-edge)}

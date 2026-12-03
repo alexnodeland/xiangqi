@@ -160,7 +160,7 @@ const R = (kind, x, y) => ({ side: "red", kind, x, y }), B = (kind, x, y) => ({ 
 export const SCENARIOS = {
   // at the palace's edge, one file from the black general: the palace stops one step and the face-off another
   general: [R("general", 3, 8), B("general", 4, 0)],
-  // in a corner of the palace: the only way is back to the centre
+  // in a corner of the palace: the only way is back to the center
   advisor: [R("advisor", 5, 7), R("general", 4, 9)],
   // on its own river bank: the river stops two moves, a black soldier on the eye a third
   elephant: [R("elephant", 2, 5), B("soldier", 3, 6)],

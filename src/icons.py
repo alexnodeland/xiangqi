@@ -7,7 +7,7 @@
     uv run --script src/icons.py        (`just i18n` runs it)
 
 Made from the same sources as every piece the site draws: the glyph from docs/data/tops.svg (src/face_web.py, the
-print's own outlines), the piece's measures from src/pieces.py (docs/js/piece.js PIECE), and the colours of the
+print's own outlines), the piece's measures from src/pieces.py (docs/js/piece.js PIECE), and the colors of the
 studio's first theme (data/studio.json, data/bambu-pla.json, softened as docs/js/design.js SOFT does). Writes:
   docs/img/icon.svg               the favicon, on a transparent background
   docs/img/icon-48.png            the favicon for browsers without SVG icons, transparent
@@ -36,7 +36,7 @@ def colours():
 
 
 def glyph_rings():
-    """The glyph's rings in mm, y up, centred on the piece (docs/data/tops.svg: hundredths of a mm, relative steps)."""
+    """The glyph's rings in mm, y up, centered on the piece (docs/data/tops.svg: hundredths of a mm, relative steps)."""
     sheet = open(os.path.join(ROOT, "docs", "data", "tops.svg"), encoding="utf-8").read()
     d = re.search(r'<g id="%s"><path class="a" fill-rule="evenodd" d="([^"]*)"/>' % TOP, sheet).group(1)
     rings = []

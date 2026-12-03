@@ -1,4 +1,4 @@
-"""The site's renders as recolourable passes: each still rendered by its own script, with what a browser needs to
+"""The site's renders as recolorable passes: each still rendered by its own script, with what a browser needs to
 rebuild it in any studio design (docs/js/renders.js).
 
     blender -b --python-exit-code 1 -P render/passes.py -- --shots board-open,board-closed --out DIR
@@ -15,10 +15,10 @@ inscription each, data/studio.json) and every mode is rendered into DIR/<shot>/:
   studio's first theme and a strongly different design (render/designs.json); strong-off: that with every
   inscription left off, printed in the slot around it. Combined as EXR and as Blender's own PNG.
 - passes: every slot's roughness set to each of --rough and its metalness to 0; a multilayer EXR of the light passes
-  (diffuse and glossy, direct and indirect, without their colours), the glossy colour, three AOVs saying which
+  (diffuse and glossy, direct and indirect, without their colors), the glossy color, three AOVs saying which
   filament slot owns each pixel (board, red, black: one slot per channel, antialiased) and three saying which
   inscription: side, saying, river / palace, numbers, talk / lineage, guide. The browser blends the glossy light
-  between the roughnesses, the catalogue's own extremes (0.26 PLA Silk+, 0.88 PLA Matte) and PLA Basic's 0.5.
+  between the roughnesses, the catalog's own extremes (0.26 PLA Silk+, 0.88 PLA Matte) and PLA Basic's 0.5.
 
 A loop (animate.py) is a still of its key frame (KEY), in Cycles like the other stills; with --frames, the design
 modes render that range of the loop in the script's own engine instead: the truth a live loop is measured against.
@@ -69,7 +69,7 @@ OBJECTS = ["pieces-coupon", "hinge-coupon", "pieces-turn-red-horse", "pieces-tur
 SHOTS.update({"obj-" + o: ("objects.py", ["--shots", ",".join(OBJECTS)], o + "-object.png") for o in OBJECTS})
 # a loop's key frame: the still that stands for it until its live loop takes over (docs/js/loops.js starts there)
 KEY = {"fold": 50, "flyover": 1, "assemble": 134, "explode": 51}
-# a site still laid on a flat colour rather than rendered on one (src/site_assets.py): the lineage tiles' cream
+# a site still laid on a flat color rather than rendered on one (src/site_assets.py): the lineage tiles' cream
 FLAT = {"anatomy-top": "#d8c3b2", "anatomy-bottom": "#d8c3b2", "anatomy-side": "#d8c3b2"}
 # a still that stands on the page with its alpha (render/objects.py's): the browser keeps its coverage
 ALPHA = {"obj-" + o for o in OBJECTS}
@@ -103,7 +103,7 @@ PIECE_RE = re.compile(r"^(red|black)-[a-z]+-(%s)(\.\d+)?$" % "|".join(PIECE_SLOT
 
 
 def part_of(ob):
-    """(slot group, slot number, inscription or None) for a model the studio colours, else None (the table, the
+    """(slot group, slot number, inscription or None) for a model the studio colors, else None (the table, the
     exploded piece's steel)."""
     m = BOARD_RE.match(ob.name)
     if m:
@@ -140,9 +140,9 @@ def new_material(name, col, rough, metal, aov=None):
 
 
 def write_lut(sc, out):
-    """Blender's view transform as a 3D LUT: N^3 scene-linear colours on a log2 shaper (step 0 is 0, step i >= 1 is
+    """Blender's view transform as a 3D LUT: N^3 scene-linear colors on a log2 shaper (step 0 is 0, step i >= 1 is
     2^(lo + (hi - lo) i / (n - 1))), laid out N*N wide by N tall (r fastest, then g; b by row, bottom up), saved
-    through the scene's colour management as an 8-bit PNG."""
+    through the scene's color management as an 8-bit PNG."""
     n, lo, hi = 33, -12.0, 6.0
     img = bpy.data.images.new("lut", n * n, n, float_buffer=True, alpha=False)
     px = []
@@ -201,10 +201,10 @@ def shoot(shot, animation):
     meshes = [o for o in sc.objects if o.type == "MESH"]
     parts = {o: part_of(o) for o in meshes}
     own = {o: o.material_slots[0].material for o in meshes}
-    print("PASSES %s: %d models the studio colours, %d it doesn't (%s)" % (
+    print("PASSES %s: %d models the studio colors, %d it doesn't (%s)" % (
         shot, sum(1 for p in parts.values() if p), sum(1 for p in parts.values() if not p),
         ", ".join(sorted({o.name.split(".")[0] for o, p in parts.items() if not p}))))
-    # the script's own material for each slot it uses: one each, or the slot isn't one colour in the script
+    # the script's own material for each slot it uses: one each, or the slot isn't one color in the script
     slots = {}
     for o, p in parts.items():
         if p:

@@ -16,7 +16,7 @@
 // - The page is one screen (play.css): the board and a compact strip. Everything else is summoned and closes the same
 //   way (the site's ×, Escape, a tap elsewhere, the focus back to what opened it): the choices (setupOpen()), the
 //   score sheet (openList()), the marks, the cards, the notes, the review (the tray's views) and the ending.
-// - Or in 3D (play3d.js, the studio's model in the reader's studio colours), chosen with the 2D / 3D switch and kept in
+// - Or in 3D (play3d.js, the studio's model in the reader's studio colors), chosen with the 2D / 3D switch and kept in
 //   localStorage "xq-play-style". Nothing of the 3D board loads until it's chosen. Both draw the same marks() and send
 //   taps to the same choose(); the hidden button grid stays the keyboard's and the screen reader's board in both. The
 //   switch is a short camera move between a top-down 3D view that matches the 2D board point for point and the
@@ -34,13 +34,13 @@
 //   computer's own choice, its symbol in the list and its comment in the move's read-out; at the end, Review the game.
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
-import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=5b13de99b0";
-import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=bc0613ce5f";
-import { HOLD, card as cardOf, closing, focusAfter, hinted as hintedState, look, press, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=8a85b66f77";
-import { ideasOfChoice } from "./advise.js?v=9a46da5882";
-import * as advisor from "./advisor.js?v=7f315746df";
-import * as review from "./review.js?v=d960b233a4";
-import { hook } from "./charcard.js?v=afc29f56a3";
+import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=6cd081f23e";
+import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=226a427a61";
+import { HOLD, card as cardOf, closing, focusAfter, hinted as hintedState, look, press, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=74c7dbb76f";
+import { ideasOfChoice } from "./advise.js?v=a4a5029a29";
+import * as advisor from "./advisor.js?v=6de2055c59";
+import * as review from "./review.js?v=08c75f8e2c";
+import { hook } from "./charcard.js?v=6cf5a109d0";
 
 const HANS = LANG === "zh-Hans", YUE = LANG === "yue-Hant";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
@@ -244,7 +244,7 @@ function draw() {
       if (pieceAt(s.pieces, c.x, c.y)) hi += MARK.cross(vx(c.x), vy(c.y), true); else lo += MARK.cross(vx(c.x), vy(c.y), false);
     }
   }
-  for (const r of [...s.arrows, ...(adv ? adv.arrows : [])]) {  // under the pieces, from the piece's centre, so even a one-point move shows
+  for (const r of [...s.arrows, ...(adv ? adv.arrows : [])]) {  // under the pieces, from the piece's center, so even a one-point move shows
     const k = 2.5, a = [X(vx(r.from.x)) / k, Y(vy(r.from.y)) / k], b = [X(vx(r.x)) / k, Y(vy(r.y)) / k];
     lo += `<g class="hint ${r.why}" transform="scale(${k})">${arrow([a, b], 0, 11)}</g>` +
       (r.why === "path" ? "" : `<circle class="hd" cx="${X(vx(r.x))}" cy="${Y(vy(r.y))}" r="30"/>`);
@@ -322,7 +322,7 @@ function lift(g) {
   };
 }
 
-// a point's centre in the page's pixels, on whichever board is showing
+// a point's center in the page's pixels, on whichever board is showing
 function pointAt(x, y) {
   if (view3d && field.classList.contains("is3d")) return view3d.project(x, y);
   const r = field.getBoundingClientRect();
@@ -1633,7 +1633,7 @@ function reviewText() {
 }
 
 // --- the HUD: the tray's two rows -----------------------------------------------------------------------------------
-// The turn row: whose move, as a disc in that side's colour (a spinner while the computer thinks; the result at the
+// The turn row: whose move, as a disc in that side's color (a spinner while the computer thinks; the result at the
 // end), and the last move as a chip that reads it out. The context row: one thing at a time, at most two short lines,
 // worked out from the game's state each time (ctxState()), so check, the verdict and the result come back once a piece
 // is put down or a note closed. The board does the pointing: what names squares, and every long sentence, goes to the
@@ -1866,7 +1866,7 @@ function load3d() {
     note.hidden = false;
     note.textContent = t("Loading the 3D board…");
     const box = field.querySelector(".play3d");
-    loading3d = import("./play3d.js?v=3e9a757996").then(m => m.start(box, {
+    loading3d = import("./play3d.js?v=88a7e79898").then(m => m.start(box, {
       root: ROOT, reduced: REDUCE.matches, onFrame: numbers,
       onTap: (x, y) => { if (swallowed()) return; if (x == null) offPoint(); else choose(x, y, false); },
       onPress: (x, y, e) => { if (x != null) pressAt(x, y, e); },

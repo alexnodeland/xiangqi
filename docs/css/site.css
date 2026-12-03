@@ -4,20 +4,20 @@
    PICTURE the characters first: on the landing page 象 grows from an oracle-bone elephant to the kaishu, the one
            orchestrated moment; then the real thing, drawn live (a piece to turn, a game, a board to fold), flat on
            the ground and framed by the board's position marks, never a card
-   COLOUR  the board: the reader's design (the token contract below; the first theme without one). The face is every
+   COLOR   the board: the reader's design (the token contract below; the first theme without one). The face is every
            slab, its lines the type on them; light mode is the red piece, dark mode the black; the case tints the
            colophon; a rubbing is the ground's own tone, the river the face deeper; red is only ever the red side's
            pieces
    TYPE    LXGW WenKai TC (kaishu; display, every Chinese character, the readings) + Noto Sans (body, full pinyin)
            scale: a perfect fourth from 17 px (17, 22.7, 30, 40, 53, 71); a chapter's mark at display size (72-132 px)
            and the hero's 象 at monument size (40-70 vh)
-   LAYOUT  nine columns, the board's files, from 1024 px; one on a phone; no two neighbouring chapters share a
+   LAYOUT  nine columns, the board's files, from 1024 px; one on a phone; no two neighboring chapters share a
            composition
    CHROME  a light bar (over a brown head it is the head's own brown, over a slab it is the slab's; once the head has
            gone, paper with a hairline), one page head (brown: the mark at display size, its rubbing, the title, the
            lede) and a colophon; one toggle, one figure, one list of steps; motion answers a hand, but for the hero's
            one moment
-   POLISH  form and material, never paint: a board surface is a slab, its true filament colour and flat (no
+   POLISH  form and material, never paint: a board surface is a slab, its true filament color and flat (no
            gradient anywhere: Alex, "cheesy"), its depth from its form (soft radii, a warm shadow beneath, a 1 px rim
            or highlight where an edge meets the light, space) and its material shown only as a barely-there texture
            (--tex), the page finished without it; sections part by space
@@ -27,22 +27,22 @@
            Buttons have light (a top highlight, a soft warm shadow, a 1 px lift). Kaishu at display size is set at
            400, the brush finer than bold; 700 stays for small sizes. Hovers and presses ease out over 180-240 ms.
            Dark mode: the slabs a little lighter than the page, the shadows deeper and warm-black */
-/* TOKENS: every colour, size, radius and shadow the site's chrome uses. The page CSS (guide.css, play.css,
-   studio.css, card.css) takes them from here; a raw colour outside this block needs a reason
+/* TOKENS: every color, size, radius and shadow the site's chrome uses. The page CSS (guide.css, play.css,
+   studio.css, card.css) takes them from here; a raw color outside this block needs a reason
    (tests/test_tokens.py holds the allowlist) */
 :root{color-scheme:light dark;
   /* THE BOARD: the token contract (DIRECTION.md, "The site is the board", "The page is the table"). The chrome is the
      reader's board: the face its slabs and the lines its type on them, in both modes; the case rims the slabs and tints
      the colophon; the page is the table the renders stand the set on, in light mode the red piece's side (its darker
-     colour the ink and the marks, its body the buttons) and in dark mode the black piece's. js/design.js chrome()
+     color the ink and the marks, its body the buttons) and in dark mode the black piece's. js/design.js chrome()
      computes these for a design (the root's inline custom properties then win over this block); these defaults are
      its defaultLook(), the studio's first theme in its real filaments (face Cocoa Brown, lines Beige, case Latte Brown
      Matte, red: Beige top, soft-black glyph, Bronze body; black: the reverse), and tests/chrome.test.mjs holds them
      equal. Every pair is at its floor (4.5:1 text, 7:1 ink, 3:1 edges and marks) on every surface it sits on (ground,
      ground-2, colophon), and at 3:1 under deuteranopia and protanopia (Machado 2009); a token that fell short moved in
      OKLCH lightness only, so the face, the case and the buttons' Bronze stay true. The ground: the table at L 0.84 in
-     the Beige's hue, and at L 0.20 in the case's (the black top has none). Every other colour of the chrome derives
-     from these; no component names a colour of its own */
+     the Beige's hue, and at L 0.20 in the case's (the black top has none). Every other color of the chrome derives
+     from these; no component names a color of its own */
   --face:#6F5034;--on-face:#F7E6DE;--on-face-soft:#F9E2D2;--on-face-prose:#FFFAF8;--on-face-strong:#FFFFFF;--reading:#E0D5B7;--case:#D3B7A7;
   --face-lo:#523519;--face-edge:#C6AF9F;--face-wash:#7E6147;--face-lo-wash:#64482F;--face-rubbing:#7B5C42;
   --ground:light-dark(#D7C7BF,#211209);--ground-2:light-dark(#E4D4CC,#2C1C13);--colophon:light-dark(#D7C5BC,#2D1D13);
@@ -99,7 +99,7 @@
   --r-xs:4px;--r-sm:8px;--r-md:12px;--r-lg:14px;--r-xl:18px;--r-2xl:22px;--r-pill:999px;
   /* a picture's soft corner; a slab's; how far a slab stands in from the page's sides */
   --r-pic:20px;--r-slab:34px;--slab-x:clamp(8px,1.4vw,20px);
-  /* an object standing on the page (.obj): its shadow's colour, warm, and deeper and stronger on the dark page; the
+  /* an object standing on the page (.obj): its shadow's color, warm, and deeper and stronger on the dark page; the
      fade at a stage's edges, where its canvas ends and the page goes on */
   --obj-shade:light-dark(color-mix(in srgb,var(--shade) 58%,transparent),color-mix(in srgb,#000 74%,transparent));
   /* a drawn object lying on the page (a 2D board, a piece, a piece flying to its pile): its shadow, warm, from the page's
@@ -127,7 +127,7 @@
   --edge-22:color-mix(in srgb,var(--ink) 22%,transparent);--glass:color-mix(in srgb,var(--ground) 72%,transparent);
   /* focus: one ring everywhere, bronze on light, white on brown */
   --focus:var(--bronze);--focus-on-dark:var(--on-face-strong);
-  /* a control that can't be used now; the edge of a chosen option's face-coloured fill: the marks' ink, which reads at
+  /* a control that can't be used now; the edge of a chosen option's face-colored fill: the marks' ink, which reads at
      3:1 or more on the ground in every design and both modes, where the face alone may not */
   --disabled:.45;--chosen-edge:var(--mark-ink);
   /* motion that answers a hand: eased out, about 200 ms */
@@ -363,7 +363,7 @@ p{max-width:66ch}
 /* --- the board's position marks: the four small brackets drawn round a cannon's or a soldier's point, each corner's
    arms running away from it. Round a picture (.pm) they replace a card's border and shadow; round a chosen option
    they snap in (160 ms). One drawing, sized by --pm-g (the gap to the corner), --pm-a (an arm), --pm-w (its weight)
-   and coloured by --pm-c --------------------------------------------------------------------------------------- */
+   and colored by --pm-c --------------------------------------------------------------------------------------- */
 .pm{position:relative;--pm-g:10px;--pm-a:16px;--pm-w:1.5px;--pm-c:var(--pm)}
 .pm::after{content:"";position:absolute;pointer-events:none;inset:calc(-1 * (var(--pm-g) + var(--pm-a)));
   --k:linear-gradient(var(--pm-c) 0 0);--o:calc(var(--pm-a) - var(--pm-w));
@@ -566,7 +566,7 @@ p{max-width:66ch}
 .obj > canvas{transition:opacity .45s ease}
 .obj:not(.is-in) > canvas{opacity:0}
 /* a picture of the set that a reader's design never reached (no WebGL2, or the renders refused): eight seconds on
-   screen and still grey, it is shown as it is, with this word on it (the Build page's script, js/story.js) */
+   screen and still gray, it is shown as it is, with this word on it (the Build page's script, js/story.js) */
 .own-c{position:absolute;left:8px;top:8px;z-index:3;padding:3px 9px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--ground) 86%,transparent);
   color:var(--ink);font-size:var(--fs-xs);line-height:1.4;pointer-events:none}
 :root:not(.xq-saved) .own-c,:root.xq-orig .own-c{display:none}
@@ -682,7 +682,7 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
 .btn:disabled,.btn[aria-disabled=true]{opacity:var(--disabled);cursor:default;transform:none}
 @media(hover:hover){.btn.line:disabled:hover{border-color:var(--btn-edge)}}
 
-/* a hint or a caption inside a view takes the colour of what the object stands on: the ground, or a face slab */
+/* a hint or a caption inside a view takes the color of what the object stands on: the ground, or a face slab */
 .slab .obj :is(.hint,.loading){color:var(--on-face-soft)}
 .loading{position:absolute;inset:0;display:grid;place-items:center;font-size:var(--fs-sm);color:var(--line2)}
 .loading::before{content:"";width:22px;height:22px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;
@@ -735,7 +735,7 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
    pass it, and the set moves through its real states as the reader scrolls. On a wide screen the stage stands over
    the right six files, its canvas clear, the chapters running under it with their words on the first three; each
    block as tall as the part of the story it plays, its words held while it plays. On a phone the stage is the top of
-   the screen, on the ground's own colour so the words pass under it. Until the live set comes, the nearest state's
+   the screen, on the ground's own color so the words pass under it. Until the live set comes, the nearest state's
    still (the object alone, its shadow a mask in the page's shade), crossfading. Each half is a .story-half: the class
    "story" alone is the Learn card's paragraph (guide.html), which this grid once caught */
 .story-half{position:relative;--stage-h:calc(100svh - var(--nav-h));display:grid;grid-template-columns:minmax(0,1fr);
@@ -756,10 +756,10 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
 .story-obj .poster.on{opacity:1}
 .story-obj.is-in .poster{opacity:0}
 .story-obj .poster img{object-fit:contain}
-/* a reader's design: a still of the story not in it yet is grey, never in the wrong colours (js/renders.js fades it in
-   recoloured; s5, mid-sweep, is the studio's third theme for everyone and has no data-render); after eight seconds on
-   screen still grey, it is shown as it is (data-own-colours), and while the still on show is one of those, the word
-   on the stage says so (.own-c, js/story.js); never over a recoloured still, nor once the live set, in the design,
+/* a reader's design: a still of the story not in it yet is gray, never in the wrong colors (js/renders.js fades it in
+   recolored; s5, mid-sweep, is the studio's third theme for everyone and has no data-render); after eight seconds on
+   screen still gray, it is shown as it is (data-own-colours), and while the still on show is one of those, the word
+   on the stage says so (.own-c, js/story.js); never over a recolored still, nor once the live set, in the design,
    is in */
 :root.xq-saved:not(.xq-orig) .story-obj .poster img[data-render]:not([src^="blob:"]):not([data-own-colours]){filter:grayscale(1);opacity:.6;transition:filter .45s ease,opacity .45s ease}
 .story-obj > .own-c{display:none}
@@ -820,7 +820,7 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
   .story-half .chapter > .wrap{min-height:calc(var(--span) - 2 * var(--band-y))}
   .story-half .chapter .ch-words{grid-column:1/4;align-self:start;position:sticky;top:calc(var(--nav-h) + 12svh)}
 }
-/* --- a phone (and a tablet held upright): the stage is the top of the screen, on the ground's own colour, and a
+/* --- a phone (and a tablet held upright): the stage is the top of the screen, on the ground's own color, and a
    chapter's words are held under it, whole, for as long as its part of the story plays: the bar, the stage (40 svh, 38
    on a short screen) and the words share the screen, so the mark, the heading, the sentences and the button are all on
    it together while the set moves (Alex, 2026-12-02: "the call to action and the full content for that section should
@@ -959,7 +959,7 @@ td.zh i{font-style:normal;margin-left:.35em;opacity:.85}
 .brown th,.brown td{border-color:var(--line-22)}
 
 /* --- a well floor (js/charcard.js: Learn's piece cards and the character card): the floor of a piece's well, round as
-   the well, in the case's colour with the forms in the face's, as the tray prints them, its character writing its
+   the well, in the case's color with the forms in the face's, as the tray prints them, its character writing its
    lineage (sunk: its wall and lip as box shadows); a stop for each script; the piece lifted out beside it */
 .lw{margin:0;display:grid;justify-items:center;gap:14px}
 .lw-floor{position:relative;aspect-ratio:1}
@@ -1039,7 +1039,7 @@ td.zh i{font-style:normal;margin-left:.35em;opacity:.85}
 .termcard[hidden]{display:none}
 /* the site's one close control, on every panel that can be dismissed: the dictionary and footnote cards and the
    language menu here (.xclose), the play page's tray views, notes and sheets (.adv-x, play.css places it): a
-   fingertip-sized round button with a thin ×, top right, its hover a wash of its own colour on any surface */
+   fingertip-sized round button with a thin ×, top right, its hover a wash of its own color on any surface */
 :is(.xclose,.adv-x){width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;
   display:grid;place-items:center;cursor:pointer;flex:none}
 :is(.xclose,.adv-x) svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -1140,7 +1140,7 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
   table.talk td.zh span{font-size:19px}table.talk td.zh i{white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation-duration:0s!important}.termcard,.cc{animation:none}}
 
-/* touch: a swipe up or down over a 3-D view scrolls the page (a sideways drag turns it); no grey flash on tap; no
+/* touch: a swipe up or down over a 3-D view scrolls the page (a sideways drag turns it); no gray flash on tap; no
    double-tap zoom on controls; and fingertip-sized targets where the drawn control is smaller than a finger */
 a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 @media(pointer:coarse){
@@ -1175,10 +1175,10 @@ a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent
 .langs summary:active{background:var(--bar-wash)}.langmenu a:not([aria-current]):active{background:var(--face-lo-wash)}
 
 /* a piece standing alone (js/piece.js icon(): a picker, a card, the play page's tray): the printed piece, as on the
-   boards, its disc, glyph and rim each its slot's colour: the studio's first theme, or the reader's design where its
+   boards, its disc, glyph and rim each its slot's color: the studio's first theme, or the reader's design where its
    top stays legible (the root's xq-tops-red, xq-tops-black; design.js). A lineage tile is a well's floor, round as
-   the well (r 11 mm of the 23 mm tile), recoloured by an SVG filter (the image's luminance mapped between two
-   colours): the first theme's (#xq-lin0, in the pages that show tiles), or the design's where it stays legible
+   the well (r 11 mm of the 23 mm tile), recolored by an SVG filter (the image's luminance mapped between two
+   colors): the first theme's (#xq-lin0, in the pages that show tiles), or the design's where it stays legible
    (xq-tiles). A note says so wherever the design shows; it shows only while a design of the reader's own is saved,
    and its switch shows the original instead */
 .xq-pc{display:block;overflow:visible}

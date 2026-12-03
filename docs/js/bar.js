@@ -23,7 +23,7 @@ const T = window.XQ_T || {}, t = s => T[s] || s;
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: the system's mode, no design */ }
 const root = document.documentElement, bar = document.querySelector(".site-nav");
-const design = () => import("./design.js?v=c2b3223df3");
+const design = () => import("./design.js?v=9ae36284b0");
 const PHONE = matchMedia("(max-width: 640px)");
 
 // --- the mode ------------------------------------------------------------------------------------------------------
@@ -211,11 +211,11 @@ const wanted = storage => {
 };
 if (store && wanted(store)) design().then(D => D.start()).catch(() => {});
 
-// --- the colourways ------------------------------------------------------------------------------------------------
+// --- the colorways ------------------------------------------------------------------------------------------------
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const LANG = window.XQ_LANG || root.lang || "en";
 const themeName = th => LANG === "zh-Hant" || LANG === "yue-Hant" ? th.name_zh || th.name : LANG === "zh-Hans" ? th.name_zh_hans || th.name_zh || th.name : th.name;
-/** A design's colours as a tiny board and piece: the face in its case, two of its lines, the red general's disc and rim. */
+/** A design's colors as a tiny board and piece: the face in its case, two of its lines, the red general's disc and rim. */
 const swatch = m => `<svg class="lk-sw" viewBox="0 0 28 28" aria-hidden="true" focusable="false">` +
   `<rect x="1" y="1" width="26" height="26" rx="6" fill="${m.board[1].hex}" stroke="${m.board[0].hex}" stroke-width="2"/>` +
   `<path d="M2 14h24M14 2v24" stroke="${m.board[2].hex}" stroke-width="1.4"/>` +
@@ -225,7 +225,7 @@ const stored = () => { try { return store.getItem("xq-studio"); } catch (e) { re
 
 let D = null, data = null;
 const ready = () => data || (data = design().then(async m => { D = m; await m.load(); return m.state; }));
-/** The colourway shown: {id (a theme's, or null for the reader's own), name}. */
+/** The colorway shown: {id (a theme's, or null for the reader's own), name}. */
 async function current() {
   const s = await ready(), cur = D.parse(stored(), s.studio, s.catalogue), id = D.themeOf(cur, s.studio);
   return { id, name: id === null ? t("Your own colors") : themeName(s.studio.themes.find(th => th.id === id)) };
@@ -268,7 +268,7 @@ async function choose(key) {
     next = D.withTheme(text, s.studio.themes.find(th => th.id === key));
   }
   if (!next) return;
-  // on the studio the design is the editor's: it takes a chosen colourway as it takes a pasted link (its hashchange)
+  // on the studio the design is the editor's: it takes a chosen colorway as it takes a pasted link (its hashchange)
   if (/(^|\/)studio\.html$/.test(location.pathname)) {
     history.replaceState(null, "", "#" + next);
     dispatchEvent(new HashChangeEvent("hashchange"));

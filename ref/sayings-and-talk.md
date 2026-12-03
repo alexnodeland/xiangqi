@@ -105,7 +105,7 @@ MDBG, WHK and CD as above, and zh.wikipedia 象棋 (`https://zh.wikipedia.org/wi
 
 Looked for and not used:
 
-- **王不見王** (wáng bù jiàn wáng, wong4 bat1 gin3 wong4), "a king doesn't see a king", players' name for the face-off
+- **王不見王** (wáng bù jiàn wáng, wong4 bat1 gin3 wong4), "a king doesn't see a king," players' name for the face-off
   rule. In Wiktionary as a xiangqi idiom with both readings, and named in zh.wikipedia 象棋 (「王不見王」或者「將帥對臉」),
   but not in MOE, MDBG, words.hk or CantoDict: one dictionary, where the site promises two. The glossary's 將帥照面
   names the rule.
@@ -153,7 +153,7 @@ Looked for and not used (the idea is told in plain words instead):
   reads 蹩 as bié, not biē.
 - **塞象眼**, a piece on the elephant's eye. In none of the five (WT has it only as a red "see also" link on 絆馬腳).
 - **空頭炮**, a cannon on the general's file with nothing between. In none of the five, nor as 空頭砲.
-- **炮架** in the sense of the cannon's screen. WT has 炮架 only as the simplified form of 砲架, "gun carriage", and a
+- **炮架** in the sense of the cannon's screen. WT has 炮架 only as the simplified form of 砲架, "gun carriage," and a
   later search found MOE with only the gun carriage too: no dictionary has it in the chess sense. words.hk has 炮台 in
   the screen sense, its one source. (The glossary's `screen` entry used 炮架 before this check; the site now says it in
   plain words.)
@@ -190,7 +190,7 @@ kCantonese, and CUHK 粵語審音配詞字庫):
 
 | Character | Sense here | Mandarin (Unihan) | Cantonese (Unihan) | CUHK | Notes |
 |---|---|---|---|---|---|
-| 先 | first, ahead | xiān | sin1 | sin1 sin3 | sin1 is the reading for "first". |
+| 先 | first, ahead | xiān | sin1 | sin1 sin3 | sin1 is the reading for "first." |
 | 吃 | eat, capture | chī | hek3 | jaak3 gat1 hat1 hek3 | hek3 is the eating sense; hat1 is literary (口吃, a stammer). At the board Cantonese says 食 sik6 (the table talk above). |
 | 困 | hemmed in, trapped | kùn | kwan3 | kwan3 | As in the glossary's 困斃 (stalemate). |
 | 止 | stop | zhǐ | zi2 | zi2 | |
@@ -206,7 +206,7 @@ kCantonese, and CUHK 粵語審音配詞字庫):
 The cards' Cantonese buttons play a person's recording where one is bundled (`data/audio.json`, `src/audio.py`, `just
 audio`), and the device's synthetic voice elsewhere; Mandarin is always the device's voice. Every recording is by one
 speaker, **Luilui6666**, for **Lingua Libre**, on Wikimedia Commons. Each file's own page was read (its wikitext, not the
-API's first licence) and carries `{{Multi-license}} {{cc-by-sa-4.0}} {{cc-0}}`; the site takes **CC0**. Luilui6666's
+API's first license) and carries `{{Multi-license}} {{cc-by-sa-4.0}} {{cc-0}}`; the site takes **CC0**. Luilui6666's
 5,393 Cantonese files were listed on 2026-12-02: of the pieces' and rules' characters only 帅 (帥), 马 (馬, red's 傌
 read alike), 先, 吃 and 困 are there, and of the cards' other words 将军, 象棋, 普通话, 拼音, 成语, 繁体字 and 简体字. The
 speaker names files in simplified characters; the site keys them by the traditional word it shows.

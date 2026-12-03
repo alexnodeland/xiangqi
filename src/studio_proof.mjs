@@ -1,9 +1,9 @@
 // The studio's 3MF, sliced: `just studio-proof` (needs Bambu Studio and `just fallbacks` / `python3 -I src/x2d_presets.py`).
 //
 // docs/js/threemf.js writes each released file with every feature left out; Bambu Studio's command-line slicer slices
-// it and the released file on X2D presets. A left-out feature prints in the colour around it, so its slot loses
+// it and the released file on X2D presets. A left-out feature prints in the color around it, so its slot loses
 // those layers: the file must slice, its features' slot must use less filament, and the print must be shorter.
-// (Not the count of colour changes: on the X2D slot 1 has a nozzle of its own and the count is only of swaps between
+// (Not the count of color changes: on the X2D slot 1 has a nozzle of its own and the count is only of swaps between
 // slots 2 and 3, which a file of one side's pieces makes at its top layers whatever is left out.)
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -42,7 +42,7 @@ for (const [name, group, nozzle, slot] of FILES) {
   const ok = (b.grams[slot] ?? 0) < a.grams[slot] && b.hours < a.hours;
   failed ||= !ok;
   const g = x => Object.entries(x).map(([k, v]) => `${k}: ${v.toFixed(1)} g`).join(", ");
-  console.log(`${ok ? "ok  " : "FAIL"} ${name}: ${moved} parts moved; colour changes ${a.changes} -> ${b.changes}; ` +
+  console.log(`${ok ? "ok  " : "FAIL"} ${name}: ${moved} parts moved; color changes ${a.changes} -> ${b.changes}; ` +
     `${a.hours.toFixed(2)} h -> ${b.hours.toFixed(2)} h; slots ${g(a.grams)} -> ${g(b.grams)}`);
 }
 process.exit(failed ? 1 : 0);

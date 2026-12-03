@@ -6,7 +6,7 @@
 two dictionary cards (先, a button; 將軍, a word in a sentence), and between taps do what iOS does: take the focus from
 the word that opened the card to nothing (the cause of Alex's "I hear the first beginning of the voice, and then it
 quickly closes the popover", 2026-12-02), fire voiceschanged late, and send the audio's own events. The card must stay
-open, every speak() and play() must come inside the tap's own task (iOS sounds only there), nothing may be cancelled
+open, every speak() and play() must come inside the tap's own task (iOS sounds only there), nothing may be canceled
 but by a new tap, and once all has ended nothing stays lit. Speech and audio are stood in (headless browsers have no
 voices); they log each call and whether it came inside the tap.
 
@@ -94,10 +94,10 @@ def check(port):
             r = {"open": page.evaluate(OPEN) == cid and not closed,
                  "speaks": sum(x["t"] == "speak" for x in log), "plays": sum(x["t"] == "play" for x in log),
                  "outside the tap": [x for x in log if x["t"] in ("speak", "play") and not x["inTap"]],
-                 "cancelled without a tap": [x for x in log if x["t"] in ("cancel", "pause") and not x["inTap"]],
+                 "canceled without a tap": [x for x in log if x["t"] in ("cancel", "pause") and not x["inTap"]],
                  "lit at the end": page.evaluate("document.querySelectorAll('.hear-b.on').length"), "errors": errors}
             ok = (r["open"] and r["speaks"] == 20 and r["plays"] == 20 and not r["outside the tap"]
-                  and not r["cancelled without a tap"] and r["lit at the end"] == 0 and not errors)
+                  and not r["canceled without a tap"] and r["lit at the end"] == 0 and not errors)
             report[name] = r
             if not ok:
                 fails.append(name)

@@ -2,19 +2,19 @@
 // which re-exports this) and standing alone, in a picker, a card, the play page's tray or the rules card. It is its
 // top's disc (the recess, 17.84 mm across), the glyph inlaid in it, drawn from the print's own outlines
 // (data/tops.svg, src/face_web.py), and its rim, the body's band out to the piece's edge, 21.4 mm across; each in its
-// slot's colour by the page's CSS (guide.css for the boards, site.css for a piece standing alone). Pure: no page
+// slot's color by the page's CSS (guide.css for the boards, site.css for a piece standing alone). Pure: no page
 // touched beyond reading where the site's root is.
 
 const ROOT = (typeof document !== "undefined" && document.documentElement.dataset.root) || "";
-export const MM = 100 / 23;  // a board's units a millimetre: 100 between points, the printed pitch
+export const MM = 100 / 23;  // a board's units a millimeter: 100 between points, the printed pitch
 const r2 = v => Math.round(v * 100) / 100;
 export const PIECE = { r: r2(10.704 * MM), disc: r2(8.918 * MM) };
 // src/i18n.py stamps the sheet's address with its contents' hash
-export const TOPS = `${ROOT}data/tops.svg?v=301083f295`;
+export const TOPS = `${ROOT}data/tops.svg?v=7f047e4c0d`;
 // the studio's other sets of tops (js/tops.js), each a sheet like data/tops.svg: only a piece that names its set
 // ({tops: "seal"}, the studio's) draws from one, so every other page keeps the oldest forms it teaches
-export const SHEETS = { oldest: TOPS, bronze: `${ROOT}data/tops-bronze.svg?v=e02652a6ff`, seal: `${ROOT}data/tops-seal.svg?v=9dfba3a942`,
-  modern: `${ROOT}data/tops-modern.svg?v=878a1e306c` };
+export const SHEETS = { oldest: TOPS, bronze: `${ROOT}data/tops-bronze.svg?v=75c82f5d65`, seal: `${ROOT}data/tops-seal.svg?v=80b6e32ab3`,
+  modern: `${ROOT}data/tops-modern.svg?v=f2936128b5` };
 const FILE = { cannon: "canon" };
 /** A top's id in data/tops.svg (and its image's name in img/tops/): red-chariot, black-canon, … */
 export const topId = p => `${p.side}-${FILE[p.kind] || p.kind}`;

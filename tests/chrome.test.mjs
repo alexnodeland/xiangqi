@@ -1,4 +1,4 @@
-// docs/js/design.js's chrome: the whole site's colours from the reader's board and its pieces (DIRECTION.md, "The site
+// docs/js/design.js's chrome: the whole site's colors from the reader's board and its pieces (DIRECTION.md, "The site
 // is the board" and "Light mode is the red side, dark mode is the black side"), and docs/css/materials.css, the slabs'
 // texture by filament line. Every pair a reader reads holds its WCAG floor and 3:1 as a protanope and a deuteranope see
 // it (Machado 2009), on the studio's themes, on designs built to break it, and on random ones.
@@ -45,15 +45,15 @@ function* random(n, seed = 7, custom = 0.25) {
 const fails = d => D.audit(D.palette(mats(d))).filter(r => !r.ok)
   .map(r => `${r.where} ${r.fg} on ${r.bg}: ${r.wcag.toFixed(2)} (protan ${r.protan.toFixed(2)}, deutan ${r.deutan.toFixed(2)}), floor ${r.floor}`);
 
-// --- the colour arithmetic -------------------------------------------------------------------------------------------
+// --- the color arithmetic -------------------------------------------------------------------------------------------
 
 test("OKLab and OKLCH are Ottosson's, as CSS Color 4 states them", () => {
   const [L, C, h] = D.oklch("#FF0000");  // CSS Color 4: oklch(62.8% 0.2577 29.23)
   near(L, 0.62796, 0.0001, "red L"); near(C, 0.25768, 0.0001, "red C"); near(h, 29.2339, 0.01, "red h");
   near(D.oklch("#FFFFFF")[0], 1, 1e-6, "white"); near(D.oklch("#FFFFFF")[1], 0, 1e-4, "white C"); near(D.oklch("#000000")[0], 0, 1e-9, "black");
-  // every catalogue colour comes back from OKLCH as itself
+  // every catalog color comes back from OKLCH as itself
   for (const e of CATALOGUE.colours) assert.equal(D.fromOklch(D.oklch(e.hex)), e.hex.toUpperCase(), e.en);
-  // a colour sRGB can't show keeps its lightness and hue, and gives up chroma
+  // a color sRGB can't show keeps its lightness and hue, and gives up chroma
   for (const [l, c, hh] of [[0.9, 0.4, 29], [0.3, 0.3, 140], [0.7, 0.5, 265], [0.97, 0.1, 60]]) {
     const back = D.oklch(D.fromOklch([l, c, hh]));
     near(back[0], l, 0.006, `L of ${[l, c, hh]}`);
@@ -64,7 +64,7 @@ test("OKLab and OKLCH are Ottosson's, as CSS Color 4 states them", () => {
   assert.equal(D.mix("#6F5034", "#F7E6DE", 1), "#F7E6DE");
 });
 
-test("colour-blind sight is Machado 2009's at severity 1, in linear RGB", () => {
+test("color-blind sight is Machado 2009's at severity 1, in linear RGB", () => {
   for (const [kind, m] of Object.entries(D.CVD)) {
     for (const row of m) near(row.reduce((a, b) => a + b, 0), 1, 2e-6, `${kind} row sums to 1`);
     for (const g of ["#000000", "#777777", "#808080", "#FFFFFF"]) assert.equal(D.simulate(g, kind), g, `${kind} keeps ${g}`);
@@ -76,7 +76,7 @@ test("colour-blind sight is Machado 2009's at severity 1, in linear RGB", () => 
   assert.ok(D.cvdContrast("#C12E1F", "#2E8B57", "deutan") < 1.5);
 });
 
-test("fit() keeps a colour that reads, and moves one that doesn't in lightness only", () => {
+test("fit() keeps a color that reads, and moves one that doesn't in lightness only", () => {
   assert.equal(D.fit("#1E1D1C", "#F6E6DF", 7), "#1E1D1C");
   for (const [fg, bg, floor] of [["#C12E1F", "#F1EEE8", 7], ["#F7E6DE", "#847D48", 4.5], ["#00FF00", "#FF0000", 4.5], ["#8A8A8A", "#777777", 4.5],
     ["#C12E1F", "#1E1D1C", 3], ["#0056B8", "#042F56", 4.5]]) {
@@ -85,7 +85,7 @@ test("fit() keeps a colour that reads, and moves one that doesn't in lightness o
     assert.notEqual(got, fg);
     if (c1 > 0.03) near(Math.abs(((h1 - h0 + 540) % 360) - 180), 0, 4, `${fg} keeps its hue`);
     assert.ok(c1 <= c0 + 0.002, `${fg} gains no chroma`);
-    // the nearest lightness that reads: a step back towards the original doesn't
+    // the nearest lightness that reads: a step back toward the original doesn't
     const back = D.fromOklch([l1 + Math.sign(l0 - l1) * 0.004, c0, h0]);
     assert.ok(!D.reads(back, bg, floor) || back === got, `${fg}: ${got} is the nearest`);
   }
@@ -109,7 +109,7 @@ test("every pair reads on the studio's themes, on designs built to break it, and
   for (const k of ["on-face-prose", "reading"]) assert.deepEqual(on(k), ["face", "face-lo"], k);
   assert.deepEqual(on("on-face-soft"), ["face", "face-lo", "face-wash"]);
   assert.deepEqual(on("on-face-strong"), ["face", "face-lo"]);
-  // the lines' colour on a hovered or pressed thing too, and an outline control's edge on the slab and its shade
+  // the lines' color on a hovered or pressed thing too, and an outline control's edge on the slab and its shade
   assert.deepEqual(on("on-face"), ["face", "face-lo", "face-rubbing", "face-wash", "face-lo-wash"]);
   assert.deepEqual(on("face-edge"), ["face", "face-lo"]);
   assert.deepEqual(on("on-act"), ["act", "act-hover"]);
@@ -167,7 +167,7 @@ test("readable by construction, for any design a reader can make (Alex, 2026-12-
   assert.ok(D.oklch(cin.dark.ink)[1] <= D.CALM.dark + 0.002 && Math.abs(D.oklch(cin.dark.ink)[2] - D.oklch("#F4A925")[2]) < 8);
 });
 
-test("the board's own colours stay true: the face, the case, the buttons, and whatever already reads", () => {
+test("the board's own colors stay true: the face, the case, the buttons, and whatever already reads", () => {
   for (const d of [...STUDIO.themes, ...Object.values(ADVERSARIAL), ...random(150, 11)]) {
     const m = mats(d), p = D.palette(m), tag = JSON.stringify(d.board);
     assert.equal(p.face.face, m.board[1].hex, tag);
@@ -196,12 +196,12 @@ test("the page is the table: light mode the red piece's side at L 0.80-0.88, dar
     const [lL, lC] = D.oklch(p.light.ground), [dL, dC] = D.oklch(p.dark.ground);
     assert.ok(lL >= 0.796 && lL <= 0.884 && lC <= D.GROUND.light.C + 0.004, `light ground ${p.light.ground} ${tag}`);
     assert.ok(Math.abs(dL - 0.2) <= 0.004 && dC <= D.GROUND.dark.C + 0.004, `dark ground ${p.dark.ground} ${tag}`);
-    // its hue: the piece's own (light: its paler colour; dark: its darker) where it has one, else the case's, the face's
+    // its hue: the piece's own (light: its paler color; dark: its darker) where it has one, else the case's, the face's
     for (const [w, piece] of [["light", m.red], ["dark", m.black]]) {
       const [, t, g] = piece.map(x => x.hex), lighter = D.oklch(t)[0] >= D.oklch(g)[0] ? t : g, darker = lighter === t ? g : t;
       const src = [w === "light" ? lighter : darker, m.board[0].hex, m.board[1].hex].map(D.oklch).find(c => c[1] >= 0.02);
       const got = D.oklch(p[w].ground);
-      // (at chroma 0.01 an 8-bit colour's hue is good to about 10 degrees)
+      // (at chroma 0.01 an 8-bit color's hue is good to about 10 degrees)
       if (src && got[1] > 0.01) assert.ok(dh(got[2], src[2]) <= 15, `${w} ground hue ${got[2]} vs ${src[2]} ${tag}`);
       if (!src) assert.ok(got[1] < 0.006, `${w} ground neutral ${tag}`);
       // the rubbing is there, and faint
@@ -216,7 +216,7 @@ test("the page is the table: light mode the red piece's side at L 0.80-0.88, dar
   assert.ok(ok(cocoa.light.ground, "#D5BDB0") < 0.05, `${cocoa.light.ground} by the renders' table`);
 });
 
-test("the chrome's custom properties: the contract's names, the face's as colours, the page's as light-dark() pairs", () => {
+test("the chrome's custom properties: the contract's names, the face's as colors, the page's as light-dark() pairs", () => {
   const v = D.chrome(mats(STUDIO.themes[2]));
   assert.deepEqual(Object.keys(v), D.CHROME);
   assert.deepEqual(D.CHROME, ["--face", "--on-face", "--on-face-soft", "--on-face-prose", "--on-face-strong", "--reading", "--case", "--face-lo",
@@ -281,13 +281,13 @@ test("the cached look's version is the one every first-paint check names", () =>
 const CSS = read("docs/css/materials.css");
 const rules = [...CSS.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => [m[1].trim(), m[2]]);
 
-test("every filament line in the catalogue has a material, and every material a texture", () => {
+test("every filament line in the catalog has a material, and every material a texture", () => {
   const lines = new Set([...CATALOGUE.lines, ...CATALOGUE.colours.map(e => e.line)]);
   for (const l of lines) assert.ok(l in D.MATS, `${l} has no material: add it to design.js MATS`);
   for (const l of Object.keys(D.FINISH)) assert.ok(l in D.MATS, l);
   const classes = new Set(Object.values(D.MATS));
   assert.deepEqual([...classes].sort(), ["basic", "marble", "matte", "metal", "silk", "sparkle", "wood"]);
-  // a class for each, on any element (the root, or a swatch of another colour)
+  // a class for each, on any element (the root, or a swatch of another color)
   const tex = sel => (rules.find(([s, body]) => s === sel && /--tex:/.test(body)) || [])[1];
   for (const c of classes) assert.ok(tex(".xq-mat-" + c), c);
   // with no design (and with "Show the original") the root has no class: the bare :root is the first theme's face, and
@@ -300,7 +300,7 @@ test("every filament line in the catalogue has a material, and every material a 
 });
 
 test("a texture is grain only: no gradient, nothing a reader could name, and drawn in WebKit too", () => {
-  // the only gradients are the veils, each a flat layer of the face's own colour (both its stops the same)
+  // the only gradients are the veils, each a flat layer of the face's own color (both its stops the same)
   const grads = [...CSS.matchAll(/linear-gradient\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/g)].map(m => m[1]);
   assert.equal(grads.length, 8, "a veil for each line, and the default's");
   for (const g of grads) {

@@ -11,8 +11,8 @@
 // The play page (play.js) draws its board with the same grid, pieces and symbols, so this exports them.
 // Every sentence and name this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json
 // "js" (tests/moves.test.mjs checks every one).
-import { SCENARIOS, analyse, explain, pieceAt, play, reachable } from "./moves.js?v=5b13de99b0";
-import { MM, PIECE, TOPS, icon, piece, rim, topId } from "./piece.js?v=a36dd96f6c";
+import { SCENARIOS, analyse, explain, pieceAt, play, reachable } from "./moves.js?v=6cd081f23e";
+import { MM, PIECE, TOPS, icon, piece, rim, topId } from "./piece.js?v=b5757409db";
 
 export const ROOT = document.documentElement.dataset.root || "";
 export const LANG = window.XQ_LANG || "en", EN = LANG === "en";
@@ -24,8 +24,8 @@ export const cap = s => (EN ? s[0].toUpperCase() + s.slice(1) : s);
 export const SVG = "http://www.w3.org/2000/svg";
 export const REDUCE = matchMedia("(prefers-reduced-motion: reduce)");
 
-// The reader's studio design (js/design.js) colours every board this draws: custom properties on the root (guide.css
-// falls back to the site's own colours) and filters for the piece tops. Its cached look goes on now, before any board
+// The reader's studio design (js/design.js) colors every board this draws: custom properties on the root (guide.css
+// falls back to the site's own colors) and filters for the piece tops. Its cached look goes on now, before any board
 // is drawn: the guide's and the play page's heads have done it already, and this does it for a page without. The module
 // itself, which reads the design afresh, follows the studio in another tab and runs the note's switch, loads only
 // when a design of the reader's own is saved, so a reader without one loads nothing more.
@@ -57,7 +57,7 @@ const wanted = storage => {
 };
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: no design */ }
-const withDesign = () => import("./design.js?v=c2b3223df3").then(m => m.start()).catch(() => {});
+const withDesign = () => import("./design.js?v=9ae36284b0").then(m => m.start()).catch(() => {});
 if (store && wanted(store)) {
   lookNow(store, document.documentElement, window);
   withDesign();
@@ -80,8 +80,8 @@ const where = (x, y) => fill(t("file {f}, rank {r}"), EN ? { f: 9 - x, r: 10 - y
 // what a position shows, by explain()'s keys
 const SAY = {
   face: t("It can't step onto the black general's file: with nothing between them, the two generals would face each other."),
-  corner: t("From a corner of the palace, its only move is back to the centre."),
-  centre: t("From the centre, it can reach all four corners."),
+  corner: t("From a corner of the palace, its only move is back to the center."),
+  centre: t("From the center, it can reach all four corners."),
   open: t("Nothing is on its eyes here, so every move is open."),
   eye: t("A piece on one of its eyes blocks the move past it."),
   bank: t("On the river bank, its two moves across the river aren't allowed."),
@@ -169,7 +169,7 @@ export function diagram(spec) {
 
 // --- the board -------------------------------------------------------------------------------------------------
 // The board seen from above, edge to edge, as the 3D board is: 100 units between points (the printed pitch, 23 mm),
-// the face's centre at (460, 568), red at the bottom, and the box the whole open board, body and all (src/board.py
+// the face's center at (460, 568), red at the bottom, and the box the whole open board, body and all (src/board.py
 // BX, BY; board3d.js BOARD), so the play page's 3D board seen from straight above in the same box matches it point
 // for point. Inside it the body, the field and the printed face: the face is data/board-face.svg, the print's own
 // outlines (src/face_web.py, from src/boardface.py's out/board/face.json), drawn once and used by every board.
@@ -182,13 +182,13 @@ export const pct = (x, y) => ({ left: (x - VIEW.x) / VIEW.w * 100, top: (y - VIE
 // the face's parts, each printed in slot 3 and each one the studio can leave out (data/studio.json features, by the
 // same ids), and the sheet that holds them; src/i18n.py stamps its address with its contents' hash
 export const FACE = ["lines", "river", "palace", "numbers", "talk"];
-export const SHEET = `${ROOT}data/board-face.svg?v=a104e233fb`;
+export const SHEET = `${ROOT}data/board-face.svg?v=e5fac314af`;
 // a piece as printed, on a board and standing alone (piece.js)
 export { MM, PIECE, TOPS, icon, piece, rim, topId };
 /**
  * The board, as the inside of an <svg viewBox="VIEWBOX">: the body (slot 1), the field (slot 2) and the printed face
  * (slot 3), then empty layers for marks under the pieces, the pieces and marks over them. The face is in the sheet's
- * millimetres, y up; `turned` turns it round for black at the bottom.
+ * millimeters, y up; `turned` turns it round for black at the bottom.
  */
 export const grid = (...args) => {
   const turned = args.includes(true);  // (a clip path's id first, as boards once took, is still accepted and ignored)
@@ -240,7 +240,7 @@ export function mount(el, kind) {
     const g = document.createElementNS(SVG, "g");
     g.setAttribute("class", p.uid === 0 ? "pc me" : "pc");
     g.dataset.uid = p.uid;
-    // the piece as printed, in the design's colours (guide.css)
+    // the piece as printed, in the design's colors (guide.css)
     const img = piece(p);
     g.innerHTML = p.uid === 0 ? `<circle class="halo" r="57.5"/><circle class="gap" r="50.5"/>${img}` : img;
     place(g, p);
@@ -293,7 +293,7 @@ export function mount(el, kind) {
       let b = e.target.closest("button");
       if (!b) return;
       // a tap or click (detail > 0; the keyboard's is 0): on a small phone the points are closer than a fingertip, so
-      // neighbouring targets overlap, and the one whose point is nearest wins
+      // neighboring targets overlap, and the one whose point is nearest wins
       if (e.detail > 0) {
         let best = Infinity;
         for (const c of hits.querySelectorAll("button")) {

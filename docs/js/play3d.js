@@ -1,7 +1,7 @@
-// The play page's 3D board (play.html, js/play.js): the studio's full set in the reader's own studio colours, with the
+// The play page's 3D board (play.html, js/play.js): the studio's full set in the reader's own studio colors, with the
 // same marks as the 2D board, as flat shapes lying just above the face. play.js imports this only when the reader
 // chooses 3D, so three.js, the Draco decoder and the models load then and never before. Where things lie, which point
-// a tap lands on and the colours are board3d.js's (pure, tested); this file draws.
+// a tap lands on and the colors are board3d.js's (pure, tested); this file draws.
 // - The camera stands behind the reader's own back rank (turned round for black), tilted to show the whole board. A
 //   sideways drag turns it a little and a pinch or the wheel zooms, within bounds; a vertical swipe scrolls the page.
 // - A tap is a press and release that didn't turn the view and moved under 8 px; it lands on a point (board3d.js
@@ -15,8 +15,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { BOARD, FACE, GROUPS, PIECE_TOP, PIECE_Y, fill, meshSlot, playView, readDesign, tapPoint, toWorld } from "./board3d.js?v=296428378b";
-import { differs, marksFor, parse } from "./design.js?v=c2b3223df3";
+import { BOARD, FACE, GROUPS, PIECE_TOP, PIECE_Y, fill, meshSlot, playView, readDesign, tapPoint, toWorld } from "./board3d.js?v=e29388ab3f";
+import { differs, marksFor, parse } from "./design.js?v=9ae36284b0";
 
 // the same three.js and Draco decoder as the landing page and the studio (js/loops.js, js/studio.js)
 const DRACO = "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/";
@@ -27,7 +27,7 @@ const TOP_FOV = 7;          // degrees: the long lens that looks straight down l
 const MOVE_MS = 300, LIFT = 0.008, CHOSEN_LIFT = 0.003;
 
 // the site's palette: bronze and cream marks on a dark backing, so each reads on a light face or a dark one, and every
-// kind of mark is its own shape, never a colour against another
+// kind of mark is its own shape, never a color against another
 const BRONZE = 0xdcb873, CREAM = 0xefe4cf, DARK = 0x2e1a0a, WHITE = 0xffffff;
 
 /**
@@ -84,7 +84,7 @@ export async function start(el, { root = "", onTap, onPress = () => {}, onPressM
   renderer.setClearColor(0x000000, 0);  // clear: the board stands on whatever is under it
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.VSMShadowMap;
-  renderer.toneMapping = THREE.NeutralToneMapping;  // as the studio: a filament's colour stays close to its swatch
+  renderer.toneMapping = THREE.NeutralToneMapping;  // as the studio: a filament's color stays close to its swatch
   const canvas = renderer.domElement;
   canvas.style.touchAction = "pan-y";
   canvas.setAttribute("aria-hidden", "true");  // the page's button grid is the board for the keyboard and screen readers  // a vertical swipe scrolls the page; sideways drags and pinches turn and zoom
@@ -304,7 +304,7 @@ export async function start(el, { root = "", onTap, onPress = () => {}, onPressM
   for (const [k, c] of Object.entries({ bronze: BRONZE, cream: CREAM, dark: DARK, white: WHITE })) {
     mat[k] = new THREE.MeshBasicMaterial({ color: c, toneMapped: false, depthWrite: false, side: THREE.DoubleSide });
   }
-  // with a design's own colours, the marks take the light or dark set that stands out on its field, as on the 2D board
+  // with a design's own colors, the marks take the light or dark set that stands out on its field, as on the 2D board
   const markColours = () => {
     const d = parse(stored(), studio, catalogue);
     const m = d && differs(d, studio).colours ? marksFor(design.slots.board[1].hex) : null;
@@ -533,7 +533,7 @@ export async function start(el, { root = "", onTap, onPress = () => {}, onPressM
      * check in tests/design.test.mjs and the theme measurements). */
     albedo() { return Object.fromEntries(GROUPS.map(g => [g, [1, 2, 3].map(i => "#" + mats[g + i].color.getHexString().toUpperCase())])); },
   };
-  // a design changed while the board is up: its colours, finishes and inscriptions, and the marks' set
+  // a design changed while the board is up: its colors, finishes and inscriptions, and the marks' set
   const restyle = () => {
     design = readDesign(stored(), studio, catalogue);
     for (const g of GROUPS) design.slots[g].forEach((sl, i) => {
@@ -548,7 +548,7 @@ export async function start(el, { root = "", onTap, onPress = () => {}, onPressM
     request();
   };
   addEventListener("xqdesign:change", restyle);
-  // the mode or the reader's colours changed: the board's shadow takes the page's shade again
+  // the mode or the reader's colors changed: the board's shadow takes the page's shade again
   const reshade = () => { shade(); request(); };
   matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", reshade);
   new MutationObserver(reshade).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme", "data-mode"] });

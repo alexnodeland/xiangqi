@@ -153,7 +153,7 @@ function playGame(redLevel, blackLevel, rnd, plies = 200) {
   return { winner: null, why: "long" };
 }
 
-// a stand-in for a beginner who has learnt to take what's left hanging and not to hang their own: the best move one
+// a stand-in for a beginner who has learned to take what's left hanging and not to hang their own: the best move one
 // ply deep (and through the captures after it), with no slips
 const greedy = (played, rnd) => {
   const scored = W("xqScore")(replay(played), 1), best = scored[0].vl, top = scored.filter(s => s.vl === best);

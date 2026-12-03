@@ -15,7 +15,7 @@ import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { meshSlot } from "./design.js?v=c2b3223df3";
+import { meshSlot } from "./design.js?v=9ae36284b0";
 
 const ROOT = document.documentElement.dataset.root || "";
 // a phone's budget for WebGL: a touch screen draws at no more than 1.5 pixels a CSS pixel and without multisampling,
@@ -42,7 +42,7 @@ const S = 0.001, T = 8.0, WELL_D = 4.8, PIECE_H = 9.0, R_K = 3.5;  // out/board/
 const FPS = 24;
 // the loops, as render/animate.py makes them: the scene's lights and world, the camera, and what moves
 export const SHOTS = {
-  // gain: the light before the view transform, fitted per loop on the script's own colours against its EEVEE frames
+  // gain: the light before the view transform, fitted per loop on the script's own colors against its EEVEE frames
   // (and checked on the other designs, which it wasn't fitted on): three.js's lighting of the scene runs bright
   fold: {
     frames: 7 * FPS, exposure: -0.7, gain: 0.90, world: [[0.80, 0.78, 0.74], 0.6], plane: 4,
@@ -74,7 +74,7 @@ export const SHOTS = {
     lights: [[[0.25, -0.45, 0.6], [40, 0, 25], 45, 0.6], [[-0.5, 0.1, 0.4], [-20, -60, 0], 14, 0.8], [[0.0, 0.3, 0.7], [-25, 0, 0], 14, 0.8]],
     camera: [[0, -0.36, 0.17], [0, 0, 0], 40],
     clearCamera: [[0, -0.5, 0.24], [0, 0, -0.02], 48], aspect: 16 / 9, near: 0.05,  // standing free: the whole board at every turn
-    /** The board set up for a game, standing on its feet; the camera on a pivot at the centre, one turn. */
+    /** The board set up for a game, standing on its feet; the camera on a pivot at the center, one turn. */
     async build({ root, dress, zUp }) {
       const lift = new THREE.Group(); lift.position.z = R_K * S; root.add(lift);
       const board = zUp(await lite("board")); dress(board); lift.add(board);
@@ -137,7 +137,7 @@ export const SHOTS = {
     lights: [[[0.25, -0.45, 0.6], [40, 0, 25], 45, 0.6], [[-0.5, 0.1, 0.4], [-20, -60, 0], 14, 0.8], [[0.0, 0.3, 0.7], [-25, 0, 0], 14, 0.8]],
     camera: [[0.030, -0.0823, 0.0647], [0, 0, 0.0195], 55],
     // standing free on the page (stand()), in a 5:4 box (render/objects.py CLEAR_CAMERA, held equal); its shadow
-    // reaches about this far (metres)
+    // reaches about this far (meters)
     clearCamera: [[0.030, -0.0823, 0.0647], [0, 0, 0.0195], 55], reach: 0.06,
     aspect: 1.25,  // render/objects.py's still (1600 x 1280): a box of any shape shows all of it
     // in a box much wider than that (the Build page's, the drawing's 2:1), the piece apart fills the drawing's extent:
@@ -155,7 +155,7 @@ export const SHOTS = {
     // (T from 0 to 7, frame 1 + 100 T): the case closed on the table; opened on its hinge, the pieces in their wells
     // and the guide in the lid (1); the pieces taken out and set beside it, the wells' lineage bare (2); the open board
     // turned over in the hands, face up on its feet (3); the pieces on their points, set up for a game (4); the
-    // colourway through the studio's themes and home (5); one piece lifted and taken apart (6); the set, turned slowly
+    // colorway through the studio's themes and home (5); one piece lifted and taken apart (6); the set, turned slowly
     // round (7). Seen in a square: the stills (src/story_posters.py) and the live view frame it the same.
     frames: 701, aspect: 1, reach: 0.34, shadowMap: 1024,
     camera: [[0, -0.44, 0.44], [0, 0, 0], 45],
@@ -189,13 +189,13 @@ export const SHOTS = {
       const X = ps.find(q => q.point[0] === FILES[0] && q.point[1] === -103.5);
       X.P = await printed("red", dress, zUp);
       X.g.remove(X.p); X.g.add(X.P.g);
-      // the sweep: each slot's colour and finish from the reader's own through the themes and back
+      // the sweep: each slot's color and finish from the reader's own through the themes and back
       const base = Object.fromEntries(Object.entries(slotMat).map(([k, m]) => [k, { c: m.color.clone(), r: m.roughness, m: m.metalness }]));
       const looks = [base, ...sweep.map(t => Object.fromEntries(["board", "red", "black"].flatMap(g => t[g].map((x, i) =>
         [g + (i + 1), { c: new THREE.Color(x.hex), r: x.roughness, m: x.metalness }])))), base];
-      // never a colour between two colourways: each holds, and the next crosses the set file by file, a wipe along the
+      // never a color between two colorways: each holds, and the next crosses the set file by file, a wipe along the
       // board's files from the reader's left (its line stops between files, so a piece is always wholly one or the
-      // other). The slots' materials draw the next colourway left of the line (uWipe, in the world's x)
+      // other). The slots' materials draw the next colorway left of the line (uWipe, in the world's x)
       const wipe = { value: -1 };
       for (const m of Object.values(slotMat)) {
         const b = m.userData.next = { c: { value: new THREE.Color() }, r: { value: 0.5 }, m: { value: 0 } };
@@ -233,7 +233,7 @@ export const SHOTS = {
       };
       // the camera by T: where it stands, what it looks at, its lens (Blender's mm across the square)
       const orbit = a => [0.36 * Math.sin(a), -0.36 * Math.cos(a), 0.27];
-      // where the chariot is taken apart: on the table beside the board (its centre at its half height), the camera
+      // where the chariot is taken apart: on the table beside the board (its center at its half height), the camera
       // three-quarters above it, the board out of the picture behind
       const X1 = [-0.245, 0.0, PIECE_H / 2 * S], XT = [X1[0], X1[1], 0.0195];
       // the case shut, three-quarters from the right, filling the frame a little above its middle (it rests on the page
@@ -348,7 +348,7 @@ export function keyed(keys, f) {
 // cap, the magnet, section 2, the disc), each turning a little as it rises, like leaves lifting; held; closed again in
 // build order, each part falling into place faster as it lands (a precise click: the disc into section 1's pocket,
 // section 2 onto it, the magnet into section 2's pocket, the cap over all); turned back. All in mm along the piece's
-// own axis (the model's y), the piece's centre on the table at its half height.
+// own axis (the model's y), the piece's center on the table at its half height.
 const PIECE_R = 10.7, PIECE_HH = PIECE_H / 2;
 export const PRINTED = {
   pauses: [2.6, 8.6],  // print z, mm: PIECE_PAUSES
@@ -359,7 +359,7 @@ export const PRINTED = {
   // first); held; each closed (build order); turned back
   cycle: { turn: [0.14, 0.24], open: [0.26, 0.42, 0.04], close: [0.64, 0.74, 0.05], back: [0.89, 0.97] },
   opens: ["s3", "magnet", "s2", "disc"], closes: ["disc", "s2", "magnet", "s3"],
-  disc: [6.35, 1.0, 2.7], magnet: [2.0, 6.0, -0.8],  // radius, height, centre (mm along the axis, top face up)
+  disc: [6.35, 1.0, 2.7], magnet: [2.0, 6.0, -0.8],  // radius, height, center (mm along the axis, top face up)
 };
 async function printed(side, dress, zUp) {
   const sliced = zUp(await model(`${side}-chariot-sliced`));
@@ -389,7 +389,7 @@ async function printed(side, dress, zUp) {
     at(u, { over = 0, spin = 0 } = {}) {
       const C = PRINTED.cycle, flip = inOut(seg(u, ...C.turn)) - inOut(seg(u, ...C.back));
       const th = Math.PI * (flip + over);
-      // turned about its own centre, lifted just clear of the table as a hand turns it
+      // turned about its own center, lifted just clear of the table as a hand turns it
       g.rotation.set(th, 0, spin, "ZYX");
       g.position.z = (PIECE_R * Math.abs(Math.sin(th)) + PIECE_HH * Math.abs(Math.cos(th)) - PIECE_HH) * S;
       const up = Math.cos(th);  // which way the table's up runs along the piece's axis: down it, turned over
@@ -454,7 +454,7 @@ async function lutFor(shot) {
 }
 const LUT_FS = `precision highp float; precision highp sampler3D;
 uniform sampler2D tDiffuse; uniform sampler3D tLut; uniform float lutN, lutLo, lutHi, gain; varying vec2 vUv;
-uniform vec4 flatColour;  // a shot laid on a flat colour (display values; a = 1), or none (a = 0)
+uniform vec4 flatColour;  // a shot laid on a flat color (display values; a = 1), or none (a = 0)
 vec3 view(vec3 x) {
   float x1 = exp2(lutLo + (lutHi - lutLo) / (lutN - 1.0));
   vec3 s = (log2(max(x, vec3(x1))) - lutLo) / (lutHi - lutLo) * (lutN - 1.0);
@@ -464,7 +464,7 @@ vec3 view(vec3 x) {
 void main() {
   vec4 c = texture2D(tDiffuse, vUv);
   vec3 x = max(c.rgb, vec3(0.0)) * gain;
-  if (flatColour.a > 0.5) {  // its coverage (its light premultiplied by it) laid on the colour, as the site lays it
+  if (flatColour.a > 0.5) {  // its coverage (its light premultiplied by it) laid on the color, as the site lays it
     float a = clamp(c.a, 0.0, 1.0);
     gl_FragColor = vec4(view(x / max(a, 1e-4)) * a + flatColour.rgb * (1.0 - a), 1.0);
   } else gl_FragColor = vec4(view(x), 1.0);
@@ -568,7 +568,7 @@ export async function loop(canvas, { shot, mats, off = new Set(), studio, cells,
     if (composer) composer.dispose();
     composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(pw, ph, { type: THREE.HalfFloatType, samples: 4 }));
     const pass = new RenderPass(scene, camera);
-    if (D.catcher) { pass.clearColor = new THREE.Color(0, 0, 0); pass.clearAlpha = 0; }  // its coverage, for the flat colour
+    if (D.catcher) { pass.clearColor = new THREE.Color(0, 0, 0); pass.clearAlpha = 0; }  // its coverage, for the flat color
     composer.addPass(pass);
     if (D.ao !== false) {
       const ao = new GTAOPass(scene, camera, pw, ph);
@@ -708,7 +708,7 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
     camera.updateProjectionMatrix();
   };
   // a shot with a fit (D.fit), in a box wider than D.fit.wide: the object at frame fit.at measured as the camera sees it,
-  // and the view zoomed and shifted so its box is fit.h of the canvas's height, centred at (fit.x, fit.y)
+  // and the view zoomed and shifted so its box is fit.h of the canvas's height, centered at (fit.x, fit.y)
   const fitTo = (w, h) => {
     camera.clearViewOffset();
     const Fi = D.fit;

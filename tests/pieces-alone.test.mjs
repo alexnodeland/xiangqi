@@ -45,7 +45,7 @@ test("a piece standing alone wears the first theme, or the design where its top 
     assert.equal(lit(`.disc.${side}`, "fill").toUpperCase(), L[`--xq-${side}-disc`].toUpperCase(), side);
     assert.equal(lit(`.glyph.${side}`, "fill").toUpperCase(), L[`--xq-${side}-glyph`].toUpperCase(), side);
     assert.equal(lit(`.rim.${side}`, "stroke").toUpperCase(), L[`--xq-${side}-body`].toUpperCase(), side);
-    // the design's colours only under its legibility class, so a rim never wears a design round a first-theme disc
+    // the design's colors only under its legibility class, so a rim never wears a design round a first-theme disc
     for (const [part, prop, role] of [["disc", "fill", "disc"], ["glyph", "fill", "glyph"], ["rim", "stroke", "body"]]) {
       // (falling back to the first theme's, for a look cached before the role existed)
       assert.ok(css.includes(`.xq-tops-${side} .xq-pc .${part}.${side}{${prop}:var(--xq-${side}-${role},${L[`--xq-${side}-${role}`]})}`), `${side} ${part}`);

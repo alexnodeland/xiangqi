@@ -31,7 +31,7 @@ S = 0.001
 # the board's dimensions come from its own build report, so a design change can't leave the renders behind
 _P = json.load(open(os.path.join(ROOT, "out", "board", "report.json")))["params"]
 T, WELL_D, PIECE_H, R_K = _P["T"], _P["WELL_D"], _P["PIECE_H"], _P["R_K"]
-Z0 = -PIECE_H / 2  # a piece's underside, from its centre
+Z0 = -PIECE_H / 2  # a piece's underside, from its center
 FPS = 24
 FACE = json.load(open(os.path.join(B, "face.json")))
 SIDE = {"red": {"text": "white", "disc": "white", "glyph": "black"},

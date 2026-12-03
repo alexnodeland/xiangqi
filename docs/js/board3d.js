@@ -1,10 +1,10 @@
 // The play page's 3D board, its pure part: where each point lies on the studio's board model, which point a tap
-// lands on, how the camera stands for each side, and the colours of the reader's studio design. No three.js and no
+// lands on, how the camera stands for each side, and the colors of the reader's studio design. No three.js and no
 // page here, so tests/board3d.test.mjs can hold every rule; play3d.js draws with them.
 //
-// The model is the studio's full set (docs/js/studio.js buildSet), in metres: points 23 mm apart, files from x −92 mm
+// The model is the studio's full set (docs/js/studio.js buildSet), in meters: points 23 mm apart, files from x −92 mm
 // (red's left) to +92 mm, red's back rank at z +103.5 mm and black's at −103.5 mm (ranks at ±(11.5 + 23k) mm), the
-// face at y 8 mm and each piece's centre 4.5 mm above it (pieces are 21.4 mm across and 9 mm tall). A point is
+// face at y 8 mm and each piece's center 4.5 mm above it (pieces are 21.4 mm across and 9 mm tall). A point is
 // moves.js's {x, y}: x 0–8 from red's left, y 0 at black's back rank to 9 at red's.
 
 export const PITCH = 0.023;
@@ -13,7 +13,7 @@ export const PIECE_Y = 0.0125;
 export const PIECE_R = 0.0107;
 export const PIECE_TOP = PIECE_Y + 0.0045;
 
-/** Where the point (x, y) lies on the face: {x, z} in metres. */
+/** Where the point (x, y) lies on the face: {x, z} in meters. */
 export const toWorld = (x, y) => ({ x: (x - 4) * PITCH, z: (y - 4.5) * PITCH });
 
 /** The point nearest a place on the face, or null when the place is more than `tol` (half a pitch) from every point. */
@@ -30,7 +30,7 @@ export function toPoint(wx, wz, tol = PITCH / 2) {
  */
 export const reader = side => (side === "black" ? { right: [-1, 0, 0], toward: [0, 0, 1] } : { right: [1, 0, 0], toward: [0, 0, -1] });
 
-/** Where the camera stands for a side, `elev` radians above the face and `dist` metres from the board's centre. */
+/** Where the camera stands for a side, `elev` radians above the face and `dist` meters from the board's center. */
 export function cameraAt(side, elev, dist) {
   const back = side === "black" ? -1 : 1;  // behind the reader's own back rank
   return { x: 0, y: FACE + Math.sin(elev) * dist, z: back * Math.cos(elev) * dist };
@@ -74,14 +74,14 @@ export function tapPoint(origin, dir, pieces) {
   return t > 0 ? toPoint(origin.x + t * dir.x, origin.z + t * dir.z) : null;
 }
 
-// --- the reader's colours -------------------------------------------------------------------------------------------
+// --- the reader's colors -------------------------------------------------------------------------------------------
 // The studio keeps the design the reader last made in localStorage "xq-studio", as the query string of its link:
-// d=1&board=<slot 1>.<slot 2>.<slot 3>&red=…&black=…&off=<features left off>&view=…, each colour a Bambu product code
+// d=1&board=<slot 1>.<slot 2>.<slot 3>&red=…&black=…&off=<features left off>&view=…, each color a Bambu product code
 // or six hex digits. This reads it as the studio's own decode() does: anything it can't read falls back to the
 // studio's first theme, group by group. FINISH and SOFT are the studio's (a test holds them to studio.js).
 
 export const GROUPS = ["board", "red", "black"];
-// how each line's plastic catches the light: [roughness, metalness]; a custom colour prints like PLA Basic
+// how each line's plastic catches the light: [roughness, metalness]; a custom color prints like PLA Basic
 export const FINISH = { "PLA Basic": [0.5, 0], "PLA Matte": [0.88, 0], "PLA Silk": [0.3, 0.3], "PLA Silk+": [0.26, 0.35],
   "PLA Metal": [0.36, 0.55], "PLA Wood": [0.82, 0], "PLA Marble": [0.68, 0], "PLA Sparkle": [0.42, 0.2], "PLA Galaxy": [0.42, 0.2] };
 // no plastic is pure white or black, so the 3D view softens Bambu's #FFFFFF and #000000
@@ -114,8 +114,8 @@ export function readDesign(stored, studio, catalogue) {
 }
 
 /**
- * Which slot's colour a mesh of the models wears ({group, slot}, slot 1–3), or null for a mesh the studio doesn't
- * colour: by its name (render/export_glb.py names each after its STL), as the studio's role() and dress() do, with an
+ * Which slot's color a mesh of the models wears ({group, slot}, slot 1–3), or null for a mesh the studio doesn't
+ * color: by its name (render/export_glb.py names each after its STL), as the studio's role() and dress() do, with an
  * inscription the design leaves off printed in the slot around it.
  */
 export function meshSlot(name, studio, off = new Set()) {
@@ -140,7 +140,7 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit = a => { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; };
 
-/** Where the world point p lands in normalised device coordinates (−1 to 1 across the box) for a camera. */
+/** Where the world point p lands in normalized device coordinates (−1 to 1 across the box) for a camera. */
 export function project(p, cam) {
   const f = unit(sub(cam.target, cam.position)), r = unit(cross(f, [0, 1, 0])), u = cross(r, f), v = sub(p, cam.position);
   const z = dot(v, f), t = Math.tan(cam.fov * Math.PI / 360);
@@ -154,7 +154,7 @@ export function camera(side, elev, dist, tz, fov, aspect) {
 }
 
 /** How the board fills the box from a camera: w, the widest part's share of the width; h and cy, its height's share
- * and its centre (−1 bottom, 1 top). */
+ * and its center (−1 bottom, 1 top). */
 export function fill(cam) {
   let w = 0, y0 = Infinity, y1 = -Infinity;
   for (const x of [-BOARD.x, BOARD.x]) for (const y of [BOARD.y0, BOARD.y1]) for (const z of [-BOARD.z, BOARD.z]) {
@@ -168,7 +168,7 @@ export function fill(cam) {
 
 /**
  * The playing view for a box of this aspect (width / height): the whole board, its widest part (the near edge) at
- * `width` of the box's width, centred top to bottom. The tilt follows the box: the flattest view from LOW to HIGH
+ * `width` of the box's width, centered top to bottom. The tilt follows the box: the flattest view from LOW to HIGH
  * radians that fills `height` of a tall box, or the steepest when none can. {elev, dist, tz, fov, fill}.
  */
 export const VIEW = { fov: 15, width: 0.95, height: 0.85, low: 0.87, high: 1.22 };
@@ -176,7 +176,7 @@ export function playView(aspect, side, opt = VIEW) {
   const o = { ...VIEW, ...opt };
   const at = elev => {
     let dist = 0.6, tz = 0;
-    for (let i = 0; i < 60; i++) {  // tighten to the width (or the height), and centre, until it holds still
+    for (let i = 0; i < 60; i++) {  // tighten to the width (or the height), and center, until it holds still
       const f = fill(camera(side, elev, dist, tz, o.fov, aspect));
       tz -= (side === "black" ? -1 : 1) * f.cy * dist * Math.tan(o.fov * Math.PI / 360) / Math.sin(elev) * 0.7;
       dist *= Math.max(f.w / o.width, f.h / 0.98) ** 0.7;

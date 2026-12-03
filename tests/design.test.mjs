@@ -1,5 +1,5 @@
-// docs/js/design.js, the reader's studio design everywhere on the site: reading the studio's store, the colours by role
-// for the 2D drawings, the marks' contrast on any field, the tops' recolouring, the look cached for the first paint
+// docs/js/design.js, the reader's studio design everywhere on the site: reading the studio's store, the colors by role
+// for the 2D drawings, the marks' contrast on any field, the tops' recoloring, the look cached for the first paint
 // (and the inline script in the pages' heads that applies it), and that a reader without a design gets the site's own
 // look and loads nothing more. `node --test "tests/*.test.mjs"`.
 import assert from "node:assert/strict";
@@ -17,7 +17,7 @@ const DEFAULT = hash(THEME.board, THEME.red, THEME.black, "&view=board");
 const STRONG = hash(["10104", "10100", "10101"], ["13405", "10401", "10205"], ["10604", "11602", "10100"], "&view=red-horse");
 const softHex = code => { const h = CATALOGUE.colours.find(e => e.code === code).hex.toUpperCase(); return D.SOFT[h] || h; };
 
-test("the finishes, softened colours and mesh slots are the studio's own, as board3d.js's are", () => {
+test("the finishes, softened colors and mesh slots are the studio's own, as board3d.js's are", () => {
   const src = read("docs/js/studio.js");
   const lit = name => new Function("return " + src.match(new RegExp(`const ${name} = (\\{[\\s\\S]*?\\});`))[1])();
   assert.deepEqual(D.FINISH, lit("FINISH"));
@@ -57,13 +57,13 @@ test("a missing, old or corrupt store is no design, and the site keeps its own l
   }
 });
 
-test("the studio's first theme with nothing left off is the site's own look: no colours, no note", () => {
+test("the studio's first theme with nothing left off is the site's own look: no colors, no note", () => {
   // the studio saves the design it opens with, so a reader who only looked at the studio has this one saved
   for (const view of ["", "&view=board", "&view=black-canon", "&view=set"]) {
     const l = D.resolve(DEFAULT.replace("&view=board", view), STUDIO, CATALOGUE);
     assert.deepEqual([l.custom, l.vars, l.cls, l.defs], [false, {}, "", ""], view);
   }
-  // its colours with an inscription left off: the note shows, the colours stay the site's, the 2D drawings drop it
+  // its colors with an inscription left off: the note shows, the colors stay the site's, the 2D drawings drop it
   const l = D.resolve(DEFAULT + "&off=numbers.saying", STUDIO, CATALOGUE);
   assert.deepEqual([l.custom, l.colours, l.vars, l.cls, l.defs], [true, false, {}, "xq-no-numbers", ""]);
   assert.deepEqual(l.off, ["numbers", "saying"]);
@@ -76,7 +76,7 @@ test("a look is keyed by the design, not by the piece the studio last showed", (
   assert.equal(D.keyOf(null), "");
 });
 
-test("a design's colours become the 2D drawings' roles", () => {
+test("a design's colors become the 2D drawings' roles", () => {
   const l = D.resolve(STRONG, STUDIO, CATALOGUE);
   assert.equal(l.custom && l.colours, true);
   // its tops stay legible in the cards; its lineage (Jade White on Light Gray, 1.3:1) would not, so the tiles keep theirs;
@@ -91,13 +91,13 @@ test("a design's colours become the 2D drawings' roles", () => {
   assert.equal(l.vars["--xq-black-body"], softHex("10604"));
   assert.equal(l.vars["--xq-mark"], D.MARKS.dark.mark, "dark marks on a white field");
   assert.match(l.defs, /<filter id="xq-lin"/);
-  assert.doesNotMatch(l.defs, /xq-top/, "a piece is drawn in its colours, never a recoloured image");
+  assert.doesNotMatch(l.defs, /xq-top/, "a piece is drawn in its colors, never a recolored image");
   assert.match(l.defs, /^<svg id="xq-defs"[^>]*>[\s\S]*<\/svg>$/);
   assert.doesNotMatch(l.defs, /NaN|undefined/);
   // the face's inscriptions leave the 2D boards when the design leaves them off; the tray's and lid's stay theirs
   assert.equal(D.resolve(STRONG + "&off=river.numbers.talk.lineage", STUDIO, CATALOGUE).cls,
     "xq-theme xq-tops-red xq-tops-black xq-mat-basic xq-no-river xq-no-numbers xq-no-talk");
-  // every theme of the studio's keeps every figure in its colours (test_studio.py holds their inlays to 3:1)
+  // every theme of the studio's keeps every figure in its colors (test_studio.py holds their inlays to 3:1)
   for (const th of STUDIO.themes.slice(1)) {
     const c = D.resolve(hash(th.board, th.red, th.black), STUDIO, CATALOGUE).cls;
     const mat = D.MATS[CATALOGUE.colours.find(e => e.code === th.board[1]).line];
@@ -105,7 +105,7 @@ test("a design's colours become the 2D drawings' roles", () => {
   }
 });
 
-test("the marks stand out at 3:1 or more on every catalogue colour as the field, and on the site's own", () => {
+test("the marks stand out at 3:1 or more on every catalog color as the field, and on the site's own", () => {
   const fields = [...new Set(CATALOGUE.colours.map(e => D.SOFT[e.hex.toUpperCase()] || e.hex.toUpperCase())), "#6B4420", "#808080", "#767676"];
   for (const f of fields) {
     const m = D.marksFor(f);
@@ -118,7 +118,7 @@ test("the marks stand out at 3:1 or more on every catalogue colour as the field,
 
 });
 
-test("the lineage filter maps each rendered tone exactly onto the design's colour", () => {
+test("the lineage filter maps each rendered tone exactly onto the design's color", () => {
   const apply = (matrix, [r, g, b]) => {
     const m = matrix.split(" ").map(Number), v = [r / 255, g / 255, b / 255, 1];
     return [0, 1, 2].map(i => Math.round(255 * Math.min(1, Math.max(0, m[i * 5] * v[0] + m[i * 5 + 1] * v[1] + m[i * 5 + 2] * v[2] + m[i * 5 + 3] + m[i * 5 + 4]))));
@@ -128,7 +128,7 @@ test("the lineage filter maps each rendered tone exactly onto the design's colou
   for (const [a, b] of [[apply(mat, t.floor), rgb("#9D2235")], [apply(mat, t.form), rgb("#E4BD68")]]) {
     for (let i = 0; i < 3; i++) assert.ok(Math.abs(a[i] - b[i]) <= 1, `${a} vs ${b}`);
   }
-  // an edge pixel halfway between the tones lands halfway between the colours
+  // an edge pixel halfway between the tones lands halfway between the colors
   const mid = t.floor.map((v, i) => (v + t.form[i]) / 2), got = apply(mat, mid), want = rgb("#9D2235").map((v, i) => (v + rgb("#E4BD68")[i]) / 2);
   for (let i = 0; i < 3; i++) assert.ok(Math.abs(got[i] - want[i]) <= 2, `edge: ${got} vs ${want}`);
   // the rendered images still have those tones (src/glyphs.py preview(), resized by src/site_assets.py)
@@ -257,7 +257,7 @@ test("a reader without a design loads nothing more: design.js only when one is s
 
 test("without a design the boards are the studio's first theme, as the 3D board shows it", () => {
   const L = D.defaultLook(STUDIO, CATALOGUE);
-  // every custom property a board's colour comes from falls back to the first theme's role
+  // every custom property a board's color comes from falls back to the first theme's role
   for (const f of ["docs/css/guide.css", "docs/css/play.css"]) {
     for (const m of read(f).matchAll(/var\((--xq-[a-z0-9-]+),((?:[^()]|\([^()]*\))*)\)/g)) {
       if (m[2].trim().startsWith("var(")) continue;  // a UI fallback of its own (the guide board's focus ring)
@@ -290,7 +290,7 @@ test("without a design the boards are the studio's first theme, as the 3D board 
 });
 
 test("a 2D board's every role is the 3D board's material for the same slot, for every design", () => {
-  // the 3D board's colours are board3d.js readDesign()'s (play3d.js), the 2D board's are resolve()'s custom properties,
+  // the 3D board's colors are board3d.js readDesign()'s (play3d.js), the 2D board's are resolve()'s custom properties,
   // or defaultLook()'s without a design (a piece's disc, glyph and rim among them); the browser measures the same
   const PALE = hash(["10104", "10100", "10101"], ["13405", "10401", "10205"], ["10604", "11602", "10100"]);
   const DARK = hash(["10105", "10101", "13405"], ["10200", "11100", "10101"], ["10103", "10101", "13405"]);

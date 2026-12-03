@@ -11,7 +11,7 @@ The tracings come from ref/glyphs/SOURCES.md, keyed by the file names src/glyphs
 cite the file it was actually drawn from. src/i18n.py puts the result in the website's copy of data/set.json.
 
 The Sources page (docs/sources.html) is the same records gathered (bibliography()): each source the footnotes name,
-once in each group of what it supports, with where it lives, who publishes it, its licence where the site reuses its
+once in each group of what it supports, with where it lives, who publishes it, its license where the site reuses its
 material and what the site used it for (SOURCES, below); src/i18n.py writes it into sources.html, and every footnote
 card in the guide links to its sources' entries there (each source record's "bib", the entry's id).
 """
@@ -98,13 +98,13 @@ GROUPS = [
      "checked again against Unihan, CUHK, words.hk and CantoDict.", ("readings",)),
     ("sayings", "Sayings", "Each saying is a headword in a dictionary. Where no dictionary gives a whole phrase in "
      "Jyutping, its reading is put together from each character's own.", ("saying",)),
-    ("model", "The model", "The set began as another maker's design, and remixes it under that design's licence.", ()),
+    ("model", "The model", "The set began as another maker's design, and remixes it under that design's license.", ()),
     ("recordings", "Recordings", "Recordings by Luilui6666 (Lingua Libre, CC0) for the Cantonese readings on the "
      "cards, played once checked by ear; everything else the cards say is the device's own voice.", ()),
 ]
 GROUP_OF = {k: g for g, _, _, keys in GROUPS for k in keys}
 # every source, by (group, the name the footnotes give it): id (the entry's, within its group), title, its home, who
-# publishes it, its licence where the site reuses its material, and what the site used it for. Footnotes name the
+# publishes it, its license where the site reuses its material, and what the site used it for. Footnotes name the
 # first ones of a group; the rest (the readings' cross-checks, the model) are cited here alone.
 SOURCES = {
     ("glyphs", "Wikimedia Commons"): {

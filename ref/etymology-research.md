@@ -3,7 +3,7 @@
 Gathered 2026-11-29 from English Wiktionary "Glyph origin" sections (**WT**, `https://en.wiktionary.org/wiki/<char>`)
 and the CUHK Multi-function Chinese Character Database 漢語多功能字庫 (**CU**,
 `https://humanum.arts.cuhk.edu.hk/Lexis/lexi-mf/search.php?word=<char>`), plus Wikipedia for piece-name history.
-Counts like "oracle 2 / bronze 20" are the forms CU displays. "Not shown" ≠ "unattested".
+Counts like "oracle 2 / bronze 20" are the forms CU displays. "Not shown" ≠ "unattested."
 Readings: Wiktionary pronunciation sections (Jyutping + Yale), checked separately.
 
 ## Policy for the tops (what we print)
@@ -31,7 +31,7 @@ Readings: Wiktionary pronunciation sections (Jyutping + Yale), checked separatel
 | 馬 black horse | pictogram | a horse drawn on end, facing left, mane flowing; the four dots 灬 are legs, not fire | no | oracle bone (CU 1) | 馬-oracle |
 | 炮 red cannon | phono-semantic 火 + 包 | 說文: "毛炙肉也", roasting meat with the hair on; the cannon sense came after gunpowder | — | seal (說文); one 簡帛 form | 火-oracle (component) |
 | 砲 black cannon | phono-semantic 石 + 包 | a machine that hurled stones (catapult/trebuchet) | — | none ancient | 石-oracle (component) |
-| 兵 red soldier | ideogrammic compound | 廾 two hands gripping 斤 an axe/adze: first "weapon", then "soldier" | axe vs adze (沈培); 丘 + 八 is folk | oracle bone (CU 2) | 兵-oracle |
+| 兵 red soldier | ideogrammic compound | 廾 two hands gripping 斤 an axe/adze: first "weapon," then "soldier" | axe vs adze (沈培); 丘 + 八 is folk | oracle bone (CU 2) | 兵-oracle |
 | 卒 black soldier | ideogrammic compound | 衣 garment + a mark | yes: oracle 卒 may be plain 衣 (張秉權, 姚孝遂); "finished sewing" (Qiu) vs uniform | bronze 衣 + stroke is the safest distinct 卒 | 卒-bronze |
 
 ## Components
@@ -39,7 +39,7 @@ Readings: Wiktionary pronunciation sections (Jyutping + Yale), checked separatel
 - **石**: the oldest form is a hanging stone chime 磬 (厂-shape); 口 added later as decoration. 說文's "stone under a cliff" is later.
 - **火**: flames; in oracle bone easily confused with 山 (火 has a curved base and dots; context decides). CU: no bronze 火; WT shows some.
 - **包**: 說文: a fetus 巳 in the womb 勹 (original form of 胞); bronze form uncertain (牧簋).
-- **爿**: a bed drawn on end (original 牀). **𠂤**: a mound/earthwork (or buttocks), writes 師 "army".
+- **爿**: a bed drawn on end (original 牀). **𠂤**: a mound/earthwork (or buttocks), writes 師 "army."
 - **巾**: a hanging cloth. **衣**: an upper garment: collar, sleeves, overlapping front. **廾**: two hands.
 - **斤**: a curved-handled axe (CU); blade perpendicular to the handle suggests an adze (沈培).
 - **寸**: in 將 = hand. **目**: an eye, later rotated upright. **木**: a tree, branches up, roots down. **肉**: a piece of meat.

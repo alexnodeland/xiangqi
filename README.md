@@ -71,7 +71,7 @@ with every part's filament pre-assigned, plus STL and STEP. The details are in *
 
 | | File | What | Nozzle |
 |:-:|---|---|:-:|
-| 1️⃣ | `xiangqi-coupon.3mf` | **Print first.** Four real pieces with every tone mark and both text colours, ~2.5 h | 0.2 |
+| 1️⃣ | `xiangqi-coupon.3mf` | **Print first.** Four real pieces with every tone mark and both text colors, ~2.5 h | 0.2 |
 | 2️⃣ | `xiangqi-hinge-coupon.3mf` | **Print first.** The middle of the hinge, three magnet and three disc pockets: fold, pauses, grip | 0.4 |
 | ♟️ | `xiangqi-pieces-red.3mf` / `-black.3mf` | Sixteen weighted pieces per plate, ~9 h each, two pauses | 0.2 |
 | 🪵 | `xiangqi-board.3mf` | Both halves and the hinge in one print, face down, ~9 h, two pauses | 0.4 |
@@ -87,7 +87,7 @@ with every part's filament pre-assigned, plus STL and STEP. The details are in *
 
 **🎨 Filament slots on a Bambu X2D** (AMS on the left nozzle, one spool on the right)
 
-- Slot 1 is the bulk colour (bronze or cream) and goes on the **right** nozzle.
+- Slot 1 is the bulk color (bronze or cream) and goes on the **right** nozzle.
 - Slots 2 and 3 come from the AMS.
 - The pieces' side-text bands then switch nozzles instead of swapping filament.
 
@@ -109,7 +109,7 @@ with every part's filament pre-assigned, plus STL and STEP. The details are in *
 - its readings in Mandarin and Cantonese
 - the saying on its underside
 
-After the pieces: **[how to read a move](https://xiangqi.alexnodeland.com/learn-reading.html)** (炮二平五!), **[first strategy](https://xiangqi.alexnodeland.com/learn-strategy.html)** for opening, attack and defence, and **[the table talk](https://xiangqi.alexnodeland.com/learn-talk.html)**.
+After the pieces: **[how to read a move](https://xiangqi.alexnodeland.com/learn-reading.html)** (炮二平五!), **[first strategy](https://xiangqi.alexnodeland.com/learn-strategy.html)** for opening, attack and defense, and **[the table talk](https://xiangqi.alexnodeland.com/learn-talk.html)**.
 
 | | Mandarin | Cantonese |
 |---|---|---|
@@ -172,7 +172,7 @@ flowchart LR
   - **Board:** the halves never collide across a 0° to 180° fold sweep, the feet nest when closed, the stored pieces
     clear the lid, and every part fits the bed and the X2D's two-nozzle zone.
 
-## 🙏 Credits & licences
+## 🙏 Credits & licenses
 
 - **Base model:** [“Chinese Chess w/magnets!” by Josh-3D](https://makerworld.com/models/153096) (CC BY-NC-SA). This
   remix keeps his piece profile, magnet pockets, board and grid, and his case's print-in-place hinge approach. His
@@ -182,9 +182,9 @@ flowchart LR
 - **Fonts:** Noto Sans CJK SC/TC on the prints (SIL OFL 1.1, in `fonts/`); the website sets its characters in
   [LXGW WenKai](https://github.com/lxgw/LxgwWenKai) and its text in Noto Sans (both OFL, served by Google Fonts).
 - **Computer opponent:** the website's play page runs [XQWLight](https://github.com/xqbase/xqwlight) by Morning Yellow
-  (xqbase.com), served unchanged with [its licence](docs/vendor/xqwlight-6221733/LICENSE) in `docs/vendor/`.
+  (xqbase.com), served unchanged with [its license](docs/vendor/xqwlight-6221733/LICENSE) in `docs/vendor/`.
 
-| | Licence |
+| | License |
 |---|---|
 | 🧊 Models, renders, artwork, guide text | [CC BY-NC-SA 4.0](LICENSE-MODELS.md) |
 | 💻 Code | [MIT](LICENSE), except `docs/js/play-worker.js` |

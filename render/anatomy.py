@@ -11,7 +11,7 @@ Writes into render/anatomy/:
   side/0001.png   one turn of the piece seen from just above the table, so the rim's 车 jū and 車 geoi1 pass by;
   ...             src/site_assets.py encodes the frames into a looping video
 Each view is rendered on a transparent background with the table as a shadow catcher; src/site_assets.py lays it
-on the exact cream of the lineage tiles (#d8c3b2), which a colour-managed render would shift.
+on the exact cream of the lineage tiles (#d8c3b2), which a color-managed render would shift.
 """
 
 import math
@@ -47,7 +47,7 @@ try:
     for d in prefs.devices:
         d.use = True
     scene.cycles.device = "GPU"
-    scene.cycles.kernel_optimization_level = "OFF"  # the optimised Metal kernels' background compile crashes Blender
+    scene.cycles.kernel_optimization_level = "OFF"  # the optimized Metal kernels' background compile crashes Blender
 except Exception as e:
     print("GPU setup skipped:", e)
 scene.view_settings.view_transform = "AgX"
@@ -115,7 +115,7 @@ bpy.ops.object.empty_add(location=(0, 0, 0))
 root = bpy.context.object
 for part, m in (("body", "bronze"), ("text", "black"), ("disc", "black"), ("glyph", "white"), ("bottom", "black")):
     load(os.path.join(VAR, "black-chariot-%s.stl" % part), m, root)
-# the models are centred on z = 0: stand the piece on the table by its lowest point
+# the models are centered on z = 0: stand the piece on the table by its lowest point
 ZS = [(ob.matrix_world @ Vector(c)).z for ob in root.children for c in ob.bound_box]
 Z0, Z1 = min(ZS), max(ZS)
 H = Z1 - Z0

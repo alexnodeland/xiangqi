@@ -329,7 +329,7 @@ SANS = "family=Noto+Sans:ital,wght@0,400;0,700;1,400"
 URL_MAX = 6000  # the API ignores text= on a URL past about 8 kB and serves every slice; Chinese splits over links
 CJK_FROM = 0x2E80  # Latin, punctuation and symbols below; CJK (and full-width forms) above
 # data fields a language's pages never show (zh() picks *_zh on Traditional pages, *_zh_hans on Simplified, the English
-# otherwise; the colour catalogue names a colour in each language;
+# otherwise; the color catalog names a color in each language;
 # otherwise; *_yue on the Cantonese pages, falling back to *_zh)
 NOT_SHOWN = {"en": re.compile(r"(_zh|_zh_hans|_yue|^zh_hans|^zh_hant)$"),
              "zh-Hant": re.compile(r"(_zh_hans|_yue|^zh_hans)$"), "zh-Hans": re.compile(r"(_yue)$"),
@@ -641,8 +641,8 @@ def site_data(yue=None):
 
 
 def studio_data():
-    """The model studio's data for the website: Bambu's PLA colours as extracted (data/bambu-pla.json, which already
-    names each colour in both scripts), and data/studio.json with a Simplified twin for each theme's name."""
+    """The model studio's data for the website: Bambu's PLA colors as extracted (data/bambu-pla.json, which already
+    names each color in both scripts), and data/studio.json with a Simplified twin for each theme's name."""
     out = {}
     src = os.path.join(ROOT, "data", "bambu-pla.json")
     out[os.path.join(DOCS, "data", "bambu-pla.json")] = open(src, encoding="utf-8").read()
