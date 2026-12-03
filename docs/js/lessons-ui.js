@@ -9,6 +9,8 @@
 // (tests/lessons.test.mjs checks the words are still play.js's).
 import * as TM from "./try-moves.js?v=46d64e189b";
 import { EXAMPLES, VALUE, example, opening, record, tipBoard, track } from "./lessons.js?v=ea7c7d82be";
+// a run of characters in an English sentence, in its own lang, so it keeps whole (as every sentence of the data is set)
+import { zhRuns } from "./charcard.js?v=27aaa75c7b";
 
 const { ROOT, LANG, EN, NUM, NAME, REDUCE, t, fill, esc, X, Y, grid, arrow, MARK } = TM;
 const HANS = LANG === "zh-Hans", ZH = HANS ? "zh-Hans" : "zh-Hant";
@@ -391,7 +393,7 @@ const zh = (o, f) => (HANS && o[f + "_zh_hans"]) || (LANG === "yue-Hant" && o[f 
 function openings() {
   document.getElementById("open").innerHTML = data.openings.map((o, i) => `<li class="opening pm" data-o="${i}">` +
     `<button type="button" class="tip-b" aria-pressed="false" aria-controls="sb"><b lang="${ZH}">${esc(HANS ? o.name : o.trad)}</b> ` +
-    `<span class="rd">${esc(o.pinyin)}</span></button><span>${esc(zh(o, "en"))}</span></li>`).join("");
+    `<span class="rd">${esc(o.pinyin)}</span></button><span>${zhRuns(esc(zh(o, "en")))}</span></li>`).join("");
 }
 
 // each page its own part: the move explained (#rm) or the strategy board (#sb), each with only the data it needs

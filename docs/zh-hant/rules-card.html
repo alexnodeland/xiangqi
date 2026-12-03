@@ -115,7 +115,7 @@ const ready = Promise.all([fetch(R + "data/set.json").then(r => r.json()), impor
   if (/^jyutping/.test(document.documentElement.dataset.readings || "")) for (const r of document.querySelectorAll("#cardTalk tr")) r.insertBefore(r.children[2], r.children[1]);
   // the card's piece characters open the character card (js/charcard.js), as every page's sentences do: these lines are
   // built here, after the page's own idle scan may have passed them, so they are marked once they are in
-  import("./" + R + "js/charcard.js?v=6cf5a109d0").then(CC => CC.scan(document.querySelector("main"))).catch(() => {});
+  import("./" + R + "js/charcard.js?v=27aaa75c7b").then(CC => CC.scan(document.querySelector("main"))).catch(() => {});
 });
 // before printing: the data in, and every character on the card in its font (a Chinese page needs glyphs the screen
 // may not have asked for yet); window.print() is ignored where printing is blocked, and Ctrl+P works as well
@@ -130,6 +130,6 @@ document.getElementById("printCard").addEventListener("click", async () => {
 }
 </script>
 <script defer="" src="../js/terms.js?v=096ebd8b4b"></script>
-<script src="../js/charcard.js?v=6cf5a109d0" type="module"></script>
+<script src="../js/charcard.js?v=27aaa75c7b" type="module"></script>
 </body>
 </html>

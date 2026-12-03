@@ -594,6 +594,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
     a note names (長將, 困斃) open theirs. On a wide screen the three stand side by side, their columns shared down the
     list (a subgrid); below 1024 px the note goes under the lines; on a phone each part under the one before.
     `tests/talk.test.mjs` holds it.
+  - **The setting of the words:** prose sets its last line with care (`text-wrap:pretty`), and on the English pages a run
+    of characters in a sentence (a move, 將軍, 說文) never breaks inside: the run alone keeps whole, never the paragraph
+    (guide.css `html[lang=en] :is(.lhead,.lbody) :lang(zh){word-break:keep-all}`; a term or a move nowrap). Set on a
+    whole paragraph, WebKit's `keep-all` breaks an English word after its apostrophe (the cannon's story read "cook'|s"
+    at 337–377 px on iOS, 2026-12-03), `pretty` or not. So the scripts give each run of the data's sentences its own
+    lang (charcard.js `zhRuns()`: the talk's notes, the pieces' stories and sayings, the openings), and
+    `tests/learn-chapters.test.mjs` fails any `keep-all` rule that could reach English text.
   - **Old links:** guide.html's first script, before the language redirect and before anything paints (it hides the
     root as it goes), sends a place on the old one long page to the page that holds it: `#pieces`, `#try`, `#shapes`
     and the widget's ids to learn-pieces.html, a piece's `#horse` / `#black-horse` to learn-pieces.html with its hash,

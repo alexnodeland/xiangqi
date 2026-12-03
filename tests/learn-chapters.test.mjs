@@ -201,3 +201,33 @@ test("every link to a chapter goes straight to its page", () => {
     assert.doesNotMatch(read(f), /guide\.html#/, f);
   }
 });
+
+test("an English word never breaks inside: keep-all keeps to the runs of characters, never a paragraph's English", async () => {
+  // WebKit's word-break:keep-all breaks an English word after its apostrophe ("chess'|s", "don'|t"), text-wrap:pretty or
+  // not (2026-12-03). So keep-all is set only where the text is Chinese: a run's own lang on an English page, or a
+  // Chinese page's own text
+  const rules = [];
+  for (const f of readdirSync(new URL("../docs/css", import.meta.url)).filter(f => f.endsWith(".css"))) {
+    const css = read("docs/css/" + f).replace(/\/\*[^]*?\*\//g, "");
+    for (const m of css.matchAll(/([^{}]+)\{([^{}]*word-break:\s*keep-all[^{}]*)\}/g)) rules.push([f, m[1].trim()]);
+  }
+  assert.ok(rules.length, "the runs' rule is still there");
+  for (const [f, sel] of rules) {
+    for (const one of sel.split(/,(?![^(]*\))/)) {
+      assert.ok(/:lang\(zh\)/.test(one) || /^html:not\(\[lang=en\]\)/.test(one.trim()), `${f}: keep-all on ${one.trim()}`);
+    }
+  }
+  assert.ok(rules.some(([f, sel]) => f === "guide.css" && sel === "html[lang=en] :is(.lhead,.lbody) :lang(zh)"));
+  assert.match(read("docs/css/guide.css"), /:is\(\.lhead,\.lbody\) :is\(\.mv-nb,\.term\)\{white-space:nowrap\}/, "a move or a term, whole");
+  // the data's sentences set into an English page give each run its lang (charcard.js zhRuns()): the talk's notes, the
+  // pieces' stories and sayings, the openings
+  const { zhRuns: runs } = await import("../docs/js/charcard.js");  // (the module itself, as a page loads it)
+  assert.equal(runs("A Cantonese player might say 一開始就食咗我幾隻棋: you ate. Here 將 is read jiāng."),
+    'A Cantonese player might say <span lang="zh-Hant">一開始就食咗我幾隻棋</span>: you ate. Here 將 is read jiāng.');
+  assert.match(read("docs/learn-talk.html"), /const note = s => named\.reduce\([^\n]*, CC\.zhRuns\(esc\(s\)\)\);/);
+  const pieces = read("docs/learn-pieces.html");
+  assert.match(pieces, /<p class="story">\$\{CC\.zhRuns\(esc\(zh\(d, "story"\)\)\)\}/);
+  assert.match(pieces, /<p>\$\{CC\.zhRuns\(esc\(zh\(s, "meaning"\)\)\)\}/);
+  assert.match(read("docs/js/lessons-ui.js"), /<span>\$\{zhRuns\(esc\(zh\(o, "en"\)\)\)\}<\/span><\/li>/);
+  assert.doesNotMatch(read("docs/css/guide.css"), /text-wrap:wrap/, "no note held to the plain wrap for it");
+});

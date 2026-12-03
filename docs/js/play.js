@@ -40,7 +40,7 @@ import { closing, deskState, focusAfter, hinted as hintedState, look, readings, 
 import { ideasOfChoice } from "./advise.js?v=a4a5029a29";
 import * as advisor from "./advisor.js?v=5eb6b8b78f";
 import * as review from "./review.js?v=2abdf63a7b";
-import { hook } from "./charcard.js?v=6cf5a109d0";
+import { hook } from "./charcard.js?v=27aaa75c7b";
 // a piece handled, as on every board (its moves, its card, the hold): board-ui.js
 import { INFO_ICON, cardKey, hintMarks, holds, list, moveMarks, movesOf, pieceCard, stackOf } from "./board-ui.js?v=fd6765d6dd";
 

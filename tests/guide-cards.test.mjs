@@ -113,7 +113,8 @@ test("the Learn page's widget: a tray of fourteen wells and one card per piece a
       // every footnote its data cites
       const i = at(`<div class="side ${k}">`), part = body.slice(i);
       assert.ok(i > 0 && !body.includes(`<div class="side ${k === "red" ? "black" : "red"}">`), who + " one side");
-      assert.ok(part.includes(d.pinyin) && part.includes(d.jyutping) && part.includes(d.saying.text) && part.includes(d.story.replace(/'/g, "&#39;")), who + " words");
+      // (a run of characters in the English story, in its own lang, keeps whole: charcard.js zhRuns())
+      assert.ok(part.includes(d.pinyin) && part.includes(d.jyutping) && part.includes(d.saying.text) && part.includes(CC.zhRuns(d.story.replace(/'/g, "&#39;"))), who + " words");
       assert.ok(part.includes(`class="sd-other" data-side="${k === "red" ? "black" : "red"}"`), who + " the other side");
       for (const key of Object.keys(d.refs || {})) assert.ok(body.includes(`data-term="fn:${id}/${k}/${key}"`), `${who} footnote ${key}`);
       // the well floor: a stop for each script its lineage sources name, in their order, then today's; each stop's

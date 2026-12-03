@@ -215,9 +215,7 @@ ol.talk{list-style:none;margin:clamp(18px,2.4vw,30px) 0 0;padding:0;max-width:11
 .tt:last-child{border-bottom:1px solid var(--hairline)}
 .tt-en{font:700 var(--fs-h3)/1.25 var(--kai);color:var(--ink);justify-self:start}
 .tt-lines{row-gap:6px}
-/* (a note keeps the plain wrap: WebKit's pretty wrap beside the English page's keep-all broke "game's" after its
-   apostrophe, 2026-12-03) */
-.tt-note{margin:0;font-size:var(--fs-ui);line-height:1.6;color:var(--ink-soft);max-width:48ch;text-wrap:wrap}
+.tt-note{margin:0;font-size:var(--fs-ui);line-height:1.6;color:var(--ink-soft);max-width:48ch}
 @media(max-width:1023px){
   ol.talk{grid-template-columns:minmax(6em,.5fr) minmax(0,1fr)}
   .tt-note{grid-column:2;margin-top:10px}}
@@ -530,6 +528,9 @@ ol.talk{list-style:none;margin:clamp(18px,2.4vw,30px) 0 0;padding:0;max-width:11
    this page only (the landing and play pages load this file too); a move written in a sentence never breaks ------ */
 .lhead,.lbody{text-wrap:pretty}
 .lbody .rules b{display:block;text-wrap:balance}.lbody .tip-b{text-wrap:balance}
-.lbody .mv-nb,.lbody .term{white-space:nowrap}
-/* on the English page a run of characters is one word (a move, 將軍, 日): it never breaks inside */
-html[lang=en] :is(.lhead .lede,.lbody p,.lbody .tip > span.t,.lbody .ops li > span){word-break:keep-all}
+:is(.lhead,.lbody) :is(.mv-nb,.term){white-space:nowrap}
+/* on the English page a run of characters is one word (a move, 將軍, 日): it never breaks inside. Only the run keeps
+   whole (its own lang, which the scripts give a run they write into a sentence; a term or a move, nowrap): set on a
+   whole paragraph, WebKit's keep-all breaks an English word after its apostrophe ("chess'|s", "don'|t"), with or
+   without text-wrap:pretty (2026-12-03). tests/learn-chapters.test.mjs holds keep-all off English text */
+html[lang=en] :is(.lhead,.lbody) :lang(zh){word-break:keep-all}

@@ -231,6 +231,10 @@ const SKIP = "a,button,select,textarea,input,label,summary,[role=button],[role=r
 /** A piece's character as a button: the side and kind where the page knows them (Simplified 车 马 炮 are both sides'). */
 export const hook = (c, side, kind) => { const [k0, s0] = CHARS[c] || [];
   return `<button type="button" class="xc" lang="${EN ? "zh-Hant" : ZH}" aria-haspopup="dialog" aria-expanded="false" data-c="${esc(c)}" data-side="${side || s0}" data-kind="${kind || k0}">${esc(c)}</button>`; };
+/** A sentence of the data set into an English page (its HTML, escaped), each run of characters in it in its own lang:
+ * so the run keeps whole (guide.css keeps keep-all to the runs: on a whole paragraph WebKit breaks an English word after
+ * its apostrophe). A Chinese page is Chinese throughout, and gets its sentence back as it is. */
+export const zhRuns = html => EN ? html.replace(/[\u3400-\u9fff\uf900-\ufaff]{2,}/g, r => `<span lang="zh-Hant">${r}</span>`) : html;
 /** Mark the pieces' characters in a page's sentences (the English pages: in Chinese prose a lone 馬 or 將 is a word of
  * the sentence, not the piece): a character standing alone among the English, or leading a move's notation (馬八進七).
  * Every one, the character a place is about too (a piece's own card names both sides: Alex, 2026-12-02, "Why is this one

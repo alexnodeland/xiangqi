@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="css/site.css?v=88b3d174b4">
 <link rel="stylesheet" href="css/materials.css?v=9aa31fc724">
 <script type="module" src="js/bar.js?v=1dcf82ae97"></script>
-<link rel="stylesheet" href="css/guide.css?v=8859de859e">
+<link rel="stylesheet" href="css/guide.css?v=c27cef55da">
 </head>
 <body>
 <svg id="xq-defs0" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="xq-lin0" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.17302 0.58204 0.05876 0 0.2281 0.17821 0.59951 0.06052 0 0.10032 0.19897 0.66935 0.06757 0 -0.03435 0 0 0 1 0"/></filter></defs></svg>
@@ -139,15 +139,15 @@ const stack = m => { const text = L === "zh-Hans" ? m.hans : m.text, py = m.piny
 // draws it, for the piece cards here and the character card everywhere); its caption ends on the lineage's footnote
 let CC = null;  // js/charcard.js, once loaded with the cards' data
 const well = (p, k) => CC.floor(p[k], k, p.id, notes(p, k)("lineage"));
-// one side of a piece: its character with readings, its top, the story of its character, and the saying underneath;
-// then the other side, one tap away
+// one side of a piece: its character with readings, its top, the story of its character, and the saying underneath
+// (a run of characters in the English, in its own lang, keeps whole: CC.zhRuns); then the other side, one tap away
 const side = (p, k, M) => { const d = p[k], s = d.saying, fn = notes(p, k), o = k === "red" ? "black" : "red";
   return `<div class="side ${k}">` +
     `<h3><span class="c" lang="${ZH}">${esc(d.simp === d.trad ? d.trad : d.simp + " " + d.trad)}</span><span class="rd">${esc(d.pinyin)} · ${esc(d.jyutping)} · ${esc(t(k))}${fn("readings")}</span></h3>` +
     `<p class="sd-top">${esc(t("Top:"))}${EN ? " " : ""}${esc(zh(d, "top"))}${fn("top")}</p>` +
-    `<p class="story">${esc(zh(d, "story"))}${fn("story")}</p>` +
+    `<p class="story">${CC.zhRuns(esc(zh(d, "story")))}${fn("story")}</p>` +
     `<div class="saying"><p class="sy-h">${esc(t("Underside:"))}${EN ? " " : ""}<span class="s" lang="${s.trad && s.text !== s.trad ? "zh-Hans" : "zh-Hant"}">${esc(s.text)}</span></p>` +
-    `<p class="sy-r">${esc(s.pinyin)} · ${esc(s.jyutping)}</p><p>${esc(zh(s, "meaning"))}${fn("saying")}</p></div>` +
+    `<p class="sy-r">${esc(s.pinyin)} · ${esc(s.jyutping)}</p><p>${CC.zhRuns(esc(zh(s, "meaning")))}${fn("saying")}</p></div>` +
     `<button type="button" class="sd-other" data-side="${o}">${M ? M.icon({ side: o, kind: p.id }) : ""}<span>${esc(fill(t("See {side}'s {c}"), { side: SIDE[o].toLowerCase(), c: ch(p[o]) }))}</span></button></div>`; };
 // how a piece moves: the lid's diagram, and the saying that names the move (where one is recorded)
 const how = (D, p, g, M) => { const sy = p.move_saying && D.glossary.find(x => x.id === p.move_saying);
@@ -207,7 +207,7 @@ const json = f => fetch(R + "data/" + f).then(r => r.json());
 // (import() needs "./": a plain "js/…" is a bare module name, and fails). js/try-moves.js draws the boards and the
 // diagrams, js/board-ui.js answers a piece handled (each card's board to try)
 Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/try-moves.js?v=46d64e189b").catch(() => null),
-  import("./" + R + "js/charcard.js?v=6cf5a109d0"), import("./" + R + "js/board-ui.js?v=fd6765d6dd").catch(() => null)]).then(([D, G, M, C, B]) => {
+  import("./" + R + "js/charcard.js?v=27aaa75c7b"), import("./" + R + "js/board-ui.js?v=fd6765d6dd").catch(() => null)]).then(([D, G, M, C, B]) => {
   CC = C;
   const pieces = D.pieces.map(p => [p, G.pieces.find(g => g.id === p.id)]), kinds = pieces.map(([p]) => p.id);
   const pw = document.getElementById("pw");

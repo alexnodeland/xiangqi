@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="css/site.css?v=88b3d174b4">
 <link rel="stylesheet" href="css/materials.css?v=9aa31fc724">
 <script type="module" src="js/bar.js?v=1dcf82ae97"></script>
-<link rel="stylesheet" href="css/guide.css?v=8859de859e">
+<link rel="stylesheet" href="css/guide.css?v=c27cef55da">
 </head>
 <body>
 <svg id="xq-defs0" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="xq-lin0" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.17302 0.58204 0.05876 0 0.2281 0.17821 0.59951 0.06052 0 0.10032 0.19897 0.66935 0.06757 0 -0.03435 0 0 0 1 0"/></filter></defs></svg>
@@ -99,12 +99,13 @@ const zh = (o, f) => (LANG === "zh-Hans" && o[f + "_zh_hans"]) || (LANG === "yue
   ((LANG === "zh-Hant" || LANG === "yue-Hant") && o[f + "_zh"]) || o[f];
 // js/terms.js (deferred) has run by the time the document is parsed
 const parsed = new Promise(r => document.readyState === "loading" ? addEventListener("DOMContentLoaded", r, { once: true }) : r());
-Promise.all([fetch(R + "data/set.json").then(r => r.json()), import("./" + R + "js/charcard.js?v=6cf5a109d0"), parsed]).then(([D, CC]) => {
+Promise.all([fetch(R + "data/set.json").then(r => r.json()), import("./" + R + "js/charcard.js?v=27aaa75c7b"), parsed]).then(([D, CC]) => {
   const L = window.XQ_LINES, HANS = LANG === "zh-Hans";
   // the rules' terms a note names (長將, 困斃…) open their own cards too, the first time each comes
   const RULES = ["perpetual-check", "stalemate", "face-off", "palace"];
   const named = D.glossary.filter(g => RULES.includes(g.id)).map(g => [HANS ? g.simp : g.trad, g.id]);
-  const note = s => named.reduce((h, [w, id]) => h.replace(w, `<span class="term" data-term=${q(id)}>${w}</span>`), esc(s));
+  // (and a run of characters in an English note, in its own lang: it keeps whole, as a move or a term does)
+  const note = s => named.reduce((h, [w, id]) => h.replace(w, `<span class="term" data-term=${q(id)}>${w}</span>`), CC.zhRuns(esc(s)));
   document.querySelector("#talk").innerHTML = D.talk.map(x => {
     const id = (D.glossary.find(g => g.talk === x.en) || {}).id;
     return `<li class="tt"><span class="tt-en term" data-term=${q(id)} lang="en">${esc(x.en)}</span>` +
