@@ -15,7 +15,7 @@ import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { meshSlot } from "./design.js?v=9ae36284b0";
+import { meshSlot } from "./design.js?v=923de9fa09";
 
 const ROOT = document.documentElement.dataset.root || "";
 // a phone's budget for WebGL: a touch screen draws at no more than 1.5 pixels a CSS pixel and without multisampling,

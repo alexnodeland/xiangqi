@@ -23,7 +23,7 @@
 import { SCENARIOS, analyse, explain, other, pieceAt, play, reachable } from "./moves.js?v=6cd081f23e";
 import { HOLD, card, press } from "./play-state.js?v=74c7dbb76f";
 import { capturesOn } from "./advise.js?v=a4a5029a29";
-import { EN, LANG, MARK, NAME, NUM, REDUCE, RESET, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=ea06eb24b9";
+import { EN, LANG, MARK, NAME, NUM, REDUCE, RESET, SVG, VIEWBOX, X, Y, arrow, cap, diagram, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=46d64e189b";
 
 const ZH_LANG = LANG === "zh-Hans" ? "zh-Hans" : "zh-Hant";
 const PAGE_LANG = EN ? "en" : LANG === "zh-Hans" ? "zh-Hans" : LANG === "yue-Hant" ? "yue-Hant" : "zh-Hant";

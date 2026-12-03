@@ -271,9 +271,10 @@ def test_every_page_has_the_same_bar():
         current = [re.search(r'href="([^"]+)"', a).group(1) for a in marked]
         if path.name in ("print.html", "guide.html", "play.html", "studio.html"):
             assert current == [path.name], (name, current)
-        if path.name.startswith("learn-"):  # Learn's later chapters: the section marked, not the page
-            learn = [a for a in re.findall(r"<a [^>]*>", nav) if 'href="guide.html"' in a]
-            assert current == [] and len(learn) == 1 and 'aria-current="true"' in learn[0], name
+        for first, later in (("guide.html", "learn-"), ("print.html", "build-")):  # a book's later chapters: the
+            if path.name.startswith(later):  # section marked, not the page
+                own = [a for a in re.findall(r"<a [^>]*>", nav) if 'href="%s"' % first in a]
+                assert current == [] and len(own) == 1 and 'aria-current="true"' in own[0], name
 
 
 def test_no_protection_marks_reach_a_reader():
@@ -332,11 +333,11 @@ def test_rules_card_prints_on_a6_and_is_linked():
 def test_old_learn_links_reach_their_chapter():
     """Learn was one long page; its chapters are pages of their own (guide.html is the first, How to play). Every place
     the old page had (#pieces, a piece's #horse or #black-horse, #reading, #strategy, #table-talk, …), and the anchors
-    it forwarded before ("Try the moves", #try and #shapes, to the pieces; "The set itself", #set, to the Build
-    page's Up close; the Sources, #sources and #src-…, to their own page), goes to the page that holds it from a link
-    made before the split: guide.html's first script, before the language redirect so a Chinese browser lands there
-    too, and before anything paints (tests/learn-chapters.test.mjs runs it for every old anchor). Nothing on the site
-    links an old anchor."""
+    it forwarded before ("Try the moves", #try and #shapes, to the pieces; "The set itself", #set, to Build's
+    chapter on the case, its Up close; the Sources, #sources and #src-…, to their own page), goes to the page that
+    holds it from a link made before the split: guide.html's first script, before the language redirect so a Chinese
+    browser lands there too, and before anything paints (tests/learn-chapters.test.mjs runs it for every old anchor).
+    Nothing on the site links an old anchor."""
     forward = '<script>/* Learn was one long page'
     for path in pages() + [DOCS / "404.html", ROOT / "README.md"]:
         text = path.read_text(encoding="utf-8")
@@ -353,7 +354,7 @@ def test_old_learn_links_reach_their_chapter():
         assert at > 0 and (redirect < 0 or at < redirect), d
         assert 'id="sources"' not in html and 'href="sources.html"' in html, d
         assert 'id="sources"' in (DOCS / d / "sources.html").read_text(encoding="utf-8"), d
-        assert 'id="parts"' in (DOCS / d / "print.html").read_text(encoding="utf-8"), d
+        assert 'id="parts"' in (DOCS / d / "build-case.html").read_text(encoding="utf-8"), d  # Build's case chapter
         assert 'id="set"' not in html, d
     for path in pages():
         foot = re.search(r'<nav aria-label="Source">(.*?)</nav>', path.read_text(encoding="utf-8"), re.S)

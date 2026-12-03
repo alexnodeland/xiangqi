@@ -7,7 +7,7 @@ import test from "node:test";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const STUDIO = JSON.parse(read("data/studio.json"));
-const PAGES = ["index.html", "guide.html", "learn-pieces.html", "learn-reading.html", "learn-strategy.html", "learn-talk.html", "print.html"]
+const PAGES = ["index.html", "guide.html", "learn-pieces.html", "learn-reading.html", "learn-strategy.html", "learn-talk.html", "print.html", "build-pauses.html", "build-case.html"]
   .flatMap(p => [p, `zh-hant/${p}`, `zh-hans/${p}`, `yue/${p}`]);
 const PASSES = read("render/passes.py");
 

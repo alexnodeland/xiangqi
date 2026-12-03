@@ -223,9 +223,10 @@ def rewrite_urls(soup):
 
 
 ASSETS = ["css/site.css", "css/materials.css", "css/guide.css", "css/studio.css", "css/card.css", "css/play.css",
-          "css/sources.css", "css/build.css", "js/terms.js", "js/studio.js", "js/studio-download.js",
+          "css/sources.css", "css/build.css", "js/terms.js", "js/studio.js",
           "js/try-moves.js", "js/board-ui.js", "js/play.js", "js/lessons-ui.js", "js/piece.js", "js/bar.js",
-          "data/tops.svg", "js/story.js", "data/forms.svg", "js/rail.js", "js/pause.js", "js/charcard.js"]
+          "data/tops.svg", "js/story.js", "data/forms.svg", "js/rail.js", "js/pause.js", "js/charcard.js",
+          "js/build.js"]
 
 
 # a module's own imports, stamped the same way: the page names the module by its hash, but the files it imports would
@@ -244,7 +245,9 @@ MODULE_IMPORTS = {"js/piece.js": [], "js/charcard.js": ["js/piece.js"],
                   "js/play.js": ["js/moves.js", "js/try-moves.js", "js/play-worker.js", "js/play3d.js", "js/advise.js",
                                  "js/advisor.js", "js/play-state.js", "js/review.js", "js/charcard.js",
                                  "js/board-ui.js"],
-                  "js/tops.js": [], "js/threemf.js": ["js/tops.js"], "js/studio-download.js": ["js/threemf.js"],
+                  "js/tops.js": [], "js/threemf.js": ["js/tops.js"],
+                  "js/remake.js": ["js/threemf.js", "js/design.js", "js/tops.js"],
+                  "js/build.js": ["js/design.js", "js/remake.js"],
                   "js/studio.js": ["js/design.js", "js/piece.js", "js/tops.js"],
                   "js/loops.js": ["js/design.js"], "js/renders.js": ["js/design.js", "js/loops.js"],
                   "js/story.js": ["js/design.js", "js/loops.js"],

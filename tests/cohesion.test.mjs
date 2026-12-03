@@ -8,7 +8,7 @@ import test from "node:test";
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const SITE = read("docs/css/site.css"), BAR = read("docs/js/bar.js");
 const PAGES = ["index.html", "guide.html", "learn-pieces.html", "learn-reading.html", "learn-strategy.html", "learn-talk.html", "play.html",
-  "studio.html", "print.html", "rules-card.html", "sources.html", "404.html"];
+  "studio.html", "print.html", "build-pauses.html", "build-case.html", "rules-card.html", "sources.html", "404.html"];
 
 test("pages turn into each other: the bar holds, the head goes over, never with reduced motion", () => {
   assert.match(SITE, /@media\(prefers-reduced-motion:no-preference\)\{@view-transition\{navigation:auto\}\}/);
@@ -76,7 +76,7 @@ test("the character card: every piece's character, its words translated, one mod
   for (const page of ["learn-pieces.html", "learn-talk.html"]) assert.match(read("docs/" + page), /\n  CC\.scan\(document\.querySelector\("main"\)\);\n/, page + ": once its tray or its table is built");
   assert.match(src, /\.tip,\.opening,/, "a row that is a control keeps its job");
   assert.match(read("docs/js/play.js"), /import \{ hook \} from "\.\/charcard\.js\?v=[0-9a-f]+";/);
-  for (const page of ["print.html", "sources.html", "index.html", "rules-card.html", "guide.html", "learn-reading.html", "learn-strategy.html"]) assert.match(read("docs/" + page), /<script type="module" src="js\/charcard\.js\?v=[0-9a-f]+"><\/script>/, page);
+  for (const page of ["print.html", "build-pauses.html", "build-case.html", "sources.html", "index.html", "rules-card.html", "guide.html", "learn-reading.html", "learn-strategy.html"]) assert.match(read("docs/" + page), /<script type="module" src="js\/charcard\.js\?v=[0-9a-f]+"><\/script>/, page);
   // the rules card marks its own lines once its script has built them, and its characters print as plain text
   assert.match(read("docs/rules-card.html"), /import\("\.\/" \+ R \+ "js\/charcard\.js\?v=[0-9a-f]+"\)\.then\(CC => CC\.scan\(document\.querySelector\("main"\)\)\)/);
   assert.match(read("docs/css/card.css"), /@media print\{[^}]*(?:\}[^}]*)*\.card \.xc\{text-decoration:none;background:none;padding:0\}/);

@@ -35,14 +35,14 @@
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
 import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=6cd081f23e";
-import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=ea06eb24b9";
+import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=46d64e189b";
 import { closing, focusAfter, hinted as hintedState, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=74c7dbb76f";
 import { ideasOfChoice } from "./advise.js?v=a4a5029a29";
 import * as advisor from "./advisor.js?v=6de2055c59";
 import * as review from "./review.js?v=08c75f8e2c";
 import { hook } from "./charcard.js?v=6cf5a109d0";
 // a piece handled, as on every board (its moves, its card, the hold): board-ui.js
-import { INFO_ICON, cardKey, hintMarks, holds, list, moveMarks, movesOf, pieceCard, stackOf } from "./board-ui.js?v=4f2c0331fb";
+import { INFO_ICON, cardKey, hintMarks, holds, list, moveMarks, movesOf, pieceCard, stackOf } from "./board-ui.js?v=790b9d3a59";
 
 const HANS = LANG === "zh-Hans", YUE = LANG === "yue-Hant";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
@@ -1814,7 +1814,7 @@ function load3d() {
     note.hidden = false;
     note.textContent = t("Loading the 3D board…");
     const box = field.querySelector(".play3d");
-    loading3d = import("./play3d.js?v=49c2243ed7").then(m => m.start(box, {
+    loading3d = import("./play3d.js?v=657fd5777c").then(m => m.start(box, {
       root: ROOT, reduced: REDUCE.matches, onFrame: numbers,
       onTap: (x, y) => { if (hold.swallowed()) return; if (x == null) offPoint(); else choose(x, y, false); },
       onPress: (x, y, e) => { if (x != null) hold.down(x, y, e); },

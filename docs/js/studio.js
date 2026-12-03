@@ -6,14 +6,14 @@
 // hex (Jade White and Ivory White are both #FFFFFF), so the code is what names it.
 // The design lives in the page's hash, so a link reproduces it, and in localStorage, where design.js keeps it with its
 // resolved look for the rest of the site. The page itself wears the design as it is made (wear(): the look design.js
-// resolves, on the root, so the whole site's chrome follows the board here first). window.XQStudio.design() hands it
-// to the 3MF download, and the window gets an "xqstudio:change" event whenever it changes.
+// resolves, on the root, so the whole site's chrome follows the board here first). The print files are made on the
+// Build page, from the design this browser keeps (js/remake.js); the page itself ends on the way there.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import * as D from "./design.js?v=9ae36284b0";
+import * as D from "./design.js?v=923de9fa09";
 import { icon, MM } from "./piece.js?v=b5757409db";
 import * as TS from "./tops.js?v=a65f6111c2";
 
@@ -69,8 +69,6 @@ let view = "board";
 const lastOf = { red: "red-general", black: "black-general" };
 let lastSide = "red";
 let active = { group: "board", slot: 2 };  // the part the rack colors
-let ready;
-const loaded = new Promise(ok => { ready = ok; });
 
 const hexOf = c => (byCode.get(c)?.hex || c).toUpperCase();
 const shown = c => SOFT[hexOf(c)] || hexOf(c);  // a color as the set shows it
@@ -140,32 +138,8 @@ function save() {
   else { D.save(h, studio, catalogue); wear(h); }
   // the language switch carries the design to the same page in the other script
   document.querySelectorAll(".langs a[hreflang]").forEach(a => { a.setAttribute("href", a.getAttribute("href").split("#")[0] + "#" + h); });
-  window.dispatchEvent(new CustomEvent("xqstudio:change", { detail: api.design() }));
 }
 
-// what the 3MF download reads: { colours: { board: {1: "#RRGGBB", 2, 3}, red, black }, features: { side: true, ... },
-// names: { board: {1: {en, zh_hans, zh_hant, line, code} or null for a custom color, ...}, ... }, tops: the set }, and
-// forms(side), the tops it swaps in
-const api = {
-  ready: loaded,
-  design() {
-    if (!design) return null;
-    const per = f => Object.fromEntries(GROUPS.map(g => [g, Object.fromEntries(design.colours[g].map((c, i) => [i + 1, f(c)]))]));
-    return {
-      colours: per(hexOf),
-      features: Object.fromEntries(featureIds().map(id => [id, !design.off.has(id)])),
-      names: per(c => { const e = byCode.get(c); return e ? { en: e.en, zh_hans: e.zh_hans, zh_hant: e.zh_hant, line: e.line, code: e.code } : null; }),
-      tops: design.tops,
-    };
-  },
-  // the forms the set on the tops puts on one side's pieces in place of their own: {top id: form} (js/tops.js)
-  async forms(side) {
-    const out = {};
-    for (const [id, file] of Object.entries(swapsNow())) if (id.startsWith(side + "-")) out[id] = await loadForm(file);
-    return out;
-  },
-};
-window.XQStudio = api;
 
 // --- the stage --------------------------------------------------------------------------------------------------
 // The set is an object on the page (DIRECTION.md, "Objects on the substrate"): a clear canvas and no floor; only its
@@ -483,7 +457,7 @@ function paint() {
     m.color.set(shown(c));
     m.roughness = rough;
     m.metalness = metal;
-    // the page's own drawings of the set (the poster, the parts, the pieces, the kit) wear the design being made
+    // the page's own drawings of the set (the poster, the parts, the pieces) wear the design being made
     root.setProperty(`--sd-${g}-${i + 1}`, shown(c));
   });
   posterEl.querySelectorAll("[data-feature]").forEach(u => u.classList.toggle("off", design.off.has(u.dataset.feature)));
@@ -931,8 +905,8 @@ function slots() {
   const match = studio.themes.find(th => GROUPS.every(g => th[g].every((c, i) => c === design.colours[g][i])));
   themeItems().forEach(b => b.setAttribute("aria-checked", String(!!match && b.dataset.theme === match.id)));
   rove(themeItems(), b => b.getAttribute("aria-checked") === "true");
-  // the objects beside the parts, and the kit's files, in the design
-  kit();
+  // the objects beside the parts, in the design
+  partFigs();
 }
 
 // the rack: Bambu's catalog a line at a time (the line's tab, what its plastic is like, its colors), opened at the
@@ -1006,14 +980,14 @@ anyEl.addEventListener("change", () => changed());
 
 // --- the characters on the tops: one radio group (native radios, so the arrows move along it) --------------------------
 const topsRadios = [...document.querySelectorAll('input[name="tops"]')];
-// everything drawn from the set: the radios, the pieces under the stage, a piece's poster and line, the kit, the stage
+// everything drawn from the set: the radios, the pieces under the stage, a piece's poster and line, the parts, the stage
 function topsShown() {
   topsRadios.forEach(r => { r.checked = r.value === topsSet(); });
   drawPicker();
   ghostHTML = "";
   label();
   drawPoster();
-  kit();
+  partFigs();
 }
 topsRadios.forEach(r => r.addEventListener("change", () => {
   if (!r.checked || !design) return;
@@ -1075,30 +1049,14 @@ function bringIntoView(g) {  // a part of the pieces brings a piece of that side
   else if (g !== "board" && kind === "piece" && !view.startsWith(g + "-")) show(`${g}-${view.split("-")[1]}`);
 }
 
-// --- the kit: each file's object, and the filament it takes in each of its slots ----------------------------------
-const FILE_OF = { board: "board", red: "red", black: "black" };
-function kit() {
+// --- the objects beside the parts: a little board, and each side's general with the tops the design carries ----------
+function partFigs() {
   document.querySelectorAll(".prow").forEach(row => {
     const fig = row.querySelector(".pfig"), g = row.dataset.row;
     if (!fig.firstChild || (g !== "board" && fig.dataset.tops !== topsSet())) {
       fig.innerHTML = g === "board" ? miniBoard() : icon({ side: g, kind: "general", tops: topsSet() });
       fig.dataset.tops = topsSet();
     }
-  });
-  if (!studio) return;
-  document.querySelectorAll(".kitem").forEach(li => {
-    const g = FILE_OF[li.dataset.file], fig = li.querySelector(".kfig");
-    if (!fig.firstChild || (g !== "board" && fig.dataset.tops !== topsSet())) {
-      fig.innerHTML = g === "board" ? miniBoard() : icon({ side: g, kind: "general", tops: topsSet() });
-      fig.dataset.tops = topsSet();
-    }
-    // the file's own slot order (the black pieces' file numbers its slots by color: data/studio.json file_slots)
-    const map = studio.file_slots[g], bySlot = [1, 2, 3].map(fs => +Object.keys(map).find(r => map[r] === fs));
-    li.querySelector(".loads").innerHTML = bySlot.map(r => {
-      const c = design.colours[g][r - 1], e = byCode.get(c);
-      return `<li><span class="spool" style="--c:${shown(c)}">${SPOOL}</span><b>${esc(e ? colourName(e) : t("Custom"))}</b>` +
-        `<small>${esc(e ? e.line : hexOf(c))}</small></li>`;
-    }).join("");
   });
 }
 
@@ -1199,10 +1157,9 @@ Promise.all([
   buildThemes();
   buildRack();
   apply(start);
-  ready();
   studioEl.classList.add("ready");
   panelEl.removeAttribute("aria-busy");
-  for (const el of [panelEl, document.querySelector(".look")]) el.inert = false;
+  for (const el of [panelEl, document.querySelector(".look"), $("keep")]) el.inert = false;
   if (setData) {
     picker.querySelectorAll("button").forEach(b => {
       const [side, p] = pieceOf(b.dataset.view);

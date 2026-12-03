@@ -23,7 +23,7 @@ const T = window.XQ_T || {}, t = s => T[s] || s;
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: the system's mode, no design */ }
 const root = document.documentElement, bar = document.querySelector(".site-nav");
-const design = () => import("./design.js?v=9ae36284b0");
+const design = () => import("./design.js?v=923de9fa09");
 const PHONE = matchMedia("(max-width: 640px)");
 
 // --- the mode ------------------------------------------------------------------------------------------------------

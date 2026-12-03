@@ -101,6 +101,16 @@ export function differs(design, studio) {
   return { colours: GROUPS.some(g => design.colours[g].some((c, i) => c !== theme[g][i])), off: design.off.size > 0 };
 }
 
+/** Whether a store's design makes print files other than the release's (the Build page's downloads, js/build.js): its
+ * colors, an inscription left off, or a set of tops other than the oldest (data/studio.json tops.sets). The site's look
+ * leaves the tops out (resolve()); the files don't. */
+export function ownFiles(stored, studio, catalogue) {
+  const d = parse(stored, studio, catalogue), x = differs(d, studio);
+  if (!d) return false;
+  const tops = new URLSearchParams(String(stored).replace(/^#/, "")).get("tops"), sets = (studio.tops && studio.tops.sets) || {};
+  return x.colours || x.off || (!!tops && tops !== "oldest" && Object.hasOwn(sets, tops));
+}
+
 /** A color of the design as the site shows it: {hex (softened), line, roughness, metalness}. */
 export function material(c, byCode) {
   const e = byCode.get(c), raw = (e ? e.hex : c).toUpperCase(), [roughness, metalness] = FINISH[e?.line] || FINISH["PLA Basic"];

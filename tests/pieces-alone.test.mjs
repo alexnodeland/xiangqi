@@ -27,7 +27,7 @@ test("a piece standing alone is the boards' piece, edge to edge, named or hidden
 });
 
 test("no page or script shows a top as an image any more: every piece is drawn as printed", () => {
-  const files = ["docs/index.html", "docs/guide.html", "docs/learn-pieces.html", "docs/learn-reading.html", "docs/learn-strategy.html", "docs/learn-talk.html", "docs/play.html", "docs/studio.html", "docs/print.html", "docs/rules-card.html", "docs/sources.html",
+  const files = ["docs/index.html", "docs/guide.html", "docs/learn-pieces.html", "docs/learn-reading.html", "docs/learn-strategy.html", "docs/learn-talk.html", "docs/play.html", "docs/studio.html", "docs/print.html", "docs/build-pauses.html", "docs/build-case.html", "docs/rules-card.html", "docs/sources.html",
     ...readdirSync(new URL("../docs/js/", import.meta.url)).filter(f => f.endsWith(".js")).map(f => "docs/js/" + f)];
   for (const f of files) assert.doesNotMatch(read(f), /<img[^>]*img\/tops\/|src="\$\{[^}]*top\(/, f);
   // the play page's setup draws its two generals in its markup: the same markup icon() makes

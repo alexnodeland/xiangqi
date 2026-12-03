@@ -1,4 +1,5 @@
-// The Build page (docs/print.html, docs/css/build.css): what it draws is what the files are. The layer ruler's
+// Build (docs/print.html, docs/build-pauses.html, docs/build-case.html: three chapters, each a page, and
+// docs/css/build.css): what it draws is what the files are. The layer ruler's
 // measures are the CAD scripts' (src/pieces.py, src/board.py), its pauses and every print's are the builds' pause
 // heights, the kit's counts are the board's hardware, the spools are the release's filaments, every string its script
 // builds has a translation, every moving picture has its pause, and its stylesheet takes its colors from the tokens.
@@ -9,8 +10,12 @@ import test from "node:test";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const LEARN = ["guide.html", "learn-pieces.html", "learn-reading.html", "learn-strategy.html", "learn-talk.html"];  // Learn's chapters, in order
-const HTML = read("docs/print.html"), CSS = read("docs/css/build.css");
-const SCRIPT = HTML.slice(HTML.indexOf("<script>\n{"), HTML.indexOf("</script>", HTML.indexOf("<script>\n{")));
+const BUILD = ["print.html", "build-pauses.html", "build-case.html"];  // Build's chapters, in order
+const [ORDER, PAUSES, CASE] = BUILD.map(p => read("docs/" + p)), CSS = read("docs/css/build.css");
+const HTML = ORDER;  // the first chapter: the kit and the prints
+const inline = h => h.slice(h.indexOf("<script>\n{"), h.indexOf("</script>", h.indexOf("<script>\n{")));
+const SCRIPT = inline(PAUSES);  // the ruler and the piece taken apart
+const VIEWER = inline(CASE), BUILDJS = read("docs/js/build.js");
 
 /** The numeric constants a FreeCAD script assigns at its top level (NAME = expr, or A, B = x, y), evaluated in order. */
 function constants(file) {
@@ -64,14 +69,14 @@ test("every pause the page names is a height the builds pause at", () => {
   const piece = [P.Z1 - P.WDISC_FLOOR, P.Z1 - (P.Z0 + P.BOTTOM_CAP)].map(v => +v.toFixed(2));
   const board = [B.SKIN_B + B.DISC_POCKET, B.SKIN_A + B.MAG_POCKET].map(v => +v.toFixed(2));
   assert.deepEqual(piece, [2.6, 8.6]); assert.deepEqual(board, [2.4, 7.6]);
-  const said = [...HTML.matchAll(/<li data-what="(piece|board)" data-k="[a-z-]+" data-h="([\d.]+)"><b class="t">([\d.]+) mm<\/b>/g)];
+  const said = [...PAUSES.matchAll(/<li data-what="(piece|board)" data-k="[a-z-]+" data-h="([\d.]+)"><b class="t">([\d.]+) mm<\/b>/g)];
   assert.deepEqual(said.filter(m => m[1] === "piece").map(m => +m[2]), piece);
   assert.deepEqual(said.filter(m => m[1] === "board").map(m => +m[2]), board);
   for (const m of said) assert.equal(m[2], m[3], "a stop's label is its height");
   // each print's own line: the pieces' files pause as a piece does, the board's as the board
   for (const [file, h] of [["xiangqi-coupon", piece], ["xiangqi-pieces-red", piece], ["xiangqi-pieces-black", piece], ["xiangqi-hinge-coupon", board], ["xiangqi-board", board]]) {
     const li = HTML.slice(HTML.indexOf(`data-file="${file}.3mf"`), HTML.indexOf("</li>", HTML.indexOf(`data-file="${file}.3mf"`)));
-    assert.match(li, new RegExp(`<a href="#pauses">${h[0]} and ${h[1]} mm</a>`), file);
+    assert.match(li, new RegExp(`<a href="build-pauses\\.html">${h[0]} and ${h[1]} mm</a>`), file);
   }
 });
 
@@ -105,16 +110,18 @@ test("build.css takes every color from the tokens, but for the set's own materia
   for (const v of css.matchAll(/box-shadow:([^;}!]+)/g)) assert.doesNotMatch(v[1], /rgba?\(|#/, v[1]);
 });
 
-test("every string the page's script builds has its translation", () => {
-  const zh = JSON.parse(read("data/i18n/zh-Hant.json")).js;
-  const said = [...SCRIPT.matchAll(/\bt\("([^"]+)"\)/g)].map(m => m[1]);
-  assert.ok(said.length >= 4);
-  for (const s of said) assert.ok(s in zh, `"${s}" has no "js" translation`);
-  assert.doesNotMatch(SCRIPT, /\bt\((?!")/, "t() takes a literal, so this test can see it");
+test("every string the chapters' scripts build has its translation, in Cantonese too", () => {
+  const zh = JSON.parse(read("data/i18n/zh-Hant.json")).js, yue = JSON.parse(read("data/i18n/yue.json")).js;
+  for (const [name, js] of [["build-pauses.html", SCRIPT], ["build-case.html", VIEWER], ["js/build.js", BUILDJS]]) {
+    const said = [...js.matchAll(/\bt\("([^"]+)"\)/g)].map(m => m[1]);
+    for (const s of said) assert.ok(s in zh && s in yue, `${name}: "${s}" has no "js" translation`);
+    assert.doesNotMatch(js, /\bt\((?!")/, `${name}: t() takes a literal, so this test can see it`);
+  }
+  assert.ok([...SCRIPT.matchAll(/\bt\("/g)].length >= 4);
 });
 
 test("every moving picture is in a figure, so its script gives it a pause (WCAG 2.2.2)", () => {
-  const body = HTML.slice(HTML.indexOf("<main>"), HTML.indexOf("</main>"));
+  const body = [ORDER, PAUSES, CASE].map(h => h.slice(h.indexOf("<main>"), h.indexOf("</main>"))).join("\n");
   const moving = [...body.matchAll(/<(video[^>]*data-loop|div class="obj[^"]*" data-shot)/g)];
   assert.ok(moving.length >= 5);
   for (const m of moving) {
@@ -123,7 +130,8 @@ test("every moving picture is in a figure, so its script gives it a pause (WCAG 
   }
   // the pause is the site's (js/pause.js, site.css .loopbtn), loaded before the page's own script
   const pause = read("docs/js/pause.js"), zh = JSON.parse(read("data/i18n/zh-Hant.json")).js;
-  assert.match(HTML, /<script src="js\/pause\.js\?v=[0-9a-f]+"><\/script>\n<script>\n\{/);
+  for (const h of [PAUSES, CASE]) assert.match(h, /<script src="js\/pause\.js\?v=[0-9a-f]+"><\/script>\n<script>\n\{/);
+  assert.doesNotMatch(ORDER, /js\/pause\.js|js\/story\.js/, "the first chapter has nothing that moves");
   assert.match(pause, /document\.querySelectorAll\("figure video\[data-loop\]"\)\.forEach/);
   assert.match(pause, /document\.querySelectorAll\("figure \.obj\[data-shot\]"\)\.forEach/, "a standing object gets its pause once it moves");
   assert.match(pause, /saveData/, "a slow or metered line keeps the stills");
@@ -140,29 +148,25 @@ test("every moving picture is in a figure, so its script gives it a pause (WCAG 
   assert.doesNotMatch(CSS, /^\.loopbtn\{/m, "and not the page's own");
 });
 
-test("the rail is one component: Build's chapters and Learn's chapter pages share site.css's rail and its script", () => {
-  const site = read("docs/css/site.css"), guide = read("docs/css/guide.css");
-  assert.match(site, /\.rail-pin\{position:sticky;/); assert.match(site, /\.rail-list a\[aria-current\]\.pm::after\{opacity:1;inset:0\}/);
-  assert.doesNotMatch(guide.replace(/\/\*[\s\S]*?\*\//g, ""), /\.rail(-[a-z]+)?\b[^{]*\{/, "the rail's rules are site.css's alone");
-  // Build: a long page's chapters, a rail of in-page links beside them
-  const html = read("docs/print.html");
-  assert.match(html, /<div class="[^"]*\brail-body\b[^"]*">\n(<!--[\s\S]*?-->\n)?<div class="rail-pin band-x"><div class="wrap">\n  <nav class="rail" id="secnav" aria-label="On this page">/);
-  assert.match(html, /<div class="[^"]*\brail-chs\b/);
-  const buildRail = html.slice(html.indexOf('<nav class="rail"'), html.indexOf("</nav>", html.indexOf('<nav class="rail"')));
-  const ids = [...buildRail.matchAll(/<a class="pm" href="#([\w-]+)">/g)].map(m => m[1]);
-  assert.ok(ids.length >= 3);
-  for (const id of ids) assert.match(html, new RegExp(`id="${id}"`), `print.html: #${id}`);
-  // Learn: chapters that are pages of their own, the same rail laid on its side under each page's head (a strip), the
-  // page shown marked; the strip folds into the bar's running head on a phone only (js/bar.js)
-  for (const page of LEARN) {
+test("the strip is one component: Learn's and Build's chapter pages share site.css's rail, laid on its side, its script and the close", () => {
+  const site = read("docs/css/site.css"), guide = read("docs/css/guide.css"), build = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(site, /\.rail-list a\[aria-current\]\.pm::after\{opacity:1;inset:0\}/);
+  for (const [name, css] of [["guide.css", guide.replace(/\/\*[\s\S]*?\*\//g, "")], ["build.css", build]]) {
+    assert.doesNotMatch(css, /\.rail(-[a-z]+)?\b[^{]*\{/, `${name}: the rail's rules are site.css's alone`);
+    assert.doesNotMatch(css, /\.(lnext|ln-prev|ln-next|ln-mk)\b[^{]*\{/, `${name}: the chapter's close is site.css's alone`);
+  }
+  assert.match(site, /\n\.lnext\{padding-top:0\}/, "one close for every chapter that is a page");
+  // chapters that are pages of their own, the rail laid on its side under each page's head (a strip), the page shown
+  // marked; the strip folds into the bar's running head on a phone only (js/bar.js)
+  for (const [pages, extra] of [[LEARN, "sources.html"], [BUILD, "rules-card.html"]]) for (const page of pages) {
     const h = read("docs/" + page);
     assert.match(h, /<\/section>\n<!--[\s\S]*?-->\n<div class="rail-pin strip-pin band-x"><div class="wrap">\n  <nav class="rail strip" id="secnav" aria-label="Chapters">/, page);
     const strip = h.slice(h.indexOf('<nav class="rail strip"'), h.indexOf("</nav>", h.indexOf('<nav class="rail strip"')));
-    assert.deepEqual([...strip.matchAll(/<a class="pm" href="([\w.-]+)"/g)].map(m => m[1]), [...LEARN, "sources.html"], page);
+    assert.deepEqual([...strip.matchAll(/<a class="pm" href="([\w.-]+)"/g)].map(m => m[1]), [...pages, extra], page);
     assert.deepEqual([...strip.matchAll(/<a class="pm" href="([\w.-]+)" aria-current="page"/g)].map(m => m[1]), [page], page);
   }
   assert.match(site, /@media\(min-width:641px\)\{\n  \.rail\.strip\{view-transition-name:xq-strip\}/, "a row from 641 px, holding its place as pages turn");
-  for (const page of ["print.html", ...LEARN]) {
+  for (const page of [...BUILD, ...LEARN]) {
     const h = read("docs/" + page);
     assert.match(h, /<script src="js\/rail\.js\?v=[0-9a-f]+" defer><\/script>/, page);
     assert.doesNotMatch(h, /getElementById\("secnav"\)/, page + ": no rail script of its own");
@@ -179,10 +183,14 @@ test("the rail is one component: Build's chapters and Learn's chapter pages shar
 test("every picture of the set takes a reader's design, and none shows the wrong colors while it waits", () => {
   // the look cached for the design, applied before the first paint: the same script as every page that draws the set
   const look = s => s.match(/<script id="xq-look">[\s\S]*?<\/script>/)[0];
-  assert.equal(look(HTML), look(read("docs/guide.html")));
-  // every still and loop of the set on the page is one js/renders.js recolors, or a drawing in the page's colors
+  for (const h of [ORDER, PAUSES, CASE]) assert.equal(look(h), look(read("docs/guide.html")));
+  // every still and loop of the set on the pages is one js/renders.js recolors, or a drawing in the page's colors
+  for (const h of [ORDER, PAUSES, CASE]) {
+    for (const m of h.slice(h.indexOf("<main>"), h.indexOf("</main>")).matchAll(/<(img|video)\b[^>]*>/g)) assert.match(m[0], /data-render="/, m[0].slice(0, 90));
+  }
+  // the watcher that says so is the chapters' one module, on each of them
+  for (const h of [ORDER, PAUSES, CASE]) assert.match(h, /<script type="module" src="js\/build\.js\?v=[0-9a-f]+"><\/script>/);
   const body = HTML.slice(HTML.indexOf("<main>"), HTML.indexOf("</main>"));
-  for (const m of body.matchAll(/<(img|video)\b[^>]*>/g)) assert.match(m[0], /data-render="/, m[0].slice(0, 90));
   // each print stands on the page as its own still (render/objects.py's, with its alpha), on its shadow's mask, in the
   // reader's design (obj-<shot>), never a picture in a box
   const css = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -196,7 +204,7 @@ test("every picture of the set takes a reader's design, and none shows the wrong
   }
   // until it is recolored a picture is gray, and one the renders never reach says it is in the set's own colors
   assert.match(CSS, /:root\.xq-saved:not\(\.xq-orig\) main :is\(img\[data-render\]:not\(\[src\^="blob:"\]\),video\[data-render\]:not\(\[poster\^="blob:"\]\)\)[^{]*\{filter:grayscale\(1\)/);
-  assert.match(SCRIPT, /t\("In the set's own colors"\)/);
+  assert.match(BUILDJS, /t\("In the set's own colors"\)/);
 });
 
 // Alex, 2026-12-03: "the download button feels a little bit too close to the text above it… the file name there feels

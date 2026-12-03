@@ -6,7 +6,7 @@
    (js/studio.js). On a wide screen it is held beside one column of controls; on a phone it sits above them and, once
    scrolled past, docks as a strip under the bar so the part being colored stays in sight. The download is the last
    step, on the board's face, and leads on to the Build page. */
-.shead [hidden],.studioband [hidden],.kit [hidden]{display:none!important}
+.shead [hidden],.studioband [hidden]{display:none!important}
 html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself */
 :root{--dock-h:0px}
 
@@ -33,15 +33,17 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 .studioband{padding-top:clamp(20px,2.4vw,36px)}
 .studio{--stage-h:clamp(240px,min(84vw,52svh),460px);display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--sp-5)}
 .viewcol{position:relative;z-index:5}
+/* (held beside the controls, the column is the stage, its tools, the pieces and the link: the stage takes what the window
+   leaves, so the column stays whole on a short screen; --keep is the link's row, two lines where the column is narrow) */
 @media(min-width:860px){
-  .studio{--stage-h:clamp(330px,calc(100svh - var(--nav-h) - 300px),600px);grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+  .studio{--keep:120px;--stage-h:clamp(250px,calc(100svh - var(--nav-h) - 300px - var(--keep)),600px);grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
     column-gap:clamp(28px,3.4vw,56px);align-items:start}
   .viewcol{position:sticky;top:calc(var(--nav-h) + 10px)}
   /* room after the last control, so the held stage stays whole while the reader works the inscriptions at the end */
   .panel{padding-bottom:clamp(0px,calc(100svh - 560px),340px)}
 }
 @media(min-width:1024px){
-  .studio{grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut)}
+  .studio{--keep:80px;grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut)}
   .viewcol{grid-column:1/6}
   .panel{grid-column:6/10}
 }
@@ -251,51 +253,16 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 .feat.pick input:focus-visible{border-radius:50%}
 .picknote{margin:var(--sp-2) 0 0;font-size:13.5px;line-height:1.45}
 
-/* --- the last step: the files as a kit, on the board's face ---------------------------------------------------- */
-.kit{margin-bottom:clamp(28px,4vw,64px);position:relative;overflow:clip}
-.kit .wrap{position:relative;z-index:0}
-.kit .head{position:relative;margin-bottom:var(--sp-3)}
-.kit .head .rub{z-index:-1;font-size:clamp(46px,5vw,64px);height:1.6em;left:2.26em;top:0}  /* the kit's mark's size */
-.kit .say.mark{font-size:clamp(46px,5vw,64px)}
-.kit h2{color:var(--line);margin:0}
-.kitnote{color:var(--on-face-prose);margin:0;max-width:64ch;font-size:var(--fs-ui)}
-.kitlist{list-style:none;margin:clamp(20px,2.6vw,32px) 0 0;padding:0;display:grid}
-.kitem{display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-areas:"fig words" "fig loads" "btn btn";gap:12px 18px;align-items:center;
-  padding:18px 0;border-top:1px solid var(--line-18)}
-.kitem:last-child{border-bottom:1px solid var(--line-18)}
-.kfig{grid-area:fig;width:72px;height:72px;display:grid;place-items:center}
-.kfig svg{width:100%;height:100%;filter:drop-shadow(0 4px 5px color-mix(in srgb,var(--shade) 50%,transparent))}
-.kfig .xq-pc{width:64px;height:64px}
-.kwords{grid-area:words}
-.kwords h3{color:var(--line);font-size:var(--fs-h3);margin:0}
-.kmeta{color:var(--line2);font-size:var(--fs-sm);margin:2px 0 0}
-.loads{grid-area:loads;list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 18px}
-.loads li{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;align-items:center;min-width:0;max-width:15em}
-.loads .spool{grid-row:1/3;width:32px;height:32px}
-.loads .spool .fl{fill:color-mix(in oklab,var(--on-face) 14%,var(--face));stroke:var(--line-50)}
-.loads .spool .fil{stroke:var(--line-50)}
-.loads b{font:700 var(--fs-sm)/1.25 var(--kai);color:var(--line)}
-.loads small{font-size:var(--fs-xs);line-height:1.3;color:var(--line2)}
-.kitem .btn{grid-area:btn;justify-self:start}
-.dlstatus{color:var(--line2);font-size:var(--fs-sm);margin:var(--sp-3) 0 0;min-height:1.5em}
-.keep{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:var(--sp-4)}
-.keepnote{flex:1 1 100%;order:-1;color:var(--on-face-prose);font-size:var(--fs-sm);margin:0 0 4px}
-.copied{font-size:var(--fs-sm);color:var(--line2)}
-/* the two buttons keep together: the note beside them on a wide screen, above them on a narrow one */
-.keepbtns{display:flex;flex:none;flex-wrap:wrap;gap:10px 12px}
+/* --- the link is the design: under the stage (held in view with it on a wide screen), a line saying so and its two
+   buttons, beside it where they fit; the page ends on the way to the Build page, which makes the files (site.css .lnext) */
+.keep{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:var(--sp-4);padding-top:var(--sp-3);border-top:1px solid var(--hairline)}
+.keepnote{flex:1 1 17em;margin:0;color:var(--ink-soft);font-size:var(--fs-sm);line-height:1.45}
+.keepbtns{display:flex;flex:none;flex-wrap:wrap;gap:8px 10px}
+.keep .btn{min-height:44px;padding:9px 16px;font-size:var(--fs-ui)}
+.copied{flex:1 1 100%;font-size:var(--fs-sm);color:var(--ink-soft);min-height:0}
+.copied:empty{display:none}
 /* prose sets its last line with care (the copy pass) */
-.shead,.studioband,.kit{text-wrap:pretty}
-.onward{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-4) 24px;margin-top:clamp(28px,3.4vw,44px);
-  padding-top:clamp(20px,2.4vw,28px);border-top:1px solid var(--line-18)}
-.onward p{margin:0;color:var(--line);font:400 var(--fs-lede)/1.5 var(--kai);max-width:46ch}
-@media(min-width:760px){
-  .kitem{grid-template-columns:72px minmax(0,1fr) minmax(0,1.5fr) auto;grid-template-areas:"fig words loads btn"}
-  .kitem .btn{justify-self:end}
-}
-@media(min-width:1024px){
-  .kit .head,.kitnote,.kitlist,.dlstatus,.keep,.onward{grid-column:1/10}
-  .kitnote{grid-column:1/7}
-}
+.shead,.studioband{text-wrap:pretty}
 
 /* --- a phone: the stage above the controls, docking as a strip under the bar once scrolled past ------------------ */
 @media(max-width:859px){
@@ -323,12 +290,12 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 
 /* every piece on this page wears the design being made (studio.js paint(): --sd-<group>-<slot>), whatever its contrast:
    the studio is where a design is judged */
-:is(.studioband,.kit) .xq-pc .disc.red{fill:var(--sd-red-2,var(--xq-red-disc,#F7E6DE))}
-:is(.studioband,.kit) .xq-pc .glyph.red{fill:var(--sd-red-3,var(--xq-red-glyph,#1E1D1C))}
-:is(.studioband,.kit) .xq-pc .rim.red{stroke:var(--sd-red-1,var(--xq-red-body,#847D48))}
-:is(.studioband,.kit) .xq-pc .disc.black{fill:var(--sd-black-2,var(--xq-black-disc,#1E1D1C))}
-:is(.studioband,.kit) .xq-pc .glyph.black{fill:var(--sd-black-3,var(--xq-black-glyph,#F7E6DE))}
-:is(.studioband,.kit) .xq-pc .rim.black{stroke:var(--sd-black-1,var(--xq-black-body,#847D48))}
+.studioband .xq-pc .disc.red{fill:var(--sd-red-2,var(--xq-red-disc,#F7E6DE))}
+.studioband .xq-pc .glyph.red{fill:var(--sd-red-3,var(--xq-red-glyph,#1E1D1C))}
+.studioband .xq-pc .rim.red{stroke:var(--sd-red-1,var(--xq-red-body,#847D48))}
+.studioband .xq-pc .disc.black{fill:var(--sd-black-2,var(--xq-black-disc,#1E1D1C))}
+.studioband .xq-pc .glyph.black{fill:var(--sd-black-3,var(--xq-black-glyph,#F7E6DE))}
+.studioband .xq-pc .rim.black{stroke:var(--sd-black-1,var(--xq-black-body,#847D48))}
 /* a little board: its case, its face and its lines */
 .mini .body{fill:var(--sd-board-1)}.mini .face{fill:var(--sd-board-2)}.mini .ln{stroke:var(--sd-board-3);fill:none}
 .mini .o{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1}

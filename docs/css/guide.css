@@ -24,7 +24,7 @@
 .lhead .tc-readings.disp .tc-rd{font-weight:400}
 
 /* --- the chapter: on a wide screen it sits on the board's nine files, the strip of chapters (site.css .rail.strip)
-   between it and the head; it closes on the way back and the way on (.lnext) */
+   between it and the head; it closes on the way back and the way on (site.css .lnext) */
 .lbody{position:relative}
 .lc{position:relative;overflow:clip}
 .lc > .wrap{position:relative;z-index:0}
@@ -35,20 +35,6 @@
 :where(.lbody) p{color:var(--ink)}
 .lbody .note{font-size:var(--fs-sm);line-height:1.55;color:var(--ink-soft);max-width:72ch}
 .lbody .rd{font-size:var(--fs-ui);color:var(--ink-soft)}
-
-/* --- the chapter's close: the way back (outlined) and the way on (filled, at the right), each with its chapter's
-   mark. Alex, 2026-12-03, on the closing words that once stood above them: "they don't add much and are kind of
-   redundant" */
-.lnext{padding-top:0}
-.lnext > .wrap{border-top:1px solid var(--hairline);padding-top:clamp(28px,3.2vw,44px)}
-.lnext .btns{align-items:center;margin-top:0}
-.lnext .ln-next{margin-left:auto}
-.lnext .ln-mk{font-size:22px;gap:.04em;color:inherit}
-.lnext .ln-mk :is(.py,.jp){display:none}
-.lnext .ln-mk b{font-weight:400}
-/* a phone: the way back over the way on, each across the column */
-@media(max-width:560px){.lnext .btns{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-  .lnext .btn{justify-content:center}.lnext .ln-next{margin-left:0}}
 
 /* --- how to play: the goal as a reading column, then the rules in a minute on the board's files, each opened by its
    character with its readings; then the notes */

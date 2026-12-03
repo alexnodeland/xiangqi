@@ -204,16 +204,26 @@ def test_studio_css_has_no_gradients():
     assert "--puck" not in css and "--sstage" not in css
 
 
-def test_the_download_is_the_last_step_and_leads_to_build():
-    """The kit closes the page's <main>, after the studio, with a button per file; then on to the Build page."""
+def test_the_page_ends_on_the_way_to_build_and_keeps_no_downloads():
+    """The print files are made on the Build page now (Alex, 2026-12-03: "a reconstruction of information that all
+    exists in the build tab"): no kit, no download rows, no remaking script here. The page ends on one slim bar, the
+    way on to Build as a chapter's close, after the studio; the link that is the design sits by the stage, with Copy
+    link and Start over, where a reader making a design sees it."""
     html = studio_page()
     main = html[html.index("<main>"):html.index("</main>")]
-    sections = re.findall(r'<section class="([^"]*)"[^>]*>', main)
-    assert "kit" in sections[-1].split(), sections
-    kit = main[main.rindex("<section"):]
-    assert re.findall(r'<li class="kitem" data-file="(\w+)"', kit) == ["board", "red", "black"]
-    assert len(re.findall(r'<button class="btn solid" type="button" data-i="\d"', kit)) == 3
-    assert re.search(r'<a class="btn[^"]*" href="print\.html"', kit), "no way on to the Build page"
+    assert re.findall(r'<section class="([^"]*)"', main)[:2] == ["band brown phead slab top shead", "band studioband"]
+    old = ('id="print"', 'class="kitem"', 'id="studioDownload"', "studio-download.js", "threemf.js", 'id="dlStatus"')
+    for gone in old:
+        assert gone not in html, gone
+    end = main[main.rindex("</section>"):]
+    assert re.fullmatch(r'\s*</section>\s*<!--.*?-->\s*<div class="band lnext sbar">.*</div>\s*', end, re.S), end[:200]
+    assert re.findall(r'<a class="btn dark ln-next" href="([^"]+)"', end) == ["print.html"]
+    assert "Print it on Build" in end and len(re.findall(r"<(?:a|button)\b", end)) == 1, "the bar is the way on alone"
+    view = main[main.index('id="viewcol"'):main.index('id="panel"')]
+    keep = view[view.index('id="keep"'):]
+    assert "the link is your design" in keep
+    for b in ('id="copyLink"', 'id="reset"', 'id="copied"'):
+        assert keep.count(b) == 1 and html.count(b) == 1, b
 
 
 def test_the_set_turns_without_a_drag():
@@ -252,14 +262,14 @@ def test_the_poster_draws_the_printed_face():
 
 
 def test_every_line_says_what_it_is_and_every_string_is_translated():
-    """Each Bambu line's shelf says how its plastic prints, and every string studio.js and studio-download.js show is
+    """Each Bambu line's shelf says how its plastic prints, and every string studio.js shows is
     in data/i18n/zh-Hant.json's js strings (a missing one would show English on the Chinese pages)."""
     js = (DOCS / "js" / "studio.js").read_text(encoding="utf-8")
     says = dict(re.findall(r'^\s*"(PLA [^"]+)": "([^"]+)",?$', js[js.index("const LINE_SAYS"):], re.M))
     assert set(says) == set(CATALOGUE["lines"]), sorted(set(says) ^ set(CATALOGUE["lines"]))
     zh = json.loads((ROOT / "data" / "i18n" / "zh-Hant.json").read_text(encoding="utf-8"))["js"]
     shown = set(says.values())
-    for f in ("studio.js", "studio-download.js"):
+    for f in ("studio.js",):
         shown |= set(re.findall(r'\bt\("((?:[^"\\]|\\.)+)"\)', (DOCS / "js" / f).read_text(encoding="utf-8")))
     loading = ("Loading the board", "Loading the piece", "Loading the full set")
     shown |= set(loading) | {w + ": {p}%" for w in loading}
@@ -276,7 +286,7 @@ def test_the_studio_scripts_parse_as_modules(tmp_path):
     node = shutil.which("node")
     if not node:
         pytest.skip("no node")
-    for f in ("studio.js", "studio-download.js", "threemf.js", "tops.js"):
+    for f in ("studio.js", "remake.js", "build.js", "threemf.js", "tops.js"):
         copy = tmp_path / (f[:-3] + ".mjs")
         copy.write_text((DOCS / "js" / f).read_text(encoding="utf-8"), encoding="utf-8")
         run = subprocess.run([node, "--check", str(copy)], capture_output=True, text=True)

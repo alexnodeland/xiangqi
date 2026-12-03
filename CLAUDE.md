@@ -98,8 +98,12 @@ site use the custom domain, and `tests/test_site.py` holds that.
     in the stage (studio.js `retop()`: a piece whose top the set changes takes its form's glyph and disc, fetched only
     when a piece shown needs it, `docs/models/tops/`), the pieces under it, a piece's poster and its Top line, and the
     kit (piece.js `icon({tops})`, from `docs/data/tops-<set>.svg`), and in the pieces' downloads. Every other page keeps
-    the oldest forms, which it teaches; so does the lid's move guide, part of the board's print. The last step is Print your design on the face (each file, what it loads in each slot, its
-    button; Copy link; Next: build it). The page wears the design as it is made (`applyDesign()` where design.js has
+    the oldest forms, which it teaches; so does the lid's move guide, part of the board's print. **The link is the
+    design** (Alex, 2026-12-03: worth showing on its own): one sentence with Copy link and Start over under the stage
+    (`#keep`, held in view with it on a wide screen, the stage leaving it room: `--keep`), and the page ends on one slim
+    bar, the way on as a chapter's close (`.lnext.sbar`: 製作 Print it on Build). **The studio makes no files**: its
+    "Print your design" kit went to the Build page, which makes them from the design this browser keeps (below, "The
+    Build page"). The page wears the design as it is made (`applyDesign()` where design.js has
     it, else `resolve()` on the root) and takes up one the bar or another tab saves.
 - **The rules card** (`docs/rules-card.html`, `docs/css/card.css`) prints as two A6 pages from the screen layout, each
   with a 98 × 140 mm card to cut out: the lid's tray is 104.2 mm deep, so a whole A6 card can't lie flat on the pieces.
@@ -315,7 +319,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     a GPU, about a third of a megapixel); a software renderer (SwiftShader, where the GPU is blocklisted: asked once a
     page by the renderer's name) at 1 and without multisampling, each sample of which it pays for on the CPU.
   - Keep it that way: anything more belongs on the page a chapter leads to. Old anchors go where their content went
-    (the head script: `#board` to the Build page, `#play` to the guide, `#downloads` to Build).
+    (the head script: `#board` to Build's chapter on the case, `#play` to the guide, `#downloads` to Build).
   - `tests/test_site.py` holds the story (the halves, spans, stills, hooks), `tests/test_objects.py` the light, the
     stills and the story's gating, and `tests/test_face_web.py` the forms and the hero.
   - **The polish is shared** (site.css's header, POLISH): a board surface is a `.slab` (lit by `--lit` from the upper
@@ -371,35 +375,59 @@ site use the custom domain, and `tests/test_site.py` holds that.
     (getnoir.app/faq); site.css says it in every way an extension can read: the `color-scheme` property, a
     `prefers-color-scheme` media query that sets the side shown while the reader hasn't chosen (guarded so a choice
     wins; tests/bar.test.mjs allows that rule alone), and the page's ground on `html`.
-- **The Build page is the inside of the object** (`docs/print.html`, its own `docs/css/build.css`; the V2 design,
-  2026-12-01): the site's page head (製作 over 兵 in oracle bone, and in the slab's hairlines a piece cut through as
-  it stands on the bed, its pockets and the two pause heights: `.bgrid`; below 1024 px the rubbing beside the mark at
-  the slab's top right and no drawing), then the site's rail (開局 棋子 楚河, and
-  the rules card at its foot) beside three chapters on files 2 to 9, each with one large moment.
-  - **開局, the prints** (`#order`): the kit as drawings to one scale with their counts (81 magnets, 77 discs, 4
-    bumpers: `src/board.py`'s hardware; the five filaments as spools, the release's own, `--pla-*`; the hotends), then
-    the five prints as points on one of the board's files (`#dl`, `li[data-file]`: the numeral 一 to 五 with its
-    readings, the object, nozzle, time, pauses, the file; on a phone each object's box is its own shape, on one left
-    edge with its words under it, and from 1024 px the five share one 16:10 box, each object in its middle, level with
-    its words). Each print's object is its
-    still standing on the page (`figure.obj.sq-obj`: `img/obj/<shot>.webp` marked `obj-<shot>`, over `i.sq-sh.<shot>`,
-    its shadow's mask in build.css), the hinge test's a render of its own. The studio makes the same files in the
-    reader's colors ("color it first"), and its last step links here.
-  - **棋子, the pauses** (`#pauses`): the piece taken apart as it was printed (`#bxDraw`: its three sections cut at the
-    pause heights, the steel disc and the magnet between them, drawn from `LR` in the page's colors: the first paint
-    and the reduced-motion and slow-line picture of `.obj[data-shot=explode]`, which js/story.js stands live over it
-    as it nears the screen, with its leaders; its pause button comes once it moves, at the picture's top left, clear of
-    the caption under it), then the
-    layer ruler (`#ruler`): a piece, or the board's two halves, cut through and hatched, to scale from `LR` in its
-    script (the measures of `src/pieces.py` and `src/board.py`), printed up to the height on its ruler; a finger
-    drags the ruler's column (`.lr-grip`), a mouse anywhere, the keyboard a layer at a time (`.lr-range`), the stops
-    choose a pause (`.seg`). The pauses' words are the page's own list (`#lrSay`), which is what shows without the
-    script. Type and handle are sized in screen pixels (`u`), the drawing in millimeters.
-  - **楚河, the case** (`#board`): the fold; the insides as round close looks (`.bc-lp`, crops of a still that open
-    it in the viewer); Up close (`#parts`: four loupes, a line each); the two loops; where to go while it prints. The
-    fold and the two loops stand on the page (`.lp-obj[data-shot]`, above: "Objects on other pages"), no videos. The
-    viewer steps through every still of the set (`#gallery`, out of sight; with a design it stands a pixel square
-    at the chapter's top so renders.js recolors it).
+- **The Build page is the inside of the object, in three chapters, each a page** (Alex, 2026-12-03: "the build page
+  can adopt the same layout and structure as the subpages within the learn page"; `docs/print.html`,
+  `build-pauses.html`, `build-case.html`, all on `docs/css/build.css`; the V2 design, 2026-12-01). The pattern is
+  Learn's (below: "Each chapter page", the strip, the close; `tests/learn-chapters.test.mjs` holds both books): each page
+  has the site's page head (hook `.bhead`: the chapter's mark at display size, its rubbing (兵 oracle, 車 oracle, 象
+  seal), and in the slab's hairlines a piece cut through as it stands on the bed, its pockets and the two pause
+  heights: `.bgrid`; below 1024 px the rubbing beside the mark at the slab's top right and no drawing), its title and
+  lede (the chapter's own heading and first words), then the strip (開局 Print order, 棋子 Pauses, 楚河 The case, and
+  將軍 the rules card after a hairline), the chapter on all nine files, and its close: the way back and the way on,
+  the last going on to Learn the pieces. The bar's Build opens on the first, "Print it in this order." (with the
+  Build page's own lede, status and buttons), and marks Build as the others' section (`aria-current="true"`). Each
+  loads only what it shows: the first no story.js, pause.js or import map; the pauses and the case story.js (their
+  objects) and pause.js; every chapter `js/build.js` (the pending-design watcher below, and the downloads).
+  - **Old links:** print.html's first script, before the language redirect and before anything paints, sends a place
+    on the old one long page to its chapter (`#pauses` to build-pauses.html, the ruler's and the drawing's ids with
+    their hash; `#board` and `#viewer` to build-case.html, `#close`, `#parts` and `#gallery` with theirs); `#order`,
+    `#kit` and `#dl` stay. The landing page's `#board` and guide.html's `#set` go straight to the case chapter.
+  - **開局, the prints** (`print.html`, `#order`): the kit as drawings to one scale with their counts (81 magnets, 77
+    discs, 4 bumpers: `src/board.py`'s hardware; the five filaments as spools, the release's own, `--pla-*`; the
+    hotends), then the five prints as points on one of the board's files (`#dl`, `li[data-file]`: the numeral 一 to 五
+    with its readings, the object, nozzle, time, pauses (a link to the pauses' chapter), the file; on a phone each
+    object's box is its own shape, on one left edge with its words under it, and from 1024 px the five share one 16:10
+    box, each object in its middle, level with its words). Each print's object is its still standing on the page
+    (`figure.obj.sq-obj`: `img/obj/<shot>.webp` marked `obj-<shot>`, over `i.sq-sh.<shot>`, its shadow's mask in
+    build.css), the hinge test's a render of its own.
+  - **The downloads are the reader's design** (Alex, 2026-12-03: the studio's kit was "a reconstruction of information
+    that all exists in the build tab"; `js/build.js`, `js/remake.js`, `tests/build-downloads.test.mjs`). A design kept
+    in this browser that makes files of its own (`design.js` `ownFiles()`: its colors, an inscription left off, or a
+    set of tops other than the oldest, which the site's look ignores) gives the pieces' and the board's Download that
+    design, remade in the page from the release's project-settings 3MF (`print/`, below) by threemf.js: its colors in
+    the file's own slots with each line's filament profile, its inscriptions, its tops. remake.js (and threemf.js,
+    tops.js) load only when a Download asks for one. One switch over the prints (`#dlWhich`, a `.seg` radio group:
+    Your design | The original) chooses, and it **is** the site's "Show the original" (`xq-original`; the option not
+    chosen carries `.xq-toggle`, which design.js turns over), so the page and its files never disagree. Each print
+    says which it gives in a word (`.dl-as`), after the three filaments it loads, slot by slot; the two tests mix both
+    sides' pieces in one three-filament file, so they are always the release's. A file made says where it went and
+    what Bambu Studio needs (accept its switch to the X2D); one that can't be made gives the release's instead. With
+    no design, or no script, every Download is the release's own link, and "Color it first" says how to change that.
+  - **棋子, the pauses** (`build-pauses.html`, `#pauses`): the piece taken apart as it was printed (`#bxDraw`: its
+    three sections cut at the pause heights, the steel disc and the magnet between them, drawn from `LR` in the page's
+    colors: the first paint and the reduced-motion and slow-line picture of `.obj[data-shot=explode]`, which
+    js/story.js stands live over it as it nears the screen, with its leaders; its pause button comes once it moves, at
+    the picture's top left, clear of the caption under it) beside the rules for the magnets, then the layer ruler
+    (`#ruler`): a piece, or the board's two halves, cut through and hatched, to scale from `LR` in its script (the
+    measures of `src/pieces.py` and `src/board.py`), printed up to the height on its ruler; a finger drags the ruler's
+    column (`.lr-grip`), a mouse anywhere, the keyboard a layer at a time (`.lr-range`), the stops choose a pause
+    (`.seg`). The pauses' words are the page's own list (`#lrSay`), which is what shows without the script. Type and
+    handle are sized in screen pixels (`u`), the drawing in millimeters.
+  - **楚河, the case** (`build-case.html`, `#board`): the fold beside what the board does; the insides as round close
+    looks (`.bc-lp`, crops of a still that open it in the viewer); Up close (`#parts`: four loupes, a line each); the
+    two loops. The fold and the two loops stand on the page (`.lp-obj[data-shot]`, above: "Objects on other pages"),
+    no videos. The viewer steps through every still of the set (`#gallery`, out of sight; with a design it stands a
+    pixel square at the chapter's top so renders.js recolors it).
   - **Every moving picture has its pause** (WCAG 2.2.2; the site's: `js/pause.js`, site.css `.loopbtn`, loaded before
     the page's own script): a `.loopbtn` on its figure holds a video, the live loop over
     it (loops.js) or a standing object by the class `held`, which shows the still (`data-held` and the `xq:hold`
@@ -415,11 +443,12 @@ site use the custom domain, and `tests/test_site.py` holds that.
     says so ("In the set's own colors", site.css `.own-c`, the landing page's story's word too). The kit's spools stay
     the release's filaments and say so.
   - `tests/build.test.mjs` holds the ruler to the CAD, every pause named to the builds', the kit to the hardware, the
-    spools to the catalog, the script's strings to their translations, every moving picture to a pause and
+    spools to the catalog, the scripts' strings to their translations, every moving picture to a pause and
     build.css to the tokens (but for the set's own materials, `--pla-*` and `--metal-*`).
 - **The bar** links Learn, Play, Design and Build, the landing page's story in order (the mark is home; Play is 下棋 in
   both Chinese bars), and each page's heading matches it: Learn opens on How to play (its first chapter), Design your
-  set, Build your own; Learn's other chapters mark Learn as their section (`aria-current="true"`).
+  set, and Build on Print it in this order (its first chapter); Learn's and Build's other chapters mark theirs as
+  their section (`aria-current="true"`).
   - **The mark** (Alex, 2026-12-02: the bar's 象棋 with the footer's readings, made a logo; he chose the river): 象棋 in
     the display kaishu at 400 written in the river, as the board writes 楚河 and 漢界, between its two banks
     (`.bmark::before` and `::after`: the board's lines, a hairline each, `--w`, in `--bar-brand`), the pinyin on the far
@@ -457,8 +486,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
     on a page of chapters with no rail, the landing page, `section[id]`s with a mark, by its own observer), else the
     page's own mark with the current page's name, in kaishu with its readings. It is placed from the brand to the page
     links (`--rh-l`, `--rh-r`, measured only when the bar's size changes) and drops its name where too little of it
-    would show. Where a rail is the compact index (the upright rail under 1024 px; Learn's strip, a page's chapters as
-    pages, on a phone only) it is that index's button (`.is-index`); on a phone (640 px and
+    would show. Where a rail is the compact index (an upright rail under 1024 px, which no page has now; Learn's and
+    Build's strips, a book's chapters as pages, on a phone only) it is that index's button (`.is-index`); on a phone (640 px and
     below), where there is no room beside the page links, it shows only then and the links give way to it while it
     shows (`.rh-swap`), coming back at the top. It never moves the bar, and needs no translation of its own (the
     rail's and the heads' words). Past the head the bar is the page's ground, opaque, never glass.
@@ -511,8 +540,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
   (`learn-reading.html`, `#reading`), **First strategy** (`learn-strategy.html`, `#strategy`, its openings written in
   the notation the chapter before teaches), **Table talk** (`learn-talk.html`, `#table-talk`, the light last chapter,
   handing over to Play). All five share `css/guide.css`; `src/i18n.py` takes every `docs/*.html`, so each is built in
-  every language with no list to keep. What a top, rim, underside and the board carry is on the Build page
-  (`print.html#parts`), and the Sources have a page of their own (`sources.html`). Each fact is told once: check is
+  every language with no list to keep. What a top, rim, underside and the board carry is on Build's case chapter
+  (`build-case.html#parts`), and the Sources have a page of their own (`sources.html`). Each fact is told once: check is
   defined in the goal (the rule only says answer it), and a piece's move is its card's, never the rules'.
   - **Each chapter page:** its own head (the site's `.phead`, hook `.lhead`: the chapter's mark at display size with its
     readings, its rubbing, `svg.rub` (將 seal, 車 oracle, 炮 seal, 兵 oracle, 馬 oracle; only attested forms, from
@@ -541,13 +570,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
     root as it goes), sends a place on the old one long page to the page that holds it: `#pieces`, `#try`, `#shapes`
     and the widget's ids to learn-pieces.html, a piece's `#horse` / `#black-horse` to learn-pieces.html with its hash,
     `#reading` to learn-reading.html, `#strategy` to learn-strategy.html (`#open` with its hash), `#table-talk` to
-    learn-talk.html, and as before `#set` to `print.html#parts` and `#sources` / `#src-…` to sources.html; `#play` and
+    learn-talk.html, and as before `#set` (now to `build-case.html#parts`) and `#sources` / `#src-…` to sources.html; `#play` and
     anything else stays. `tests/learn-chapters.test.mjs` runs it for every place the old page had (a literal list from
     86567a3) in every language, and holds each page's head, strip, close and what it loads; every link on the site goes
     straight to its chapter (Meet the … on Learn, the play page's card and advisor, How to read a move, "Learn the
     pieces" buttons, which open The pieces).
   - **The strip is the rail laid on its side** (`site.css` `.rail.strip` in `.rail-pin.strip-pin`, `docs/js/rail.js`;
-    Build keeps the upright rail): one `<nav class="rail strip" id="secnav" aria-label="Chapters">` of plain links under
+    Build's three chapters have one too, its extra the rules card): one `<nav class="rail strip" id="secnav" aria-label="Chapters">` of plain links under
     the head, the five chapters' marks (characters only) with their names under them and 出處 Sources after a hairline,
     the page shown `aria-current="page"` in the position marks. From 641 px it is the row (not sticky; `xq-strip`, so it
     holds its place as pages turn); on a phone it folds into the bar's running head, which shows the chapter and opens
@@ -934,12 +963,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
     with its video held back (nothing downloads or plays), for its live loop to take over. There is no button on a
     loop: the note's "Show the original" is the one way back to the originals, the videos with them (a per-loop
     "original colors" button read as a status, and played the old colors: Alex, 2026-12-01).
-  - **Loading it:** the loader at the end of `docs/js/terms.js` (on index, guide, print): nothing without a
+  - **Loading it:** the loader at the end of `docs/js/terms.js` (on index, guide, Build's chapters): nothing without a
     `data-render` on the page or a design of the reader's own; `RENDERS_FOR_ALL` there shows every reader the first
     theme's renders once flipped.
   - **The note:** the guide's "Shown in your studio colors · Show the original" note is put beside a page's first
     renders by renders.js when they first show (in their figure, after the guide's grid of piece views), unless that
-    section has its own; design.js shows it and handles it, on print.html too.
+    section has its own; design.js shows it and handles it, on Build's chapters too (the first has its own, and its
+    downloads' switch is the same toggle).
   - **Known limit:** the stills are rendered 1200 px wide (the originals 1600), and the Build page's picture viewer
     shows the 1200 px render.
   - **Live loops:** a loop in `LIVE` (renders.js; the loader in terms.js keeps the same list, for the import map it
@@ -1089,7 +1119,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
   `top_parts()`, which `src/pieces.py` makes the released tops with, under the same checks (it fills the recess, keeps
   1 mm inside the disc, valid) and two more on the mesh as shipped (closed, FreeCAD's volume). After any change to
   `TOP_SETS` or the glyph pipeline: `just art`, `just top-sets`, `just i18n`.
-- **The site's base files for the studio's download** are the release's project-settings 3MFs: the Pages workflow
+- **The site's base files for Build's downloads in a design** are the release's project-settings 3MFs: the Pages workflow
   unzips them into `docs/print/` (gitignored) from the release `pyproject.toml` names. Locally, copy
   `out/fallback/xiangqi-{board,pieces-red,pieces-black}.3mf` there.
 - **Bambu's command-line slicer** segfaults (exit 139) on a 3MF with no project block, and can't slice an X2D project

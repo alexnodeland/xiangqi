@@ -133,11 +133,13 @@ def test_the_explode_is_the_print():
 
 
 def test_the_prints_and_the_loops_stand_on_the_build_page():
-    """The Build page's five prints are render/objects.py's stills of them (each drawn in from its own render's camera,
-    CROP), and its fold, flyover and settling set are loops standing on the page (.obj[data-shot]) whose stills are the
-    live renderer's own frames (src/story_posters.py LOOPS: the frame js/story.js starts each from, from the clear
-    camera loops.js gives it); each still with its shadow's mask, small, and masked by build.css."""
+    """Build's five prints (its first chapter, print.html) are render/objects.py's stills of them (each drawn in from
+    its own render's camera, CROP), and its fold, flyover and settling set (the chapter on the case, build-case.html)
+    are loops standing on the page (.obj[data-shot]) whose stills are the live renderer's own frames
+    (src/story_posters.py LOOPS: the frame js/story.js starts each from, from the clear camera loops.js gives it); each
+    still with its shadow's mask, small, and masked by build.css."""
     html = (DOCS / "print.html").read_text(encoding="utf-8")
+    case = (DOCS / "build-case.html").read_text(encoding="utf-8")
     css = (DOCS / "css" / "build.css").read_text(encoding="utf-8")
     objs = (ROOT / "render" / "objects.py").read_text(encoding="utf-8")
     prints = re.findall(r'<i class="sq-sh ([a-z-]+)"></i><img src="img/obj/([a-z-]+)\.webp"', html)
@@ -147,7 +149,7 @@ def test_the_prints_and_the_loops_stand_on_the_build_page():
         assert '"%s": (' % shot in crop, shot
         assert 'shot == "%s"' % shot in objs or '"%s"' % shot in objs.split("for shot in SHOTS:")[1], shot
     loops = re.findall(r'data-shot="(fold|flyover|assemble)"[^>]*><div class="poster \1"><i></i>'
-                       r'<img src="img/obj/\1\.webp"', html)
+                       r'<img src="img/obj/\1\.webp"', case)
     assert sorted(loops) == ["assemble", "flyover", "fold"], loops
     gen = (ROOT / "src" / "story_posters.py").read_text(encoding="utf-8")
     story = (DOCS / "js" / "story.js").read_text(encoding="utf-8")

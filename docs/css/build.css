@@ -1,9 +1,10 @@
-/* The Build page (print.html): the inside of the object (DIRECTION.md, "The site is the board"). Its head is the
-   site's page head (site.css .phead); then three chapters, each with one large moment: what to gather and the five
-   prints in order, each a point on one of the board's files (the prints); the two pauses, each print cut through on
-   a ruler of its height (the ruler); and the board that is its own case (the fold), its insides and its surfaces as
-   round close looks. Colors are the token contract's (site.css) or mixed from it; pictures of the set are objects on
-   the ground (site.css .obj, .loupe). */
+/* Build (print.html, build-pauses.html, build-case.html): the inside of the object (DIRECTION.md, "The site is the
+   board"), in three chapters, each a page in Learn's pattern: the site's page head (site.css .phead) with the chapter's
+   mark, title and lede, the strip of chapters (site.css .rail.strip), the chapter, each with one large moment, on the
+   board's nine files, and its close (site.css .lnext). What to gather and the five prints in order, each a point on one
+   of the board's files (the prints); the two pauses, each print cut through on a ruler of its height (the ruler); and
+   the board that is its own case (the fold), its insides and its surfaces as round close looks. Colors are the token
+   contract's (site.css) or mixed from it; pictures of the set are objects on the ground (site.css .obj, .loupe). */
 
 /* the set's own filaments, as the release's files print them (the studio's first theme: data/studio.json, Bambu's
    catalog; Black softened as every drawing of the set on the site is): the kit's spools are a picture of these
@@ -16,11 +17,12 @@
 .bprint,.bpause{--steel:var(--metal-steel);--steel-hi:var(--metal-steel-hi);--nickel:var(--metal-nickel);--nickel-hi:var(--metal-nickel-hi);
   --seam:color-mix(in oklab,var(--ink) 48%,var(--ground));--glint:color-mix(in oklab,var(--ground),var(--white) 72%);
   --drawn:color-mix(in oklab,var(--ink) 82%,var(--ground));--contact:color-mix(in srgb,var(--obj-shade) 45%,transparent)}
-/* the chapters breathe: more room between them than the site's bands */
-.bprint,.bpause,.bcase{padding-block:clamp(64px,9vw,148px)}
+/* the chapter breathes: more room before its close than the site's bands, and under the strip as Learn's chapters */
+.bprint,.bpause,.bcase{padding-block:clamp(30px,3.6vw,56px) clamp(64px,9vw,148px)}
 
-/* --- the head: the site's page head (site.css .phead); its rubbing (兵, the soldier, in oracle bone) large at the slab's
-   right, cropped by its edges ----------------------------------------------------------------------------------- */
+/* --- the head: the site's page head (site.css .phead), each chapter's own: its mark, and its rubbing large at the
+   slab's right, cropped by its edges (兵, the soldier, in oracle bone; 車, the chariot taken apart in the pauses, in oracle
+   bone; 象, the elephant that never crosses the river, in seal) -------------------------------------------------------- */
 .bhead{--rub-h:clamp(340px,46vw,640px);--rub-r:max(-6vw,-90px);--rub-b:-22%}
 /* the slab's hairlines, as Learn's head has the board's: a piece cut through, as it stands on the bed, its pockets,
    its axis, its height, and the two pauses running out across the slab, under the rubbing */
@@ -34,14 +36,13 @@
 
 /* --- 開局: what to gather, then the prints in order -------------------------------------------------------------- */
 .bp-top{row-gap:14px;align-items:end}
-.bp-top .head{margin:0}
 .bp-words p{margin:0 0 .7em;color:var(--ink)}
 .bp-words .bp-own{color:var(--ink);font-size:var(--fs-ui)}  /* running text: --ink, 7:1 (design.js FLOOR) */
-/* on a wide screen the chapters keep off the first file, which is the rail's (site.css .rail): eight files each */
+/* on a wide screen the chapter has all nine files (the strip of chapters is a row under the head) */
 @media(min-width:1024px){
   .bprint > .wrap{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut)}
-  .bprint > .wrap > *{grid-column:2/-1}
-  .bp-top{grid-template-columns:repeat(8,minmax(0,1fr))}.bp-top .head{grid-column:1/4}.bp-words{grid-column:4/9}}
+  .bprint > .wrap > *{grid-column:1/-1}
+  .bp-top{grid-template-columns:repeat(9,minmax(0,1fr))}.bp-words{grid-column:1/7}}
 
 /* the kit: what to buy, laid out on the page as on a bench, the hardware drawn to one scale (8 units a millimeter),
    each with its count at display size; five things in a row, three and two at middle widths */
@@ -126,14 +127,29 @@
 .sq-dl .btn{min-height:44px;padding:10px 18px}
 .sq-dl .dl-ext{align-self:stretch;display:flex;align-items:center;margin-left:4px;padding-left:12px;border-left:1px solid var(--edge);
   font:600 var(--fs-xs)/1 var(--sans);letter-spacing:.04em;color:var(--ink-soft)}
+/* a reader's design (js/build.js): one switch over the prints, the site's own "Show the original", so the page and its
+   files agree; each print says which file it gives in a word, after the three filaments it loads, slot by slot (the
+   filaments' own colors, as the kit's spools are: data, not chrome); a file made here says so under its button */
+.dl-which{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:clamp(44px,5vw,72px) 0 0}
+.dl-which + .seq{margin-top:clamp(36px,4.4vw,64px)}
+.dl-lbl{font:700 var(--fs-ui)/1.3 var(--kai);color:var(--ink)}
+:root:has(#dlWhich) .bp-own{display:none}
+.dl-as{display:inline-flex;align-items:center;gap:8px;font-size:var(--fs-sm);color:var(--ink-soft)}
+.dl-as.yours{color:var(--ink);font-weight:700}
+.dl-sw{display:inline-flex}
+.dl-sw i{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px var(--ground),inset 0 0 0 1px color-mix(in oklab,var(--ink) 40%,transparent)}
+.dl-sw i + i{margin-left:-2px}
+.dl-said{flex:1 1 100%;display:grid;gap:2px;font-size:var(--fs-sm);line-height:1.45;color:var(--ink-soft);max-width:46ch}
+.dl-said:empty{display:none}
+.sq-dl a[aria-disabled=true]{opacity:var(--disabled);cursor:progress}
 @media(min-width:1024px){
-  .seq{--file:calc((100% - 7 * var(--gut)) / 16)}
-  .sq{grid-template-columns:repeat(8,minmax(0,1fr));align-items:center;row-gap:0}
+  .seq{--file:calc((100% - 8 * var(--gut)) / 18)}
+  .sq{grid-template-columns:repeat(9,minmax(0,1fr));align-items:center;row-gap:0}
   .sq-no{grid-column:1;grid-row:1}
-  .sq-obj{grid-column:2/5;grid-row:1;width:100%;aspect-ratio:16/10}
+  .sq-obj{grid-column:2/6;grid-row:1;width:100%;aspect-ratio:16/10}
   .sq-obj > img{height:100%;object-fit:contain;object-position:50% 50%}
   .sq-sh{-webkit-mask-position:50% 50%;mask-position:50% 50%}
-  .sq-words{grid-column:5/9;grid-row:1}
+  .sq-words{grid-column:6/10;grid-row:1}
 }
 .bp-more{display:grid;gap:18px}
 .bp-also{margin:0;display:grid;gap:6px}
@@ -141,11 +157,12 @@
 .bp-also dd{margin:0;font-size:var(--fs-sm);color:var(--ink-soft)}
 .bp-also a{font-weight:700;color:var(--ink);text-decoration-color:var(--edge)}
 .bp-card{margin:0;color:var(--ink);font-size:var(--fs-ui)}
-@media(min-width:1024px){.bp-more{grid-template-columns:repeat(8,minmax(0,1fr));column-gap:var(--gut)}
-  .bp-also{grid-column:2/5}.bp-card{grid-column:6/10}}
+@media(min-width:1024px){.bp-more{grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut)}
+  .bp-also{grid-column:2/6}.bp-card{grid-column:6/10}}
 
-/* --- 棋子: the two pauses. The words and the exploded piece, then the large moment: the ruler, each print cut through
-   at the height it has reached, the steel and the magnets above their open pockets at a pause --------------------- */
+/* --- 棋子: the two pauses. The piece taken apart beside the rules every magnet follows, then the large moment: the
+   ruler, each print cut through at the height it has reached, the steel and the magnets above their open pockets at a
+   pause (the chapter's words are its page's head) ------------------------------------------------------------------ */
 .bpause .g9{row-gap:clamp(28px,4vw,56px)}
 .bx-explode{margin:0;width:min(100%,520px);justify-self:center;display:grid;grid-template-columns:minmax(0,1fr)}
 /* the pause sits on the picture, never on the caption under it, however many lines that takes (three on a phone): at its
@@ -161,17 +178,14 @@
 .bx-svg .lr-tag{font-size:calc(var(--u) * 12.5)}
 @media(max-width:480px){.bx-svg .lr-tag{font-size:calc(var(--u) * 10.5)}}
 .bx-svg .lr-bed{stroke-width:2}
-.bx-words .head{margin:0 0 .6em}
-.bx-words p{margin:0;color:var(--ink);max-width:52ch}
 .bx-rules{list-style:none;margin:0;padding:0;display:grid;gap:14px var(--gut);font-size:var(--fs-ui);color:var(--ink)}
 .bx-rules li{padding-left:18px;position:relative}
 .bx-rules li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--edge)}
 .bx-rules b{color:var(--ink);font-family:var(--kai)}
 @media(min-width:1024px){
-  .bx-words{grid-column:2/6;grid-row:1;align-self:center}
-  .bx-explode{grid-column:6/10;grid-row:1}
-  .lr{grid-column:2/10;grid-row:2}
-  .bx-rules{grid-column:2/10;grid-row:3;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bx-explode{grid-column:1/6;grid-row:1}
+  .bx-rules{grid-column:6/10;grid-row:1;align-self:center}
+  .lr{grid-column:1/10;grid-row:2}
 }
 .lr{position:relative;margin:0;display:grid;gap:16px}
 .lr-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
@@ -231,13 +245,11 @@
 .lr-say i{display:none}
 .lr.live .lr-say,.lr:not(.live) :is(.lr-top,.lr-stage,.lr-stops,figcaption){display:none}
 
-/* --- 楚河: the board is the case. The words and the large moment, the fold; its insides as close looks; its surfaces
-   up close; the set settling and set up; then where to go while it prints ----------------------------------------- */
+/* --- 楚河: the board is the case. The large moment, the fold, beside what the board does; its insides as close looks;
+   its surfaces up close; the set settling and set up (the chapter's words are its page's head) ---------------------- */
 .bcase .g9{row-gap:clamp(32px,4vw,60px)}
-.bc-words .head{margin:0 0 .6em}
-.bc-words p{margin:0}
 .bc-fold{margin:0}
-@media(min-width:1024px){.bc-words{grid-column:2/5;grid-row:1;align-self:center}.bc-fold{grid-column:5/10;grid-row:1}}
+@media(min-width:1024px){.bc-fold{grid-column:1/7;grid-row:1}}
 /* the insides: round close looks, each part of a still of the set (a tap opens the whole still in the viewer) */
 .bc-in{list-style:none;margin:0;padding:0;display:grid;gap:28px var(--gut);grid-template-columns:minmax(0,1fr)}
 .bc-in li{display:grid;grid-template-columns:clamp(112px,30vw,168px) minmax(0,1fr);gap:16px 20px;align-items:center}
@@ -248,11 +260,11 @@
   transform:translate(calc(-1 * var(--lx)),calc(-1 * var(--ly)));object-fit:fill}
 @media(min-width:640px){.bc-in{grid-template-columns:repeat(3,minmax(0,1fr))}.bc-in li{grid-template-columns:minmax(0,1fr);justify-items:start}
   .bc-in .loupe{width:min(100%,208px)}}
-@media(min-width:1024px){.bc-in{grid-column:2/10}}
+@media(min-width:1024px){.bc-in{grid-column:1/10}}
 .bc-more{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-@media(min-width:1024px){.bc-more{grid-column:2/10;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gut)}}
+@media(min-width:1024px){.bc-more{grid-column:7/10;grid-row:1;align-self:center}}
 .bc-h{margin:clamp(20px,3vw,40px) 0 0;font-size:var(--fs-h3)}
-@media(min-width:1024px){.bc-h{grid-column:2/10}}
+@media(min-width:1024px){.bc-h{grid-column:1/10}}
 /* up close: a piece part by part, and the board's face, each a loupe and a line of what it carries */
 .parts{list-style:none;margin:0;padding:0;display:grid;gap:30px var(--gut);grid-template-columns:repeat(2,minmax(0,1fr))}
 .parts li{display:grid;gap:12px;align-content:start}
@@ -261,7 +273,7 @@
 .parts p b{display:block;color:var(--ink);font:700 var(--fs-md)/1.3 var(--kai);margin-bottom:.2em}
 .pt-loop{margin:0}
 .pt-loop video{width:100%;height:100%;object-fit:cover}
-@media(min-width:1024px){.parts{grid-column:2/10;grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1024px){.parts{grid-column:1/10;grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* the viewer's stills: out of sight; for a reader's design, a pixel square at the chapter's foot, so they are
    recolored after the pictures a reader sees first (js/renders.js recolors what comes near the screen) */
 .bcase .wrap{position:relative}
@@ -278,12 +290,7 @@
 .bc-loops{display:grid;gap:var(--gut);grid-template-columns:minmax(0,1fr)}
 .bc-loops figure{margin:0}
 @media(min-width:640px){.bc-loops{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:1024px){.bc-loops{grid-column:2/10}}
-.bc-next{display:grid;gap:16px;justify-items:start;margin-top:clamp(16px,3vw,40px)}
-.bc-next p{margin:0;font:400 var(--fs-h3)/1.35 var(--kai);color:var(--ink);max-width:36ch}
-.bc-next .btns{margin:0}
-@media(min-width:1024px){.bc-next{grid-column:2/10;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:var(--gut);align-items:center}
-  .bc-next p{grid-column:1/5}.bc-next .btns{grid-column:5/9;justify-self:end}}
+@media(min-width:1024px){.bc-loops{grid-column:1/10}}
 
 /* --- the loops: 16:9 from the first paint, before a poster or a frame says so (they load as they near the screen);
    each with its pause (site.css .loopbtn, js/pause.js) ------------------------------------------------------------ */

@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CSS = ROOT / "docs" / "css"
 DOCS = ROOT / "docs"
 PAGES = ["index.html", "guide.html", "learn-pieces.html", "learn-reading.html", "learn-strategy.html",
-         "learn-talk.html", "play.html", "studio.html", "print.html",
+         "learn-talk.html", "play.html", "studio.html", "print.html", "build-pauses.html",
+         "build-case.html",
          "rules-card.html", "sources.html", "404.html"]
 
 # raw colors allowed outside a token block, each with its reason
@@ -116,9 +117,9 @@ def test_every_dismissible_panel_closes_the_same_way():
     assert re.search(r'e\.key === "Escape" && d\.open\) shut\(\)', terms) and 'querySelector("summary").focus(' in terms
     # one drawing of the ×, wherever it is written
     x = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>'
-    for f in ("print.html", "play.html", "js/play.js", "js/advisor.js"):
+    for f in ("build-case.html", "play.html", "js/play.js", "js/advisor.js"):
         src = (DOCS / f).read_text(encoding="utf-8")
         for b in re.findall(r'<button[^>]*class="(?:xclose|adv-x)[^"]*"[^>]*>(.*?)</button>', src):
             assert b in (x, "${CLOSE_X}"), "%s: a × drawn its own way: %s" % (f, b[:80])
         assert "data-close>Close<" not in src, "%s: a close button in words" % f
-    assert 'class="xclose" data-close aria-label="Close"' in (DOCS / "print.html").read_text(encoding="utf-8")
+    assert 'class="xclose" data-close aria-label="Close"' in (DOCS / "build-case.html").read_text(encoding="utf-8")
