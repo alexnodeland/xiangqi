@@ -32,8 +32,7 @@
 @media(max-width:1023px){.lhead:has(.say.pair) > .wrap > .rub{font-size:min(var(--fs-disp),17vw);height:calc(1.1em + var(--band-top) - 10px)}}
 
 /* --- the chapter: on a wide screen it sits on the board's nine files, the strip of chapters (site.css .rail.strip)
-   between it and the head; it closes on its last words, which hand over to the next chapter, with the way back and the
-   way on (.lnext) */
+   between it and the head; it closes on the way back and the way on (.lnext) */
 .lbody{position:relative}
 .lc{position:relative;overflow:clip}
 .lc > .wrap{position:relative;z-index:0}
@@ -45,12 +44,12 @@
 .lbody .note{font-size:var(--fs-sm);line-height:1.55;color:var(--ink-soft);max-width:72ch}
 .lbody .rd{font-size:var(--fs-ui);color:var(--ink-soft)}
 
-/* --- the chapter's close: its last words, then the way back (outlined) and the way on (filled, at the right), each
-   with its chapter's mark */
+/* --- the chapter's close: the way back (outlined) and the way on (filled, at the right), each with its chapter's
+   mark. Alex, 2026-12-03, on the closing words that once stood above them: "they don't add much and are kind of
+   redundant" */
 .lnext{padding-top:0}
 .lnext > .wrap{border-top:1px solid var(--hairline);padding-top:clamp(28px,3.2vw,44px)}
-.ln-say{margin:0;max-width:56ch;font-size:var(--fs-lede);line-height:1.55}
-.lnext .btns{align-items:center;margin-top:clamp(20px,2.4vw,30px)}
+.lnext .btns{align-items:center;margin-top:0}
 .lnext .ln-next{margin-left:auto}
 .lnext .ln-mk{font-size:22px;gap:.04em;color:inherit}
 .lnext .ln-mk :is(.py,.jp){display:none}

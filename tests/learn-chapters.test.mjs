@@ -84,9 +84,10 @@ test("each chapter: its own head, the strip of all five with it marked, and its 
       const links = [...strip.matchAll(/<a [^>]*>/g)].map(m => m[0]), href = a => a.match(/href="([\w.-]+)"/)[1];
       assert.deepEqual(links.map(href), [...LEARN, "sources.html"], `${d}${page}`);
       assert.deepEqual(links.filter(a => a.includes('aria-current="page"')).map(href), [page], `${d}${page}`);
-      // the foot: its last words, then the chapter before (none for the first) and the one after (Play, after the last)
+      // the foot: the chapter before (none for the first) and the one after (Play, after the last), and no closing
+      // words above them (Alex, 2026-12-03: "they don't add much and are kind of redundant")
       const foot = html.slice(html.indexOf('<div class="band lnext">'));
-      assert.ok(/class="ln-say"/.test(foot), page);
+      assert.ok(!/class="ln-say"/.test(html), `${d}${page}`);
       const prev = foot.match(/<a [^>]*class="btn line ln-prev"[^>]*>|<a [^>]*rel="prev"[^>]*>/), next = foot.match(/<a [^>]*class="btn dark ln-next"[^>]*>/);
       if (i === 0) assert.equal(prev, null, page); else assert.match(prev[0], new RegExp(`href="${LEARN[i - 1].replace(".", "\\.")}"`), page);
       assert.match(next[0], new RegExp(`href="${(LEARN[i + 1] || "play.html").replace(".", "\\.")}"`), `${d}${page}`);
