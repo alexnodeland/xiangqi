@@ -153,6 +153,31 @@ test("an earlier pause goes straight back to it: the print never runs backwards;
   assert.match(JS, /\.pz-stops"\)\.addEventListener\("click", [\s\S]*?play\(Math\.abs\(pNow - hold\) < 1e-3/);
 });
 
+test("on a phone the piece is framed by its own outline, so it reads larger; a wider figure is framed as it was", () => {
+  // the drawing's projection, the script's own: x = u + k cos(a) v
+  const [, k, a] = JS.match(/const OB = \{ k: ([\d.]+), a: (\d+) \* Math\.PI \/ 180 \}/), KC = Number(k) * Math.cos(Number(a) * Math.PI / 180);
+  const widths = b => {
+    let x0 = Infinity, x1 = -Infinity;
+    for (const { pos } of Object.values(G.blocks[b].parts)) for (let i = 0; i < pos.length; i += 3) { const x = pos[i] + KC * pos[i + 1]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+    const e = G.blocks[b].extras;
+    return { outline: x1 - x0, box: e.u[1] + KC * e.v[1] - e.u[0] };
+  };
+  // the piece's box (its frame till now) is about 5 mm wider than the piece as drawn; the board's strips fill theirs,
+  // so they keep their frame
+  const p = widths("piece");
+  assert.ok(p.box - p.outline > 4 && p.box - p.outline < 7, `the piece: box ${p.box.toFixed(2)} mm, outline ${p.outline.toFixed(2)} mm`);
+  for (const b of ["lid", "tray"]) { const w = widths(b); assert.ok(Math.abs(w.box - w.outline) < 1e-3, `${b}: its outline is its box`); }
+  // the outline frames a figure under 600 px wide only; a wider one keeps its box's corners, its 46 px thumb and its
+  // balloons; on a phone the grip, the ruler's column, is never under 44 px, a finger's target
+  assert.match(JS, /W = w; phone = w < 600;/);
+  assert.match(JS, /if \(phone\) \{ const o = outline\(b\); pts\.push\(\[off\[0\] \+ o\.x0, off\[1\]\], \[off\[0\] \+ o\.x1, off\[1\] \+ top \+ KS \* o\.v1\]\); \}\s*else for \(const u of e\.u\) for \(const v of e\.v\) for \(const z of \[0, top\]\)/);
+  assert.match(JS, /\[TW, BX, BY\] = phone \? \[38, 12, 26\] : \[46, 22, 22\];/);
+  assert.match(JS, /grip\.style\.width = phone \? `\$\{Math\.max\(44, TW \+ 8\)\}px` : "";/);
+  assert.match(read("docs/css/pauses.css"), /\.pz-grip\{[^}]*width:72px/, "a wider figure's grip as it was");
+  // every mark on the ruler goes through the projection (scr()), so the ruler stays true on its cut face
+  assert.match(JS, /const \[x0, yb\] = scr\(b, u, 0, 0\), \[, yt\] = scr\(b, u, 0, 9\)/);
+});
+
 test("the pauses chapter mounts it in place of the old ruler, with its own measures, and loads it only as it nears", () => {
   const main = HTML.slice(HTML.indexOf("<main>"), HTML.indexOf("</main>"));
   // the mount, inside the chapter's .bpause (its metals and drawn ink), holding the page's list of pauses

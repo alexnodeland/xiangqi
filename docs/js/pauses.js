@@ -243,7 +243,7 @@ export async function draw(root, { lr, say }) {
       `<p class="pz-say" aria-live="polite"></p>` +
       `<ol class="pz-key">${P.parts.map((q, i) => `<li data-n="${i + 1}"><span class="pz-n" aria-hidden="true">${i + 1}</span>${q.say()}</li>`).join("")}</ol>`;
     root.append(el);
-    const canvas = el.querySelector(".pz-c"), svg = el.querySelector(".pz-svg"), stage = el.querySelector(".pz-stage");
+    const canvas = el.querySelector(".pz-c"), svg = el.querySelector(".pz-svg"), stage = el.querySelector(".pz-stage"), grip = el.querySelector(".pz-grip");
     const slider = document.createElement("input");
     Object.assign(slider, { type: "range", min: 0, max: top, step: 0.1, className: "pz-range" });
     slider.setAttribute("aria-label", t("Each print cut through its middle, printed up to the height on the ruler"));
@@ -309,7 +309,11 @@ export async function draw(root, { lr, say }) {
     recolor();
 
     // --- the layout: the camera, an oblique projection fitted to the blocks, the canvas's size --------------------------
-    let camera = null, W = 0, H = 0, unit = 1, stack = false, phone = false;
+    // (on a phone the frame is tighter, so the print reads: the ruler's column narrower, the frame the blocks' own
+    // outline and not their boxes, and the balloons steeper, with just the room they take. RU: the ruler's u on each
+    // block; TW, the thumb's width; BX and BY, a balloon's offset from its part)
+    let camera = null, W = 0, H = 0, unit = 1, stack = false, phone = false, TW = 46, BX = 22, BY = 22;
+    const RU = {};
     function relayout() {
       const w = stage.clientWidth;
       if (!w || w === W && camera) return false;
@@ -321,13 +325,41 @@ export async function draw(root, { lr, say }) {
         place[b].holder.position.set(place[b].off[0], place[b].off[1], 0);
         if (stack) y -= top + (e.v[1] - e.v[0]) * KS + 10 + 3.2; else x += e.u[1] - e.u[0] + 9 + (e.v[1] - e.v[0]) * KC;
       }
-      // the extent: each block's corners, and the metal over its pocket, as the projection places them
+      // the extent: each block's corners (on a phone, its outline), and the metal over its pocket, as the projection
+      // places them
       const pts = [];
-      for (const { e, off } of Object.values(place)) for (const u of e.u) for (const v of e.v) for (const z of [0, top]) pts.push([off[0] + u + KC * v, off[1] + z + KS * v]);
+      for (const b of P.blocks) {
+        const { e, off } = place[b];
+        if (phone) { const o = outline(b); pts.push([off[0] + o.x0, off[1]], [off[0] + o.x1, off[1] + top + KS * o.v1]); }
+        else for (const u of e.u) for (const v of e.v) for (const z of [0, top]) pts.push([off[0] + u + KC * v, off[1] + z + KS * v]);
+      }
       for (const g of metal) { const o = place[pauses.find(s => s.k === g.userData.k).block].off, d = g.userData; pts.push([o[0] + d.u + KC * d.v, o[1] + d.y0 + d.lift + d.h / 2 + KS * d.v]); }
       const X0 = Math.min(...pts.map(q => q[0])), X1 = Math.max(...pts.map(q => q[0])), Y0 = Math.min(...pts.map(q => q[1])), Y1 = Math.max(...pts.map(q => q[1]));
       const pad = { l: phone ? 66 : 92, r: what === "board" ? 16 : phone ? 6 : 150, t: stack ? 34 : 16, b: what === "board" || phone ? 42 : 20 };
-      unit = Math.min((W - pad.l - pad.r) / (X1 - X0), what === "piece" ? 40 : stack ? 16 : 22);  // CSS px a mm
+      const cap = what === "piece" ? 40 : stack ? 16 : 22;
+      unit = Math.min((W - pad.l - pad.r) / (X1 - X0), cap);  // CSS px a mm
+      [TW, BX, BY] = phone ? [38, 12, 26] : [46, 22, 22];
+      for (const b of P.blocks) RU[b] = place[b].e.u[0] - 16 / unit;
+      if (phone) {
+        // the thumb at the stage's edge, the ruler 4 px past it, then a gap to the print that keeps the pause marks (to
+        // the ruler + 11 px) and each balloon on the left clear of the print and of the marks; a balloon on the right
+        // inside the stage, by the scale
+        const rx = TW + 4, parts = P.parts.map(q => {
+          const b = q.block || P.blocks[0], [u, v] = q.at ? q.at(lr, place[b].e) : anchorOf(b, q.on, q.side);
+          return { b, x: place[b].off[0] + u + KC * v, dir: u > 0 ? 1 : -1 };
+        });
+        let gap = 14;
+        for (let i = 0; i < 6; i++) {
+          pad.l = rx + gap; pad.r = 4;
+          unit = Math.min((W - pad.l - pad.r) / (X1 - X0), cap);
+          for (const a of parts) if (a.dir > 0) unit = Math.min(unit, (W - pad.l - BX - 11) / (a.x - X0));
+          const need = Math.max(gap, ...parts.filter(a => a.dir < 0).map(a => 13 + BX + 11 - (a.x - X0) * unit));
+          if (need < gap + 0.5) break;
+          gap = need;
+        }
+        for (const b of P.blocks) RU[b] = X0 - place[b].off[0] - gap / unit;
+      }
+      grip.style.width = phone ? `${Math.max(44, TW + 8)}px` : "";
       H = Math.round((Y1 - Y0) * unit + pad.t + pad.b);
       const cx = X0 - pad.l / unit, cy = Y1 + pad.t / unit;
       camera = new THREE.OrthographicCamera(cx, cx + W / unit, cy, cy - H / unit, 1, 400);
@@ -343,6 +375,19 @@ export async function draw(root, { lr, say }) {
       for (const m of mats) m.uniforms.px.value = p;
       if (what === "board") locator();
       return true;
+    }
+    // a block's outline as the projection draws it, from its own vertices: its least and greatest x, its greatest depth
+    const outlines = new Map();
+    function outline(b) {
+      if (!outlines.has(b)) {
+        let x0 = Infinity, x1 = -Infinity, v1 = 0;
+        for (const c of src.getObjectByName(b).children) {
+          const p = c.geometry.attributes.position;
+          for (let i = 0; i < p.count; i++) { const x = p.getX(i) + KC * p.getY(i); x0 = Math.min(x0, x); x1 = Math.max(x1, x); v1 = Math.max(v1, p.getY(i)); }
+        }
+        outlines.set(b, { x0, x1, v1 });
+      }
+      return outlines.get(b);
     }
     // a point of a block on the screen (CSS px), as the block now stands
     const v3 = new THREE.Vector3();
@@ -390,7 +435,7 @@ export async function draw(root, { lr, say }) {
       if (turn >= 1) {
         const rulers = stack ? P.blocks : [P.blocks[0]];
         for (const b of rulers) {
-          const e = place[b].e, u = e.u[0] - 16 / unit, last = stack ? b : P.blocks[P.blocks.length - 1];
+          const u = RU[b], last = stack ? b : P.blocks[P.blocks.length - 1];
           const [x0, yb] = scr(b, u, 0, 0), [, yt] = scr(b, u, 0, 9), [bx, by] = scr(last, place[last].e.u[1], 0, 0);
           o += `<g class="pz-scale"><path d="M${x0} ${yb}V${yt}"/>`;
           for (let i = 0; i <= 45; i++) {
@@ -401,8 +446,8 @@ export async function draw(root, { lr, say }) {
           for (const s of pauses.filter(s => stack ? s.block === b : true)) o += `<path class="pz-mark${at && at.k === s.k ? " on" : ""}" d="M${x0 + 2} ${scr(b, u, 0, s.h)[1]}l9 -5v10z"/>`;
           o += `</g><path class="pz-bed" d="M${x0} ${yb}H${bx + 4}"/>`;
           const [, ly] = scr(b, u, 0, z), [ex] = scr(last, place[last].e.u[1], 0, z);
-          o += `<g class="pz-layer"><path class="ln" d="M${x0} ${ly}H${ex}"/><rect class="thumb" x="${x0 - 50}" y="${ly - 12}" width="46" height="24" rx="12"/>` +
-            `<path class="grip" d="M${x0 - 4} ${ly}l-6 -5v10z"/><text class="pz-z" x="${x0 - 27}" y="${ly + 4.5}">${f1(z)}</text></g>`;
+          o += `<g class="pz-layer"><path class="ln" d="M${x0} ${ly}H${ex}"/><rect class="thumb" x="${x0 - 4 - TW}" y="${ly - 12}" width="${TW}" height="24" rx="12"/>` +
+            `<path class="grip" d="M${x0 - 4} ${ly}l-6 -5v10z"/><text class="pz-z" x="${x0 - 4 - TW / 2}" y="${ly + 4.5}">${f1(z)}</text></g>`;
         }
         // the metal's names, from each pocket on the section: out to the right of the piece (on a phone, down past the
         // bed), down past the bed under each strip, with the strip's name
@@ -420,7 +465,7 @@ export async function draw(root, { lr, say }) {
         }
         // each strip's name: under it at its end beside the metal's name; one over the other, over each at its ruler
         if (what === "board") for (const b of P.blocks) {
-          if (stack) { const [nx] = scr(b, place[b].e.u[0] - 16 / unit, 0, 0), [, ny] = scr(b, place[b].e.u[0], 0, 9); o += `<text class="pz-lbl" x="${nx - 50}" y="${ny - 14}">${NAMES[b]()}</text>`; }
+          if (stack) { const [nx] = scr(b, RU[b], 0, 0), [, ny] = scr(b, place[b].e.u[0], 0, 9); o += `<text class="pz-lbl" x="${nx - 4 - TW}" y="${ny - 14}">${NAMES[b]()}</text>`; }
           else { const [nx, ny] = scr(b, place[b].e.u[1], 0, 0); o += `<text class="pz-lbl" x="${nx}" y="${ny + 28}" text-anchor="end">${NAMES[b]()}</text>`; }
         }
         // at a pause: an arrow down over each piece of metal on its way in
@@ -441,7 +486,7 @@ export async function draw(root, { lr, say }) {
           el.querySelector(`.pz-key li[data-n="${i + 1}"]`)?.classList.toggle("off", !shown);
           if (!shown) return;
           const [ax, ay] = scr(b, u, v, Math.min(zz, z - 0.05));
-          const dx = u > 0 ? 22 : -22, dy = -22, bxp = ax + dx, byp = ay + dy;
+          const dx = u > 0 ? BX : -BX, dy = -BY, bxp = ax + dx, byp = ay + dy;
           o += `<g class="pz-ball"><path d="M${ax} ${ay}L${bxp} ${byp}"/><circle cx="${ax}" cy="${ay}" r="2.2"/><circle class="b" cx="${bxp}" cy="${byp}" r="9"/><text x="${bxp}" y="${byp + 4}">${i + 1}</text></g>`;
         });
       }
