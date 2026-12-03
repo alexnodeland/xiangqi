@@ -134,3 +134,13 @@ test("a move tapped in the list is read out under its row, never in the tray the
   const open = play.slice(play.indexOf("function trayOpen("), play.indexOf("function trayOpen(") + 400);
   assert.match(open, /if \(WIDE\.matches && \$\("record"\)\.classList\.contains\("open"\)\) closeList\(\);\n  const v = /);
 });
+
+// found while prototyping Play's wide panel (2026-12-03): the context row's piece name kept the browser's own button
+// (a gray box, a border, the system font), and a move read out under its row could open under the sticky Red/Black head
+// or under the Latest move button, which sat on its buttons at 1024 px
+test("Play's list read-outs open clear of the list's head and the Latest button, and the piece's name is plain text", () => {
+  const css = read("docs/css/play.css");
+  assert.match(css, /\.hud-ctx \.ctx-pc\{[^}]*border:0;background:none;font:inherit;/);
+  assert.match(css, /\.moves \.ro-row\{display:block;padding:2px 0 8px;scroll-margin:36px 0 64px\}/);
+  assert.match(css, /\.record:has\(\.ro-row\) \.latest-btn\{display:none\}/);
+});

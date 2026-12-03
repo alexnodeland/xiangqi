@@ -193,12 +193,16 @@
 .moves .latest .sheet-nt{box-shadow:inset 0 -2px 0 var(--bronze)}
 .moves .reading .sheet-nt{background:var(--ground-2);box-shadow:inset 3px 0 0 var(--bronze)}
 .moves .reading.latest .sheet-nt{box-shadow:inset 3px 0 0 var(--bronze),inset 0 -2px 0 var(--bronze)}
-.moves .ro-row{display:block;padding:2px 0 8px}
+/* a move read out under its row scrolls clear of the sticky Red/Black head above and of the Latest move button below */
+.moves .ro-row{display:block;padding:2px 0 8px;scroll-margin:36px 0 64px}
 .latest-btn{position:absolute;right:8px;bottom:8px;z-index:2;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;
   border:1.5px solid var(--edge);border-radius:var(--r-pill);background:var(--ground);color:var(--ink);font:700 var(--fs-sm)/1 var(--sans);cursor:pointer;
   box-shadow:var(--sh-2)}
 .latest-btn svg{width:15px;height:15px}
 .latest-btn[hidden]{display:none}
+/* while an older move is read out under its row the way back to the latest steps aside, or it sat on the read-out's
+   buttons (1024 px, Alex's report 2026-12-03); closing the read-out brings it back */
+.record:has(.ro-row) .latest-btn{display:none}
 /* a move read out in the list (a phone's sheet), on the page's own colors */
 .readout.inline{background:var(--ground-2);border-radius:var(--r-md);padding:8px 12px 10px;color:var(--ink)}
 .readout.inline .say{color:var(--ink)}
@@ -673,7 +677,7 @@ button.nt.chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-heig
 /* the piece's name in the context row: a button to its character card (js/charcard.js), quiet: the name in its own type
    with the dotted underline every character that opens the card has (.xc), and a small ⓘ; its top beside it opens the
    same card (play.js) */
-.hud-ctx .ctx-pc{display:inline-flex;align-items:center;gap:4px;vertical-align:bottom;padding:0;text-decoration:none;color:inherit}
+.hud-ctx .ctx-pc{display:inline-flex;align-items:center;gap:4px;vertical-align:bottom;padding:0;border:0;background:none;font:inherit;text-decoration:none;color:inherit}
 .hud-ctx .ctx-pc b{text-decoration:underline dotted 1.5px;text-decoration-color:var(--bronze);text-underline-offset:4px}
 .hud-ctx .ctx-pc::after{inset:-10px -6px}
 .ctx-pc .ctx-i{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;opacity:.72}
