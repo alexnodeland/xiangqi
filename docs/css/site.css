@@ -792,6 +792,12 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
 .hands .round-btn{background:var(--bg)}
 .hands-cue{margin:0;font-size:var(--fs-sm);line-height:1.3;color:var(--ink-soft);opacity:0;transition:opacity .3s ease-out}
 .hands.cue .hands-cue{opacity:1}
+/* and while the set is theirs the screen is all set: the last chapter's words step aside with it, wherever the scroll
+   left them (a wide window's foot held the Build button's last 32 px under the bar, Alex, 2026-12-03), and come back as
+   the reader scrolls up and the set goes back to the story */
+.story-b .ch-build .ch-words{transition:opacity .22s ease-out}
+.story-b:has(.hands.on) .ch-build .ch-words{opacity:0;visibility:hidden;transition:opacity .22s ease-out,visibility 0s .22s}
+@media(prefers-reduced-motion:reduce){.story-b .ch-build .ch-words{transition:none}}
 @media(pointer:coarse){.hands :is([data-act=in],[data-act=out]){display:none}}
 .poster.s0 i{-webkit-mask-image:url(../img/story/s0-shadow.webp);mask-image:url(../img/story/s0-shadow.webp)}
 .poster.s1 i{-webkit-mask-image:url(../img/story/s1-shadow.webp);mask-image:url(../img/story/s1-shadow.webp)}
@@ -899,8 +905,9 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
 }
 /* and on a wide screen the story's last words have room to leave as the colophon comes, so the page closes on the set
    over it, which moves to the middle as they go (js/story.js, the close): the colophon's top shows a little before
-   the words have gone, and they have gone by the page's foot */
-@media(min-width:1024px){.story-b > .chapter:last-child{padding-bottom:calc(var(--stage-h) - 160px)}}
+   the words have gone, and they have gone by the page's foot, wholly under the bar (stage less 160 px left the Build
+   button's last 32–50 px showing under it at every wide size, Alex, 2026-12-03: 80 px more carries them 30 px past) */
+@media(min-width:1024px){.story-b > .chapter:last-child{padding-bottom:calc(var(--stage-h) - 80px)}}
 /* --- the river: a full-width band of a deeper brown between the story's two halves, 楚河 on one bank and 漢界 on the
    other, as on the board (src/i18n.py turns 漢 into 汉 on the Simplified pages). The nine files stop at the river,
    but for the two at the edges, which run through ------------------------------------------------------------- */

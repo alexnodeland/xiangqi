@@ -623,7 +623,8 @@ def test_story_closes_on_the_set_in_the_middle():
     foot, made small enough to fit there: measured with the rest of the story (offsets, never a rect of the moved box)
     and played as a transform, nothing read from the layout as the page scrolls; with reduced motion it stays put."""
     css = (DOCS / "css" / "site.css").read_text(encoding="utf-8")
-    room = "@media(min-width:1024px){.story-b > .chapter:last-child{padding-bottom:calc(var(--stage-h) - 160px)}}"
+    # (2026-12-03: 80 px more than stage less 160, so the last words pass wholly under the bar: tests/renders.test.mjs)
+    room = "@media(min-width:1024px){.story-b > .chapter:last-child{padding-bottom:calc(var(--stage-h) - 80px)}}"
     assert room in css
     js = (DOCS / "js" / "story.js").read_text(encoding="utf-8")
     body = css_block(js, "function closing(spans, halves, nav, foot, y, end) {")

@@ -340,3 +340,14 @@ test("the Build page's live turning piece is render/anatomy.py's, laid on the li
   // the piece stands on the table by its underside (the models are centered: half its height up)
   assert.match(an, /root\.location = \(0, 0, -Z0\)/); assert.match(shot, /turn\.position\.z = PIECE_H \/ 2 \* S/);
 });
+
+// Alex, 2026-12-03: at the story's foot on a wide screen "I can still see a little clip of the build it call to action
+// button": the last chapter's room (stage less 160 px) left its button's last 32-50 px under the bar at every wide size.
+// It has 80 px more, so the words pass wholly under the bar however the set is doing, and while the set is the reader's
+// they step aside with it
+test("the story's foot is all set: the last words clear the bar on a wide screen and step aside while the set is in hand", () => {
+  const site = readFileSync(new URL("../docs/css/site.css", import.meta.url), "utf8");
+  assert.match(site, /@media\(min-width:1024px\)\{\.story-b > \.chapter:last-child\{padding-bottom:calc\(var\(--stage-h\) - 80px\)\}\}/);
+  assert.match(site, /\.story-b:has\(\.hands\.on\) \.ch-build \.ch-words\{opacity:0;visibility:hidden;/);
+  assert.match(site, /@media\(prefers-reduced-motion:reduce\)\{\.story-b \.ch-build \.ch-words\{transition:none\}\}/);
+});
