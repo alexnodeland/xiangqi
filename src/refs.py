@@ -11,11 +11,12 @@ The tracings come from ref/glyphs/SOURCES.md, keyed by the file names src/glyphs
 cite the file it was actually drawn from. src/i18n.py puts the result in the website's copy of data/set.json.
 
 The Sources page (docs/sources.html) is the same records gathered (bibliography()), as one list with each source
-named once (SOURCES, below): a short preface of how each kind of fact was checked (CHECKS), then every source with
-where it lives, who publishes it, its license where the site reuses its material and the uses the site made of it,
-under two light labels (the references, then what the set is made with), and the set's own licenses (OWN). Each use
-keeps the id its source's entry had in that kind's group before the page was one list, so every footnote card in the
-guide (each source record's "bib") lands on the use it cites; src/i18n.py writes the list into sources.html.
+named once (SOURCES, below): every source with where it lives, who publishes it, its license where the site reuses
+its material and the uses the site made of it, under two light labels (the references, then what the set is made
+with), and the set's own licenses (OWN). Each use keeps the id its source's entry had in that topic's group before the
+page was one list, so every footnote card in the guide (each source record's "bib") lands on the use it cites, and a
+topic's own old id is on the name of the source most tied to it (TOPICS); src/i18n.py writes the list into
+sources.html.
 """
 import ast
 import html
@@ -92,23 +93,20 @@ def tracing(files, char, script):
 # --- the bibliography ------------------------------------------------------------------------------------------
 # The Sources page is one list, each source named once (Alex, 2026-12-03: "Is a lot of it still duplicated… Wiktionary
 # must be there five times"; "one continuous section… don't do it in a way where things fall into many buckets"):
-# a short preface of how each kind of fact was checked, then every source once, with the uses the site made of it.
+# every source once, with the uses the site made of it, and nothing before the list (Alex, 2026-12-03, of the preface
+# of how each kind of fact was checked: "You could just get rid of that how it was checked section altogether").
 
-# the preface, in its order: id (the old group's, so its links still land), label, the method in one line, and the
-# footnote parts each covers
-CHECKS = [
-    ("glyphs", "Glyph forms", "Every ancient form on a top or a well floor is traced from one that really survives, "
-     "and each tracing's page and checksum are on record.", ("top", "lineage")),
-    ("etymology", "Etymologies", "Each piece's story follows what scholars have published about its character, and "
-     "where they disagree, the story says so.", ("story",)),
-    ("readings", "Readings", "Every Mandarin and Cantonese reading comes from the dictionaries, and the Cantonese is "
-     "checked again against four of them.", ("readings",)),
-    ("sayings", "Sayings", "Each saying is a headword in a dictionary. Where no dictionary gives a whole phrase in "
-     "Jyutping, its reading is put together from each character's own.", ("saying",)),
-    ("recordings", "Recordings", "Where the cards have a recording of a Cantonese word, it plays only once it has been "
-     "checked by ear; everything else the cards say is the device's own voice.", ()),
-]
-GROUP_OF = {k: g for g, _, _, keys in CHECKS for k in keys}
+# the topics a source is used for: the footnote parts each covers, and the source whose name keeps the topic's old id
+# (its group's, then its preface line's), so an old link to it lands on that source
+TOPICS = {
+    "glyphs": (("top", "lineage"), "commons"),      # the tracings every ancient form is drawn from
+    "etymology": (("story",), "cuhk-forms"),        # each character's ancient forms and how its meaning grew
+    "readings": (("readings",), "unihan"),          # each piece's Mandarin and Cantonese readings
+    "sayings": (("saying",), "moe"),                # the sayings and what they mean
+    "recordings": ((), "luilui6666"),               # the clips
+}
+GROUP_OF = {k: g for g, (keys, _) in TOPICS.items() for k in keys}
+TOPIC_ID = {key: "src-" + g for g, (_, key) in TOPICS.items()}  # a source's key -> the topic id on its name
 # the list's two light subsections: id (the second keeps the thanks' old one), label, and a second id kept on its
 # label's text for the group the thanks replaced
 KINDS = [("references", "src-references", "References", None), ("made", "src-credits", "Made with", "src-model")]
@@ -201,7 +199,8 @@ SOURCES = {
 RECORDINGS = json.load(open(os.path.join(ROOT, "data", "audio.json"), encoding="utf-8"))["yue"]
 for _e in RECORDINGS:
     assert (_e["speaker"], _e["project"], _e["license"]) == ("Luilui6666", "Lingua Libre", "CC0"), _e["word"]
-_heard = ("Said in Cantonese on the cards, checked by ear.",
+_heard = ("The cards play these Cantonese words, each only once it was checked by ear; everything else they say is "
+          "the device's own voice.",
           "Bundled, waiting to be checked by ear before the cards play it.")
 for _what in _heard:
     _clips = [(_e["word"], _e["commons"], "src-recordings-" + "-".join("%x" % ord(c) for c in _e["word"]))
@@ -241,7 +240,7 @@ def use_ids(key):
 
 
 def bibliography(data):
-    """The page's parts: {"checks": [{id, label, how}], "kinds": [{id, label, also, entries}]}, an entry its source's
+    """The page's parts: {"kinds": [{id, label, also, entries}]}, an entry its source's
     record (SOURCES, its `licence` field among them) with its key, its id, its uses ({id, what, clips}) and `cited`,
     the footnote sources that land in it. Every footnote's sources must have their use (bib_id)."""
     cited = {}
@@ -261,7 +260,7 @@ def bibliography(data):
                     for i, u in zip(use_ids(key), s["uses"])]
             entries.append(dict(s, key=key, id=entry_id(key), uses=uses, cited=cited.get(key, 0)))
         kinds.append({"id": kid, "label": label, "also": also, "entries": entries})
-    return {"checks": [{"id": "src-" + g, "label": label, "how": how} for g, label, how, _ in CHECKS], "kinds": kinds}
+    return {"kinds": kinds}
 
 
 BIB_START = "<!-- sources: written by src/refs.py from the footnotes' own records (just i18n); don't edit by hand -->"
@@ -276,18 +275,17 @@ def bibliography_html(data):
     zh = lambda s: "" if re.search(r"[A-Za-z]{2}", s) else ' lang="zh-Hant"'  # noqa: E731  (a title as published)
     b = bibliography(data)
     parts = [BIB_START, '<div class="bib">']
-    # the preface: how each kind of fact was checked
-    parts.append('<div class="bib-pre"><h3>%s</h3><dl class="bib-checks">%s</dl></div>' % (
-        e("How it was checked"),
-        "".join('<dt id="%s">%s</dt><dd>%s</dd>' % (c["id"], e(c["label"]), e(c["how"])) for c in b["checks"])))
     parts.append('<div class="bib-all">')
     for k in b["kinds"]:
         label = '<span class="t" id="%s">%s</span>' % (k["also"], e(k["label"])) if k["also"] else e(k["label"])
         parts.append('<h3 class="bib-k" id="%s">%s</h3><ul class="bib-list"%s>' % (
             k["id"], label, ' id="credits"' if k["id"] == "src-credits" else ""))
         for x in k["entries"]:
-            title = ('<a class="bib-t" href="%s"%s>%s</a>' % (html.escape(x["url"]), zh(x["title"]), t(x["title"]))
-                     if x["url"] else '<span class="bib-t"%s>%s</span>' % (zh(x["title"]), t(x["title"])))
+            # (attributes in the order the translated pages write them: class, href, id, lang)
+            tid = ' id="%s"' % TOPIC_ID[x["key"]] if x["key"] in TOPIC_ID else ""
+            name = (tid, zh(x["title"]), t(x["title"]))
+            title = ('<a class="bib-t" href="%s"%s%s>%s</a>' % ((html.escape(x["url"]),) + name)
+                     if x["url"] else '<span class="bib-t"%s%s>%s</span>' % name)
             # who publishes it, and its license where the site reuses its material: one quiet line
             meta = [t(x["by"])] if x.get("by") else []
             if x.get("licence"):

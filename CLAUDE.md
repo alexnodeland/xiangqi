@@ -356,7 +356,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     `--mark-ink`; `--on-face` on the slab), outlines and edges 3:1; every pair at 3:1 as a protanope and a deuteranope
     see it too. Where no color can reach a floor (a mid-tone face tops out near 5:1), black or white, whichever reads
     best; the test counts them. Captions, meta lines, labels and the colophon are secondary; a paragraph or a list of
-    explanations is running text (Build's lists, Learn's tips and openings, the studio's notes, Sources' preface and uses).
+    explanations is running text (Build's lists, Learn's tips and openings, the studio's notes, Sources' uses).
   - **Calm running text:** the writing's own hue with its OKLCH chroma held to `CALM`, so a long paragraph in Gold or a
     red reads as ink on its paper; headings, marks, links and rules keep the filament's own color.
   - **Watermarks:** a rubbing (`--rubbing` on the page, `--face-rubbing` on the slab, which the Build head's drawing
@@ -1154,16 +1154,18 @@ site use the custom domain, and `tests/test_site.py` holds that.
   (`docs/sources.html`, its own `css/sources.css`; the site's bar with no page of it current, the 出處 mark over its
   h1, and every page's footer leads to it from its Source column), **one list with every source named once** (Alex,
   2026-12-03: "Wiktionary must be there five times"; "one continuous section… clean and parsable"), from `refs.SOURCES`
-  (the one place to add a source): a short preface, "How it was checked" (`refs.CHECKS`: glyph forms, etymologies,
-  readings, sayings, recordings, each its method in a line and naming no source), then each source's one entry under
-  two light labels, References and Made with (`refs.KINDS`). Every entry has one shape: its name (the link to its
+  (the one place to add a source): each source's one entry under two light labels, References and Made with
+  (`refs.KINDS`), from the page head on (its preface of how each kind of fact was checked went too, Alex: "You could
+  just get rid of that how it was checked section altogether"; the recordings' entry keeps that a clip plays only once
+  checked by ear and that everything else is the device's voice). Every entry has one shape: its name (the link to its
   home), one quiet line (publisher · license where the site reuses its material, plain text), then its uses, one a
   line (`uses`: what the site took from it, by topic). Luilui6666's twelve Lingua Libre clips are one entry, each word
   a link to its Commons page. The set's own licenses (`refs.OWN`, `#licenses`) and the translators' line close it.
   **Old addresses still land:** each use carries the id its source's entry had in that topic's group before the page
   was one list (`src-<topic>-<key>`), so every footnote record's `bib` is unchanged and lands on the use it cites,
-  inside the one entry (the entry lit, `:has(:target)`); a clip keeps its `src-recordings-<code points>`, the preface's
-  lines the old groups' ids, the thanks' entries round 1's (`src-credits-…`, `#xqwlight` for Play's About the
+  inside the one entry (the entry lit, `:has(:target)`); a clip keeps its `src-recordings-<code points>`, a topic's
+  old group id is on the name of the source most tied to it (`refs.TOPICS`: Commons, 漢語多功能字庫, Unihan, the MOE
+  dictionary, the recordings), the thanks' entries keep round 1's (`src-credits-…`, `#xqwlight` for Play's About the
   computer). A footnote citing a source with no use for that topic fails the build. `just i18n` writes the list into
   sources.html between its two markers, each English text a unit of its own; the footnote card links to its use on
   the Sources page in its own language (`sources.html#src-…`, relative, so each language stays in its own).

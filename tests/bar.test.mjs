@@ -251,8 +251,9 @@ test("the colophon is short, on every page in every language, and every attribut
 });
 
 // The Sources page is one list, each source named once (Alex, 2026-12-03: "we're referring to the same sources in a
-// few places"; "Wiktionary must be there five times"; "one continuous section… clean and parsable"): a preface of how
-// each kind of fact was checked, then every source's one entry (name · publisher · license, then its uses)
+// few places"; "Wiktionary must be there five times"; "one continuous section… clean and parsable"; and of its
+// preface, "You could just get rid of that how it was checked section altogether"): every source's one entry (name ·
+// publisher · license, then its uses) under two light labels, from the page head on
 const SRC_LANGS = ["", "zh-hant/", "zh-hans/", "yue/"];
 const srcMain = d => read(`docs/${d}sources.html`).match(/<main>[\s\S]*<\/main>/)[0];
 // each entry's markup, by its id: from its <li class="bib-e"> to the next entry or the end of its list
@@ -278,8 +279,8 @@ const SOURCES = {
   "xqwlight": ["https://github.com/xqbase/xqwlight", "XQWLight", "Morning Yellow"],
 };
 // every id the page had before it was one list (79ce9b5, the groups; 6a299518, the thanks as one group): each still on
-// the page, where it now means the same thing (a group's: its line in the preface, or its label; an entry's in a
-// group: that use, inside the source's one entry; a clip's: its word)
+// the page, where it now means the same thing (a topic's group: the name of the source most tied to it; the thanks'
+// and the model's: a label; an entry's in a group: that use, inside the source's one entry; a clip's: its word)
 const OLD_IDS = ["credits", "licenses", "sources", "src-credits", "src-credits-freecad", "src-credits-josh3d",
   "src-credits-lxgw-wenkai", "src-credits-noto", "src-etymology", "src-etymology-cuhk-forms", "src-etymology-wiktionary",
   "src-glyphs", "src-glyphs-commons", "src-glyphs-cuhk-forms", "src-glyphs-lxgw-wenkai", "src-model", "src-model-josh3d",
@@ -290,6 +291,9 @@ const OLD_IDS = ["credits", "licenses", "sources", "src-credits", "src-credits-f
   "src-recordings-8c61-68cb", "src-recordings-99ac", "src-sayings", "src-sayings-cantodict", "src-sayings-cuhk-cantonese",
   "src-sayings-mdbg", "src-sayings-moe", "src-sayings-wiktionary", "xqwlight"];
 // where an old entry's id lands now: in the entry of the same source
+// a topic's old id: on the name of the source most tied to it (src/refs.py TOPICS)
+const TOPIC_IN = { "src-glyphs": "src-commons", "src-etymology": "src-cuhk-forms", "src-readings": "src-unihan",
+  "src-sayings": "src-moe", "src-recordings": "src-luilui6666" };
 const OLD_ENTRY_IN = id => id.startsWith("src-recordings-") ? "src-luilui6666"
   : id === "src-model-josh3d" ? "src-credits-josh3d" : id === "src-glyphs-lxgw-wenkai" ? "src-credits-lxgw-wenkai"
   : `src-${id.replace(/^src-(glyphs|etymology|readings|sayings)-/, "")}`;
@@ -306,14 +310,12 @@ test("the Sources page names every source once: one entry each, its home linked 
       // the same shape: the name, one quiet line (publisher · license), the uses
       assert.match(es[id], /^[\w-]+"><(a|span) class="bib-t"[^>]*>[\s\S]*?<\/(a|span)>(<span class="bib-by">[\s\S]*?<\/span><\/span>)?<ul class="bib-uses"><li[ >]/, `${d}${id}: its shape`);
     }
-    // the per-topic groups are gone: two light labels, a preface, and nothing else that names a source
+    // the per-topic groups and the preface are gone: the list starts at its first label, and two light labels are all
+    assert.match(main, /<div class="bib">\s*<div class="bib-all">\s*<h3 class="bib-k" id="src-references">/, d);
     assert.deepEqual([...main.matchAll(/<h3 class="bib-k" id="([\w-]+)">/g)].map(m => m[1]), ["src-references", "src-credits"], d);
-    assert.doesNotMatch(main, /class="bib-g|class="bib-how"|credit-list|credit-note|class="bib-lic">[^<]*<span class="t">[^<]*<\/span><\/span>\s*<span class="bib-use"/, d);
-    const pre = main.match(/<div class="bib-pre">[\s\S]*?<\/div>/)[0];
-    assert.deepEqual([...pre.matchAll(/<dt id="([\w-]+)">/g)].map(m => m[1]),
-      ["src-glyphs", "src-etymology", "src-readings", "src-sayings", "src-recordings"], d);
+    assert.doesNotMatch(main, /class="bib-g|class="bib-how"|bib-pre|bib-checks|credit-list|credit-note|class="bib-lic">[^<]*<span class="t">[^<]*<\/span><\/span>\s*<span class="bib-use"/, d);
   }
-  // and by name, in the English page's words: each source's name once (the preface names none of them)
+  // and by name, in the English page's words: each source's name once
   const text = srcMain("").replace(/<[^>]+>/g, "");
   for (const [, [, ...names]] of Object.entries(SOURCES)) {
     for (const name of names) assert.equal(text.split(name).length - 1, 1, `sources.html names ${name} more than once`);
@@ -333,6 +335,10 @@ test("every old address on the Sources page still lands, once, on what it meant"
         assert.ok(es[into] && new RegExp(`<(li|a) id="${id}"[ >]`).test(es[into]) || es[into].includes(` id="${id}" `),
           `${d}#${id} isn't in ${into}`);
       }
+    }
+    // a topic's old id (its group's, then its preface line's) on the name of the source most tied to it
+    for (const [id, into] of Object.entries(TOPIC_IN)) {
+      assert.match(es[into], new RegExp(`^${into}"><(a|span) class="bib-t"[^>]* id="${id}"[ >]`), `${d}#${id} isn't ${into}'s name`);
     }
     // the play menu's About the computer, and Learn's old address for the tracings (guide.html#src-glyphs-commons)
     assert.ok(es.xqwlight && es["src-commons"].includes('<li id="src-glyphs-commons">'), d);

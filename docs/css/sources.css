@@ -3,23 +3,23 @@
 
 /* --- the head: the site's page head (site.css .phead), the page's mark 出處 */
 
-/* --- the bibliography, one list (Alex, 2026-12-03: "one continuous section… clean and parsable"): how each kind of
-   fact was checked, a short preface on the board's first three files; then every source once, on the other six, under
-   two light labels (under 1024 px, one column, the preface first). Each entry hangs from its name (the link), with
-   one quiet line under it (who publishes it · its license where the site reuses its material) and the uses the site
-   made of it, each on its own line */
-.bib{display:grid;gap:clamp(36px,4vw,56px) var(--gut);align-items:start}
-@media(min-width:1024px){
-  .bib{grid-template-columns:repeat(9,minmax(0,1fr))}
-  .bib-pre{grid-column:1/4}
-  .bib-all{grid-column:4/10}}
-.bib-pre h3,.bib-k{font:400 clamp(26px,2.6vw,34px)/1.15 var(--kai);margin:0;scroll-margin-top:90px}
-.bib-k [id],.bib-list{scroll-margin-top:90px}  /* the old #src-model on a label's words, #credits on its list */
+/* --- the bibliography, one list (Alex, 2026-12-03: "one continuous section… clean and parsable"; and of its preface,
+   "You could just get rid of that how it was checked section altogether"): every source once, under two light
+   labels, each label on the board's first three files and its sources on the other six (under 1024 px, the label over
+   its sources), then the set's own licenses under them. Each entry hangs from its name (the link), with one quiet
+   line under it (who publishes it · its license where the site reuses its material) and the uses the site made of
+   it, each on its own line */
+.bib-all{display:grid;gap:0 var(--gut);align-items:start}
+.bib-k{font:400 clamp(26px,2.6vw,34px)/1.15 var(--kai);margin:0;scroll-margin-top:90px}
+.bib-k [id],.bib-list,.bib-t{scroll-margin-top:90px}  /* old ids: #src-model on a label's words, #credits on its
+   list, a topic's (#src-glyphs, …) on its source's name */
 .bib-k ~ .bib-k{margin-top:clamp(36px,4vw,56px)}
-/* the preface: each kind of fact, and how it was checked */
-.bib-checks{margin:4px 0 0}
-.bib-checks dt{font:700 var(--fs-ui)/1.35 var(--kai);color:var(--ink);margin-top:16px;scroll-margin-top:90px}
-.bib-checks dd{margin:3px 0 0;font-size:var(--fs-ui);line-height:1.55;color:var(--ink);max-width:44ch}  /* running text, 7:1 */
+@media(min-width:1024px){
+  .bib-all{grid-template-columns:repeat(9,minmax(0,1fr))}
+  .bib-k{grid-column:1/4}
+  .bib-list,.bib-own{grid-column:4/10}
+  .bib-list{margin-top:6px}
+  .bib-k ~ .bib-k + .bib-list{margin-top:clamp(36px,4vw,56px)}}  /* (beside its label, with the same space above) */
 /* the list */
 .bib-list{list-style:none;margin:10px 0 0;padding:0}
 .bib-e{position:relative;padding:14px 0 15px 1.7em;border-top:1px solid var(--hairline);scroll-margin-top:90px}
@@ -60,4 +60,4 @@ a.bib-t{text-decoration:underline;text-decoration-color:var(--edge);text-underli
 .bib-own a{color:var(--ink);text-underline-offset:3px}
 .bib-note{margin:14px 0 0;font-size:var(--fs-sm);line-height:1.55;color:var(--mute);max-width:62ch}
 /* the setting of the words (copy pass 2): prose never ends on one short word or a lone character */
-.bib-checks dd,.bib-uses li,.bib-own dd,.bib-note{text-wrap:pretty}  /* (the lede is site.css's) */
+.bib-uses li,.bib-own dd,.bib-note{text-wrap:pretty}  /* (the lede is site.css's) */
