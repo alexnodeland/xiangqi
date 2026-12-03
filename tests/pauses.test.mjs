@@ -114,6 +114,45 @@ test("nothing is drawn behind the section but the page's ground, and the opening
   assert.equal([...JS.matchAll(/new THREE\.WebGLRenderer\(/g)].length, 1);
 });
 
+// the script's pure parts, by their source (it imports three by a bare name, which Node can't): each top-level
+// function, run as it stands
+const pure = (...names) => new Function(`${names.map(n => JS.match(new RegExp(`^function ${n}\\([\\s\\S]*?^\\}`, "m"))[0]).join("\n")}\nreturn { ${names} };`)();
+const STOPS = [...HTML.matchAll(/<li data-what="(\w+)" data-k="([\w-]+)" data-h="([\d.]+)">/g)].map(m => ({ what: m[1], k: m[2], h: Number(m[3]) }));
+
+test("an earlier pause goes straight back to it: the print never runs backwards; a later one prints on to it", () => {
+  const { course, timeline } = pure("course", "timeline");
+  assert.equal(STOPS.length, 4);
+  for (const what of ["piece", "board"]) {
+    const stops = STOPS.filter(s => s.what === what), line = timeline(stops, LR[what].h), holds = stops.map(s => line.holds[s.k]);
+    // the print only rises as it plays on: its height never falls from one moment to the next
+    let z = -1;
+    for (let i = 0; i <= 2000; i++) { const h = line.at(i / 2000).z; assert.ok(h >= z - 1e-9, `${what}: the height falls at p ${i / 2000}`); z = h; }
+    assert.deepEqual(holds, holds.slice().sort((a, b) => a - b), `${what}: its pauses come in order`);
+    // every press, from every pause and the finished print, to every pause: back is a cut (no time, so nothing in
+    // between is drawn), dipped out and in with motion and not at all without; on is printed, over time with motion
+    for (const from of [...holds, 1]) for (const to of [...holds, 1]) {
+      if (from === to) continue;
+      for (const still of [false, true]) {
+        const c = course(from, to, still);
+        if (to < from) {
+          assert.ok(c.back && c.dur === 0, `${what}: back from ${from} to ${to} is a cut`);
+          assert.ok(still ? c.dip === 0 : c.dip > 0 && c.dip <= 400, `${what}: its dip is short, and none with reduced motion`);
+        } else {
+          assert.ok(!c.back && c.dip === 0, `${what}: on from ${from} to ${to} prints`);
+          assert.ok(still ? c.dur === 0 : c.dur > 0, `${what}: printed over time, at once with reduced motion`);
+        }
+      }
+    }
+  }
+  // every press goes through play(), and play() takes course()'s word: back, the state is set once, never stepped
+  const play = JS.slice(JS.indexOf("function play(to) {"), JS.indexOf("el.querySelector(\".pz-stops\").addEventListener"));
+  assert.match(play, /const from = pNow, \{ back, dur, dip \} = course\(from, to, reduced\);\s*if \(back\) \{/);
+  const back = play.slice(play.indexOf("if (back) {"), play.indexOf("const t0 = performance.now();\n      printing = true;"));
+  assert.ok(back.length > 50);
+  assert.doesNotMatch(back, /from \+ \(to - from\)|setP\((?!to\))/, "going back, the print stands at its pause, nothing between");
+  assert.match(JS, /\.pz-stops"\)\.addEventListener\("click", [\s\S]*?play\(Math\.abs\(pNow - hold\) < 1e-3/);
+});
+
 test("the pauses chapter mounts it in place of the old ruler, with its own measures, and loads it only as it nears", () => {
   const main = HTML.slice(HTML.indexOf("<main>"), HTML.indexOf("</main>"));
   // the mount, inside the chapter's .bpause (its metals and drawn ink), holding the page's list of pauses

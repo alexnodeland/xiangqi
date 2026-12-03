@@ -164,6 +164,12 @@ function timeline(pauses, top) {
   const ofZ = z => { let a = 0; for (const g of seg) { if (g.kind === "print" && z <= g.z1 + 1e-6 && z >= g.z0 - 1e-6) return (a + g.w * (g.z1 > g.z0 ? (z - g.z0) / (g.z1 - g.z0) : 1)) / total; a += g.w; } return 1; };
   return { at, holds, ofZ };
 }
+// how a press takes the print from p to p: on, it prints there, longer the farther it goes; back, it never prints
+// backwards but stands there at once, the drawing dipped out and in round the change (a cut with reduced motion)
+function course(from, to, still) {
+  if (to < from - 1e-6) return { back: true, dur: 0, dip: still ? 0 : 260 };
+  return { back: false, dur: still ? 0 : Math.min(2600, 350 + (to - from) * 5200), dip: 0 };
+}
 
 const loader = new GLTFLoader();
 let blocks = null;
@@ -488,26 +494,41 @@ export async function draw(root, { lr, say }) {
 
     const api = { el, canvas, frame, render, relayout, recolor, get W() { return W; }, get H() { return H; },
       setZ: z => setZ(z), play: p => play(p), state: () => ({ ...state, turn }), holds: line.holds };
-    // --- the hand: a pause button plays the print up to it, again drops the metal in and plays on; the ruler sets the
-    // height directly (a finger on its column, a mouse anywhere, the keys a layer at a time)
+    // --- the hand: a pause button plays the print up to it, again drops the metal in and plays on; an earlier one goes
+    // straight back to it (course() above); the ruler sets the height directly (a finger on its column, a mouse
+    // anywhere, the keys a layer at a time)
     let anim = 0, printing = false;
     const setP = p => { pNow = p; state = line.at(p); redraw(api); };
+    const stop = () => { cancelAnimationFrame(anim); anim = 0; printing = false; stage.style.opacity = ""; };
     function play(to) {
-      cancelAnimationFrame(anim);
-      const from = pNow, t0 = performance.now(), dur = reduced ? 0 : Math.min(2600, 350 + Math.abs(to - from) * 5200);
+      stop();
+      const from = pNow, { back, dur, dip } = course(from, to, reduced);
+      if (back) {
+        // back: the print stands at its earlier height at once, the drawing dipped out and in round the change
+        if (!dip) { setP(to); return; }
+        const t0 = performance.now();
+        const step = now => {
+          const k = Math.min(1, (now - t0) / dip);
+          if (k >= 0.5 && pNow !== to) setP(to);
+          stage.style.opacity = k < 1 ? Math.abs(1 - 2 * k) : "";
+          anim = k < 1 ? requestAnimationFrame(step) : 0;
+        };
+        anim = requestAnimationFrame(step);
+        return;
+      }
+      const t0 = performance.now();
       printing = true;
-      const step = now => { const k = dur ? Math.min(1, (now - t0) / dur) : 1; setP(from + (to - from) * k); if (k < 1) anim = requestAnimationFrame(step); else { printing = false; redraw(api); } };
+      const step = now => { const k = dur ? Math.min(1, (now - t0) / dur) : 1; setP(from + (to - from) * k); if (k < 1) anim = requestAnimationFrame(step); else { anim = 0; printing = false; redraw(api); } };
       anim = requestAnimationFrame(step);
     }
     el.querySelector(".pz-stops").addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b || turning) return;
       if (opening) { skip(); if (b.dataset.k === first) return; }  // pressed before its turn: face down, at once
       const hold = line.holds[b.dataset.k];
-      if (Math.abs(pNow - hold) < 1e-3) play(Object.values(line.holds).find(p => p > hold + 1e-3) ?? 1);
-      else play(hold);
+      play(Math.abs(pNow - hold) < 1e-3 ? (Object.values(line.holds).find(p => p > hold + 1e-3) ?? 1) : hold);
     });
     const setZ = z => {
-      cancelAnimationFrame(anim); printing = false;
+      stop();
       z = Math.round(Math.max(0, Math.min(top, z)) * 10) / 10;
       const s = pauses.find(s => Math.abs(z - s.h) < 0.05);
       pNow = s ? line.holds[s.k] : line.ofZ(z);
