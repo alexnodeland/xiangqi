@@ -14,32 +14,32 @@ What's planned, in rough order. Open an issue if you'd like to help with one.
 The site's V1 is tagged `site-v1`: Learn, Play, Design and Build, every board and picture drawn from the printed set
 in the reader's own colors, and one shared set of design tokens (`docs/css/site.css`).
 
-- **V2: a detailed design, UX and interaction pass.** Next. Points the V1 pass left open on purpose, as design
-  questions rather than fixes:
-  - **Page heads:** brown title bands on some pages, light heads with a mark on others; and the spacing after a
-    head.
-  - **Toggles:** four patterns, which could become one.
-  - **Dark-mode contrast:** primary buttons sit at 1.72:1 against the page, outline controls' borders at
-    1.3–1.5:1. Both are named by their text, but they're faint.
-  - **Piece pickers at 320 px:** the 7-across pickers can't reach 44 px targets.
-  - **Recolored stills:** 1200 px wide, so the picture viewer shows them softer than the 1600 px originals.
-  - **Live loops on a slow phone:** about 30–40 s to arrive (the 3D models), with the recolored still meanwhile.
-  - **Firefox:** untested; Chromium and WebKit are checked.
-- **Chinese lines since the sign-off.** The play page, its ratings and advisor, the landing page, the Learn page's
-  new sections and the bibliography added about two hundred lines in Traditional Chinese (Simplified follows by
-  OpenCC). They want a native reader, like the 2026-11-30 review.
+The site's V2 is tagged `site-v2`: the design, UX and interaction pass. The whole site takes its look from the
+reader's set (light is the red side, dark the black), with readable contrast for any design and the rubbings as
+watermarks. The landing page is one scroll story ending on the set in the reader's hand; Learn is five chapter
+pages; Play is one screen on a phone, with a piece's card on a hold and its character card from it; Design chooses
+the characters on the tops (oldest, mostly bronze, seal or modern). Characters are written in their true stroke
+order, every Chinese word teaches its readings with Hear buttons, written Cantonese joins English, 繁 and 简, and the
+whole site is in American English.
+
+- **Native readers.** The Cantonese pages (every line is listed for review, 48 of them flagged) and the
+  Traditional lines added since the 2026-11-30 review (Simplified follows by OpenCC).
+- **Firefox:** still untested in a real browser; Chromium and WebKit are checked, and nothing used lacks a fallback
+  in Firefox 143.
+- **On a real iPhone:** the hold that opens a piece's card, the set in hand at the landing page's foot, and the Hear
+  buttons.
+- **Left from the V1 list:** the 7-across piece pickers at 320 px can't reach 44 px targets; the recolored stills
+  are 1200 px wide; the live loops take 30–40 s to arrive on a slow phone.
 - **The play page, still to do.** The rule against perpetual chasing (only perpetual check is judged now), and a game
   on a real phone and in real Safari (it was checked in Chromium and Playwright's WebKit).
 
 - **The mainland font, subset.** The Simplified pages still load LXGW WenKai from jsDelivr in slices (2.4–3.5 MB a
   page); a self-hosted subset built by a script, like the other pages' Google Fonts subsets, would cut that.
 
-- **Hear each reading.** Mandarin and Cantonese audio from the dictionary cards. Checked 2026-11-30: openly licensed
-  native recordings on Wikimedia Commons (Lingua Libre and others) cover 13 of the set's 57 words in Mandarin and 12
-  in Cantonese, none of the 14 sayings, and get the readings that matter most wrong or leave them out (車 as jū /
-  geoi1, 將 as zoeng3). So: either a native Mandarin and a native Cantonese speaker record all 57 through Lingua
-  Libre (about an hour each, open license, and Wiktionary gains them too), or synthesized speech from the readings
-  in `data/set.json`, labeled as synthetic and spot-checked by a native speaker.
+- **Hear each reading, in a person's voice.** The cards speak every reading now: twelve CC0 Cantonese recordings by
+  Luilui6666 (Lingua Libre, checked by ear), and the device's own voice, marked synthetic, for the rest. Still to
+  do: native Mandarin and Cantonese recordings of the other words through Lingua Libre, or a Mandarin syllable set
+  whose license is settled (hugolpz/audio-cmn states none).
 - **Check the studio's filament types in Bambu Studio.** A studio download now names each slot's Bambu line (Silk+,
   Matte, …) as well as its color. Still to check: that "Adapt Settings" (P1S to X2D) keeps them.
 - **Studio files for the X2D.** The studio's 3MFs carry a project block that opens on the original P1S and asks
