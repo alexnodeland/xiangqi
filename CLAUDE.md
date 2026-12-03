@@ -792,8 +792,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
       Take back by their icons. Its × leaves the result, Play again and Review the game in the context row.
     - **No prose on the page** (Alex, 2026-12-02: a move explains itself at a tap, and Learn teaches the notation):
       the score sheet is the moves alone. The ⋯ menu's foot holds two quiet links away from the game, How to read a
-      move (`learn-reading.html`) and About the computer (`sources.html#xqwlight`, the engine's notice in the Sources
-      page's credits); the game is kept for the tab, so it is there to come back to. The colophon's license line names
+      move (`learn-reading.html`) and About the computer (`sources.html#xqwlight`, the engine's entry in the Sources
+      page's thanks); the game is kept for the tab, so it is there to come back to. The colophon's license line names
       the GPL.
     - A game in progress is kept in sessionStorage `xq-play-game` (side, level, moves), so the bar's language switch
       carries it to the other page, and a finished one comes back as its ending.
@@ -1058,9 +1058,14 @@ site use the custom domain, and `tests/test_site.py` holds that.
   (`docs/sources.html`, its own `css/sources.css`; the site's bar with no page of it current, the 出處 mark over its
   h1, and every page's footer leads to it from its Source column), a
   bibliography of the same records: `refs.bibliography()` groups every source the footnotes cite by what it supports
-  (glyph forms, etymologies, readings, sayings, the model), each once per group, with its home, publisher, license
+  (glyph forms, etymologies, readings, sayings, recordings), each once per group, with its home, publisher, license
   where the site reuses its material and what it was used for, all from `refs.SOURCES` (the one place to add a source;
-  a footnote citing a source with no entry there fails the build). `just i18n` writes it into sources.html between its
+  a footnote citing a source with no entry there fails the build). **The last group is the thanks** (Alex, 2026-12-03:
+  "giving our thanks and naming sources in the same place"): each thing the set and the site are made with, named once
+  on the whole page with what it gave and its license (Josh-3D's model, LXGW WenKai, Noto, FreeCAD, XQWLight at its own
+  `#xqwlight`; the Commons tracings keep their one entry in Glyph forms, where the footnotes link), then the set's own
+  licenses (`refs.OWN`, `#licenses`) and the translators' line. A thanks entry may carry `more`, a sentence of HTML
+  for the links it needs. `tests/bar.test.mjs` holds each home to one appearance and every legal link to the page. `just i18n` writes it into sources.html between its
   two markers, each English text a unit of its own; every footnote record carries its entry's id (`bib`), and the
   footnote card links to it on the Sources page in its own language (`sources.html#src-…`, relative, so each language
   stays in its own). `tests/test_site.py` holds the page to what the generator writes.

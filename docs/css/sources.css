@@ -19,27 +19,35 @@
 .bib-t{display:block;margin-left:-1.7em;font:700 var(--fs-body)/1.35 var(--kai);color:var(--ink);text-decoration:underline;
   text-decoration-color:var(--edge);text-underline-offset:4px;transition:text-decoration-color var(--t-hand) var(--ease)}
 @media(hover:hover){.bib-t:hover{text-decoration-color:var(--ink)}}
-.bib-by{font-size:var(--fs-sm);color:var(--ink-soft)}
-.bib-lic{display:inline-block;margin-left:10px;font-size:12.5px;line-height:1;padding:4px 9px;border-radius:var(--r-pill);border:1px solid var(--edge);
+.bib-by{font-size:var(--fs-sm);color:var(--ink-soft);margin-right:10px}  /* (its pill, wrapped, starts under it) */
+.bib-lic{display:inline-block;font-size:12.5px;line-height:1;padding:4px 9px;border-radius:var(--r-pill);border:1px solid var(--edge);
   color:var(--ink-soft);vertical-align:1px}
 .bib-use{display:block;margin-top:3px;font-size:var(--fs-ui);line-height:1.5;color:var(--ink);max-width:62ch}
-/* an entry a footnote led to: its row lit on the tile */
-.bib-e:target{background:var(--ground-2);border-radius:var(--r-md);border-top-color:transparent;padding-right:12px}
+/* an entry a footnote (or Play's About the computer) led to: its row lit on the tile, which reaches a little past
+   the row on either side (12 px, less on a narrow phone, where it keeps 8 px of the gutter) so the title doesn't sit
+   on the tile's edge and nothing in the row moves */
+.bib-e:target{--bleed:min(12px,2.5vw);background:var(--ground-2);border-radius:var(--r-md);border-top-color:transparent;
+  margin-inline:calc(-1 * var(--bleed));padding-left:calc(1.7em + var(--bleed));padding-right:var(--bleed)}
 .bib-e:target + .bib-e{border-top-color:transparent}
 @media(min-width:1024px){
   .bib-g{grid-template-columns:repeat(9,minmax(0,1fr))}
   .bib-g h3,.bib-how{grid-column:1/4}
   .bib-g h3{grid-row:1}.bib-how{grid-row:2}
   .bib-list{grid-column:4/10;grid-row:1/span 3}}
-/* the credits: what the set is made with (once the footer's "Made with"), one quiet run of links, and the play page's
-   engine notice under it; on a wide screen both in the entries' columns, beside the heading */
-.credit-list{display:flex;flex-wrap:wrap;gap:2px 20px}
-@media(min-width:1024px){.credits .credit-list,.credits .credit-note{grid-column:4/10}.credits .credit-list{grid-row:1}.credits .credit-note{grid-row:2}}
-/* the licenses: a group of their own after the thanks, its heading at the left as every group's, its words beside it */
-.credits,.licenses{margin-top:clamp(40px,5vw,72px)}  /* the same rhythm as the groups above them */
-@media(min-width:1024px){.licenses .credit-note{grid-column:4/10;grid-row:1}}
-.credit-list a{color:var(--ink);text-underline-offset:3px;line-height:2}
-/* the play page's engine, its license and its source: the notice the play page carried */
-.credit-note{margin:0;max-width:66ch;color:var(--mute);font-size:var(--fs-sm)}
+/* the thanks, the last group (src/refs.py "credits"): each thing the set and the site are made with, once, as an entry
+   like every group's; then the set's own licenses, each what over its license as the entries hang, and the
+   translators' line, under a hairline after the list (on a wide screen in the heading's files, under its line) */
+.bib-own{border-top:1px solid var(--hairline);padding-top:14px;margin-top:6px}
+.bib-own h4{font:700 var(--fs-ui)/1.35 var(--kai);color:var(--ink);margin:0 0 6px;scroll-margin-top:90px}
+.bib-own dl{margin:0}
+.bib-own dt{font-size:var(--fs-sm);line-height:1.5;color:var(--ink-soft);margin-top:8px}
+.bib-own dd{margin:1px 0 0 calc(var(--fs-body) * 1.7);font-size:var(--fs-ui);line-height:1.5;color:var(--ink)}
+.bib-own a,.bib-use a{color:var(--ink);text-underline-offset:3px}
+/* an entry's second sentence (its "more", a unit of its own): a word space before it in English, none in Chinese */
+.bib-use > .t + .t:lang(en)::before{content:" "}
+.bib-note{margin:14px 0 0;font-size:var(--fs-sm);line-height:1.55;color:var(--mute)}
+@media(min-width:1024px){
+  .bib-g:has(.bib-own){grid-template-rows:auto auto 1fr}  /* the heading and its line tight, the licenses under them */
+  .bib-own{grid-column:1/4;grid-row:3;max-width:40ch;margin-top:18px}}
 /* the setting of the words (copy pass 2): prose never ends on one short word or a lone character */
-.bib-how,.bib-use,.credit-note{text-wrap:pretty}  /* (the lede is site.css's) */
+.bib-how,.bib-use,.bib-own dd,.bib-note{text-wrap:pretty}  /* (the lede is site.css's) */

@@ -215,8 +215,9 @@ def test_footnotes_cite_what_was_used():
 def test_sources_are_the_footnotes_own():
     """The Sources page is generated from the footnotes' own records (src/refs.py, written into sources.html by
     src/i18n.py): the page holds exactly what the generator writes, every link in it is a source's home from
-    refs.SOURCES, the remix's license is among them, and every source a footnote cites has its entry on each language's
-    page, which the footnote's card in the guide links to."""
+    refs.SOURCES (or a link a thanks entry or the set's own licenses carry), the remix's license is among them, and
+    every source a footnote cites has its entry on each language's page, which the footnote's card in the guide links
+    to."""
     import json
     import sys
 
@@ -230,9 +231,13 @@ def test_sources_are_the_footnotes_own():
     assert block == refs.bibliography_html(data), "sources.html's bibliography was edited by hand: run `just i18n`"
     for name in [d + p for d in ("", "zh-hant/", "zh-hans/", "yue/") for p in LEARN]:
         assert refs.BIB_START not in (DOCS / name).read_text(encoding="utf-8"), name
-    assert set(re.findall(r'href="([^"]+)"', block)) == {v["url"] for v in refs.SOURCES.values()}
-    model = next(v for (g, _), v in refs.SOURCES.items() if g == "model")
+    # every link is a source's home, or one a thanks entry's sentence or the set's own licenses carry
+    carried = "".join([v.get("more", "") for v in refs.SOURCES.values()] + [h for _, h in refs.OWN] + [refs.OWN_NOTE])
+    assert set(re.findall(r'href="([^"]+)"', block)) == ({v["url"] for v in refs.SOURCES.values()}
+                                                       | set(re.findall(r'href="([^"]+)"', carried)))
+    model = refs.SOURCES[("credits", "Josh-3D")]  # the remix's, in the thanks
     assert model["url"] == "https://makerworld.com/models/153096" and model["licence"].startswith("CC BY-NC-SA")
+    assert refs.GROUPS[-1][0] == "credits", "the thanks close the bibliography"
     site = json.loads((DOCS / "data" / "set.json").read_text(encoding="utf-8"))
     cited = [s for p in site["pieces"] for side in ("red", "black") for v in p[side]["refs"].values() for s in v]
     assert cited and all(s.get("bib") for s in cited)
