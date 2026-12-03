@@ -513,8 +513,8 @@ def test_play_page_loads_nothing_3d_until_it_is_chosen():
 def test_landing_page_tells_one_story():
     """The landing page (V2, one object): the brown head with 象 growing up on its scale of four stops, then the story
     in two halves around the river (楚河, 漢界, the nine files): Learn and Play, then Design and Build. Each half is a
-    stage holding the set (js/story.js) and its chapters, each chapter its words (a mark over a rubbing of a traced
-    form, a heading, a button to its page) and the span of the story it plays (Build's in two parts), the spans running
+    stage holding the set (js/story.js) and its chapters, each chapter its words (a mark, a heading, a button to its
+    page) and the span of the story it plays (Build's in two parts), the spans running
     on from 0 to 7 without a gap; each stage's stills are the states inside its spans, the story's first loaded with the
     page and the others named for later, every one on disk with its shadow's mask; and Build's hand on the chariot is
     there."""
@@ -560,7 +560,7 @@ def test_landing_page_tells_one_story():
         for ch in main.select("section.chapter"):
             words = ch.select_one(".ch-words")
             assert words.select_one(".head .say.mark") and words.select_one(".head h2"), (page, ch["id"])
-            assert words.select_one(".head svg.rub use")["href"].startswith("#f-"), (page, ch["id"])
+            assert not words.select_one(".rub"), (page, ch["id"])  # no rubbing beside the mark (Alex, 2026-12-03)
             assert [a["href"] for a in words.select("a.btn")] == [href[ch["id"]]], (page, ch["id"])
         assert soup.select_one("#build #handTurn") and soup.select_one("#build #handHint"), page
 
@@ -675,7 +675,7 @@ def test_story_closes_on_a_phone_as_on_a_wide_screen():
     room = (".story-b > .chapter:last-child{padding-bottom:calc(100lvh - var(--nav-h) - var(--stage-h)"
             " - clamp(24px,4vw,56px))}")
     assert room in phone and ".story-b{overflow-x:clip}" in phone
-    assert ".story-half .chapter .head .rub{display:none}" in phone
+    assert ".rub" not in css  # the chapters' rubbings are gone everywhere now (Alex, 2026-12-03)
     # a phone on its side keeps the words beside the stage, and its own room after them (a later rule, the same weight)
     side = "@media(min-width:1024px),(max-width:1023px) and (max-height:500px) and (orientation:landscape){"
     assert css.index(side) > at

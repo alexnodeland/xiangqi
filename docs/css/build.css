@@ -20,12 +20,9 @@
 /* the chapter breathes: more room before its close than the site's bands, and under the strip as Learn's chapters */
 .bprint,.bpause,.bcase{padding-block:clamp(30px,3.6vw,56px) clamp(64px,9vw,148px)}
 
-/* --- the head: the site's page head (site.css .phead), each chapter's own: its mark, and its rubbing large at the
-   slab's right, cropped by its edges (兵, the soldier, in oracle bone; 車, the chariot taken apart in the pauses, in oracle
-   bone; 象, the elephant that never crosses the river, in seal) -------------------------------------------------------- */
-.bhead{--rub-h:clamp(340px,46vw,640px);--rub-r:max(-6vw,-90px);--rub-b:-22%}
+/* --- the head: the site's page head (site.css .phead), each chapter's own: its mark ----------------------------------- */
 /* the slab's hairlines, as Learn's head has the board's: a piece cut through, as it stands on the bed, its pockets,
-   its axis, its height, and the two pauses running out across the slab, under the rubbing */
+   its axis, its height, and the two pauses running out across the slab */
 .bgrid{position:absolute;z-index:0;pointer-events:none;right:1%;top:calc(var(--nav-h) + 4%);width:min(52%,760px);height:auto;aspect-ratio:2600/1300}
 .bgrid :is(.bg-hair,.bg-dash,.bg-axis){fill:none;stroke:var(--face-rubbing);stroke-width:1;vector-effect:non-scaling-stroke}
 .bgrid .bg-dash{stroke-dasharray:6 6}

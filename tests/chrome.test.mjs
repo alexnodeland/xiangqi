@@ -382,8 +382,8 @@ test("every page says it draws its own light and dark, so a dark-mode extension 
   }
 });
 
-test("a rubbing or a drawing in a slab is a watermark: the watermark tokens, never a filament's color or an opacity", () => {
-  // every rule that paints a decorative layer (a rubbing, the Build head's drawing, Learn's head hairlines) paints it
+test("a drawing in a slab is a watermark: the watermark tokens, never a filament's color or an opacity", () => {
+  // every rule that paints a decorative layer (the Build head's drawing, Learn's head hairlines) paints it
   // in --rubbing (on the page) or --face-rubbing (on the slab), which design.js holds to 1.1-1.3:1 on what they lie on
   const css = readdirSync(new URL("../docs/css/", import.meta.url)).filter(f => f.endsWith(".css"))
     .map(f => [f, read("docs/css/" + f).replace(/\/\*[\s\S]*?\*\//g, "")]);
@@ -398,47 +398,24 @@ test("a rubbing or a drawing in a slab is a watermark: the watermark tokens, nev
       assert.doesNotMatch(m[2], /(^|;)\s*(opacity|fill-opacity|stroke-opacity)\s*:/, `${f}: ${m[1].trim()} fades a watermark`);
     }
   }
-  assert.ok(n >= 6, `${n} watermark paints`);
+  assert.ok(n >= 2, `${n} watermark paints`);
 });
 
-test("below 1024 px a page head's rubbing adds no height: beside the mark at the slab's top right, the drawing hidden", () => {
-  // Alex, 2026-12-02: a room at the slab's foot for the rubbing left a blank stretch under the buttons. The head is as
-  // tall as its words: nothing pads a page head for its rubbing, which is placed from the head's top (under the bar, to
-  // the mark's foot, 1.58em of a mark at display size) and cut by the slab's right edge; the Build head's drawing is
-  // hidden there. (The readability pass measures each head against main's, 320 to 428 px, in three languages.)
+test("no faint ancient character lies behind a head or a chapter: the rubbings are gone, and on a phone a head's drawing hides", () => {
+  // Alex, 2026-12-03: "Let's just get rid of that character shadow… It's just messy. It feels noisy. And there isn't a
+  // very good reason to have it." No page, in any language, draws one; no stylesheet places one; the page transition no
+  // longer names one. The landing page's 象, written through its scripts, is the one place the old forms are the subject
   const css = f => read("docs/css/" + f).replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const f of readdirSync(new URL("../docs/css/", import.meta.url)).filter(f => f.endsWith(".css"))) {
+    assert.doesNotMatch(css(f), /\.rub\b|--rub-/, f);
+    assert.doesNotMatch(css(f), /\.dock-art\b/, f);
+  }
+  for (const d of ["", "zh-hant/", "zh-hans/", "yue/"]) {
+    for (const f of readdirSync(new URL(`../docs/${d}`, import.meta.url)).filter(f => f.endsWith(".html"))) {
+      assert.doesNotMatch(read(`docs/${d}${f}`), /class="rub"|class="dock-art"/, `${d}${f}`);
+    }
+  }
+  assert.doesNotMatch(read("docs/js/bar.js").match(/const HEAD_PARTS = "[^"]*"/)[0], /\.rub\b/);
   const media = (text, q) => [...text.matchAll(/@media\(([^)]*)\)\{((?:[^{}]|\{[^{}]*\})*)\}/g)].filter(m => m[1] === q).map(m => m[2]).join("");
-  const site = css("site.css"), phone = media(site, "max-width:1023px");
-  for (const f of readdirSync(new URL("../docs/css/", import.meta.url)).filter(f => f.endsWith(".css"))) {
-    assert.doesNotMatch(css(f), /--rub-room/, f);
-    for (const m of css(f).matchAll(/([^{}]*\.phead[^{}]*)\{([^{}]*)\}/g)) {
-      if (/:has\([^)]*\.rub/.test(m[1])) assert.doesNotMatch(m[2], /padding/, `${f}: ${m[1].trim()} pads a head for its rubbing`);
-    }
-  }
-  const rule = phone.match(/\.phead > \.rub,\.phead > \.wrap > \.rub\{([^}]*)\}/);
-  assert.ok(rule, "the phone rule for a head's rubbing");
-  assert.match(rule[1], /right:-[\d.]+em/); assert.match(rule[1], /height:calc\(1\.58em \+ var\(--band-top\) - 10px\)/);
-  assert.match(phone, /\.phead > \.rub\{top:calc\(var\(--nav-h\) \+ 10px\)\}/);
-  assert.match(phone, /\.phead > \.wrap > \.rub\{top:calc\(10px - var\(--band-top\)\)\}/);
   assert.match(media(css("build.css"), "max-width:1023px"), /\.bgrid\{display:none\}/);
-});
-
-test("a chapter's rubbing lies wholly inside its chapter: cut only by an outer edge, never by a flat line mid-page", () => {
-  // Alex, 2026-12-02 (iPhone, home): Play's ancient 將 was cut by a flat line at its chapter's top until it scrolled
-  // under the stage. Outside a page head (whose rubbing the slab's own rounded edge may cut), no rule places a rubbing
-  // above or below its box: no negative top or bottom, no transform. (The readability pass checks every rubbing's ink
-  // against its clipping box in the browser, every page, 320 to 1440 px, three languages.)
-  const HEADS = /\.(phead|lhead|bhead|cphead|srchead|shead)\b/;
-  let n = 0;
-  for (const f of readdirSync(new URL("../docs/css/", import.meta.url)).filter(f => f.endsWith(".css"))) {
-    const text = read("docs/css/" + f).replace(/\/\*[\s\S]*?\*\//g, "");
-    for (const m of text.matchAll(/([^{}]*\.rub\b[^{}]*)\{([^{}]*)\}/g)) {
-      const sel = m[1].trim().split(",").filter(s => /\.rub\b/.test(s) && !HEADS.test(s));
-      if (!sel.length) continue;
-      n++;
-      assert.doesNotMatch(m[2], /(^|;)\s*(top|bottom)\s*:\s*(-|calc\(\s*-)/, `${f}: ${sel.join(",")} rises out of its box`);
-      assert.doesNotMatch(m[2], /(^|;)\s*transform\s*:/, `${f}: ${sel.join(",")} is moved by a transform`);
-    }
-  }
-  assert.ok(n >= 5, `${n} chapter and panel rubbing rules`);
 });

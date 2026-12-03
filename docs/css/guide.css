@@ -4,15 +4,12 @@
    scoped to Learn's own classes). Tokens, type, the bar, the footer, the buttons, the slab, the strip (the rail laid on
    its side), the one toggle and the position marks come from site.css. */
 
-/* --- the head: the site's page head (site.css .phead), each chapter's own: its mark, and its rubbing (the oldest form
-   of the chapter's piece: 將 in seal, 車 in oracle bone, 炮 in seal, 兵 and 馬 in oracle bone) rising at the slab's right,
-   past the words, and cut by the slab's edge (under 1024 px beside the mark at its top right), and the playing face
-   entering from the slab's edge in hairlines */
-.lhead{--rub-h:clamp(360px,50vw,720px);--rub-r:4%;--rub-t:-5%}
+/* --- the head: the site's page head (site.css .phead), each chapter's own: its mark, and the playing face entering
+   from the slab's edge in hairlines */
 .lgrid{display:none}
 /* the board's hairlines: from 1024 px, where the words keep to the left, from the bar's foot to the slab's, never
    under the bar or a word */
-@media(min-width:1024px){.lhead{--rub-h:clamp(360px,38vw,720px);--rub-r:-4%}
+@media(min-width:1024px){
   .lgrid{display:block;position:absolute;z-index:-2;right:-80px;top:calc(-1 * var(--band-top));height:calc(100% + var(--band-top) + var(--band-y));width:auto;aspect-ratio:600/900}
   .lgrid path{fill:none;stroke:var(--face-rubbing);stroke-width:1;vector-effect:non-scaling-stroke}}
 

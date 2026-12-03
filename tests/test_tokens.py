@@ -51,7 +51,9 @@ def test_every_token_is_used():
     files = [*CSS.glob("*.css"), *(DOCS / "js").glob("*.js"), *DOCS.glob("*.html")]
     corpus = "".join(p.read_text(encoding="utf-8") for p in files)
     unused = [n for n in names if not re.search(r"var\(--%s[,)]" % re.escape(n), corpus)]
-    assert not unused, "tokens nothing draws: %s" % unused
+    # --rubbing, the page's watermark tone, lost its last drawing when the rubbings went (Alex, 2026-12-03); it stays,
+    # because design.js still holds every writing color to read over it, and dropping that would shift saved designs
+    assert not [n for n in unused if n != "rubbing"], "tokens nothing draws: %s" % unused
 
 
 def test_one_scale_of_radii_and_shadows():

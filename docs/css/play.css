@@ -98,9 +98,6 @@
 .play-band .play-title h1{font-size:clamp(20px,1.9vw,26px);line-height:1.2;margin:0 0 2px;white-space:nowrap}
 .lede{margin:0;font-size:var(--fs-ui);line-height:1.5;color:var(--ink);max-width:44ch;align-self:start;padding-top:4px}
 .lede[hidden],.pre-act[hidden]{display:none}
-.dock-art{display:none;position:relative;overflow:clip;pointer-events:none}
-/* (its rubbing whole inside the zone: a rubbing is cut only by an outer edge, never by a flat line mid-page) */
-.dock-art .rub{left:0;top:0;width:100%;height:100%;fill:var(--rubbing)}
 /* before a game: the choices' control (the side's disc, side and level, a chevron) and Start, one row */
 .pre-act{display:flex;align-items:center;gap:10px;min-width:0}
 .setup-btn{flex:1;min-width:0;display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 14px 0 12px;border:1.5px solid var(--edge);
@@ -548,7 +545,7 @@ a.mi{text-decoration:none}
   .game .record .moves{max-height:none;flex:1;min-height:0}
 }
 /* beside a wide board: the board as tall as the stage at the left (what each side has taken stacked down its left
-   edge), and at its right a column: the title at the top, a quiet middle (a rubbing of 將, where the score sheet, the
+   edge), and at its right a column: the title at the top, a quiet middle (where the score sheet, the
    choices, a card, a note or the review appear), and at its foot by the reader's end of the board the context row,
    whose move, the buttons and the tools */
 @media(min-width:901px) and (min-height:521px),(min-width:1101px){
@@ -559,8 +556,6 @@ a.mi{text-decoration:none}
     grid-template-areas:"board title" "board dock" "board ctx" "board turn" "board act" "board tools"}
   .board-slot{height:var(--slot-h);padding-left:var(--tk-col);place-items:start}
   .play-title{align-self:start;padding-top:2px}
-  .dock-art{display:block;grid-area:dock;align-self:stretch}
-  .game.on .dock-art{opacity:.6}
   .lede{align-self:end}
   /* the tray spans the middle and the context row: its home at the foot, a view over the whole of both */
   .tray{grid-column:2;grid-row:2 / 4;position:relative;height:auto;display:grid;align-content:end;pointer-events:none}

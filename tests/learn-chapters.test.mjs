@@ -124,13 +124,14 @@ for (const [book, { pages, names, hook, extra, after, bar }] of Object.entries(B
   for (const d of LANGS) {
     pages.forEach((page, i) => {
       const html = read(`docs/${d}${page}`);
-      // its own head: the face slab with the mark at display size and its rubbing, the title, the lede; one mark at
+      // its own head: the face slab with the mark at display size, the title, the lede (no rubbing: Alex, 2026-12-03); one mark at
       // display size on the page (Table talk's mark is its two words, a line each: the site's lines, site.css .tc-readings)
       const start = html.indexOf(`<section class="band brown phead slab top ${hook}"`), head = html.slice(start, html.indexOf("</section>", start));
       assert.ok(start > 0, `${d}${page}: the head`);
       const mark = page === "learn-talk.html" ? 'class="tc-readings tc-words mark disp' : 'class="say mark disp';
-      for (const part of [mark, 'class="rub"', "<h1>", 'class="lede"']) assert.ok(head.includes(part), `${d}${page}: ${part}`);
+      for (const part of [mark, "<h1>", 'class="lede"']) assert.ok(head.includes(part), `${d}${page}: ${part}`);
       assert.equal((html.match(/class="(?:say|tc-readings tc-words) mark disp/g) || []).length, 1, `${d}${page}: one display mark`);
+      assert.ok(!head.includes('class="rub"'), `${d}${page}: no rubbing`);
       // the strip, right under the head: the chapters in order and the extra page, this one marked
       // (the Chinese pages are written by BeautifulSoup, which puts an element's attributes in its own order)
       const at = html.search(/<nav [^>]*class="rail strip"/), strip = html.slice(at, html.indexOf("</nav>", at));

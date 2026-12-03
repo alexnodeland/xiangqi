@@ -481,32 +481,17 @@ p{max-width:66ch}
 @media(max-width:560px){.lnext .btns{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
   .lnext .btn{justify-content:center}.lnext .ln-next{margin-left:0}}
 
-/* --- the page head, one pattern: the face slab running up under the bar, the page's mark at display size over its
-   rubbing, the title and the lede, then a status and buttons where the page has them (Learn, Build, Sources, the rules
+/* --- the page head, one pattern: the face slab running up under the bar, the page's mark at display size, the title
+   and the lede, then a status and buttons where the page has them (Learn, Build, Sources, the rules
    card, 404; the landing page's head is the same slab with 象 growing up in it, and the studio's sets the same parts
-   compact, its mark beside the title, so the set is in the first screen). A rubbing is a chapter's or a head's
-   character in its oldest form, at monumental size, in the ground's own tone and cropped by an edge, like a rubbing
-   seen close up (docs/data/forms.svg, src/forms.py); each page places its own (--rub-h its height, --rub-r and
-   --rub-t or --rub-b its place), in the words' box or the slab's. On a wide screen the words keep to the first six
+   compact, its mark beside the title, so the set is in the first screen). No faint ancient character lies behind a
+   head or a chapter any more (Alex, 2026-12-03: "messy… noisy… there isn't a very good reason to have it"); the landing
+   page's 象, written through its scripts, is the one place the old forms are the subject. On a wide screen the words keep to the first six
    of the nine files (.ph-words), and the slab is the bottom of the head by one band's space ------------------------ */
 .phead,.chapter{position:relative;overflow:clip}
 .say.disp{font-size:var(--fs-disp);margin-left:-.04em}
-.rub{position:absolute;z-index:0;height:var(--rub-h,64vh);width:auto;aspect-ratio:1;fill:var(--rubbing);pointer-events:none}
-.brown .rub{fill:var(--face-rubbing)}
 .phead > .wrap:not(.hero){position:relative;z-index:1}
-.phead .rub{right:var(--rub-r,auto);top:var(--rub-t,auto);bottom:var(--rub-b,auto)}
-.phead .wrap .rub{z-index:-1}  /* a rubbing in the words' box lies under them */
 .phead .head{margin:0;gap:clamp(6px,1vw,14px)}
-/* below 1024 px a head's words run the slab's width, so its rubbing sits beside the mark at the slab's top right: from
-   just under the bar to the foot of the mark (a mark is 2.14em wide and 1.58em tall at its size, in every language), so
-   the bar, the readings, the title and every word below are clear of it, and the slab's right edge cuts it like a
-   rubbing. The slab is no taller than its words (Alex, 2026-12-02: the rubbing under the note and the buttons, and then
-   no blank room for it at the foot) */
-@media(max-width:1023px){
-  .phead > .rub,.phead > .wrap > .rub{font-size:var(--fs-disp);left:auto;bottom:auto;right:-.3em;height:calc(1.58em + var(--band-top) - 10px)}
-  .phead > .rub{top:calc(var(--nav-h) + 10px)}
-  .phead > .wrap > .rub{top:calc(10px - var(--band-top))}
-}
 .phead h1{font:400 var(--fs-title)/1.06 var(--kai);color:var(--on-face);max-width:12em}
 .phead .lede{max-width:54ch;margin:clamp(14px,1.8vw,22px) 0 0;color:var(--on-face-prose)}
 .phead .status{margin-top:clamp(14px,1.8vw,22px)}
@@ -534,8 +519,8 @@ p{max-width:66ch}
 .phead :is(.say,.tc-readings).mark.disp{view-transition-name:xq-mark}
 .phead h1{view-transition-name:xq-title}
 .phead .lede{view-transition-name:xq-lede}.phead .status{view-transition-name:xq-status}.phead .btns{view-transition-name:xq-btns}
-.phead .rub,.phead .lin-box{view-transition-name:xq-rub}
-:root:has(:target) :is(.phead.slab,.phead :is(.say,.tc-readings).mark.disp,.phead h1,.phead .lede,.phead .status,.phead .btns,.phead .rub,.phead .lin-box,.rail.strip){view-transition-name:none}
+.phead .lin-box{view-transition-name:xq-rub}
+:root:has(:target) :is(.phead.slab,.phead :is(.say,.tc-readings).mark.disp,.phead h1,.phead .lede,.phead .status,.phead .btns,.phead .lin-box,.rail.strip){view-transition-name:none}
 ::view-transition-group(*){animation-duration:.3s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}
 /* words keep their size as they go over (only the slab and the rubbing grow or shrink): each image at its own size */
@@ -724,11 +709,7 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
 .ch-body .xq-note{order:5}
 .chapter .say.mark.disp{color:var(--mark)}
 @media(max-width:640px){.pm{--pm-g:5px;--pm-a:10px}}
-/* the rubbing: the chapter's character in its oldest form, beside its mark at the mark's height (a mark is two
-   characters, 2.14em at its size, in every language), so it never lies under a reading, the heading or the words, and
-   the page's edge may cut it (Alex, 2026-12-02: a rubbing under the readings made them hard to read) */
-.chapter > .wrap{position:relative;z-index:0}  /* the rubbings lie under everything in it */
-.chapter .head .rub{z-index:-1;font-size:var(--fs-disp);height:1.6em;left:2.26em;top:0}
+.chapter > .wrap{position:relative;z-index:0}
 @media(min-width:1024px){
   .chapter .g9{display:grid;gap:0 var(--gut);align-items:start}
   .ch-words,.ch-body{display:block}
@@ -867,10 +848,6 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
   .story-half .head{flex-direction:row;align-items:flex-end;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px}
   .story-half .head h2{font-size:clamp(26px,7.4vw,32px);margin:0 0 .12em}
   .story-half .chapter .say.mark.disp{font-size:var(--mark-fs)}
-  /* no rubbing here: the heading sits beside the mark, and the band left above it held one a character high, which under
-     the stage's fade read as a smudge, not a rubbing (Alex, 2026-12-02, his iPhone). The stage is the chapters' one
-     picture on a phone */
-  .story-half .chapter .head .rub{display:none}
   /* the close (js/story.js closing(), as on a wide screen): Build's words play their parts held under the stage, then
      leave under its fade as every chapter's do, with room to go: the window less the bar, the stage and the colophon's
      margin, so the colophon's top comes into view as their last line reaches the stage's foot, and they have dissolved

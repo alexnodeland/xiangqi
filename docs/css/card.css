@@ -4,9 +4,6 @@
    (2.664cqw of a side's width is 7.4 pt of 98 mm); on a phone the card keeps a readable size and grows taller
    instead. Paper colors in both themes: it is a picture of the print. The page's own chrome (its head, the print
    button, the labels) is the token contract's, site.css's */
-/* the head: the site's page head (site.css .phead), its rubbing (將 in seal script) large at the slab's right, cropped by
-   its edges */
-.cphead{--rub-h:clamp(300px,40vw,560px);--rub-r:max(-5vw,-80px);--rub-b:-24%}
 .cardtools{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
 .cardtools p{margin:0;max-width:56ch;color:var(--ink-soft);font-size:var(--fs-ui)}
 .cardnote{margin:clamp(28px,4vw,48px) 0 0;font:400 var(--fs-ui)/1.4 var(--kai);color:var(--ink-soft)}

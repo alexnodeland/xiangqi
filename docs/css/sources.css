@@ -1,9 +1,7 @@
 /* The Sources page's own parts (docs/sources.html); tokens, type, bar, footer, buttons and the slab come from site.css.
    The bibliography is written by src/refs.py (just i18n). */
 
-/* --- the head: the site's page head (site.css .phead), the page's mark 出處 over its rubbing (車 in bronze) rising behind
-   the title and cut by the slab's edge */
-.srchead{--rub-h:clamp(400px,52vw,760px);--rub-r:-12%;--rub-t:0px}
+/* --- the head: the site's page head (site.css .phead), the page's mark 出處 */
 
 /* --- the bibliography, one list (Alex, 2026-12-03: "one continuous section… clean and parsable"): how each kind of
    fact was checked, a short preface on the board's first three files; then every source once, on the other six, under
