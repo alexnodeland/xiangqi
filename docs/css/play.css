@@ -261,12 +261,15 @@ button.nt{border:0;background:none;color:inherit;padding:2px 4px;margin:-2px -4p
 .play-field.is3d .play-hits button:focus-visible{outline:none;background:transparent}
 .load3d{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:6px 14px;border-radius:var(--r-pill);
   background:var(--veil-strong);color:var(--on-face);font:700 var(--fs-sm)/1.2 var(--kai);white-space:nowrap;pointer-events:none}
-.view-home{position:absolute;z-index:5;right:6px;top:6px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line-50);
-  background:var(--veil);color:var(--on-face);display:grid;place-items:center;cursor:pointer;padding:0}
-.play-field .view-home svg{position:static;width:18px;height:18px}
-@media(hover:hover){.view-home:hover{background:var(--veil-strong)}}
-.view-home:active{background:var(--veil-strong)}
-.view-home:focus-visible{outline:3px solid var(--focus-on-dark);outline-offset:2px}
+/* the 3D view's way home: the site's round button (site.css .round-btn) on the page's own ground, as the landing
+   page's set-in-hand buttons are (.hands .round-btn), so it takes the reader's colors with the rest (it was a fixed
+   dark veil under the face's ink, gray and blue-on-gray in a blue design: Alex, 2026-12-03) */
+.view-home{position:absolute;z-index:5;right:6px;top:6px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--btn-edge);
+  background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;
+  transition:border-color var(--t-hand) var(--ease)}
+.play-field .view-home svg{position:static;width:20px;height:20px}
+@media(hover:hover){.view-home:hover{border-color:var(--bronze)}}
+.view-home:active{border-color:var(--bronze)}
 .view-home[hidden],.load3d[hidden]{display:none}
 
 /* --- the advisor (js/advisor.js) ------------------------------------------------------------------------------------

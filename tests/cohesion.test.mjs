@@ -110,3 +110,13 @@ test("Play's popovers never scroll inside themselves, and the piece looked at op
     "the card's character opens the character card");
   assert.match(css, /\.hud-ctx \.ctx-pc\{display:inline-flex;/);
 });
+
+// Alex, 2026-12-03: "The coloring of the home button looks wrong here": the 3D view's way home was a fixed dark veil
+// under the face's ink, gray with a blue house in a blue design. It is the site's round button on the page's ground
+test("the 3D view's home button is the site's round button, in the reader's colors", () => {
+  const css = read("docs/css/play.css"), rule = (css.match(/\n\.view-home\{[^}]*\}/) || [""])[0];
+  assert.match(rule, /border:1\.5px solid var\(--btn-edge\)/);
+  assert.match(rule, /background:var\(--bg\)/);
+  assert.match(rule, /color:var\(--ink\)/);
+  assert.doesNotMatch(css, /\.view-home[^{]*\{[^}]*(--veil|--on-face)/, "no fixed veil, no face ink: the button sits on the ground");
+});
