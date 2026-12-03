@@ -32,10 +32,12 @@ const BRONZE = 0xdcb873, CREAM = 0xefe4cf, DARK = 0x2e1a0a, WHITE = 0xffffff;
 
 /**
  * The 3D board in `el`; resolves once the models are in. root: the site's root path. onTap(x, y): a tap's point, or
- * (null, null) for a tap on the model that is on no point (between them, on the frame) or off it.
+ * (null, null) for a tap on the model that is on no point (between them, on the frame) or off it. onPress(x, y, e),
+ * onPressMove(e), onPressEnd(up): a press as it goes, for a hold (play.js pressAt): its point (or null), the pointer
+ * moving, and let go (up) or lost.
  * onFrame(): after each frame drawn, for what the page lays over the board (the advisor's note, a line's numbers).
  */
-export async function start(el, { root = "", onTap, onProgress = () => {}, onFrame = () => {}, reduced = false }) {
+export async function start(el, { root = "", onTap, onPress = () => {}, onPressMove = () => {}, onPressEnd = () => {}, onProgress = () => {}, onFrame = () => {}, reduced = false }) {
   if (!webgl()) throw new Error("webgl");
   // the reader's studio design, as every page shows it (js/design.js): none, or "Show the original", is the studio's
   // first theme; read again whenever it changes (in the studio in another tab, or the note's switch)
@@ -229,15 +231,23 @@ export async function start(el, { root = "", onTap, onProgress = () => {}, onFra
   // --- a tap --------------------------------------------------------------------------------------------------------
   let press = null, pieces = [];
   const ray = new THREE.Raycaster();
-  canvas.addEventListener("pointerdown", e => { press = { id: e.pointerId, x: e.clientX, y: e.clientY, turned: false }; });
-  canvas.addEventListener("pointercancel", () => { press = null; });
+  const pointAt = e => {
+    const r = canvas.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
+    return tapPoint(ray.ray.origin, ray.ray.direction, pieces);
+  };
+  canvas.addEventListener("pointerdown", e => {
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, turned: false };
+    if (e.button === 0 && !flying) { const hit = pointAt(e); onPress(hit ? hit.x : null, hit ? hit.y : null, e); }
+  });
+  canvas.addEventListener("pointermove", e => { if (press && press.id === e.pointerId) onPressMove(e); });
+  canvas.addEventListener("pointercancel", () => { press = null; onPressEnd(false); });
   canvas.addEventListener("pointerup", e => {
     const p = press;
     press = null;
+    onPressEnd(true);
     if (!p || flying || p.id !== e.pointerId || p.turned || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 8) return;
-    const r = canvas.getBoundingClientRect();
-    ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
-    const hit = tapPoint(ray.ray.origin, ray.ray.direction, pieces);
+    const hit = pointAt(e);
     onTap(hit ? hit.x : null, hit ? hit.y : null);
   });
 

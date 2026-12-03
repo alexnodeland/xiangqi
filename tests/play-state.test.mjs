@@ -1,12 +1,13 @@
-// docs/js/play-state.js: what a tap on the play page's board does, where any piece can go, how a move reads out and
-// what one close does. `node --test "tests/*.test.mjs"`.
+// docs/js/play-state.js: what a tap on the play page's board does, where any piece can go, and what a piece's card
+// says. `node --test "tests/*.test.mjs"`.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { closing, focusAfter, hinted, look, readings, tap, trayClose, trayOpen, wordsFor } from "../docs/js/play-state.js";
+import { HOLD, SLOP, card, closing, focusAfter, hinted, look, press, readings, tap, trayClose, trayOpen, wordsFor } from "../docs/js/play-state.js";
 import { allMoves, current, legal, move, newGame, notation, notationParts, opening, outcome, pieceAt, takeBack, toMove } from "../docs/js/moves.js";
 
 const DATA = JSON.parse(readFileSync(new URL("../docs/data/set.json", import.meta.url), "utf8"));
+const GUIDE = JSON.parse(readFileSync(new URL("../docs/data/move-guide.json", import.meta.url), "utf8"));
 const seeded = seed => () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 const key = m => `${m.x},${m.y}`;
 
@@ -55,11 +56,44 @@ test("a tap off the points (between them, on the frame, or off the 3D model's po
   const play3d = readFileSync(new URL("../docs/js/play3d.js", import.meta.url), "utf8");
   assert.match(play, /let b = e\.target\.closest\("button"\);\n  if \(!b\) \{ if \(e\.detail > 0\) offPoint\(\); return; \}/);
   assert.match(play3d, /onTap\(hit \? hit\.x : null, hit \? hit\.y : null\);/, "the model says a tap on no point too");
-  assert.match(play, /onTap: \(x, y\) => \(x == null \? offPoint\(\) : choose\(x, y, false\)\)/);
+  assert.match(play, /onTap: \(x, y\) => \{ if \(swallowed\(\)\) return; if \(x == null\) offPoint\(\); else choose\(x, y, false\); \}/);
   // and offPoint() only closes or puts down: it never plays or lifts
   const off = play.slice(play.indexOf("function offPoint()"), play.indexOf("function tellChoice("));
   assert.doesNotMatch(off, /yours\(|tap\(|selected = \{/);
   assert.match(off, /if \(view\) \{ closeOne\(\); return; \}\n  if \(!selected\) return;/);
+});
+
+test("a press held on a piece opens its card and does nothing else; let go sooner, it's a tap; moved, it's no hold", () => {
+  const run = evs => { let st = null; return evs.map(ev => { const r = press(st, ev); st = r.state; return r.act; }); };
+  const down = (piece = true) => ({ type: "down", x: 1, y: 9, piece, at: [100, 500], t: 0 });
+  assert.equal(HOLD, 450);
+  // held still for the hold: the ring, then the card, and the tap that follows it is swallowed (no lift, no move)
+  assert.deepEqual(run([down(), { type: "move", at: [103, 504] }, { type: "time", t: HOLD }, { type: "up" }]), ["ring", null, "card", "swallow"]);
+  // let go sooner: the tap it always was (it lifts or puts down: tap())
+  assert.deepEqual(run([down(), { type: "time", t: HOLD - 200 }, { type: "up" }]), ["ring", null, "tap"]);
+  assert.deepEqual(run([down(), { type: "up" }]), ["ring", "tap"]);
+  // the finger moves more than a few px: the hold is off, and it never opens the card
+  assert.deepEqual(run([down(), { type: "move", at: [100 + SLOP + 1, 500] }, { type: "time", t: HOLD }, { type: "up" }]), ["ring", "drop", null, "tap"]);
+  // lost (a scroll took it): off, and once the card is open, the end is swallowed whatever ends it
+  assert.deepEqual(run([down(), { type: "cancel" }]), ["ring", "drop"]);
+  assert.deepEqual(run([down(), { type: "time", t: HOLD }, { type: "cancel" }]), ["ring", "card", "swallow"]);
+  // a moving finger after the card opened changes nothing
+  assert.deepEqual(run([down(), { type: "time", t: HOLD }, { type: "move", at: [300, 300] }, { type: "up" }]), ["ring", "card", null, "swallow"]);
+  // a press on an empty point is no hold at all: its tap goes on
+  assert.deepEqual(run([down(false), { type: "time", t: HOLD }, { type: "up" }]), [null, null, "tap"]);
+  // play.js: the card opens and nothing else; the tap after a hold is swallowed, on the board and the model alike
+  const play = readFileSync(new URL("../docs/js/play.js", import.meta.url), "utf8");
+  const ctl = play.slice(play.indexOf("function pressEv(ev)"), play.indexOf("function swallowed()"));
+  assert.match(ctl, /\} else if \(r\.act === "card"\) \{\n    ring\(\)\.hidden = true;\n    const p = pieceAt\(current\(game\), was\.x, was\.y\);\n    if \(p\) openCard\(p\);\n  \}/);
+  assert.doesNotMatch(ctl, /selected =|yours\(|choose\(|tap\(/, "a hold never lifts, puts down or plays");
+  assert.match(play, /function onTap\(e\) \{\n  if \(swallowed\(\)\) return;/);
+  assert.match(play, /document\.addEventListener\("click", e => \{ if \(swallowed\(\)\) \{ e\.stopPropagation\(\); e\.preventDefault\(\); \} \}, true\);/,
+    "the click that ends a hold is caught wherever it lands (the card may open under the finger)");
+  assert.match(play, /onPress: \(x, y, e\) => \{ if \(x != null\) pressAt\(x, y, e\); \}/);
+  // the keyboard's hold: i or Shift+Enter on a piece
+  assert.match(play, /if \(\(e\.key === "i" \|\| e\.key === "I" \|\| \(e\.key === "Enter" && e\.shiftKey\)\) && started/);
+  // and the board takes the long press as its own: no callout, no selection
+  assert.match(readFileSync(new URL("../docs/css/play.css", import.meta.url), "utf8"), /\.play-field\{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none\}/);
 });
 
 test("taps on the computer's pieces: shown at any time, never played", () => {
@@ -102,6 +136,27 @@ test("a hint is one tap away: its point plays it, and nothing stale stands in th
   const back = takeBack(g, 2);
   assert.equal(pieceAt(current(back), 1, 9).kind, "horse");
   assert.equal(tap(none, 2, 7, env(back)).play, null);
+});
+
+test("each card says what data/set.json says of that piece and side, in each language", () => {
+  const zh = (o, f, l) => (l === "zh-Hans" && o[f + "_zh_hans"]) || (l === "yue-Hant" && o[f + "_yue"]) ||
+    ((l === "zh-Hant" || l === "yue-Hant") && o[f + "_zh"]) || o[f];
+  for (const p of DATA.pieces) for (const side of ["red", "black"]) for (const lang of ["en", "zh-Hant", "zh-Hans", "yue-Hant"]) {
+    const c = card(DATA, GUIDE, side, p.id, lang), d = p[side], what = `${side} ${p.id} ${lang}`;
+    assert.equal(c.char, lang === "zh-Hans" ? d.simp : d.trad, what);
+    assert.equal(c.pinyin, d.pinyin, what);
+    assert.equal(c.jyutping, d.jyutping, what);
+    assert.equal(c.top, zh(d, "top", lang), what);
+    assert.ok(zh(d, "story", lang).startsWith(c.story) && c.story.length > 10, what);
+    assert.equal(c.rule, zh(p, "rule", lang), what);
+    assert.equal(c.guide.id, p.id, what);
+    assert.equal(!!c.saying, p.id === "horse" || p.id === "elephant", what);
+  }
+  // the sides differ where the set does: 俥 and 車, 帥 and 將, 兵 and 卒
+  assert.deepEqual(["chariot", "general", "soldier"].map(k => [card(DATA, GUIDE, "red", k, "en").char, card(DATA, GUIDE, "black", k, "en").char]),
+    [["俥", "車"], ["帥", "將"], ["兵", "卒"]]);
+  assert.equal(card(DATA, GUIDE, "black", "horse", "en").saying.text, "馬走日");
+  assert.equal(card(DATA, GUIDE, "red", "elephant", "zh-Hans").saying.text, "象走田");
 });
 
 test("every move reads out: one pinyin and one Jyutping a character, in both scripts, and the last number's meaning", () => {

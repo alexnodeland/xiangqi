@@ -663,8 +663,21 @@ site use the custom domain, and `tests/test_site.py` holds that.
       gaps between the points' buttons, the frame, or in 3D any place off the points (play.js `offPoint()`, play3d.js
       `onTap` with no point). Escape puts it down once nothing else is open (play-state.js `closing()`'s last step), and
       the keyboard's Enter or Space on it does the same as a tap.
-    - The piece's own card, which a second tap opened, left with that tap. The piece's one card is now the character
-      card, from its name in the context row.
+    - **Press and hold** a piece, either side, lifted or not, for 450 ms: its card opens (play-state.js `press()`,
+      `HOLD`; play.js `pressAt()`). The card shows its top, its name and its character with readings, the top's
+      story, the lid's diagram, the saying, the rule and a guide link (Alex, 2026-12-02: "I didn't want to lose the
+      piece card… maybe press and hold gives the piece card").
+      - While the press is held, a quiet ring fills round the piece (`.hold-ring`, shown once a tap would be over).
+        Let go sooner and it's the tap it always was; move the finger more than 8 px and the hold is off.
+      - A hold never lifts, puts down or plays: the tap that ends it is swallowed.
+      - The mouse holds the same way. In 3D the model reports its presses (play3d.js `onPress`).
+      - The board takes the long press as its own: no callout, selection or magnifier (play.css, on the board alone),
+        and no context menu.
+      - The keyboard's hold is i or Shift+Enter on a piece. The context row's name with its ⓘ, or its top, opens the
+        same card: the way to it without knowing the gesture.
+      - The card's own character (`.pc-char`, an `.xc`) opens the character card over it (js/charcard.js), with focus
+        back. So the path is one: name or hold → the piece's card → its character.
+      - The board's marks (the ?) say it in a line: "Hold a piece to read about it."
     - A hint arrives with its piece shown and its point in bronze, one tap or Play it away. The reader's first tap on
       the hint's piece picks it up rather than putting it down (play-state.js `hinted()`). Put down, it takes the hint
       with it.
@@ -673,19 +686,21 @@ site use the custom domain, and `tests/test_site.py` holds that.
     the end; the last move as a chip that reads it out) and the context row (`#hud-ctx`, in a box of a fixed height so
     the board never moves: one thing at a time, two short lines at most, worked out from the state each time by
     `ctxState()`: the advisor's note, a hint (Play it, the move, its purpose in a line, Why), the piece looked at (its
-    top, name, moves, what it attacks; the name, with a quiet ⓘ, is a button to the piece's character card, js/charcard.js,
-    Learn's well floor, and its top opens the same: `.ctx-pc`, the row staying under the card), a passing word, check
+    top, name, moves, what it attacks; the name, with a quiet ⓘ, is a button to the piece's card, whose character opens
+    the character card, and its top opens the same: `.ctx-pc`, the row staying under the card), a passing word, check
     (將軍 with readings, Answer the check, How), the review's
     verdict on the reader's last move, the result (將死 / 困斃 / 長將 / 和棋 with readings, Review the game). A warning
     takes the row from a verdict, which comes back when it's closed; an idea waits while a verdict or check is up. **The board
     does the pointing:** squares in words and the long sentences go only to the visually hidden live region
-    (`#tray-live`, `announce()` joins a frame's sentences), which still says every sentence it did. A read-out, a line,
-    the whole of a hint or a note lie over the context row; a taller one opens as a sheet below, never past the
+    (`#tray-live`, `announce()` joins a frame's sentences), which still says every sentence it did. A card, a read-out,
+    a line, the whole of a hint or a note lie over the context row; a taller one opens as a sheet below, never past the
     stage's bottom. **A popover never scrolls inside itself** (Alex, 2026-12-02: "it follows our single non-scroll view
     philosophy"; play.js `fitTray()`): one taller than the room below grows up over the board from the stage's foot, as
-    far as the bar's; on a short phone a read-out keeps to the board's other half while it fits there and otherwise
-    grows away from its point. Measured with every popover open (the hint's why, the advisor's note, a move read out,
-    the character card from a read-out and from the row) at 320 x 568, 375 x 667,
+    far as the bar's; on a short phone a card or a read-out keeps to the board's other half while it fits there and
+    otherwise grows away from the piece. On a narrow screen a piece's card sets its saying beside the lid's diagram and
+    its rule across under them, and on a short phone its head closes up (play.css), so the longest card (the red
+    elephant's, in English) fits 320 x 568 whole. Measured with every popover open (the hint's why, the advisor's note,
+    a move read out, every piece's card, the character card from a read-out and from the row) at 320 x 568, 375 x 667,
     390 x 844, 430 x 932 and 844 x 390, in EN, 繁 and 简: none scrolls inside, each within the screen. **One close for the tray** (play.js `closeOne()`,
     play-state.js `trayOpen`/`trayClose`/`closing`, tested): every view has the same × at its top right (44 px, a
     `.adv-x` with an aria-label; the tray's own listener handles them all, so a view adds none), and Escape, a tap on an
@@ -747,8 +762,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
       choices and the menu on a phone; the marks' ?; the ⋯ menu); whose move; the context row (one thing at a time,
       in a line); the buttons. Before a game: the lede (where the context row will be), the choices' control (the
       side's disc, side and level) and Start. A tap on any piece also starts the game (play.js `choose()`).
-    - **One disclosure model** (written at the top of play.css; nothing else): what explains something briefly (a move
-      read out, a hint's why, the advisor's whole note: play.js `POP`) is a *popover*, the
+    - **One disclosure model** (written at the top of play.css; nothing else): what explains something briefly (a
+      piece's card, a move read out, a hint's why, the advisor's whole note: play.js `POP`) is a *popover*, the
       board's dark card, grown from the context-row line it explains and lying over it, so nothing is said twice (up
       into the column's middle beside a wide board, down over the buttons on a phone and up over the board when that
       isn't room enough, over the board's other half on a short phone), whole, never scrolling inside. A *panel* (the

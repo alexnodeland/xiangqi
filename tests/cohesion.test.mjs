@@ -91,18 +91,22 @@ test("every page's lede is set with care, in one rule", () => {
   }
 });
 
-test("Play's popovers never scroll inside themselves, and the piece looked at opens its character card", () => {
+test("Play's popovers never scroll inside themselves, and the piece looked at opens its card, its character the character card", () => {
   const play = read("docs/js/play.js"), css = read("docs/css/play.css");
   // fitTray(): a popover shows the whole of what it holds, growing over the board rather than scrolling
   const fit = play.slice(play.indexOf("function fitTray()"), play.indexOf('addEventListener("resize", fitTray)'));
   assert.match(fit, /const whole = \(\) => \{ trayView\.style\.maxHeight = "none"; return trayView\.scrollHeight; \};/);
   assert.match(fit, /const top = Math\.max\(ceil, floor - need\);/, "one taller than the room below grows up from the stage's foot");
-  assert.match(fit, /if \(!lower && top \+ need > floor\) top = Math\.max\(ceil, floor - need\);/, "a short phone's read-out grows away from its point");
-  // the piece's own card left Play with the second tap that opened it (Alex, 2026-12-02: a tap on the piece again puts
-  // it down): the character card is Play's one card
-  assert.doesNotMatch(play + css, /pcard|openCard/);
+  assert.match(fit, /if \(!lower && top \+ need > floor\) top = Math\.max\(ceil, floor - need\);/, "a short phone's card grows away from the piece");
+  // a narrow card: the saying beside the diagram, the rule across under them
+  assert.match(css, /@media\(max-width:480px\)\{\n  \.pcard \.pc-how\{display:contents\}\n  \.pcard \.pc-move\{grid-template-areas:"mg say" "rule rule";/);
   // the context row's piece name is the card's button (one tab stop), its top a pointer's way to the same
-  assert.match(play, /class="xc ctx-pc" lang="\$\{EN \? "en" : ZH_LANG\}" aria-haspopup="dialog" aria-expanded="false" data-c="\$\{esc\(ch\)\}" data-side="\$\{p\.side\}" data-kind="\$\{p\.kind\}">/);
+  // the context row's name (and its top) opens the piece's card, the one a hold opens (Alex, 2026-12-02: "I didn't want
+  // to lose the piece card"); not the character card itself, which opens from the card's own character
+  assert.match(play, /class="ctx-pc" data-k="card" lang="\$\{EN \? "en" : ZH_LANG\}" aria-haspopup="dialog" data-side="\$\{p\.side\}" data-kind="\$\{p\.kind\}">/);
   assert.match(play, /if \(e\.target\.closest\("\.ctx-top"\)\) \{ const n = hudCtx\.querySelector\("button\.ctx-pc"\); if \(n\) n\.click\(\); return; \}/);
+  assert.match(play, /if \(e\.target\.closest\("button\.ctx-pc"\)\) \{ const p = selected && pieceAt\(current\(game\), selected\.x, selected\.y\); if \(p\) openCard\(p\); return; \}/);
+  assert.match(play, /<button type="button" class="xc pc-char" lang="\$\{ZH_LANG\}" aria-haspopup="dialog" aria-expanded="false" data-c="\$\{esc\(c\.char\)\}" data-side="\$\{p\.side\}" data-kind="\$\{p\.kind\}">/,
+    "the card's character opens the character card");
   assert.match(css, /\.hud-ctx \.ctx-pc\{display:inline-flex;/);
 });
