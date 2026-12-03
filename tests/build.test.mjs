@@ -198,3 +198,23 @@ test("every picture of the set takes a reader's design, and none shows the wrong
   assert.match(CSS, /:root\.xq-saved:not\(\.xq-orig\) main :is\(img\[data-render\]:not\(\[src\^="blob:"\]\),video\[data-render\]:not\(\[poster\^="blob:"\]\)\)[^{]*\{filter:grayscale\(1\)/);
   assert.match(SCRIPT, /t\("In the set's own colors"\)/);
 });
+
+// Alex, 2026-12-03: "the download button feels a little bit too close to the text above it… the file name there feels
+// maybe redundant": .sq-words > p's margin:0 outranked a bare .sq-dl, so the button sat right under the spec; the
+// file's format is a quiet part of the button now, and its name only in the button's label
+test("each print's download stands clear of its spec, its format inside the button and no file name beside it", () => {
+  const css = read("docs/css/build.css"), html = read("docs/print.html");
+  assert.match(css, /\.sq-words > \.sq-dl\{margin:clamp\(24px,2\.4vw,30px\) 0 0;/, "a selector that outranks .sq-words > p");
+  const rows = html.match(/<p class="sq-dl">.*?<\/p>/g) || [];
+  assert.equal(rows.length, 5);
+  for (const r of rows) {
+    assert.match(r, /<span class="t">Download<\/span><span class="dl-ext" data-i18n-skip>3MF<\/span><\/a><\/p>$/, r.slice(0, 120));
+    assert.match(r, /aria-label="Download the [^"]+, xiangqi-[\w-]+\.3mf"/, "the file's name stays in the label");
+    assert.doesNotMatch(r, /<code/);
+  }
+  // the words around the files say what each is for, never that one may fail (Alex: "almost as if it's expecting for
+  // it to fail"), and the rules card says plainly where it goes
+  assert.doesNotMatch(html, /refuses/);
+  assert.match(html, /<span class="t">for Bambu Studio, with each part's filament already set<\/span>/);
+  assert.doesNotMatch(html + read("docs/guide.html"), /travel with the set/);
+});
