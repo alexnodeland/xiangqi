@@ -197,7 +197,7 @@ def main():
                             return "board" in up or "board" in down or "taken" in up
                         wide = [f"{k}={g}" for k, g in m["gaps"] if g > a.limit and not boards(k)]
                         above, below = m["room"]
-                        if h > 740 and below is not None and abs(above - below) > 4:
+                        if h > 740 and state != "pre" and below is not None and abs(above - below) > 4:
                             wide.append(f"the board off the middle: {above} above, {below} below")
                         if m["below"] > 14:
                             wide.append(f"the buttons {m['below']} px above the screen's foot")

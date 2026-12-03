@@ -745,8 +745,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
         short phone 52, and 64 again from 640 px tall.
       - A hint's purpose takes one line there. Below 640 px tall it waits behind Why, where the row has room for Play
         it alone.
-      - Before a game the rows are the game's: the lede stands where whose move will, and the choices and Start where
-        the buttons will, so the board never moves.
+      - Before a game the rows are the game's: the lede stands in the middle of the room whose move and the context
+        row will take, and the choices and Start where the buttons will, so the board never moves.
       - `--hud` is the other rows' sum, which sizes the board where the height binds.
       - `tests/play-stage.test.mjs` holds all of it: one flexible row, the board's grid, `--hud` equal to its sum. It
         lays the stage out at 320 × 568 to 430 × 932, with the board in the middle on a tall phone and an empty

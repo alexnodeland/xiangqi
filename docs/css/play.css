@@ -497,13 +497,13 @@ a.mi{text-decoration:none}
    The board's row is the stage's one flexible row, and the board lies in it on a grid of its own, the spare height
    split evenly above and below it, the room under it never less than what each side has taken needs (Alex,
    2026-12-02: "it should still be full screen because it is an application… center the board in that area"). Before
-   a game the lede stands where whose move will, and the choices' control with Start where the buttons will, so the
-   board never moves. A summoned thing is a sheet from the bottom. */
+   a game the lede stands in the middle of the room whose move and the context row will take, and the choices' control
+   with Start where the buttons will, so the board never moves. A summoned thing is a sheet from the bottom. */
 @media(max-width:900px) and (orientation:portrait),(max-width:900px) and (min-height:521px){
   .game{--stage-h:calc(100dvh - var(--nav-h));--tk-room:28px;--ctx-h:64px;--hud:274px;--bh:calc(var(--stage-h) - var(--hud));
     grid-template-columns:minmax(0,1fr) auto;grid-template-rows:44px 1fr 44px var(--ctx-h) 46px;
     grid-template-areas:"title tools" "board board" "turn turn" "ctx ctx" "act act"}
-  .game:not(.on) .lede{grid-row:3 / 5;align-self:start}
+  .game:not(.on) .lede{grid-row:3 / 5;align-self:center}
   .board-slot{container-type:inline-size;margin-left:calc(max(8px,env(safe-area-inset-left,0px)) - max(var(--pad),env(safe-area-inset-left,0px)));
     margin-right:calc(max(8px,env(safe-area-inset-right,0px)) - max(var(--pad),env(safe-area-inset-right,0px)));
     align-self:stretch;grid-template-rows:minmax(0,1fr) auto minmax(var(--tk-room),1fr);place-items:center}

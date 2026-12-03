@@ -66,10 +66,10 @@ test("a phone's stage is the window: the board's row alone takes what's left, th
   assert.match(slot, /grid-template-rows:minmax\(0,1fr\) auto minmax\(var\(--tk-room\),1fr\);place-items:center/);
   assert.match(slot, /align-self:stretch/);
   assert.match(rule(PHONE, ".board-slot > .play-obj"), /^grid-row:2$/);
-  // before a game the rows are the game's, so the board never moves: the lede where whose move will stand, the choices
-  // and Start where the buttons will
+  // before a game the rows are the game's, so the board never moves: the lede in the middle of whose move's and the
+  // context row's room, the choices and Start where the buttons will
   assert.doesNotMatch(PHONE + SHORT + MID, /\.game:not\(\.on\)\{/);
-  assert.match(rule(PHONE, ".game:not(.on) .lede"), /grid-row:3 \/ 5;align-self:start/);
+  assert.match(rule(PHONE, ".game:not(.on) .lede"), /grid-row:3 \/ 5;align-self:center/);
   // the board alone runs to a narrow gutter; the rows keep the site's
   assert.match(rule(PHONE, ".board-slot"), /margin-left:calc\(max\(8px,env\(safe-area-inset-left,0px\)\) - max\(var\(--pad\),env\(safe-area-inset-left,0px\)\)\)/);
   // the context row keeps its height whatever it holds (nothing below it moves), its one thing in the middle
