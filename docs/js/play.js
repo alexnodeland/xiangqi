@@ -546,6 +546,9 @@ const hintUp = () => shown && shown.why === "hint" && selected && selected.x ===
 // at: the point a view is about (a card's piece, a read-out move's destination), for the short-phone sheet below
 // over: open over the view on show (a move read out from a notation inside it), which comes back when this one closes
 function trayOpen(kind, el, onClose = null, at = null, over = false) {
+  // beside a wide board the score sheet lies over the tray: a view opening there (the marks' key, a hint, a card)
+  // closes it first, or it opened unseen under the list (Alex, 2026-12-03)
+  if (WIDE.matches && $("record").classList.contains("open")) closeList();
   const v = { kind, el, onClose, at }, r = stackOpen(views, v, over);
   for (const d of r.dropped) if (d.onClose) d.onClose(false);
   views = r.stack;
@@ -1001,10 +1004,12 @@ function gloss(np, p) {
     return `<span class="gi">${ch}${EN ? " " : "："}${esc(say)}</span>`;
   }).join(`<span class="dot" aria-hidden="true"> · </span>`);
 }
-// from: the tapped notation button, when there was one (the list's rows read out where they are)
+// from: the tapped notation button, when there was one (the list's rows read out where they are, under the row, in
+// every layout: beside a wide board the list lies over the tray, so a read-out sent to the tray was hidden under it,
+// Alex, 2026-12-03)
 function readout({ pos, m, ply }, from = null) {
   if (!words()) return;
-  const inList = from && movesEl.contains(from), inSheet = inList && getComputedStyle(recordEl).position === "fixed";
+  const inList = from && movesEl.contains(from), inSheet = inList;
   if (inList && !cues.read) { cues.read = true; keepCues(); $("mtip").hidden = true; }
   const np = notationParts(pos, m, W), r = readings(np, DATA), p = pieceAt(pos, m.from.x, m.from.y), text = notation(pos, m, W);
   // the reader's own move, reviewed (with the advisor on, or once the game is over): its comment, and its lines

@@ -120,3 +120,17 @@ test("the 3D view's home button is the site's round button, in the reader's colo
   assert.match(rule, /color:var\(--ink\)/);
   assert.doesNotMatch(css, /\.view-home[^{]*\{[^}]*(--veil|--on-face)/, "no fixed veil, no face ink: the button sits on the ground");
 });
+
+// Alex, 2026-12-03: "when I open the moves and then I click on one to get it explained, the windows overlap and I can't
+// read the explanation": beside a wide board the list lies over the tray, and its read-out went to the tray, under it.
+// A move tapped in the list opens under its row in every layout
+test("a move tapped in the list is read out under its row, never in the tray the list covers", () => {
+  const play = read("docs/js/play.js");
+  const head = play.slice(play.indexOf("function readout("), play.indexOf("function readout(") + 400);
+  assert.match(head, /const inList = from && movesEl\.contains\(from\), inSheet = inList;/);
+  assert.doesNotMatch(head, /getComputedStyle\(recordEl\)/, "not only where the list is a phone's sheet");
+  // and "when I click on the question mark, when the moves are open, I can't see it": a view the tray opens beside a
+  // wide board closes the list first
+  const open = play.slice(play.indexOf("function trayOpen("), play.indexOf("function trayOpen(") + 400);
+  assert.match(open, /if \(WIDE\.matches && \$\("record"\)\.classList\.contains\("open"\)\) closeList\(\);\n  const v = /);
+});

@@ -632,6 +632,8 @@ a.mi{text-decoration:none}
   .game .record.open{visibility:visible;opacity:1;transform:none;transition:transform .2s var(--ease),opacity .2s var(--ease)}
   .game .record .moves{max-height:none;flex:1;min-height:0}
   .moves .mhead{background:var(--ground-2)}
+  /* a move read out under its row, on the panel's own ground-2: set off by the page's ground */
+  .game .record .readout.inline{background:var(--ground)}
   /* the choices: over the middle, at its foot by the control that opened them */
   .setup-pop{grid-column:2;grid-row:2;align-self:end;position:relative}
   .scrim{display:none!important}
