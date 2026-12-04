@@ -143,9 +143,12 @@ test("a design is shown at once through one door, which the studio and the bar s
   assert.match(src, /export function use\(stored\) \{\n  store\.set\(ORIGINAL, null\);\n  return applyDesign\(stored\);/);
   // what follows a design saved in another tab follows one shown on this page too: the same storage event
   assert.match(src, /window\.dispatchEvent\(new StorageEvent\("storage", \{ key: STORE, newValue: stored \}\)\)/);
-  // the studio takes a colorway chosen in its bar as it takes a pasted link
-  assert.match(read("docs/js/studio.js"), /addEventListener\("hashchange", \(\) => \{/);
-  assert.match(read("docs/js/bar.js"), /dispatchEvent\(new HashChangeEvent\("hashchange"\)\)/);
+  // the studio takes a colorway chosen in its bar as it takes any design shown (My designs, 2026-12-04: the bar's choice
+  // goes through js/mydesigns.js go(), which leaves the reader's design as it was and shows the one chosen through
+  // design.js showDesigns(); its xqdesign:change is what the studio adopts): no address of its own any more
+  assert.match(read("docs/js/studio.js"), /addEventListener\("xqdesign:change", adopt\);/);
+  assert.match(read("docs/js/design.js"), /export async function showDesigns\(s, text = null\) \{[\s\S]*?window\.dispatchEvent\(new StorageEvent\("storage", \{ key: STORE, newValue: text \}\)\);/);
+  assert.doesNotMatch(read("docs/js/bar.js"), /HashChangeEvent/);
 });
 
 test("the mode is site.css's to show: data-theme picks every light-dark() pair, and the chip's general turns with it", () => {

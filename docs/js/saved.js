@@ -7,7 +7,8 @@
 // reader's own design while the bar shows a theme. Every module that shows the set reads the design here, through
 // read() and its pure helpers, and follows it through onChange(); tests/design-everywhere.test.mjs fails any other
 // script that reads the store (the head's inline script, which can import nothing, keeps its copy of the rules, held
-// to these by tests/design.test.mjs). Tiny and pure but for read() and onChange(), so it loads with any page.
+// to these by tests/design.test.mjs). Tiny and pure but for read(), designs() and the two listeners, so it loads with
+// any page. And "xq-designs", the reader's designs (My designs, below): which of them the site shows.
 
 export const STORE = "xq-studio", LOOK = "xq-look", ORIGINAL = "xq-original", OWN = "xq-own";
 // the sets of characters on the tops (js/tops.js SETS, the studio's: data/studio.json tops.sets), the oldest the default
@@ -59,6 +60,61 @@ export const custom = (storage = local()) => { const l = cachedLook(storage); re
  * storage event of its own as it shows one). Returns the listener, for removeEventListener("storage", it). */
 export function onChange(fn) {
   const it = e => { if (!e.key || e.key === STORE || e.key === ORIGINAL || e.key === LOOK) fn(e); };
+  addEventListener("storage", it);
+  return it;
+}
+
+// --- My designs (Alex, 2026-12-04: "make the design page be able to save multiple configurations") -----------------
+// The reader's designs, in localStorage "xq-designs": {v: 1, on: the id of the one the site shows, or null when it
+// shows a theme or a design the reader hasn't kept (Custom: a link's, or one changed from a theme), list: [{id, name
+// (the reader's own words, or null for a name the site gives it in the page's language), text (its link text, without
+// view=), link (true for one first kept from a link)}]}. The one the site shows stays "xq-studio", so every page, the
+// head scripts and Build follow it as before; the list only says which of the reader's designs it is. Read here alone
+// (tests/design-everywhere.test.mjs); js/mydesigns.js and the bar change it, through design.js keepDesigns().
+export const DESIGNS = "xq-designs", MAX_DESIGNS = 20, NAME_MAX = 40;
+const isDesign = text => /^d=1(&|$)/.test(keyOf(text));
+/** A name as the list keeps it: plain text on one line, its spaces collapsed, trimmed, at most NAME_MAX characters (by
+ * code point, so a character outside the BMP is never cut in half); "" for none. */
+export const cleanName = s => Array.from(String(s ?? "").normalize("NFC").replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, " ")
+  .replace(/\s+/g, " ").trim()).slice(0, NAME_MAX).join("").trim();
+/** The list as stored, made sound: entries with an id and a design, each id once, at most MAX_DESIGNS, names clean;
+ * null when there is none or it can't be read. */
+function tidy(raw) {
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.list)) return null;
+  const seen = new Set(), list = [];
+  for (const e of raw.list) {
+    if (!e || typeof e.id !== "string" || !e.id || seen.has(e.id) || typeof e.text !== "string" || !isDesign(e.text)) continue;
+    seen.add(e.id);
+    const name = typeof e.name === "string" ? cleanName(e.name) : "";
+    list.push({ id: e.id, name: name || null, text: keyOf(e.text), ...(e.link ? { link: true } : {}) });
+    if (list.length === MAX_DESIGNS) break;
+  }
+  return { on: seen.has(raw.on) ? raw.on : null, list };
+}
+/**
+ * The reader's designs: {on, list, kept}. kept: the list is stored; before it is (a reader who had one design before
+ * My designs), the design the site shows is its one entry, "1", unnamed (js/mydesigns.js mine() leaves out one that is
+ * just a theme). The entry `on` names IS the design the site shows: its text is read from "xq-studio", so a change made
+ * to it in the studio is kept in it, and the list never disagrees with the site. Whatever shows another whole design (a
+ * theme, another of the reader's, a link) names it, or none, first (js/mydesigns.js leave()).
+ */
+export function designs(storage = local()) {
+  const none = { on: null, list: [], kept: false };
+  try {
+    if (!storage) return none;
+    const text = storage.getItem(STORE), key = text && isDesign(text) ? keyOf(text) : null;
+    let s = null;
+    try { s = tidy(JSON.parse(storage.getItem(DESIGNS) || "null")); } catch (e) { /* unreadable: as if none */ }
+    if (!s) return key ? { on: "1", list: [{ id: "1", name: null, text: key }], kept: false } : none;
+    const i = s.list.findIndex(e => e.id === s.on);
+    if (key && i >= 0) s.list[i] = { ...s.list[i], text: key };
+    return { ...s, kept: true };
+  } catch (e) { return none; }
+}
+/** Call fn(event) when the list changes (a design kept, renamed, deleted, or another chosen) in another tab, or here
+ * (design.js keepDesigns() fires one too). The site's own repaint needs none of it: onChange() hears the design. */
+export function onDesigns(fn) {
+  const it = e => { if (!e.key || e.key === DESIGNS) fn(e); };
   addEventListener("storage", it);
   return it;
 }

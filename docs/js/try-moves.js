@@ -6,8 +6,8 @@
 // (play.js) and the lessons (lessons-ui.js).
 // Every sentence and name this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json
 // "js" (tests/moves.test.mjs checks every one).
-import { MM, PIECE, TOPS, icon, piece, rim, topId } from "./piece.js?v=5e13ac7be7";
-import { LOOK_PREV, cachedLook, onChange, read, wanted } from "./saved.js?v=8821f300ec";
+import { MM, PIECE, TOPS, icon, piece, rim, topId } from "./piece.js?v=aa2bac691e";
+import { LOOK_PREV, cachedLook, onChange, read, wanted } from "./saved.js?v=df4f6886ec";
 
 export const ROOT = document.documentElement.dataset.root || "";
 export const LANG = window.XQ_LANG || "en", EN = LANG === "en";
@@ -45,7 +45,7 @@ export function lookNow(storage, root, win) {
 // whether a saved design needs design.js (js/saved.js: any but one whose cached look is the site's own; the studio saves
 // its first theme the moment it opens, so a reader who has only looked at the studio loads nothing more)
 export { wanted };
-const withDesign = () => import("./design.js?v=61b3ca4fd8").then(m => m.start()).catch(() => {});
+const withDesign = () => import("./design.js?v=acc01793bc").then(m => m.start()).catch(() => {});
 if (wanted()) {
   lookNow(undefined, document.documentElement, window);
   withDesign();

@@ -267,7 +267,7 @@ p{max-width:66ch}
 /* the look's popover, on the face's shade as every menu of the bar: the mode as the one toggle, chosen in the lines'
    color, the two generals facing across it; the colorways as a list of pictures, the one shown in the position marks;
    the way to the studio. On a phone it is a sheet from under the bar, whole at 320 x 568 (no scroll inside it) */
-.look-menu{position:absolute;right:-4px;top:calc(100% + 8px);z-index:130;display:grid;width:min(300px,calc(100vw - 24px));padding:8px;
+.look-menu{position:absolute;right:-4px;top:calc(100% + 8px);z-index:130;display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(300px,calc(100vw - 24px));padding:8px;
   border-radius:var(--r-lg);background:var(--board3);color:var(--line);border:1px solid var(--line-18);box-shadow:var(--sh-pop);
   max-height:calc(100svh - var(--nav-h) - 16px);overflow-y:auto;overscroll-behavior:contain}
 .look-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 8px;border-bottom:1px solid var(--line-18);margin-bottom:8px}
@@ -279,7 +279,22 @@ p{max-width:66ch}
 .look-menu .look-mode button[aria-checked=true]{background:var(--line);border-color:var(--line);color:var(--board)}
 .look-mode .xq-pc{width:26px;height:26px;flex:none;border-radius:50%;box-shadow:0 0 0 1px var(--line-22)}
 @media(hover:hover){.look-menu .look-mode button[aria-checked=false]:hover{background:var(--face-lo-wash)}}
-.look-ways{display:grid;gap:2px}
+.look-ways{display:grid;gap:2px;align-content:start;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+/* the reader's designs and Custom (js/bar.js, js/mydesigns.js): after the themes, past a hairline, each with a cog to
+   the Design page; the checked one's name changes in place. Many scroll inside the list, the mode and the way out stay */
+.cw-row{display:flex;align-items:center;min-width:0}
+.cw-row .cw-pick{flex:1 1 auto;min-width:0}
+.cw-pick .cw-n{min-width:0;overflow-wrap:anywhere}
+.cw-mine{border-top:1px solid var(--line-18);margin-top:4px;padding-top:4px}
+.cw-cog{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--line)}
+.cw-cog svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+@media(hover:hover){.cw-cog:hover{background:var(--face-lo-wash)}}
+.cw-cog:active{background:var(--face-lo-wash)}
+.cw-row.naming{padding-left:12px;gap:12px}
+.cw-in{flex:1 1 auto;min-width:0;min-height:44px;padding:7px 10px;border-radius:var(--r-sm);border:1.5px solid var(--face-edge);background:var(--face);
+  color:var(--line);font:700 var(--fs-ui)/1.2 var(--sans)}
+.cw-in::placeholder{color:var(--on-face-soft);font-weight:400}
+.cw-full{margin:4px 0 0;padding:0 12px;font-size:var(--fs-xs);line-height:1.4;color:var(--on-face-soft)}
 .cw-pick{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:7px 12px;border:0;border-radius:var(--r-sm);
   background:none;color:var(--line);font:400 var(--fs-ui)/1.2 var(--sans);text-align:left;cursor:pointer}
 .cw-pick[aria-checked=true]{font-weight:700}

@@ -15,7 +15,7 @@ import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { meshSlot } from "./design.js?v=61b3ca4fd8";
+import { meshSlot } from "./design.js?v=acc01793bc";
 import { prepare } from "./tops3d.js?v=42284e8cda";
 
 const ROOT = document.documentElement.dataset.root || "";

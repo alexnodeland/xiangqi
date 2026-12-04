@@ -687,6 +687,33 @@
    }
   },
   {
+   "surface": "My designs: each design's swatch (the Design page's list and button, the look chip's)",
+   "page": "studio.html, every page's bar",
+   "draws": "each of the reader's designs (and Custom) as a small picture: its case, face and lines, and each side's top in its body (js/mydesigns.js swatch(), js/bar.js swatch())",
+   "files": [
+    "docs/js/mydesigns.js",
+    "docs/js/bar.js"
+   ],
+   "entries": [],
+   "colors": {
+    "is": "yes",
+    "by": "swatch"
+   },
+   "off": {
+    "is": "by design",
+    "why": "a fingertip's picture of a design's colors; its inscriptions show on the Design page once it is chosen"
+   },
+   "tops": {
+    "is": "by design",
+    "why": "a picture of colors, too small for a character; the design's tops show everywhere once it is chosen"
+   },
+   "before": {
+    "colors": "no such surface (My designs, 2026-12-04; the look chip's own colorway swatches drew the reader's one design)",
+    "off": "no such surface",
+    "tops": "no such surface"
+   }
+  },
+  {
    "surface": "Build: the print cards",
    "page": "print.html",
    "draws": "the five prints as stills (img/obj/, render/objects.py); for a reader with another set of tops, the three with a top in sight as live stand-ins (js/standins.js)",

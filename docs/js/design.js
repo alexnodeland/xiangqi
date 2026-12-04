@@ -19,9 +19,9 @@
 // Nothing here runs on import: the pure functions are tested in node (tests/design.test.mjs), and pages call start().
 
 // the store's keys, and its reading, are js/saved.js's: the one place the site reads the design; this module writes it
-// (save(), applyDesign()) and shows it
-import { LOOK, ORIGINAL, OWN, STORE, cachedLook as cached, keyOf, onChange, read, topsOf } from "./saved.js?v=8821f300ec";
-export { LOOK, ORIGINAL, OWN, STORE, keyOf };
+// (save(), applyDesign(), and the reader's list of designs: keepDesigns()) and shows it
+import { DESIGNS, LOOK, ORIGINAL, OWN, STORE, cachedLook as cached, keyOf, onChange, read, topsOf } from "./saved.js?v=df4f6886ec";
+export { DESIGNS, LOOK, ORIGINAL, OWN, STORE, keyOf };
 export const VERSION = 3;  // of the cached look; a different one is computed afresh (2: the chrome, the mode; 3: running text and watermarks)
 // The version before, still painted at first paint (its colors are near enough), its two missing tokens filled from what
 // it has until the look is read afresh and cached again: a returning reader sees one small shift, never the site's own
@@ -633,6 +633,40 @@ export async function applyDesign(stored) {
   save(stored, state.studio, state.catalogue);
   await start();
   window.dispatchEvent(new StorageEvent("storage", { key: STORE, newValue: stored }));
+  return state;
+}
+
+/**
+ * Keep the reader's list of designs (js/saved.js designs(): {on, list}), and tell this tab's listeners as another tab's
+ * would be told. A design to show goes after it (applyDesign()): the list first, so a tab that hears the design hears
+ * which of the reader's designs it is. Returns false when the store can't keep it (private mode, full).
+ */
+export function keepDesigns(s) {
+  const text = JSON.stringify({ v: 1, on: s.on ?? null, list: s.list.map(e => ({ id: e.id, name: e.name ?? null, text: keyOf(e.text),
+    ...(e.link ? { link: true } : {}) })) });
+  try { localStorage.setItem(DESIGNS, text); } catch (e) { return false; }
+  window.dispatchEvent(new StorageEvent("storage", { key: DESIGNS, newValue: text }));
+  return true;
+}
+
+/** The reader's Custom design (one not kept in My designs) while another shows, for the look chip's Custom and the
+ * studio's to bring back: its text, or null to forget it. */
+export function keepOwn(text) { store.set(OWN, text); }
+
+/**
+ * Keep the list and show one of its designs (js/mydesigns.js: another chosen, the one you were on deleted, a link
+ * arriving): the list, then the design as applyDesign() saves it ("Show the original" turned off for another design), in
+ * one run, so no tab reads the one without the other; then this page repaints and every listener hears the design, as
+ * applyDesign()'s do. With no text, the list alone. Resolves with the state.
+ */
+export async function showDesigns(s, text = null) {
+  await load();
+  if (text && keyOf(text) !== keyOf(read().text)) store.set(ORIGINAL, null);
+  keepDesigns(s);
+  if (!text) return state;
+  save(text, state.studio, state.catalogue);
+  await start();
+  window.dispatchEvent(new StorageEvent("storage", { key: STORE, newValue: text }));
   return state;
 }
 

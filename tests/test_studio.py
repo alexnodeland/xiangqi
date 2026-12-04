@@ -269,7 +269,7 @@ def test_every_line_says_what_it_is_and_every_string_is_translated():
     assert set(says) == set(CATALOGUE["lines"]), sorted(set(says) ^ set(CATALOGUE["lines"]))
     zh = json.loads((ROOT / "data" / "i18n" / "zh-Hant.json").read_text(encoding="utf-8"))["js"]
     shown = set(says.values())
-    for f in ("studio.js",):
+    for f in ("studio.js", "mydesigns.js"):  # (My designs, the studio's list beside its link line)
         shown |= set(re.findall(r'\bt\("((?:[^"\\]|\\.)+)"\)', (DOCS / "js" / f).read_text(encoding="utf-8")))
     loading = ("Loading the board", "Loading the piece", "Loading the full set")
     shown |= set(loading) | {w + ": {p}%" for w in loading}
@@ -286,7 +286,7 @@ def test_the_studio_scripts_parse_as_modules(tmp_path):
     node = shutil.which("node")
     if not node:
         pytest.skip("no node")
-    for f in ("studio.js", "remake.js", "build.js", "threemf.js", "tops.js"):
+    for f in ("studio.js", "mydesigns.js", "remake.js", "build.js", "threemf.js", "tops.js"):
         copy = tmp_path / (f[:-3] + ".mjs")
         copy.write_text((DOCS / "js" / f).read_text(encoding="utf-8"), encoding="utf-8")
         run = subprocess.run([node, "--check", str(copy)], capture_output=True, text=True)

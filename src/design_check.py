@@ -14,6 +14,11 @@ page's live set, Build's objects), the stills in the set drawn for it, Learn's t
 open mid-game (2D, then 3D) and the landing page's live set built, another tab saves another design (Seal tops, the
 palace left off) and the open pages must follow it without a reload, the game as it was.
 
+Then My designs (js/mydesigns.js): two of the reader's designs, their tops and colors apart; one chosen on the Design
+page and the other in Play's look chip, while Play (mid-game), Build and the Design page are open, and each must follow;
+a name changed in the look chip reaches the Design page; a cog opens the Design page at its design; a theme chosen
+there and a link opened there leave the reader's designs as they were, and the link's is kept on Save to My designs.
+
     just design-check                       # Chromium, 1440 x 900
     just design-check --engine webkit --size 390x844
 
@@ -43,6 +48,12 @@ RED_TOP = "rgb(90, 30, 42)"
 # then, in another tab: Seal tops, the Ink theme's colors, the palace left off
 NEXT = "d=1&board=11101.11100.10101&red=13500.11100.10200&black=13500.11101.11100&off=palace&tops=seal&view=board"
 TOPS_ONLY = f"d=1&{FIRST}&tops=modern&view=board"  # Alex's own case: Modern chosen, nothing else changed
+# My designs: two of the reader's, their tops and colors apart (Seal on Cinnabar with a pale blue red top; Modern on the
+# dark design with the palace left off), and a link's, none of them (Bronze tops, a custom red top)
+MINE_A = "d=1&board=10200.11101.13405&red=13404.c8d8f0.11101&black=13404.11101.13405&tops=seal"
+A_TOP = "rgb(200, 216, 240)"
+MINE_B = "d=1&board=10802.10101.10201&red=10801.5a1e2a.10201&black=10801.10101.10201&off=palace&tops=modern"
+LINKED = "d=1&board=11101.11100.10101&red=13500.7a2a2a.10200&black=13500.11101.11100&tops=bronze&view=board"
 NEXT_TOPS = f"d=1&{FIRST}&tops=seal&view=board"
 # a tab's visibility the check can turn (a background tab in a headless browser reports itself visible)
 HIDE = """window.__vis = 'visible';
@@ -634,6 +645,184 @@ def main():
               ok and t and t["set"] == "seal" and sheets == ["tops-seal.svg"] and still and back,
               f"{t and t['set']} {sheets} still {still} back {back}")
         hx.close()
+        # --- My designs: two of the reader's, their tops and colors apart; one chosen on the Design page, then the
+        # other in Play's look chip; the open tabs follow (Play mid-game, Build, the Design page), and the designs keep
+        # what they were (a theme chosen in the studio, a link opened, leave them be) ----------------------------------
+        mx = browser.new_context(viewport={"width": w, "height": h})
+        mine = {"v": 1, "on": "1", "list": [{"id": "1", "name": "Seal cinnabar", "text": MINE_A},
+                                             {"id": "2", "name": "Modern ink", "text": MINE_B}]}
+        # (seeded once for the whole context, never per tab: a tab opened later must find what the others wrote)
+        mx.add_init_script("try { if (!localStorage.getItem('xq-seeded')) { localStorage.setItem('xq-lang', 'set'); "
+                           f"localStorage.setItem('xq-studio', {json.dumps(MINE_A + '&view=board')}); "
+                           f"localStorage.setItem('xq-designs', {json.dumps(json.dumps(mine))}); "
+                           "localStorage.removeItem('xq-look'); localStorage.setItem('xq-seeded', '1'); } }"
+                           " catch (e) {}")
+        listed = ("() => JSON.parse(localStorage.getItem('xq-designs') || 'null')")
+        pg = mx.new_page()
+        pg.on("pageerror", lambda e: errors.append(f"my designs play: {e}"))
+        pg.add_init_script(f"try {{ sessionStorage.setItem('xq-play-game', {game}) }} catch (e) {{}}")
+        pg.goto(base + "play.html", wait_until="networkidle")
+        pg.wait_for_timeout(2000)
+        my_play, my_moves = pg, pg.evaluate(GAME)
+        r = glyphs(my_play, "My designs: Play shows the one you're on (Seal cinnabar)", "seal", design=False)
+        check("My designs: Play's red top in Seal cinnabar's color", r["disc"] == A_TOP, r["disc"])
+        build = mx.new_page()
+        build.on("pageerror", lambda e: errors.append(f"my designs build: {e}"))
+        build.goto(base + "print.html", wait_until="networkidle")
+        build.wait_for_timeout(1500)
+        studio = mx.new_page()
+        studio.on("pageerror", lambda e: errors.append(f"my designs studio: {e}"))
+        studio.goto(base + "studio.html", wait_until="networkidle")
+        studio.wait_for_timeout(2500)
+        names = studio.evaluate("() => [...document.querySelectorAll('#mdList .md-pick')].map(b => b.textContent)")
+        check("My designs: the Design page lists both by name", names == ["Seal cinnabar", "Modern ink"], str(names))
+        # the other chosen on the Design page: the whole site follows it, Play mid-game, Build's design, the studio
+        studio.evaluate("() => document.getElementById('mdBtn').click()")
+        studio.wait_for_timeout(300)
+        studio.evaluate("() => document.querySelector('#mdList .md-pick[data-id=\"2\"]').click()")
+        ok = wait_for(my_play, "() => document.documentElement.dataset.tops === 'modern'")
+        my_play.wait_for_timeout(800)
+        r = my_play.evaluate(PROBE, "modern")
+        check("My designs: Play follows a design chosen in another tab (Modern on every glyph)",
+              ok and r["n"] and not r["nWrong"] and not r["blank"],
+              f"{r['nWrong']} of {r['n']} wrong, {r['blank']} blank")
+        check("My designs: Play's red top in Modern ink's color", r["disc"] == RED_TOP, r["disc"])
+        check("My designs: Play's boards leave Modern ink's palace off", all(d == "none" for d in r["palace"]),
+              str(r["palace"]))
+        check("My designs: Play keeps its game", my_play.evaluate(GAME) == my_moves)
+        ok = wait_for(build, "() => document.documentElement.classList.contains('xq-no-palace')")
+        said = build.evaluate("async () => { const S = await import('./js/saved.js'); return S.read().text; }")
+        check("My designs: Build follows it (its look, and the design its downloads remake)",
+              ok and said and said.split("&view=")[0] == MINE_B, str(said))
+        own = studio.evaluate("() => [...document.querySelectorAll('.studioband use.glyph[data-set]')]"
+                              ".map(u => u.dataset.set)")
+        check("My designs: the Design page's own pieces in Modern", own and all(s == "modern" for s in own),
+              str(set(own)))
+        kept = studio.evaluate(listed)
+        check("My designs: both kept as they were, the other the one you're on",
+              kept and kept["on"] == "2" and [e["text"] for e in kept["list"]] == [MINE_A, MINE_B],
+              json.dumps(kept)[:200])
+        # back to the first from Play's look chip: every tab follows, the Design page's list too
+        my_play.evaluate("() => document.querySelector('.look-chip > summary').click()")
+        ok = wait_for(my_play, "() => document.querySelector('.look-ways .cw-pick[data-way=\"my:1\"]')")
+        my_play.evaluate("() => document.querySelector('.look-ways .cw-pick[data-way=\"my:1\"]').click()")
+        ok = ok and wait_for(studio, "() => document.querySelector("
+                                     "'#mdList .md-pick[data-id=\"1\"][aria-checked=true]')")
+        ok = ok and wait_for(studio, "() => [...document.querySelectorAll('.studioband use.glyph[data-set]')]"
+                                     ".every(u => u.dataset.set === 'seal')")
+        r = my_play.evaluate(PROBE, "seal")
+        check("My designs: chosen in the look chip, the site follows (Play, the Design page and its list)",
+              ok and r["n"] and not r["nWrong"] and r["disc"] == A_TOP, f"{r['nWrong']} wrong, disc {r['disc']}")
+        # renamed in place in the look chip: the checked one's name, and the Design page's list hears it
+        my_play.evaluate("() => document.querySelector('.look-ways .cw-pick[aria-checked=true]').click()")
+        ok = wait_for(my_play, "() => document.querySelector('.look-ways .cw-in')")
+        if ok:
+            my_play.fill(".look-ways .cw-in", "Seal red")
+            my_play.press(".look-ways .cw-in", "Enter")
+        ok = ok and wait_for(studio, "() => document.getElementById('mdName').textContent === 'Seal red'")
+        check("My designs: renamed in the look chip, the Design page's name follows", ok,
+              studio.evaluate("() => document.getElementById('mdName').textContent"))
+        # the cog: the Design page at that design, the one you're on
+        cog = my_play.evaluate("() => document.querySelector('.look-ways .cw-row:has([data-way=\"my:2\"]) .cw-cog')"
+                               ".getAttribute('href')")
+        at = mx.new_page()
+        at.on("pageerror", lambda e: errors.append(f"my designs cog: {e}"))
+        at.goto(base + cog, wait_until="networkidle")
+        ok = wait_for(at, "() => document.getElementById('mdName').textContent === 'Modern ink'")
+        kept = at.evaluate(listed)
+        check("My designs: a cog opens the Design page at that design, the one you're on",
+              ok and kept["on"] == "2" and "my=" not in at.evaluate("location.hash"), cog)
+        # a theme chosen on the Design page, and a link opened there: the reader's designs keep what they were
+        at.evaluate("() => document.querySelector('.theme[data-theme=\"cinnabar\"]').click()")
+        at.wait_for_timeout(800)
+        kept = at.evaluate(listed)
+        check("My designs: a theme chosen in the studio leaves the one you were on as it was",
+              kept["on"] is None and [e["text"] for e in kept["list"]] == [MINE_A, MINE_B], json.dumps(kept)[:200])
+        link = mx.new_page()
+        link.on("pageerror", lambda e: errors.append(f"my designs link: {e}"))
+        link.goto(base + "studio.html#" + LINKED, wait_until="networkidle")
+        ok = wait_for(link, "() => !document.getElementById('keepLink').hidden")
+        kept = link.evaluate(listed)
+        check("My designs: a link shows its design, offers to keep it, and keeps the reader's as they were",
+              ok and kept["on"] is None and [e["text"] for e in kept["list"]] == [MINE_A, MINE_B],
+              json.dumps(kept)[:200])
+        link.evaluate("() => document.getElementById('saveLink').click()")
+        link.wait_for_timeout(500)
+        kept = link.evaluate(listed)
+        check("My designs: Save to My designs keeps it, as the one you're on",
+              len(kept["list"]) == 3 and kept["on"] == kept["list"][2]["id"]
+              and kept["list"][2]["text"] == LINKED.split("&view=")[0],
+              json.dumps(kept)[:200])
+        # a cog clicked on the Design page itself (the same page, its address changed): that design, the one you're on,
+        # no my= left in the address
+        studio.bring_to_front()
+        studio.evaluate("() => document.querySelector('.look-chip > summary').click()")
+        cog1 = "document.querySelector('.look-ways .cw-row:has([data-way=\"my:1\"]) .cw-cog')"
+        ok = wait_for(studio, f"() => {cog1}")
+        studio.evaluate(f"() => {cog1}.click()")
+        ok = ok and wait_for(studio, "() => JSON.parse(localStorage.getItem('xq-designs')).on === '1'"
+                                     " && document.getElementById('mdName').textContent === 'Seal red'")
+        studio.wait_for_timeout(500)
+        seen = studio.evaluate("() => [JSON.parse(localStorage.getItem('xq-designs')).on,"
+                               " document.getElementById('mdName').textContent, location.hash.slice(-24)]")
+        check("My designs: a cog on the Design page itself shows that design, the one you're on",
+              ok and "my=" not in seen[2], str(seen))
+        # deleted on the Design page, asked there first: the one you're on goes to its neighbor, Play follows it, the
+        # others keep what they were; the last one deleted leaves the site's design as it was, kept by no one
+        link.bring_to_front()
+        link.evaluate("() => { if (document.getElementById('mdPop').hidden)"
+                      " document.getElementById('mdBtn').click(); }")
+        link.evaluate("() => document.querySelector('#mdList .md-pick[data-id=\"3\"]').click()")
+        ok = wait_for(link, "() => JSON.parse(localStorage.getItem('xq-designs')).on === '3'")
+        link.evaluate("() => document.getElementById('mdDelete').click()")
+        asked = link.evaluate("() => !document.getElementById('mdSure').hidden"
+                              " && document.getElementById('mdSureQ').textContent")
+        link.evaluate("() => document.getElementById('mdYes').click()")
+        ok = ok and wait_for(link, "() => JSON.parse(localStorage.getItem('xq-designs')).list.length === 2")
+        ok = ok and wait_for(my_play, "() => document.documentElement.dataset.tops === 'modern'")
+        kept = link.evaluate(listed)
+        check("My designs: deleted after a question in the page, Play follows its neighbor, the others as they were",
+              ok and asked and kept["on"] == "2" and [e["text"] for e in kept["list"]] == [MINE_A, MINE_B],
+              f"{asked} {json.dumps(kept)[:160]}")
+        mx.close()
+        # a reader with nothing saved changes one color on the Design page: Custom, a design nobody kept, never one of
+        # theirs (the list kept once, empty, as the studio starts); the look chip checks Custom, and keeping it names it
+        fx = browser.new_context(viewport={"width": w, "height": h})
+        fx.add_init_script("try { localStorage.setItem('xq-lang', 'set') } catch (e) {}")
+        pg = fx.new_page()
+        pg.on("pageerror", lambda e: errors.append(f"my designs fresh: {e}"))
+        pg.goto(base + "studio.html", wait_until="networkidle")
+        pg.wait_for_function("() => document.querySelector('.studio.ready')")
+        pg.evaluate("() => document.querySelector('#swatches .sw:not([aria-checked=true])').click()")
+        pg.wait_for_timeout(800)
+        kept = pg.evaluate(listed)
+        said = pg.evaluate("() => document.getElementById('mdName').textContent")
+        pg.evaluate("() => document.querySelector('.look-chip > summary').click()")
+        ok = wait_for(pg, "() => document.querySelector('.look-ways .cw-pick[data-way=\"custom\"][aria-checked=true]')")
+        check("My designs: a first color changed on an empty store is Custom, kept by no one",
+              ok and kept == {"v": 1, "on": None, "list": []} and said == "Custom", f"{said} {json.dumps(kept)}")
+        # Custom's cog, on the Design page itself: Custom still, never taken for a link
+        pg.evaluate("() => document.querySelector('.look-ways .cw-row:has([data-way=\"custom\"]) .cw-cog').click()")
+        pg.wait_for_timeout(1200)
+        check("My designs: Custom's cog on the Design page keeps it Custom, no link line, no my= left",
+              pg.evaluate("() => document.getElementById('keepLink').hidden && !location.hash.includes('my=')")
+              and pg.evaluate(listed) == {"v": 1, "on": None, "list": []}, pg.evaluate("location.hash")[-40:])
+        # Custom named in the look chip is kept: one design by that name, the one you're on, Custom gone from the list
+        pg.evaluate("() => document.querySelector('.look-chip > summary').click()")
+        custom = "document.querySelector('.look-ways .cw-pick[data-way=\"custom\"][aria-checked=true]')"
+        ok = wait_for(pg, f"() => {custom}")
+        pg.evaluate(f"() => {custom}.click()")
+        ok = ok and wait_for(pg, "() => document.querySelector('.look-ways .cw-in')")
+        if ok:
+            pg.fill(".look-ways .cw-in", "Mine at last")
+            pg.press(".look-ways .cw-in", "Enter")
+        ok = ok and wait_for(pg, "() => document.querySelector('.look-ways .cw-pick[data-way=\"my:1\"]"
+                                 "[aria-checked=true]') && !document.querySelector('.look-ways [data-way=\"custom\"]')")
+        kept = pg.evaluate(listed)
+        check("My designs: Custom named in the look chip is kept by that name, the one you're on",
+              ok and kept["on"] == "1" and [e["name"] for e in kept["list"]] == ["Mine at last"],
+              json.dumps(kept)[:160])
+        fx.close()
         # the Chinese pages: their root is ../, their markup BeautifulSoup's
         cx = browser.new_context(viewport={"width": w, "height": h})
         cx.add_init_script("try { localStorage.setItem('xq-lang', 'set'); "

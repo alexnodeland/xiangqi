@@ -2,14 +2,16 @@
 // - The look: one chip, at every width (Alex, 2026-12-02), the general of the side the page shows (red 帥 for light,
 //   black 將 for dark) standing on a point of the reader's board, so the mode and the colorway both read off it. It
 //   opens one popover (on a phone a sheet from under the bar): the mode as the one toggle, the two generals facing
-//   across it; the studio's five themes and the reader's own design; and the way to the studio, the full editor.
+//   across it; the studio's five themes, the reader's designs by name (My designs) and Custom, a design of theirs not
+//   kept; and the way to the studio, the full editor.
 //   A choice applies at once and the popover stays open, so both can be set in one visit.
 // - The mode: the reader's choice is kept in localStorage "xq-mode" and applied as :root[data-theme] by each page's head
 //   script before the first paint (site.css turns it into the color-scheme that picks every light-dark() pair); until
 //   they choose, and again once they choose the system's own mode, the system's.
-// - The colorway: a choice is saved as the studio saves a design (design.js use()) and the whole page follows at once:
-//   the chrome, the boards, the 3D models, the renders. The reader's own design is kept ("xq-own") while a theme shows
-//   instead.
+// - The colorway: a choice is shown as the studio shows a design and the whole page follows at once: the chrome, the
+//   boards, the 3D models, the renders. Choosing one never changes one of the reader's designs (js/mydesigns.js go():
+//   the one you were on is left as it was; Custom is kept, "xq-own", while another shows). The checked design's name
+//   is a name to change in place (Custom's, named, is kept in My designs), and a cog opens it on the Design page.
 // - The language: at every width the switch opens every language, the one shown marked (on a phone as a sheet).
 // - The bar itself: over a page's head slab it is the slab's, and it turns to the page's glass the moment anything
 //   scrolls under it, so no text passes behind its links.
@@ -18,14 +20,14 @@
 // - And, being on every page, the site's radio groups (the one toggle, .seg, and the colorways): their arrow keys and
 //   their one tab stop.
 // design.js loads only when it is needed: a design saved whose look isn't cached yet, or the look opened (or about to
-// be: a hand over the chip, or the keyboard on it).
-import { onChange, read, readerSet, wanted } from "./saved.js?v=8821f300ec";
+// be: a hand over the chip, or the keyboard on it); js/mydesigns.js with the look.
+import { onChange, onDesigns, read, readerSet, wanted } from "./saved.js?v=df4f6886ec";
 
 const T = window.XQ_T || {}, t = s => T[s] || s;
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: the system's mode, no design */ }
 const root = document.documentElement, bar = document.querySelector(".site-nav");
-const design = () => import("./design.js?v=61b3ca4fd8");
+const design = () => import("./design.js?v=acc01793bc");
 const PHONE = matchMedia("(max-width: 640px)");
 
 // --- the mode ------------------------------------------------------------------------------------------------------
@@ -210,76 +212,141 @@ if (wanted()) design().then(D => D.start()).catch(() => {});
 // --- the set on the reader's tops: js/piece.js turns every piece's glyph on the page to it (the markup's too: the look
 // chip's generals) and follows it. Loaded here, on every page, only for a set other than the oldest (the head script
 // marks it on the root) or once a design saved in another tab carries one; every page that draws a piece loads it anyway
-const followTops = () => import("./piece.js?v=5e13ac7be7").catch(() => {});
+const followTops = () => import("./piece.js?v=aa2bac691e").catch(() => {});
 if (root.dataset.tops) followTops();
 else {
   const tops = onChange(() => { if (readerSet() !== "oldest") { removeEventListener("storage", tops); followTops(); } });
 }
 
-// --- the colorways ------------------------------------------------------------------------------------------------
+// --- the colorways: the studio's themes, then the reader's designs (js/mydesigns.js), then Custom ------------------------
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const LANG = window.XQ_LANG || root.lang || "en";
 const themeName = th => LANG === "zh-Hant" || LANG === "yue-Hant" ? th.name_zh || th.name : LANG === "zh-Hans" ? th.name_zh_hans || th.name_zh || th.name : th.name;
+const fillIn = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
 /** A design's colors as a tiny board and piece: the face in its case, two of its lines, the red general's disc and rim. */
 const swatch = m => `<svg class="lk-sw" viewBox="0 0 28 28" aria-hidden="true" focusable="false">` +
   `<rect x="1" y="1" width="26" height="26" rx="6" fill="${m.board[1].hex}" stroke="${m.board[0].hex}" stroke-width="2"/>` +
   `<path d="M2 14h24M14 2v24" stroke="${m.board[2].hex}" stroke-width="1.4"/>` +
   `<circle cx="19" cy="19" r="5.6" fill="${m.red[1].hex}" stroke="${m.red[0].hex}" stroke-width="2.2"/></svg>`;
-const getOwn = () => read().own;
-const stored = () => read().text;
+const COG = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2.2M10 15.3v2.2M2.5 10h2.2M15.3 10h2.2' +
+  'M4.7 4.7l1.6 1.6M13.7 13.7l1.6 1.6M4.7 15.3l1.6-1.6M13.7 6.3l1.6-1.6"/><circle cx="10" cy="10" r="5.3"/></svg>';
+const stored = () => read().text || "";
 
-let D = null, data = null;
-const ready = () => data || (data = design().then(async m => { D = m; await m.load(); return m.state; }));
-/** The colorway shown: {id (a theme's, or null for the reader's own), name}. */
-async function current() {
-  const s = await ready(), cur = D.parse(stored(), s.studio, s.catalogue), id = D.themeOf(cur, s.studio);
-  return { id, name: id === null ? t("Your own colors") : themeName(s.studio.themes.find(th => th.id === id)) };
+let D = null, M = null, data = null;
+const ready = () => data || (data = Promise.all([design(), import("./mydesigns.js?v=3694fe6b30")])
+  .then(async ([d, m]) => { D = d; M = m; await d.load(); return d.state; }));
+const words = { mine: t("My design"), shared: t("Shared design"), theme: themeName };
+/** Where the site is among the colorways: {list (the reader's designs, as the look shows them), names, key (the one
+ * checked: a theme's id, "my:<id>" for one of the reader's, "custom"), name, custom (Custom's text, or null)}. */
+async function where() {
+  const s = await ready(), list = M.mine(M.designs(), s.studio, s.catalogue), w = M.where(list, stored(), s.studio, s.catalogue);
+  const names = M.shownNames(list, e => M.givenName(e, s.studio, s.catalogue, words));
+  const key = w.kind === "saved" ? "my:" + w.id : w.kind === "theme" ? w.id : "custom";
+  const name = w.kind === "saved" ? names.get(w.id) : w.kind === "theme" ? themeName(s.studio.themes.find(th => th.id === w.id)) : t("Custom");
+  return { s, list, names, key, name, custom: M.customText(list, s.studio, s.catalogue) };
 }
 /** Name the chip for the colorway shown, once the studio's data is in (it never loads only for this). */
-const named = () => { if (data) current().then(c => { wayName = c.name; name(); }).catch(() => {}); else if (wayName) { wayName = ""; name(); } };
+const named = () => { if (data) where().then(c => { wayName = c.name; name(); }).catch(() => {}); else if (wayName) { wayName = ""; name(); } };
 
 /** The colorways as one radio group: each its swatch and name, the one shown checked and marked by the position marks
- * round its swatch (a choice of pictures). */
+ * round its swatch (a choice of pictures); the reader's designs and Custom each with a cog, to the Design page. */
 async function fill(list) {
-  const s = await ready(), text = stored(), cur = D.parse(text, s.studio, s.catalogue), id = D.themeOf(cur, s.studio);
-  const own = id === null ? text : getOwn(), ownPlan = own && D.parse(own, s.studio, s.catalogue);
-  const item = (key, m, label, on) => `<button type="button" role="radio" class="cw-pick" data-way="${esc(key)}" aria-checked="${on}" tabindex="${on ? 0 : -1}">` +
-    `<span class="sw-at${on ? " pm" : ""}">${swatch(m)}</span><span>${esc(label)}</span></button>`;
+  const c = await where(), { s } = c;
   const mats = d => D.materials({ colours: { board: d.board, red: d.red, black: d.black }, off: new Set() }, s.catalogue);
-  let html = s.studio.themes.map(th => item(th.id, mats(th), themeName(th), th.id === id)).join("");
-  if (ownPlan && D.themeOf(ownPlan, s.studio) === null) html += item("own", D.materials(ownPlan, s.catalogue), t("Your own colors"), id === null);
+  const ofText = text => D.materials(D.parse(text, s.studio, s.catalogue), s.catalogue);
+  const item = (key, m, label, { cog = null, first = false } = {}) => {
+    const on = key === c.key;
+    return `<div class="cw-row${first ? " cw-mine" : ""}"><button type="button" role="radio" class="cw-pick" data-way="${esc(key)}" aria-checked="${on}" tabindex="${on ? 0 : -1}">` +
+      `<span class="sw-at${on ? " pm" : ""}">${swatch(m)}</span><span class="cw-n">${esc(label)}</span></button>` +
+      (cog ? `<a class="cw-cog" href="${esc(cog)}" tabindex="${on ? 0 : -1}" aria-label="${esc(fillIn(t("Edit {name} on the Design page"), { name: label }))}">${COG}</a>` : "") + "</div>";
+  };
+  let html = s.studio.themes.map(th => item(th.id, mats(th), themeName(th))).join("");
+  html += c.list.list.map((e, i) => item("my:" + e.id, ofText(e.text), c.names.get(e.id), { cog: M.studioAt("", e.text, e.id), first: i === 0 })).join("");
+  if (c.custom) html += item("custom", ofText(c.custom), t("Custom"), { cog: M.studioAt("", c.custom, "custom"), first: !c.list.list.length });
   list.innerHTML = html;
+  // (My designs full: Custom, named, can't be kept; the look says so once it is tried)
+  let note = list.parentNode.querySelector(".cw-full");
+  if (!note) { list.insertAdjacentHTML("afterend", '<p class="cw-full" hidden></p>'); note = list.parentNode.querySelector(".cw-full"); }
+  note.textContent = fillIn(t("My designs holds {n}. Delete one to keep another."), { n: M.MAX_DESIGNS });
+  note.hidden = true;
   named();
 }
 /** Mark the colorway shown in a list already drawn, in place, so the button a key or a hand is on keeps its focus. */
 async function mark(list) {
-  const s = await ready(), id = D.themeOf(D.parse(stored(), s.studio, s.catalogue), s.studio), key = id === null ? "own" : id;
-  const picks = [...list.querySelectorAll(".cw-pick")];
-  if (!picks.some(b => b.dataset.way === key)) return fill(list);
+  if (list.querySelector(".cw-in")) return;  // (a name being changed: drawn again once it is put away)
+  const c = await where(), picks = [...list.querySelectorAll(".cw-pick")];
+  const want = [...c.list.list.map(e => "my:" + e.id), ...(c.custom ? ["custom"] : [])].join(" ");
+  const have = picks.map(b => b.dataset.way).filter(k => k.startsWith("my:") || k === "custom").join(" ");
+  if (want !== have || !picks.some(b => b.dataset.way === c.key)) return fill(list);
   for (const b of picks) {
-    const on = b.dataset.way === key;
+    const on = b.dataset.way === c.key, label = b.dataset.way.startsWith("my:") ? c.names.get(b.dataset.way.slice(3)) : null;
     b.setAttribute("aria-checked", String(on));
     b.querySelector(".sw-at").classList.toggle("pm", on);
+    if (label && b.querySelector(".cw-n").textContent !== label) b.querySelector(".cw-n").textContent = label;
+    const cog = b.parentNode.querySelector(".cw-cog");
+    if (cog) cog.tabIndex = on ? 0 : -1;
   }
   named();
 }
 
+/** Another colorway: the one you were on left as it was (Custom kept while another shows), then the one chosen. */
 async function choose(key) {
-  const s = await ready(), text = stored(), cur = D.parse(text, s.studio, s.catalogue);
-  let next;
-  if (key === "own") next = D.themeOf(cur, s.studio) === null ? text : getOwn();
-  else {
-    if (cur && D.themeOf(cur, s.studio) === null) try { store.setItem("xq-own", text); } catch (e) { /* not kept */ }
-    next = D.withTheme(text, s.studio.themes.find(th => th.id === key));
-  }
-  if (!next) return;
-  // on the studio the design is the editor's: it takes a chosen colorway as it takes a pasted link (its hashchange)
-  if (/(^|\/)studio\.html$/.test(location.pathname)) {
-    history.replaceState(null, "", "#" + next);
-    dispatchEvent(new HashChangeEvent("hashchange"));
-  }
-  await D.use(next);
+  const s = await ready();
+  await M.go((st, before) => {
+    if (key === "custom") return read().own ? { state: st, text: read().own } : null;
+    if (key.startsWith("my:")) return M.choose(st, key.slice(3));
+    const th = s.studio.themes.find(x => x.id === key);
+    return th ? { state: st, text: D.withTheme(stored(), th) } : null;
+  });
   await Promise.all([...document.querySelectorAll(".look-ways")].map(mark));
+}
+
+/** The checked design's name, changed in place: an input where the name was (Enter or leaving it keeps the name; Escape
+ * puts it back), made and focused in the tap itself, so a phone raises its keyboard. One of the reader's is renamed (a
+ * name left as it showed is no change: a name the site gives stays the site's); Custom, named, is kept in My designs. */
+function naming(b) {
+  const key = b.dataset.way, row = b.parentNode, list = row.parentNode;
+  if (!M || !(key.startsWith("my:") || key === "custom") || row.querySelector(".cw-in")) return;
+  const was = b.querySelector(".cw-n").textContent, input = document.createElement("input");
+  input.className = "cw-in";
+  input.type = "text";
+  input.maxLength = M.NAME_MAX;
+  input.value = key === "custom" ? "" : was;
+  input.placeholder = was;
+  input.setAttribute("aria-label", t("Name"));
+  input.setAttribute("autocomplete", "off");
+  input.setAttribute("enterkeyhint", "done");
+  b.hidden = true;
+  row.classList.add("naming");
+  b.after(input);
+  input.focus({ preventScroll: true });
+  input.select();
+  let done = false;
+  // (put away in place, so a press on another colorway that took the focus from it still lands on its button)
+  const end = async keepIt => {
+    if (done) return;
+    done = true;
+    const v = input.value, { studio, catalogue } = D.state, st = M.mine(M.designs(), studio, catalogue);
+    if (keepIt && key === "custom" && M.cleanName(v) && M.cleanName(v) !== M.cleanName(was)) {
+      // Custom named is kept: as the one you're on when it is the design shown, else beside the others
+      const shown = M.where(st, stored(), studio, catalogue).kind === "custom", custom = M.customText(st, studio, catalogue);
+      const n = custom && M.keep(st, custom, { name: v, go: shown });
+      if (n && D.keepDesigns(n)) D.keepOwn(null);
+      else if (!n) list.parentNode.querySelector(".cw-full")?.removeAttribute("hidden");
+    } else if (keepIt && key !== "custom") {
+      const n = M.renamed(st, key.slice(3), v, was);
+      if (n) D.keepDesigns(n);
+    }
+    input.remove();
+    b.hidden = false;
+    row.classList.remove("naming");
+    await mark(list);
+  };
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); end(true).then(() => list.querySelector('.cw-pick[aria-checked="true"]')?.focus()); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); end(false).then(() => list.querySelector(`.cw-pick[data-way="${CSS.escape(key)}"]`)?.focus()); }
+  });
+  input.addEventListener("blur", () => end(true));
 }
 
 const XICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>';
@@ -303,8 +370,12 @@ if (look) {
     const m = e.target.closest("[data-mode]");
     if (m) { if (m.dataset.mode !== shown()) turn(m.dataset.mode); return; }
     const b = e.target.closest("button.cw-pick");
-    if (b && b.getAttribute("aria-checked") !== "true") choose(b.dataset.way).catch(() => {});
+    if (!b) return;
+    if (b.getAttribute("aria-checked") !== "true") choose(b.dataset.way).catch(() => {});
+    else naming(b);  // the checked one: its name to change, its input focused in this tap
   });
+  // a cog is a way out, to the Design page at that design (on the Design page itself, its address): the look shuts
+  ways.addEventListener("click", e => { if (e.target.closest(".cw-cog")) shut(false); });
   look.addEventListener("toggle", () => {
     if (!look.open) return;
     name();
@@ -316,10 +387,11 @@ if (look) {
   chip.addEventListener("pointerenter", soon, { once: true });
   chip.addEventListener("focus", soon, { once: true });
   document.addEventListener("pointerdown", e => { if (look.open && !look.contains(e.target)) shut(false); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && look.open) shut(true); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && look.open && !e.defaultPrevented) shut(true); });
   look.addEventListener("focusout", e => { if (look.open && e.relatedTarget && !look.contains(e.relatedTarget)) shut(false); });
   addEventListener("xqdesign:change", named);
   onChange(() => { named(); if (look.open) mark(ways).catch(() => {}); });
+  onDesigns(() => { named(); if (look.open) mark(ways).catch(() => {}); });
   // a page left for another (the studio, say) comes back from the history with its look shut
   addEventListener("pagehide", () => { look.open = false; });
 }

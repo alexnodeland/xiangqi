@@ -28,10 +28,10 @@
 <link rel="preload" href="fonts/kai-en-400.woff2?v=cc3ffe076e" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/en.css?v=2da3d947c6">
 <!-- /fonts -->
-<link rel="stylesheet" href="css/site.css?v=12b7f184c4">
+<link rel="stylesheet" href="css/site.css?v=cf86227372">
 <link rel="stylesheet" href="css/materials.css?v=9aa31fc724">
 <link rel="stylesheet" href="css/card.css?v=d90e874b88">
-<script type="module" src="js/bar.js?v=03befb6bc9"></script>
+<script type="module" src="js/bar.js?v=2f752945d9"></script>
 </head>
 <body>
 <!-- forms: src/i18n.py writes the ancient forms this page draws here, from docs/data/forms.svg --><svg id="xq-forms" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs></defs></svg><!-- /forms -->
@@ -110,7 +110,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;",
 const ch = d => L === "zh-Hans" ? d.simp : d.trad;  // a piece's character in the page's script
 // each piece's red top is the printed piece (js/piece.js), in the reader's design: its colors (where its top stays
 // legible, as every piece standing alone) and its set of tops, so the card printed is the reader's own set's
-const ready = Promise.all([fetch(R + "data/set.json").then(r => r.json()), import("./" + R + "js/piece.js?v=5e13ac7be7")]).then(([D, P]) => {
+const ready = Promise.all([fetch(R + "data/set.json").then(r => r.json()), import("./" + R + "js/piece.js?v=aa2bac691e")]).then(([D, P]) => {
   document.getElementById("cardMoves").innerHTML = D.pieces.map(p => {
     const name = L === "en" ? p.en : ch(p.red) === ch(p.black) ? ch(p.red) : `${ch(p.red)}／${ch(p.black)}`;
     const alt = L === "en" ? (p.red.trad === p.black.trad ? p.red.trad : `${p.red.trad} ${p.black.trad}`) : p.en;
@@ -121,7 +121,7 @@ const ready = Promise.all([fetch(R + "data/set.json").then(r => r.json()), impor
   if (/^jyutping/.test(document.documentElement.dataset.readings || "")) for (const r of document.querySelectorAll("#cardTalk tr")) r.insertBefore(r.children[2], r.children[1]);
   // the card's piece characters open the character card (js/charcard.js), as every page's sentences do: these lines are
   // built here, after the page's own idle scan may have passed them, so they are marked once they are in
-  import("./" + R + "js/charcard.js?v=abd02e7a3e").then(CC => CC.scan(document.querySelector("main"))).catch(() => {});
+  import("./" + R + "js/charcard.js?v=f0771d961d").then(CC => CC.scan(document.querySelector("main"))).catch(() => {});
 });
 // before printing: the data in, and every character on the card in its font (a Chinese page needs glyphs the screen
 // may not have asked for yet); window.print() is ignored where printing is blocked, and Ctrl+P works as well
@@ -139,7 +139,7 @@ document.getElementById("printCard").addEventListener("click", async () => {
 });
 }
 </script>
-<script src="js/terms.js?v=c8f7ea78ad" defer></script>
-<script type="module" src="js/charcard.js?v=abd02e7a3e"></script>
+<script src="js/terms.js?v=4acdac9ac8" defer></script>
+<script type="module" src="js/charcard.js?v=f0771d961d"></script>
 </body>
 </html>

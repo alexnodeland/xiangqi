@@ -80,6 +80,8 @@ const MECH = {
   },
   // the print files, remade in the design (js/remake.js: colors, inscriptions, tops)
   remake: files => has(files, /remake\(/) && /retop|tops/.test(read("docs/js/remake.js")) ? "" : "no remake",
+  // a design's swatch (My designs, the look chip): drawn from that design's own materials (design.js materials())
+  swatch: files => has(files, /\bswatch\(/) && has(files, /\bmaterials\(/) ? "" : "no swatch from a design's materials",
   // the studio: the design being made, on every part
   studio: files => has(files, /tops: topsSet\(\)/) && has(files, /T3\.prepare\(/) ? "" : "the studio's pieces don't take its set",
 };
@@ -136,14 +138,20 @@ test("the gate: every place the site draws the set, a piece, a top or the board 
 test("one source of truth: no script or page reads the design from the store but js/saved.js", () => {
   // (the two that can import nothing keep a copy of its rules, held to them: each page's head script, below, and
   // terms.js's renders loader, a classic script that must hold a loop's video back before it can download)
-  const KEYS = /getItem\(\s*(?:"xq-(?:studio|look|original|own)"|STORE|LOOK|ORIGINAL|OWN)\s*\)/;
+  // (and the reader's list of designs, "xq-designs", My designs: saved.js designs(), which no copy keeps)
+  const KEYS = /getItem\(\s*(?:"xq-(?:studio|look|original|own|designs)"|STORE|LOOK|ORIGINAL|OWN|DESIGNS)\s*\)/;
   for (const f of SITE) {
     if (f === "docs/js/saved.js") continue;
     let src = strip(read(f));
     if (f.endsWith(".html")) src = src.replace(/<script id="xq-look">[\s\S]*?<\/script>/, "");
     if (f === "docs/js/terms.js") src = src.replace(/const own = \(\) => \{[\s\S]*?\n {2}\};/, "");
     assert.doesNotMatch(src, KEYS, `${f} reads the design on its own: read it through js/saved.js`);
+    // nor the list by any other road: its key named anywhere but saved.js, design.js (which writes it) and its tests
+    if (f !== "docs/js/design.js") assert.doesNotMatch(src, /"xq-designs"|\bDESIGNS\b(?!\s*[,}])/, `${f} names My designs' key: read it through js/saved.js designs()`);
   }
+  // even the head scripts, which copy saved.js's rules for the first paint, never read it: the list says which design
+  // the site shows, and the site shows "xq-studio"
+  for (const f of SITE.filter(f => f.endsWith(".html"))) assert.doesNotMatch(read(f), /xq-designs/, f);
   // and no script decides the set on the tops but saved.js (readerSet) and piece.js's mark of it
   for (const f of SITE.filter(f => f.endsWith(".js") && !/\/(saved|tops|piece)\.js$/.test(f))) {
     assert.doesNotMatch(strip(read(f)), /\.get\("tops"\)|tops=\(?bronze/, `${f} picks a set of tops on its own`);

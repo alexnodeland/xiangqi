@@ -29,9 +29,9 @@
 <link rel="preload" href="fonts/kai-en-400.woff2?v=cc3ffe076e" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/en.css?v=2da3d947c6">
 <!-- /fonts -->
-<link rel="stylesheet" href="css/site.css?v=12b7f184c4">
+<link rel="stylesheet" href="css/site.css?v=cf86227372">
 <link rel="stylesheet" href="css/materials.css?v=9aa31fc724">
-<script type="module" src="js/bar.js?v=03befb6bc9"></script>
+<script type="module" src="js/bar.js?v=2f752945d9"></script>
 <link rel="stylesheet" href="css/guide.css?v=c27cef55da">
 </head>
 <body>
@@ -217,8 +217,8 @@ const json = f => fetch(R + "data/" + f).then(r => r.json());
 // the cards wait for the board's code as well as the data; without it they still show the rule and the side's words
 // (import() needs "./": a plain "js/…" is a bare module name, and fails). js/try-moves.js draws the boards and the
 // diagrams, js/board-ui.js answers a piece handled (each card's board to try)
-Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/try-moves.js?v=28802c23c1").catch(() => null),
-  import("./" + R + "js/charcard.js?v=abd02e7a3e"), import("./" + R + "js/board-ui.js?v=134c802e4e").catch(() => null),
+Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/try-moves.js?v=e0912a6b9e").catch(() => null),
+  import("./" + R + "js/charcard.js?v=f0771d961d"), import("./" + R + "js/board-ui.js?v=849f984e0e").catch(() => null),
   setNow() === "oldest" ? null : json("studio.json").then(s => s.tops.sets).catch(() => null)]).then(([D, G, M, C, B, S]) => {
   CC = C;
   SETS = S;
@@ -358,6 +358,6 @@ Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/tr
 }
 </script>
 <script src="js/rail.js?v=406497178b" defer></script>
-<script src="js/terms.js?v=c8f7ea78ad" defer></script>
+<script src="js/terms.js?v=4acdac9ac8" defer></script>
 </body>
 </html>

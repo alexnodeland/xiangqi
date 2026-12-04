@@ -5,9 +5,9 @@
 // print/ (the Pages workflow copies them from the release named in pyproject.toml). Nothing leaves the browser.
 // Pure but for the fetches, which a caller can hand in (tests/build-downloads.test.mjs runs it in node).
 import { rewrite3mf } from "./threemf.js?v=f3095eb79a";
-import { parse } from "./design.js?v=61b3ca4fd8";
+import { parse } from "./design.js?v=acc01793bc";
 import { swaps } from "./tops.js?v=3d71b2372b";
-import { topsOf } from "./saved.js?v=8821f300ec";
+import { topsOf } from "./saved.js?v=df4f6886ec";
 
 // the three prints a design changes, by the studio's group: each print's file and threemf.js's kind of file
 export const FILES = {

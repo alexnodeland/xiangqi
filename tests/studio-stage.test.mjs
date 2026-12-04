@@ -7,7 +7,11 @@
 // 繁 and 粵, WebKit in EN; the board and the full set; a piece chosen, the link copied; 2026-12-03): at most 345 px from
 // 1024 px wide, and at most 392 px between 860 and 1023, where it is tallest near 1023 in English (the pieces at their
 // full 54 px, the link's sentence and its buttons on two rows, a chosen piece's line ten pixels taller than the fold's).
-// The link copied takes its sentence's place, so it adds nothing. `node --test "tests/*.test.mjs"`.
+// The link copied takes its sentence's place, so it adds nothing. My designs (2026-12-04) added its button to the link's
+// row, which wraps under the sentence from 1024 px: measured again (Chromium in EN, 繁 and 粵, a design named with 40
+// characters and Custom, the board, the full set and a piece; WebKit in EN), at most 374 px from 1024 wide (the link's
+// row 29 px taller; --keep 88, the stage at 1024 x 640 193 px) and 393 between 860 and 1023 (Start over moved into My
+// designs' panel, so the row is the sentence and two buttons, as it was). `node --test "tests/*.test.mjs"`.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -16,7 +20,7 @@ const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const CSS = read("docs/css/studio.css").replace(/\/\*[\s\S]*?\*\//g, ""), SITE = read("docs/css/site.css");
 const NAV = +SITE.match(/--nav-h:(\d+)px/)[1];
 const GAP = 10;  // the held column's top: calc(var(--nav-h) + 10px)
-const REST = { narrow: 392, wide: 345 };  // measured: the column under the stage (above)
+const REST = { narrow: 393, wide: 374 };  // measured: the column under the stage (above)
 
 function block(query) {
   const i = CSS.indexOf(`@media${query}{`);
@@ -56,9 +60,9 @@ test("Design's held column fits the window down to its floor, and below that it 
     assert.ok(short >= need - 1 && short <= need + 8, `${band}: held from ${short + 1} px tall, whole from ${need}`);
   }
   // the windows Alex named: 1024 x 640 and 860 x 640 held, the stage above the floor at 1024; 1440 x 900 as it was
-  assert.equal(stage(640, keepWide), 201);
+  assert.equal(stage(640, keepWide), 193);
   assert.ok(640 > shortNarrow && 640 > shortWide);
-  assert.equal(stage(900, keepWide), 461, "1440 x 900 keeps its stage");
+  assert.equal(stage(900, keepWide), 453, "1440 x 900: its stage 8 px shorter than before My designs");
   assert.ok(FLOOR <= 170);
   // the link copied takes its sentence's place, so the held column never grows by a row while it shows
   assert.match(CSS, /\.keep:has\(\.copied:not\(:empty\)\) \.keepnote\{display:none\}/);

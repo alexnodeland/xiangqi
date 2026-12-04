@@ -15,7 +15,7 @@
 // load only on a fast one, once the page is idle, and the live set fades in over the still of the state it opens on.
 // The live set is in the reader's design: its colors, the inscriptions it leaves off, and the characters on its tops
 // (js/piece.js readerSet(), js/tops3d.js), and is built again whenever any of them changes.
-import { inSet, onChange, readerSet, wanted } from "./saved.js?v=8821f300ec";
+import { inSet, onChange, readerSet, wanted } from "./saved.js?v=df4f6886ec";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const conn = navigator.connection;
@@ -485,7 +485,7 @@ const hand = (() => {
 // slots, the first theme's without one. The themes the Design chapter passes through are the studio's own
 // (js/saved.js reads the store, for every page)
 let started = null;
-const design = () => import("./design.js?v=61b3ca4fd8");
+const design = () => import("./design.js?v=acc01793bc");
 const begin = () => started || (started = design().then(D => D.start().then(() => D)));
 if (wanted()) begin().catch(() => {});
 else {  // a design made in the studio in another tab, while this page is open
@@ -520,7 +520,7 @@ async function build() {
   const my = gen, mine = designs;
   const ROOT = document.documentElement.dataset.root || "";
   cells = cells || fetch(ROOT + "renders/fold/cells.json").then(r => r.json());
-  const [{ stand, SWEEP }, L, c] = await Promise.all([import("./loops.js?v=786756a67a"), look(), cells]);
+  const [{ stand, SWEEP }, L, c] = await Promise.all([import("./loops.js?v=fed5249d92"), look(), cells]);
   if (my !== gen) return;
   // while the set wears the studio's other colorways, from the first wipe out of the reader's own to the last back in
   sweepSpan = [SWEEP[0] + SWEEP[1] * SWEEP[2], SWEEP[0] + SWEEP[1] * (L.sweep.length + 1)];
@@ -646,7 +646,7 @@ if (stage) {
     const fold = el.dataset.shot === "fold";  // its pieces in their wells (the cells), as the story's
     if (fold) cells = cells || fetch((document.documentElement.dataset.root || "") + "renders/fold/cells.json").then(r => r.json())
       .catch(e => { cells = null; throw e; });
-    const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=786756a67a"), look(), fold ? cells : null]);
+    const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=fed5249d92"), look(), fold ? cells : null]);
     if (my !== tok) return;
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");

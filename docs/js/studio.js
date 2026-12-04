@@ -5,7 +5,8 @@
 // A color is a catalog color's product code ("10802"), or a custom "#rrggbb": several catalog colors share a
 // hex (Jade White and Ivory White are both #FFFFFF), so the code is what names it.
 // The design lives in the page's hash, so a link reproduces it, and in localStorage, where design.js keeps it with its
-// resolved look for the rest of the site. The page itself wears the design as it is made (wear(): the look design.js
+// resolved look for the rest of the site; js/mydesigns.js keeps the reader's other designs beside it (My designs, by the
+// link line), and which of them this is. The page itself wears the design as it is made (wear(): the look design.js
 // resolves, on the root, so the whole site's chrome follows the board here first). The print files are made on the
 // Build page, from the design this browser keeps (js/remake.js); the page itself ends on the way there.
 import * as THREE from "three";
@@ -13,12 +14,13 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import * as D from "./design.js?v=61b3ca4fd8";
-import { onChange, read, topsOf } from "./saved.js?v=8821f300ec";
-import { icon, MM } from "./piece.js?v=5e13ac7be7";
+import * as D from "./design.js?v=acc01793bc";
+import { onChange, read, topsOf } from "./saved.js?v=df4f6886ec";
+import { icon, MM } from "./piece.js?v=aa2bac691e";
 import * as TS from "./tops.js?v=3d71b2372b";
 import * as T3 from "./tops3d.js?v=42284e8cda";
 import { slow } from "./line.js?v=afafc6799c";
+import * as Mine from "./mydesigns.js?v=3694fe6b30";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // the Chinese pages live one directory down and carry their strings (src/i18n.py), as for js/viewer.js
@@ -132,7 +134,8 @@ function wear(text) {
 
 function save() {
   const h = encode();
-  history.replaceState(null, "", "#" + h);
+  // (marked as the studio's own address, so a tab restored later with it isn't taken for a link: js/mydesigns.js)
+  history.replaceState({ xq: "own" }, "", "#" + h);
   // kept as the studio's link, its look cached for the other pages (private mode: the hash holds it), and worn here: by
   // the engine's own applyDesign() where design.js has it (the chrome, the 2D roles, and "xqdesign:change" for what is
   // drawn live), else by wear()
@@ -817,7 +820,13 @@ const themeItems = () => [...themesEl.querySelectorAll(".theme")];
 function buildThemes() {
   themesEl.innerHTML = studio.themes.map(th => `<button type="button" class="theme pm" role="radio" data-theme="${esc(th.id)}" aria-checked="false">` +
     `${themeSVG(th)}<span class="tn">${esc(themeName(th))}</span></button>`).join("");
-  const pick = b => { design.colours = themed(b.dataset.theme); changed(); };
+  // a theme is another whole design: the one you were on (one of yours, or Custom) is left as it was (js/mydesigns.js)
+  const pick = b => {
+    if (D.themeOf(design, studio) === b.dataset.theme) return;
+    Mine.leaving();
+    design.colours = themed(b.dataset.theme);
+    changed();
+  };
   themeItems().forEach(b => b.addEventListener("click", () => pick(b)));
   radios(themesEl, themeItems, pick);
 }
@@ -1073,24 +1082,30 @@ function apply(d) {
   palette();
 }
 
+// Start over: the first theme, another whole design; the one you were on (one of yours, or Custom) is left as it was
 $("reset").addEventListener("click", () => {
+  Mine.leaving();
   apply({ colours: themed(studio.themes[0].id), off: new Set(), tops: TS.DEFAULT });
   save();
 });
+// the line's few words for a moment (the link copied, a design kept), in the sentence's place
 const copied = $("copied");
 let copiedT = 0;
+function status(msg, ms = 4000) {
+  copied.textContent = msg;
+  clearTimeout(copiedT);
+  copiedT = setTimeout(() => { copied.textContent = ""; }, ms);
+}
 $("copyLink").addEventListener("click", async () => {
   save();
   let msg = t("Link copied");
   try { await navigator.clipboard.writeText(location.href); } catch (e) { msg = t("Copy the address from your browser's address bar."); }
-  copied.textContent = msg;
-  clearTimeout(copiedT);
-  copiedT = setTimeout(() => { copied.textContent = ""; }, 4000);
+  status(msg);
 });
 // the same design kept elsewhere: the bar's colorway switch on this page (design.js tells the window), or the studio
 // in another tab (the store tells this one); the studio takes it up, keeping what it shows
 function adopt() {
-  if (!studio) return;
+  if (!studio || !design) return;
   const stored = read().text;  // js/saved.js, the store's one reader
   if (!stored || D.keyOf(stored) === D.keyOf(encode())) return;
   const d = decode(stored);
@@ -1100,9 +1115,12 @@ function adopt() {
 }
 addEventListener("xqdesign:change", adopt);
 onChange(e => { if (e.key !== "xq-look") adopt(); });
-addEventListener("hashchange", () => {  // a link to another design pasted into this tab
+addEventListener("hashchange", async e => {  // a link to another design pasted into this tab
   const d = decode(location.hash);
   if (!d) return;
+  // (a link's, from the address bar: My designs keeps the reader's and shows the link's, unsaved unless it is one of
+  // theirs; the bar's colorway on this page sends one of its own, untrusted, which is a change like any other)
+  if (e.isTrusted && studio && D.keyOf(location.hash) !== D.keyOf(read().text || "")) await Mine.arriving(location.hash.slice(1));
   apply(d);
   if (d.view && d.view !== view) show(d.view); else save();
 });
@@ -1113,16 +1131,24 @@ Promise.all([
   fetch(ROOT + "data/studio.json").then(r => r.json()),
   fetch(ROOT + "data/bambu-pla.json").then(r => r.json()),
   fetch(ROOT + "data/set.json").then(r => r.json()).catch(() => null),
-]).then(([s, cat, d]) => {
+]).then(async ([s, cat, d]) => {
   studio = s;
   setData = d;
   catalogue = cat;
   lines = cat.lines;
   for (const e of cat.colours) byCode.set(e.code, e);
-  const stored = read().text;
-  const start = decode(location.hash) || decode(stored) || { colours: themed(studio.themes[0].id), off: new Set(), view: null };
   buildThemes();
   buildRack();
+  Mine.start({ studio, catalogue, t, fill, esc, themeName, status });
+  // a design in the address: a link (someone's, or the reader's own from elsewhere), which My designs takes in before the
+  // first save (js/mydesigns.js arriving()); or this tab's own address, restored, whose design the site may since have
+  // changed (another tab chose another of the reader's designs): the site's then, never the old one written back
+  const own = history.state && history.state.xq === "own";
+  const linked = !!decode(location.hash) && D.keyOf(location.hash) !== D.keyOf(read().text || "");
+  if (linked && !own) await Mine.arriving(location.hash.slice(1));
+  const stored = read().text;
+  const start = (linked && own && stored ? null : decode(location.hash)) || decode(stored) ||
+    { colours: themed(studio.themes[0].id), off: new Set(), view: null };
   apply(start);
   studioEl.classList.add("ready");
   panelEl.removeAttribute("aria-busy");

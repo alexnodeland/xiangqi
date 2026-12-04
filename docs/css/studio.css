@@ -29,7 +29,7 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 .studio{--stage-h:clamp(240px,min(84vw,52svh),460px);display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--sp-5)}
 .viewcol{position:relative;z-index:5}
 /* (held beside the controls, the column is the stage, its tools, the pieces and the link: the stage takes what the window
-   leaves, down to 170 px, so the column stays whole on a short window (1024 x 640 leaves the stage 201 px, 860 x 640 the
+   leaves, down to 170 px, so the column stays whole on a short window (1024 x 640 leaves the stage 193 px, 860 x 640 the
    floor; its floor was 250, and the link fell below the window's foot there); --keep is the link's row, two lines where
    the column is narrow. tests/studio-stage.test.mjs lays it out) */
 @media(min-width:860px){
@@ -40,14 +40,14 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
   .panel{padding-bottom:clamp(0px,calc(100svh - 560px),340px)}
 }
 @media(min-width:1024px){
-  .studio{--keep:80px;grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut)}
+  .studio{--keep:88px;grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut)}
   .viewcol{grid-column:1/6}
   .panel{grid-column:6/10}
 }
 /* a window too short for even that stage beside the rest (a phone on its side wider than 860, a laptop's window cut
    short): the column isn't held, so none of it is ever out of reach; it scrolls with the page as one, its stage most of
    the window, as a phone's on its side */
-@media(min-width:860px) and (max-width:1023px) and (max-height:634px),(min-width:1024px) and (max-height:587px){
+@media(min-width:860px) and (max-width:1023px) and (max-height:634px),(min-width:1024px) and (max-height:616px){
   .studio{--stage-h:clamp(220px,70svh,460px)}
   .viewcol{position:relative;top:auto}
 }
@@ -269,9 +269,63 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 .keep .btn{min-height:44px;padding:9px 16px;font-size:var(--fs-ui)}
 /* the link copied: its few words take the sentence's place for their four seconds (js/studio.js), so the row keeps its
    height and a held column never grows past the window's foot */
-.copied{order:-1;flex:1 1 17em;font-size:var(--fs-sm);line-height:1.45;color:var(--ink-soft);min-height:0}
+.copied{order:-1;flex:1 1 17em;font-size:var(--fs-sm);line-height:1.45;color:var(--ink-soft);min-height:0;min-width:0}
+/* (in the held column one line at most, a long design's name cut short: the sentence it stands in for is one line there) */
+@media(min-width:860px){.copied{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .copied:empty{display:none}
 .keep:has(.copied:not(:empty)) .keepnote{display:none}
+/* --- My designs (js/mydesigns.js): the design you're on, among the buttons by the link line, and the others you keep in
+   a panel on the face's shade, as the look's colorways are (the same rows, site.css's); over the stage on a wide screen
+   (the link line is the held column's foot), under the button on a phone */
+.keepbtns{align-items:center}
+.md{position:relative;display:inline-flex;min-width:0}
+.keep .mdbtn{gap:9px;padding:5px 12px 5px 8px;text-align:left;min-width:0}
+.mdsw-at{display:block;flex:none;width:37px;height:24px}
+.mdsw,.keep .btn .mdsw{display:block;width:100%;height:100%}
+.mdsw .o{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1}
+.mdl{display:grid;min-width:0}
+.mdk{font:400 var(--fs-xs)/1.1 var(--sans);color:var(--ink-soft)}
+.mdn{font:700 var(--fs-ui)/1.25 var(--kai);max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mdch{width:16px;height:16px;transition:transform var(--t-hand) var(--ease)}
+.mdbtn[aria-expanded=true] .mdch{transform:rotate(180deg)}
+.mdpop{position:absolute;left:0;top:calc(100% + 8px);z-index:30;width:min(340px,calc(100vw - 32px));padding:8px;border-radius:var(--r-lg);
+  background:var(--board3);color:var(--line);border:1px solid var(--line-18);box-shadow:var(--sh-pop);
+  max-height:min(70svh,520px);overflow-y:auto;overscroll-behavior:contain}
+@media(min-width:860px){.mdpop{top:auto;bottom:calc(100% + 8px);max-height:min(calc(100svh - var(--nav-h) - 140px),520px)}}
+.mdtop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 6px 12px;border-bottom:1px solid var(--line-18);margin-bottom:6px}
+.mdh{margin:0;font:700 var(--fs-ui)/1.2 var(--kai);color:var(--line)}
+.mdtop .xclose{color:var(--line)}
+.md-pick .sw-at{--pm-g:3px;--pm-a:7px}
+.studioband .studio .md-pick[aria-checked=true] .sw-at.pm::after{opacity:1;inset:calc(-1 * (var(--pm-g) + var(--pm-a)))}
+.mdnew{margin-top:6px;padding-top:6px;border-top:1px solid var(--line-18)}
+.md-pick .sw-at .mdsw{width:37px;height:24px}
+.md-pick .md-n{overflow-wrap:anywhere}
+.mdfoot{margin-top:6px;padding-top:6px;border-top:1px solid var(--line-18)}
+.mdacts,.mdbtns{display:flex;flex-wrap:wrap;gap:2px 4px}
+.mdact{min-height:44px;padding:8px 12px;border:0;border-radius:var(--r-sm);background:none;color:var(--line);font:700 var(--fs-ui)/1.2 var(--kai);
+  cursor:pointer;transition:background-color var(--t-hand) var(--ease)}
+@media(hover:hover){.mdact:not(:disabled):hover{background:var(--face-lo-wash)}}
+.mdact:not(:disabled):active{background:var(--face-lo-wash)}
+.mdact:disabled{opacity:var(--disabled);cursor:default}
+.mdform,.mdsure{display:grid;gap:6px;padding:4px 4px 0}
+.mdform label{padding:0 8px;font-size:var(--fs-xs);color:var(--on-face-soft)}
+.mdform input{min-height:44px;padding:8px 12px;border-radius:var(--r-sm);border:1.5px solid var(--face-edge);background:var(--face);color:var(--line);
+  font:400 var(--fs-md)/1.2 var(--sans);width:100%}
+.mdsure p{margin:0;padding:4px 8px 0;font-size:var(--fs-ui);line-height:1.4;color:var(--line);overflow-wrap:anywhere}
+.mdfull{margin:6px 0 0;padding:0 12px 4px;font-size:var(--fs-xs);line-height:1.4;color:var(--on-face-soft)}
+.mdpop :is(button,input):focus-visible{outline-color:var(--focus-on-dark)}
+/* a design from a link: the line says so, in the sentence's place, and offers to keep it */
+.keep.linked > .keepnote:not(.keeplink){display:none}
+.keeplink{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}
+.keeplink p{margin:0}
+/* (in the held column it keeps to the sentence's line, so the column's foot stays in the window: a 24 px target, WCAG's
+   minimum; a fingertip's 44 on a phone, where nothing is held) */
+.linkbtn{min-height:24px;margin:-2px 0;padding:0 2px;border:0;background:none;color:var(--ink);font:700 var(--fs-sm)/1.45 var(--sans);
+  text-decoration:underline;text-decoration-color:var(--bronze);text-underline-offset:3px;cursor:pointer}
+@media(max-width:859px){.linkbtn{min-height:44px;margin:-8px 0}}
+@media(hover:hover){.linkbtn:hover{text-decoration-thickness:2px}}
+@media(max-width:859px){.keepbtns{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){.mdch,.mdact{transition:none}}
 /* prose sets its last line with care (the copy pass) */
 .shead,.studioband{text-wrap:pretty}
 
