@@ -744,32 +744,12 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
   };
   let W = 0, H = 0, F = 1;
   const seen = new THREE.Vector2();
-  // the shadow map drawn again only when what casts it moved (2026-12-03: it is half of a frame's GPU work on the story,
-  // a depth pass of every part and two blur passes, and nothing that casts moves in some of a scroll's frames: the set
-  // held, a colorway wiping, a resize, the shade changed). What casts: every object's visibility and each caster's and
-  // the key's place, compared with the last map's; with keep (a still's passes draw the scene themselves) it is always
-  // drawn, as three does by itself
-  const casters = [];
-  scene.traverse(o => { if ((o.isMesh && o.castShadow) || (o.isLight && o.castShadow)) casters.push(o, ...(o.target ? [o.target] : [])); });
-  let nodes = 0;
-  scene.traverse(() => { nodes++; });
-  let was = null;
-  const moved = () => {
-    const n = casters.length * 16 + nodes;
-    if (!was || was.length !== n) { was = new Float64Array(n).fill(NaN); }
-    let i = 0, changed = false;
-    for (const o of casters) for (const v of o.matrixWorld.elements) { if (was[i] !== v) { was[i] = v; changed = true; } i++; }
-    scene.traverse(o => { const v = o.visible ? 1 : 0; if (i < n) { if (was[i] !== v) { was[i] = v; changed = true; } i++; } });
-    return changed;
-  };
-  if (!keep) { scene.matrixWorldAutoUpdate = false; }
   const draw = f => {
     F = f;
     if (motion.frame) motion.frame(f);
     cameraAt(f);
     lit();
     catcher.material.opacity = shadeA * 0.8 * (motion.shadow ? motion.shadow(f) : 1);
-    if (!keep) { scene.updateMatrixWorld(); r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = moved() || r.shadowMap.needsUpdate; }
     r.render(scene, camera);
   };
   // the scene's programs compiled where the browser can do it off the main thread (KHR_parallel_shader_compile), before
@@ -785,7 +765,6 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
       if (w === W && h === H && same) return;
       W = w; H = h;
       if (!same || !shared) { r.setPixelRatio(pixelRatio); r.setSize(w, h, false); }
-      was = null;  // a new size draws the shadow again (the map kept across a resize didn't come out the same)
       aim(w / h); fitTo(w, h); draw(F);
     },
     /** Draw frame f (1 to frames). */

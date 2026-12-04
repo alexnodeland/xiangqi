@@ -504,7 +504,7 @@ async function build() {
   const my = gen;
   const ROOT = document.documentElement.dataset.root || "";
   cells = cells || fetch(ROOT + "renders/fold/cells.json").then(r => r.json());
-  const [{ stand, SWEEP }, L, c] = await Promise.all([import("./loops.js?v=d559c99a53"), look(), cells]);
+  const [{ stand, SWEEP }, L, c] = await Promise.all([import("./loops.js?v=819a6bffc4"), look(), cells]);
   if (my !== gen) return;
   // while the set wears the studio's other colorways, from the first wipe out of the reader's own to the last back in
   sweepSpan = [SWEEP[0] + SWEEP[1] * SWEEP[2], SWEEP[0] + SWEEP[1] * (L.sweep.length + 1)];
@@ -633,7 +633,7 @@ if (stage) {
     const fold = el.dataset.shot === "fold";  // its pieces in their wells (the cells), as the story's
     if (fold) cells = cells || fetch((document.documentElement.dataset.root || "") + "renders/fold/cells.json").then(r => r.json())
       .catch(e => { cells = null; throw e; });
-    const [M, L, c] = await Promise.all([import("./loops.js?v=d559c99a53"), look(), fold ? cells : null]);
+    const [M, L, c] = await Promise.all([import("./loops.js?v=819a6bffc4"), look(), fold ? cells : null]);
     if (my !== tok || mine !== era) return;
     if (!shared) {
       shared = M.sharedRenderer();

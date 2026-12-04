@@ -142,8 +142,9 @@
   const lenOf = d => { const n = d.match(/-?\d+(\.\d+)?/g).map(Number); let l = 0; for (let i = 2; i + 1 < n.length; i += 2) l += Math.hypot(n[i], n[i + 1]); return l || 1; };
   // a form's pen: a mask holding, for each stroke, its region (shown once the stroke is whole) and its pen pieces in a
   // group clipped to the region (shown while it is being written). The mask and its clips live in the form's own layer,
-  // beside the form they mask: Gecko (Firefox, Zen) repaints a masked form only when a mask in its own svg changes, so
-  // one left in the art's defs wrote nothing there, a dot and then the whole form (Alex, 2026-12-04)
+  // beside the form they mask: iOS Safari repaints a masked form only when a mask in its own svg changes, so one left in
+  // the art's defs wrote nothing on an iPhone, a dot and then the whole form (Alex, 2026-12-04; filmed in the iOS 26
+  // simulator before and after, where desktop WebKit and Chromium never showed it)
   const pens = forms.map((f, i) => {
     const src = document.getElementById(`f-${f.dataset.form}-strokes`);
     if (!src || still) return null;
@@ -415,8 +416,8 @@
 <footer class="site-foot band-x"><div class="wrap foot">
 <nav aria-label="源代码" class="fnav"><a data-i18n-skip="" href="https://github.com/alexnodeland/xiangqi">GitHub</a><a href="https://github.com/alexnodeland/xiangqi/releases/tag/v0.3.1"><span class="t">版本</span> v0.3.1</a><a href="https://github.com/alexnodeland/xiangqi/issues">反馈打印结果</a><a href="sources.html">资料来源及鸣谢</a></nav>
 </div></footer>
-<script defer="" src="../js/terms.js?v=dcda18b631"></script>
-<script src="../js/story.js?v=e6091b2904" type="module"></script>
+<script defer="" src="../js/terms.js?v=e97f94e606"></script>
+<script src="../js/story.js?v=105e2a10d4" type="module"></script>
 <script src="../js/charcard.js?v=27aaa75c7b" type="module"></script>
 </body>
 </html>
