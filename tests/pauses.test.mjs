@@ -178,6 +178,108 @@ test("on a phone the piece is framed by its own outline, so it reads larger; a w
   assert.match(JS, /const \[x0, yb\] = scr\(b, u, 0, 0\), \[, yt\] = scr\(b, u, 0, 9\)/);
 });
 
+test("the figures' WebGL context is let go when nothing wants it and restored when it is, the same one; the browser's drop too", () => {
+  // the page holds another context (the piece taken apart), so the figures' isn't kept for the page's life; and it is
+  // always the same canvas and context, since WebKit counts a lost context as live till it is collected (16 at most)
+  const { keeper } = pure("keeper");
+  // a browser, faked: its tasks run in turn (an event a task after its cause), each WebGL context restorable only when
+  // its loss was prevented and it was lost through the extension, as Chromium and WebKit do
+  let q = [], fail = false;
+  const log = [], canvases = [];
+  const wait = (f, ms) => { const x = { f, ms }; q.push(x); return () => { x.cancelled = true; }; };
+  const run = (upTo = 0) => { const now = q.filter(x => !x.cancelled && x.ms <= upTo); q = q.filter(x => !now.includes(x)); for (const x of now) if (!x.cancelled) x.f(); };
+  const canvas = () => {
+    const c = { on: {}, addEventListener(t, f) { (c.on[t] ||= []).push(f); }, fire(t) { let no = false; for (const f of c.on[t] || []) f({ preventDefault() { no = true; } }); return no; } };
+    const gl = c.gl = { lost: false, prevented: false, byUs: false, isContextLost: () => gl.lost, getExtension: n => n === "WEBGL_lose_context" ? ext : null };
+    const ext = {
+      loseContext() { log.push(gl.lost ? "lose, already lost" : "lose"); gl.lost = gl.byUs = true; wait(() => { gl.prevented = c.fire("webglcontextlost"); }, 0); },
+      restoreContext() {
+        log.push("restore");
+        if (!gl.lost || !gl.prevented || !gl.byUs) { log.push("refused"); return; }
+        wait(() => { gl.lost = gl.byUs = false; c.fire("webglcontextrestored"); }, 0);
+      },
+    };
+    canvases.push(c);
+    return c;
+  };
+  const drop = c => { c.gl.lost = true; c.gl.byUs = false; wait(() => { c.gl.prevented = c.fire("webglcontextlost"); }, 0); };
+  const browserRestores = c => wait(() => { c.gl.lost = false; c.fire("webglcontextrestored"); }, 0);
+  const make = c => { if (fail) throw new Error("no WebGL"); const el = c || canvas(); return { domElement: el, getContext: () => el.gl, dispose: () => log.push("dispose") }; };
+  let held = false, ready = 0;
+  const k = keeper({ make, free: () => log.push("free"), held: () => held, wait, idle: 2000, changed: on => log.push(on ? "on" : "off"), ready: () => ready++ });
+  const since = n => log.slice(n);
+
+  // made when first wanted, and only once
+  const r0 = k.get();
+  assert.ok(r0 && k.live && k.get() === r0 && canvases.length === 1); assert.deepEqual(log, ["on"]);
+  // while something wants it (a figure near the screen, a frame to draw, a print moving), it stays
+  held = true; k.settle(); run(2000); assert.ok(k.live);
+  // when nothing does, it goes after its idle time and not before: the figures' resources freed, three's own state
+  // disposed, then the context lost through the extension, its loss prevented so it can come back
+  held = false; k.settle(); k.settle(); run(0); assert.ok(k.live, "not before its idle time");
+  let n = log.length;
+  run(2000); assert.ok(!k.live); assert.deepEqual(since(n), ["free", "dispose", "off", "lose"]);
+  run(0); assert.ok(canvases[0].gl.lost && canvases[0].gl.prevented);
+  k.settle(); assert.equal(q.filter(x => !x.cancelled && x.ms === 2000).length, 0, "with none live, nothing to let go");
+  // wanted again: the same context restored (asked once), a renderer made on the same canvas, the figures told
+  n = log.length;
+  assert.equal(k.get(), null, "while it's restored, the figures keep their copies"); assert.ok(k.pending);
+  assert.equal(k.get(), null); assert.deepEqual(since(n), ["restore"]);
+  run(0); assert.ok(k.live && canvases.length === 1 && k.get().domElement === canvases[0] && ready === 1);
+  run(2000); assert.ok(k.live, "a deadline met is no fallback");
+
+  // wanted in the moment between letting it go and its loss being seen: restored once the loss is seen, never before
+  k.settle(); run(2000); assert.ok(!k.live);
+  n = log.length;
+  assert.equal(k.get(), null); assert.deepEqual(since(n), [], "no restore before the loss is seen (it would be refused)");
+  run(0); assert.deepEqual(since(n), ["restore"]);
+  run(0); assert.ok(k.live && canvases.length === 1 && !log.includes("refused"));
+  assert.ok(!log.includes("lose, already lost"));
+
+  // dropped by the browser while on screen: let go (freed and disposed, never lost again by us, never asked back), and
+  // taken back when the browser restores it
+  n = log.length;
+  drop(canvases[0]); run(0);
+  assert.ok(!k.live && k.pending && canvases[0].gl.prevented); assert.deepEqual(since(n), ["free", "dispose", "off"]);
+  n = log.length;
+  assert.equal(k.get(), null); assert.deepEqual(since(n), [], "a loss we didn't cause isn't ours to restore");
+  browserRestores(canvases[0]); run(0); assert.ok(k.live && canvases.length === 1);
+  run(2000); assert.ok(k.live && canvases.length === 1);
+  // dropped just as its idle time ran out, the loss's event still on its way: let go, never lost a second time
+  k.settle(); drop(canvases[0]); n = log.length;
+  run(2000); run(0); assert.ok(!k.live && k.pending); assert.deepEqual(since(n), ["free", "dispose", "off"]);
+  browserRestores(canvases[0]); run(0); assert.ok(k.live && canvases.length === 1);
+  // dropped and not restored: past its deadline the canvas is given up and a fresh one made when next wanted
+  drop(canvases[0]); run(0); assert.ok(!k.live);
+  const told = ready;
+  run(2000); assert.equal(ready, told + 1, "past the deadline the figures are told, so the one near is drawn");
+  assert.ok(k.get() && k.live && canvases.length === 2 && k.get().domElement === canvases[1]);
+  // a restore the browser refuses: past the deadline, a fresh one too
+  k.settle(); run(2000); run(0); assert.ok(!k.live);
+  canvases[1].gl.byUs = false;  // (as if its loss had been the browser's after all)
+  assert.equal(k.get(), null); run(0); assert.ok(log.at(-1) === "refused" && !k.live);
+  run(2000); assert.ok(k.get() && canvases.length === 3);
+  // where none can be made, get() throws and holds nothing; the next want tries again
+  k.settle(); run(2000); run(0); canvases[2].gl.byUs = false; k.get(); run(2000);
+  fail = true; assert.throws(() => k.get()); assert.ok(!k.live);
+  fail = false; assert.ok(k.get() && k.live);
+
+  // the script: with no live context a figure keeps its copy (owed its paint, never cleared); a change away from the
+  // screen wakes none; a renderer made again on the kept canvas is sized; the first context is made before the drawing
+  // shows (where WebGL can't run, the page keeps its list); "nothing wants it" counts every motion; one coming back is
+  // drawn again
+  const paint = JS.slice(JS.indexOf("function paint(f) {"), JS.indexOf("const dirty = new Set();"));
+  assert.ok(paint.indexOf("owed.add(f)") > 0 && paint.lastIndexOf("owed.add(f)") < paint.indexOf("clearRect"));
+  assert.match(paint, /if \(!keep\.live && !near\.has\(f\)\) \{ owed\.add\(f\); return; \}/);
+  assert.match(paint, /if \(!r \|\| r\.getContext\(\)\.isContextLost\(\)\) \{/);
+  assert.match(paint, /if \(r\.getPixelRatio\(\) !== p \|\| r\.getSize\(size\)\.x !== bw \|\| size\.y !== bh\) \{ r\.setPixelRatio\(p\); r\.setSize\(bw, bh, false\); \}/);
+  assert.match(JS, /make\(canvas\) \{\s*const r = new THREE\.WebGLRenderer\(\{ canvas: canvas \|\| document\.createElement\("canvas"\)/);
+  assert.ok(JS.indexOf("keep.get();") > 0 && JS.indexOf("keep.get();") < JS.indexOf('root.classList.add("pz-on")'));
+  assert.match(JS, /held: \(\) => near\.size > 0 \|\| !!raf \|\| figs\.some\(f => f\.busy\(\)\)/);
+  assert.match(JS, /busy: \(\) => !!anim \|\| turning \|\| dragging/);
+  assert.match(JS, /for \(const f of near\) if \(!keep\.live \|\| owed\.has\(f\)\) redraw\(f\);/);
+});
+
 test("the pauses chapter mounts it in place of the old ruler, with its own measures, and loads it only as it nears", () => {
   const main = HTML.slice(HTML.indexOf("<main>"), HTML.indexOf("</main>"));
   // the mount, inside the chapter's .bpause (its metals and drawn ink), holding the page's list of pauses

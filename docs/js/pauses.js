@@ -5,14 +5,17 @@
 // tokens, so it is in the reader's design and mode), every cut face hatched at 45 degrees, ink edges, nothing behind the
 // section but the page's ground (Alex: no ghost of the part still to print). Each is printed up to a height: a pause
 // button prints up to its pause, where the steel or the magnet waits over its open pocket; pressed again, it drops in
-// and the print goes on over it, to the next pause or the top. The ruler drags and keys a layer at a time, as before.
-// When a figure first comes on screen its print stands face up, as it is played on, and turns over onto the bed, as it
-// prints (with reduced motion it starts face down, and a press jumps).
+// and the print goes on over it, to the next pause or the top; an earlier pause goes straight back to it, never printing
+// backwards. The ruler drags and keys a layer at a time, as before. When a figure first comes on screen its print stands
+// face up, as it is played on, and turns over onto the bed, as it prints (with reduced motion it starts face down, and a
+// press jumps). On a phone the frame is tighter, so the piece reads (the ruler's column narrower, the frame the print's
+// own outline, the balloons steeper); a figure 600 px wide or more is drawn as it was.
 //
 // The blocks are docs/models/pauses.glb (src/cut_pauses.py: the CAD meshes cut as they lie on the bed, held to LR by
 // tests/pauses.test.mjs). The measures and the pauses' words are the page's own, passed to draw(): its LR and its list
 // of pauses (#lrSay), never copied here. One WebGL context draws both figures, each into its own canvas; it draws only
-// when something changed. If it can't run (no WebGL), draw() throws and the page keeps its own drawing.
+// when something changed, and is let go when no figure is near the screen and nothing moves (keeper(), below). If it
+// can't run (no WebGL), draw() throws and the page keeps its own drawing.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
@@ -171,6 +174,69 @@ function course(from, to, still) {
   return { back: false, dur: still ? 0 : Math.min(2600, 350 + (to - from) * 5200), dip: 0 };
 }
 
+// the figures' WebGL context, held only while it is wanted (the page draws the piece taken apart with another): made when
+// a figure must be drawn; let go a while after no figure is near the screen and nothing moves, the figures keeping their
+// last copies (each figure's own resources freed first, then the context lost through WEBGL_lose_context, so it holds
+// nothing); restored when one comes back. Always the same canvas and context: WebKit counts a lost context as live till
+// it is collected, so a fresh one each time would soon reach its cap of 16 and take the page's other. One the browser
+// drops is let go too and taken back when the browser restores it; every wait has a deadline, after which the canvas is
+// given up and a fresh one made, so a figure never stays stale. make(canvas) gives a renderer (on that canvas, or a new
+// one) or throws; free() frees the figures' resources from it; held() says something wants it; wait(f, ms) runs f later
+// and gives a way to cancel it; changed(live) hears it come and go; ready() is told when it is back without being asked
+function keeper({ make, free, held, wait, idle, changed, ready }) {
+  // state: "" (live, or none yet), "losing" (we lost it, its event not yet seen), "parked" (lost by us), "restoring"
+  // (asked back), "dropped" (lost by the browser)
+  let r = null, canvas = null, ext = null, state = "", want = false, cancel = null, deadline = null;
+  const until = () => {
+    deadline?.();
+    deadline = wait(() => { deadline = null; if (state && state !== "parked") { canvas = ext = null; state = ""; want = false; ready(); } }, 1500);
+  };
+  const restore = () => { state = "restoring"; ext.restoreContext(); until(); };
+  const take = c => {
+    try { r = make(c); canvas = r.domElement; ext = r.getContext().getExtension("WEBGL_lose_context"); } catch (e) { r = null; canvas = ext = null; throw e; }
+    changed(true);
+  };
+  const adopt = c => {
+    c.addEventListener("webglcontextlost", e => {
+      e.preventDefault();  // always: a context whose loss isn't prevented can't be restored
+      if (c !== canvas) return;
+      if (state === "losing") { state = "parked"; deadline?.(); deadline = null; if (want) { want = false; restore(); } return; }
+      // dropped by the browser: let go, and taken back when it restores it (or, past the deadline, made afresh)
+      if (r) { free(); r.dispose(); r = null; changed(false); }
+      state = "dropped"; until();
+    });
+    c.addEventListener("webglcontextrestored", () => {
+      if (c !== canvas) return;
+      deadline?.(); deadline = null; state = "";
+      try { take(c); } catch (e) { /* made afresh when next wanted */ }
+      ready();
+    });
+  };
+  const off = () => {
+    cancel?.(); cancel = null;
+    if (!r) return;
+    const gone = r.getContext().isContextLost();  // dropped under us, its event still on its way
+    free(); r.dispose(); r = null; changed(false);  // dispose() first: three's own listeners are gone before the context
+    if (gone) { state = "dropped"; until(); } else if (ext) { state = "losing"; until(); ext.loseContext(); } else canvas = null;
+  };
+  return {
+    get live() { return !!r; },
+    get pending() { return !!state; },
+    get() {
+      if (r) return r;
+      if (state === "parked") restore();
+      else if (state === "losing") want = true;
+      if (state) return null;
+      take(null); adopt(canvas);
+      return r;
+    },
+    settle() {
+      if (!r || held()) { cancel?.(); cancel = null; return; }
+      if (!cancel) cancel = wait(() => { cancel = null; if (!held()) off(); }, idle);
+    },
+  };
+}
+
 const loader = new GLTFLoader();
 let blocks = null;
 const model = () => blocks || (blocks = new Promise((ok, fail) => loader.load(`${ROOT}models/pauses.glb`, g => ok(g.scene), undefined, fail)));
@@ -180,36 +246,61 @@ const model = () => blocks || (blocks = new Promise((ok, fail) => loader.load(`$
  * pauses ({what, k, h, mm, name, words}, from its own list). Throws where WebGL can't run.
  */
 export async function draw(root, { lr, say }) {
-  const gl = document.createElement("canvas");
-  const r = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: false });
-  r.setClearColor(0x000000, 0);
-  r.localClippingEnabled = true;
-  r.autoClear = false;
+  const figs = [], near = new Set(), owed = new Set();
+  let raf = 0, retry = 0, tries = 0;
+  const keep = keeper({
+    make(canvas) {
+      const r = new THREE.WebGLRenderer({ canvas: canvas || document.createElement("canvas"), antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: false });
+      r.setClearColor(0x000000, 0);
+      r.localClippingEnabled = true;
+      r.autoClear = false;
+      return r;
+    },
+    free: () => { for (const f of figs) f.free(); },
+    held: () => near.size > 0 || !!raf || figs.some(f => f.busy()),
+    wait: (f, ms) => { const id = setTimeout(f, ms); return () => clearTimeout(id); },
+    idle: 2000,
+    changed: live => { root.dataset.gl = live ? "on" : "off"; },
+    // back without a figure asking (the browser restored it, or a deadline passed): draw what is near or owed
+    ready: () => { for (const f of figs) if (near.has(f) || owed.has(f)) redraw(f); keep.settle(); },
+  });
+  keep.get();  // where WebGL can't run this throws, and the page keeps its list
   const src = await model();
   const meta = {};
   src.traverse(o => { if (o.userData && o.userData.u) meta[o.name] = o.userData; });
   const dpr = () => Math.min(devicePixelRatio || 1, coarse() ? 1.5 : 2);
   let K = tokens(root);
-  const figs = [];
-  const box = () => figs.reduce((a, f) => [Math.max(a[0], f.W), Math.max(a[1], f.H)], [1, 1]);
-  // one context: each figure drawn in turn into the corner of its canvas, and copied into the figure's own
+  const box = () => figs.reduce((a, f) => [Math.max(a[0], f.W), Math.max(a[1], f.H)], [1, 1]), size = new THREE.Vector2();
+  // one context: each figure drawn in turn into the corner of its canvas, and copied into the figure's own. With none, a
+  // figure away from the screen is owed its paint till it comes back (a change there doesn't wake one); one near it gets
+  // one made, or, where none can be, keeps its copy and is tried again a little later
   function paint(f) {
     if (!f.W || !f.H) return;
-    const [bw, bh] = box(), p = dpr();
-    if (gl.width !== Math.round(bw * p) || gl.height !== Math.round(bh * p)) { r.setPixelRatio(p); r.setSize(bw, bh, false); }
+    if (!keep.live && !near.has(f)) { owed.add(f); return; }
+    let r = null;
+    try { r = keep.get(); } catch (e) { /* tried again below */ }
+    if (!r || r.getContext().isContextLost()) {
+      // being restored: drawn when it's back (ready); none could be made: tried again a little later
+      owed.add(f);
+      if (!keep.pending && !retry && tries < 5) retry = setTimeout(() => { retry = 0; tries++; for (const g of owed) if (near.has(g)) redraw(g); }, 500 * 2 ** tries);
+      return;
+    }
+    // sized for the larger figure (a renderer made again on the kept canvas starts at its own size and a ratio of 1)
+    const gl = r.domElement, [bw, bh] = box(), p = dpr();
+    if (r.getPixelRatio() !== p || r.getSize(size).x !== bw || size.y !== bh) { r.setPixelRatio(p); r.setSize(bw, bh, false); }
     r.setViewport(0, 0, f.W, f.H); r.setScissor(0, 0, f.W, f.H); r.setScissorTest(true);
-    f.render();
+    f.render(r);
     r.setScissorTest(false);
     const c = f.canvas, w = Math.round(f.W * p), h = Math.round(f.H * p);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     const x = c.getContext("2d");
     x.clearRect(0, 0, w, h);
     x.drawImage(gl, 0, gl.height - h, w, h, 0, 0, w, h);
+    owed.delete(f); tries = 0;
   }
   const dirty = new Set();
-  let raf = 0;
-  const redraw = f => { dirty.add(f); if (!raf) raf = requestAnimationFrame(() => { raf = 0; for (const g of dirty) { g.frame(); paint(g); } dirty.clear(); }); };
-  for (const what of ["piece", "board"]) figs.push(figure(what));
+  const redraw = f => { dirty.add(f); if (!raf) raf = requestAnimationFrame(() => { raf = 0; for (const g of dirty) { g.frame(); paint(g); } dirty.clear(); keep.settle(); }); };
+  for (const what of ["piece", "board"]) figs.push(figure(what, () => keep.settle()));
   root.classList.add("pz-on");
   // the page's colors change with the mode and the reader's design
   const recolor = () => { K = tokens(root); for (const f of figs) { f.recolor(); redraw(f); } };
@@ -217,11 +308,20 @@ export async function draw(root, { lr, say }) {
   new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
   matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", recolor);
   new ResizeObserver(() => { for (const f of figs) if (f.relayout()) redraw(f); }).observe(root);
+  // on screen: a figure coming back has its context restored and what it missed paid (its copy shows meanwhile). The
+  // screen itself, no margin: on a phone the chapter is short enough that a margin would keep a figure near from top
+  // to bottom, and the context would never go
+  const seen = new IntersectionObserver(es => {
+    for (const e of es) { const f = figs.find(g => g.stage === e.target); if (e.isIntersecting) near.add(f); else near.delete(f); }
+    for (const f of near) if (!keep.live || owed.has(f)) redraw(f);
+    keep.settle();
+  });
+  for (const f of figs) seen.observe(f.stage);
   for (const f of figs) { f.relayout(); redraw(f); }
   return { figures: figs, redraw };
 
-  // --- one print's figure -------------------------------------------------------------------------------------------------
-  function figure(what) {
+  // --- one print's figure (settle: told when it stops moving) ------------------------------------------------------------
+  function figure(what, settle) {
     const P = PRINTS[what], top = lr[what].h, stops = say.filter(s => s.what === what);
     // the metal for each pause, from the page's measures: where it lies, how big, which block, at which pockets
     const pauses = stops.map(s => {
@@ -418,7 +518,7 @@ export async function draw(root, { lr, say }) {
       }
       overlay();
     }
-    function render() {
+    function render(r) {
       world.updateMatrixWorld(true);
       capUp.set(0, 1, 0).transformDirection(camera.matrixWorldInverse);
       world.traverse(o => { if (o.isMesh) o.material.uniforms.pass.value = 1; });
@@ -537,8 +637,13 @@ export async function draw(root, { lr, say }) {
       loc.querySelectorAll("#field path, #lines path").forEach(p => p.removeAttribute("class"));
     }
 
-    const api = { el, canvas, frame, render, relayout, recolor, get W() { return W; }, get H() { return H; },
-      setZ: z => setZ(z), play: p => play(p), state: () => ({ ...state, turn }), holds: line.holds };
+    // its resources freed from the context that goes (made again in the next, from the same objects)
+    const free = () => {
+      for (const o of [scene, qScene]) o.traverse(m => { if (m.isMesh) { m.geometry.dispose(); m.material.dispose(); } });
+      rt?.dispose();
+    };
+    const api = { el, canvas, stage, frame, render, relayout, recolor, free, get W() { return W; }, get H() { return H; },
+      busy: () => !!anim || turning || dragging, setZ: z => setZ(z), play: p => play(p), state: () => ({ ...state, turn }), holds: line.holds };
     // --- the hand: a pause button plays the print up to it, again drops the metal in and plays on; an earlier one goes
     // straight back to it (course() above); the ruler sets the height directly (a finger on its column, a mouse
     // anywhere, the keys a layer at a time)
@@ -557,6 +662,7 @@ export async function draw(root, { lr, say }) {
           if (k >= 0.5 && pNow !== to) setP(to);
           stage.style.opacity = k < 1 ? Math.abs(1 - 2 * k) : "";
           anim = k < 1 ? requestAnimationFrame(step) : 0;
+          if (!anim) settle();
         };
         anim = requestAnimationFrame(step);
         return;
@@ -593,7 +699,7 @@ export async function draw(root, { lr, say }) {
       dragging = true; stage.setPointerCapture(e.pointerId); setZ(fromY(e.clientY));
     });
     stage.addEventListener("pointermove", e => { if (dragging) setZ(fromY(e.clientY)); });
-    for (const k of ["pointerup", "pointercancel"]) stage.addEventListener(k, () => { dragging = false; });
+    for (const k of ["pointerup", "pointercancel"]) stage.addEventListener(k, () => { dragging = false; settle(); });
 
     // --- the opening: face up, as it is played on, turned over onto the bed, as it prints; then the print taken back to
     // its first pause. Once, when it first comes on screen; with reduced motion it starts at the first pause
