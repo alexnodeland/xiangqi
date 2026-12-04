@@ -111,13 +111,15 @@ window.XQ_HEAR = (() => {
     return null;
   };
   const LANG_OF = { cmn: "zh-CN", yue: "zh-HK" };
-  // Firefox's engine on a Mac (Firefox, Zen, LibreWolf…) speaks each line through a macOS speech synthesizer that it
-  // makes for the line and lets go of the moment the word ends, and there the speakers give a loud, sharp pop (Alex's
-  // Mac, Zen on Firefox 160, 2026-12-03: every voice, speed and volume popped, and a pause after the word too; a
-  // recording didn't). So there the device's voice is never used: only the recordings play. Known by its voices'
-  // address (urn:moz-tts:osx:), or, before its voices are listed, by the browser's name
-  const UA = (window.navigator && window.navigator.userAgent) || "";
-  const POPS = /\bFirefox\//.test(UA) && /\bMacintosh\b/.test(UA);
+  // On a Mac the device's voice is never used, in any browser: only the recordings play. Firefox's engine there (Firefox,
+  // Zen) spoke each line through a macOS speech synthesizer that ended every word in a loud, sharp pop (Alex's Mac,
+  // 2026-12-03: every voice, speed and volume popped, a recording didn't), and the pops may have damaged his MacBook's
+  // speakers (2026-12-04). Safari and Chrome on a Mac speak through the same system and were never proven safe, so
+  // none speaks there (Alex: "Off on all Macs") until recordings replace the voice. An iPad says Macintosh too, but
+  // has touch: it keeps its voice, as an iPhone does. Known by the browser's name, and by Firefox's voices' address
+  // (urn:moz-tts:osx:) as well
+  const NAV = window.navigator || {}, UA = NAV.userAgent || "";
+  const POPS = /\bMacintosh\b/.test(UA) && !(NAV.maxTouchPoints > 1);
   const pops = () => POPS || voices().some(v => /^urn:moz-tts:osx:/.test(v.voiceURI || ""));
   const can = k => !!S && typeof SpeechSynthesisUtterance === "function" && !pops() && (!voices().length || !!voice(k));
   // the button sounding is lit from the start to the end (or an error, a stop, another tap), then back at rest; a

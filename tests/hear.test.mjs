@@ -10,13 +10,13 @@ const TERMS = read("docs/js/terms.js"), CC = read("docs/js/charcard.js");
 const block = TERMS.slice(TERMS.indexOf("window.XQ_HEAR = (() => {"), TERMS.indexOf("\n})();", TERMS.indexOf("window.XQ_HEAR = (() => {")) + 6);
 
 // the module, run against a stand-in window: its voices, what it spoke, what it canceled
-function hear(voices, T = {}, clips = null, say = SAY, ua = "") {
+function hear(voices, T = {}, clips = null, say = SAY, ua = "", touch = 0) {
   const log = [], listeners = {};
   const S = { speaking: false, pending: false, getVoices: () => voices,
     speak: u => { log.push(["speak", u.text, u.lang, u.rate, u.voice && u.voice.name]); S.speaking = true; },
     cancel: () => { log.push(["cancel"]); S.speaking = false; }, addEventListener: (t, f) => { listeners[t] = f; } };
   const buttons = [];
-  const window = { speechSynthesis: S, XQ_T: T, navigator: { userAgent: ua } };
+  const window = { speechSynthesis: S, XQ_T: T, navigator: { userAgent: ua, maxTouchPoints: touch } };
   // a stand-in <audio> (and its <source>s) that records what it was asked to play
   const el = tag => tag === "audio" ? { kids: [], on: {}, appendChild(k) { this.kids.push(k); }, addEventListener(t, f) { this.on[t] = f; },
     play() { log.push(["play", this.kids.map(k => k.src + " " + k.type)]); media.push(this); return Promise.resolve(); },
@@ -143,10 +143,23 @@ test("Firefox's engine on a Mac pops as each device-voice word ends: there only 
     r.listeners.click();
     assert.equal(log.at(-1)[0], "play", "and plays: " + why);
   }
-  // Firefox elsewhere, and Safari on the same Mac, keep the device's voice
-  for (const ua of ["Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:160.0) Gecko/20100101 Firefox/160.0",
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"]) {
-    const { H } = hear([V("Tingting", "zh-CN")], {}, null, SAY, ua);
+  // and on a Mac no browser speaks (Alex, 2026-12-04: the pops may have damaged his MacBook's speakers; "Off on all
+  // Macs"): Safari and Chrome there use the same speech system, never proven safe
+  const mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ";
+  for (const ua of [mac + "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+    mac + "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"]) {
+    const { H, log } = hear([V("Tingting", "zh-CN"), V("Sinji", "zh-HK")], {}, clips, SAY, ua);
+    await H.ready;
+    assert.equal(H.can("cmn"), false, ua); assert.equal(H.can("yue"), false, ua);
+    assert.equal(H.say("吃", "cmn"), false, ua);
+    assert.equal(log.filter(x => x[0] === "speak").length, 0, ua);
+    assert.doesNotMatch(H.button("yue", "帥", "帥", "seoi3"), / hidden>/, "the recording still plays on a Mac: " + ua);
+  }
+  // an iPad says Macintosh too, but has touch: it keeps its voice, as an iPhone does; Firefox elsewhere keeps it
+  for (const [ua, touch] of [[mac + "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15", 5],
+    ["Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1", 5],
+    ["Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:160.0) Gecko/20100101 Firefox/160.0", 0]]) {
+    const { H } = hear([V("Tingting", "zh-CN")], {}, null, SAY, ua, touch);
     assert.equal(H.can("cmn"), true, ua);
   }
 });
