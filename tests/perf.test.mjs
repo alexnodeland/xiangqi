@@ -28,3 +28,25 @@ test("the head's 象: each form its own layer, the cursor moved by a transform, 
   assert.match(css, /\.lin-one\.live\{will-change:opacity\}/, "the moving forms are layers while they move");
   assert.match(hero, /if \(!fontOk\)/, "the font is asked about until it's in, not every frame");
 });
+
+// Build's standing objects (story.js, .obj[data-shot]) made a WebGL context of their own every time one came on screen or
+// took its turn: 23 contexts for 20 visits of the explode at 390, 42 at 1440 with the ruler, 14 in 90 s of the case's two
+// loops taking turns with no scroll, each a long task to build. Now a page's objects share one renderer (loops.js
+// sharedRenderer()), each scene kept once built, and the context is given back only once none has been on screen for a
+// while (measured: 1 context for 20 visits; the case's loops 1; given back 6 s after the last leaves, made again on return).
+const story = read("docs/js/story.js"), loops = read("docs/js/loops.js");
+const objs = story.slice(story.indexOf("const objs = [...document.querySelectorAll(\".obj[data-shot]\")]"));
+test("Build's objects share one context, keep their scenes, and give it back only after a grace period", () => {
+  assert.match(loops, /export function sharedRenderer\(/, "loops.js makes a renderer to share");
+  assert.match(loops, /const r = shared \? shared\.r : new THREE\.WebGLRenderer/, "a stand draws with the shared renderer when given one");
+  assert.match(loops, /dispose\(\) \{\n[^\n]*geometry\.dispose[^\n]*\n\s*if \(shared\) return;[^\n]*\n[^\n]*\n\s*pm\.dispose\(\); r\.dispose\(\); r\.forceContextLoss\(\);/, "a shared stand's dispose() leaves the context");
+  assert.equal((objs.match(/new THREE\.WebGLRenderer|forceContextLoss|\.stand\(canvas/g) || []).length, 0, "the objects make no renderer of their own");
+  assert.match(objs, /M\.sharedRenderer\(\)/, "one shared renderer");
+  assert.match(objs, /M\.stand\(null, \{[^}]*shared \}\)/, "each scene built on it");
+  assert.doesNotMatch(fn(objs, "const stop = () =>"), /dispose|remove\(\)/, "stopping one keeps its scene and the context");
+  assert.match(objs, /setTimeout\(release, GRACE\)/, "the context goes only after a grace period with none on screen");
+  assert.match(objs, /addEventListener\("webglcontextlost", \(\) => \{[^]*?built = new Map\(\);[^]*?shared = null;[^]*?pick\(\);/, "a context the browser takes back is made again for the one on screen");
+  const grace = +objs.match(/const GRACE = (\d+)/)[1];
+  assert.ok(grace >= 2000 && grace <= 15000, "a grace of a few seconds: " + grace);
+  assert.match(fn(objs, "const release = () =>"), /if \(on\) return;[^]*shared\.dispose\(\)/, "given back only while none plays");
+});
