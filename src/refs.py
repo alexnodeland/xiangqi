@@ -178,10 +178,11 @@ SOURCES = {
         "uses": [("credits", "The piece body, magnet pockets, board size, grid and hinge this set remixes.")]},
     "lxgw-wenkai": {
         "kind": "made", "id": "src-credits-lxgw-wenkai", "use_id": "src-glyphs-lxgw-wenkai", "title": "LXGW WenKai TC",
-        "by": "LXGW, served by Google Fonts", "url": "https://github.com/lxgw/LxgwWenkaiTC",
+        "by": "LXGW", "url": "https://github.com/lxgw/LxgwWenkaiTC",
         "licence": "SIL Open Font License 1.1",
         "uses": [("credits", "The regular-script tops the studio offers, and the kaishu across the site.")],
-        # src/i18n.py simplify(): the Simplified pages load the mainland-standard cut (from jsDelivr, not Google Fonts)
+        # the Simplified pages set the mainland-standard cut first (src/fonts.py cuts both, served with the site; until
+        # 2026-12-03 they came from Google Fonts and jsDelivr)
         "more": 'The Simplified pages are set in the mainland cut, '
                 '<a href="https://github.com/lxgw/LxgwWenKai">LXGW WenKai</a>.'},
     "noto": {
