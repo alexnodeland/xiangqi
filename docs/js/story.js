@@ -504,7 +504,7 @@ async function build() {
   const my = gen;
   const ROOT = document.documentElement.dataset.root || "";
   cells = cells || fetch(ROOT + "renders/fold/cells.json").then(r => r.json());
-  const [{ stand, SWEEP }, L, c] = await Promise.all([import("./loops.js?v=819a6bffc4"), look(), cells]);
+  const [{ stand, SWEEP }, L, c] = await Promise.all([import("./loops.js?v=0c3cd79249"), look(), cells]);
   if (my !== gen) return;
   // while the set wears the studio's other colorways, from the first wipe out of the reader's own to the last back in
   sweepSpan = [SWEEP[0] + SWEEP[1] * SWEEP[2], SWEEP[0] + SWEEP[1] * (L.sweep.length + 1)];
@@ -608,61 +608,21 @@ if (stage) {
       if (e.detail && !e.detail.held && el.dataset.ask !== undefined) { asked.add(el); want = el; pick(); }
     });
   });
-  // One WebGL context for all of them (2026-12-03: one of its own each time one came on screen or took its turn was 23
-  // for 20 visits of the explode, and 14 in a minute and a half of the case's two loops taking turns, each a long task to
-  // build): a renderer they share (loops.js sharedRenderer()), its one canvas going to the one that plays, and each one's scene
-  // kept once built, so the next visit or turn draws at once. Given back, the context with it, once none of them has been
-  // on screen for GRACE (a page holds no WebGL it isn't showing: iOS's web-content process was killed with several), and
-  // made again as one returns
-  const GRACE = 6000;
-  let shared = null, built = new Map(), gone = 0, era = 0;
-  const release = () => {
-    gone = 0;
-    if (on) return;
-    era++;
-    for (const b of built.values()) b.then(l => l && l.dispose()).catch(() => {});
-    built = new Map();
-    if (shared) { shared.canvas.remove(); shared.dispose(); shared = null; }
-  };
   const stop = () => {
     tok++; cancelAnimationFrame(clock); clock = 0;  // or the next one's clock would never start
-    if (made) { made.ac.abort(); made.ro.disconnect(); made.el.classList.remove("is-in"); made = null; }
+    if (made) { made.ac.abort(); made.ro.disconnect(); made.l.dispose(); made.canvas.remove(); made.el.classList.remove("is-in"); made = null; }
   };
   const play = async el => {
-    const my = ++tok, mine = era;
+    const my = ++tok;
     const fold = el.dataset.shot === "fold";  // its pieces in their wells (the cells), as the story's
     if (fold) cells = cells || fetch((document.documentElement.dataset.root || "") + "renders/fold/cells.json").then(r => r.json())
       .catch(e => { cells = null; throw e; });
-    const [M, L, c] = await Promise.all([import("./loops.js?v=819a6bffc4"), look(), fold ? cells : null]);
-    if (my !== tok || mine !== era) return;
-    if (!shared) {
-      shared = M.sharedRenderer();
-      shared.canvas.setAttribute("aria-hidden", "true");
-      // the browser took the context back (a phone short of memory, a GPU reset): everything built on it goes, and the
-      // one on screen is built again on a new one, as a first visit is (its stand-in shows meanwhile)
-      const mine = shared;
-      mine.canvas.addEventListener("webglcontextlost", () => {
-        if (shared !== mine) return;
-        era++;
-        built = new Map();
-        shared = null;
-        mine.canvas.remove();
-        const el = on;
-        stop(); on = null;
-        if (el) { vis.set(el, vis.get(el)); pick(); }
-      });
-    }
-    // built once (a build still on its way when the design changes, or everything is given back, is let go)
-    if (!built.has(el)) {
-      const b = M.stand(null, { shot: el.dataset.shot, mats: L.mats, off: L.off, studio: L.studio, cells: c, shade: shadeOf(el), shared })
-        .then(l => { if (mine !== era) { l.dispose(); return null; } return l; });
-      built.set(el, b);
-      b.catch(() => built.delete(el));
-    }
-    const l = await built.get(el);
-    if (my !== tok || mine !== era || !l) return;
-    l.shade(shadeOf(el));  // the page's shade now (the mode may have turned since it was built)
-    const canvas = shared.canvas;
+    const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=0c3cd79249"), look(), fold ? cells : null]);
+    if (my !== tok) return;
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    const l = await stand(canvas, { shot: el.dataset.shot, mats: L.mats, off: L.off, studio: L.studio, cells: c, shade: shadeOf(el) });
+    if (my !== tok) { l.dispose(); return; }
     el.append(canvas);
     const fit = () => l.size(Math.max(1, el.clientWidth), Math.max(1, el.clientHeight));
     const ro = new ResizeObserver(fit); ro.observe(el); fit();
@@ -706,7 +666,6 @@ if (stage) {
     }
     if (best === on) return;
     stop(); on = best;
-    clearTimeout(gone); gone = on ? 0 : setTimeout(release, GRACE);
     // on a slow line too for a reader with a design of their own: the still is the first theme's, and one piece's
     // model (about 0.6 MB with three.js) is the price of showing them theirs
     if (on) idle(() => { if (on === best && can(best)) play(best).catch(e => console.warn("object", best.dataset.shot, e)); });
@@ -715,12 +674,6 @@ if (stage) {
     const io = new IntersectionObserver(es => { for (const e of es) vis.set(e.target, e.isIntersecting ? e.intersectionRatio : 0); pick(); },
       { threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] });
     objs.forEach(el => io.observe(el));
-    // a design changed: the scenes are built again in it (the renderer stays)
-    addEventListener("xqdesign:change", () => {
-      era++;
-      for (const b of built.values()) b.then(l => l && l.dispose()).catch(() => {});
-      built = new Map();
-      if (on) { const el = on; stop(); on = null; vis.set(el, vis.get(el)); pick(); }
-    });
+    addEventListener("xqdesign:change", () => { if (on) { const el = on; stop(); on = null; vis.set(el, vis.get(el)); pick(); } });
   }
 }

@@ -610,44 +610,28 @@ export const RIG = { key: [-2.45, 1.18, 0.8], fill: [0.9, 0.25, 0.28], rim: [2.6
 // next wipes in; the set leaves the reader's own colors a held share after the start and is back in them at the end
 // (story.js reads it, so the chapter's "Shown in your studio colors" steps aside while it isn't so)
 export const SWEEP = [4.04, 0.188, 0.55];
-// a renderer stands share (js/story.js's objects on a Build page): one WebGL context for all of a page's loops, each
-// scene kept while the page keeps it, every scene lit by one room made once (2026-12-03: a context of its own for each
-// visit and each turn was 23 contexts for 20 visits of the explode, each a long task to build)
-const setup = r => {
-  r.setClearColor(0x000000, 0);
-  r.toneMapping = THREE.NeutralToneMapping;
-  r.shadowMap.enabled = true;
-  r.shadowMap.type = THREE.VSMShadowMap;
-};
-/** A renderer for stand({shared}): {canvas, dispose()}, the context given back only by its own dispose(). */
-export function sharedRenderer(canvas = document.createElement("canvas"), { pixelRatio = ratio(), antialias = true } = {}) {
-  if (software()) { antialias = false; pixelRatio = Math.min(pixelRatio, 1); }
-  const r = new THREE.WebGLRenderer({ canvas, antialias, alpha: true, premultipliedAlpha: true });
-  setup(r);
-  const pm = new THREE.PMREMGenerator(r), room = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  return { canvas, r, room, pixelRatio, dispose() { room.dispose(); pm.dispose(); r.dispose(); r.forceContextLoss(); } };
-}
 /**
  * A loop standing on the page, drawn into its own canvas: {frames, size(w, h), frame(f), at(p), shade(rgba),
  * dispose()}. at(p) draws the loop p of the way through (0 to 1): its progress, set by whatever drives it (the reader's
- * scroll), never a timer of its own. shade: the shadow's [r, g, b, a] (0-1, sRGB), the page's --obj-shade. shared: a
- * sharedRenderer() to draw with (its canvas, not this one), which dispose() leaves as it is.
+ * scroll), never a timer of its own. shade: the shadow's [r, g, b, a] (0-1, sRGB), the page's --obj-shade.
  */
-export async function stand(canvas, { shot, mats, off = new Set(), studio, cells, sweep, shade = [0.16, 0.09, 0.03, 0.46], pixelRatio = ratio(), keep = false, antialias = true, shared = null }) {
+export async function stand(canvas, { shot, mats, off = new Set(), studio, cells, sweep, shade = [0.16, 0.09, 0.03, 0.46], pixelRatio = ratio(), keep = false, antialias = true }) {
   const D = SHOTS[shot];
   // in a phone's budget: a capped pixel ratio (a page keeps one live view, and iOS's web-content process was killed by
   // too much WebGL, 2026-12-01), but multisampled on a phone too: at 1.5 pixels a CSS pixel the board's hairlines (its
   // grid, its inscriptions) fell between the samples and broke into dashes, which no pass after the fact can join; the
   // story's canvas is about a third of a megapixel on a phone, and its light models left the budget for it
   if (software()) { antialias = false; pixelRatio = Math.min(pixelRatio, 1); }
-  if (shared) pixelRatio = shared.pixelRatio;
-  const r = shared ? shared.r : new THREE.WebGLRenderer({ canvas, antialias, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: keep });
-  setup(r);
+  const r = new THREE.WebGLRenderer({ canvas, antialias, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: keep });
+  r.setClearColor(0x000000, 0);
+  r.toneMapping = THREE.NeutralToneMapping;
+  r.shadowMap.enabled = true;
+  r.shadowMap.type = THREE.VSMShadowMap;
   const scene = new THREE.Scene(), root = new THREE.Group();
   root.rotation.x = -Math.PI / 2;  // Blender's z up becomes three's y up
   scene.add(root);
-  const pm = shared ? null : new THREE.PMREMGenerator(r);
-  scene.environment = shared ? shared.room : pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  const pm = new THREE.PMREMGenerator(r);
+  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = RIG.room;
   const slotMat = {};
   for (const g of ["board", "red", "black"]) mats[g].forEach((m, i) => {
@@ -743,7 +727,6 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
     camera.setViewOffset(w, h, px - Fi.x * vw, py - Fi.y * vh, vw, vh);
   };
   let W = 0, H = 0, F = 1;
-  const seen = new THREE.Vector2();
   const draw = f => {
     F = f;
     if (motion.frame) motion.frame(f);
@@ -757,16 +740,7 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
   if (r.compileAsync) { cameraAt(1); lit(); await r.compileAsync(scene, camera).catch(() => {}); }
   return {
     frames: D.frames,
-    // (a shared renderer may have been sized for another scene since: it is sized again, but never to the size it has,
-    // which would clear its canvas)
-    size(w, h) {
-      w = Math.min(w, 2048); h = Math.min(h, 2048);
-      const at = shared ? r.getSize(seen) : null, same = !shared || (at.x === w && at.y === h && r.getPixelRatio() === pixelRatio);
-      if (w === W && h === H && same) return;
-      W = w; H = h;
-      if (!same || !shared) { r.setPixelRatio(pixelRatio); r.setSize(w, h, false); }
-      aim(w / h); fitTo(w, h); draw(F);
-    },
+    size(w, h) { w = Math.min(w, 2048); h = Math.min(h, 2048); if (w === W && h === H) return; W = w; H = h; r.setPixelRatio(pixelRatio); r.setSize(w, h, false); aim(w / h); fitTo(w, h); draw(F); },
     /** Draw frame f (1 to frames). */
     frame: draw,
     /** Draw the loop p of the way through (0 to 1). */
@@ -783,11 +757,9 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
     hand(yaw, over, zoom = 1, whole = false) { if (motion.hand) { motion.hand(yaw, over, zoom, whole); draw(F); } },
     /** The scene as drawn, for a still's passes (src/story_posters.py, which keeps the drawing): null otherwise. */
     inside: keep ? { scene, renderer: r, camera, catcher, slotMat } : null,
-    /** Give it all back: geometry, materials, the room's light, and the context itself (a shared renderer's: the scene's
-     * own only). */
+    /** Give it all back: geometry, materials, the room's light, and the context itself. */
     dispose() {
-      scene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); } if (o.shadow && o.shadow.map) o.shadow.dispose(); });
-      if (shared) return;
+      scene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); } });
       if (scene.environment) scene.environment.dispose();
       pm.dispose(); r.dispose(); r.forceContextLoss();
     },
