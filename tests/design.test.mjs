@@ -227,25 +227,27 @@ test("try-moves.js applies the same cached look for a page without the head scri
 test("a reader without a design loads nothing more: design.js only when one is saved", () => {
   const tm = read("docs/js/try-moves.js");
   assert.doesNotMatch(tm, /^\s*import\b[^(]*from\s*"\.\/design\.js/m, "try-moves.js imports design.js statically");
-  assert.match(tm, /store = localStorage;/);
+  // the rule is js/saved.js's, the store's one reader (a few lines, which every page loads)
+  assert.match(tm, /^import \{[^}]*\bwanted\b[^}]*\} from "\.\/saved\.js\?v=[0-9a-f]{10}";$/m);
   // one dynamic import, run with a design saved, or once the studio saves one in another tab
   assert.equal(tm.match(/import\("\.\/design\.js/g).length, 1);
   assert.match(tm, /const withDesign = \(\) => import\("\.\/design\.js\?v=[0-9a-f]{10}"\)/);
   assert.deepEqual(tm.match(/withDesign\(\)/g).length, 2);
-  assert.match(tm, /if \(store && wanted\(store\)\) \{[^}]*?withDesign\(\)/);
-  assert.match(tm, /if \(e\.key === "xq-studio" && wanted\(store\)\) \{ removeEventListener\("storage", first\); withDesign\(\); \}/);
+  assert.match(tm, /if \(wanted\(\)\) \{[^}]*?withDesign\(\)/);
+  assert.match(tm, /const first = onChange\(\(\) => \{ if \(wanted\(\)\) \{ removeEventListener\("storage", first\); withDesign\(\); \} \}\);/);
   // the landing page's story: the same, and otherwise only for the live set's models (which load on a fast line alone)
   const st = read("docs/js/story.js");
-  assert.doesNotMatch(st, /^\s*import\b/m, "story.js imports nothing statically");
-  assert.match(st, /store = localStorage;/);
+  assert.deepEqual([...st.matchAll(/^\s*import\b.*from\s*"\.\/([\w-]+\.js)/gm)].map(m => m[1]), ["saved.js"], "story.js imports nothing statically but the store's reader");
   assert.equal(st.match(/import\("\.\/design\.js/g).length, 1);
   assert.match(st, /const design = \(\) => import\("\.\/design\.js\?v=[0-9a-f]{10}"\);/);
-  assert.match(st, /if \(store && wanted\(store\)\) begin\(\)/);
-  assert.match(st, /if \(e\.key === "xq-studio" && wanted\(store\)\) \{ removeEventListener\("storage", first\); begin\(\)/);
-  // the same rule in both: a design is wanted unless none is saved or its cached look is the site's own
-  const rule = f => read(f).match(/const wanted = storage => \{[\s\S]*?\n\};/)[0];
-  assert.equal(rule("docs/js/try-moves.js"), rule("docs/js/story.js"));
-  assert.equal(rule("docs/js/bar.js"), rule("docs/js/story.js"), "the bar's, which reads a design's look afresh on every page");
+  assert.match(st, /if \(wanted\(\)\) begin\(\)/);
+  assert.match(st, /const first = onChange\(\(\) => \{ if \(wanted\(\)\) \{ removeEventListener\("storage", first\); begin\(\)/);
+  // one rule: a design is wanted unless none is saved or its cached look is the site's own; no module keeps its own
+  for (const f of ["docs/js/try-moves.js", "docs/js/story.js", "docs/js/bar.js"]) {
+    assert.doesNotMatch(read(f), /const wanted = /, f);
+    assert.match(read(f), /import \{[^}]*\bwanted\b[^}]*\} from "\.\/saved\.js/, f);
+  }
+  assert.match(read("docs/js/bar.js"), /^if \(wanted\(\)\) design\(\)\.then\(D => D\.start\(\)\)/m, "the bar's, which reads a design's look afresh on every page");
   // every importer names it by the same stamp, so a page never runs two copies
   const stamps = ["docs/js/try-moves.js", "docs/js/story.js", "docs/js/studio.js", "docs/js/play3d.js", "docs/js/bar.js", "docs/js/renders.js",
     "docs/js/loops.js"].map(f => read(f).match(/\.\/design\.js\?v=([0-9a-f]{10})/)[1]);
@@ -281,7 +283,7 @@ test("without a design the boards are the studio's first theme, as the 3D board 
   // a piece on a board is its disc, its glyph (data/tops.svg, or a set's sheet where the piece names one: the studio's)
   // and its rim, on every board alike
   const tm = read("docs/js/try-moves.js"), ui = read("docs/js/board-ui.js"), play = read("docs/js/play.js"), guide = read("docs/learn-pieces.html");
-  assert.match(read("docs/js/piece.js"), /export const piece = \(p, cx = 0, cy = 0, \.\.\.rest\) => \{[\s\S]*?`<circle class="disc \$\{p\.side\}"[\s\S]*?<use class="glyph \$\{p\.side\}" href="\$\{SHEETS\[p\.tops\] \|\| TOPS\}#\$\{topId\(p\)\}"[\s\S]*?\$\{rim\(p, cx, cy\)\}`;/);
+  assert.match(read("docs/js/piece.js"), /export const piece = \(p, cx = 0, cy = 0, \.\.\.rest\) => \{[\s\S]*?`<circle class="disc \$\{p\.side\}"[\s\S]*?<use class="glyph \$\{p\.side\}" href="\$\{SHEETS\[own \|\| drawn\]\}#\$\{topId\(p\)\}"[\s\S]*?\$\{rim\(p, cx, cy\)\}`;/);
   assert.match(tm, /^import \{ MM, PIECE, TOPS, icon, piece, rim, topId \} from "\.\/piece\.js\?v=[0-9a-f]{10}";$/m);
   assert.match(ui, /const img = piece\(p\);/, "the board to try's pieces (board-ui.js mount())");
   assert.match(play, /g\.innerHTML = piece\(p\);/);

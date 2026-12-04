@@ -170,7 +170,7 @@ test("the mode is site.css's to show: data-theme picks every light-dark() pair, 
 
 test("an edit shows itself: \"Show the original\" turns off when a design changes, not when the studio only opens", () => {
   const src = read("docs/js/design.js"), body = src.match(/export async function applyDesign\(stored\) \{([\s\S]*?)\n\}/)[1];
-  assert.match(body, /if \(keyOf\(stored\) !== keyOf\(store\.get\(STORE\)\)\) store\.set\(ORIGINAL, null\);\n  save\(stored,/);
+  assert.match(body, /if \(keyOf\(stored\) !== keyOf\(read\(\)\.text\)\) store\.set\(ORIGINAL, null\);\n  save\(stored,/);
   // the studio wears what it edits through it
   assert.match(read("docs/js/studio.js"), /D\.applyDesign\(h\)/);
 });

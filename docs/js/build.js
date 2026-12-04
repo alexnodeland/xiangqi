@@ -1,6 +1,7 @@
 // The Build pages (print.html, build-pauses.html, build-case.html: one chapter each, in Learn's pattern), what they
 // share, and the first chapter's downloads. Nothing here loads for a reader with no design: design.js (and the
-// remaking code after it) only once a design is kept in this browser.
+// remaking code after it) only once a design is kept in this browser (js/saved.js, the store's one reader, says so).
+import { read } from "./saved.js?v=8821f300ec";
 
 const web = typeof document !== "undefined";
 const T = (web && window.XQ_T) || {}, t = s => T[s] || s;  // see src/i18n.py
@@ -46,7 +47,7 @@ export function gives(file, mine, original) {
 }
 
 const list = web && document.getElementById("dl");
-const stored = () => { try { return localStorage.getItem("xq-studio"); } catch (e) { return null; } };  // design.js STORE
+const stored = () => read().text;  // js/saved.js, the one reader of the store
 let mine = false, D = null;  // design.js, once a design is kept
 
 // the three filaments one print's file loads, slot by slot (the black pieces' file numbers its slots by color), as the
@@ -104,7 +105,7 @@ async function make(a, which) {
   label.textContent = t("Making the file…");
   said.textContent = "";
   try {
-    const { remake } = await import("./remake.js?v=2211722aed");
+    const { remake } = await import("./remake.js?v=32d1f55089");
     const { bytes, name } = await remake(which, stored());
     const url = URL.createObjectURL(new Blob([bytes], { type: "model/3mf" }));
     const link = Object.assign(document.createElement("a"), { href: url, download: name });
@@ -124,7 +125,7 @@ async function make(a, which) {
 }
 
 if (list && stored()) {
-  import("./design.js?v=923de9fa09").then(m => {
+  import("./design.js?v=61b3ca4fd8").then(m => {
     D = m;
     D.start();
     const go = () => D.load().then(show, () => {});

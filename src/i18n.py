@@ -267,25 +267,29 @@ ASSETS = ["css/site.css", "css/materials.css", "css/guide.css", "css/studio.css"
 # otherwise be served from a cache, old, beside the new module (try-moves.js needs moves.js's newest exports). In order:
 # a module stamped here is stamped into the ones after it as it will be served, so one run settles every hash. play.js
 # names its worker, play-worker.js, the same way.
-MODULE_IMPORTS = {"js/piece.js": [], "js/charcard.js": ["js/piece.js"],
-                  "js/try-moves.js": ["js/design.js", "js/piece.js"],
+MODULE_IMPORTS = {"js/saved.js": [], "js/design.js": ["js/saved.js"], "js/piece.js": ["js/saved.js"],
+                  "js/charcard.js": ["js/piece.js"],
+                  "js/tops.js": [], "js/tops3d.js": ["js/tops.js"],
+                  "js/try-moves.js": ["js/design.js", "js/piece.js", "js/saved.js"],
                   "js/advise.js": ["js/moves.js"], "js/advisor.js": ["js/advise.js", "js/moves.js"],
                   "js/play-state.js": ["js/moves.js"],
                   "js/board-ui.js": ["js/moves.js", "js/play-state.js", "js/advise.js", "js/try-moves.js"],
-                  "js/play3d.js": ["js/board3d.js", "js/design.js", "js/board-ui.js"],
+                  "js/play3d.js": ["js/board3d.js", "js/design.js", "js/board-ui.js", "js/saved.js", "js/tops3d.js"],
                   "js/lessons.js": ["js/moves.js", "js/play-state.js"],
                   "js/lessons-ui.js": ["js/try-moves.js", "js/lessons.js", "js/board-ui.js", "js/charcard.js"],
                   "js/review.js": ["js/moves.js", "js/advise.js"],
                   "js/play.js": ["js/moves.js", "js/try-moves.js", "js/play-worker.js", "js/play3d.js", "js/advise.js",
                                  "js/advisor.js", "js/play-state.js", "js/review.js", "js/charcard.js",
                                  "js/board-ui.js"],
-                  "js/tops.js": [], "js/threemf.js": ["js/tops.js"],
-                  "js/remake.js": ["js/threemf.js", "js/design.js", "js/tops.js"],
-                  "js/build.js": ["js/design.js", "js/remake.js"],
-                  "js/studio.js": ["js/design.js", "js/piece.js", "js/tops.js", "js/line.js"],
-                  "js/loops.js": ["js/design.js"], "js/renders.js": ["js/design.js", "js/loops.js"],
-                  "js/story.js": ["js/design.js", "js/loops.js"],
-                  "js/terms.js": ["js/renders.js"], "js/bar.js": ["js/design.js"]}
+                  "js/threemf.js": ["js/tops.js"],
+                  "js/remake.js": ["js/threemf.js", "js/design.js", "js/tops.js", "js/saved.js"],
+                  "js/build.js": ["js/design.js", "js/remake.js", "js/saved.js"],
+                  "js/studio.js": ["js/design.js", "js/piece.js", "js/tops.js", "js/tops3d.js", "js/line.js",
+                                   "js/saved.js"],
+                  "js/loops.js": ["js/design.js", "js/tops3d.js"],
+                  "js/renders.js": ["js/design.js", "js/loops.js", "js/saved.js"],
+                  "js/story.js": ["js/design.js", "js/loops.js", "js/saved.js"],
+                  "js/terms.js": ["js/renders.js"], "js/bar.js": ["js/design.js", "js/piece.js", "js/saved.js"]}
 
 
 # data a module names by its address, stamped the same way: the printed board face and the tops' glyphs every 2D

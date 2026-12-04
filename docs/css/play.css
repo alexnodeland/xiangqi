@@ -130,6 +130,9 @@
 .setup .pill .xq-pc{width:24px;height:24px;margin:-4px 0 -4px -8px;flex:none}
 /* the chosen option's line, under its row */
 .said{display:none;margin:8px 0 0;font-size:var(--fs-sm);line-height:1.4;color:var(--ink-soft)}
+/* the sides' words name the first theme's tops (white, black); in a design of the reader's own colors they say only who
+   opens (the pills beside them show the tops as the design colors them) */
+:root:not(.xq-theme) .said-own,:root.xq-orig .said-own,:root.xq-theme:not(.xq-orig) .said-first{display:none!important}
 .choice:has(input[value=red]:checked) .said[data-for=red],.choice:has(input[value=black]:checked) .said[data-for=black],
 .choice:has(input[value=learning]:checked) .said[data-for=learning],.choice:has(input[value=casual]:checked) .said[data-for=casual],
 .choice:has(input[value=stronger]:checked) .said[data-for=stronger]{display:block}

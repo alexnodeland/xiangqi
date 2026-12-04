@@ -148,10 +148,12 @@ site use the custom domain, and `tests/test_site.py` holds that.
     is the characters a set carries today in LXGW WenKai TC Bold, `fonts/LXGWWenKaiTC-Bold-pieces.ttf`). A link keeps
     the set as `tops=<set>`, written only when it isn't the oldest; none or an unknown one is the oldest, so old links
     and saved designs keep their tops (`design.js` `withTheme()` carries it through the bar's colorway). The set shows
-    in the stage (studio.js `retop()`: a piece whose top the set changes takes its form's glyph and disc, fetched only
-    when a piece shown needs it, `docs/models/tops/`), the pieces under it, a piece's poster and its Top line, and the
-    kit (piece.js `icon({tops})`, from `docs/data/tops-<set>.svg`), and in the pieces' downloads. Every other page keeps
-    the oldest forms, which it teaches; so does the lid's move guide, part of the board's print. **The link is the
+    in the stage (studio.js `retop()`, through `js/tops3d.js`: a piece whose top the set changes takes its form's glyph
+    and disc, fetched only when a piece shown needs it, `docs/models/tops/`), the pieces under it, a piece's poster and
+    its Top line, and the kit (piece.js `icon({tops})`, from `docs/data/tops-<set>.svg`), and in the pieces' downloads.
+    **And on every other page** (Alex, 2026-12-04: "all the design page changes should be reflected in all tabs,
+    including on the play page"): see "The reader's studio design, everywhere" below; only what the set teaches stays
+    as it is (the wells' lineage, the lid's move guide in Learn, the character card's forms). **The link is the
     design** (Alex, 2026-12-03: worth showing on its own): one sentence with Copy link and Start over under the stage
     (`#keep`, held in view with it on a wide screen, the stage leaving it room: `--keep`), and the page ends on one slim
     bar, the way on as a chapter's close (`.lnext.sbar`: 製作 Print it on Build). **The studio makes no files**: its
@@ -996,6 +998,49 @@ site use the custom domain, and `tests/test_site.py` holds that.
 - **The reader's studio design, everywhere** (`docs/js/design.js`, tested in `tests/design.test.mjs`). The studio
   writes its design through `design.js` `save()`: localStorage `xq-studio` (its link's query string, unchanged) and
   `xq-look`, the design resolved into 2D roles, cached so the next page paints in it from its first frame.
+  - **An invariant, with two gates** (Alex, 2026-12-04: "make it an invariant that the Design page config is adopted
+    everywhere it should be throughout the site"). Every setting the studio saves (its nine colors, the inscriptions
+    left off, the characters on the tops) reaches every surface that can show it, live, in every tab:
+    - **One reader of the store: `docs/js/saved.js`** (`read()`, `readerSet()`, `topsOf()`, `wanted()`, `cachedLook()`,
+      `custom()`, `onChange()`, `inSet()`). No other script reads `xq-studio`, `xq-look`, `xq-original` or `xq-own`,
+      or picks a set of tops (design.js and the studio write); the two that can import nothing keep a copy of its rules,
+      held to it: each page's head script (it marks the set on the root, `data-tops`, before the first paint) and
+      terms.js's renders loader. `tests/design-everywhere.test.mjs` fails any other.
+    - **A registry of surfaces: `tests/design-surfaces.json`**, one row per surface that draws the set, a piece, a top
+      or the board (2D or 3D, live or still): its page, what it draws, and for each setting `yes` (with the mechanism
+      that makes it so, which the test checks in its files), `by design` or `not seen` (each with why), or `still` (a
+      Blender still that can't show another set of tops, with what it would take), and what it showed before. **A new
+      surface must be registered:** the static gate (`just check`) finds every drawing entry point in docs/js and the
+      pages (piece.js `piece()`/`icon()` and a page's glyph markup, try-moves.js `grid()`, loops.js `stand()`/`loop()`/
+      `take()`, a 3D model load, a `data-render` still, a lineage tile, a move diagram) and fails on one no row lists.
+    - **The browser gate: `just design-check`** (`src/design_check.py`, like play-gaps, not in `check`): a design that
+      changes every setting saved (Modern tops, a custom dark color, the river off), every page loaded and each
+      surface's drawing checked to carry it (every glyph from Modern's sheet and drawn, a disc in the design's color,
+      the river gone, Play's 3D, the landing page's live set and Build's objects on Modern's forms, the stills drawn in
+      Modern, Learn's Top line); then another tab saves another design and Play mid-game (2D, then 3D) and the live set
+      follow it without a reload, the game kept; and every recolored still on Build's case and print pages, in Cinnabar
+      and gold, light and dark, part by part against its filament (`filaments()`: the mean of the pixels a slot owns, in
+      OKLCH, within a lighting's reach). Run it after any change to a surface (Chromium, and `--engine webkit`).
+  - **The characters on the tops, everywhere** (2026-12-04): `piece.js` draws every piece that names no set of its
+    own in the set the page is drawn in (`topsNow()`, from the head script's `data-tops`, `docs/data/tops-<set>.svg`),
+    and turns every glyph on the page in place when the reader's set changes (`follow()`: the new sheet read first, a
+    hidden glyph measured until drawn, then every glyph at once and `xqtops:change`; a game is never redrawn). site.css
+    hides a glyph of the oldest sheet under `:root[data-tops]` until it is turned, so the markup's (the look chip's
+    generals, Play's sides) never show the oldest first; bar.js loads piece.js on a page that draws no piece when the
+    root is marked. The 3D scenes take the set's forms through `docs/js/tops3d.js` (`prepare(set, studio)`, all its
+    forms fetched before any top changes, then `apply(root)`; the swap itself is tops.js `applier()`): Play's board
+    (each piece as placed; colors and tops change in one frame on a change), loops.js `stand()` (before its first
+    frame: the story's live set and the set in hand, Build's fold, flyover, settling set and explode) and `loop()` (the
+    turning piece). The story's stills and the case's loops' stills are drawn again in each set (`src/story_posters.py
+    --tops <set>`: `docs/img/story/<set>/`, `docs/img/obj/<set>/`, their shadows the oldest's; for renders.js the two
+    masks a set changes, `docs/renders/<shot>/<set>/slots-red.webp` and `slots-black.webp`, every light pass the
+    oldest's: the tops lie flush in one plane, `--check` measures it); a still names them (`data-sets`) and story.js
+    and renders.js show the reader's (saved.js `inSet()`). Run `--tops` for each set after any change to the story shot
+    or `TOP_SETS`. Learn's card names what its top carries in the set (the studio's words; the set's own words and
+    sources for the oldest). Blender's stills (Build's prints, gallery and close-ups) keep the oldest tops: `still` in
+    the registry (a per-set Cycles render of each, or the live renderer's own stills in their place).
+  - **A story still or a Build object built while the design changed** is built again in the newest (story.js
+    `designs`: a change in another tab while this one was in the background used to be dropped mid-build).
   - **A 2D board is the 3D board seen from above** (Alex, 2026-12-01): field, frame (the body), lines, river text, and
     each side's disc, glyph and rim are a slot's color exactly as the 3D material has it (`board3d.js` readDesign,
     softened white and black included), under any design and without one.
@@ -1050,8 +1095,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - **Marks** take the light or dark set by contrast against the field (`marksFor`; tested at 3:1 on every catalog
     color). Under the note (`.xq-note`, static and translated), "Show the original" sets `xq-original`: the design is
     kept and every page shows the first theme until it's turned back.
-  - Not themed on purpose: photos, the rules card (printed on paper: the first theme),
-    the icons and the site's own UI. **The icons** (`docs/img/icon.svg`, `icon-48.png`, `apple-touch-icon.png` on the
+  - Not themed on purpose: photos, the rules card's anatomy pictures (the release's, printed with the card; its
+    pieces wear the design's colors where their tops stay legible and the reader's set of tops, as every piece
+    standing alone does), the icons and the site's own UI. **The icons** (`docs/img/icon.svg`, `icon-48.png`, `apple-touch-icon.png` on the
     site's brown) are the black chariot's piece in the first theme, rim and all, made by `src/icons.py` (run by
     `just i18n`) from `docs/data/tops.svg`, `src/pieces.py`'s measures and `data/studio.json`; `tests/test_icons.py`
     holds them and every page's links.
@@ -1093,6 +1139,18 @@ site use the custom domain, and `tests/test_site.py` holds that.
     downloads' switch is the same toggle).
   - **Known limit:** the stills are rendered 1200 px wide (the originals 1600), and the Build page's picture viewer
     shows the 1200 px render.
+  - **A hot shot is shown as the site's objects are** (Alex, 2026-12-04, Build's case in Cinnabar and gold: "This
+    should be cinnabar, this looks jumbled"): render_board.py's and render_pieces.py's studio lights a surface five
+    to seven times as brightly as render/objects.py's and the live renderer's, and through Blender's view every
+    filament there lifted toward white (Cinnabar's red case a pale coral at OKLCH L 0.77 against the filament's 0.53,
+    its charcoal a mid gray at 0.47 against 0.23). renders.js `exposure()` reads a shot's median diffuse light on the
+    pixels the slots own (from its passes, at a quarter size); over `HOT` (2) the slots' light is exposed by its
+    inverse and seen through three.js's NeutralToneMapping, the live renderer's, while the rest of the picture (the
+    table, the steel) keeps the shot's own view (shader `shown()`). Measured in Cinnabar: the case 0.52 (0.53), the
+    charcoal 0.19 (0.23), the gold 0.77 (0.79), beside the live loops' 0.52-0.56. A look change for a design's reader:
+    those stills are darker and truer than the originals (Champagne 0.74-0.81 against 0.88), which no-design readers
+    still see; the dE scores above are of the originals' view. The cache is `xq-renders-2`. `just design-check`
+    holds every recolored still part by part to its filament (`filaments()`).
   - **Live loops:** a loop in `LIVE` (renders.js; the loader in terms.js keeps the same list, for the import map it
     gives a page without one) is handed to `docs/js/loops.js` as it nears the screen, after its still shows: three.js
     and the set's models, scripted from `render/animate.py` (a test holds the keys and camera to it), lit as its scene,

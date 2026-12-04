@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script>/* sections that moved to their own pages: old links to them still land there */if(/^#(downloads|dl)$/.test(location.hash))location.replace("print.html");else if(location.hash==="#board")location.replace("build-case.html");else if(location.hash==="#play")location.replace("guide.html")</script>
 <script id="lang-redirect">/* a Chinese browser goes to the Chinese page once; a choice made on the switch sticks */try{if(!localStorage.getItem("xq-lang")){var l=((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();if(l.indexOf("zh")===0){var d=/hant|tw|hk|mo/.test(l)?"zh-hant/":"zh-hans/",f=location.pathname.split("/").pop();location.replace(d+(f==="index.html"?"":f)+location.hash)}}}catch(e){}</script>
-<script id="xq-look">/* the reader's light or dark (js/bar.js) and studio colors (js/design.js), before the first paint: the mode chosen, and the look cached for the design saved (this version's, or the one before with its two new tokens filled: design.js carried()) */try{var s=localStorage,r=document.documentElement,m=s.getItem("xq-mode");if(m==="light"||m==="dark")r.setAttribute("data-theme",m);var d=s.getItem("xq-studio"),l=d&&JSON.parse(s.getItem("xq-look")||"null"),o=s.getItem("xq-original");if(l&&(l.v===3||l.v===2)&&l.custom&&l.key===d.replace(/^#/,"").split("&").filter(function(p){return p.indexOf("view=")}).join("&")){r.className+=" xq-saved "+(o?"xq-orig":l.cls);if(!o){var v=l.vars;for(var k in v)r.style.setProperty(k,v[k]);if(l.v===2&&v["--face"]){r.style.setProperty("--on-face-prose",v["--on-face-prose"]||v["--on-face"]);r.style.setProperty("--face-rubbing",v["--face-rubbing"]||"color-mix(in oklab,"+v["--on-face"]+" 9%,"+v["--face"]+")")}window.XQ_DEFS=l.defs}}}catch(e){}</script>
+<script id="xq-look">/* the reader's light or dark (js/bar.js) and studio colors (js/design.js), before the first paint: the mode chosen, and the look cached for the design saved (this version's, or the one before with its two new tokens filled: design.js carried()), and the set on its tops (js/piece.js) */try{var s=localStorage,r=document.documentElement,m=s.getItem("xq-mode");if(m==="light"||m==="dark")r.setAttribute("data-theme",m);var d=s.getItem("xq-studio"),l=d&&JSON.parse(s.getItem("xq-look")||"null"),o=s.getItem("xq-original"),t=d&&!o&&/(?:^|[#&])d=1(?:&|$)/.test(d)&&(d.match(/(?:^|[#&])tops=(bronze|seal|modern)(?:&|$)/)||[])[1];if(t)r.setAttribute("data-tops",t);if(l&&(l.v===3||l.v===2)&&l.custom&&l.key===d.replace(/^#/,"").split("&").filter(function(p){return p.indexOf("view=")}).join("&")){r.className+=" xq-saved "+(o?"xq-orig":l.cls);if(!o){var v=l.vars;for(var k in v)r.style.setProperty(k,v[k]);if(l.v===2&&v["--face"]){r.style.setProperty("--on-face-prose",v["--on-face-prose"]||v["--on-face"]);r.style.setProperty("--face-rubbing",v["--face-rubbing"]||"color-mix(in oklab,"+v["--on-face"]+" 9%,"+v["--face"]+")")}window.XQ_DEFS=l.defs}}}catch(e){}</script>
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="icon" href="img/icon-48.png" sizes="48x48">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -33,10 +33,10 @@
 <link rel="preload" href="fonts/kai-en-400.woff2?v=cc3ffe076e" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/en.css?v=2da3d947c6">
 <!-- /fonts -->
-<link rel="stylesheet" href="css/site.css?v=bb68f16eab">
+<link rel="stylesheet" href="css/site.css?v=12b7f184c4">
 <link rel="stylesheet" href="css/materials.css?v=9aa31fc724">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="js/bar.js?v=1dcf82ae97"></script>
+<script type="module" src="js/bar.js?v=03befb6bc9"></script>
 <link rel="stylesheet" href="css/guide.css?v=c27cef55da">
 </head>
 <body>
@@ -343,10 +343,10 @@
   <div class="story-stage"><div class="wrap">
     <div class="obj story-obj" id="storyObj" role="img" aria-label="The set itself. Its case lies shut on the table, then opens on the pieces in their wells and the guide in the lid. The pieces come out, the board turns over, and a game is set up.">
       <div class="poster s0 on" data-at="0"><i></i><img src="img/story/s0.webp" alt="" width="1200" height="1200" decoding="async" data-render="story-s0"></div>
-      <div class="poster s1" data-at="1"><i></i><img data-src="img/story/s1.webp" alt="" width="1200" height="1200" decoding="async" data-render="story-s1"></div>
-      <div class="poster s2" data-at="2"><i></i><img data-src="img/story/s2.webp" alt="" width="1200" height="1200" decoding="async" data-render="story-s2"></div>
-      <div class="poster s3" data-at="3"><i></i><img data-src="img/story/s3.webp" alt="" width="1200" height="1200" decoding="async" data-render="story-s3"></div>
-      <div class="poster s4" data-at="4"><i></i><img data-src="img/story/s4.webp" alt="" width="1200" height="1200" decoding="async" data-render="story-s4"></div>
+      <div class="poster s1" data-at="1"><i></i><img data-src="img/story/s1.webp" data-sets="bronze seal modern" alt="" width="1200" height="1200" decoding="async" data-render="story-s1"></div>
+      <div class="poster s2" data-at="2"><i></i><img data-src="img/story/s2.webp" data-sets="bronze seal modern" alt="" width="1200" height="1200" decoding="async" data-render="story-s2"></div>
+      <div class="poster s3" data-at="3"><i></i><img data-src="img/story/s3.webp" data-sets="bronze seal modern" alt="" width="1200" height="1200" decoding="async" data-render="story-s3"></div>
+      <div class="poster s4" data-at="4"><i></i><img data-src="img/story/s4.webp" data-sets="bronze seal modern" alt="" width="1200" height="1200" decoding="async" data-render="story-s4"></div>
     </div>
   </div></div>
 <section class="band chapter ch-learn" id="learn" data-t="0 2"><div class="wrap g9">
@@ -379,11 +379,11 @@
 <div class="story-half story-b">
   <div class="story-stage"><div class="wrap">
     <div class="obj story-obj" role="img" aria-label="The set takes on other colors. Then one chariot is lifted out and taken apart the way it was printed, around its steel disc and its magnet.">
-      <div class="poster s4 on" data-at="4"><i></i><img data-src="img/story/s4.webp" alt="" width="1200" height="1200" decoding="async" data-render="story-s4"></div>
-      <div class="poster s5" data-at="4.5"><i></i><img data-src="img/story/s5.webp" alt="" width="1200" height="1200" decoding="async"></div>
-      <div class="poster s8" data-at="5"><i></i><img data-src="img/story/s8.webp" alt="" width="1200" height="1200" decoding="async" data-render="story-s8"></div>
-      <div class="poster s6" data-at="5.63"><i></i><img data-src="img/story/s6.webp" alt="" width="1200" height="1200" decoding="async" data-render="story-s6"></div>
-      <div class="poster s7" data-at="6.4"><i></i><img data-src="img/story/s7.webp" alt="" width="1200" height="1200" decoding="async" data-render="story-s7"></div>
+      <div class="poster s4 on" data-at="4"><i></i><img data-src="img/story/s4.webp" data-sets="bronze seal modern" alt="" width="1200" height="1200" decoding="async" data-render="story-s4"></div>
+      <div class="poster s5" data-at="4.5"><i></i><img data-src="img/story/s5.webp" data-sets="bronze seal modern" alt="" width="1200" height="1200" decoding="async"></div>
+      <div class="poster s8" data-at="5"><i></i><img data-src="img/story/s8.webp" data-sets="bronze seal modern" alt="" width="1200" height="1200" decoding="async" data-render="story-s8"></div>
+      <div class="poster s6" data-at="5.63"><i></i><img data-src="img/story/s6.webp" data-sets="bronze seal modern" alt="" width="1200" height="1200" decoding="async" data-render="story-s6"></div>
+      <div class="poster s7" data-at="6.4"><i></i><img data-src="img/story/s7.webp" data-sets="bronze seal modern" alt="" width="1200" height="1200" decoding="async" data-render="story-s7"></div>
       <div class="leaders" aria-hidden="true"><svg class="ld-lines"><line data-for="disc"/><line data-for="magnet"/></svg><span class="ld" data-for="disc"><b class="t">2.6 mm</b><span class="t">Steel disc</span></span><span class="ld" data-for="magnet"><b class="t">8.6 mm</b><span class="t">Magnet</span></span></div>
     </div>
   </div></div>
@@ -432,8 +432,8 @@
   <nav class="fnav" aria-label="Source"><a href="https://github.com/alexnodeland/xiangqi" data-i18n-skip>GitHub</a><a href="https://github.com/alexnodeland/xiangqi/releases/tag/v0.3.1"><span class="t">Release</span> v0.3.1</a><a href="https://github.com/alexnodeland/xiangqi/issues">Report a print</a><a href="sources.html">Sources &amp; credits</a></nav>
 </div></footer>
 
-<script src="js/terms.js?v=096ebd8b4b" defer></script>
-<script type="module" src="js/story.js?v=d4987af58f"></script>
-<script type="module" src="js/charcard.js?v=27aaa75c7b"></script>
+<script src="js/terms.js?v=09c635a754" defer></script>
+<script type="module" src="js/story.js?v=e951c032b9"></script>
+<script type="module" src="js/charcard.js?v=abd02e7a3e"></script>
 </body>
 </html>

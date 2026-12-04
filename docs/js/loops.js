@@ -15,7 +15,8 @@ import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { meshSlot } from "./design.js?v=923de9fa09";
+import { meshSlot } from "./design.js?v=61b3ca4fd8";
+import { prepare } from "./tops3d.js?v=42284e8cda";
 
 const ROOT = document.documentElement.dataset.root || "";
 // a phone's budget for WebGL: a touch screen draws at no more than 1.5 pixels a CSS pixel and without multisampling,
@@ -475,7 +476,7 @@ void main() {
  * which supersamples a desktop's and matches a phone's screen. mats: the design's materials by slot ({board: [3],
  * red, black} of {hex, roughness, metalness}); off: the inscriptions left off; studio: data/studio.json.
  */
-export async function loop(canvas, { shot, mats, off = new Set(), studio, cells, pixelRatio = ratio(), gain }) {
+export async function loop(canvas, { shot, mats, off = new Set(), studio, cells, pixelRatio = ratio(), gain, tops = "oldest" }) {
   const D = SHOTS[shot];
   if (!renderer) {
     renderer = new THREE.WebGLRenderer({ canvas: document.createElement("canvas"), antialias: false, alpha: false });
@@ -505,6 +506,7 @@ export async function loop(canvas, { shot, mats, off = new Set(), studio, cells,
   });
   const zUp = obj => { const g = new THREE.Group(); obj.rotation.x = Math.PI / 2; g.add(obj); return g; };
   const motion = await D.build({ root, dress, zUp, cells });
+  (await prepare(tops, studio))(root);  // the characters on the tops in the reader's set (js/tops3d.js)
   // the camera: Blender's lens is across the frame's width (a 36 mm sensor)
   const [loc, tgt, lens] = D.camera, three = v => new THREE.Vector3(v[0], v[2], -v[1]);
   const camera = new THREE.PerspectiveCamera(30, 16 / 9, D.near ?? 0.01, 20);
@@ -615,7 +617,7 @@ export const SWEEP = [4.04, 0.188, 0.55];
  * dispose()}. at(p) draws the loop p of the way through (0 to 1): its progress, set by whatever drives it (the reader's
  * scroll), never a timer of its own. shade: the shadow's [r, g, b, a] (0-1, sRGB), the page's --obj-shade.
  */
-export async function stand(canvas, { shot, mats, off = new Set(), studio, cells, sweep, shade = [0.16, 0.09, 0.03, 0.46], pixelRatio = ratio(), keep = false, antialias = true }) {
+export async function stand(canvas, { shot, mats, off = new Set(), studio, cells, sweep, shade = [0.16, 0.09, 0.03, 0.46], pixelRatio = ratio(), keep = false, antialias = true, tops = "oldest" }) {
   const D = SHOTS[shot];
   // in a phone's budget: a capped pixel ratio (a page keeps one live view, and iOS's web-content process was killed by
   // too much WebGL, 2026-12-01), but multisampled on a phone too: at 1.5 pixels a CSS pixel the board's hairlines (its
@@ -646,6 +648,8 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
   });
   const zUp = obj => { const g = new THREE.Group(); obj.rotation.x = Math.PI / 2; g.add(obj); return g; };
   const motion = await D.build({ root, dress, zUp, cells, slotMat, sweep });
+  // the characters on the tops in the reader's set (js/tops3d.js): all its forms in before the first frame
+  const topsOn = await prepare(tops, studio), swapped = topsOn(root);
   root.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   ownRoom(root, scene);
   // the catcher: the table, seen only where a shadow falls on it
@@ -755,6 +759,8 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
     /** A piece the reader holds (the shot's own, if it has one): turned by yaw radians, and over or not; with zoom and
      * whole, the shot's whole object (the story's set at its end), seen zoom times closer. */
     hand(yaw, over, zoom = 1, whole = false) { if (motion.hand) { motion.hand(yaw, over, zoom, whole); draw(F); } },
+    /** The set on its tops, and how many top meshes took another set's form (the checks: src/design_check.py). */
+    tops: { set: topsOn.set, swapped },
     /** The scene as drawn, for a still's passes (src/story_posters.py, which keeps the drawing): null otherwise. */
     inside: keep ? { scene, renderer: r, camera, catcher, slotMat } : null,
     /** Give it all back: geometry, materials, the room's light, and the context itself. */
@@ -821,7 +827,7 @@ const place = (v, c) => Object.assign(c.style, { left: `${v.offsetLeft}px`, top:
   height: `${v.offsetHeight}px`, borderRadius: getComputedStyle(v).borderRadius });
 
 /** Play this loop (a video that renders.js shows as its key frame's still) live in these materials, from frame key. */
-export async function take(v, { mats, off, studio, key = 1 }) {
+export async function take(v, { mats, off, studio, key = 1, tops = "oldest" }) {
   if (reduced || live.has(v)) return;
   const my = generation;  // a newer design, or "Show the original", while this one loads: it builds nothing
   if (v.dataset.render === "fold") cells = cells || get(`${ROOT}renders/fold/cells.json`).then(r => r.json()).catch(e => { cells = null; throw e; });
@@ -829,7 +835,7 @@ export async function take(v, { mats, off, studio, key = 1 }) {
   canvas.setAttribute("role", "img");
   canvas.setAttribute("aria-label", v.getAttribute("aria-label") || "");
   Object.assign(canvas.style, { position: "absolute", zIndex: "1", margin: "0", opacity: "0", transition: "opacity .45s ease", pointerEvents: "none" });
-  const l = await loop(canvas, { shot: v.dataset.render, mats, off, studio, cells: await cells });
+  const l = await loop(canvas, { shot: v.dataset.render, mats, off, studio, cells: await cells, tops });
   if (my !== generation || live.has(v)) { l.dispose(); return; }
   const host = v.parentElement;
   if (getComputedStyle(host).position === "static") host.style.position = "relative";

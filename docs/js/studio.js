@@ -13,9 +13,11 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import * as D from "./design.js?v=923de9fa09";
-import { icon, MM } from "./piece.js?v=b5757409db";
-import * as TS from "./tops.js?v=a65f6111c2";
+import * as D from "./design.js?v=61b3ca4fd8";
+import { onChange, read, topsOf } from "./saved.js?v=8821f300ec";
+import { icon, MM } from "./piece.js?v=5e13ac7be7";
+import * as TS from "./tops.js?v=3d71b2372b";
+import * as T3 from "./tops3d.js?v=42284e8cda";
 import { slow } from "./line.js?v=afafc6799c";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -39,7 +41,6 @@ const SIDES = ["red", "black"];
 const KINDS = ["chariot", "horse", "elephant", "advisor", "general", "canon", "soldier"];
 const IDS = { chariot: "chariot", horse: "horse", elephant: "elephant", advisor: "advisor", general: "general", canon: "cannon", soldier: "soldier" };
 const PIECES = SIDES.flatMap(s => KINDS.map(k => `${s}-${k}`));
-const STORE = "xq-studio";
 // how each line's plastic catches the light: [roughness, metalness]; a custom color prints like PLA Basic
 const FINISH = { "PLA Basic": [0.5, 0], "PLA Matte": [0.88, 0], "PLA Silk": [0.3, 0.3], "PLA Silk+": [0.26, 0.35],
   "PLA Metal": [0.36, 0.55], "PLA Wood": [0.82, 0], "PLA Marble": [0.68, 0], "PLA Sparkle": [0.42, 0.2], "PLA Galaxy": [0.42, 0.2] };
@@ -108,7 +109,7 @@ function decode(str) {
   }
   const ids = featureIds();
   const off = new Set((p.get("off") || "").split(".").filter(id => ids.includes(id)));
-  return { colours, off, tops: TS.setOf(p.get("tops")), view: isView(p.get("view")) ? p.get("view") : null };
+  return { colours, off, tops: topsOf(str), view: isView(p.get("view")) ? p.get("view") : null };
 }
 
 // The page wears the design being made: the look design.js resolves for it (its 2D roles and, from the theme engine,
@@ -491,62 +492,13 @@ function dress(root) {
 }
 
 // --- the characters on the tops: the set chosen (js/tops.js), its forms fetched only once a piece shown needs one -----
-const swapsNow = () => TS.swaps(studio.tops.sets, design.tops);
-const formsIn = new Map(), geos = new Map(), ownGeo = new WeakMap();
-function loadForm(file) {  // models/tops/<form>.json, by its hash as served (src/i18n.py)
-  if (!formsIn.has(file)) {
-    const v = studio.tops.forms && studio.tops.forms[file];
-    const got = fetch(`${ROOT}models/tops/${file}.json${v ? "?v=" + v : ""}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-    formsIn.set(file, got);
-    got.catch(() => formsIn.delete(file));
-  }
-  return formsIn.get(file);
-}
-// a form's glyph and disc as the models carry a piece's (render/export_glb.py: millimeters under a node scaled to meters,
-// y up, so the print's (x, y, z) is (x, z, -y)), each triangle its own, so every face shades flat as the printed one does
-function geoOf(file) {
-  if (!geos.has(file)) {
-    geos.set(file, loadForm(file).then(form => {
-      const meshes = TS.topMeshes(form), out = {};
-      for (const part of ["glyph", "disc"]) {
-        const { positions: P, triangles: T } = meshes[part], pos = new Float32Array(T.length * 3);
-        for (let k = 0; k < T.length; k++) {
-          const i = 3 * T[k];
-          pos[3 * k] = P[i];
-          pos[3 * k + 1] = P[i + 2];
-          pos[3 * k + 2] = -P[i + 1];
-        }
-        const g = new THREE.BufferGeometry();
-        g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-        g.computeVertexNormals();
-        out[part] = g;
-      }
-      return out;
-    }));
-    geos.get(file).catch(() => geos.delete(file));
-  }
-  return geos.get(file);
-}
-// every top on the stage in the chosen set: a piece whose top the set changes takes its form's glyph and disc, the rest
-// their own; a form still on its way leaves the top as it was until it comes
+// (js/tops3d.js, which Play's 3D board and the set standing on the other pages share): every top under a root in the
+// chosen set, a piece whose top the set changes taking its form's glyph and disc, the rest their own; once the forms the
+// root needs are in, all of them at once
 function retop(root) {
   if (!studio || !design) return;
-  const want = swapsNow();
-  root.traverse(o => {
-    const m = o.isMesh && /^((?:red|black)-[a-z]+)-(glyph|disc)$/.exec(o.name);
-    if (!m) return;
-    if (!ownGeo.has(o)) ownGeo.set(o, o.geometry);
-    const file = want[m[1]];
-    if (!file) {
-      if (o.geometry !== ownGeo.get(o)) { o.geometry = ownGeo.get(o); dirty = true; }
-      return;
-    }
-    geoOf(file).then(g => {
-      if (swapsNow()[m[1]] !== file || o.geometry === g[m[2]]) return;
-      o.geometry = g[m[2]];
-      dirty = true;
-    }).catch(() => {});
-  });
+  const set = topsSet();
+  T3.prepare(set, studio, root).then(apply => { if (topsSet() === set && apply(root)) dirty = true; }).catch(() => {});
 }
 
 // what's on the stage: one piece (turned over about x), the board (turned over about its long axis, half A folding
@@ -1139,8 +1091,7 @@ $("copyLink").addEventListener("click", async () => {
 // in another tab (the store tells this one); the studio takes it up, keeping what it shows
 function adopt() {
   if (!studio) return;
-  let stored = null;
-  try { stored = localStorage.getItem(STORE); } catch (e) { return; }
+  const stored = read().text;  // js/saved.js, the store's one reader
   if (!stored || D.keyOf(stored) === D.keyOf(encode())) return;
   const d = decode(stored);
   if (!d) return;
@@ -1148,7 +1099,7 @@ function adopt() {
   save();
 }
 addEventListener("xqdesign:change", adopt);
-addEventListener("storage", e => { if (e.key === STORE || e.key === null) adopt(); });
+onChange(e => { if (e.key !== "xq-look") adopt(); });
 addEventListener("hashchange", () => {  // a link to another design pasted into this tab
   const d = decode(location.hash);
   if (!d) return;
@@ -1168,8 +1119,7 @@ Promise.all([
   catalogue = cat;
   lines = cat.lines;
   for (const e of cat.colours) byCode.set(e.code, e);
-  let stored = null;
-  try { stored = localStorage.getItem(STORE); } catch (e) { /* none */ }
+  const stored = read().text;
   const start = decode(location.hash) || decode(stored) || { colours: themed(studio.themes[0].id), off: new Set(), view: null };
   buildThemes();
   buildRack();

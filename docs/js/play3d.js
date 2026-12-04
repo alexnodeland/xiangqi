@@ -16,8 +16,10 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { BOARD, FACE, GROUPS, PIECE_TOP, PIECE_Y, fill, meshSlot, playView, readDesign, tapPoint, toWorld } from "./board3d.js?v=e29388ab3f";
-import { differs, marksFor, parse } from "./design.js?v=923de9fa09";
-import { pulse } from "./board-ui.js?v=fd6765d6dd";
+import { differs, marksFor, parse } from "./design.js?v=61b3ca4fd8";
+import { pulse } from "./board-ui.js?v=134c802e4e";
+import { onChange, readerSet, shownText } from "./saved.js?v=8821f300ec";
+import { prepare } from "./tops3d.js?v=42284e8cda";
 
 // the same three.js and Draco decoder as the landing page and the studio (js/loops.js, js/studio.js)
 const DRACO = "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/";
@@ -42,9 +44,7 @@ export async function start(el, { root = "", onTap, onPress = () => {}, onPressM
   if (!webgl()) throw new Error("webgl");
   // the reader's studio design, as every page shows it (js/design.js): none, or "Show the original", is the studio's
   // first theme; read again whenever it changes (in the studio in another tab, or the note's switch)
-  const stored = () => {
-    try { return localStorage.getItem("xq-original") ? null : localStorage.getItem("xq-studio"); } catch (e) { return null; }
-  };
+  const stored = () => shownText();  // js/saved.js, the one reader of the store
   const [studio, catalogue] = await Promise.all(["studio.json", "bambu-pla.json"].map(f => fetch(root + "data/" + f).then(r => {
     if (!r.ok) throw new Error(f);
     return r.json();
@@ -73,6 +73,9 @@ export async function start(el, { root = "", onTap, onPress = () => {}, onPressM
   if (halfA) halfA.rotation.x = 0;  // open flat, as the studio's full set
   dress(board);
   for (const s of Object.values(source)) dress(s);
+  // the characters on the tops in the reader's set (js/tops3d.js): its forms in before the board is first drawn, put on
+  // each piece as it is placed (the models it is cloned from keep their own)
+  let tops = await prepare(readerSet(), studio);
   // every piece casts its shadow on the face, and the board its own on the page under it
   board.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   for (const s of Object.values(source)) s.traverse(o => { if (o.isMesh) o.castShadow = true; });
@@ -286,6 +289,7 @@ export async function start(el, { root = "", onTap, onPress = () => {}, onPressM
         const o = source[`${p.side}-${MODEL[p.kind] || p.kind}`].clone(true);
         o.rotation.y = p.side === "red" ? 0 : Math.PI;
         o.position.set(w.x, y, w.z);
+        tops(o);
         scene.add(o);
         objs.set(p.uid, rec = { obj: o, x: p.x, y: p.y });
         continue;
@@ -552,9 +556,22 @@ export async function start(el, { root = "", onTap, onPress = () => {}, onPressM
     /** Each filament slot's albedo as its material has it now (sRGB hex): what the 2D board must draw (the parity
      * check in tests/design.test.mjs and the theme measurements). */
     albedo() { return Object.fromEntries(GROUPS.map(g => [g, [1, 2, 3].map(i => "#" + mats[g + i].color.getHexString().toUpperCase())])); },
+    /** The set on the pieces' tops, and the form each placed piece's top glyph wears (null: its own), for the checks. */
+    topSet() {
+      const on = [];
+      for (const { obj } of objs.values()) obj.traverse(o => { if (o.isMesh && /-glyph$/.test(o.name)) on.push((o.geometry.userData && o.geometry.userData.form) || null); });
+      return { set: tops.set, on };
+    },
   };
-  // a design changed while the board is up: its colors, finishes and inscriptions, and the marks' set
-  const restyle = () => {
+  // a design changed while the board is up: its colors, finishes and inscriptions, the characters on its tops, and the
+  // marks' set; a new set's forms are fetched first, so the colors and the tops change in one frame, the game as it was
+  let restyling = 0;
+  const restyle = async () => {
+    const my = ++restyling, set = readerSet();
+    const next = set === tops.set ? tops : await prepare(set, studio).catch(() => tops);
+    if (my !== restyling) return;
+    tops = next;
+    tops(scene);
     design = readDesign(stored(), studio, catalogue);
     for (const g of GROUPS) design.slots[g].forEach((sl, i) => {
       const m = mats[g + (i + 1)];
@@ -572,7 +589,8 @@ export async function start(el, { root = "", onTap, onPress = () => {}, onPressM
   const reshade = () => { shade(); request(); };
   matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", reshade);
   new MutationObserver(reshade).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme", "data-mode"] });
-  addEventListener("storage", e => { if (e.key === null || ["xq-studio", "xq-original"].includes(e.key)) restyle(); });
+  onChange(restyle);
+  addEventListener("xqtops:change", restyle);
   el.view3d = api;  // the page's transitions and its checks reach the board through its element
   return api;
 }

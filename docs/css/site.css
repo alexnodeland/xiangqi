@@ -1184,6 +1184,9 @@ a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent
 .xq-tops-red .xq-pc .rim.red{stroke:var(--xq-red-body,#847D48)}
 .xq-tops-black .xq-pc .disc.black{fill:var(--xq-black-disc,#1E1D1C)}.xq-tops-black .xq-pc .glyph.black{fill:var(--xq-black-glyph,#F7E6DE)}
 .xq-tops-black .xq-pc .rim.black{stroke:var(--xq-black-body,#847D48)}
+/* every piece's glyph is in the reader's set of tops (js/piece.js): until the page's script turns one drawn in the
+   oldest (the markup's: the look chip's generals, Play's sides) to the set the head script marked, it isn't shown */
+:root[data-tops] use.glyph:not([data-set]):not([href*="tops-"]){visibility:hidden}
 img.xq-lin{clip-path:circle(47.83%);filter:url(#xq-lin0)}
 .xq-tiles img.xq-lin{filter:url(#xq-lin)}
 .xq-note{display:none;margin:10px 0 0;font-size:var(--fs-sm);line-height:1.5;color:var(--mute)}

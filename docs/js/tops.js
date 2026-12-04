@@ -24,6 +24,48 @@ export function swaps(sets, set) {
   return out;
 }
 
+// --- a set on a scene's tops (js/tops3d.js, which makes each form's geometry) ------------------------------------------
+// A piece's top meshes are named as render/export_glb.py names them (red-chariot-glyph, black-canon-disc); every scene
+// that draws a piece (the studio's stage, Play's 3D board, the set standing on the landing page and Build) puts a set on
+// them with apply(), which takes a model's tops as nodes of any tree with traverse() (three.js's Object3D), so node
+// checks it too.
+export const TOP_MESH = /^((?:red|black)-[a-z]+)-(glyph|disc)$/;
+/** The ids of the tops under a tree's root (red-chariot, …). */
+export function topsUnder(root) {
+  const ids = new Set();
+  root.traverse(o => { const m = o.isMesh && TOP_MESH.exec(o.name); if (m) ids.add(m[1]); });
+  return ids;
+}
+/** The form files a set needs on a scene: every top it changes, or only those of `ids` (a Set) where given. */
+export const formsFor = (sets, set, ids = null) => {
+  const want = swaps(sets, set);
+  return [...new Set(Object.keys(want).filter(id => !ids || ids.has(id)).map(id => want[id]))];
+};
+/**
+ * apply(root): `set` on every top under root, given each form's {glyph, disc} geometries (got: {file: {glyph, disc}})
+ * and a WeakMap that keeps each mesh's own geometry from the first time it is seen (a scene turns its own clones, never
+ * the models it clones from, so that is its model's). A top the set changes takes its form's part; the others their own
+ * back; one whose form isn't in `got` is left as it is. Returns how many meshes changed.
+ */
+export function applier(sets, set, got, own) {
+  const want = swaps(sets, set);
+  const apply = root => {
+    let n = 0;
+    root.traverse(o => {
+      const m = o.isMesh && TOP_MESH.exec(o.name);
+      if (!m) return;
+      if (!own.has(o)) own.set(o, o.geometry);
+      const f = want[m[1]];
+      if (f && !got[f]) return;
+      const g = f ? got[f][m[2]] : own.get(o);
+      if (o.geometry !== g) { o.geometry = g; n++; }
+    });
+    return n;
+  };
+  apply.set = setOf(set);
+  return apply;
+}
+
 // the files keep each value less the one `stride` before it (src/top_sets.py deltas())
 const undelta = (v, stride) => { const out = v.slice(); for (let i = stride; i < out.length; i++) out[i] += out[i - stride]; return out; };
 

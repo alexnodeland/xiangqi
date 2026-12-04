@@ -66,7 +66,11 @@ def test_story_waits_for_a_fast_line_and_motion():
     src = (DOCS / "js" / "story.js").read_text(encoding="utf-8")
     assert "if (!reduced && !slow())" in src
     assert "conn.saveData" in src and "(2g|3g)" in src
-    assert not re.search(r"^import\b", src, re.M), "three.js and the models only by a dynamic import"
+    # (statically, only the store's one reader, js/saved.js: a few lines every page loads)
+    assert re.findall(r"^import\b.*$", src, re.M) == [m for m in re.findall(r"^import\b.*$", src, re.M)
+                                                       if re.search(r'from "\./saved\.js\?v=[0-9a-f]+";$', m)], \
+        "three.js and the models only by a dynamic import"
+    assert len(re.findall(r"^import\b", src, re.M)) == 1
     assert "setInterval" not in src and not re.search(r"performance\.now\(\)[^\n]*frame\(", src)
     assert json.loads((DOCS / "data" / "studio.json").read_text(encoding="utf-8"))["themes"]
 

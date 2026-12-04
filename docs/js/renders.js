@@ -11,10 +11,11 @@
 // (nothing downloads or plays), and a live loop (js/loops.js) takes over from it in the reader's colors.
 // "Show the original" (the note beside the pictures), or no design, puts every original back, the videos with them. Loaded by js/terms.js, only with a design of the
 // reader's own, or for every visitor once RENDERS_FOR_ALL there is true.
-import { load, materials, parse, start as designStart, state } from "./design.js?v=923de9fa09";
+import { load, materials, parse, start as designStart, state } from "./design.js?v=61b3ca4fd8";
+import { inSet, readerSet } from "./saved.js?v=8821f300ec";
 
 const ROOT = document.documentElement.dataset.root || "";
-const CACHE = "xq-renders-1";
+const CACHE = "xq-renders-2";  // (2: a hot shot exposed and seen as the site's objects are: exposure() below)
 const DIR = shot => `${ROOT}renders/${shot}/`;
 const T = window.XQ_T || {}, t = s => T[s] || s;
 const idle = window.requestIdleCallback ? fn => requestIdleCallback(fn, { timeout: 400 }) : fn => setTimeout(fn, 16);
@@ -33,7 +34,31 @@ uniform vec3 R;  // the glossy passes' roughnesses
 uniform vec4 flatColour;  // the flat color a shot is laid on (display values; a = 1), or none (a = 0): not "flat", which
                           // GLSL ES 3.00 reserves (an interpolation qualifier), and the shader wouldn't compile
 uniform float keepAlpha;  // a shot that stands on the page (render/objects.py's): its coverage kept as the picture's alpha
+uniform float neutral, gain;  // a hot shot (exposure()): three.js's NeutralToneMapping of its light times gain, for its LUT
 vec3 dec(vec3 y) { vec3 v = y * y; return v / max(1.0 - v, vec3(1e-4)); }
+vec3 neutralTM(vec3 c) {  // three.js's (Khronos PBR Neutral), then sRGB
+  float x = min(c.r, min(c.g, c.b)), off = x < 0.08 ? x - 6.25 * x * x : 0.04;
+  c -= off;
+  float peak = max(c.r, max(c.g, c.b));
+  if (peak >= 0.76) {
+    float d = 0.24, np = 1.0 - d * d / (peak + d - 0.76);
+    c *= np / peak;
+    c = mix(c, vec3(np), 1.0 - 1.0 / (0.15 * (peak - np) + 1.0));
+  }
+  c = clamp(c, 0.0, 1.0);
+  return mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
+}
+// a pixel's light as shown: the slots' light (own: how much of the pixel they own) and the rest's (the drawing's own:
+// the table, the steel), each divided by k (a coverage the light is premultiplied by, or 1); a hot shot's slots are
+// exposed and seen through NeutralToneMapping, its table and the rest through its own view, as the original shows them
+vec3 view(vec3 x);
+vec3 shown(vec3 slotsL, float own, vec3 restL, float k) {
+  vec3 s = slotsL / k, b = restL / k;
+  if (neutral < 0.5) return view(s + b);
+  float w = clamp(own / k, 0.0, 1.0);
+  vec3 bv = w < 0.999 ? view(b / max(1.0 - w, 1e-4)) : vec3(0.0), sv = w > 0.001 ? neutralTM(max(s / max(w, 1e-4), vec3(0.0)) * gain) : vec3(0.0);
+  return mix(bv, sv, w);
+}
 vec3 view(vec3 x) {
   x = max(x, vec3(0.0));
   float x1 = exp2(lutLo + (lutHi - lutLo) / (lutN - 1.0));
@@ -56,20 +81,21 @@ void main() {
   for (int i = 0; i < 2; i++) { float c = f[i] * off[i]; m[4] -= c * wr; m[3] += c * wr; m[7] -= c * (1.0 - wr); m[6] += c * (1.0 - wr); }
   for (int i = 2; i < 6; i++) { float c = f[i] * off[i]; m[2] -= c; m[1] += c; }
   for (int i = 6; i < 8; i++) { float c = f[i] * off[i]; m[1] -= c; m[0] += c; }
-  vec3 col = (1.0 - clamp(owned, 0.0, 1.0)) * dec(texture(tBg, uv).rgb);
+  vec3 rest = (1.0 - clamp(owned, 0.0, 1.0)) * dec(texture(tBg, uv).rgb), col = vec3(0.0);
   for (int i = 0; i < 9; i++) {
     float w = clamp(m[i], 0.0, 1.0), rr = clamp(rough[i], R.x, R.z);
     float t = rr <= R.y ? (rr - R.x) / (R.y - R.x) : (rr - R.y) / (R.z - R.y);
     vec3 g = rr <= R.y ? mix(g0, g1, t) : mix(g1, g2, t), gc = rr <= R.y ? mix(c0, c1, t) : mix(c1, c2, t);
     col += w * (alb[i] * diff * (1.0 - metal[i]) + g * ((1.0 - metal[i]) * gc + metal[i] * alb[i]));
   }
+  float own = clamp(owned, 0.0, 1.0);
   if (flatColour.a > 0.5) {  // the render's coverage (its light premultiplied by it), laid on the color as the site does
     float a = clamp(texture(tAlpha, uv).r, 0.0, 1.0);
-    o = vec4(view(col / max(a, 1e-4)) * a + flatColour.rgb * (1.0 - a), 1.0);
+    o = vec4(shown(col, own, rest, max(a, 1e-4)) * a + flatColour.rgb * (1.0 - a), 1.0);
   } else if (keepAlpha > 0.5) {  // an object on the page: its own light, unpremultiplied, and its coverage
     float a = clamp(texture(tAlpha, uv).r, 0.0, 1.0);
-    o = a < 0.002 ? vec4(0.0) : vec4(view(col / a), a);
-  } else o = vec4(view(col), 1.0);
+    o = a < 0.002 ? vec4(0.0) : vec4(shown(col, own, rest, a), a);
+  } else o = vec4(shown(col, own, rest, 1.0), 1.0);
 }`;
 const TEX = ["diff", "bg", "gloss-lo", "gloss-mid", "gloss-hi", "gcol-lo", "gcol-mid", "gcol-hi", "slots-board", "slots-red",
   "slots-black", "feat-a", "feat-b", "feat-c"];
@@ -107,10 +133,42 @@ const bitmap = url => get(url).then(r => r.blob())
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 
 /** The shot in these materials (by slot) with these inscriptions off, as a PNG blob. */
-async function composite(shot, mats, off) {
+// set: the reader's set of tops, for a still drawn in it too (data-sets: src/story_posters.py --tops), whose two masks of
+// the pieces' slots are that set's (the glyph's and the disc's shapes); every light pass is the oldest's, the tops lying
+// flush in the same plane
+const SET_MASKS = ["slots-red", "slots-black"];
+// A shot lit far brighter than the site's objects: render_board.py's and render_pieces.py's studio, whose diffuse light
+// is five to seven times a white surface's (render/objects.py's, and the live renderer's, about one). Through Blender's
+// view such light lifts every filament toward white, and a saturated or dark one washes out: Cinnabar's red case a pale
+// coral and its charcoal a mid gray, beside the live loop's cinnabar and charcoal (Alex, 2026-12-04: "This should be
+// cinnabar, this looks jumbled"). Such a shot is shown as the site's objects are, through three.js's NeutralToneMapping,
+// exposed so the median surface the slots own is lit as white is (its albedo is its filament's color). Returns that
+// gain, or 0 for a shot lit as the objects are (its median diffuse light under HOT), which keeps its own view. Read
+// from the passes themselves, at a quarter of their size.
+const HOT = 2;
+function exposure(diff, masks) {
+  const w = Math.max(1, diff.width >> 2), h = Math.max(1, diff.height >> 2), c = new OffscreenCanvas(w, h);
+  const x = c.getContext("2d", { willReadFrequently: true });
+  const read = b => { x.clearRect(0, 0, w, h); x.drawImage(b, 0, 0, w, h); return x.getImageData(0, 0, w, h).data; };
+  const d = read(diff), m = masks.map(read), lit = [];
+  for (let i = 0; i < d.length; i += 4) {
+    let own = 0;
+    for (const k of m) own += k[i] + k[i + 1] + k[i + 2];
+    if (own < 0.9 * 255) continue;
+    const v = Math.max(d[i], d[i + 1], d[i + 2]) / 255, y = v * v;  // the passes' encoding: sqrt(x / (1 + x))
+    lit.push(y / Math.max(1 - y, 1e-4));
+  }
+  if (lit.length < 100) return 0;
+  lit.sort((a, b) => a - b);
+  const median = lit[lit.length >> 1];
+  return median > HOT ? 1 / median : 0;
+}
+async function composite(shot, mats, off, set = null) {
   const man = await manifest(shot);
   const names = man.flat || man.alpha ? [...TEX, "alpha"] : TEX;
-  const [lutBmp, ...bmps] = await Promise.all([bitmap(DIR(shot) + "lut.png"), ...names.map(n => bitmap(`${DIR(shot)}${n}.webp`))]);
+  const file = n => `${DIR(shot)}${set && SET_MASKS.includes(n) ? set + "/" : ""}${n}.webp`;
+  const [lutBmp, ...bmps] = await Promise.all([bitmap(DIR(shot) + "lut.png"), ...names.map(n => bitmap(file(n)))]);
+  const hot = exposure(bmps[names.indexOf("diff")], ["slots-board", "slots-red", "slots-black"].map(n => bmps[names.indexOf(n)]));
   const g = context();
   canvas.width = man.w; canvas.height = man.h;
   const textures = [];
@@ -143,6 +201,8 @@ async function composite(shot, mats, off) {
   g.uniform3fv(g.getUniformLocation(prog, "R"), man.rough);
   g.uniform4fv(g.getUniformLocation(prog, "flatColour"), man.flat ? [...hex(man.flat), 1] : [0, 0, 0, 0]);
   g.uniform1f(g.getUniformLocation(prog, "keepAlpha"), man.alpha ? 1 : 0);
+  g.uniform1f(g.getUniformLocation(prog, "neutral"), hot ? 1 : 0);
+  g.uniform1f(g.getUniformLocation(prog, "gain"), hot || 1);
   if (!man.flat && !man.alpha) g.uniform1i(g.getUniformLocation(prog, "tAlpha"), 0);
   const lin = h => hex(h).map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   const slots = ["board", "red", "black"].flatMap(gr => mats[gr]);
@@ -220,7 +280,7 @@ const loopsShown = new Map();  // video -> {poster, dataPoster, controls, url}
 export const LIVE = new Set(["anatomy-side"]);
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let loops = null;
-const liveLoops = () => loops || (loops = import("./loops.js?v=0c3cd79249").catch(e => { loops = null; throw e; }));  // not kept if it fails
+const liveLoops = () => loops || (loops = import("./loops.js?v=093c9180e5").catch(e => { loops = null; throw e; }));  // not kept if it fails
 
 function still(v, url) {
   let s = loopsShown.get(v);
@@ -279,15 +339,17 @@ const manifest = shot => manifests.get(shot) || manifests.set(shot, get(DIR(shot
   .catch(e => { manifests.delete(shot); throw e; })).get(shot);  // a failure isn't kept: the next design tries again
 
 async function one(el, key, mats, off) {
-  const shot = el.dataset.render, my = seq;
-  // cached by the design and by the passes' own version (their size), so passes made again are never served stale
+  const shot = el.dataset.render, my = seq, now = readerSet();
+  const set = now !== "oldest" && (el.dataset.sets || "").split(" ").includes(now) ? now : null;
+  // cached by the design (and the set on its tops, for a still drawn in it) and by the passes' own version (their size),
+  // so passes made again are never served stale
   const man = await manifest(shot), v = man.bytes.total;
-  const name = `${DIR(shot)}__design?${encodeURIComponent(key)}&v=${v}`;
+  const name = `${DIR(shot)}__design?${encodeURIComponent(key)}${set ? "&tops=" + set : ""}&v=${v}`;
   let blob = null;
   const cache = "caches" in window ? await caches.open(CACHE).catch(() => null) : null;
   if (cache) { const hit = await cache.match(name); if (hit) blob = await hit.blob(); }
   if (!blob) {
-    blob = await serial(() => composite(shot, mats, off));
+    blob = await serial(() => composite(shot, mats, off, set));
     if (cache) cache.put(name, new Response(blob, { headers: { "content-type": "image/png" } })).catch(() => {});
   }
   if (my !== seq) return;
@@ -296,7 +358,8 @@ async function one(el, key, mats, off) {
   if (el.tagName === "VIDEO") {
     still(el, url);
     if (LIVE.has(shot) && !reduced()) {  // then live, from the still's own frame
-      liveLoops().then(m => { if (my === seq) return m.take(el, { mats, off, studio: state.studio, key: man.key || 1 }); })
+      const tops = readerSet();  // its tops in the reader's set (js/saved.js)
+      liveLoops().then(m => { if (my === seq) return m.take(el, { mats, off, studio: state.studio, key: man.key || 1, tops }); })
         .catch(e => console.warn("loop", shot, e));
     }
     return;
@@ -340,7 +403,8 @@ function restore() {
   if (near) near.disconnect();
   current = null;
   pending.clear();
-  for (const [img, s] of shown) { crossfade(img, s.original); setTimeout(() => URL.revokeObjectURL(s.url), 2000); }
+  // (a still drawn in each set of tops goes back to its picture in the set shown now: js/saved.js inSet())
+  for (const [img, s] of shown) { crossfade(img, inSet(img.dataset.base || s.original, img.dataset.sets, readerSet())); setTimeout(() => URL.revokeObjectURL(s.url), 2000); }
   shown.clear();
   for (const [v, s] of loopsShown) unstill(v, s);
   loopsShown.clear();
@@ -382,6 +446,7 @@ function wanted(img) {
 /** Follow the reader's design: its renders while one of theirs is shown, the originals otherwise. forAll: the
  * studio's first theme for a reader without one too. */
 export async function start({ forAll = false } = {}) {
+  if ("caches" in window) caches.delete("xq-renders-1").catch(() => {});  // the composites before a hot shot's exposure
   await designStart();
   await load();
   const update = () => {
@@ -389,10 +454,13 @@ export async function start({ forAll = false } = {}) {
     const design = custom ? state.design : (forAll && !state.original ? parse(null, state.studio, state.catalogue) : null);
     const base = design || (forAll && !state.original ? { colours: Object.fromEntries(["board", "red", "black"].map(g => [g, [...state.studio.themes[0][g]]])), off: new Set() } : null);
     if (!base) { restore(); return; }
-    const key = custom ? state.look.key : "first-theme";
+    // (a still is the same picture whatever the set on the tops, which only a live loop shows: xqtops:change, below)
+    const key = custom ? state.look.key.replace(/(^|&)tops=[^&]*/, "") : "first-theme";
     if (current && current.key === key) return;
     show(key, materials(base, state.catalogue), base.off);
   };
   addEventListener("xqdesign:change", update);
+  // the reader's set of tops changed (js/piece.js): the live loops again, in it (the stills come from the cache as they were)
+  addEventListener("xqtops:change", () => { if (current) show(current.key, current.mats, current.off); });
   update();
 }

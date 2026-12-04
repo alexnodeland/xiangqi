@@ -57,7 +57,16 @@ test("a still that stands on the page keeps its alpha in the reader's design, th
   };
   const renders = read("docs/js/renders.js");
   assert.match(renders, /uniform float keepAlpha;/);
-  assert.match(renders, /o = a < 0\.002 \? vec4\(0\.0\) : vec4\(view\(col \/ a\), a\);/);
+  // a hot shot (its median diffuse light on the slots over HOT, read from its passes) shows its slots' light exposed
+  // through NeutralToneMapping, as the live renderer does (Cinnabar's case had washed to a pale coral), its table in its
+  // own view; a shot lit as the objects are keeps its own
+  assert.match(renders, /const HOT = 2;/);
+  assert.match(renders, /return median > HOT \? 1 \/ median : 0;/);
+  assert.match(renders, /const hot = exposure\(bmps\[names\.indexOf\("diff"\)\]/);
+  assert.match(renders, /const CACHE = "xq-renders-2";/);
+  // (its light unpremultiplied by its coverage, the slots' and the rest's apart: a hot shot's slots are exposed, shown())
+  assert.match(renders, /o = a < 0\.002 \? vec4\(0\.0\) : vec4\(shown\(col, own, rest, a\), a\);/);
+  assert.match(renders, /vec3 shown\(vec3 slotsL, float own, vec3 restL, float k\) \{\n  vec3 s = slotsL \/ k, b = restL \/ k;\n  if \(neutral < 0\.5\) return view\(s \+ b\);/);
   let n = 0;
   for (const shot of marked()) {
     const man = JSON.parse(read(`docs/renders/${shot}/manifest.json`));
@@ -117,9 +126,10 @@ test("the live fold is render/animate.py's: its frames, its keys and its camera"
 
 test("a render is cached by the design's own key and the passes' version, one composite at a time", () => {
   const src = read("docs/js/renders.js");
-  assert.match(src, /const key = custom \? state\.look\.key : "first-theme";/, "the look's key: the design without its view");
-  assert.match(src, /const name = `\$\{DIR\(shot\)\}__design\?\$\{encodeURIComponent\(key\)\}&v=\$\{v\}`;/);
-  assert.match(src, /blob = await serial\(\(\) => composite\(shot, mats, off\)\);/);
+  assert.match(src, /const key = custom \? state\.look\.key\.replace\(\/\(\^\|&\)tops=\[\^&\]\*\/, ""\) : "first-theme";/, "the look's key: the design without its view (nor its tops, which a still can't show)");
+  // (and by the set on its tops, for a still drawn in each set: its masks are that set's)
+  assert.match(src, /const name = `\$\{DIR\(shot\)\}__design\?\$\{encodeURIComponent\(key\)\}\$\{set \? "&tops=" \+ set : ""\}&v=\$\{v\}`;/);
+  assert.match(src, /blob = await serial\(\(\) => composite\(shot, mats, off, set\)\);/);
   assert.match(src, /caches\.open\(CACHE\)/);
 });
 
@@ -190,7 +200,7 @@ test("a live loop takes over its still at the still's own frame, never with redu
     assert.ok(key[l] || JSON.parse(read(`docs/renders/${l}/manifest.json`)).key === null, `${l}: a key frame, or its first`);
   }
   // the still is the key frame; the loop is handed it, draws it first, and plays on from it
-  assert.match(renders, /m\.take\(el, \{ mats, off, studio: state\.studio, key: man\.key \|\| 1 \}\)/);
+  assert.match(renders, /m\.take\(el, \{ mats, off, studio: state\.studio, key: man\.key \|\| 1, tops \}\)/);
   assert.match(loops, /l\.frame\(key\);  \/\/ the still's own frame/);
   assert.match(loops, /s\.t0 = t - \(\(s\.f \|\| s\.key\) - 1\) \/ FPS \* 1000;/);
   // reduced motion: renders.js never hands one over, and loops.js wouldn't take it

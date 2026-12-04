@@ -13,6 +13,10 @@
 // scrolls, crossfading; only the first loads with the page, the others as they near. With reduced motion, the stills
 // only. On a connection that saves data or is slow (2G, 3G), the stills too; three.js and the models (about 3 MB)
 // load only on a fast one, once the page is idle, and the live set fades in over the still of the state it opens on.
+// The live set is in the reader's design: its colors, the inscriptions it leaves off, and the characters on its tops
+// (js/piece.js readerSet(), js/tops3d.js), and is built again whenever any of them changes.
+import { inSet, onChange, readerSet, wanted } from "./saved.js?v=8821f300ec";
+
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const conn = navigator.connection;
 // navigator.connection is Chromium's alone: where it's missing (Safari, Firefox) nothing says the line is slow, and the
@@ -201,13 +205,29 @@ const seen = (s, y) => { const [a, b] = stageAt(stages.indexOf(s), y); return b 
 const nearby = (s, y) => { const [a, b] = stageAt(stages.indexOf(s), y); return b > -G.vh / 2 && a < G.vh * 1.5; };
 
 // --- the stills: each stage's nearest state, crossfading (and only loaded as it nears) ------------------------------
+// Each still in the reader's set of tops, where it is drawn in it (data-sets: src/story_posters.py --tops draws the
+// live renderer's stills again in each set, img/story/<set>/, img/obj/<set>/; the case shut shows no top, and has none)
+const inSetOf = (src, img) => inSet(src, img.dataset.sets, readerSet());
+// every still given its source already (the Build page's stand-ins have theirs in the markup) to the set now, from the
+// one it is drawn from (data-src, or its first source); one in the reader's design (a blob, js/renders.js) is redrawn
+// there
+function retopStills() {
+  for (const img of document.querySelectorAll("img[data-sets]")) {
+    const base = img.dataset.base || (img.dataset.base = img.dataset.src || img.getAttribute("src") || ""), now = img.getAttribute("src");
+    if (!base || !now || now.startsWith("blob:")) continue;
+    const want = inSetOf(base, img);
+    if (now !== want) img.src = want;
+  }
+}
+retopStills();
+addEventListener("xqtops:change", retopStills);
 function still(s, t, y) {
   let best = s.posters[0];
   for (const p of s.posters) if (Math.abs(p.at - t) < Math.abs(best.at - t)) best = p;
   // fetched only once its stage is within two screens: this one, and then its neighbors, so the next is in hand before
   // it's needed (src/i18n.py points data-src at ../ on the Chinese pages)
   if (stageAt(stages.indexOf(s), y)[0] < 2 * G.vh) {
-    const i = s.posters.indexOf(best), load = p => { if (p.img && !p.img.getAttribute("src") && p.img.dataset.src) p.img.src = p.img.dataset.src; };
+    const i = s.posters.indexOf(best), load = p => { if (p.img && !p.img.getAttribute("src") && p.img.dataset.src) p.img.src = inSetOf(p.img.dataset.src, p.img); };
     load(best);
     if (best.img.complete) s.posters.slice(Math.max(0, i - 1), i + 2).forEach(load);
     else best.img.addEventListener("load", () => s.posters.slice(Math.max(0, i - 1), i + 2).forEach(load), { once: true });
@@ -463,31 +483,24 @@ const hand = (() => {
 // the reader's design: design.js only when one is saved (or once the studio saves one in another tab), as every page
 // loads it, so it shows it and handles the note's "Show the original"; and for the live set, whose models need its
 // slots, the first theme's without one. The themes the Design chapter passes through are the studio's own
-const wanted = storage => {
-  try {
-    const s = storage.getItem("xq-studio"), l = s && JSON.parse(storage.getItem("xq-look") || "null");
-    return !!s && !(l && l.v === 3 && !l.custom && l.key === s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&"));
-  } catch (e) { return false; }
-};
-let store = null;
-try { store = localStorage; } catch (e) { /* no storage: no design */ }
+// (js/saved.js reads the store, for every page)
 let started = null;
-const design = () => import("./design.js?v=923de9fa09");
+const design = () => import("./design.js?v=61b3ca4fd8");
 const begin = () => started || (started = design().then(D => D.start().then(() => D)));
-if (store && wanted(store)) begin().catch(() => {});
-else if (store) {  // a design made in the studio in another tab, while this page is open
-  addEventListener("storage", function first(e) {
-    if (e.key === "xq-studio" && wanted(store)) { removeEventListener("storage", first); begin().catch(() => {}); }
-  });
+if (wanted()) begin().catch(() => {});
+else {  // a design made in the studio in another tab, while this page is open
+  const first = onChange(() => { if (wanted()) { removeEventListener("storage", first); begin().catch(() => {}); } });
 }
 async function look() {
   const D = started ? await started : await design();
   await D.load();
   const { studio, catalogue } = D.state;
   const theme = th => ({ colours: Object.fromEntries(["board", "red", "black"].map(g => [g, [...th[g]]])), off: new Set() });
-  const sweep = studio.themes.slice(1).map(th => D.materials(theme(th), catalogue));
-  if (D.state.applied && D.state.materials) return { mats: D.state.materials, off: D.state.design.off, studio, sweep };
-  return { mats: D.materials(theme(studio.themes[0]), catalogue), off: new Set(), studio, sweep };
+  const sweep = studio.themes.slice(1).map(th => D.materials(theme(th), catalogue)), tops = readerSet();
+  // the design's colors where they differ from the first theme's, and its inscriptions left off either way
+  const first = () => D.materials(theme(studio.themes[0]), catalogue);
+  if (D.state.applied && D.state.design) return { mats: D.state.materials || first(), off: D.state.design.off, studio, sweep, tops };
+  return { mats: first(), off: new Set(), studio, sweep, tops };
 }
 // the page's shade, as the set's shadow takes it: read off a probe (a custom property resolves only where it's used)
 function shadeOf(el) {
@@ -500,19 +513,24 @@ function shadeOf(el) {
 }
 
 let cells = null, resized = null;
+// every change of the reader's design counts here: a set built while another came (another tab's, while this one was
+// in the background) is built again in the newest (a change that came mid-build used to be dropped)
+let designs = 0;
 async function build() {
-  const my = gen;
+  const my = gen, mine = designs;
   const ROOT = document.documentElement.dataset.root || "";
   cells = cells || fetch(ROOT + "renders/fold/cells.json").then(r => r.json());
-  const [{ stand, SWEEP }, L, c] = await Promise.all([import("./loops.js?v=0c3cd79249"), look(), cells]);
+  const [{ stand, SWEEP }, L, c] = await Promise.all([import("./loops.js?v=093c9180e5"), look(), cells]);
   if (my !== gen) return;
   // while the set wears the studio's other colorways, from the first wipe out of the reader's own to the last back in
   sweepSpan = [SWEEP[0] + SWEEP[1] * SWEEP[2], SWEEP[0] + SWEEP[1] * (L.sweep.length + 1)];
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
-  const l = await stand(canvas, { shot: "story", mats: L.mats, off: L.off, studio: L.studio, cells: c, sweep: L.sweep, shade: shadeOf(stage) });
+  const l = await stand(canvas, { shot: "story", mats: L.mats, off: L.off, studio: L.studio, cells: c, sweep: L.sweep, shade: shadeOf(stage), tops: L.tops });
   if (my !== gen) { l.dispose(); return; }
-  live = { l, canvas, at: null, k: 1 };
+  live = { l, canvas, at: null, k: 1, tops: L.tops };
+  Object.assign(canvas.dataset, { tops: l.tops.set, swapped: l.tops.swapped });  // what src/design_check.py reads
+  if (mine !== designs) { letGo(); return build(); }
   // drawn at its box's size, or at its grown size while a phone's close has grown it (k), so it is as sharp there
   live.fit = (k = live.k) => {
     const el = (live.at || stages[0]).el;
@@ -524,6 +542,15 @@ async function build() {
 }
 // a design changed (here, in the studio in another tab, or "Show the original"): the set again, in it
 addEventListener("xqdesign:change", () => {
+  designs++;
+  if (!live) return;  // (none yet, or one on its way, which sees the change when it's in)
+  letGo();
+  build().catch(() => {});
+});
+// the set on its tops changed alone (js/piece.js; with a design's colors, xqdesign:change has built it again already)
+addEventListener("xqtops:change", () => {
+  if (live && live.tops === readerSet()) return;
+  designs++;
   if (!live) return;
   letGo();
   build().catch(() => {});
@@ -538,7 +565,7 @@ new MutationObserver(reshade).observe(document.documentElement, { attributes: tr
 // (js/renders.js's blob), is shown as it is, in the set's own colors, as the Build page's are; a still that never had
 // its source is never marked, so it stays gray until it is in the design. The word saying so lies on the stage, and
 // site.css shows it only while the still on show is one shown as it is (never over a recolored one, nor the live set)
-if (stage && store && wanted(store) && "IntersectionObserver" in window) {
+if (stage && wanted() && "IntersectionObserver" in window) {
   const T = window.XQ_T || {}, t = s => T[s] || s;  // see src/i18n.py
   const timers = new Map(), shown = new Set();
   const mark = (el, img) => {
@@ -590,11 +617,13 @@ if (stage) {
   // pieces settling (src/story_posters.py LOOPS)
   const KEYS = { explode: 85, fold: 50, flyover: 1, assemble: 85 };
   const FPS = 24;
-  let on = null, made = null, tok = 0, clock = 0;
+  let on = null, made = null, tok = 0, clock = 0, again = () => {};
   const vis = new Map(objs.map(el => [el, 0]));
   // a stand-in drawn in the page's colors (no image: the Build page's explode) already wears the reader's design
   // (a still js/renders.js recolors, data-render, is in the reader's design too, from its passes)
-  const designed = el => !!store && wanted(store) && !!el.querySelector(".poster img:not([data-render])");
+  // (none for a set of tops other than the oldest, which only the live object shows: js/piece.js, js/tops3d.js)
+  const designed = el => ((wanted() && !!el.querySelector(".poster img:not([data-render])")) ||
+    (readerSet() !== "oldest" && !!el.querySelector(".poster img")));
   // what moves by itself, and what the reader has asked to (its button played: an xq:hold that lets go)
   const auto = el => (!slow() && !reduced) || designed(el);
   const asked = new Set();
@@ -613,21 +642,23 @@ if (stage) {
     if (made) { made.ac.abort(); made.ro.disconnect(); made.l.dispose(); made.canvas.remove(); made.el.classList.remove("is-in"); made = null; }
   };
   const play = async el => {
-    const my = ++tok;
+    const my = ++tok, mine = designs;
     const fold = el.dataset.shot === "fold";  // its pieces in their wells (the cells), as the story's
     if (fold) cells = cells || fetch((document.documentElement.dataset.root || "") + "renders/fold/cells.json").then(r => r.json())
       .catch(e => { cells = null; throw e; });
-    const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=0c3cd79249"), look(), fold ? cells : null]);
+    const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=093c9180e5"), look(), fold ? cells : null]);
     if (my !== tok) return;
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");
-    const l = await stand(canvas, { shot: el.dataset.shot, mats: L.mats, off: L.off, studio: L.studio, cells: c, shade: shadeOf(el) });
+    const l = await stand(canvas, { shot: el.dataset.shot, mats: L.mats, off: L.off, studio: L.studio, cells: c, shade: shadeOf(el), tops: L.tops });
     if (my !== tok) { l.dispose(); return; }
     el.append(canvas);
     const fit = () => l.size(Math.max(1, el.clientWidth), Math.max(1, el.clientHeight));
     const ro = new ResizeObserver(fit); ro.observe(el); fit();
     const ac = new AbortController();
-    made = { el, l, canvas, ro, ac };
+    made = { el, l, canvas, ro, ac, tops: L.tops };
+    Object.assign(canvas.dataset, { tops: l.tops.set, swapped: l.tops.swapped });  // what src/design_check.py reads
+    if (mine !== designs) { again(); return; }  // a design that came while it was built: again, in that one
     let f = KEYS[el.dataset.shot] || 1, f0 = f, t0 = null;
     l.frame(f); leaders(el, l);
     requestAnimationFrame(() => el.classList.add("is-in"));
@@ -674,6 +705,8 @@ if (stage) {
     const io = new IntersectionObserver(es => { for (const e of es) vis.set(e.target, e.isIntersecting ? e.intersectionRatio : 0); pick(); },
       { threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] });
     objs.forEach(el => io.observe(el));
-    addEventListener("xqdesign:change", () => { if (on) { const el = on; stop(); on = null; vis.set(el, vis.get(el)); pick(); } });
+    again = () => { if (on) { const el = on; stop(); on = null; vis.set(el, vis.get(el)); pick(); } };
+    addEventListener("xqdesign:change", again);
+    addEventListener("xqtops:change", () => { if (made && made.tops !== readerSet()) again(); });
   }
 }

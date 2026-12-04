@@ -325,7 +325,9 @@ def test_the_sets_of_tops_are_glyphs_own():
     assert [r[0] for r in radios] == list(sets) and [bool(r[1]) for r in radios] == [True, False, False, False]
     studio = (DOCS / "js" / "studio.js").read_text(encoding="utf-8")
     assert 'if (design.tops !== TS.DEFAULT) p.set("tops", design.tops);' in studio
-    assert 'tops: TS.setOf(p.get("tops"))' in studio
+    assert "tops: topsOf(str)" in studio  # js/saved.js, the one reader of a design's text
+    saved = (DOCS / "js" / "saved.js").read_text(encoding="utf-8")
+    assert json.loads(re.search(r"export const TOPS_SETS = (\[[^\]]*\]);", saved).group(1)) == list(sets)
 
 
 def test_every_shipped_form_is_one_a_set_needs():

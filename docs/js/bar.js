@@ -19,11 +19,13 @@
 //   their one tab stop.
 // design.js loads only when it is needed: a design saved whose look isn't cached yet, or the look opened (or about to
 // be: a hand over the chip, or the keyboard on it).
+import { onChange, read, readerSet, wanted } from "./saved.js?v=8821f300ec";
+
 const T = window.XQ_T || {}, t = s => T[s] || s;
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: the system's mode, no design */ }
 const root = document.documentElement, bar = document.querySelector(".site-nav");
-const design = () => import("./design.js?v=923de9fa09");
+const design = () => import("./design.js?v=61b3ca4fd8");
 const PHONE = matchMedia("(max-width: 640px)");
 
 // --- the mode ------------------------------------------------------------------------------------------------------
@@ -202,14 +204,17 @@ document.querySelectorAll(".site-nav details.langs .langmenu").forEach(menu => {
 });
 
 // --- a design saved: its look read afresh when it isn't cached (a look of an older version) -------------------------
-// (the rule is try-moves.js's and story.js's; tests/design.test.mjs holds the three equal)
-const wanted = storage => {
-  try {
-    const s = storage.getItem("xq-studio"), l = s && JSON.parse(storage.getItem("xq-look") || "null");
-    return !!s && !(l && l.v === 3 && !l.custom && l.key === s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&"));
-  } catch (e) { return false; }
-};
-if (store && wanted(store)) design().then(D => D.start()).catch(() => {});
+// (js/saved.js's rule, the one every page follows)
+if (wanted()) design().then(D => D.start()).catch(() => {});
+
+// --- the set on the reader's tops: js/piece.js turns every piece's glyph on the page to it (the markup's too: the look
+// chip's generals) and follows it. Loaded here, on every page, only for a set other than the oldest (the head script
+// marks it on the root) or once a design saved in another tab carries one; every page that draws a piece loads it anyway
+const followTops = () => import("./piece.js?v=5e13ac7be7").catch(() => {});
+if (root.dataset.tops) followTops();
+else {
+  const tops = onChange(() => { if (readerSet() !== "oldest") { removeEventListener("storage", tops); followTops(); } });
+}
 
 // --- the colorways ------------------------------------------------------------------------------------------------
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -220,8 +225,8 @@ const swatch = m => `<svg class="lk-sw" viewBox="0 0 28 28" aria-hidden="true" f
   `<rect x="1" y="1" width="26" height="26" rx="6" fill="${m.board[1].hex}" stroke="${m.board[0].hex}" stroke-width="2"/>` +
   `<path d="M2 14h24M14 2v24" stroke="${m.board[2].hex}" stroke-width="1.4"/>` +
   `<circle cx="19" cy="19" r="5.6" fill="${m.red[1].hex}" stroke="${m.red[0].hex}" stroke-width="2.2"/></svg>`;
-const getOwn = () => { try { return store.getItem("xq-own"); } catch (e) { return null; } };
-const stored = () => { try { return store.getItem("xq-studio"); } catch (e) { return null; } };
+const getOwn = () => read().own;
+const stored = () => read().text;
 
 let D = null, data = null;
 const ready = () => data || (data = design().then(async m => { D = m; await m.load(); return m.state; }));
@@ -314,7 +319,7 @@ if (look) {
   document.addEventListener("keydown", e => { if (e.key === "Escape" && look.open) shut(true); });
   look.addEventListener("focusout", e => { if (look.open && e.relatedTarget && !look.contains(e.relatedTarget)) shut(false); });
   addEventListener("xqdesign:change", named);
-  addEventListener("storage", e => { if (!e.key || e.key === "xq-studio") { named(); if (look.open) mark(ways).catch(() => {}); } });
+  onChange(() => { named(); if (look.open) mark(ways).catch(() => {}); });
   // a page left for another (the studio, say) comes back from the history with its look shut
   addEventListener("pagehide", () => { look.open = false; });
 }

@@ -12,7 +12,7 @@
 //
 // No dependencies beyond js/tops.js: a small zip reader and writer on the platform's deflate streams, so the same
 // module runs in the browser and in Node.
-import { meshXML, topMeshes } from "./tops.js?v=a65f6111c2";
+import { meshXML, topMeshes } from "./tops.js?v=3d71b2372b";
 
 // feature -> [part names in the file, the slot it prints in when left out]
 export const FEATURES = {

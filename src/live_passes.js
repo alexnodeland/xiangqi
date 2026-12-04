@@ -1,6 +1,7 @@
 // A still the live renderer drew (js/loops.js stand(): the landing page's story, a loop standing on the Build page) as
 // passes, so js/renders.js can show it in any reader's design, as it does Blender's stills (render/passes.py). Run in
-// the page by src/story_posters.py: ({ shot, frame, W, H, strong }) => { files: { name: PNG data URL }, slots, ... }.
+// the page by src/story_posters.py: ({ shot, frame, W, H, strong, tops }) => { files: { name: PNG data URL }, slots, ... },
+// tops the set on the pieces' tops (js/tops3d.js; the oldest by default).
 //
 // The scene is stand()'s own, posed at the frame, drawn again with the slots' materials swapped, into a float target
 // (linear light, before the tone mapping), the catcher hidden:
@@ -15,7 +16,7 @@
 //   L-feat-*   which inscription: side, saying, river / palace, numbers, talk / lineage, guide
 // and the truths it is scored against (src/passes_pack.py): the drawing itself in the first theme, in the strong design,
 // and in the strong design with every inscription off.
-async ({ shot, frame, W, H, strong, R = [0.26, 0.5, 0.88] }) => {
+async ({ shot, frame, W, H, strong, R = [0.26, 0.5, 0.88], tops = "oldest" }) => {
   const THREE = await import("three");
   const L = await import("./js/loops.js");
   const D = await import("./js/design.js");
@@ -30,7 +31,7 @@ async ({ shot, frame, W, H, strong, R = [0.26, 0.5, 0.88] }) => {
   const draw = async (mats, off) => {
     const canvas = document.createElement("canvas");
     document.body.append(canvas);
-    const l = await L.stand(canvas, { shot, mats, off, studio, cells, sweep, shade: [0, 0, 0, 0], pixelRatio: 1, keep: true });
+    const l = await L.stand(canvas, { shot, mats, off, studio, cells, sweep, shade: [0, 0, 0, 0], pixelRatio: 1, keep: true, tops });
     l.size(W, H);
     l.frame(frame);
     return { l, canvas };

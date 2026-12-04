@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://xiangqi.alexnodeland.com/img/board-lid-guide.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script id="lang-redirect">/* a Chinese browser goes to the Chinese page once; a choice made on the switch sticks */try{if(!localStorage.getItem("xq-lang")){var l=((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();if(l.indexOf("zh")===0){var d=/hant|tw|hk|mo/.test(l)?"zh-hant/":"zh-hans/",f=location.pathname.split("/").pop();location.replace(d+(f==="index.html"?"":f)+location.hash)}}}catch(e){}</script>
-<script id="xq-look">/* the reader's light or dark (js/bar.js) and studio colors (js/design.js), before the first paint: the mode chosen, and the look cached for the design saved (this version's, or the one before with its two new tokens filled: design.js carried()) */try{var s=localStorage,r=document.documentElement,m=s.getItem("xq-mode");if(m==="light"||m==="dark")r.setAttribute("data-theme",m);var d=s.getItem("xq-studio"),l=d&&JSON.parse(s.getItem("xq-look")||"null"),o=s.getItem("xq-original");if(l&&(l.v===3||l.v===2)&&l.custom&&l.key===d.replace(/^#/,"").split("&").filter(function(p){return p.indexOf("view=")}).join("&")){r.className+=" xq-saved "+(o?"xq-orig":l.cls);if(!o){var v=l.vars;for(var k in v)r.style.setProperty(k,v[k]);if(l.v===2&&v["--face"]){r.style.setProperty("--on-face-prose",v["--on-face-prose"]||v["--on-face"]);r.style.setProperty("--face-rubbing",v["--face-rubbing"]||"color-mix(in oklab,"+v["--on-face"]+" 9%,"+v["--face"]+")")}window.XQ_DEFS=l.defs}}}catch(e){}</script>
+<script id="xq-look">/* the reader's light or dark (js/bar.js) and studio colors (js/design.js), before the first paint: the mode chosen, and the look cached for the design saved (this version's, or the one before with its two new tokens filled: design.js carried()), and the set on its tops (js/piece.js) */try{var s=localStorage,r=document.documentElement,m=s.getItem("xq-mode");if(m==="light"||m==="dark")r.setAttribute("data-theme",m);var d=s.getItem("xq-studio"),l=d&&JSON.parse(s.getItem("xq-look")||"null"),o=s.getItem("xq-original"),t=d&&!o&&/(?:^|[#&])d=1(?:&|$)/.test(d)&&(d.match(/(?:^|[#&])tops=(bronze|seal|modern)(?:&|$)/)||[])[1];if(t)r.setAttribute("data-tops",t);if(l&&(l.v===3||l.v===2)&&l.custom&&l.key===d.replace(/^#/,"").split("&").filter(function(p){return p.indexOf("view=")}).join("&")){r.className+=" xq-saved "+(o?"xq-orig":l.cls);if(!o){var v=l.vars;for(var k in v)r.style.setProperty(k,v[k]);if(l.v===2&&v["--face"]){r.style.setProperty("--on-face-prose",v["--on-face-prose"]||v["--on-face"]);r.style.setProperty("--face-rubbing",v["--face-rubbing"]||"color-mix(in oklab,"+v["--on-face"]+" 9%,"+v["--face"]+")")}window.XQ_DEFS=l.defs}}}catch(e){}</script>
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="icon" href="img/icon-48.png" sizes="48x48">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -29,9 +29,9 @@
 <link rel="preload" href="fonts/kai-en-400.woff2?v=cc3ffe076e" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/en.css?v=2da3d947c6">
 <!-- /fonts -->
-<link rel="stylesheet" href="css/site.css?v=bb68f16eab">
+<link rel="stylesheet" href="css/site.css?v=12b7f184c4">
 <link rel="stylesheet" href="css/materials.css?v=9aa31fc724">
-<script type="module" src="js/bar.js?v=1dcf82ae97"></script>
+<script type="module" src="js/bar.js?v=03befb6bc9"></script>
 <link rel="stylesheet" href="css/guide.css?v=c27cef55da">
 </head>
 <body>
@@ -142,12 +142,20 @@ const stack = m => { const text = L === "zh-Hans" ? m.hans : m.text, py = m.piny
 // draws it, for the piece cards here and the character card everywhere); its caption ends on the lineage's footnote
 let CC = null;  // js/charcard.js, once loaded with the cards' data
 const well = (p, k) => CC.floor(p[k], k, p.id, notes(p, k)("lineage"));
+// what a top carries, in the set on the reader's tops (js/piece.js marks it on the root: the design they made in the
+// studio): the set's own words and their sources for the oldest, which the set teaches; another set's script and
+// character, as the studio names them, from its sets (data/studio.json, read only for a set other than the oldest)
+let SETS = null;
+const setNow = () => document.documentElement.dataset.tops || "oldest";
+const SCRIPT = { oracle: t("oracle-bone"), bronze: t("bronze"), seal: t("seal"), modern: t("regular-script") };
+const topLine = (p, k) => { const s = setNow(), f = s !== "oldest" && SETS && SETS[s] && SETS[s][`${k}-${KIND[p.id]}`];
+  return esc(t("Top:")) + (EN ? " " : "") + (f ? esc(SCRIPT[f[1]] + (EN ? " " : "") + f[0]) : esc(zh(p[k], "top")) + notes(p, k)("top")); };
 // one side of a piece: its character with readings, its top, the story of its character, and the saying underneath
 // (a run of characters in the English, in its own lang, keeps whole: CC.zhRuns); then the other side, one tap away
 const side = (p, k, M) => { const d = p[k], s = d.saying, fn = notes(p, k), o = k === "red" ? "black" : "red";
   return `<div class="side ${k}">` +
     `<h3><span class="c" lang="${ZH}">${esc(d.simp === d.trad ? d.trad : d.simp + " " + d.trad)}</span><span class="rd">${esc(d.pinyin)} · ${esc(d.jyutping)} · ${esc(t(k))}${fn("readings")}</span></h3>` +
-    `<p class="sd-top">${esc(t("Top:"))}${EN ? " " : ""}${esc(zh(d, "top"))}${fn("top")}</p>` +
+    `<p class="sd-top">${topLine(p, k)}</p>` +
     `<p class="story">${CC.zhRuns(esc(zh(d, "story")))}${fn("story")}</p>` +
     `<div class="saying"><p class="sy-h">${esc(t("Underside:"))}${EN ? " " : ""}<span class="s" lang="${s.trad && s.text !== s.trad ? "zh-Hans" : "zh-Hant"}">${esc(s.text)}</span></p>` +
     `<p class="sy-r">${esc(s.pinyin)} · ${esc(s.jyutping)}</p><p>${CC.zhRuns(esc(zh(s, "meaning")))}${fn("saying")}</p></div>` +
@@ -209,9 +217,11 @@ const json = f => fetch(R + "data/" + f).then(r => r.json());
 // the cards wait for the board's code as well as the data; without it they still show the rule and the side's words
 // (import() needs "./": a plain "js/…" is a bare module name, and fails). js/try-moves.js draws the boards and the
 // diagrams, js/board-ui.js answers a piece handled (each card's board to try)
-Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/try-moves.js?v=46d64e189b").catch(() => null),
-  import("./" + R + "js/charcard.js?v=27aaa75c7b"), import("./" + R + "js/board-ui.js?v=fd6765d6dd").catch(() => null)]).then(([D, G, M, C, B]) => {
+Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/try-moves.js?v=28802c23c1").catch(() => null),
+  import("./" + R + "js/charcard.js?v=abd02e7a3e"), import("./" + R + "js/board-ui.js?v=134c802e4e").catch(() => null),
+  setNow() === "oldest" ? null : json("studio.json").then(s => s.tops.sets).catch(() => null)]).then(([D, G, M, C, B, S]) => {
   CC = C;
+  SETS = S;
   const pieces = D.pieces.map(p => [p, G.pieces.find(g => g.id === p.id)]), kinds = pieces.map(([p]) => p.id);
   const pw = document.getElementById("pw");
   pw.innerHTML = trayOf(D, M) + `<div class="pw-card" id="pw-card" aria-live="polite"></div>`;
@@ -326,6 +336,13 @@ Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/tr
   const land = () => { const at = fromHash(); if (!at) return false; show(at[0], at[1]); target().scrollIntoView(); return true; };
   addEventListener("hashchange", land);
   show(START);
+  // the reader's set of tops changed (the studio, here or in another tab): the pieces have turned (js/piece.js), and the
+  // card's top line names what its top now carries
+  addEventListener("xqtops:change", async () => {
+    if (!SETS && setNow() !== "oldest") SETS = await json("studio.json").then(s => s.tops.sets).catch(() => null);
+    const pg = pieces.find(([p]) => p.id === cur), el = card.querySelector(".sd-top");
+    if (pg && el) el.innerHTML = topLine(pg[0], side);
+  });
   // a section or a piece in the address, landed on now the page is built, and held there while the fonts and pictures
   // above it settle (a second and a half), unless the reader scrolls first
   if (!land() && target()) target().scrollIntoView({ behavior: "instant" });
@@ -341,6 +358,6 @@ Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/tr
 }
 </script>
 <script src="js/rail.js?v=406497178b" defer></script>
-<script src="js/terms.js?v=096ebd8b4b" defer></script>
+<script src="js/terms.js?v=09c635a754" defer></script>
 </body>
 </html>

@@ -6,7 +6,8 @@
 // (play.js) and the lessons (lessons-ui.js).
 // Every sentence and name this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json
 // "js" (tests/moves.test.mjs checks every one).
-import { MM, PIECE, TOPS, icon, piece, rim, topId } from "./piece.js?v=b5757409db";
+import { MM, PIECE, TOPS, icon, piece, rim, topId } from "./piece.js?v=5e13ac7be7";
+import { LOOK_PREV, cachedLook, onChange, read, wanted } from "./saved.js?v=8821f300ec";
 
 export const ROOT = document.documentElement.dataset.root || "";
 export const LANG = window.XQ_LANG || "en", EN = LANG === "en";
@@ -23,17 +24,17 @@ export const REDUCE = matchMedia("(prefers-reduced-motion: reduce)");
 // is drawn: the guide's and the play page's heads have done it already, and this does it for a page without. The module
 // itself, which reads the design afresh, follows the studio in another tab and runs the note's switch, loads only
 // when a design of the reader's own is saved, so a reader without one loads nothing more.
-/** The cached look of a saved design, applied to the root as the inline script in a page's head does. */
+/** The cached look of a saved design (js/saved.js, the one reader of the store), applied to the root as the inline
+ * script in a page's head does. */
 export function lookNow(storage, root, win) {
-  let s, l, o;
-  try { s = storage.getItem("xq-studio"); l = s && JSON.parse(storage.getItem("xq-look") || "null"); o = storage.getItem("xq-original"); } catch (e) { return null; }
+  const l = cachedLook(storage), o = read(storage).original;
   // this version's look, or the one before with its two new tokens filled (as the head script does: design.js carried())
-  if (!l || (l.v !== 3 && l.v !== 2) || !l.custom || l.key !== s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&")) return null;
+  if (!l || !l.custom) return null;
   if (!root.classList.contains("xq-saved")) {
     root.className += " xq-saved " + (o ? "xq-orig" : l.cls);
     const v = l.vars || {};
     if (!o) for (const k in v) root.style.setProperty(k, v[k]);
-    if (!o && l.v === 2 && v["--face"]) {
+    if (!o && l.v === LOOK_PREV && v["--face"]) {
       root.style.setProperty("--on-face-prose", v["--on-face-prose"] || v["--on-face"]);
       root.style.setProperty("--face-rubbing", v["--face-rubbing"] || `color-mix(in oklab,${v["--on-face"]} 9%,${v["--face"]})`);
     }
@@ -41,24 +42,15 @@ export function lookNow(storage, root, win) {
   if (!o && l.defs && !win.document.getElementById("xq-defs")) win.document.body.insertAdjacentHTML("afterbegin", l.defs);
   return l;
 }
-export // whether a saved design needs design.js: any but one whose cached look is the site's own (the studio saves its first
-// theme the moment it opens, so a reader who has only looked at the studio has that one saved, and loads nothing more)
-const wanted = storage => {
-  try {
-    const s = storage.getItem("xq-studio"), l = s && JSON.parse(storage.getItem("xq-look") || "null");
-    return !!s && !(l && l.v === 3 && !l.custom && l.key === s.replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&"));
-  } catch (e) { return false; }
-};
-let store = null;
-try { store = localStorage; } catch (e) { /* no storage: no design */ }
-const withDesign = () => import("./design.js?v=923de9fa09").then(m => m.start()).catch(() => {});
-if (store && wanted(store)) {
-  lookNow(store, document.documentElement, window);
+// whether a saved design needs design.js (js/saved.js: any but one whose cached look is the site's own; the studio saves
+// its first theme the moment it opens, so a reader who has only looked at the studio loads nothing more)
+export { wanted };
+const withDesign = () => import("./design.js?v=61b3ca4fd8").then(m => m.start()).catch(() => {});
+if (wanted()) {
+  lookNow(undefined, document.documentElement, window);
   withDesign();
-} else if (store && window.addEventListener) {  // a design made in the studio in another tab, while this page is open
-  window.addEventListener("storage", function first(e) {
-    if (e.key === "xq-studio" && wanted(store)) { removeEventListener("storage", first); withDesign(); }
-  });
+} else if (window.addEventListener) {  // a design made in the studio in another tab, while this page is open
+  const first = onChange(() => { if (wanted()) { removeEventListener("storage", first); withDesign(); } });
 }
 
 export const NAME = {

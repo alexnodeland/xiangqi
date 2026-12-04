@@ -122,7 +122,7 @@ test("the 3D board's finishes and softened colors are the studio's own", () => {
   const lit = name => new Function("return " + src.match(new RegExp(`const ${name} = (\\{[\\s\\S]*?\\});`))[1])();
   assert.deepEqual(FINISH, lit("FINISH"));
   assert.deepEqual(SOFT, lit("SOFT"));
-  assert.match(src, /const STORE = "xq-studio";/, "the studio still keeps its design under xq-studio");
+  assert.match(read("docs/js/saved.js"), /export const STORE = "xq-studio"/, "the studio still keeps its design under xq-studio");
   assert.equal(PITCH, 0.023);
 });
 

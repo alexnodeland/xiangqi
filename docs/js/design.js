@@ -18,9 +18,10 @@
 // reader chose "Show the original": the design is kept, and the site shows the first theme until they choose again.
 // Nothing here runs on import: the pure functions are tested in node (tests/design.test.mjs), and pages call start().
 
-export const STORE = "xq-studio", LOOK = "xq-look", ORIGINAL = "xq-original";
-// the reader's own design, kept while the bar's themes show one of the studio's instead
-export const OWN = "xq-own";
+// the store's keys, and its reading, are js/saved.js's: the one place the site reads the design; this module writes it
+// (save(), applyDesign()) and shows it
+import { LOOK, ORIGINAL, OWN, STORE, cachedLook as cached, keyOf, onChange, read, topsOf } from "./saved.js?v=8821f300ec";
+export { LOOK, ORIGINAL, OWN, STORE, keyOf };
 export const VERSION = 3;  // of the cached look; a different one is computed afresh (2: the chrome, the mode; 3: running text and watermarks)
 // The version before, still painted at first paint (its colors are near enough), its two missing tokens filled from what
 // it has until the look is read afresh and cached again: a returning reader sees one small shift, never the site's own
@@ -56,8 +57,6 @@ export const MARKS = {
 
 // --- reading the store ---------------------------------------------------------------------------------------------
 
-/** The store's text without its view (the studio rewrites view= at every piece it shows): what a look is keyed by. */
-export const keyOf = s => String(s || "").replace(/^#/, "").split("&").filter(p => p.indexOf("view=")).join("&");
 
 /**
  * The design in a store's text, read as the studio's own decode() does: {colours: {board: [3 codes or #hex], red,
@@ -107,8 +106,8 @@ export function differs(design, studio) {
 export function ownFiles(stored, studio, catalogue) {
   const d = parse(stored, studio, catalogue), x = differs(d, studio);
   if (!d) return false;
-  const tops = new URLSearchParams(String(stored).replace(/^#/, "")).get("tops"), sets = (studio.tops && studio.tops.sets) || {};
-  return x.colours || x.off || (!!tops && tops !== "oldest" && Object.hasOwn(sets, tops));
+  const tops = topsOf(stored), sets = (studio.tops && studio.tops.sets) || {};
+  return x.colours || x.off || (tops !== "oldest" && Object.hasOwn(sets, tops));
 }
 
 /** A color of the design as the site shows it: {hex (softened), line, roughness, metalness}. */
@@ -563,18 +562,11 @@ function defs(m) {
 // --- in the page -----------------------------------------------------------------------------------------------------
 // Everything below touches the page; start() runs it once.
 
+// reading is js/saved.js's (read(), its cached look); writing is this module's own
 const store = {
-  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* private mode */ } },
 };
-const cachedLook = () => {
-  const s = store.get(STORE);
-  if (!s) return null;
-  try {
-    const l = JSON.parse(store.get(LOOK) || "null");
-    return l && (l.v === VERSION || l.v === PREVIOUS) && l.key === keyOf(s) ? carried(l) : null;
-  } catch (e) { return null; }
-};
+const cachedLook = () => { const l = cached(); return l ? carried(l) : null; };
 
 /** The studio writes through this: the design's text, and its resolved look for the next page's first paint. */
 export function save(text, studio, catalogue) {
@@ -609,8 +601,8 @@ export const load = () => data || (data = Promise.all(["studio.json", "bambu-pla
   .then(([studio, catalogue]) => { state.studio = studio; state.catalogue = catalogue; return state; }));
 
 function refresh(dispatch = true) {
-  const s = store.get(STORE);
-  state.original = !!store.get(ORIGINAL);
+  const { text: s, original } = read();
+  state.original = original;
   let look = cachedLook();
   if (state.studio) {
     const fresh = resolve(s, state.studio, state.catalogue);
@@ -637,7 +629,7 @@ function refresh(dispatch = true) {
 export async function applyDesign(stored) {
   await load();
   // a design changed here (an edit in the studio, a colorway chosen) shows itself, even after "Show the original"
-  if (keyOf(stored) !== keyOf(store.get(STORE))) store.set(ORIGINAL, null);
+  if (keyOf(stored) !== keyOf(read().text)) store.set(ORIGINAL, null);
   save(stored, state.studio, state.catalogue);
   await start();
   window.dispatchEvent(new StorageEvent("storage", { key: STORE, newValue: stored }));
@@ -658,7 +650,7 @@ export function use(stored) {
 export function start() {
   if (started) return started;
   refresh(false);
-  addEventListener("storage", e => { if (e.key === STORE || e.key === LOOK || e.key === ORIGINAL || e.key === null) refresh(); });
+  onChange(() => refresh());
   // a page the back button restores as it was left: what another page changed since
   addEventListener("pageshow", e => { if (e.persisted) refresh(); });
   document.addEventListener("click", e => {
@@ -670,6 +662,6 @@ export function start() {
   // the data, to read the design afresh: not for no design, nor for one whose cached look is the site's own (in this
   // version: the previous version's is read afresh and cached again)
   const c = cachedLook();
-  started = (store.get(STORE) && !(c && !c.custom && c.v === VERSION) ? load() : Promise.resolve(state)).then(() => { refresh(); return state; }, () => state);
+  started = (read().text && !(c && !c.custom && c.v === VERSION) ? load() : Promise.resolve(state)).then(() => { refresh(); return state; }, () => state);
   return started;
 }

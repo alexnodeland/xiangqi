@@ -107,6 +107,12 @@ test:
 play-gaps *args:
     uv run --script src/play_gaps.py {{args}}
 
+# the reader's design on every surface, in a browser (src/design_check.py): a design that changes every setting saved,
+# each page's pieces, boards, 3D scenes and stills checked to carry it, then another tab changing it and the open pages
+# following; tests/design-surfaces.json registers the surfaces. Needs Playwright's browsers, so not in `check`
+design-check *args:
+    uv run --script src/design_check.py {{args}}
+
 # the site's performance budgets in a browser (src/perf_budget.py): nothing from elsewhere before a first paint, Build's
 # objects on one WebGL context, the head's cycle without a layout a frame; needs Playwright's browsers, so not in `check`
 perf-budget *args:

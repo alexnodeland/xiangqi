@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script>/* Learn was one long page: its chapters are pages of their own now, and an old link to a place in it goes to the page that holds it, before the language redirect and before anything paints ("The set itself" moved to the Build page, the Sources to a page of their own) */(function(){var p=decodeURIComponent(location.hash.slice(1)),to=null;if(/^(pieces|pw|pw-card|pw-start|board|try|shapes)$/.test(p))to="learn-pieces.html";else if(/^(black-)?(general|advisor|elephant|horse|chariot|cannon|soldier)$/.test(p))to="learn-pieces.html#"+p;else if(/^(reading|rm)$/.test(p))to="learn-reading.html";else if(/^(strategy|sb|sb-gloss)$/.test(p))to="learn-strategy.html";else if(p==="open")to="learn-strategy.html#open";else if(/^(table-talk|talk)$/.test(p))to="learn-talk.html";else if(p==="set")to="build-case.html#parts";else if(/^(sources|src-[\w-]+)$/.test(p))to="sources.html"+(p==="sources"?"":"#"+p);if(to){document.documentElement.style.visibility="hidden";location.replace(to)}})()</script>
 <script id="lang-redirect">/* a Chinese browser goes to the Chinese page once; a choice made on the switch sticks */try{if(!localStorage.getItem("xq-lang")){var l=((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();if(l.indexOf("zh")===0){var d=/hant|tw|hk|mo/.test(l)?"zh-hant/":"zh-hans/",f=location.pathname.split("/").pop();location.replace(d+(f==="index.html"?"":f)+location.hash)}}}catch(e){}</script>
-<script id="xq-look">/* the reader's light or dark (js/bar.js) and studio colors (js/design.js), before the first paint: the mode chosen, and the look cached for the design saved (this version's, or the one before with its two new tokens filled: design.js carried()) */try{var s=localStorage,r=document.documentElement,m=s.getItem("xq-mode");if(m==="light"||m==="dark")r.setAttribute("data-theme",m);var d=s.getItem("xq-studio"),l=d&&JSON.parse(s.getItem("xq-look")||"null"),o=s.getItem("xq-original");if(l&&(l.v===3||l.v===2)&&l.custom&&l.key===d.replace(/^#/,"").split("&").filter(function(p){return p.indexOf("view=")}).join("&")){r.className+=" xq-saved "+(o?"xq-orig":l.cls);if(!o){var v=l.vars;for(var k in v)r.style.setProperty(k,v[k]);if(l.v===2&&v["--face"]){r.style.setProperty("--on-face-prose",v["--on-face-prose"]||v["--on-face"]);r.style.setProperty("--face-rubbing",v["--face-rubbing"]||"color-mix(in oklab,"+v["--on-face"]+" 9%,"+v["--face"]+")")}window.XQ_DEFS=l.defs}}}catch(e){}</script>
+<script id="xq-look">/* the reader's light or dark (js/bar.js) and studio colors (js/design.js), before the first paint: the mode chosen, and the look cached for the design saved (this version's, or the one before with its two new tokens filled: design.js carried()), and the set on its tops (js/piece.js) */try{var s=localStorage,r=document.documentElement,m=s.getItem("xq-mode");if(m==="light"||m==="dark")r.setAttribute("data-theme",m);var d=s.getItem("xq-studio"),l=d&&JSON.parse(s.getItem("xq-look")||"null"),o=s.getItem("xq-original"),t=d&&!o&&/(?:^|[#&])d=1(?:&|$)/.test(d)&&(d.match(/(?:^|[#&])tops=(bronze|seal|modern)(?:&|$)/)||[])[1];if(t)r.setAttribute("data-tops",t);if(l&&(l.v===3||l.v===2)&&l.custom&&l.key===d.replace(/^#/,"").split("&").filter(function(p){return p.indexOf("view=")}).join("&")){r.className+=" xq-saved "+(o?"xq-orig":l.cls);if(!o){var v=l.vars;for(var k in v)r.style.setProperty(k,v[k]);if(l.v===2&&v["--face"]){r.style.setProperty("--on-face-prose",v["--on-face-prose"]||v["--on-face"]);r.style.setProperty("--face-rubbing",v["--face-rubbing"]||"color-mix(in oklab,"+v["--on-face"]+" 9%,"+v["--face"]+")")}window.XQ_DEFS=l.defs}}}catch(e){}</script>
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="icon" href="img/icon-48.png" sizes="48x48">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -30,9 +30,9 @@
 <link rel="preload" href="fonts/kai-en-400.woff2?v=cc3ffe076e" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/en.css?v=2da3d947c6">
 <!-- /fonts -->
-<link rel="stylesheet" href="css/site.css?v=bb68f16eab">
+<link rel="stylesheet" href="css/site.css?v=12b7f184c4">
 <link rel="stylesheet" href="css/materials.css?v=9aa31fc724">
-<script type="module" src="js/bar.js?v=1dcf82ae97"></script>
+<script type="module" src="js/bar.js?v=03befb6bc9"></script>
 <link rel="stylesheet" href="css/guide.css?v=c27cef55da">
 </head>
 <body>
@@ -109,8 +109,8 @@
   <nav class="fnav" aria-label="Source"><a href="https://github.com/alexnodeland/xiangqi" data-i18n-skip>GitHub</a><a href="https://github.com/alexnodeland/xiangqi/releases/tag/v0.3.1"><span class="t">Release</span> v0.3.1</a><a href="https://github.com/alexnodeland/xiangqi/issues">Report a print</a><a href="sources.html">Sources &amp; credits</a></nav>
 </div></footer>
 
-<script type="module" src="js/charcard.js?v=27aaa75c7b"></script>
+<script type="module" src="js/charcard.js?v=abd02e7a3e"></script>
 <script src="js/rail.js?v=406497178b" defer></script>
-<script src="js/terms.js?v=096ebd8b4b" defer></script>
+<script src="js/terms.js?v=09c635a754" defer></script>
 </body>
 </html>
