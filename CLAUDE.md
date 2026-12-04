@@ -164,17 +164,28 @@ site use the custom domain, and `tests/test_site.py` holds that.
     chip, "your saved designs with their names… If it's just an unsaved ad hoc design… It should just show custom
     one"; `docs/js/mydesigns.js`, `tests/mydesigns.test.mjs`). The reader keeps up to 20 designs by name. The site shows
     one design, `xq-studio` as before (every page, the head scripts, Build's downloads and the other tabs follow it
-    unchanged); localStorage `xq-designs` (`{v: 1, on, list: [{id, name, text, link}]}`, read only by `saved.js`
-    `designs()`, written only by `design.js` `keepDesigns()` and `showDesigns()`) says which of the reader's it is, or
-    none: a theme, or **Custom**, a design not kept (one changed from a theme, a link's), which `xq-own` holds while
-    another shows. The rules (each a pure function, tested in node):
+    unchanged); localStorage `xq-designs` (`{v: 2, on, list: [{id, name, text, link}]}`, each design's text as saved,
+    read only by `saved.js` `designs()`, written only by `design.js` `keepDesigns()` and `showDesigns()`) says which of
+    the reader's it is, or none: a theme, or **Custom**, a design not kept (one changed from a theme, a link's), which
+    `xq-own` holds while another shows. The rules (each a pure function, tested in node):
     - Showing another whole design (a theme, in the studio or the look chip; Start over; another of the reader's;
       Custom; a link) never writes over one of the reader's: the list stops naming the one you were on first
       (`leave()`), then the design is written, the list before `xq-studio` in one run (`showDesigns()`), so no tab
       reads the one without the other.
-    - A change to a part in the studio (a color, an inscription, the tops) changes the design you're on: kept in it
-      when it is one of yours (`designs()` reads the named entry's text from `xq-studio`), Custom otherwise. Save a copy
-      keeps one as it is before you change it.
+    - **Unsaved changes first** (Alex, 2026-12-04, asked whether changes should be kept as they're made). A change to
+      a part in the studio (a color, an inscription, the tops) of one of yours shows at once, on every page and in
+      every tab, and leaves that design as saved: it is the design the site shows, `xq-studio`, so a reload or another
+      tab keeps it, and `designs()` says `modified` (the named entry's saved text differs from it). It is marked, a
+      quiet dot after the name (Design's button and its row, the look chip's row), and the panel offers Save (`saved()`:
+      kept in it) and Revert (`revert()`: shown again as saved); Save a copy keeps the changed one as a new design, the
+      original as saved. Leaving it for another whole design (another of yours, Custom, a theme, Start over) asks
+      first, in the page, never a browser's dialog (`guard()`): on Design in the link line's sentence's place (Your
+      changes aren't saved. Save, Discard, Cancel; one line in the held column, measured), in the look chip as a compact
+      strip under the colorway pressed; a cog to another design asks the same (Discard shows yours as saved first),
+      and the cog of the one you're on opens Design on it as shown, its changes kept (`cogOnShown()`). A link asks
+      nothing and keeps the changes as Custom (`leave(…, keepChanges)`).
+      On a theme, a change makes Custom. A list of version 1 (written while every change was kept as made) is read as
+      saved up to the design shown, and the studio writes it again as version 2.
     - A link that is one of the reader's (its view aside) shows that one; any other shows as Custom, the line saying
       "This design came from a link." with Save to My designs. The studio marks its own address (`history.state`
       `{xq: "own"}`), so a tab restored with an old address shows the site's design and never writes the old one back;
@@ -189,13 +200,16 @@ site use the custom domain, and `tests/test_site.py` holds that.
       site's own names are never frozen into the reader's words.
     On the page, a button among the link line's (the design's swatch, "My designs" over its name) opens a panel on the
     face's shade, over the stage on a wide screen and under the button on a phone: your designs and Custom as a radio
-    group of pictures (its own arrows), the one shown in the position marks; Rename, Save a copy and Delete (asked in
+    group of pictures (its own arrows), the one shown in the position marks; Save and Revert while it has unsaved
+    changes; Rename, Save a copy and Delete (asked in
     the panel; deleting the one you're on shows its neighbor, the last leaves the site's design as it was, kept by no
     one) for one of yours, Save to My designs for any other; and Start over (the first theme, your designs as they
     were), which moved there from the link line so the held column keeps its height (`tests/studio-stage.test.mjs`,
     measured again; in the held column the link line's Save to My designs is a 24 px target on the sentence's line and
     a status is one line, so neither grows it). The look chip lists the same designs (below).
-- **The rules card** (`docs/rules-card.html`, `docs/css/card.css`) prints as two A6 pages from the screen layout, each
+- **The rules card** (`docs/rules-card.html`, `docs/css/card.css`; its phone rule is `screen and (max-width:700px)`: an A6
+  page is about 397 px wide, so a bare width query printed too and ran the back's address past its card, which
+  `tests/test_site.py` now refuses) prints as two A6 pages from the screen layout, each
   with a 98 × 140 mm card to cut out: the lid's tray is 104.2 mm deep, so a whole A6 card can't lie flat on the pieces.
   Its piece lines and table talk come from `data/set.json`; its rules are the guide's "rules in a minute" sentences,
   some cut short at a sentence break, with their translations cut the same way. After any change, make its PDFs with
@@ -671,6 +685,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
       in another tab fires, which `showDesigns()` fires too). The chosen design's name changes in place (a tap or Enter
       on it: an input where the name was; Enter or leaving it keeps the name, Escape puts it back; Custom, named, is
       kept in My designs), and each of the reader's designs and Custom has a cog to the Design page at that design. The
+      one you're on with unsaved changes shows them (its picture as shown, a dot after its name), and choosing another
+      asks first, compactly, under the colorway pressed (Save, Discard, Cancel). The
       list scrolls inside the popover when it is long; the mode and the way out stay.
     - **Design your own set ›**, to the studio (not on the studio itself).
 
