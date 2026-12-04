@@ -325,6 +325,110 @@ export const SHOTS = {
     },
   },
 };
+// --- the Build pages' stand-ins (js/standins.js; Alex, 2026-12-04: "live stand-ins"): Blender's stills of the set with
+// a top in sight, drawn once by stand() in the reader's set of tops, each from its still's own camera (its location,
+// target and lens, or its orthographic scale, and render/objects.py's CROP: its lens and shift drawn in), at its still's
+// own size, so it lies in the still's place on the page, every box and loupe framing it as it framed the still. Each is
+// lit as every object on the site is (RIG, NeutralToneMapping: what js/renders.js shows a design's reader of those
+// stills too); a still that stands on the page is the object alone (alone: its shadow is the page's own mask of the
+// still's), one on a table has the table's color behind it (ground, the still's own) with the object's shadow on it.
+// view: frame, the still's whole frame (its aspect; a lens or ortho scale is across its wider side, as Blender's);
+// crop, the part of it the still is (left, bottom, right, top, as shares); up, the camera's up where it looks straight
+// down (Blender's frame)
+// render/objects.py CROP (held equal by tests/standins.test.mjs)
+export const CROP = {
+  "pieces-coupon": [-0.045, 0.166, 1.075, 0.852],
+  "pieces-turn-red-horse": [-0.028, 0.141, 1.027, 0.888],
+  "pieces-turn-black-general": [-0.028, 0.141, 1.027, 0.888],
+};
+// pieces standing on the table by their undersides, as render_pieces.py and render/objects.py place them: [side, kind,
+// x mm, y mm, turn in degrees]
+async function standing(root, dress, zUp, placed, get = model) {
+  await Promise.all(placed.map(async ([side, kind, x, y, turn]) => {
+    const p = zUp(await get(`${side}-${kind.toLowerCase()}`)); dress(p);
+    p.position.set(x * S, y * S, PIECE_H / 2 * S);
+    p.rotation.set(0, 0, turn * Math.PI / 180, "ZYX");
+    root.add(p);
+  }));
+}
+// the open case turned over, trays up, each piece in cells (renders/fold/cells.json, out/board/face.json's cells_a)
+// upside down in half A's wells, as render_board.py's board-open and board-tray-lineage lay it
+async function trays(root, dress, zUp, cells, get) {
+  const flip = new THREE.Group(); flip.rotation.set(0, Math.PI, 0, "ZYX"); flip.position.z = T * S; root.add(flip);
+  const board = zUp(await get("board")); dress(board); flip.add(board);
+  const halfA = board.getObjectByName("halfA");
+  await Promise.all(cells.map(async c => {
+    const p = zUp(await get(`${c.side}-${c.kind.toLowerCase()}`)); dress(p);
+    p.position.set(c.x * S, c.y * S, (WELL_D - PIECE_H / 2) * S);
+    p.rotation.set(Math.PI, 0, Math.PI, "ZYX");
+    const holder = new THREE.Group(); holder.rotation.x = -Math.PI / 2; holder.add(p); halfA.add(holder);
+  }));
+}
+const TABLE = "#c0ad9e", TILE = "#d8c3b2";  // the board's and the pieces' stills' table, as they show it; anatomy.py's cream
+const ON_TABLE = [0.30, 0.20, 0.13, 0.62];  // a shadow on it
+const KINDS = ["Chariot", "Horse", "Elephant", "Advisor", "General", "Canon", "Soldier"];
+// render_pieces.py's one piece turned four ways (a slot at angle phi faces the camera once the piece is turned by -phi)
+const turned = (side, kind) => ({
+  frames: 1, reach: 0.09, alone: true, camera: [[0, -0.40, 0.11], [0, 0, 0.004], null], near: 0.2,
+  view: { frame: [1600, 551], crop: CROP[`pieces-turn-${side}-${kind.toLowerCase()}`], ortho: 0.106 }, size: [1200, 292],
+  async build({ root, dress, zUp }) {
+    await standing(root, dress, zUp, [0, 90, 180, 270].map((phi, col) => [side, kind, (col - 1.5) * 25, 0, -phi]));
+    return {};
+  },
+});
+export const STANDINS = {
+  // print.html's piece test: render_pieces.py's four test pieces, three-quarters from above (render/objects.py)
+  "pieces-coupon": {
+    frames: 1, reach: 0.09, alone: true, camera: [[0.03, -0.17, 0.11], [0, 0, 0.003], 70], view: { frame: [1600, 888], crop: CROP["pieces-coupon"] }, size: [1200, 408],
+    async build({ root, dress, zUp }) {
+      await standing(root, dress, zUp, [["black", "General", -40.5, 0, -20], ["red", "Horse", -13.5, 0, 70], ["red", "Chariot", 13.5, 0, 160],
+        ["black", "Soldier", 40.5, 0, 250]]);
+      return {};
+    },
+  },
+  // print.html's red and black pieces: one piece turned four ways, every label to the camera, seen level and flat
+  "pieces-turn-red-horse": turned("red", "Horse"),
+  "pieces-turn-black-general": turned("black", "General"),
+  // build-case.html: the tray, half A's wells with black's sixteen in them and red's bare, close (render_board.py)
+  "board-tray-lineage": {
+    frames: 1, reach: 0.3, ground: TABLE, shade: ON_TABLE, camera: [[0, -0.20, 0.22], [0, -0.07, 0], 60], near: 0.02, view: { frame: [1800, 1200] }, size: [1600, 1067],
+    async build({ root, dress, zUp, cells }) { await trays(root, dress, zUp, cells.slice(16), model); return {}; },
+  },
+  // the case open, every piece in its well
+  "board-open": {
+    frames: 1, reach: 0.3, ground: TABLE, shade: ON_TABLE, camera: [[0, -0.42, 0.40], [0, -0.02, 0], 48], near: 0.05, view: { frame: [1800, 1200] }, size: [1600, 1067],
+    async build({ root, dress, zUp, cells }) { await trays(root, dress, zUp, cells, lite); return {}; },
+  },
+  // set up for a game, the board on its feet
+  "board-play": {
+    frames: 1, reach: 0.3, ground: TABLE, shade: ON_TABLE, camera: [[0, -0.50, 0.42], [0, -0.01, 0], 48], near: 0.05, view: { frame: [1800, 1200] }, size: [1600, 1067],
+    async build({ root, dress, zUp }) {
+      const lift = new THREE.Group(); lift.position.z = R_K * S; root.add(lift);
+      const board = zUp(await lite("board")); dress(board); lift.add(board);
+      await Promise.all(START.map(async ([side, kind, x, y, rot]) => {
+        const p = zUp(await lite(`${side}-${kind.toLowerCase()}`)); dress(p);
+        p.position.set(x * S, y * S, (T + PIECE_H / 2) * S);
+        p.rotation.set(0, 0, rot * Math.PI / 180, "ZYX");
+        lift.add(p);
+      }));
+      return {};
+    },
+  },
+  // the fourteen tops, straight down (render_pieces.py)
+  "pieces-tops": {
+    frames: 1, reach: 0.12, ground: TABLE, shade: ON_TABLE, camera: [[0, 0, 0.5], [0, 0, 0], null], near: 0.2, view: { frame: [1800, 820], ortho: 0.19, up: [0, 1, 0] }, size: [1600, 729],
+    async build({ root, dress, zUp }) {
+      await standing(root, dress, zUp, ["black", "red"].flatMap((side, row) => KINDS.map((kind, col) => [side, kind, (col - 3) * 25, (0.5 - row) * 27, 0])));
+      return {};
+    },
+  },
+  // Up close: the black chariot's top, straight down, on anatomy.py's cream
+  "anatomy-top": {
+    frames: 1, reach: 0.04, ground: TILE, shade: [0.36, 0.25, 0.17, 0.55], camera: [[0, 0, 0.3], [0, 0, 0], null], near: 0.1, view: { frame: [480, 480], ortho: 0.032, up: [0, 1, 0] }, size: [480, 480],
+    async build({ root, dress, zUp }) { await standing(root, dress, zUp, [["black", "Chariot", 0, 0, 0]]); return {}; },
+  },
+};
+Object.assign(SHOTS, STANDINS);
 // the start position, as animate.py lays it out: [side, kind, x, y (mm), turn (degrees)]
 const BACK = ["Chariot", "Horse", "Elephant", "Advisor", "General", "Advisor", "Elephant", "Horse", "Chariot"];
 const FILES = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map(i => 23.0 * i);
@@ -506,7 +610,7 @@ export async function loop(canvas, { shot, mats, off = new Set(), studio, cells,
   });
   const zUp = obj => { const g = new THREE.Group(); obj.rotation.x = Math.PI / 2; g.add(obj); return g; };
   const motion = await D.build({ root, dress, zUp, cells });
-  (await prepare(tops, studio))(root);  // the characters on the tops in the reader's set (js/tops3d.js)
+  const swapped = (await prepare(tops, studio))(root);  // the characters on the tops in the reader's set (js/tops3d.js)
   // the camera: Blender's lens is across the frame's width (a 36 mm sensor)
   const [loc, tgt, lens] = D.camera, three = v => new THREE.Vector3(v[0], v[2], -v[1]);
   const camera = new THREE.PerspectiveCamera(30, 16 / 9, D.near ?? 0.01, 20);
@@ -596,6 +700,8 @@ export async function loop(canvas, { shot, mats, off = new Set(), studio, cells,
       ctx.drawImage(renderer.domElement, 0, 0, canvas.width, canvas.height);
     },
     dispose() { if (composer) composer.dispose(); scene.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); },
+    /** The set on its tops, and how many top meshes took another set's form (the checks: src/design_check.py). */
+    tops: { set: tops, swapped },
   };
 }
 
@@ -617,14 +723,16 @@ export const SWEEP = [4.04, 0.188, 0.55];
  * dispose()}. at(p) draws the loop p of the way through (0 to 1): its progress, set by whatever drives it (the reader's
  * scroll), never a timer of its own. shade: the shadow's [r, g, b, a] (0-1, sRGB), the page's --obj-shade.
  */
-export async function stand(canvas, { shot, mats, off = new Set(), studio, cells, sweep, shade = [0.16, 0.09, 0.03, 0.46], pixelRatio = ratio(), keep = false, antialias = true, tops = "oldest" }) {
+export async function stand(canvas, { shot, mats, off = new Set(), studio, cells, sweep, shade = [0.16, 0.09, 0.03, 0.46], pixelRatio = ratio(), keep = false, antialias = true, renderer = null, tops = "oldest" }) {
   const D = SHOTS[shot];
   // in a phone's budget: a capped pixel ratio (a page keeps one live view, and iOS's web-content process was killed by
   // too much WebGL, 2026-12-01), but multisampled on a phone too: at 1.5 pixels a CSS pixel the board's hairlines (its
   // grid, its inscriptions) fell between the samples and broke into dashes, which no pass after the fact can join; the
   // story's canvas is about a third of a megapixel on a phone, and its light models left the budget for it
   if (software()) { antialias = false; pixelRatio = Math.min(pixelRatio, 1); }
-  const r = new THREE.WebGLRenderer({ canvas, antialias, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: keep });
+  // (a renderer given, stillRenderer()'s: the Build pages' stand-ins, drawn one after another with it, each into an
+  // image; it is the caller's, and dispose() leaves it)
+  const r = renderer || new THREE.WebGLRenderer({ canvas, antialias, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: keep });
   r.setClearColor(0x000000, 0);
   r.toneMapping = THREE.NeutralToneMapping;
   r.shadowMap.enabled = true;
@@ -635,6 +743,7 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
   const pm = new THREE.PMREMGenerator(r);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = RIG.room;
+  if (D.ground) scene.background = new THREE.Color(D.ground);  // a stand-in on its still's table: the table's color, as shown
   const slotMat = {};
   for (const g of ["board", "red", "black"]) mats[g].forEach((m, i) => {
     slotMat[g + (i + 1)] = new THREE.MeshStandardMaterial({ color: new THREE.Color(m.hex), roughness: m.roughness, metalness: m.metalness });
@@ -659,10 +768,11 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
   catcher.rotation.x = -Math.PI / 2;
   catcher.receiveShadow = true;
   catcher.renderOrder = -1;
+  catcher.visible = !D.alone;  // a stand-in for a still whose shadow is a mask the page fills: the object alone
   scene.add(catcher);
   let shadeA = 1;
   const setShade = ([cr, cg, cb, ca]) => { catcher.material.color.setRGB(cr, cg, cb, THREE.SRGBColorSpace); shadeA = ca; catcher.material.opacity = ca * 0.8; };
-  setShade(shade);
+  setShade(D.shade || shade);
   const light = (c, v) => { const l = new THREE.DirectionalLight(c, v); scene.add(l, l.target); return l; };
   const key = light(0xffffff, RIG.key[2]), fill = light(0xfff1e2, RIG.fill[2]), rim = light(0xffffff, RIG.rim[2]);
   key.castShadow = true;
@@ -674,7 +784,9 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
   key.shadow.camera.updateProjectionMatrix();
   // the camera, as loop()'s: Blender's lens across the frame's width
   const [loc, tgt, lens] = D.clearCamera || D.camera, three = v => new THREE.Vector3(v[0], v[2], -v[1]);
-  const camera = new THREE.PerspectiveCamera(30, 16 / 9, D.near ?? 0.005, 20);
+  const V = D.view;  // a stand-in's still's camera (STANDINS)
+  const camera = V && V.ortho ? new THREE.OrthographicCamera(-1, 1, 1, -1, D.near ?? 0.005, 20) : new THREE.PerspectiveCamera(30, 16 / 9, D.near ?? 0.005, 20);
+  if (V && V.up) camera.up.copy(three(V.up));  // looking straight down: the picture's up, as Blender's camera has it
   const toThree = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
   const look = three(tgt);
   let lensNow = lens;
@@ -715,6 +827,7 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
   // and the view zoomed and shifted so its box is fit.h of the canvas's height, centered at (fit.x, fit.y)
   const fitTo = (w, h) => {
     camera.clearViewOffset();
+    if (V) return still(w, h);
     const Fi = D.fit;
     if (!Fi || w / h < Fi.wide) return;
     if (motion.frame) motion.frame(Fi.at);
@@ -729,6 +842,23 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
     const z = Fi.h * 2 / Math.max(1e-3, y1 - y0), vw = w / z, vh = h / z;
     const px = ((x0 + x1) / 2 + 1) / 2 * w, py = (1 - (y0 + y1) / 2) / 2 * h;
     camera.setViewOffset(w, h, px - Fi.x * vw, py - Fi.y * vh, vw, vh);
+  };
+  // a stand-in's still's frame (render/objects.py crop()): its lens (or ortho scale) across its wider side, drawn in
+  // to the part of the whole frame the still is, and Blender's shift (as shares of that side) to center it there
+  const still = (w, h) => {
+    const [fw, fh] = V.frame, [x0, y0, x1, y1] = V.crop || [0, 0, 1, 1], pw = fw * (x1 - x0), ph = fh * (y1 - y0);
+    const side = pw >= ph ? x1 - x0 : (y1 - y0) * fh / fw, sx = ((x0 + x1) / 2 - 0.5) / side, sy = ((y0 + y1) / 2 - 0.5) * fh / fw / side;
+    const a = w / h, big = Math.max(w, h);
+    if (V.ortho) {
+      const s = V.ortho * side, hw = a >= 1 ? s / 2 : s / 2 * a, hh = a >= 1 ? s / 2 / a : s / 2;
+      Object.assign(camera, { left: -hw + sx * s, right: hw + sx * s, top: hh + sy * s, bottom: -hh + sy * s });
+    } else {
+      const t = 18 / (lens / side);  // the half-width of a 36 mm sensor over the lens
+      camera.aspect = a;
+      camera.fov = 2 * Math.atan(a >= 1 ? t / a : t) * 180 / Math.PI;
+      camera.setViewOffset(w, h, sx * big, -sy * big, w, h);
+    }
+    camera.updateProjectionMatrix();
   };
   let W = 0, H = 0, F = 1;
   const draw = f => {
@@ -767,9 +897,24 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
     dispose() {
       scene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); } });
       if (scene.environment) scene.environment.dispose();
-      pm.dispose(); r.dispose(); r.forceContextLoss();
+      pm.dispose();
+      if (renderer) { if (key.shadow.map) key.shadow.map.dispose(); r.renderLists.dispose(); return; }  // the caller's renderer stays
+      r.dispose(); r.forceContextLoss();
     },
   };
+}
+
+/**
+ * A renderer for the Build pages' stand-ins (js/standins.js): one context a page, on a canvas never on the page, which
+ * stand() draws each stand-in with in turn ({renderer}), each read into an image; the caller gives it back
+ * (dispose() and forceContextLoss()) once its last is drawn. Never a live view: nothing on the page shows this canvas
+ * (a context shared by the page's live objects flickered on Alex's iPhone, 2026-12-04).
+ */
+export function stillRenderer() {
+  const r = new THREE.WebGLRenderer({ canvas: document.createElement("canvas"), antialias: !software(), alpha: true, premultipliedAlpha: true,
+    preserveDrawingBuffer: true });
+  r.setPixelRatio(1);
+  return r;
 }
 
 // a material that takes less of the room than the scene gives (userData.room): the scene's environment as its own envMap,

@@ -228,7 +228,9 @@
 .parts p{margin:0;font-size:var(--fs-sm);line-height:1.5;color:var(--ink-soft);max-width:30ch}
 .parts p b{display:block;color:var(--ink);font:700 var(--fs-md)/1.3 var(--kai);margin-bottom:.2em}
 .pt-loop{margin:0}
-.pt-loop video{width:100%;height:100%;object-fit:cover}
+/* (square as its frames are, filling its loupe: the loops' 16:9, below, left it the loupe's top half, under the live
+   loop too) */
+.pt-loop video[data-loop]{width:100%;height:100%;aspect-ratio:1;object-fit:cover}
 @media(min-width:1024px){.parts{grid-column:1/10;grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* the viewer's stills: out of sight; for a reader's design, a pixel square at the chapter's foot, so they are
    recolored after the pictures a reader sees first (js/renders.js recolors what comes near the screen) */
@@ -258,6 +260,9 @@
    recolored still in over it on a cover that carries no data-render); one the renders couldn't reach is shown as it
    is, with a word saying so (the page's script). The kit's spools stay the set's own, and say so */
 :root.xq-saved:not(.xq-orig) main :is(img[data-render]:not([src^="blob:"]),video[data-render]:not([poster^="blob:"])):not([data-own-colours]){filter:grayscale(1);opacity:.6;transition:filter .45s ease,opacity .45s ease}
+/* a still with a top in sight, for a reader whose design picks another set: gray until its stand-in (js/standins.js) is
+   in, never the oldest tops; one that can't be drawn shows as it is (data-own-tops) */
+:root[data-tops] main :is(img[data-stand]:not([src^="blob:"]),video[data-stand]:not([poster^="blob:"])):not([data-own-tops]),main [data-stand][data-standing]{filter:grayscale(1);opacity:.6;transition:filter .45s ease,opacity .45s ease}
 /* (the word itself is site.css's .own-c, the landing page's story's too: here, where it sits) */
 :is(.sq-obj,.bx-explode,.bc-fold,.bc-loops figure){position:relative}
 .own-c.under{position:static;grid-column:1;justify-self:start;align-self:start;margin-top:4px}

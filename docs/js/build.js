@@ -1,7 +1,7 @@
 // The Build pages (print.html, build-pauses.html, build-case.html: one chapter each, in Learn's pattern), what they
 // share, and the first chapter's downloads. Nothing here loads for a reader with no design: design.js (and the
 // remaking code after it) only once a design is kept in this browser (js/saved.js, the store's one reader, says so).
-import { read } from "./saved.js?v=8821f300ec";
+import { read, readerSet } from "./saved.js?v=8821f300ec";
 
 const web = typeof document !== "undefined";
 const T = (web && window.XQ_T) || {}, t = s => T[s] || s;  // see src/i18n.py
@@ -27,6 +27,21 @@ if (web && "IntersectionObserver" in window) {
     }, 8000));
   }));
   document.querySelectorAll("main [data-render]:not(#gallery *)").forEach(el => watch.observe(el));
+}
+
+// --- the stand-ins: Blender's stills with a top in sight (data-stand), drawn again in the reader's set of tops by the live
+// renderer (js/standins.js), for a reader whose design picks a set other than the oldest; for any other reader nothing
+// more loads, and the stills stay
+if (web && document.querySelector("[data-stand]")) {
+  // each one's still as the page has it, before js/renders.js may recolor it: what a stand-in gives back
+  document.querySelectorAll("[data-stand]").forEach(el => { if (!el.dataset.base) el.dataset.base = (el.tagName === "VIDEO" ? el.dataset.poster : el.getAttribute("src")) || ""; });
+  // (one that can't load leaves every still as it is, never gray: css/build.css)
+  const stand = () => import("./standins.js?v=6406433481").catch(e => {
+    console.warn("stand-ins", e);
+    document.querySelectorAll("[data-stand]").forEach(el => { el.dataset.ownTops = ""; });
+  });
+  if (readerSet() !== "oldest") stand();
+  else addEventListener("xqtops:change", function go(e) { if (e.detail && e.detail.set !== "oldest") { removeEventListener("xqtops:change", go); stand(); } });
 }
 
 // --- the downloads (print.html, #dl). A design kept in this browser that makes files of its own (design.js

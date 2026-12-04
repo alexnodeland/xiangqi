@@ -30,7 +30,7 @@
 <!-- /fonts -->
 <link rel="stylesheet" href="css/site.css?v=12b7f184c4">
 <link rel="stylesheet" href="css/materials.css?v=9aa31fc724">
-<link rel="stylesheet" href="css/card.css?v=32e4a0b5d2">
+<link rel="stylesheet" href="css/card.css?v=d90e874b88">
 <script type="module" src="js/bar.js?v=03befb6bc9"></script>
 </head>
 <body>
@@ -108,7 +108,8 @@ const zh = (o, f) => (L === "zh-Hans" && o[f + "_zh_hans"]) || (L === "yue-Hant"
   ((L === "zh-Hant" || L === "yue-Hant") && o[f + "_zh"]) || o[f];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const ch = d => L === "zh-Hans" ? d.simp : d.trad;  // a piece's character in the page's script
-// each piece's red top is the printed piece (js/piece.js), in the set's own colors: the card is printed, not themed
+// each piece's red top is the printed piece (js/piece.js), in the reader's design: its colors (where its top stays
+// legible, as every piece standing alone) and its set of tops, so the card printed is the reader's own set's
 const ready = Promise.all([fetch(R + "data/set.json").then(r => r.json()), import("./" + R + "js/piece.js?v=5e13ac7be7")]).then(([D, P]) => {
   document.getElementById("cardMoves").innerHTML = D.pieces.map(p => {
     const name = L === "en" ? p.en : ch(p.red) === ch(p.black) ? ch(p.red) : `${ch(p.red)}／${ch(p.black)}`;
@@ -130,11 +131,15 @@ document.getElementById("printCard").addEventListener("click", async () => {
   const families = ['"LXGW WenKai TC"', '"Noto Sans"'].concat(L === "zh-Hans" ? ['"LXGW WenKai"'] : []);
   await Promise.all(families.flatMap(f => ["400", "700"].map(w => document.fonts.load(`${w} 16px ${f}`, text).catch(() => {}))));
   await document.fonts.ready;
+  // and every piece's top drawn: its set's sheet (data/tops-<set>.svg, js/piece.js) in, or a print on a cold load
+  // could catch a glyph not yet drawn (a frame at a time, three seconds at most)
+  const t0 = Date.now(), drawn = () => [...document.querySelectorAll(".card use.glyph")].every(u => { try { return u.getBBox().width > 0; } catch (e) { return false; } });
+  while (!drawn() && Date.now() - t0 < 3000) await new Promise(ok => requestAnimationFrame(ok));
   window.print();
 });
 }
 </script>
-<script src="js/terms.js?v=5f13e697ea" defer></script>
+<script src="js/terms.js?v=c8f7ea78ad" defer></script>
 <script type="module" src="js/charcard.js?v=abd02e7a3e"></script>
 </body>
 </html>

@@ -280,7 +280,7 @@ const loopsShown = new Map();  // video -> {poster, dataPoster, controls, url}
 export const LIVE = new Set(["anatomy-side"]);
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let loops = null;
-const liveLoops = () => loops || (loops = import("./loops.js?v=093c9180e5").catch(e => { loops = null; throw e; }));  // not kept if it fails
+const liveLoops = () => loops || (loops = import("./loops.js?v=786756a67a").catch(e => { loops = null; throw e; }));  // not kept if it fails
 
 function still(v, url) {
   let s = loopsShown.get(v);
@@ -339,6 +339,9 @@ const manifest = shot => manifests.get(shot) || manifests.set(shot, get(DIR(shot
   .catch(e => { manifests.delete(shot); throw e; })).get(shot);  // a failure isn't kept: the next design tries again
 
 async function one(el, key, mats, off) {
+  // a still with a top in sight, for a reader whose design picks another set: js/standins.js draws it again in that set
+  // (unless it couldn't: then it is recolored here as it is)
+  if (el.dataset.stand && readerSet() !== "oldest" && !("ownTops" in el.dataset)) return;
   const shot = el.dataset.render, my = seq, now = readerSet();
   const set = now !== "oldest" && (el.dataset.sets || "").split(" ").includes(now) ? now : null;
   // cached by the design (and the set on its tops, for a still drawn in it) and by the passes' own version (their size),
@@ -352,7 +355,7 @@ async function one(el, key, mats, off) {
     blob = await serial(() => composite(shot, mats, off, set));
     if (cache) cache.put(name, new Response(blob, { headers: { "content-type": "image/png" } })).catch(() => {});
   }
-  if (my !== seq) return;
+  if (my !== seq || (el.dataset.stand && readerSet() !== "oldest" && !("ownTops" in el.dataset))) return;  // (a stand-in's now)
   const url = URL.createObjectURL(blob);
   note();
   if (el.tagName === "VIDEO") {
@@ -365,7 +368,7 @@ async function one(el, key, mats, off) {
     return;
   }
   const was = shown.get(el);
-  shown.set(el, { original: was ? was.original : el.getAttribute("src"), url });
+  shown.set(el, { original: was ? was.original : el.getAttribute("src"), url, key });
   crossfade(el, url);
   if (was && was.url) setTimeout(() => URL.revokeObjectURL(was.url), 2000);
 }
@@ -373,9 +376,10 @@ async function one(el, key, mats, off) {
 let near = null;
 // the pictures near the screen, made one at a time, the one the reader sees first: on screen, nearest the middle; then
 // the rest of what's near; last what's never seen at its size (the Build page's viewer's stills, a pixel square)
-const pending = new Set();
+const pending = new Set(), urgent = new Set();
 let pumping = false;
 const rank = el => {
+  if (urgent.has(el)) return -1;
   const r = el.getBoundingClientRect(), seen = r.width > 2 && r.height > 2, d = Math.abs((r.top + r.bottom) / 2 - innerHeight / 2);
   return (seen ? 0 : 2e6) + (r.bottom > 0 && r.top < innerHeight ? 0 : 1e6) + d;
 };
@@ -388,7 +392,7 @@ async function pump() {
     if (!c || !pending.size) break;
     let el = null, best = Infinity;
     for (const p of pending) { const k = rank(p); if (k < best) { best = k; el = p; } }
-    pending.delete(el);
+    pending.delete(el); urgent.delete(el);
     await one(el, c.key, c.mats, c.off).catch(err => {
       console.warn("render", el.dataset.render, err);
       if (el.tagName === "VIDEO" && !loopsShown.has(el)) release(el);  // the original, then
@@ -428,6 +432,13 @@ function show(key, mats, off) {
     if (el.tagName === "IMG" && !el.getAttribute("src")) wanted(el); else near.observe(el);
   });
 }
+// the picture viewer (build-case.html) asks for the still it shows and the ones beside it: made next, wherever they lie
+// (its stills stand out of sight at the chapter's foot, and a reader opening it from the chapter's head saw them gray)
+document.addEventListener("xq:want", e => {
+  const el = e.target, s = shown.get(el);
+  if (!current || !el.matches || !el.matches("img[data-render]") || (s && s.key === current.key)) return;  // (made, or fading in)
+  urgent.add(el); pending.add(el); pump();
+});
 // a still the page hasn't asked for yet (the landing page's story keeps each state's still in data-src until its stage
 // nears that state: js/story.js): recolored only once the page gives it its source, so a stage of stills stacked in one
 // box isn't rebuilt all at once

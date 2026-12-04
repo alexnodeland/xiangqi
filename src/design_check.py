@@ -25,6 +25,7 @@ import argparse
 import functools
 import http.server
 import json
+import re
 import sys
 import threading
 from pathlib import Path
@@ -88,6 +89,30 @@ LIVE = r"""(sel) => [...document.querySelectorAll(sel)]
 BOARD3D = 'const el = [...document.querySelectorAll("*")].find(e => e.view3d);'
 VIEW3D = "() => { " + BOARD3D + " return el ? el.view3d.topSet() : null; }"
 GAME = "() => sessionStorage.getItem('xq-play-game')"
+# Build's stand-ins (js/standins.js): each still with a top in sight, drawn again live in the reader's set
+STANDS = r"""() => [...document.querySelectorAll('[data-stand]')].map(e => ({ shot: e.dataset.stand,
+  gallery: !!e.closest('#gallery'),
+  blob: (e.tagName === 'VIDEO' ? e.poster : e.getAttribute('src') || '').startsWith('blob:'),
+  tops: e.dataset.tops || null, swapped: +(e.dataset.swapped || 0), standing: 'standing' in e.dataset,
+  own: 'ownTops' in e.dataset }))"""
+# a picture's pixels, summed (a stand-in drawn again in another set must be another picture)
+PIXELS = r"""async (shot) => { const e = document.querySelector(`[data-stand="${shot}"]`);
+  const i = new Image(); i.src = e.tagName === 'VIDEO' ? e.poster : e.src; await i.decode();
+  const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
+  const x = c.getContext('2d'); x.drawImage(i, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height).data;
+  let s = 0; for (let k = 0; k < d.length; k += 7) s = (s * 31 + d[k]) % 1e9;
+  return s; }"""
+# the rules card under print media: its pieces from the set's sheet and drawn, in the design's colors, printed exactly,
+# and each side inside its card
+CARD = r"""() => { const uses = [...document.querySelectorAll('.card use.glyph')], c = document.querySelector('.card');
+  const disc = document.querySelector('.card .xq-pc .disc.red'), s = getComputedStyle(c);
+  const sheet = u => (u.getAttribute('href').match(/tops(-[a-z]+)?\.svg/) || [''])[0];
+  return { n: uses.length, sheets: [...new Set(uses.map(sheet))],
+    blank: uses.filter(u => { try { return u.getBBox().width === 0; } catch (e) { return true; } }).length,
+    hidden: uses.filter(u => getComputedStyle(u).visibility === 'hidden').length,
+    disc: disc && getComputedStyle(disc).fill, adjust: s.printColorAdjust || s.webkitPrintColorAdjust,
+    over: [...document.querySelectorAll('.card')].map(k => k.scrollHeight - k.clientHeight) }; }"""
 
 
 # each recolored still's parts against the design's filaments: the mean color of the pixels a slot wholly owns (its
@@ -203,6 +228,94 @@ def glyphs(page, surface, set_, design=True):
     return r
 
 
+def stood(pg, where, set_, viewer=True):
+    """Every stand-in on a Build page drawn in the set: those in the page as each nears the screen, the viewer's as it
+    opens on them. Returns {shot: pixels} of each."""
+    shots = "() => [...document.querySelectorAll('main [data-stand]')].filter(e => !e.closest('#gallery'))" \
+            ".map(e => e.dataset.stand)"
+    for shot in pg.evaluate(shots):
+        el = f"document.querySelector('[data-stand={json.dumps(shot)}]')"
+        pg.evaluate(f"() => {el}.scrollIntoView({{block: 'center'}})")
+        wait_for(pg, f"() => {el}.dataset.tops && !('standing' in {el}.dataset)", timeout=40000)
+    if viewer:
+        for shot in pg.evaluate("() => [...document.querySelectorAll('#gallery [data-stand]')]"
+                                ".map(e => e.dataset.stand)"):
+            pg.evaluate("() => document.querySelector('.bc-lp').click()")
+            pg.evaluate("() => { const v = document.getElementById('viewer');"
+                        " const all = [...document.querySelectorAll('#gallery li')];"
+                        " const at = () => all[+v.querySelector('.v-at').textContent.split(' / ')[0] - 1].dataset.view;"
+                        f" while (at() !== {json.dumps(shot)}) v.querySelector('[data-step=\"1\"]').click(); }}")
+            ok = wait_for(pg, "() => !document.getElementById('viewer').classList.contains('pending')", timeout=40000)
+            shown = pg.evaluate("() => document.querySelector('#viewer img').src.startsWith('blob:')")
+            check(f"{where}: the viewer shows {shot}'s stand-in", ok and shown)
+            pg.evaluate("() => document.getElementById('viewer').close()")
+    out = {}
+    for r in pg.evaluate(STANDS):
+        if r["gallery"] and not viewer:
+            continue
+        # (the black general's top is seal in the oldest set already: Seal changes none of its four)
+        none = set_ == "seal" and r["shot"] == "pieces-turn-black-general"
+        drawn = r["blob"] and r["tops"] == set_ and not r["standing"] and not r["own"]
+        check(f"{where}: {r['shot']} stands in, drawn in {set_}", drawn and (r["swapped"] > 0 or none), json.dumps(r))
+        if r["blob"]:
+            out[r["shot"]] = pg.evaluate(PIXELS, r["shot"])
+    return out
+
+
+# every stand-in back to its still, whole: no set, not gray, a picture that loaded (never a stand-in's freed blob)
+STILLS_BACK = r"""() => [...document.querySelectorAll('main [data-stand]')].filter(e => !e.closest('#gallery'))
+  .every(e => {
+  if (e.dataset.tops || 'standing' in e.dataset) return false;
+  if (e.tagName === 'VIDEO') return !!e.poster;
+  return e.complete && e.naturalWidth > 0; })"""
+SHOWN = r"""() => [...document.querySelectorAll('main [data-stand]')].filter(e => !e.closest('#gallery'))
+  .map(e => [e.dataset.stand,
+    (e.tagName === 'VIDEO' ? e.poster : e.getAttribute('src')).replace(/^blob:.*/, 'blob')])"""
+
+
+def round_trip(browser, w, h, store, path, where):
+    """A Build page open on the oldest tops (no design, or a design's colors alone), then another set saved in another
+    tab, then the oldest again: the stand-ins come (js/standins.js loads only then), then the stills come back whole,
+    recolored again for a design's colors."""
+    cx = browser.new_context(viewport={"width": w, "height": h})
+    seed = f" localStorage.setItem('xq-studio', {json.dumps(store)});" if store else ""
+    cx.add_init_script("try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('xq-lang', 'set');" + seed +
+                       " sessionStorage.setItem('seeded', '1'); } } catch (e) {}")
+    pg = cx.new_page()
+    pg.on("pageerror", lambda e: errors_rt.append(f"{where}: {e}"))
+    pg.goto(base_rt[0] + path, wait_until="networkidle")
+    for y in range(0, 9000, 600):  # (each still recolored as it nears the screen, for a design's colors)
+        pg.evaluate(f"scrollTo(0, {y})")
+        pg.wait_for_timeout(150)
+    recolored = "() => [...document.querySelectorAll('main [data-stand]')].filter(e => !e.closest('#gallery'))" \
+                ".every(e => (e.tagName === 'VIDEO' ? e.poster : e.src).startsWith('blob:'))"
+    if store:
+        wait_for(pg, recolored, timeout=40000)
+    first = pg.evaluate(SHOWN)
+    other = cx.new_page()
+    other.goto(base_rt[0] + "404.html", wait_until="load")
+    modern = (store or f"d=1&{FIRST}&view=board") + "&tops=modern"
+    other.evaluate(f"() => localStorage.setItem('xq-studio', {json.dumps(modern)})")
+    pg.bring_to_front()
+    stood(pg, f"{where}, Modern saved in another tab", "modern", viewer=False)
+    other.bring_to_front()
+    if store:
+        other.evaluate(f"() => localStorage.setItem('xq-studio', {json.dumps(store)})")
+    else:
+        other.evaluate("() => localStorage.removeItem('xq-studio')")
+    pg.bring_to_front()
+    ok = wait_for(pg, STILLS_BACK, timeout=30000)
+    if store:
+        ok = ok and wait_for(pg, recolored, timeout=40000)
+    back = pg.evaluate(SHOWN)
+    check(f"{where}, then the oldest again: every still back whole{', recolored' if store else ''}",
+          ok and (store or back == first), f"{first} -> {back}")
+    cx.close()
+
+
+errors_rt, base_rt = [], [""]
+
+
 def wait_for(page, fn, arg=None, timeout=20000):
     try:
         page.wait_for_function(fn, arg=arg, timeout=timeout)
@@ -287,6 +400,53 @@ def main():
                 check(f"{path}: the stills shown are drawn in Modern", all("/modern/" in s for s in r["stills"]),
                       str(r["stills"][:3]))
             pg.close()
+        # Build's stand-ins: each Blender still with a top in sight drawn live in the set (js/standins.js), and drawn
+        # again, another picture, when another tab changes only the set
+        sx = browser.new_context(viewport={"width": w, "height": h})
+        sx.add_init_script("try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('xq-lang', 'set'); "
+                           f"localStorage.setItem('xq-studio', {json.dumps(DESIGN)}); "
+                           "sessionStorage.setItem('seeded', '1'); } } catch (e) {}")
+        for path in ["print.html", "build-case.html"]:
+            pg = sx.new_page()
+            pg.on("pageerror", lambda e, path=path: errors.append(f"stand-ins {path}: {e}"))
+            pg.goto(base + path, wait_until="networkidle")
+            before = stood(pg, f"{path} (Modern)", "modern")
+            other = sx.new_page()
+            other.goto(base + "404.html", wait_until="load")
+            seal = json.dumps(DESIGN.replace("tops=modern", "tops=seal"))
+            other.evaluate(f"() => localStorage.setItem('xq-studio', {seal})")
+            other.close()
+            pg.bring_to_front()
+            wait_for(pg, "() => [...document.querySelectorAll('main [data-stand]')]"
+                         ".some(e => e.dataset.tops === 'seal')", timeout=40000)
+            after = stood(pg, f"{path} (Seal, from another tab)", "seal", viewer=False)
+            same = [s for s in after if s in before and after[s] == before[s] and s != "pieces-turn-black-general"]
+            check(f"{path}: the stand-ins drawn again in Seal are other pictures", after and not same, str(same))
+            pg.close()
+        sx.close()
+        # a Build page open on the oldest tops while another tab picks another set, and back
+        base_rt[0] = base
+        for store in (None, CINNABAR):
+            for path in ["print.html", "build-case.html"]:
+                who = "a design" if store else "no design"
+                round_trip(browser, w, h, store, path, f"{path} ({who} on the oldest tops)")
+        errors.extend(errors_rt)
+        # the rules card in print: the design's pieces in its colors and set, printed exactly, each side in its card
+        pg = page_at("rules-card.html", 2500)
+        pg.emulate_media(media="print")
+        pg.wait_for_timeout(500)
+        r = pg.evaluate(CARD)
+        check("the rules card in print: every piece's top from the Modern sheet, drawn and shown",
+              r["n"] >= 7 and r["sheets"] == ["tops-modern.svg"] and not r["blank"] and not r["hidden"],
+              json.dumps(r)[:300])
+        check("the rules card in print: a red top in the design's color", r["disc"] == RED_TOP, str(r["disc"]))
+        check("the rules card in print: its colors printed exactly", r["adjust"] == "exact", str(r["adjust"]))
+        check("the rules card in print: each side inside its card", all(o <= 1 for o in r["over"]), str(r["over"]))
+        if a.engine == "chromium":
+            pdf = pg.pdf(prefer_css_page_size=True)
+            pages = re.findall(rb"/Type\s*/Page[^s]", pdf)
+            check("the rules card's PDF: two pages", len(pages) == 2, str(len(pages)))
+        pg.close()
         # Play mid-game: the board, the captured pieces, the sides; then 3D
         play = ctx.new_page()
         play.on("pageerror", lambda e: errors.append(f"play: {e}"))
@@ -390,6 +550,10 @@ def main():
         check("tops only: home's stills drawn in Modern", r["stills"] and all("/modern/" in x for x in r["stills"]),
               str(r["stills"][:3]))
         pg.close()
+        pg = tx.new_page()
+        pg.goto(base + "print.html", wait_until="networkidle")
+        stood(pg, "tops only: Build's print cards", "modern")
+        pg.close()
         tx.close()
         # an empty store, then another tab saves a design of tops alone: the open pages follow (bar.js, piece.js), and
         # no frame between shows a glyph blank or two sheets at once
@@ -406,6 +570,22 @@ def main():
         none = pages["play.html"].evaluate("() => performance.getEntriesByType('resource').map(e => e.name)"
                                            f".filter(n => {extra}.test(n))")
         check("no design: nothing extra loads (no other sheet, form, design.js or still)", not none, str(none[:3]))
+        # nor on Build's pages, with no design or a design on the oldest tops: no stand-in, no form of another set's
+        # tops, no full model (the case page's own objects, the fold first, stand live from the light ones for everyone)
+        for store in (None, CINNABAR):
+            for path in ["print.html", "build-case.html"]:
+                bx = browser.new_context(viewport={"width": w, "height": h})
+                seed = f" localStorage.setItem('xq-studio', {json.dumps(store)});" if store else ""
+                bx.add_init_script("try { localStorage.setItem('xq-lang', 'set');" + seed + " } catch (e) {}")
+                pg = bx.new_page()
+                pg.goto(base + path, wait_until="networkidle")
+                pg.wait_for_timeout(1500)
+                more = r"/standins\.js|\/models\/tops\/|\/models\/(?!lite\/)[a-z-]+\.glb/"
+                got = pg.evaluate("() => performance.getEntriesByType('resource').map(e => e.name)"
+                                  f".filter(n => {more}.test(n))")
+                who = "the oldest tops" if store else "no design"
+                check(f"{who}: {path} loads no stand-in", not got, str(got[:3]))
+                bx.close()
         watch = pages["play.html"]
         watch.evaluate(FRAMES)
         other = ex.new_page()

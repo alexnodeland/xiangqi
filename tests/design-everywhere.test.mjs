@@ -59,6 +59,25 @@ const MECH = {
     }
     return !n ? "no still drawn in each set" : miss.length ? "missing " + miss.join(", ") : "";
   },
+  // a Blender still with a top in sight, drawn again in the reader's set by the live renderer (js/standins.js): every
+  // still on the row's pages either names its stand-in (data-stand, a shot of loops.js STANDINS) or is listed as showing
+  // no top (the row's topless, each with why); and js/build.js loads the stand-ins for another set alone
+  "stand-ins": (files, row) => {
+    const loops = read("docs/js/loops.js"), miss = [];
+    let n = 0;
+    for (const f of files.filter(f => f.endsWith(".html"))) for (const m of strip(read(f)).matchAll(/<(?:img|video)\b[^>]*>/g)) {
+      const render = (m[0].match(/data-render="([^"]+)"/) || [])[1], stand = (m[0].match(/data-stand="([^"]+)"/) || [])[1];
+      if (!render || / data-sets="/.test(m[0])) continue;  // (a still drawn in each set already: stills-per-set)
+      if (stand) {
+        n++;
+        if (!new RegExp(`^  "${stand}": `, "m").test(loops)) miss.push(`${stand}: no stand-in in loops.js (STANDINS, or the loop it plays)`);
+      } else if (!(row.topless && row.topless[render] && row.topless[render].length > 12)) miss.push(`${render}: neither a stand-in nor a still with no top (topless)`);
+    }
+    if (!n) return "no stand-in";
+    if (!/if \(readerSet\(\) !== "oldest"\) stand\(\);/.test(read("docs/js/build.js"))) miss.push("build.js doesn't load the stand-ins for another set");
+    if (!/stand\(canvas, \{[^}]*tops: set \}\)/.test(read("docs/js/standins.js"))) miss.push("standins.js draws no stand-in in the set");
+    return miss.join("; ");
+  },
   // the print files, remade in the design (js/remake.js: colors, inscriptions, tops)
   remake: files => has(files, /remake\(/) && /retop|tops/.test(read("docs/js/remake.js")) ? "" : "no remake",
   // the studio: the design being made, on every part
@@ -88,7 +107,7 @@ test("the registry: every surface, every setting, each value one of the four, an
       assert.equal(row.before && typeof row.before[k], "string", `${row.surface}: what ${k} was before`);
       if (v.is !== "yes") { assert.ok(v.why && v.why.length > 12, `${row.surface}: ${k} says why`); continue; }
       assert.ok(MECH[v.by], `${row.surface}: ${k} by ${v.by}`);
-      const why = MECH[v.by](row.files);
+      const why = MECH[v.by](row.files, row);
       assert.equal(why, "", `${row.surface}: ${k} by ${v.by}: ${why}`);
     }
     for (const f of row.files) read(f);  // every file named is there
@@ -262,7 +281,7 @@ test("every scene that draws a piece in 3D puts the reader's set on its tops, it
   for (const fn of ["stand", "loop"]) assert.match(loops, new RegExp(`export async function ${fn}\\(canvas, \\{[^}]*tops = "oldest" \\}\\)`), fn);
   const put = loops.indexOf("const topsOn = await prepare(tops, studio), swapped = topsOn(root);");
   assert.ok(put > 0 && put < loops.indexOf("r.compileAsync"), "stand(): the tops before the first frame");
-  assert.ok(loops.includes("(await prepare(tops, studio))(root);"), "loop(): the same");
+  assert.ok(loops.includes("const swapped = (await prepare(tops, studio))(root);"), "loop(): the same");
   // every stand() the pages make passes it, from the reader's set; and builds again when it changes
   assert.equal((story.match(/await stand\(canvas, \{[^}]*tops: L\.tops \}\)/g) || []).length, 2);
   assert.match(story, /tops = readerSet\(\)/);

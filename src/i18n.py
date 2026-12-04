@@ -283,10 +283,11 @@ MODULE_IMPORTS = {"js/saved.js": [], "js/design.js": ["js/saved.js"], "js/piece.
                                  "js/board-ui.js"],
                   "js/threemf.js": ["js/tops.js"],
                   "js/remake.js": ["js/threemf.js", "js/design.js", "js/tops.js", "js/saved.js"],
-                  "js/build.js": ["js/design.js", "js/remake.js", "js/saved.js"],
                   "js/studio.js": ["js/design.js", "js/piece.js", "js/tops.js", "js/tops3d.js", "js/line.js",
                                    "js/saved.js"],
                   "js/loops.js": ["js/design.js", "js/tops3d.js"],
+                  "js/standins.js": ["js/design.js", "js/loops.js", "js/saved.js"],
+                  "js/build.js": ["js/design.js", "js/remake.js", "js/saved.js", "js/standins.js"],
                   "js/renders.js": ["js/design.js", "js/loops.js", "js/saved.js"],
                   "js/story.js": ["js/design.js", "js/loops.js", "js/saved.js"],
                   "js/terms.js": ["js/renders.js"], "js/bar.js": ["js/design.js", "js/piece.js", "js/saved.js"]}

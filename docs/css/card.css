@@ -70,6 +70,9 @@
 @page{size:105mm 148mm;margin:0}
 @media print{
   :root,:root[data-theme]{color-scheme:light}  /* paper is light whatever mode the reader chose on screen */
+  /* its pieces in the reader's design and set, printed as drawn: a browser saving ink (backgrounds off, the default)
+     may lighten or drop colors and fills it takes for decoration */
+  html,body,.card,.card *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   html,body{background:#fff!important}
   body>:not(main),main>:not(.cardband),.cardtools,.cardnote,.cardlabel{display:none!important}
   .cardband{padding:0!important}

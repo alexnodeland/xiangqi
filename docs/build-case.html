@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="css/site.css?v=12b7f184c4">
 <link rel="stylesheet" href="css/materials.css?v=9aa31fc724">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="stylesheet" href="css/build.css?v=f0bf91ea1a">
+<link rel="stylesheet" href="css/build.css?v=5ba1e83ade">
 <script type="module" src="js/bar.js?v=03befb6bc9"></script>
 </head>
 <body>
@@ -93,8 +93,8 @@
   <!-- a piece, part by part, and the board's face: what each carries (render/anatomy.py); every still of the set opens
        in the viewer from a close look, and steps through the rest there -->
   <ul class="parts" id="parts">
-    <li><span class="loupe"><img src="img/anatomy/top.jpg" alt="Oracle-bone 車 on a black top" loading="lazy" data-render="anatomy-top"></span><p><b class="t">On top, an ancient form</b><span class="t"><span class="term" data-term="oracle-bone">Oracle bone</span>, <span class="term" data-term="bronze-script">bronze</span> or <span class="term" data-term="seal-script">seal script</span>, traced from attested forms.</span></p></li>
-    <li><figure class="loupe pt-loop"><video muted loop playsinline preload="none" data-loop data-poster="img/anatomy/side.jpg" aria-label="The black chariot turning: 车 jū and 車 geoi1 on its rim" data-render="anatomy-side"><source src="media/anatomy-side.webm" type="video/webm"><source src="media/anatomy-side.mp4" type="video/mp4"></video></figure><p><b class="t">Round the rim, two scripts and two languages</b><span class="t"><span class="term" data-term="simplified">Simplified</span> with <span class="term" data-term="pinyin">pinyin</span>, <span class="term" data-term="traditional">traditional</span> with <span class="term" data-term="jyutping">Jyutping</span>.</span></p></li>
+    <li><span class="loupe"><img src="img/anatomy/top.jpg" alt="Oracle-bone 車 on a black top" loading="lazy" data-render="anatomy-top" data-stand="anatomy-top"></span><p><b class="t">On top, an ancient form</b><span class="t"><span class="term" data-term="oracle-bone">Oracle bone</span>, <span class="term" data-term="bronze-script">bronze</span> or <span class="term" data-term="seal-script">seal script</span>, traced from attested forms.</span></p></li>
+    <li><figure class="loupe pt-loop"><video muted loop playsinline preload="none" data-loop data-poster="img/anatomy/side.jpg" aria-label="The black chariot turning: 车 jū and 車 geoi1 on its rim" data-render="anatomy-side" data-stand="anatomy-side"><source src="media/anatomy-side.webm" type="video/webm"><source src="media/anatomy-side.mp4" type="video/mp4"></video></figure><p><b class="t">Round the rim, two scripts and two languages</b><span class="t"><span class="term" data-term="simplified">Simplified</span> with <span class="term" data-term="pinyin">pinyin</span>, <span class="term" data-term="traditional">traditional</span> with <span class="term" data-term="jyutping">Jyutping</span>.</span></p></li>
     <li><span class="loupe"><img src="img/anatomy/bottom.jpg" alt="The underside of the black chariot: 前車之鑑" loading="lazy" data-render="anatomy-bottom"></span><p><b class="t">Underneath, a saying</b><span class="t">Four characters round the center, like a cash coin.</span></p></li>
     <li><span class="loupe"><img src="img/anatomy/board.jpg" alt="A palace on the board: 九宫 with its readings, and the file numbers behind it" loading="lazy" data-render="anatomy-board"></span><p><b class="t">On the board, numbers and table talk</b><span class="t">The files are counted 一 to 九, each <span class="term" data-term="palace">palace</span> carries its name, and the margins hold the words players say.</span></p></li>
   </ul>
@@ -104,11 +104,11 @@
        its stills as the chapter nears, as it does every picture -->
   <ul class="stills" id="gallery" aria-hidden="true">
     <li data-view="board-closed"><img src="img/board-closed.jpg" alt="The case shut" loading="lazy" data-render="board-closed"><p>Shut, with the whole army inside</p></li>
-    <li data-view="board-open"><img src="img/board-open.jpg" alt="The case open with the pieces in their wells" loading="lazy" data-render="board-open"><p>Open, every piece in its well</p></li>
-    <li data-view="board-play"><img src="img/board-play.jpg" alt="The board set up for a game" loading="lazy" data-render="board-play"><p>Set up for a game</p></li>
-    <li data-view="board-tray-lineage"><img src="img/board-tray-lineage.jpg" alt="The lineage on the well floors" loading="lazy" data-render="board-tray-lineage"><p>Each well shows where its character came from</p></li>
+    <li data-view="board-open"><img src="img/board-open.jpg" alt="The case open with the pieces in their wells" loading="lazy" data-render="board-open" data-stand="board-open"><p>Open, every piece in its well</p></li>
+    <li data-view="board-play"><img src="img/board-play.jpg" alt="The board set up for a game" loading="lazy" data-render="board-play" data-stand="board-play"><p>Set up for a game</p></li>
+    <li data-view="board-tray-lineage"><img src="img/board-tray-lineage.jpg" alt="The lineage on the well floors" loading="lazy" data-render="board-tray-lineage" data-stand="board-tray-lineage"><p>Each well shows where its character came from</p></li>
     <li data-view="board-lid-guide"><img src="img/board-lid-guide.jpg" alt="The move guide inside the lid" loading="lazy" data-render="board-lid-guide"><p>The move guide inside the lid</p></li>
-    <li data-view="pieces-tops"><img src="img/pieces-tops.jpg" alt="All fourteen tops" loading="lazy" data-render="pieces-tops"><p>Fourteen tops in ancient script</p></li>
+    <li data-view="pieces-tops"><img src="img/pieces-tops.jpg" alt="All fourteen tops" loading="lazy" data-render="pieces-tops" data-stand="pieces-tops"><p>Fourteen tops in ancient script</p></li>
     <li data-view="pieces-undersides"><img src="img/pieces-undersides.jpg" alt="The coin-style sayings underneath" loading="lazy" data-render="pieces-undersides"><p>Sayings underneath, like coins</p></li>
   </ul>
 
@@ -146,10 +146,16 @@ let at = 0, opener = null;
 function show(i) {
   at = (i + frames.length) % frames.length;
   const li = frames[at], img = li.querySelector("img");
+  // the viewer's stills lie out of sight at the chapter's foot: this one and the ones beside it are asked for now, each
+  // made next (js/renders.js recolors one, js/standins.js draws a stand-in), not when a scroll reaches the foot
+  for (const d of [0, 1, -1]) frames[(at + d + frames.length) % frames.length].querySelector("img").dispatchEvent(new CustomEvent("xq:want", { bubbles: true }));
+  // for a reader whose design picks another set of tops, a still with a top in sight is its stand-in (js/standins.js):
+  // gray until it's in (data-standing)
+  const stand = "standing" in img.dataset || (!!img.dataset.stand && img.src.startsWith("blob:"));
   // in the reader's design, whichever copy of this still js/renders.js has recolored (a close look, a print's object)
-  const shot = [...document.querySelectorAll(`img[data-render="${li.dataset.view}"]`)].find(i => i.src.startsWith("blob:")) || img;
+  const shot = stand ? img : [...document.querySelectorAll(`img[data-render="${li.dataset.view}"]`)].find(i => i.src.startsWith("blob:")) || img;
   viewer.querySelector("img").src = shot.currentSrc || shot.src; viewer.querySelector("img").alt = img.alt;
-  viewer.classList.toggle("pending", designed() && !shot.src.startsWith("blob:"));
+  viewer.classList.toggle("pending", stand ? "standing" in img.dataset : designed() && !shot.src.startsWith("blob:"));
   viewer.querySelector("p").textContent = li.querySelector("p").textContent;
   viewer.querySelector(".v-at").textContent = `${at + 1} / ${frames.length}`;
 }
@@ -175,13 +181,16 @@ viewer.addEventListener("pointerup", e => {
   x0 = null;
 });
 viewer.addEventListener("close", () => { if (opener && document.contains(opener)) opener.focus(); });
+// the still shown made in the reader's design while the viewer shows it (or given back): shown again
+const made = new MutationObserver(() => { if (viewer.open) show(at); });
+frames.forEach(f => made.observe(f.querySelector("img"), { attributes: true, attributeFilter: ["src", "data-standing"] }));
 
 }
 </script>
-<script type="module" src="js/story.js?v=e951c032b9"></script>
+<script type="module" src="js/story.js?v=1a8ff1da86"></script>
 <script src="js/rail.js?v=406497178b" defer></script>
-<script src="js/terms.js?v=5f13e697ea" defer></script>
+<script src="js/terms.js?v=c8f7ea78ad" defer></script>
 <script type="module" src="js/charcard.js?v=abd02e7a3e"></script>
-<script type="module" src="js/build.js?v=9ccb4f89e4"></script>
+<script type="module" src="js/build.js?v=0422a2b1e9"></script>
 </body>
 </html>

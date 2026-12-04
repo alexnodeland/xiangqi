@@ -1,5 +1,5 @@
 {
- "_about": "Every surface of the site that draws the set, a piece, a top or the board: its page, what it draws, and how each setting of the reader's design (localStorage xq-studio, read only through docs/js/saved.js) reaches it. is: yes (by: the mechanism tests/design-everywhere.test.mjs checks in its files), by design, not seen (with why), or still (a pre-rendered picture that can't show another set of tops, with what it would take). entries: the drawing entry points tests/design-everywhere.test.mjs finds in the site's scripts and pages; every one must be listed here, so a new surface fails `just check` until it is registered. before: what the surface showed before 2026-12-04 (main 975ae3ca). src/design_check.py checks each in a browser.",
+ "_about": "Every surface of the site that draws the set, a piece, a top or the board: its page, what it draws, and how each setting of the reader's design (localStorage xq-studio, read only through docs/js/saved.js) reaches it. is: yes (by: the mechanism tests/design-everywhere.test.mjs checks in its files), by design, not seen (with why), or still (a pre-rendered picture that can't show another set of tops, with what it would take). entries: the drawing entry points tests/design-everywhere.test.mjs finds in the site's scripts and pages; every one must be listed here, so a new surface fails `just check` until it is registered. topless: on a row whose tops are by stand-ins (js/standins.js), each still on its pages with no top in sight, and why. before: what the surface showed before 2026-12-04 (main 975ae3ca). src/design_check.py checks each in a browser.",
  "surfaces": [
   {
    "surface": "home: the stills (the story's stages)",
@@ -199,6 +199,32 @@
     "colors": "yes",
     "off": "not seen",
     "tops": "gap (the piece and its Top line)"
+   }
+  },
+  {
+   "surface": "Learn: a piece's story",
+   "page": "learn-pieces.html",
+   "draws": "the story of a piece's character, in words, on its card under the Top line (no picture of the set)",
+   "files": [
+    "docs/learn-pieces.html"
+   ],
+   "entries": [],
+   "colors": {
+    "is": "not seen",
+    "why": "words, with no picture of the set: nothing in a color the design chooses"
+   },
+   "off": {
+    "is": "not seen",
+    "why": "words, with no picture of the set: no inscription in sight"
+   },
+   "tops": {
+    "is": "by design",
+    "why": "the story is the character's own history, from its oldest forms, which the set teaches whatever a design prints on its top; the card's Top line, just above it, already names what the top carries in the reader's set (Alex, 2026-12-04: the stories stay as they are)"
+   },
+   "before": {
+    "colors": "not seen",
+    "off": "not seen",
+    "tops": "by design"
    }
   },
   {
@@ -663,15 +689,22 @@
   {
    "surface": "Build: the print cards",
    "page": "print.html",
-   "draws": "the five prints as stills (img/obj/, render/objects.py)",
+   "draws": "the five prints as stills (img/obj/, render/objects.py); for a reader with another set of tops, the three with a top in sight as live stand-ins (js/standins.js)",
    "files": [
     "docs/print.html",
-    "docs/js/renders.js"
+    "docs/js/renders.js",
+    "docs/js/standins.js",
+    "docs/js/loops.js",
+    "docs/js/build.js"
    ],
    "entries": [
     [
      "docs/print.html",
      "still"
+    ],
+    [
+     "docs/js/standins.js",
+     "stand"
     ]
    ],
    "colors": {
@@ -683,13 +716,17 @@
     "by": "renders"
    },
    "tops": {
-    "is": "still",
-    "why": "a Blender still (Cycles), rendered with the oldest tops; it shows another set only once rendered again in each (render/passes.py per set, about 30 MB and hours of Cycles) or replaced by the live renderer's own still, as the story's and the case's loops are (src/story_posters.py --tops)"
+    "is": "yes",
+    "by": "stand-ins"
    },
    "before": {
     "colors": "yes",
     "off": "yes",
     "tops": "still"
+   },
+   "topless": {
+    "obj-hinge-coupon": "the hinge test: a part of the board, no piece",
+    "obj-board-closed": "the case shut: its faces are the case's outside"
    }
   },
   {
@@ -840,14 +877,21 @@
   {
    "surface": "Build: the case's pictures (loupes, gallery, the turning piece)",
    "page": "build-case.html",
-   "draws": "Blender stills of the case and the pieces, and the black chariot turning",
+   "draws": "Blender stills of the case and the pieces (the loupes, Up close, the viewer's), and the black chariot turning; for a reader with another set of tops, those with a top in sight as live stand-ins (js/standins.js), the turning piece live in the set",
    "files": [
     "docs/build-case.html",
-    "docs/js/renders.js"
+    "docs/js/renders.js",
+    "docs/js/standins.js",
+    "docs/js/loops.js",
+    "docs/js/build.js"
    ],
    "entries": [
     [
      "docs/js/renders.js",
+     "stand"
+    ],
+    [
+     "docs/js/standins.js",
      "stand"
     ]
    ],
@@ -860,13 +904,22 @@
     "by": "renders"
    },
    "tops": {
-    "is": "still",
-    "why": "a Blender still (Cycles), rendered with the oldest tops; it shows another set only once rendered again in each (render/passes.py per set, about 30 MB and hours of Cycles) or replaced by the live renderer's own still, as the story's and the case's loops are (src/story_posters.py --tops); the turning piece plays live in the set for a reader with colors of their own"
+    "is": "yes",
+    "by": "stand-ins"
    },
    "before": {
     "colors": "washed (a saturated or dark filament lifted toward white: Cinnabar's case a pale coral)",
     "off": "yes",
     "tops": "still"
+   },
+   "topless": {
+    "obj-fold": "the case folding shut, its pieces upside down in their wells (src/story_posters.py TOPLESS)",
+    "board-tray-lineage": "its loupe's crop: red's bare wells and their lineage (the viewer's copy, whole, with black's pieces in their wells, is a stand-in)",
+    "board-lid-guide": "the lid's move guide: no piece, and the guide's tops are what it teaches",
+    "board-closed": "the case shut: its faces are the case's outside",
+    "pieces-undersides": "the pieces turned over: their sayings, no top",
+    "anatomy-bottom": "the chariot's underside: its saying, no top",
+    "anatomy-board": "the board's face: a palace and the file numbers, no piece"
    }
   },
   {
