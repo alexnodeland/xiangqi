@@ -487,6 +487,13 @@ def test_rules_card_prints_on_a6_and_is_linked():
     css = (DOCS / "css" / "card.css").read_text(encoding="utf-8")
     assert "@page{size:105mm 148mm;margin:0}" in css and "width:98mm;height:140mm" in css
     assert 'href="rules-card.html"' in (DOCS / "print.html").read_text(encoding="utf-8")
+    # an A6 page is 105 mm (about 397 px) wide, so a width query for a phone's screen would print too: its padding and
+    # the talk's Chinese on lines of their own ran the back's address past its card (1 px in Chromium, 2 in WebKit,
+    # 2026-12-04). Every width query on the card is the screen's
+    plain = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    for q in re.findall(r"@media([^{]*)\{", plain):
+        if "width" in q:
+            assert q.strip().startswith("screen and"), "card.css: a width query that would print: @media" + q
 
 
 def test_old_learn_links_reach_their_chapter():
