@@ -21,13 +21,13 @@
 //   their one tab stop.
 // design.js loads only when it is needed: a design saved whose look isn't cached yet, or the look opened (or about to
 // be: a hand over the chip, or the keyboard on it); js/mydesigns.js with the look.
-import { onChange, onDesigns, read, readerSet, wanted } from "./saved.js?v=df4f6886ec";
+import { onChange, onDesigns, read, readerSet, wanted } from "./saved.js?v=894c2ce2c0";
 
 const T = window.XQ_T || {}, t = s => T[s] || s;
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: the system's mode, no design */ }
 const root = document.documentElement, bar = document.querySelector(".site-nav");
-const design = () => import("./design.js?v=c3d739413e");
+const design = () => import("./design.js?v=173ad6c317");
 const PHONE = matchMedia("(max-width: 640px)");
 
 // --- the mode ------------------------------------------------------------------------------------------------------
@@ -212,7 +212,7 @@ if (wanted()) design().then(D => D.start()).catch(() => {});
 // --- the set on the reader's tops: js/piece.js turns every piece's glyph on the page to it (the markup's too: the look
 // chip's generals) and follows it. Loaded here, on every page, only for a set other than the oldest (the head script
 // marks it on the root) or once a design saved in another tab carries one; every page that draws a piece loads it anyway
-const followTops = () => import("./piece.js?v=aa2bac691e").catch(() => {});
+const followTops = () => import("./piece.js?v=23684cc1ed").catch(() => {});
 if (root.dataset.tops) followTops();
 else {
   const tops = onChange(() => { if (readerSet() !== "oldest") { removeEventListener("storage", tops); followTops(); } });
@@ -233,7 +233,7 @@ const COG = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10"
 const stored = () => read().text || "";
 
 let D = null, M = null, data = null;
-const ready = () => data || (data = Promise.all([design(), import("./mydesigns.js?v=018e74ba0a")])
+const ready = () => data || (data = Promise.all([design(), import("./mydesigns.js?v=ebb8b75194")])
   .then(async ([d, m]) => { D = d; M = m; await d.load(); return d.state; }));
 const words = { mine: t("My design"), shared: t("Shared design"), theme: themeName };
 /** Where the site is among the colorways: {list (the reader's designs, as the look shows them), names, key (the one
@@ -243,8 +243,10 @@ async function where() {
   const names = M.shownNames(list, e => M.givenName(e, s.studio, s.catalogue, words));
   const key = w.kind === "saved" ? "my:" + w.id : w.kind === "theme" ? w.id : "custom";
   const name = w.kind === "saved" ? names.get(w.id) : w.kind === "theme" ? themeName(s.studio.themes.find(th => th.id === w.id)) : t("Custom");
-  return { s, list, names, key, name, custom: M.customText(list, s.studio, s.catalogue) };
+  return { s, list, names, key, name, custom: M.customText(list, s.studio, s.catalogue), modified: !!list.modified };
 }
+// unsaved changes to the design you're on (Unsaved changes first, js/mydesigns.js): a quiet dot after its name, said
+const DOT = () => `<span class="cw-dot"><span class="sr">${esc(t("unsaved changes"))}</span></span>`;
 /** Name the chip for the colorway shown, once the studio's data is in (it never loads only for this). */
 const named = () => { if (data) where().then(c => { wayName = c.name; name(); }).catch(() => {}); else if (wayName) { wayName = ""; name(); } };
 
@@ -257,11 +259,13 @@ async function fill(list) {
   const item = (key, m, label, { cog = null, first = false } = {}) => {
     const on = key === c.key;
     return `<div class="cw-row${first ? " cw-mine" : ""}"><button type="button" role="radio" class="cw-pick" data-way="${esc(key)}" aria-checked="${on}" tabindex="${on ? 0 : -1}">` +
-      `<span class="sw-at${on ? " pm" : ""}">${swatch(m)}</span><span class="cw-n">${esc(label)}</span></button>` +
+      `<span class="sw-at${on ? " pm" : ""}">${swatch(m)}</span><span class="cw-n">${esc(label)}</span>${on && c.modified && key.startsWith("my:") ? DOT() : ""}</button>` +
       (cog ? `<a class="cw-cog" href="${esc(cog)}" tabindex="${on ? 0 : -1}" aria-label="${esc(fillIn(t("Edit {name} on the Design page"), { name: label }))}">${COG}</a>` : "") + "</div>";
   };
   let html = s.studio.themes.map(th => item(th.id, mats(th), themeName(th))).join("");
-  html += c.list.list.map((e, i) => item("my:" + e.id, ofText(e.text), c.names.get(e.id), { cog: M.studioAt("", e.text, e.id), first: i === 0 })).join("");
+  // (each of yours as saved; the one you're on as shown, its unsaved changes and all)
+  html += c.list.list.map((e, i) => item("my:" + e.id, ofText(e.id === c.list.on ? stored() : e.text), c.names.get(e.id),
+    { cog: M.studioAt("", e.text, e.id), first: i === 0 })).join("");
   if (c.custom) html += item("custom", ofText(c.custom), t("Custom"), { cog: M.studioAt("", c.custom, "custom"), first: !c.list.list.length });
   list.innerHTML = html;
   // (My designs full: Custom, named, can't be kept; the look says so once it is tried)
@@ -277,21 +281,31 @@ async function mark(list) {
   const c = await where(), picks = [...list.querySelectorAll(".cw-pick")];
   const want = [...c.list.list.map(e => "my:" + e.id), ...(c.custom ? ["custom"] : [])].join(" ");
   const have = picks.map(b => b.dataset.way).filter(k => k.startsWith("my:") || k === "custom").join(" ");
-  if (want !== have || !picks.some(b => b.dataset.way === c.key)) return fill(list);
+  // (drawn again when the list or the unsaved changes differ: the dot, and the swatch of the one you're on)
+  const dotted = (list.querySelector(".cw-dot") || {}).parentNode?.dataset?.way || "", dotNow = c.modified ? c.key : "";
+  if (want !== have || !picks.some(b => b.dataset.way === c.key) || dotted !== dotNow) return fill(list);
   for (const b of picks) {
     const on = b.dataset.way === c.key, label = b.dataset.way.startsWith("my:") ? c.names.get(b.dataset.way.slice(3)) : null;
     b.setAttribute("aria-checked", String(on));
     b.querySelector(".sw-at").classList.toggle("pm", on);
     if (label && b.querySelector(".cw-n").textContent !== label) b.querySelector(".cw-n").textContent = label;
+    // (the one you're on with unsaved changes: its picture as shown, changes and all)
+    if (on && c.modified) b.querySelector(".sw-at").innerHTML = swatch(D.materials(D.parse(stored(), c.s.studio, c.s.catalogue), c.s.catalogue));
     const cog = b.parentNode.querySelector(".cw-cog");
     if (cog) cog.tabIndex = on ? 0 : -1;
   }
   named();
 }
 
-/** Another colorway: the one you were on left as it was (Custom kept while another shows), then the one chosen. */
-async function choose(key) {
+/** Another colorway: the one you were on left as it was (Custom kept while another shows), then the one chosen. With
+ * unsaved changes to one of yours, the look asks first, compactly, under the colorway pressed: Save (kept in it, then
+ * on), Discard (on, as saved), Cancel. */
+async function choose(key, b) {
   const s = await ready();
+  if (M.mine(M.designs(), s.studio, s.catalogue).modified && b) return asking(b, async how => {
+    if (how === "save") { const st = M.mine(M.designs(), s.studio, s.catalogue), n = M.saved(st, stored()); if (n) D.keepDesigns(n); }
+    if (how !== "cancel") await choose(key);
+  });
   await M.go((st, before) => {
     if (key === "custom") return read().own ? { state: st, text: read().own } : null;
     if (key.startsWith("my:")) return M.choose(st, key.slice(3));
@@ -299,6 +313,21 @@ async function choose(key) {
     return th ? { state: st, text: D.withTheme(stored(), th) } : null;
   });
   await Promise.all([...document.querySelectorAll(".look-ways")].map(mark));
+}
+
+/** The look's question before leaving unsaved changes: a strip under the colorway pressed, Save, Discard, Cancel (the
+ * first focused; Escape is Cancel). answer(how) goes on. */
+function asking(b, answer) {
+  const row = b.closest(".cw-row"), list = row.parentNode;
+  list.querySelector(".cw-ask")?.remove();
+  row.insertAdjacentHTML("afterend", `<div class="cw-ask" role="group" aria-label="${esc(t("Your changes aren't saved."))}">` +
+    `<span class="cw-askq">${esc(t("Your changes aren't saved."))}</span><span class="cw-askb"><button type="button" data-how="save">${esc(t("Save"))}</button>` +
+    `<button type="button" data-how="discard">${esc(t("Discard"))}</button><button type="button" data-how="cancel">${esc(t("Cancel"))}</button></span></div>`);
+  const strip = row.nextElementSibling, done = how => { strip.remove(); answer(how); if (how === "cancel") b.parentNode && list.querySelector('.cw-pick[aria-checked="true"]')?.focus(); };
+  strip.addEventListener("click", e => { const h = e.target.closest("button[data-how]"); if (h) done(h.dataset.how); });
+  strip.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done("cancel"); } });
+  strip.scrollIntoView({ block: "nearest" });
+  strip.querySelector("button").focus({ preventScroll: true });
 }
 
 /** The checked design's name, changed in place: an input where the name was (Enter or leaving it keeps the name; Escape
@@ -371,11 +400,29 @@ if (look) {
     if (m) { if (m.dataset.mode !== shown()) turn(m.dataset.mode); return; }
     const b = e.target.closest("button.cw-pick");
     if (!b) return;
-    if (b.getAttribute("aria-checked") !== "true") choose(b.dataset.way).catch(() => {});
+    if (b.getAttribute("aria-checked") !== "true") choose(b.dataset.way, b).catch(() => {});
     else naming(b);  // the checked one: its name to change, its input focused in this tap
   });
   // a cog is a way out, to the Design page at that design (on the Design page itself, its address): the look shuts
-  ways.addEventListener("click", e => { if (e.target.closest(".cw-cog")) shut(false); });
+  // (the cog of another design, with unsaved changes to the one you're on, asks first, as choosing it does: Save keeps
+  // them, Discard shows the one you're on as saved, then the Design page; the cog of the one you're on keeps them)
+  ways.addEventListener("click", e => {
+    const cog = e.target.closest(".cw-cog");
+    if (!cog) return;
+    const b = cog.closest(".cw-row").querySelector(".cw-pick"), href = cog.href;
+    if (M && D && D.state.studio && b.getAttribute("aria-checked") !== "true" && M.mine(M.designs(), D.state.studio, D.state.catalogue).modified) {
+      e.preventDefault();
+      return asking(b, async how => {
+        if (how === "cancel") return;
+        const st = M.mine(M.designs(), D.state.studio, D.state.catalogue);
+        if (how === "save") { const n = M.saved(st, stored()); if (n) D.keepDesigns(n); }
+        else { const r = M.revert(st); if (r) await D.showDesigns(r.state, r.text); }
+        shut(false);
+        location.href = href;
+      });
+    }
+    shut(false);
+  });
   look.addEventListener("toggle", () => {
     if (!look.open) return;
     name();

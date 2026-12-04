@@ -20,7 +20,7 @@
 
 // the store's keys, and its reading, are js/saved.js's: the one place the site reads the design; this module writes it
 // (save(), applyDesign(), and the reader's list of designs: keepDesigns()) and shows it
-import { DESIGNS, LOOK, ORIGINAL, OWN, STORE, cachedLook as cached, keyOf, onChange, read, topsOf } from "./saved.js?v=df4f6886ec";
+import { DESIGNS, LOOK, ORIGINAL, OWN, STORE, cachedLook as cached, keyOf, onChange, read, topsOf } from "./saved.js?v=894c2ce2c0";
 export { DESIGNS, LOOK, ORIGINAL, OWN, STORE, keyOf };
 export const VERSION = 3;  // of the cached look; a different one is computed afresh (2: the chrome, the mode; 3: running text and watermarks)
 // The version before, still painted at first paint (its colors are near enough), its two missing tokens filled from what
@@ -659,7 +659,7 @@ export async function applyDesign(stored) {
  * which of the reader's designs it is. Returns false when the store can't keep it (private mode, full).
  */
 export function keepDesigns(s) {
-  const text = JSON.stringify({ v: 1, on: s.on ?? null, list: s.list.map(e => ({ id: e.id, name: e.name ?? null, text: keyOf(e.text),
+  const text = JSON.stringify({ v: 2, on: s.on ?? null, list: s.list.map(e => ({ id: e.id, name: e.name ?? null, text: keyOf(e.text),
     ...(e.link ? { link: true } : {}) })) });
   try { localStorage.setItem(DESIGNS, text); } catch (e) { return false; }
   window.dispatchEvent(new StorageEvent("storage", { key: DESIGNS, newValue: text }));

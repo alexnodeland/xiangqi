@@ -7,10 +7,10 @@
 // Every word goes through t() with a literal string (tests/moves.test.mjs checks each has its translation); what a
 // character says is the play page's own wording (play.js gloss()), word for word, with the reader sitting at red
 // (tests/lessons.test.mjs checks the words are still play.js's).
-import * as TM from "./try-moves.js?v=3bcc96e865";
+import * as TM from "./try-moves.js?v=66e967c6d7";
 import { EXAMPLES, VALUE, example, opening, record, tipBoard, track } from "./lessons.js?v=ea7c7d82be";
 // a run of characters in an English sentence, in its own lang, so it keeps whole (as every sentence of the data is set)
-import { zhRuns } from "./charcard.js?v=f0771d961d";
+import { zhRuns } from "./charcard.js?v=a119cce5a1";
 
 const { ROOT, LANG, EN, NUM, NAME, REDUCE, t, fill, esc, X, Y, grid, arrow, MARK } = TM;
 const HANS = LANG === "zh-Hans", ZH = HANS ? "zh-Hans" : "zh-Hant";
@@ -227,7 +227,7 @@ let lessons = null, held = null, showing = null, op = null;
 // one shows where it can go and how the others answer it, a tap keeps it, a hold opens its card; the card's words load
 // with the first card opened. Each position drawn is handed to it (sbDraw), the last one again once it has loaded
 let guide = null, pieces = null, drawn = null;
-if (sb) import("./board-ui.js?v=8a47750d25").then(m => {
+if (sb) import("./board-ui.js?v=22c97ff842").then(m => {
   pieces = m.inspect(sb.querySelector(".sb-field"), { name: sb.querySelector(".sb-pc"), box: sb,
     load: () => (guide || (guide = json("move-guide.json").catch(e => { guide = null; throw e; }))).then(g => ({ data, guide: g })) });
   if (drawn) pieces.set(drawn);

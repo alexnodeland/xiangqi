@@ -6,9 +6,9 @@
 // named in pyproject.toml). Nothing leaves the browser.
 // Pure but for the fetches, which a caller can hand in (tests/build-downloads.test.mjs runs it in node).
 import { rewrite3mf } from "./threemf.js?v=81b86e0bee";
-import { parse, testSlots } from "./design.js?v=c3d739413e";
+import { parse, testSlots } from "./design.js?v=173ad6c317";
 import { swaps } from "./tops.js?v=3d71b2372b";
-import { topsOf } from "./saved.js?v=df4f6886ec";
+import { topsOf } from "./saved.js?v=894c2ce2c0";
 
 // the five prints a design remakes: each print's file, threemf.js's kind of file, and the studio's group whose colors
 // it prints in. The two tests: the hinge test is a piece of the board, its parts in the board's slots (case, face,

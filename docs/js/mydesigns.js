@@ -6,13 +6,16 @@
 // link's), which "xq-own" holds while another shows so the look chip's Custom brings it back.
 // - Showing another whole design (a theme, Start over, another of the reader's, Custom, a link) never writes over one of
 //   the reader's: the list stops naming the one you were on first (leave()), so it keeps what it was.
-// - A change made in the studio to a part (a color, an inscription, the tops) changes the design you're on: kept in it
-//   when it is one of yours (designs() reads it from "xq-studio"); Custom otherwise, until you keep it.
+// - Unsaved changes first (Alex, 2026-12-04): a change made in the studio to a part (a color, an inscription, the tops)
+//   of one of yours shows at once, everywhere, and leaves that design as saved until Save (Revert puts it back on show;
+//   Save a copy keeps the changed one as a new design). It is marked, on Design and in the look chip, and survives a
+//   reload or another tab (it is the design the site shows; designs() says modified). Showing another whole design with
+//   changes unsaved asks first, in the page: Save, Discard or Cancel (guard()). On a theme, a change makes Custom.
 // - A link that is one of the reader's shows that one; any other shows as Custom, with Save to My designs.
 // The model is pure and tested in node (tests/mydesigns.test.mjs); start() is the Design page's list, beside the link
 // line under the stage; the look chip (js/bar.js) lists the same designs among the colorways.
-import * as D from "./design.js?v=c3d739413e";
-import { MAX_DESIGNS, NAME_MAX, cleanName, designs, keyOf, onChange, onDesigns, read, topsOf } from "./saved.js?v=df4f6886ec";
+import * as D from "./design.js?v=173ad6c317";
+import { MAX_DESIGNS, NAME_MAX, cleanName, designs, keyOf, onChange, onDesigns, read, topsOf } from "./saved.js?v=894c2ce2c0";
 export { MAX_DESIGNS, NAME_MAX, cleanName, designs };
 
 // --- the model --------------------------------------------------------------------------------------------------------
@@ -57,10 +60,20 @@ export function unique(s, name) {
   for (let k = 2; ; k++) if (!taken.has(`${stem} ${k}`)) return `${stem} ${k}`;
 }
 /** A copy of a design, right after it, and the one you're on: a name the reader gave, numbered; none, none (the site
- * numbers the names it gives). Null when the list is full. */
-export function copy(s, id) {
+ * numbers the names it gives). Its design is `text` (the one shown, its unsaved changes and all), else the saved one;
+ * the original keeps what it was saved as. Null when the list is full. */
+export function copy(s, id, text = null) {
   const e = s.list.find(x => x.id === id);
-  return e ? keep(s, e.text, { name: e.name ? unique(s, e.name) : null, link: e.link, after: id }) : null;
+  return e ? keep(s, text || e.text, { name: e.name ? unique(s, e.name) : null, link: e.link, after: id }) : null;
+}
+/** Save: the design shown (`text`, its changes) kept in the one you're on; null when you're on none. */
+export function saved(s, text) {
+  return s.on && at(s, s.on) >= 0 ? { ...s, list: s.list.map(e => e.id === s.on ? { ...e, text: keyOf(text) } : e) } : null;
+}
+/** Revert: the one you're on as it was saved, to show again ({state, text}); null when you're on none. */
+export function revert(s) {
+  const e = s.on && s.list.find(x => x.id === s.on);
+  return e ? { state: s, text: e.text } : null;
 }
 /**
  * A design deleted: {state, text}. Deleting the one you're on moves you to its neighbor (the next, else the one before)
@@ -89,7 +102,7 @@ export function exact(text, studio, catalogue) {
 /** The list as the site shows it: before it is kept, the reader's one design (designs()' "1") only when it is their own,
  * not just a theme (the studio saves its first theme the moment it opens). */
 export const mine = (s, studio, catalogue) =>
-  !s.kept && s.list.length && exact(s.list[0].text, studio, catalogue) ? { on: null, list: [], kept: false } : s;
+  !s.kept && s.list.length && exact(s.list[0].text, studio, catalogue) ? { on: null, list: [], kept: false, modified: false } : s;
 /** What the site shows (text): {kind: "saved", id} one of the reader's; {kind: "theme", id} one of the studio's themes'
  * colors (as the look chip marks a colorway); {kind: "custom"} any other. */
 export function where(s, text, studio, catalogue) {
@@ -98,9 +111,11 @@ export function where(s, text, studio, catalogue) {
   return th ? { kind: "theme", id: th } : { kind: "custom" };
 }
 /** Before the site shows another whole design: {state: the list naming none, own: the design shown when it is Custom
- * (kept as "xq-own" while another shows), else null}. */
-export function leave(s, text, studio, catalogue) {
-  return { state: { ...s, on: null }, own: text && where(s, text, studio, catalogue).kind === "custom" ? keyOf(text) : null };
+ * (kept as "xq-own" while another shows), else null}. With keepChanges, one of yours with unsaved changes is kept as
+ * Custom too (a link arriving asks nothing, and loses nothing); otherwise its changes were saved or discarded first. */
+export function leave(s, text, studio, catalogue, keepChanges = false) {
+  const custom = where(s, text || "", studio, catalogue).kind === "custom";
+  return { state: { ...s, on: null }, own: text && (custom || (keepChanges && s.modified)) ? keyOf(text) : null };
 }
 /** The name the site gives an entry the reader hasn't named: its theme's when it is exactly a theme, else words.mine
  * ("My design"), or words.shared ("Shared design") for one first kept from a link. */
@@ -123,6 +138,9 @@ export function shownNames(s, given) {
 /** The Design page at one design, for a cog (js/bar.js): its link, and the entry it is (#…&my=<id>; the studio reads it
  * and leaves it off the address). */
 export const studioAt = (root, text, id = null) => `${root}studio.html#${keyOf(text)}${id ? `&my=${encodeURIComponent(id)}` : ""}`;
+/** Whether an address is the cog of the design you're on (its my= names it): the Design page opens on it as shown, its
+ * unsaved changes and all, never its saved text over them. */
+export const cogOnShown = (hash, s = designs()) => { const id = linkOf(hash)[1]; return !!id && id !== "custom" && s.on === id; };
 /** A link's text and the entry it names: [text without my=, id or null]. */
 export function linkOf(hash) {
   const parts = String(hash || "").replace(/^#/, "").split("&"), my = parts.find(p => p.startsWith("my="));
@@ -131,11 +149,12 @@ export function linkOf(hash) {
 
 // --- writing: the list first, then the design --------------------------------------------------------------------------
 
-/** Show another whole design: the one you were on left as it was (Custom kept as "xq-own"), then `next(state)` ({state,
- * text}) shown, the list first. */
-export async function go(next) {
+/** Show another whole design: the one you were on left as it was saved (Custom kept as "xq-own"; unsaved changes too,
+ * with keepChanges), then `next(state)` ({state, text}) shown, the list first. Unsaved changes are the caller's to ask
+ * about first (guard()). */
+export async function go(next, keepChanges = false) {
   await D.load();
-  const { studio, catalogue } = D.state, s = mine(designs(), studio, catalogue), l = leave(s, read().text, studio, catalogue);
+  const { studio, catalogue } = D.state, s = mine(designs(), studio, catalogue), l = leave(s, read().text, studio, catalogue, keepChanges);
   const r = next(l.state, s);
   if (!r) return null;
   if (l.own && keyOf(r.text) !== l.own) D.keepOwn(l.own);
@@ -170,6 +189,9 @@ export function swatch(text, studio, catalogue) {
 }
 
 let els = null, mode = "acts";  // the panel's foot: its actions, the rename form, or the question before a delete
+let asking = null;  // what waits on the question before leaving unsaved changes (guard())
+// the quiet mark of unsaved changes: a dot after the name, said as words to a screen reader
+const DOT = () => `<span class="mddot"><span class="sr">${o.esc(o.t("unsaved changes"))}</span></span>`;
 function render() {
   if (!o) return;
   const s = now(), cur = read().text || "", w = where(s, cur, o.studio, o.catalogue), names = shownNames(s, e => givenName(e, o.studio, o.catalogue, words()));
@@ -177,11 +199,14 @@ function render() {
   const th = w.kind === "theme" && o.studio.themes.find(x => x.id === w.id);
   els.sw.innerHTML = swatch(cur, o.studio, o.catalogue);
   els.name.textContent = w.kind === "saved" ? names.get(w.id) : th ? o.themeName(th) : o.t("Custom");
+  els.dot.hidden = !s.modified;
   // the list: a radio group of pictures (its arrows below, as the look's colorways have theirs), your designs, then Custom
   const focused = els.list.contains(document.activeElement) && document.activeElement.dataset.id;
   const row = (id, text, name, on) => `<button type="button" role="radio" class="cw-pick md-pick" data-id="${o.esc(id)}" aria-checked="${on}" tabindex="${on ? 0 : -1}">` +
-    `<span class="sw-at${on ? " pm" : ""}">${swatch(text, o.studio, o.catalogue)}</span><span class="md-n">${o.esc(name)}</span></button>`;
-  els.list.innerHTML = s.list.map(e => row(e.id, e.text, names.get(e.id), e.id === s.on)).join("") +
+    `<span class="sw-at${on ? " pm" : ""}">${swatch(text, o.studio, o.catalogue)}</span><span class="md-n">${o.esc(name)}</span>` +
+    `${on && s.modified && id !== "custom" ? DOT() : ""}</button>`;
+  // (each of yours as saved; the one you're on as shown, its unsaved changes and all)
+  els.list.innerHTML = s.list.map(e => row(e.id, e.id === s.on ? cur : e.text, names.get(e.id), e.id === s.on)).join("") +
     (custom ? row("custom", custom, o.t("Custom"), w.kind === "custom") : "");
   els.list.hidden = !els.list.firstChild;
   if (!els.list.querySelector('[tabindex="0"]') && els.list.firstChild) els.list.firstChild.tabIndex = 0;
@@ -193,6 +218,10 @@ function render() {
   els.keep.classList.toggle("linked", fromLink);
   els.linkNote.hidden = !fromLink;
   els.acts.hidden = !saved || mode !== "acts";
+  els.edits.hidden = !saved || !s.modified || mode !== "acts";
+  // the question before leaving unsaved changes, in the sentence's place on the link line
+  els.keep.classList.toggle("asking", !!asking);
+  els.ask.hidden = !asking;
   els.linked.hidden = saved;
   els.form.hidden = mode !== "rename";
   els.sure.hidden = mode !== "delete";
@@ -208,9 +237,34 @@ function open(on) {
   els.btn.setAttribute("aria-expanded", String(on));
   mode = "acts";
   render();
-  if (on) (els.list.querySelector('[aria-checked="true"]') || els.list.querySelector("button") || els.close).focus({ preventScroll: true });
+  if (!on) return;
+  (els.list.querySelector('[aria-checked="true"]') || els.list.querySelector("button") || els.close).focus({ preventScroll: true });
+  els.pop.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });  // (a phone: under the button, brought into sight)
 }
 const shut = back => { if (els.pop.hidden) return; open(false); if (back) els.btn.focus({ preventScroll: true }); };
+
+/**
+ * Leaving the one you're on for another whole design (another of yours, Custom, a theme, Start over): with changes
+ * unsaved, the page asks first (Save, Discard, Cancel: the link line's, never a browser's dialog) and goes on with
+ * proceed() after Save or Discard; else at once.
+ */
+export function guard(proceed) {
+  if (!o || !now().modified) return proceed();
+  asking = proceed;
+  render();
+  els.ask.scrollIntoView({ block: "nearest" });
+  els.askSave.focus({ preventScroll: true });
+  // (a theme chosen by its arrows: the studio's radio group focuses the theme after choosing; the question keeps it)
+  requestAnimationFrame(() => { if (asking) els.askSave.focus({ preventScroll: true }); });
+}
+function answer(how) {
+  const proceed = asking;
+  asking = null;
+  if (how === "save") { const s = now(), n = saved(s, read().text || ""); if (n) D.keepDesigns(n); }
+  render();
+  if (how === "cancel") { (els.pop.hidden ? els.btn : els.list.querySelector('[aria-checked="true"]') || els.btn).focus({ preventScroll: true }); return; }
+  if (proceed) proceed();
+}
 
 /** Keep the design shown in My designs (one not kept: Custom, a theme, a link's), as the one you're on; then its name. */
 function keepShown() {
@@ -237,12 +291,33 @@ export function start(opts) {
   o = opts;
   // the reader's design before My designs, kept once as their first (unless it is just a theme): from here on a change
   // made to a theme's design is Custom, never a design of theirs nobody kept (designs() would read one in every time)
+  // (and a list of version 1, saved up to the design shown, written as version 2: from here on a change is unsaved)
   const s0 = designs();
-  if (!s0.kept) D.keepDesigns(mine(s0, o.studio, o.catalogue));
+  if (s0.kept !== true) D.keepDesigns(mine(s0, o.studio, o.catalogue));
   els = { keep: $("keep"), btn: $("mdBtn"), sw: $("mdSw"), name: $("mdName"), pop: $("mdPop"), list: $("mdList"), close: $("mdClose"),
     acts: $("mdActs"), copy: $("mdCopy"), del: $("mdDelete"), form: $("mdForm"), input: $("mdInput"), sure: $("mdSure"),
     sureQ: $("mdSureQ"), linked: $("mdLinked"), saveLink: $("mdSaveLink"), saveLinkRow: $("saveLink"), linkNote: $("keepLink"),
-    full: $("mdFull") };
+    full: $("mdFull"), dot: $("mdDot"), edits: $("mdEdits"), ask: $("keepAsk"), askSave: $("askSave") };
+  els.dot.innerHTML = DOT().replace(/^<span class="mddot">|<\/span>$/g, "");
+  $("askSave").addEventListener("click", () => answer("save"));
+  $("askDiscard").addEventListener("click", () => answer("discard"));
+  $("askCancel").addEventListener("click", () => answer("cancel"));
+  els.ask.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); answer("cancel"); } });
+  // Save: the changes kept in the one you're on; Revert: it shown again as saved
+  $("mdSave").addEventListener("click", () => {
+    const s = now(), n = saved(s, read().text || "");
+    if (!n || !D.keepDesigns(n)) return;
+    say(o.fill(o.t("Saved {name}."), { name: nameOf(n, n.on) }));
+    render();
+    $("mdRename").focus({ preventScroll: true });
+  });
+  $("mdRevert").addEventListener("click", async () => {
+    const r = revert(now());
+    if (!r) return;
+    await D.showDesigns(r.state, r.text);
+    render();
+    $("mdRename").focus({ preventScroll: true });
+  });
   const md = $("md");
   els.btn.addEventListener("click", () => open(els.pop.hidden));
   els.close.addEventListener("click", () => shut(true));
@@ -267,8 +342,10 @@ export function start(opts) {
     if (!b || b.getAttribute("aria-checked") === "true") return;
     mode = "acts";
     const id = b.dataset.id;
-    await go(s => id === "custom" ? { state: s, text: read().own } : choose(s, id));
-    render();
+    guard(async () => {
+      await go(s => id === "custom" ? { state: s, text: read().own } : choose(s, id));
+      render();
+    });
   });
   // its arrows: up and down (left and right) choose the next or the one before, Home and End the ends; one tab stop
   els.list.addEventListener("keydown", e => {
@@ -283,7 +360,7 @@ export function start(opts) {
   });
   $("mdRename").addEventListener("click", renaming);
   els.copy.addEventListener("click", () => {
-    const s = now(), n = s.on && copy(s, s.on);
+    const s = now(), n = s.on && copy(s, s.on, read().text);  // (the design shown, its changes too; the original as saved)
     if (!n) { if (full(s)) say(fullSaid()); return; }
     if (!D.keepDesigns(n)) return;
     say(o.fill(o.t("Saved as {name}."), { name: nameOf(n, n.on) }));
@@ -332,12 +409,14 @@ export function start(opts) {
  */
 export async function arriving(hash) {
   const [text, id] = linkOf(hash);
-  const r = await go(s => ({ state: arrive(s, text, id), text }));
+  // (a link asks nothing: unsaved changes to the one you were on are kept as Custom, never lost)
+  const r = await go(s => ({ state: arrive(s, text, id), text }), true);
   fromLink = !!r && !r.state.on && !id && where(r.state, text, o.studio, o.catalogue).kind === "custom";
   render();
 }
-/** Before the studio shows another whole design itself (a theme chosen, Start over): the one you were on left as it
- * was, the list naming none (the studio then writes the design). Custom is kept while another shows. */
+/** Before the studio shows another whole design itself (a theme chosen, Start over), once guard() has asked about
+ * unsaved changes: the one you were on left as saved, the list naming none (the studio then writes the design). Custom
+ * is kept while another shows. */
 export function leaving() {
   const s = mine(designs(), o.studio, o.catalogue), l = leave(s, read().text, o.studio, o.catalogue);
   if (!s.on && !l.own) return;

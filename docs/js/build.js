@@ -1,7 +1,7 @@
 // The Build pages (print.html, build-pauses.html, build-case.html: one chapter each, in Learn's pattern), what they
 // share, and the first chapter's downloads. Nothing here loads for a reader with no design: design.js (and the
 // remaking code after it) only once a design is kept in this browser (js/saved.js, the store's one reader, says so).
-import { read, readerSet } from "./saved.js?v=df4f6886ec";
+import { read, readerSet } from "./saved.js?v=894c2ce2c0";
 
 const web = typeof document !== "undefined";
 const T = (web && window.XQ_T) || {}, t = s => T[s] || s;  // see src/i18n.py
@@ -36,7 +36,7 @@ if (web && document.querySelector("[data-stand]")) {
   // each one's still as the page has it, before js/renders.js may recolor it: what a stand-in gives back
   document.querySelectorAll("[data-stand]").forEach(el => { if (!el.dataset.base) el.dataset.base = (el.tagName === "VIDEO" ? el.dataset.poster : el.getAttribute("src")) || ""; });
   // (one that can't load leaves every still as it is, never gray: css/build.css)
-  const stand = () => import("./standins.js?v=7a0c49e893").catch(e => {
+  const stand = () => import("./standins.js?v=f6f2b8a274").catch(e => {
     console.warn("stand-ins", e);
     document.querySelectorAll("[data-stand]").forEach(el => { el.dataset.ownTops = ""; });
   });
@@ -128,7 +128,7 @@ async function make(a, which) {
   label.textContent = t("Making the file…");
   said.textContent = "";
   try {
-    const { remake } = await import("./remake.js?v=ed46c00f2a");
+    const { remake } = await import("./remake.js?v=c3b0080194");
     const { bytes, name } = await remake(which, stored());
     const url = URL.createObjectURL(new Blob([bytes], { type: "model/3mf" }));
     const link = Object.assign(document.createElement("a"), { href: url, download: name });
@@ -148,7 +148,7 @@ async function make(a, which) {
 }
 
 if (list && stored()) {
-  import("./design.js?v=c3d739413e").then(m => {
+  import("./design.js?v=173ad6c317").then(m => {
     D = m;
     D.start();
     const go = () => D.load().then(show, () => {});

@@ -285,7 +285,13 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 .mdsw .o{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1}
 .mdl{display:grid;min-width:0}
 .mdk{font:400 var(--fs-xs)/1.1 var(--sans);color:var(--ink-soft)}
-.mdn{font:700 var(--fs-ui)/1.25 var(--kai);max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mdn{display:flex;align-items:center;gap:6px;font:700 var(--fs-ui)/1.25 var(--kai);max-width:9em}
+.mdname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* unsaved changes: a quiet dot after the name (the button's, the panel's row, the look chip's), its words for a
+   screen reader */
+.mddot{flex:none;width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.75}
+.mddot[hidden]{display:none}
+.md-pick .mddot{margin-left:-4px}
 .mdch{width:16px;height:16px;transition:transform var(--t-hand) var(--ease)}
 .mdbtn[aria-expanded=true] .mdch{transform:rotate(180deg)}
 .mdpop{position:absolute;left:0;top:calc(100% + 8px);z-index:30;width:min(340px,calc(100vw - 32px));padding:8px;border-radius:var(--r-lg);
@@ -314,8 +320,13 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 .mdsure p{margin:0;padding:4px 8px 0;font-size:var(--fs-ui);line-height:1.4;color:var(--line);overflow-wrap:anywhere}
 .mdfull{margin:6px 0 0;padding:0 12px 4px;font-size:var(--fs-xs);line-height:1.4;color:var(--on-face-soft)}
 .mdpop :is(button,input):focus-visible{outline-color:var(--focus-on-dark)}
-/* a design from a link: the line says so, in the sentence's place, and offers to keep it */
+/* a design from a link: the line says so, in the sentence's place, and offers to keep it; and the question before
+   leaving unsaved changes takes it the same way (Save, Discard, Cancel: one line in the held column) */
 .keep.linked > .keepnote:not(.keeplink){display:none}
+.keep.asking > .keepnote:not(.keepask){display:none!important}
+.keepask{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px}
+.keepask p{margin:0;color:var(--ink)}
+.askbtns{display:flex;gap:14px}
 .keeplink{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}
 .keeplink p{margin:0}
 /* (in the held column it keeps to the sentence's line, so the column's foot stays in the window: a 24 px target, WCAG's

@@ -16,22 +16,24 @@ const theme = id => D.withTheme(null, STUDIO.themes.find(t => t.id === id));
 const INK = theme("ink"), CINNABAR = theme("cinnabar"), FIRST = theme(STUDIO.themes[0].id);
 const GOLD = "d=1&board=10200.11101.13405&red=13404.10200.11101&black=13404.11101.13405&tops=modern";  // Cinnabar's colors, Modern tops
 const MINE = "d=1&board=11101.11100.10101&red=13500.5a1e2a.10200&black=10801.11101.11100&off=river&tops=seal";  // a custom red top
-const list = (on, ...texts) => JSON.stringify({ v: 1, on, list: texts.map((t, i) => ({ id: String(i + 1), name: null, text: t })) });
+const listOf = v => (on, ...texts) => JSON.stringify({ v, on, list: texts.map((t, i) => ({ id: String(i + 1), name: null, text: t })) });
+const list = listOf(2), list1 = listOf(1);
 const words = { mine: "My design", shared: "Shared design", theme: th => th.name };
 const given = e => M.givenName(e, STUDIO, CATALOGUE, words);
 
 test("before My designs: the design the reader had is their first, unless it is just a theme", () => {
   // none at all
-  assert.deepEqual(designs(storage({})), { on: null, list: [], kept: false });
-  assert.deepEqual(designs(null), { on: null, list: [], kept: false });
-  assert.deepEqual(designs({ getItem() { throw new Error("blocked"); } }), { on: null, list: [], kept: false });
+  const none = { on: null, list: [], kept: false, modified: false };
+  assert.deepEqual(designs(storage({})), none);
+  assert.deepEqual(designs(null), none);
+  assert.deepEqual(designs({ getItem() { throw new Error("blocked"); } }), none);
   // the one design kept before (its view aside): entry "1", unnamed, the one you're on; named by the site
   const s = designs(storage({ "xq-studio": MINE + "&view=red-horse" }));
-  assert.deepEqual(s, { on: "1", list: [{ id: "1", name: null, text: MINE }], kept: false });
+  assert.deepEqual(s, { on: "1", list: [{ id: "1", name: null, text: MINE }], kept: false, modified: false });
   assert.equal(given(s.list[0]), "My design");
   assert.deepEqual(M.mine(s, STUDIO, CATALOGUE), s);
   // the studio saves its first theme the moment it opens: a theme alone isn't one of the reader's
-  for (const t of [FIRST, INK, INK + "&view=board"]) assert.deepEqual(M.mine(designs(storage({ "xq-studio": t })), STUDIO, CATALOGUE), { on: null, list: [], kept: false }, t);
+  for (const t of [FIRST, INK, INK + "&view=board"]) assert.deepEqual(M.mine(designs(storage({ "xq-studio": t })), STUDIO, CATALOGUE), none, t);
   // a theme's colors with Modern tops, or an inscription left off, is the reader's own
   assert.equal(M.mine(designs(storage({ "xq-studio": INK + "&tops=modern" })), STUDIO, CATALOGUE).list.length, 1);
   assert.equal(M.mine(designs(storage({ "xq-studio": INK + "&off=river" })), STUDIO, CATALOGUE).list.length, 1);
@@ -41,10 +43,10 @@ test("before My designs: the design the reader had is their first, unless it is 
 });
 
 test("the list as stored, made sound: ids once, designs only, at most twenty, names clean", () => {
-  const raw = { v: 1, on: "9", list: [{ id: "1", name: " Gold\u0000 for\n Dad ", text: "#" + GOLD + "&view=board" }, { id: "1", name: "twice", text: INK },
+  const raw = { v: 2, on: "9", list: [{ id: "1", name: " Gold\u0000 for\n Dad ", text: "#" + GOLD + "&view=board" }, { id: "1", name: "twice", text: INK },
     { id: "2", name: 5, text: "d=2&x" }, { name: "no id", text: INK }, { id: "3", name: "", text: INK }, null] };
   const s = designs(storage({ [DESIGNS]: JSON.stringify(raw) }));
-  assert.deepEqual(s, { on: null, list: [{ id: "1", name: "Gold for Dad", text: GOLD }, { id: "3", name: null, text: INK }], kept: true });
+  assert.deepEqual(s, { on: null, list: [{ id: "1", name: "Gold for Dad", text: GOLD }, { id: "3", name: null, text: INK }], kept: true, modified: false });
   const many = { v: 1, on: "25", list: Array.from({ length: 25 }, (_, i) => ({ id: String(i + 1), name: null, text: INK })) };
   const m = designs(storage({ [DESIGNS]: JSON.stringify(many) }));
   assert.equal(m.list.length, MAX_DESIGNS);
@@ -57,15 +59,44 @@ test("the list as stored, made sound: ids once, designs only, at most twenty, na
   assert.equal(cleanName(null), "");
 });
 
-test("the one you're on follows the design the site shows: a change in the studio is kept in it", () => {
+test("unsaved changes first: a change to the one you're on shows at once and leaves it as saved, marked modified", () => {
+  // (Alex, 2026-12-04, "Unsaved changes first"): the list keeps each as saved; the design the site shows is the changed one
   const st = { "xq-studio": GOLD + "&off=palace&view=board", [DESIGNS]: list("2", INK + "&tops=seal", GOLD) };
   const s = designs(storage(st));
-  assert.deepEqual(s.list.map(e => e.text), [INK + "&tops=seal", GOLD + "&off=palace"]);
+  assert.deepEqual(s.list.map(e => e.text), [INK + "&tops=seal", GOLD], "saved as it was");
   assert.equal(s.on, "2");
-  // none named (a theme, Custom): every entry keeps what it was, even one the site's design happens to be
+  assert.equal(s.modified, true);
+  // the same design (its view aside) is no change; none named (a theme, Custom) is never modified
+  assert.equal(designs(storage({ ...st, "xq-studio": GOLD + "&view=red-horse" })).modified, false);
   const t = designs(storage({ "xq-studio": INK + "&tops=seal", [DESIGNS]: list(null, INK + "&tops=seal", GOLD) }));
   assert.equal(t.on, null);
-  assert.deepEqual(t.list.map(e => e.text), [INK + "&tops=seal", GOLD]);
+  assert.equal(t.modified, false);
+  // a list of version 1 (My designs' first days, every change kept in the one you were on): saved up to the design
+  // shown, as it was then; the studio writes it again as version 2 (kept !== true)
+  const v1 = designs(storage({ ...st, [DESIGNS]: list1("2", INK + "&tops=seal", GOLD) }));
+  assert.deepEqual(v1.list.map(e => e.text), [INK + "&tops=seal", GOLD + "&off=palace"]);
+  assert.equal(v1.modified, false);
+  assert.equal(v1.kept, "v1");
+  // survival: the changes are the design the site shows, so a reload or another tab reads them the same
+  assert.deepEqual(designs(storage(st)), s);
+});
+
+test("Save keeps the changes in the one you're on; Revert shows it as saved; Save a copy keeps the changed one apart", () => {
+  const s = { on: "1", list: [{ id: "1", name: "Gold", text: GOLD }, { id: "2", name: null, text: INK }], kept: true, modified: true };
+  const changed = GOLD + "&off=palace&view=board";
+  assert.deepEqual(M.saved(s, changed).list.map(e => e.text), [GOLD + "&off=palace", INK]);
+  assert.equal(M.saved({ ...s, on: null }, changed), null);
+  assert.deepEqual(M.revert(s), { state: s, text: GOLD });
+  assert.equal(M.revert({ ...s, on: null }), null);
+  // a copy of what you see: the new one has the changes (and is the one you're on); the original stays as saved
+  const c = M.copy(s, "1", changed);
+  assert.deepEqual(c.list.map(e => [e.id, e.name, e.text]), [["1", "Gold", GOLD], ["3", "Gold 2", GOLD + "&off=palace"], ["2", null, INK]]);
+  assert.equal(c.on, "3");
+  // leaving it for another whole design: as saved (the changes were saved or discarded first); a link arriving keeps
+  // them as Custom instead (keepChanges), so nothing is lost without a question
+  assert.deepEqual(M.leave(s, changed, STUDIO, CATALOGUE), { state: { ...s, on: null }, own: null });
+  assert.deepEqual(M.leave(s, changed, STUDIO, CATALOGUE, true), { state: { ...s, on: null }, own: GOLD + "&off=palace" });
+  assert.equal(M.leave({ ...s, modified: false }, GOLD, STUDIO, CATALOGUE, true).own, null);
 });
 
 test("keep, choose, rename, copy: each a new state, the limits held", () => {
@@ -160,14 +191,14 @@ test("the names the site gives: a theme's own, My design, Shared design; numbere
   assert.deepEqual([...M.shownNames(s, given).values()], ["My design", "Jade", "My design 2", "My design 3", "Cinnabar and gold"]);
 });
 
-test("the list is kept as version 1, and this tab hears it as another would", () => {
+test("the list is kept as version 2, and this tab hears it as another would", () => {
   const o = {}, heard = [];
   globalThis.localStorage = storage(o);
   globalThis.window = { dispatchEvent: e => heard.push(e) };
   globalThis.StorageEvent = class { constructor(type, init) { Object.assign(this, { type }, init); } };
   try {
     assert.ok(D.keepDesigns({ on: "2", list: [{ id: "1", name: null, text: GOLD + "&view=board" }, { id: "2", name: "Jade", text: INK, link: true }] }));
-    assert.deepEqual(JSON.parse(o[DESIGNS]), { v: 1, on: "2", list: [{ id: "1", name: null, text: GOLD }, { id: "2", name: "Jade", text: INK, link: true }] });
+    assert.deepEqual(JSON.parse(o[DESIGNS]), { v: 2, on: "2", list: [{ id: "1", name: null, text: GOLD }, { id: "2", name: "Jade", text: INK, link: true }] });
     assert.deepEqual(heard.map(e => [e.type, e.key]), [["storage", DESIGNS]]);
     D.keepOwn(MINE);
     assert.equal(o["xq-own"], MINE);
@@ -186,8 +217,24 @@ test("the pages: the list's names escaped, its writes in order, and every choice
   // the list first, then the design, in one run
   assert.match(design, /keepDesigns\(s\);\n {2}if \(!text\) return state;\n {2}save\(text, state\.studio, state\.catalogue\);/);
   // a theme chosen in the studio, Start over, and a choice in the look all leave the one you were on first
-  assert.match(studio, /if \(D\.themeOf\(design, studio\) === b\.dataset\.theme\) return;\n {4}Mine\.leaving\(\);/);
-  assert.match(studio, /\$\("reset"\)\.addEventListener\("click", \(\) => \{\n {2}Mine\.leaving\(\);/);
+  // (each asked first when the one you're on has unsaved changes: Mine.guard())
+  assert.match(studio, /if \(D\.themeOf\(design, studio\) === b\.dataset\.theme\) return;\n {4}Mine\.guard\(\(\) => \{\n {6}Mine\.leaving\(\);/);
+  assert.match(studio, /\$\("reset"\)\.addEventListener\("click", \(\) => Mine\.guard\(\(\) => \{\n {2}Mine\.leaving\(\);/);
+  assert.match(my, /guard\(async \(\) => \{\n {6}await go\(/, "another of yours, chosen on Design");
+  assert.match(bar, /if \(M\.mine\(M\.designs\(\), s\.studio, s\.catalogue\)\.modified && b\) return asking\(b,/, "chosen in the look");
+  // a link asks nothing and keeps the changes as Custom
+  assert.match(my, /const r = await go\(s => \(\{ state: arrive\(s, text, id\), text \}\), true\);/);
+  // a cog: the one you're on opens on Design as shown, its changes kept (cogOnShown()); another's asks first in the look
+  const on = { on: "2", list: [{ id: "1", text: GOLD }, { id: "2", text: INK }] };
+  assert.equal(M.cogOnShown(M.studioAt("", INK, "2").split("#")[1], on), true);
+  assert.equal(M.cogOnShown(M.studioAt("", GOLD, "1").split("#")[1], on), false);
+  assert.equal(M.cogOnShown(M.studioAt("", MINE, "custom").split("#")[1], { ...on, on: null }), false);
+  assert.equal(M.cogOnShown("#" + INK, on), false, "a plain link names no entry");
+  assert.match(studio, /const own = \(history\.state && history\.state\.xq === "own"\) \|\| Mine\.cogOnShown\(location\.hash\);/);
+  assert.match(studio, /if \(e\.isTrusted && studio && Mine\.cogOnShown\(location\.hash\)\) d = decode\(read\(\)\.text\) \|\| d;/);
+  assert.match(bar, /b\.getAttribute\("aria-checked"\) !== "true" && M\.mine\(M\.designs\(\), D\.state\.studio, D\.state\.catalogue\)\.modified\) \{\n {6}e\.preventDefault\(\);\n {6}return asking\(b,/);
+  // never a browser's dialog
+  for (const src of [my, bar, studio]) assert.doesNotMatch(src, /\b(?:confirm|alert|prompt)\(/);
   assert.match(bar, /await M\.go\(\(st, before\) => \{/);
   assert.match(my, /const r = next\(l\.state, s\);[\s\S]*?await D\.showDesigns\(r\.state, r\.text\);/);
   // a link (trusted: the address bar's, not the bar's own) and a cog's come in through arriving(); the studio's own

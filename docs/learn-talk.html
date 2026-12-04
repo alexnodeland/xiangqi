@@ -29,9 +29,9 @@
 <link rel="preload" href="fonts/kai-en-400.woff2?v=cc3ffe076e" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/en.css?v=bba8bb955e">
 <!-- /fonts -->
-<link rel="stylesheet" href="css/site.css?v=b2fd7ddf78">
+<link rel="stylesheet" href="css/site.css?v=08c9f027ec">
 <link rel="stylesheet" href="css/materials.css?v=9aa31fc724">
-<script type="module" src="js/bar.js?v=32e0054178"></script>
+<script type="module" src="js/bar.js?v=e8baa8d8e9"></script>
 <link rel="stylesheet" href="css/guide.css?v=c27cef55da">
 </head>
 <body>
@@ -103,7 +103,7 @@ const zh = (o, f) => (LANG === "zh-Hans" && o[f + "_zh_hans"]) || (LANG === "yue
   ((LANG === "zh-Hant" || LANG === "yue-Hant") && o[f + "_zh"]) || o[f];
 // js/terms.js (deferred) has run by the time the document is parsed
 const parsed = new Promise(r => document.readyState === "loading" ? addEventListener("DOMContentLoaded", r, { once: true }) : r());
-Promise.all([fetch(R + "data/set.json").then(r => r.json()), import("./" + R + "js/charcard.js?v=f0771d961d"), parsed]).then(([D, CC]) => {
+Promise.all([fetch(R + "data/set.json").then(r => r.json()), import("./" + R + "js/charcard.js?v=a119cce5a1"), parsed]).then(([D, CC]) => {
   const L = window.XQ_LINES, HANS = LANG === "zh-Hans";
   // the rules' terms a note names (長將, 困斃…) open their own cards too, the first time each comes
   const RULES = ["perpetual-check", "stalemate", "face-off", "palace"];
@@ -120,6 +120,6 @@ Promise.all([fetch(R + "data/set.json").then(r => r.json()), import("./" + R + "
 }
 </script>
 <script src="js/rail.js?v=406497178b" defer></script>
-<script src="js/terms.js?v=73e17846b0" defer></script>
+<script src="js/terms.js?v=0dd4747cdd" defer></script>
 </body>
 </html>

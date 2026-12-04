@@ -65,12 +65,15 @@ export function onChange(fn) {
 }
 
 // --- My designs (Alex, 2026-12-04: "make the design page be able to save multiple configurations") -----------------
-// The reader's designs, in localStorage "xq-designs": {v: 1, on: the id of the one the site shows, or null when it
+// The reader's designs, in localStorage "xq-designs": {v: 2, on: the id of the one the site shows, or null when it
 // shows a theme or a design the reader hasn't kept (Custom: a link's, or one changed from a theme), list: [{id, name
 // (the reader's own words, or null for a name the site gives it in the page's language), text (its link text, without
-// view=), link (true for one first kept from a link)}]}. The one the site shows stays "xq-studio", so every page, the
-// head scripts and Build follow it as before; the list only says which of the reader's designs it is. Read here alone
-// (tests/design-everywhere.test.mjs); js/mydesigns.js and the bar change it, through design.js keepDesigns().
+// view=, as last saved), link (true for one first kept from a link)}]}. The one the site shows stays "xq-studio", so
+// every page, the head scripts and Build follow it as before; the list says which of the reader's designs it is, and
+// keeps each as saved. Unsaved changes first (Alex, 2026-12-04): a change made to the one you're on shows at once,
+// everywhere, and stays unsaved until Save; it is the design the site shows ("xq-studio"), so a reload or another tab
+// keeps it, and designs() says so (modified). Read here alone (tests/design-everywhere.test.mjs); js/mydesigns.js and
+// the bar change it, through design.js keepDesigns().
 export const DESIGNS = "xq-designs", MAX_DESIGNS = 20, NAME_MAX = 40;
 const isDesign = text => /^d=1(&|$)/.test(keyOf(text));
 /** A name as the list keeps it: plain text on one line, its spaces collapsed, trimmed, at most NAME_MAX characters (by
@@ -89,26 +92,27 @@ function tidy(raw) {
     list.push({ id: e.id, name: name || null, text: keyOf(e.text), ...(e.link ? { link: true } : {}) });
     if (list.length === MAX_DESIGNS) break;
   }
-  return { on: seen.has(raw.on) ? raw.on : null, list };
+  return { on: seen.has(raw.on) ? raw.on : null, list, v: raw.v === 2 ? 2 : 1 };
 }
 /**
- * The reader's designs: {on, list, kept}. kept: the list is stored; before it is (a reader who had one design before
- * My designs), the design the site shows is its one entry, "1", unnamed (js/mydesigns.js mine() leaves out one that is
- * just a theme). The entry `on` names IS the design the site shows: its text is read from "xq-studio", so a change made
- * to it in the studio is kept in it, and the list never disagrees with the site. Whatever shows another whole design (a
- * theme, another of the reader's, a link) names it, or none, first (js/mydesigns.js leave()).
+ * The reader's designs: {on, list, kept, modified}. kept: the list is stored; before it is (a reader who had one design
+ * before My designs), the design the site shows is its one entry, "1", unnamed (js/mydesigns.js mine() leaves out one
+ * that is just a theme). modified: the design the site shows is the one `on` names with changes not saved into it.
+ * A list of version 1 (My designs' first days, when every change was kept in the one you were on) is read as saved up
+ * to the design the site shows, as it was then; the next write makes it version 2. Whatever shows another whole design
+ * (a theme, another of the reader's, a link) names it, or none, first (js/mydesigns.js leave()).
  */
 export function designs(storage = local()) {
-  const none = { on: null, list: [], kept: false };
+  const none = { on: null, list: [], kept: false, modified: false };
   try {
     if (!storage) return none;
     const text = storage.getItem(STORE), key = text && isDesign(text) ? keyOf(text) : null;
     let s = null;
     try { s = tidy(JSON.parse(storage.getItem(DESIGNS) || "null")); } catch (e) { /* unreadable: as if none */ }
-    if (!s) return key ? { on: "1", list: [{ id: "1", name: null, text: key }], kept: false } : none;
-    const i = s.list.findIndex(e => e.id === s.on);
-    if (key && i >= 0) s.list[i] = { ...s.list[i], text: key };
-    return { ...s, kept: true };
+    if (!s) return key ? { on: "1", list: [{ id: "1", name: null, text: key }], kept: false, modified: false } : none;
+    const i = s.list.findIndex(e => e.id === s.on), { v, ...rest } = s;
+    if (key && i >= 0 && v === 1) rest.list[i] = { ...rest.list[i], text: key };
+    return { ...rest, kept: v === 2 ? true : "v1", modified: !!key && i >= 0 && rest.list[i].text !== key };
   } catch (e) { return none; }
 }
 /** Call fn(event) when the list changes (a design kept, renamed, deleted, or another chosen) in another tab, or here

@@ -14,13 +14,13 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import * as D from "./design.js?v=c3d739413e";
-import { onChange, read, topsOf } from "./saved.js?v=df4f6886ec";
-import { icon, MM } from "./piece.js?v=aa2bac691e";
+import * as D from "./design.js?v=173ad6c317";
+import { onChange, read, topsOf } from "./saved.js?v=894c2ce2c0";
+import { icon, MM } from "./piece.js?v=23684cc1ed";
 import * as TS from "./tops.js?v=3d71b2372b";
 import * as T3 from "./tops3d.js?v=42284e8cda";
 import { slow } from "./line.js?v=afafc6799c";
-import * as Mine from "./mydesigns.js?v=018e74ba0a";
+import * as Mine from "./mydesigns.js?v=ebb8b75194";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // the Chinese pages live one directory down and carry their strings (src/i18n.py), as for js/viewer.js
@@ -821,11 +821,14 @@ function buildThemes() {
   themesEl.innerHTML = studio.themes.map(th => `<button type="button" class="theme pm" role="radio" data-theme="${esc(th.id)}" aria-checked="false">` +
     `${themeSVG(th)}<span class="tn">${esc(themeName(th))}</span></button>`).join("");
   // a theme is another whole design: the one you were on (one of yours, or Custom) is left as it was (js/mydesigns.js)
+  // (with unsaved changes to one of yours, the page asks first: Save, Discard or Cancel)
   const pick = b => {
     if (D.themeOf(design, studio) === b.dataset.theme) return;
-    Mine.leaving();
-    design.colours = themed(b.dataset.theme);
-    changed();
+    Mine.guard(() => {
+      Mine.leaving();
+      design.colours = themed(b.dataset.theme);
+      changed();
+    });
   };
   themeItems().forEach(b => b.addEventListener("click", () => pick(b)));
   radios(themesEl, themeItems, pick);
@@ -1083,11 +1086,11 @@ function apply(d) {
 }
 
 // Start over: the first theme, another whole design; the one you were on (one of yours, or Custom) is left as it was
-$("reset").addEventListener("click", () => {
+$("reset").addEventListener("click", () => Mine.guard(() => {
   Mine.leaving();
   apply({ colours: themed(studio.themes[0].id), off: new Set(), tops: TS.DEFAULT });
   save();
-});
+}));
 // the line's few words for a moment (the link copied, a design kept), in the sentence's place
 const copied = $("copied");
 let copiedT = 0;
@@ -1116,11 +1119,13 @@ function adopt() {
 addEventListener("xqdesign:change", adopt);
 onChange(e => { if (e.key !== "xq-look") adopt(); });
 addEventListener("hashchange", async e => {  // a link to another design pasted into this tab
-  const d = decode(location.hash);
+  let d = decode(location.hash);
   if (!d) return;
   // (a link's, from the address bar: My designs keeps the reader's and shows the link's, unsaved unless it is one of
-  // theirs; the bar's colorway on this page sends one of its own, untrusted, which is a change like any other)
-  if (e.isTrusted && studio && D.keyOf(location.hash) !== D.keyOf(read().text || "")) await Mine.arriving(location.hash.slice(1));
+  // theirs; the bar's colorway on this page sends one of its own, untrusted, which is a change like any other. The cog
+  // of the design you're on is that design as shown, its unsaved changes and all, never its saved text over them)
+  if (e.isTrusted && studio && Mine.cogOnShown(location.hash)) d = decode(read().text) || d;
+  else if (e.isTrusted && studio && D.keyOf(location.hash) !== D.keyOf(read().text || "")) await Mine.arriving(location.hash.slice(1));
   apply(d);
   if (d.view && d.view !== view) show(d.view); else save();
 });
@@ -1143,7 +1148,8 @@ Promise.all([
   // a design in the address: a link (someone's, or the reader's own from elsewhere), which My designs takes in before the
   // first save (js/mydesigns.js arriving()); or this tab's own address, restored, whose design the site may since have
   // changed (another tab chose another of the reader's designs): the site's then, never the old one written back
-  const own = history.state && history.state.xq === "own";
+  // (and the cog of the design you're on, from the look chip: that design as shown, its unsaved changes and all)
+  const own = (history.state && history.state.xq === "own") || Mine.cogOnShown(location.hash);
   const linked = !!decode(location.hash) && D.keyOf(location.hash) !== D.keyOf(read().text || "");
   if (linked && !own) await Mine.arriving(location.hash.slice(1));
   const stored = read().text;

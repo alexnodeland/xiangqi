@@ -295,6 +295,15 @@ p{max-width:66ch}
   color:var(--line);font:700 var(--fs-ui)/1.2 var(--sans)}
 .cw-in::placeholder{color:var(--on-face-soft);font-weight:400}
 .cw-full{margin:4px 0 0;padding:0 12px;font-size:var(--fs-xs);line-height:1.4;color:var(--on-face-soft)}
+/* unsaved changes to the design you're on: a quiet dot after its name; and, before leaving them, the look's compact
+   question under the colorway pressed (Save, Discard, Cancel) */
+.cw-dot{flex:none;width:7px;height:7px;margin-left:-4px;border-radius:50%;background:currentColor;opacity:.75}
+.cw-ask{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin:2px 0 4px;padding:6px 10px;border-radius:var(--r-sm);
+  background:var(--face-lo-wash);color:var(--line);font-size:var(--fs-sm)}
+.cw-askb{display:flex;gap:2px}
+.cw-askb button{min-height:36px;padding:4px 10px;border:0;border-radius:var(--r-sm);background:none;color:var(--line);font:700 var(--fs-sm)/1.2 var(--kai);
+  cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-22);text-underline-offset:3px}
+@media(hover:hover){.cw-askb button:hover{background:var(--face-wash)}}
 .cw-pick{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:7px 12px;border:0;border-radius:var(--r-sm);
   background:none;color:var(--line);font:400 var(--fs-ui)/1.2 var(--sans);text-align:left;cursor:pointer}
 .cw-pick[aria-checked=true]{font-weight:700}

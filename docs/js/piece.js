@@ -9,7 +9,7 @@
 // read where the site reads the design, js/saved.js. Its functions are pure (node runs them); only follow() touches
 // the page, and only in a browser.
 
-import { TOPS_SETS, onChange, readerSet } from "./saved.js?v=df4f6886ec";
+import { TOPS_SETS, onChange, readerSet } from "./saved.js?v=894c2ce2c0";
 
 const ROOT = (typeof document !== "undefined" && document.documentElement.dataset.root) || "";
 export const MM = 100 / 23;  // a board's units a millimeter: 100 between points, the printed pitch

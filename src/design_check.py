@@ -954,13 +954,15 @@ def main():
         pg.evaluate("() => document.querySelector('.look-chip > summary').click()")
         ok = wait_for(pg, "() => document.querySelector('.look-ways .cw-pick[data-way=\"custom\"][aria-checked=true]')")
         check("My designs: a first color changed on an empty store is Custom, kept by no one",
-              ok and kept == {"v": 1, "on": None, "list": []} and said == "Custom", f"{said} {json.dumps(kept)}")
+              ok and {k: kept[k] for k in ("on", "list")} == {"on": None, "list": []} and said == "Custom",
+              f"{said} {json.dumps(kept)}")
         # Custom's cog, on the Design page itself: Custom still, never taken for a link
         pg.evaluate("() => document.querySelector('.look-ways .cw-row:has([data-way=\"custom\"]) .cw-cog').click()")
         pg.wait_for_timeout(1200)
         check("My designs: Custom's cog on the Design page keeps it Custom, no link line, no my= left",
               pg.evaluate("() => document.getElementById('keepLink').hidden && !location.hash.includes('my=')")
-              and pg.evaluate(listed) == {"v": 1, "on": None, "list": []}, pg.evaluate("location.hash")[-40:])
+              and {k: pg.evaluate(listed)[k] for k in ("on", "list")} == {"on": None, "list": []},
+              pg.evaluate("location.hash")[-40:])
         # Custom named in the look chip is kept: one design by that name, the one you're on, Custom gone from the list
         pg.evaluate("() => document.querySelector('.look-chip > summary').click()")
         custom = "document.querySelector('.look-ways .cw-pick[data-way=\"custom\"][aria-checked=true]')"
@@ -977,6 +979,158 @@ def main():
               ok and kept["on"] == "1" and [e["name"] for e in kept["list"]] == ["Mine at last"],
               json.dumps(kept)[:160])
         fx.close()
+        # --- Unsaved changes first (Alex, 2026-12-04): a change to one of yours shows at once, everywhere, and leaves
+        # it as saved until Save; marked on Design and in the look chip; a reload and another tab keep it; Revert shows
+        # it as saved; leaving it for another asks first, in the page (Save, Discard, Cancel), on Design and the look
+        ux = browser.new_context(viewport={"width": w, "height": h})
+        two = {"v": 2, "on": "1", "list": [{"id": "1", "name": "Seal cinnabar", "text": MINE_A},
+                                            {"id": "2", "name": "Modern ink", "text": MINE_B}]}
+        ux.add_init_script("try { if (!localStorage.getItem('xq-seeded')) { localStorage.setItem('xq-lang', 'set'); "
+                           f"localStorage.setItem('xq-studio', {json.dumps(MINE_A + '&view=board')}); "
+                           f"localStorage.setItem('xq-designs', {json.dumps(json.dumps(two))}); "
+                           "localStorage.setItem('xq-seeded', '1'); } } catch (e) {}")
+        state = ("() => { const d = JSON.parse(localStorage.getItem('xq-designs')), k = t => t.split('&')"
+                 ".filter(p => !p.startsWith('view=')).join('&'); return { on: d.on, texts: d.list.map(e => e.text),"
+                 " shown: k(localStorage.getItem('xq-studio')) }; }")
+        field = "() => getComputedStyle(document.documentElement).getPropertyValue('--xq-field').trim()"
+        dot = "() => !document.getElementById('mdDot').hidden"
+        edit = "() => document.querySelector('#swatches .sw:not([aria-checked=true])').click()"
+        st = ux.new_page()
+        st.on("pageerror", lambda e: errors.append(f"unsaved studio: {e}"))
+        st.goto(base + "studio.html", wait_until="networkidle")
+        st.wait_for_function("() => document.querySelector('.studio.ready')")
+        pl = ux.new_page()
+        pl.on("pageerror", lambda e: errors.append(f"unsaved play: {e}"))
+        pl.add_init_script(f"try {{ sessionStorage.setItem('xq-play-game', {game}) }} catch (e) {{}}")
+        pl.goto(base + "play.html", wait_until="networkidle")
+        pl.wait_for_timeout(1500)
+        moves1, field0 = pl.evaluate(GAME), pl.evaluate(field)
+        st.bring_to_front()
+        st.evaluate(edit)
+        ok = wait_for(st, dot)
+        s1 = st.evaluate(state)
+        ok = ok and wait_for(pl, f"() => ({field})() !== {json.dumps(field0)}")
+        check("Unsaved: a change to one of yours shows everywhere at once (Play too), marked on Design, kept as saved",
+              ok and s1["on"] == "1" and s1["texts"] == [MINE_A, MINE_B] and s1["shown"] != MINE_A,
+              json.dumps(s1)[:200])
+        pl.evaluate("() => document.querySelector('.look-chip > summary').click()")
+        ok = wait_for(pl, "() => document.querySelector("
+                          "'.look-ways .cw-pick[data-way=\"my:1\"][aria-checked=true] .cw-dot')")
+        check("Unsaved: marked in the look chip in another tab", ok)
+        st.reload(wait_until="networkidle")
+        st.wait_for_function("() => document.querySelector('.studio.ready')")
+        check("Unsaved: a reload keeps the changes, still marked and unsaved",
+              wait_for(st, dot) and st.evaluate(state) == s1, json.dumps(st.evaluate(state))[:160])
+        # Save: kept in it, the mark gone (here and in the look)
+        st.evaluate("() => document.getElementById('mdBtn').click()")
+        st.evaluate("() => document.getElementById('mdSave').click()")
+        ok = wait_for(st, "() => document.getElementById('mdDot').hidden")
+        s2 = st.evaluate(state)
+        ok = ok and wait_for(pl, "() => !document.querySelector('.look-ways .cw-dot')")
+        check("Unsaved: Save keeps the changes in it, the mark gone on Design and in the look chip",
+              ok and s2["texts"][0] == s1["shown"] and s2["texts"][1] == MINE_B, json.dumps(s2)[:200])
+        # Revert: changed again, then shown as saved, everywhere
+        st.evaluate(edit)
+        ok = wait_for(st, dot)
+        if ok:
+            st.evaluate("() => document.getElementById('mdRevert').click()")
+            ok = wait_for(st, "() => document.getElementById('mdDot').hidden")
+        s3 = st.evaluate(state)
+        check("Unsaved: Revert shows it as saved again, the mark gone",
+              ok and s3["shown"] == s2["texts"][0] and s3["texts"] == s2["texts"], json.dumps(s3)[:200])
+        # leaving with changes asks first, on Design: Cancel stays; Discard goes on, the one left as saved
+        st.evaluate(edit)
+        ok = wait_for(st, dot)
+        st.evaluate("() => { if (document.getElementById('mdPop').hidden) document.getElementById('mdBtn').click(); }")
+        st.evaluate("() => document.querySelector('#mdList .md-pick[data-id=\"2\"]').click()")
+        asked = wait_for(st, "() => !document.getElementById('keepAsk').hidden")
+        st.evaluate("() => document.getElementById('askCancel').click()")
+        st.wait_for_timeout(400)
+        s4 = st.evaluate(state)
+        check("Unsaved: another chosen on Design asks first; Cancel stays, the changes kept",
+              ok and asked and s4["on"] == "1" and s4["shown"] != s4["texts"][0] and st.evaluate(dot),
+              json.dumps(s4)[:200])
+        st.evaluate("() => { if (document.getElementById('mdPop').hidden) document.getElementById('mdBtn').click(); }")
+        st.evaluate("() => document.querySelector('#mdList .md-pick[data-id=\"2\"]').click()")
+        asked = wait_for(st, "() => !document.getElementById('keepAsk').hidden")
+        st.evaluate("() => document.getElementById('askDiscard').click()")
+        ok = wait_for(st, "() => JSON.parse(localStorage.getItem('xq-designs')).on === '2'")
+        ok = ok and wait_for(pl, "() => document.documentElement.dataset.tops === 'modern'")
+        s5 = st.evaluate(state)
+        check("Unsaved: Discard goes on to the other (Play follows), the one left as saved",
+              ok and asked and s5["texts"] == s2["texts"] and s5["shown"] == MINE_B, json.dumps(s5)[:200])
+        # and in the look chip, compactly: Save, then on
+        st.evaluate("() => { if (document.getElementById('mdPop').hidden) document.getElementById('mdBtn').click(); }")
+        st.evaluate("() => document.querySelector('#mdList .md-pick[data-id=\"1\"]').click()")
+        ok = wait_for(st, "() => JSON.parse(localStorage.getItem('xq-designs')).on === '1'")
+        st.evaluate(edit)
+        ok = ok and wait_for(st, dot)
+        s6 = st.evaluate(state)
+        pl.bring_to_front()
+        ok = ok and wait_for(pl, "() => document.querySelector('.look-ways .cw-pick[aria-checked=true] .cw-dot')")
+        pl.evaluate("() => document.querySelector('.look-ways .cw-pick[data-way=\"my:2\"]').click()")
+        asked = wait_for(pl, "() => document.querySelector('.cw-ask')")
+        pl.evaluate("() => document.querySelector('.cw-ask button[data-how=\"save\"]').click()")
+        ok = ok and asked and wait_for(pl, "() => JSON.parse(localStorage.getItem('xq-designs')).on === '2'")
+        s7 = pl.evaluate(state)
+        check("Unsaved: another chosen in the look chip asks compactly; Save keeps the changes, then goes on",
+              ok and s7["texts"][0] == s6["shown"] and s7["shown"] == MINE_B, json.dumps(s7)[:200])
+        check("Unsaved: Play keeps its game through all of it", pl.evaluate(GAME) == moves1)
+        # Save a copy with changes: the copy has them and is the one you're on; the original as saved; no mark
+        st.bring_to_front()
+        panel = "() => { if (document.getElementById('mdPop').hidden) document.getElementById('mdBtn').click(); }"
+        st.evaluate(panel)
+        st.evaluate("() => document.querySelector('#mdList .md-pick[data-id=\"1\"]').click()")
+        ok = wait_for(st, "() => JSON.parse(localStorage.getItem('xq-designs')).on === '1'")
+        before = st.evaluate(state)
+        st.evaluate(edit)
+        ok = ok and wait_for(st, dot)
+        changed_to = st.evaluate(state)["shown"]
+        st.evaluate(panel)
+        st.evaluate("() => document.getElementById('mdCopy').click()")
+        ok = ok and wait_for(st, "() => JSON.parse(localStorage.getItem('xq-designs')).list.length === 3")
+        st.evaluate("() => document.getElementById('mdCancel').click()")
+        s8 = st.evaluate(state)
+        check("Unsaved: Save a copy keeps the changed one as a new design, the one you're on; the original as saved",
+              ok and s8["on"] == "3" and s8["texts"][0] == before["texts"][0] and s8["texts"][1] == changed_to
+              and st.evaluate("() => document.getElementById('mdDot').hidden"), json.dumps(s8)[:220])
+        # the cog of the one you're on keeps its changes on show; another's asks first (Discard: as saved, then Design)
+        st.evaluate(panel)
+        st.evaluate("() => document.querySelector('#mdList .md-pick[data-id=\"1\"]').click()")
+        ok = wait_for(st, "() => JSON.parse(localStorage.getItem('xq-designs')).on === '1'")
+        st.evaluate(edit)
+        ok = ok and wait_for(st, dot)
+        s9 = st.evaluate(state)
+        pl.bring_to_front()
+        pl.evaluate("() => { if (!document.querySelector('.look-chip').open)"
+                    " document.querySelector('.look-chip > summary').click(); }")
+        ok = ok and wait_for(pl, "() => document.querySelector("
+                                 "'.look-ways .cw-pick[data-way=\"my:1\"] .cw-dot')")
+        cog1 = pl.evaluate("() => document.querySelector('.look-ways .cw-row:has([data-way=\"my:1\"]) .cw-cog')"
+                           ".getAttribute('href')")
+        at = ux.new_page()
+        at.on("pageerror", lambda e: errors.append(f"unsaved cog: {e}"))
+        at.goto(base + cog1, wait_until="networkidle")
+        at.wait_for_function("() => document.querySelector('.studio.ready')")
+        at.wait_for_timeout(600)
+        s10 = at.evaluate(state)
+        check("Unsaved: the cog of the one you're on opens Design on it as shown, its changes kept and marked",
+              ok and s10["on"] == "1" and s10["shown"] == s9["shown"] and at.evaluate(dot)
+              and at.evaluate("() => localStorage.getItem('xq-own')") is None, json.dumps(s10)[:200])
+        at.close()
+        pl.bring_to_front()
+        pl.evaluate("() => document.querySelector("
+                    "'.look-ways .cw-row:has([data-way=\"my:2\"]) .cw-cog').click()")
+        asked = wait_for(pl, "() => document.querySelector('.cw-ask')")
+        with pl.expect_navigation(wait_until="networkidle"):
+            pl.evaluate("() => document.querySelector('.cw-ask button[data-how=\"discard\"]').click()")
+        pl.wait_for_function("() => document.querySelector('.studio.ready')")
+        ok = wait_for(pl, "() => JSON.parse(localStorage.getItem('xq-designs')).on === '2'")
+        s11 = pl.evaluate(state)
+        check("Unsaved: another's cog asks first; Discard leaves the one you were on as saved, then Design there",
+              asked and ok and s11["texts"][0] == s9["texts"][0] and s11["shown"] == MINE_B
+              and pl.evaluate("() => localStorage.getItem('xq-own')") is None, json.dumps(s11)[:200])
+        ux.close()
         # the Chinese pages: their root is ../, their markup BeautifulSoup's
         cx = browser.new_context(viewport={"width": w, "height": h})
         cx.add_init_script("try { localStorage.setItem('xq-lang', 'set'); "
