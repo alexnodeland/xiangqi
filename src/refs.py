@@ -164,12 +164,14 @@ SOURCES = {
     "luilui6666": {
         "kind": "references", "title": "Luilui6666's recordings", "by": "For Lingua Libre, on Wikimedia Commons",
         "url": None, "licence": "CC0", "uses": []},
-    # the thanks, in the order the model, the fonts and the Simplified pages, the CAD, the renders, the 3D, the engine
+    # the thanks, in the order the model, the fonts and the Simplified pages, the CAD, the slicer's colors, the renders,
+    # the 3D, the engine
     # (their entries' ids the thanks group's, their one use's the ids they had before it). Each license was read from
     # the project's own repository (2026-12-03): three.js's LICENSE, OpenCC's (and its Python port's, the one the
     # build runs: opencc-python-reimplemented 0.1.7, yichen0831/opencc-python), and Blender's
     # release/license/license.md, which gives the program as released (its source files' own SPDX lines say
-    # GPL-2.0-or-later)
+    # GPL-2.0-or-later); FreeCAD's (LGPL 2.1 or later) and Bambu Studio's (AGPL 3.0, GitHub's license field and its
+    # LICENSE) added at Alex's word
     "josh3d": {
         "kind": "made", "id": "src-credits-josh3d", "use_id": "src-model-josh3d", "title": "Chinese Chess w/magnets!",
         "by": "Josh-3D, on MakerWorld", "url": "https://makerworld.com/models/153096", "licence": "CC BY-NC-SA 4.0",
@@ -195,7 +197,15 @@ SOURCES = {
                 'port that carries its dictionaries, under the same license.'},
     "freecad": {
         "kind": "made", "id": "src-credits-freecad", "title": "FreeCAD", "url": "https://www.freecad.org/",
+        "licence": "GNU LGPL, version 2.1 or later",
         "uses": [("credits", "Builds every piece and the folding board from source.")]},
+    # src/bambu_colours.py: data/bambu-pla.json, every filament the studio offers, from Bambu Studio's own table
+    # (Resources/profiles/BBL/filament/filaments_color_codes.json)
+    "bambu-studio": {
+        "kind": "made", "id": "src-credits-bambu-studio", "title": "Bambu Studio", "by": "Bambu Lab",
+        "url": "https://github.com/bambulab/BambuStudio", "licence": "GNU AGPL, version 3",
+        "uses": [("credits", "Every filament the Design page offers, with Bambu's own names, codes and colors, read "
+                             "from its color table.")]},
     # render/: the renders, the loops (render/animate.py) and the site's models (render/export_glb.py)
     "blender": {
         "kind": "made", "id": "src-credits-blender", "title": "Blender", "by": "Blender Foundation",

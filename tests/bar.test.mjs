@@ -277,6 +277,7 @@ const SOURCES = {
   "src-credits-noto": ["https://fonts.google.com/noto", "Noto"],
   "src-credits-opencc": ["https://github.com/BYVoid/OpenCC", "OpenCC", "Carbo Kuo"],
   "src-credits-freecad": ["https://www.freecad.org/", "FreeCAD"],
+  "src-credits-bambu-studio": ["https://github.com/bambulab/BambuStudio", "Bambu Studio", "Bambu Lab"],
   "src-credits-blender": ["https://www.blender.org/", "Blender Foundation"],
   "src-credits-threejs": ["https://threejs.org/", "The three.js authors"],
   "xqwlight": ["https://github.com/xqbase/xqwlight", "XQWLight", "Morning Yellow"],
@@ -379,11 +380,18 @@ test("the list keeps every legal fact: the remix's attribution, the engine's GPL
     ["src-credits-threejs", "src-credits-opencc", "src-credits-blender"].forEach((id, i) =>
       assert.ok(es[id].includes(`<span class="bib-lic"><span class="t">${lic[i]}</span></span>`), `${d}${id}: its license, ${lic[i]}`));
     assert.ok(es["src-credits-opencc"].includes('href="https://github.com/yichen0831/opencc-python"'), `${d}: the port the build runs`);
-    // in the list's order: the model, the fonts and the Simplified pages, the CAD, the renders, the 3D, the engine
+    // FreeCAD's (LGPL 2.1+) and Bambu Studio's (AGPL 3.0), each as its own repository gives it (Alex, 2026-12-03:
+    // "Yes credit bambu lab", "And add the freecad license"); Bambu's entry says the studio's filaments are its table's
+    const lic2 = { "": ["GNU LGPL, version 2.1 or later", "GNU AGPL, version 3"], "zh-hant/": ["GNU LGPL 第 2.1 版或其後版本", "GNU AGPL 第 3 版"],
+      "zh-hans/": ["GNU LGPL 第 2.1 版或其后版本", "GNU AGPL 第 3 版"], "yue/": ["GNU LGPL 第 2.1 版或之後嘅版本", "GNU AGPL 第 3 版"] }[d];
+    ["src-credits-freecad", "src-credits-bambu-studio"].forEach((id, i) =>
+      assert.ok(es[id].includes(`<span class="bib-lic"><span class="t">${lic2[i]}</span></span>`), `${d}${id}: its license, ${lic2[i]}`));
+    // in the list's order: the model, the fonts and the Simplified pages, the CAD, the slicer's colors, the renders,
+    // the 3D, the engine
     const made = main.slice(main.indexOf('id="src-credits"'));
     assert.deepEqual([...made.matchAll(/<li class="bib-e" id="([\w-]+)"/g)].map(m => m[1]), ["src-credits-josh3d",
-      "src-credits-lxgw-wenkai", "src-credits-noto", "src-credits-opencc", "src-credits-freecad", "src-credits-blender",
-      "src-credits-threejs", "xqwlight"], d);
+      "src-credits-lxgw-wenkai", "src-credits-noto", "src-credits-opencc", "src-credits-freecad", "src-credits-bambu-studio",
+      "src-credits-blender", "src-credits-threejs", "xqwlight"], d);
     assert.match(es["src-commons"], /<span class="bib-lic"><span class="t">[^<]+<\/span><\/span>/, d);
     assert.match(es["src-luilui6666"], /Luilui6666[\s\S]*Lingua Libre[\s\S]*<span class="bib-lic"><span class="t">CC0<\/span><\/span>/, d);
     // the set's own, stated once: models, renders and guide text under the deed; the code MIT but for the engine's GPL
