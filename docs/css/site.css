@@ -619,7 +619,8 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
 .stop[aria-checked=true] .nm{color:var(--on-face-strong)}
 @media(hover:hover){.stop:hover .nm{color:var(--on-face-strong)}}
 .lin-cur{position:absolute;top:22px;left:calc(12.5% + var(--at,3) * 25%);width:1px;height:1px;margin:-.5px 0 0 -.5px;pointer-events:none;
-  --pm-g:5px;--pm-a:9px;--pm-w:2px;--pm-c:var(--bronze-lt)}
+  --pm-g:5px;--pm-a:9px;--pm-w:2px;--pm-c:var(--bronze-lt);will-change:transform}
+.lin-one.live{will-change:opacity}  /* the form being written and the one receding: layers of their own while they move */
 .lin-cur:not(.on)::after{inset:calc(-1 * (var(--pm-g) + var(--pm-a)) - 5px);opacity:.5}
 .lin figcaption{margin-top:8px;min-height:5.4em;max-width:min(62ch,100%);text-align:center;font:400 var(--fs-ui)/1.45 var(--kai);color:var(--line2)}
 .lin .cap-or,.lin.is-oracle .cap-all{display:none}
