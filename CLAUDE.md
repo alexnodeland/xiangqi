@@ -501,16 +501,32 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - **The downloads are the reader's design** (Alex, 2026-12-03: the studio's kit was "a reconstruction of information
     that all exists in the build tab"; `js/build.js`, `js/remake.js`, `tests/build-downloads.test.mjs`). A design kept
     in this browser that makes files of its own (`design.js` `ownFiles()`: its colors, an inscription left off, or a
-    set of tops other than the oldest, which the site's look ignores) gives the pieces' and the board's Download that
-    design, remade in the page from the release's project-settings 3MF (`print/`, below) by threemf.js: its colors in
-    the file's own slots with each line's filament profile, its inscriptions, its tops. remake.js (and threemf.js,
-    tops.js) load only when a Download asks for one. One switch over the prints (`#dlWhich`, a `.seg` radio group:
-    Your design | The original) chooses, and it **is** the site's "Show the original" (`xq-original`; the option not
-    chosen carries `.xq-toggle`, which design.js turns over), so the page and its files never disagree. Each print
-    says which it gives in a word (`.dl-as`), after the three filaments it loads, slot by slot; the two tests mix both
-    sides' pieces in one three-filament file, so they are always the release's. A file made says where it went and
-    what Bambu Studio needs (accept its switch to the X2D); one that can't be made gives the release's instead. With
-    no design, or no script, every Download is the release's own link, and "Color it first" says how to change that.
+    set of tops other than the oldest, which the site's look ignores) gives every print's Download that design, the
+    two tests too (Alex, 2026-12-04: "the test prints should also print in whatever filament is in the design, because
+    that might be what people actually have"), remade in the page from the release's project-settings 3MF (`print/`,
+    below) by threemf.js: its colors in the file's own slots with each line's filament profile, its inscriptions, its
+    tops. **The hinge test** is a piece of the board, its ten parts named and slotted as the board's (1 case, 2 face +
+    lineage + guide, 3 lines + river), so it is remade as the board is, in the board's colors. **The piece test** holds
+    both sides' pieces (black's general and soldier, red's horse and chariot: remake.js `PIECE_TEST`, held to the
+    still's and the stand-in's four), whose body, top and glyph a design may make six filaments: its file gets a slot
+    for each filament the two sides use, once (by catalog code, so two whites of two lines are two), the bodies first
+    (slot 1 is the X2D's single-spool nozzle), then the tops, then the glyphs, red before black (`design.js`
+    `testSlots()`; the set's own colors come out in the release's layout), each part in its side's slot for its role
+    and an inscription left off in its side's body (threemf.js `assign()`), the project block widened to N (`widen()`:
+    every list one a filament, each new slot copying the settings of the release slot its first role came from; the
+    flushing vector 2N; `inherits_group` and `different_settings_to_system` N + 2, the printer last) and its flushing
+    matrix worked out from the colors by Bambu Studio's own rule (`flushVolume()`, a port of FlushVolCalculator that
+    gives Josh-3D's six-filament matrix exactly). Proof (`just studio-proof`): Bambu Studio's command-line slicer slices remade piece
+    tests of 3, 4, 5 and 6 filaments on the X2D 0.2 presets, every slot used and the project's colors in the G-code
+    (the slicer works its own flushing out again for the X2D's two nozzles). remake.js (and threemf.js, tops.js) load only when a Download asks for
+    one. One switch over the prints (`#dlWhich`, a `.seg` radio group: Your design | The original) chooses, and it
+    **is** the site's "Show the original" (`xq-original`; the option not chosen carries `.xq-toggle`, which design.js
+    turns over), so the page and its files never disagree. Each print says which it gives in a word (`.dl-as`), after
+    the filaments it loads, slot by slot (`build.js` `slotsOf()`, the same plan as the file: three, or the piece
+    test's N). A file made says where it went and what Bambu Studio needs (accept its switch to the X2D); one that
+    can't be made gives the release's instead. With no design, or no script, every Download is the release's own link,
+    and "Color it first" says how to change that. The Pages workflow unzips all five base files into `print/`
+    (`tests/build-downloads.test.mjs` holds its list to remake.js `FILES`).
   - **棋子, the pauses** (`build-pauses.html`, `#pauses`): the piece taken apart as it was printed (`#bxDraw`: its
     three sections cut at the pause heights, the steel disc and the magnet between them, drawn from `LR` in the page's
     colors: the first paint and the reduced-motion and slow-line picture of `.obj[data-shot=explode]`, which
@@ -1066,7 +1082,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
       each, a name changed in the look reaching the Design page, a cog opening it at its design, and a theme or a link
       leaving the reader's designs as they were; and every recolored still on Build's case and print pages, in Cinnabar
       and gold, light and dark, part by part against its filament (`filaments()`: the mean of the pixels a slot owns, in
-      OKLCH, within a lighting's reach). Run it after any change to a surface (Chromium, and `--engine webkit`).
+      OKLCH, within a lighting's reach); and Build's two tests downloaded in the design and opened (`test_prints()`:
+      the piece test's slots, colors, every part's slot and the swapped tops against the design worked out on its own,
+      the hinge test's the board's, each card's word and swatches, "The original" the release's link; it needs the base
+      files in `docs/print/`). Run it after any change to a surface (Chromium, and `--engine webkit`).
   - **The characters on the tops, everywhere** (2026-12-04): `piece.js` draws every piece that names no set of its
     own in the set the page is drawn in (`topsNow()`, from the head script's `data-tops`, `docs/data/tops-<set>.svg`),
     and turns every glyph on the page in place when the reader's set changes (`follow()`: the new sheet read first, a
@@ -1368,8 +1387,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
 - **Every print file has three filament slots, and the pieces' files number them by color:** slot 2 is off-white and
   slot 3 black in both, so red's top, rim and saying are slot 2 and its glyph slot 3, and black's the other way round.
   The studio's slots are roles (top and text, glyph); `data/studio.json` `file_slots` maps them, and
-  `tests/threemf.test.mjs` checks every part of the built files against it. The board: 1 body, 2 face + tray
-  inscriptions + lid guide, 3 lines + text.
+  `tests/threemf.test.mjs` checks every part of the built files against it (the piece test's each side's by its own
+  map). The board and the hinge test: 1 body, 2 face + tray inscriptions + lid guide, 3 lines + text. Only Build's
+  remade piece test has more: a slot for each filament a design gives the two sides (above, "The downloads").
 - **Every inscription is a flush inlay**, so leaving one out means printing its part in the slot around it
   (`docs/js/threemf.js`); the geometry never changes. The face's text is four parts per half (numbers, talk, river,
   palace) for that reason.
