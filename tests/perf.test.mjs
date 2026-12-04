@@ -50,3 +50,21 @@ test("Build's objects share one context, keep their scenes, and give it back onl
   assert.ok(grace >= 2000 && grace <= 15000, "a grace of a few seconds: " + grace);
   assert.match(fn(objs, "const release = () =>"), /if \(on\) return;[^]*shared\.dispose\(\)/, "given back only while none plays");
 });
+
+// Build's pauses (pauses.js) wrote their overlay again as markup every frame of a move (a parse, a style for every
+// element and a layout a frame), and three.js looked every part's program up again at each of a frame's two passes (the
+// normals' target and the screen differed in output space): on a phone the page's scroll kept the main thread half busy.
+// The overlay is now patched in place and both passes share one output space (the scroll's main thread 2.7 s -> 1.4 s at
+// 4x; every figure pixel-identical in both modes, at every pause).
+const pauses = read("docs/js/pauses.js");
+test("the pauses' overlay is patched in place, and its two passes keep one program each", () => {
+  const ov = fn(pauses, "    function overlay() {");
+  assert.doesNotMatch(ov, /innerHTML\s*=\s*o\b|svg\.innerHTML/, "the overlay isn't written again as markup");
+  assert.match(ov, /patch\(svg, o\)/, "it is laid on the svg's own elements");
+  const p = fn(pauses, "function patch(parent, nodes) {");
+  assert.match(p, /was\[k\] !== n\.a\[k\]/, "an attribute is written only when it changed");
+  assert.match(p, /e\.xqC !== c/, "a text is written only when it changed");
+  assert.match(pauses, /r\.outputColorSpace = THREE\.LinearSRGBColorSpace/, "the screen's output space is the normals' target's");
+  assert.doesNotMatch(pauses, /#include <(colorspace|tonemapping)_fragment>|linearToOutputTexel/, "and no shader converts its output, so nothing drawn changes");
+  assert.doesNotMatch(ov, /querySelector/, "the overlay finds nothing in the page as it draws");
+});

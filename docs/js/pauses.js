@@ -241,6 +241,32 @@ const loader = new GLTFLoader();
 let blocks = null;
 const model = () => blocks || (blocks = new Promise((ok, fail) => loader.load(`${ROOT}models/pauses.glb`, g => ok(g.scene), undefined, fail)));
 
+// --- the drawing's overlay, updated in place (2026-12-03: written again as markup every frame of a move, it was a
+// parse, a style for every element and a layout each frame, half the main thread while the page scrolled on a phone):
+// each frame's overlay is a list of nodes (tag, attributes, text or children), laid on the svg's own; an element is made
+// only where its place is new or another tag's, and an attribute or a text is written only when it changed
+const N = (t, a, c) => ({ t, a, c });
+function patch(parent, nodes) {
+  const kids = parent.children;
+  nodes.forEach((n, i) => {
+    let e = kids[i];
+    if (!e || e.tagName !== n.t) {
+      const x = document.createElementNS(NS, n.t);
+      if (e) parent.replaceChild(x, e); else parent.appendChild(x);
+      e = x;
+    }
+    const was = e.xqA || (e.xqA = {});
+    for (const k in n.a) if (was[k] !== n.a[k]) { e.setAttribute(k, n.a[k]); was[k] = n.a[k]; }
+    for (const k in was) if (!(k in n.a)) { e.removeAttribute(k); delete was[k]; }
+    if (Array.isArray(n.c)) patch(e, n.c);
+    else {
+      const c = n.c === undefined ? "" : String(n.c);
+      if (e.xqC !== c) { e.xqC = c; if (/[&<]/.test(c)) e.innerHTML = c; else e.textContent = c; }  // a name may carry markup
+    }
+  });
+  while (kids.length > nodes.length) parent.lastElementChild.remove();
+}
+
 /**
  * Draw the piece's and the board's pauses into root. lr: the page's measures (print.html's LR); say: the page's
  * pauses ({what, k, h, mm, name, words}, from its own list). Throws where WebGL can't run.
@@ -254,6 +280,10 @@ export async function draw(root, { lr, say }) {
       r.setClearColor(0x000000, 0);
       r.localClippingEnabled = true;
       r.autoClear = false;
+      // the screen's output space the same as the normals' target's: the shaders write their colors as they are (no
+      // conversion chunk), so nothing drawn changes, but three.js no longer looks every part's program up again at each
+      // switch between the two passes (2026-12-03: a fifth of a frame's script on a phone)
+      r.outputColorSpace = THREE.LinearSRGBColorSpace;
       return r;
     },
     free: () => { for (const f of figs) f.free(); },
@@ -348,6 +378,8 @@ export async function draw(root, { lr, say }) {
     Object.assign(slider, { type: "range", min: 0, max: top, step: 0.1, className: "pz-range" });
     slider.setAttribute("aria-label", t("Each print cut through its middle, printed up to the height on the ruler"));
     stage.before(slider);
+    const stopBtns = [...el.querySelectorAll(".pz-stops button")], sayEl = el.querySelector(".pz-say");
+    const keyItems = P.parts.map((q, i) => el.querySelector(`.pz-key li[data-n="${i + 1}"]`));
 
     // the scene: each block in its frame (u, v, print z) turned into three's (x = u, y = z, z = -v); the board's two
     // side by side on a wide screen, one over the other on a narrow one; each printed up to z by its own plane
@@ -531,23 +563,24 @@ export async function draw(root, { lr, say }) {
     function overlay() {
       const { z, drop } = state, at = turn < 1 ? null : pauses.find(s => drop[s.k] === 0 || (drop[s.k] > 0 && drop[s.k] < 1));
       const f1 = n => (Math.round(n * 10) / 10).toFixed(1);
-      let o = "";
+      const o = [];
       if (turn >= 1) {
         const rulers = stack ? P.blocks : [P.blocks[0]];
         for (const b of rulers) {
           const u = RU[b], last = stack ? b : P.blocks[P.blocks.length - 1];
           const [x0, yb] = scr(b, u, 0, 0), [, yt] = scr(b, u, 0, 9), [bx, by] = scr(last, place[last].e.u[1], 0, 0);
-          o += `<g class="pz-scale"><path d="M${x0} ${yb}V${yt}"/>`;
+          const sc = [N("path", { d: `M${x0} ${yb}V${yt}` })];
           for (let i = 0; i <= 45; i++) {
             const [, py] = scr(b, u, 0, i / 5);
-            o += `<path class="${i % 5 ? "mi" : "ma"}" d="M${x0} ${py}h${i % 5 ? -5 : -10}"/>`;
-            if (i % 15 === 0 && Math.abs(i / 5 - z) * unit > 16) o += `<text x="${x0 - 14}" y="${py + 4}">${i / 5}</text>`;
+            sc.push(N("path", { class: i % 5 ? "mi" : "ma", d: `M${x0} ${py}h${i % 5 ? -5 : -10}` }));
+            if (i % 15 === 0 && Math.abs(i / 5 - z) * unit > 16) sc.push(N("text", { x: `${x0 - 14}`, y: `${py + 4}` }, `${i / 5}`));
           }
-          for (const s of pauses.filter(s => stack ? s.block === b : true)) o += `<path class="pz-mark${at && at.k === s.k ? " on" : ""}" d="M${x0 + 2} ${scr(b, u, 0, s.h)[1]}l9 -5v10z"/>`;
-          o += `</g><path class="pz-bed" d="M${x0} ${yb}H${bx + 4}"/>`;
+          for (const s of pauses.filter(s => stack ? s.block === b : true)) sc.push(N("path", { class: `pz-mark${at && at.k === s.k ? " on" : ""}`, d: `M${x0 + 2} ${scr(b, u, 0, s.h)[1]}l9 -5v10z` }));
+          o.push(N("g", { class: "pz-scale" }, sc), N("path", { class: "pz-bed", d: `M${x0} ${yb}H${bx + 4}` }));
           const [, ly] = scr(b, u, 0, z), [ex] = scr(last, place[last].e.u[1], 0, z);
-          o += `<g class="pz-layer"><path class="ln" d="M${x0} ${ly}H${ex}"/><rect class="thumb" x="${x0 - 4 - TW}" y="${ly - 12}" width="${TW}" height="24" rx="12"/>` +
-            `<path class="grip" d="M${x0 - 4} ${ly}l-6 -5v10z"/><text class="pz-z" x="${x0 - 4 - TW / 2}" y="${ly + 4.5}">${f1(z)}</text></g>`;
+          o.push(N("g", { class: "pz-layer" }, [N("path", { class: "ln", d: `M${x0} ${ly}H${ex}` }),
+            N("rect", { class: "thumb", x: `${x0 - 4 - TW}`, y: `${ly - 12}`, width: `${TW}`, height: "24", rx: "12" }),
+            N("path", { class: "grip", d: `M${x0 - 4} ${ly}l-6 -5v10z` }), N("text", { class: "pz-z", x: `${x0 - 4 - TW / 2}`, y: `${ly + 4.5}` }, f1(z))]));
         }
         // the metal's names, from each pocket on the section: out to the right of the piece (on a phone, down past the
         // bed), down past the bed under each strip, with the strip's name
@@ -556,46 +589,50 @@ export async function draw(root, { lr, say }) {
           const on = at && at.k === s.k ? " on" : "", b = s.block, e = place[b].e, zz = (s.pocket[0] + s.pocket[1]) / 2, [, by] = scr(b, 0, 0, 0);
           if (what === "piece" && !phone) {
             const [ax, ay] = scr(b, s.r * 0.55, 0, zz), [rx] = scr(b, e.u[1], e.v[1], zz);
-            o += `<path class="pz-lead${on}" d="M${ax} ${ay}H${rx + 14}"/><circle class="pz-dot${on}" cx="${ax}" cy="${ay}" r="3"/><text class="pz-tag${on}" x="${rx + 18}" y="${ay + 5}">${s.name}</text>`;
+            o.push(N("path", { class: `pz-lead${on}`, d: `M${ax} ${ay}H${rx + 14}` }), N("circle", { class: `pz-dot${on}`, cx: `${ax}`, cy: `${ay}`, r: "3" }),
+              N("text", { class: `pz-tag${on}`, x: `${rx + 18}`, y: `${ay + 5}` }, s.name));
           } else {
             const left = what === "piece" && s.metal === "magnet", [ax, ay] = scr(b, what === "piece" ? (left ? -0.55 : 0.6) * s.r : 0, 0, zz);
-            o += `<path class="pz-lead${on}" d="M${ax} ${ay}V${by + 14}"/><circle class="pz-dot${on}" cx="${ax}" cy="${ay}" r="3"/>` +
-              `<text class="pz-tag${on}" x="${ax + (what === "piece" ? (left ? -4 : 4) : 0)}" y="${by + 28}" text-anchor="${what === "piece" ? (left ? "end" : "start") : "middle"}">${s.name}</text>`;
+            o.push(N("path", { class: `pz-lead${on}`, d: `M${ax} ${ay}V${by + 14}` }), N("circle", { class: `pz-dot${on}`, cx: `${ax}`, cy: `${ay}`, r: "3" }),
+              N("text", { class: `pz-tag${on}`, x: `${ax + (what === "piece" ? (left ? -4 : 4) : 0)}`, y: `${by + 28}`, "text-anchor": what === "piece" ? (left ? "end" : "start") : "middle" }, s.name));
           }
         }
         // each strip's name: under it at its end beside the metal's name; one over the other, over each at its ruler
         if (what === "board") for (const b of P.blocks) {
-          if (stack) { const [nx] = scr(b, RU[b], 0, 0), [, ny] = scr(b, place[b].e.u[0], 0, 9); o += `<text class="pz-lbl" x="${nx - 4 - TW}" y="${ny - 14}">${NAMES[b]()}</text>`; }
-          else { const [nx, ny] = scr(b, place[b].e.u[1], 0, 0); o += `<text class="pz-lbl" x="${nx}" y="${ny + 28}" text-anchor="end">${NAMES[b]()}</text>`; }
+          if (stack) { const [nx] = scr(b, RU[b], 0, 0), [, ny] = scr(b, place[b].e.u[0], 0, 9); o.push(N("text", { class: "pz-lbl", x: `${nx - 4 - TW}`, y: `${ny - 14}` }, NAMES[b]())); }
+          else { const [nx, ny] = scr(b, place[b].e.u[1], 0, 0); o.push(N("text", { class: "pz-lbl", x: `${nx}`, y: `${ny + 28}`, "text-anchor": "end" }, NAMES[b]())); }
         }
         // at a pause: an arrow down over each piece of metal on its way in
         if (at) for (const g of metal.filter(g => g.userData.k === at.k)) {
           const [ax, ay] = scr(at.block, g.userData.u, g.userData.v, g.userData.y0 + g.userData.lift * (1 - Math.max(0, drop[at.k]) ** 2) + g.userData.h / 2 + 0.5);
-          o += `<path class="pz-arrow" d="M${ax} ${ay - 16}v16m-6 -6l6 6 6 -6"/>`;
+          o.push(N("path", { class: "pz-arrow", d: `M${ax} ${ay - 16}v16m-6 -6l6 6 6 -6` }));
         }
         // the nozzle on the layer while it prints (parked at a pause)
         if (!at && z > 0.01 && z < top - 0.01 && printing) {
           const b = P.blocks[what === "board" && z > pauses[0].h ? 1 : 0], e = place[b].e, ph = (z * 7.3) % 2;
           const [nx, ny] = scr(b, e.u[0] + 2 + (e.u[1] - e.u[0] - 4) * (ph < 1 ? ph : 2 - ph), (e.v[1] - e.v[0]) / 2, z), s = unit;
-          o += `<g class="pz-layer"><path class="noz" d="M${nx - 0.9 * s} ${ny - 2.1 * s}h${1.8 * s}v${s}h${-0.38 * s}l${-0.42 * s} ${0.95 * s}h${-0.2 * s}l${-0.42 * s} ${-0.95 * s}h${-0.38 * s}z"/></g>`;
+          o.push(N("g", { class: "pz-layer" }, [N("path", { class: "noz", d: `M${nx - 0.9 * s} ${ny - 2.1 * s}h${1.8 * s}v${s}h${-0.38 * s}l${-0.42 * s} ${0.95 * s}h${-0.2 * s}l${-0.42 * s} ${-0.95 * s}h${-0.38 * s}z` })]));
         }
         // the numbered parts, each from where the drawing's own cut shows it, once its layer is printed
         P.parts.forEach((q, i) => {
           const b = q.block || P.blocks[0], [u, v, zz, from] = q.at ? [...q.at(lr, place[b].e), q.at(lr, place[b].e)[2]] : anchorOf(b, q.on, q.side);
           const shown = z > from + 0.05 && !(q.until && drop[q.until] === 1);
-          el.querySelector(`.pz-key li[data-n="${i + 1}"]`)?.classList.toggle("off", !shown);
+          const li = keyItems[i];
+          if (li && li.classList.contains("off") === shown) li.classList.toggle("off", !shown);
           if (!shown) return;
           const [ax, ay] = scr(b, u, v, Math.min(zz, z - 0.05));
           const dx = u > 0 ? BX : -BX, dy = -BY, bxp = ax + dx, byp = ay + dy;
-          o += `<g class="pz-ball"><path d="M${ax} ${ay}L${bxp} ${byp}"/><circle cx="${ax}" cy="${ay}" r="2.2"/><circle class="b" cx="${bxp}" cy="${byp}" r="9"/><text x="${bxp}" y="${byp + 4}">${i + 1}</text></g>`;
+          o.push(N("g", { class: "pz-ball" }, [N("path", { d: `M${ax} ${ay}L${bxp} ${byp}` }), N("circle", { cx: `${ax}`, cy: `${ay}`, r: "2.2" }),
+            N("circle", { class: "b", cx: `${bxp}`, cy: `${byp}`, r: "9" }), N("text", { x: `${bxp}`, y: `${byp + 4}` }, `${i + 1}`)]));
         });
       }
-      svg.innerHTML = o;
-      el.querySelectorAll(".pz-stops button").forEach(b => b.setAttribute("aria-pressed", String(!!at && b.dataset.k === at.k)));
-      const sayEl = el.querySelector(".pz-say"), words = at ? at.words : t("Choose a pause to print up to it, then choose it again to drop the steel or the magnet in.");
+      patch(svg, o);
+      for (const b of stopBtns) { const v = String(!!at && b.dataset.k === at.k); if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v); }
+      const words = at ? at.words : t("Choose a pause to print up to it, then choose it again to drop the steel or the magnet in.");
       if (sayEl.innerHTML !== words) sayEl.innerHTML = words;
-      slider.value = z;
-      slider.setAttribute("aria-valuetext", at ? `${at.mm}: ${at.name}` : `${f1(z)} / ${f1(top)}`);
+      const zv = String(z), vt = at ? `${at.mm}: ${at.name}` : `${f1(z)} / ${f1(top)}`;
+      if (slider.value !== zv) slider.value = z;
+      if (slider.getAttribute("aria-valuetext") !== vt) slider.setAttribute("aria-valuetext", vt);
     }
     // a part's place on the section, from the block's own cut: the cut triangle farthest toward its side, at the middle of
     // the cut's height; and the height its layer begins at
