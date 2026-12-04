@@ -86,7 +86,11 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - **The page is the set's configurations** (V2, 2026-12-01): the face slab head (設計 beside the chariot's oracle
     rubbing); the set standing on the ground as an `.obj` (studio.js: a clear canvas, main's `RIG`, a ShadowMaterial
     catcher and a soft contact shade under the board's footprint or the piece), held beside the controls on a wide
-    screen and docked as a strip under the bar on a phone once scrolled past; the board's printed face as its poster
+    screen (from 860 px: the stage takes what the window leaves, down to 170 px, so the column, its link's row last,
+    stays inside the window, Link copied taking its sentence's place rather than a row; a window too short even for
+    that, a phone on its side wider than 860 among them, isn't held, and the column scrolls with the page as one:
+    `tests/studio-stage.test.mjs`) and docked as a strip under the
+    bar on a phone once scrolled past; the board's printed face as its poster
     from the first paint (`board-face.svg`, in the design's colors), with the turning controls off and the load as a
     percentage until the model is in. It turns without a drag (WCAG 2.5.7): Turn left, Turn right, Turn it over, and the
     arrow keys, Home and +/- on the focused canvas. Every choice is one radio group with arrows (the views, the

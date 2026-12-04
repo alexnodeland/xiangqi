@@ -29,9 +29,11 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 .studio{--stage-h:clamp(240px,min(84vw,52svh),460px);display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--sp-5)}
 .viewcol{position:relative;z-index:5}
 /* (held beside the controls, the column is the stage, its tools, the pieces and the link: the stage takes what the window
-   leaves, so the column stays whole on a short screen; --keep is the link's row, two lines where the column is narrow) */
+   leaves, down to 170 px, so the column stays whole on a short window (1024 x 640 leaves the stage 201 px, 860 x 640 the
+   floor; its floor was 250, and the link fell below the window's foot there); --keep is the link's row, two lines where
+   the column is narrow. tests/studio-stage.test.mjs lays it out) */
 @media(min-width:860px){
-  .studio{--keep:120px;--stage-h:clamp(250px,calc(100svh - var(--nav-h) - 300px - var(--keep)),600px);grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+  .studio{--keep:120px;--stage-h:clamp(170px,calc(100svh - var(--nav-h) - 300px - var(--keep)),600px);grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
     column-gap:clamp(28px,3.4vw,56px);align-items:start}
   .viewcol{position:sticky;top:calc(var(--nav-h) + 10px)}
   /* room after the last control, so the held stage stays whole while the reader works the inscriptions at the end */
@@ -41,6 +43,13 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
   .studio{--keep:80px;grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut)}
   .viewcol{grid-column:1/6}
   .panel{grid-column:6/10}
+}
+/* a window too short for even that stage beside the rest (a phone on its side wider than 860, a laptop's window cut
+   short): the column isn't held, so none of it is ever out of reach; it scrolls with the page as one, its stage most of
+   the window, as a phone's on its side */
+@media(min-width:860px) and (max-width:1023px) and (max-height:634px),(min-width:1024px) and (max-height:587px){
+  .studio{--stage-h:clamp(220px,70svh,460px)}
+  .viewcol{position:relative;top:auto}
 }
 
 /* the stage: the set on the ground, its shadow falling down and right; nothing behind it */
@@ -254,8 +263,11 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 .keepnote{flex:1 1 17em;margin:0;color:var(--ink-soft);font-size:var(--fs-sm);line-height:1.45}
 .keepbtns{display:flex;flex:none;flex-wrap:wrap;gap:8px 10px}
 .keep .btn{min-height:44px;padding:9px 16px;font-size:var(--fs-ui)}
-.copied{flex:1 1 100%;font-size:var(--fs-sm);color:var(--ink-soft);min-height:0}
+/* the link copied: its few words take the sentence's place for their four seconds (js/studio.js), so the row keeps its
+   height and a held column never grows past the window's foot */
+.copied{order:-1;flex:1 1 17em;font-size:var(--fs-sm);line-height:1.45;color:var(--ink-soft);min-height:0}
 .copied:empty{display:none}
+.keep:has(.copied:not(:empty)) .keepnote{display:none}
 /* prose sets its last line with care (the copy pass) */
 .shead,.studioband{text-wrap:pretty}
 
@@ -270,8 +282,10 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
     justify-content:flex-end;align-items:flex-end;pointer-events:none}
   .dockbar > *{pointer-events:auto}
 }
-/* a phone's stage shows its buttons, which say what they do; the hint would crowd them */
+/* a phone's stage shows its buttons, which say what they do; the hint would crowd them (and so does the held column's
+   narrowest stage in English, where the hint's two lines ran under the turn buttons; the Chinese hint is one line) */
 @media(max-width:559px){.sstage .hint{display:none}}
+@media(min-width:860px) and (max-width:899px){html[lang=en] .sstage .hint{display:none}}
 /* a phone on its side has no height to spare for a strip */
 @media(max-width:859px) and (max-height:560px){.studio{--stage-h:70svh}.studio.docked .sstage{position:relative;top:auto;height:100%;background:none;
   border:0;box-shadow:none}.studio.docked .dockbar{display:none}}
