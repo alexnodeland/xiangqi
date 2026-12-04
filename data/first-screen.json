@@ -1,0 +1,227 @@
+{
+ "_about": "src/first_screen.py (`just first-screen`): what each Chinese page shows before a scroll, at 320x568, 390x844, 430x932, 1024x768, 1440x900, 1920x1080, and its head (i18n.FIRST_HEAD) shown or not, by the font it is set in; src/fonts.py cuts each page's first-screen faces from it",
+ "pages": {
+  "yue-Hant": {
+   "build-case.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "./0124689CENaceghijknoquwxzàéíúāūǐǔ。中住係停入冚則卡印嘅埋子將就局序打摺暫棋楚槽次河盒盤蓋規象軍開面，",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " 16·。一上令住作你佢個入全兩副南印厚原反古合吓吸哋喺嗰嘅噉埋墊子字學室實寫對就工已底度形得成托扣指捉摺擺收改教明晒書最有枱棋楷槽樣橡每毛毫河用由界盒盤睇知示種穩筆米老腳膠色製計設話變貼路軍轉返邊都配長陣隻靜面顏顯點，",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "。三二企佢個停則十卡印同好對局序得打收數暫棋楚槽次河用盒穩納規語路"
+   },
+   "build-pauses.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "./0124689CENaceghijknoquwxzàéíúāūǐǔ。一三中係停入兩出則卡印去同嘅嚟子將局序成打拆放時暫棋楚次段每河片盒石磁規象軍鋼開間隻，",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " .23456789ABCSabdeimopstu。「」㩒一上下之乾以仲件低住作你佢係個停先入再凹初到刻加印去反可台右各同向吸呢哋唔啱喺嗰嘅嘴噴嚟四埋塊好如學定實將就層已平底度快所打捉掂接揀攞收放數方晒暫最會有未果桿棋槽機每毫滑滴照片由疊盤相石磁移窄第米粒經緊膠落蓋製要覽計設試起轉逐過都重鋼鍵開闊陣隻面頂預頭高點，：；",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": " .268。一上住停先入出則卡印去同啲喺型子序底後打放暫最條棋模次每毫片用畫盒盤矩石磁米粒膠要規跟身都鋼隻面頂，",
+    "700 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " .12678毫米"
+   },
+   "guide.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "/12346ENabcefghijknopqstuwxyzàíùāīūǎǐǔ一中來先兵出分則吃子將對局捉料明棋標樣步法源用略目睇策處規認語識譜讀象資軍鐘點",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": "。「」一上主之九交人以住作你佢來係個入兩六冇出到前劃十半即叉可各同呢咗唔唯喺嗌嗰嘅嚟大字學守完宮實將對就局峙己已帥後得從思意所捉攞攻救敵斜方最會有條棋次步死每永河由畫白盤紅統經緊線聲自色行製要計設走起路軍輪輸返道遠邊都門閂開隊隔隻雙離面頂領黑點，：",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "一上交企來先叉喺子將對局捉料方明棋樣步源用略策紅行認語識讀資軍點"
+   },
+   "index.html": {
+    "400 normal | \"LXGW WenKai TC\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "象",
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "/246ENegiknoqxzàíǐ。「」一上中企住佢來係喺嘅大子字寫左明本棋畫笨腳讀象邊隻面鼻，：",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": "0124567。一世乜今企作你元公再出前副印吓喺嘅嘢器嚟四學屋己年度捉棋每瀏盤睇紀約緊自至製覽計設講返隻，",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "。一作你副原嘅嚟子字扶教文書棋楷樣正照甲睇篆製認識象返金骨"
+   },
+   "learn-pieces.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "/12346ENabcefghijknopqtuwxyzàíùāīūǎǐǔ一中來兵出子將對局捉料明棋樣步法源用略策處認語識譜讀象資軍點",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " ·。㩒一上今仍以仲住作你佢來係個入兩出到印原去古句可同名吓呢咗啲喺嗰嘅嚟埋大字學室寫就工幅底廣形戰拎捉收改放新日普最會有望東條棋楚槽標樣次歷段每法清然用由畫盒盤直睇示笨納老舉色落行製計設試話說讀象起跟車轆返通都配重隻面顏顯高點鼻，：；",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "一來子對局捉料明棋樣步源用略策認語識讀資點",
+    "900 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "仕位俥傌兵卒嘅士將局帥炮相砲置象車開馬／"
+   },
+   "learn-reading.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "/123456ENabcefghijknopqrtuwxyzàèíùāīūǎǐǔ一中二五來兵出子將對局平捉料明棋樣步法源炮用略策處認語識譜讀象資軍點",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": "、。「」一企低作佢係個入再加動即向喺嗰嘅四子字學將常平幾度成或打拆捉數方最棋橫步每用盤睇第者腳落行製見計記設詞講象路逐遠邊開陣隻面，：",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "一來子對局捉料明棋樣步源用略策認語識譜讀資點"
+   },
+   "learn-strategy.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "/12346ENabcefghijknopqtuwxyzàíùāīūǎǐǔ。一中來入兵出啲子將對局捉料早明棋樣步法源用略策處認語識譜讀象資車軍門開點",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": "。一中主二五仲住作你係保個入出前勁十卒即口咗喺嗰嘅嘥嚟困夠好學對就局己帥常平幾度應指捉攻方最棋樣步法炮盤直自落製要見角計訣設路跳車開隻面頭馬點，：",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "12一來兵子守對局捉攻料明棋樣步法源用略策認語識讀資進開防點",
+    "900 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "。中個出劃啲幫早計諗路車"
+   },
+   "learn-talk.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "/12346ENabcefghijknopqtuwxyzàíùāīūǎǐǔ一下中來兵出吃子將對局廣捉料明普東棋樣步死法源用略策處話認語識譜讀象資軍通食點",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " 123ceghijknoqsuxzàíāī。「」一上下不以伯位低住作係個傳入兩典冇到印即只叫吃同呢咗唔嗰嘅始子字學將就幾度廣我所手拉捉放文斯時普書有東棋法波淨源王盤確經自英行製計設詞話說講證讀軍輾轉辭通連過邊都開阿陣隻面音食點，／：；",
+    "500 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " 126aegijknoswzāūǐ",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "acehkmprtu一來子對局捉料明棋樣步源用略策認語識讀資點"
+   },
+   "play.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "/46ENegiknoqxzàí。下中同廣捉普東棋腦話象通電",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " ·。一作你佢出到原吓喺嘅失學室就局工得手拎捉改會棋標每用由畀留白盤睇示色行製計設起返配開隻面頂顏顯食點，",
+    "500 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " 12eikquxzàí",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": " 23D·一你做呢始學度強捉提方棋盤紅習較輕開關難鬆黑點"
+   },
+   "print.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "./01246789CENaceghijknoquwxzàéíúāūǐǔ。中個停則卡印呢子將局序打暫棋楚次河照盒規象軍開",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " 03ACD·、。一下之件企似作你佢係個先入兩共再出到副半印原同吓呢哋啱啲喺嘅噉嚟塊大好始子學室封將就局屋工己幾後得成打捉摺改放最會本查案棋樣機檔檢步每測片用由盒盤睇石磁示粒約細總自色製計設試載返逐過部都配鋼鐘開隻面頭顏顯，",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "件停備先則卡印嘅嘢局序打暫棋次測準盒色要規試配開顏",
+    "700 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": "。仲係印未真過"
+   },
+   "rules-card.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": " /146AENaegijknoqwxzàíāū。一上中則卡印呢喺大將小幕度張棋照用示紙螢規象軍顯，；",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " %.0145689A×、。一上世主之九交以仲住作你佢係個傳入兩公冇再分到剪副卡印即叉取古另只可各合同呢唔啱啲喺嗰嘅嚟埋域夠大如子字學宮實將對小就己帥平幼張形後得成或所手打捉揀摹據收攻放救教文斜方明時書最會有本果根框棋樣次步死每毫永沿照用甲畫白盒盤睇種篆米紅紙細線翻者背自色落蓋薄行製要計設話說講輪返遠邊金長開間際隻雙離面頂領骨黐黑點齊（），；",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "一係個先則卡印古子字將形得捉方明棋樣正睇紅背行規象軍隻面頂點"
+   },
+   "sources.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "/1346ENceghiknoqtuxyzàíùū中來出參料棋源考處象資",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": "  ·、。一上中乜享仲份作佢來個做公共切列到則副卡古只同呢咗喺嘅嘢嚟埋域基大媒子字學對局底度庫形成或所捉排描摹據擺攞文料明書會有木本根條棋槽標樣次每法港源演照用由甲目相站篆紅維義者腳落製計設註詞語講讀變資辭連部都金銘面音頂領題香骨體點，：；",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": " ACacehijnoprst典出劃功古基多字庫漢維能處計詞語（）"
+   },
+   "studio.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "/346ENaceghijknoqstxzàèìí中主你半可合嘅埋墨描攤方木朱桃棋棕橡漆玉紅胡與色花計設象配金銅開青題顏",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " 02ABLMPabceilmstu°·、。一三上九以件住作你個光入共再分副印可同向啲喺嘅嚟圖字學定家就幫底形成或打拖拿捉揀換方杏材案棋棕極槽樣檔款每決法演炭牙用白盒盤種站紅綠網緊線者自色蓋號製褐解計設變象走跟路載轉邊部配銅鍵鐵青面顏黑，：",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": " ·佢入兵副卒反可型墨子字成摺方條棋棕模玉疊盒盤紅線與計設身載轉配銅青面頂黑"
+   }
+  },
+  "zh-Hans": {
+   "build-case.html": {
+    "400 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "./0124689CENaceghijknoquwxzàéíúāūǐǔ。上中停军则卡印在子将就局序开打是暂棋楚槽次河的盒盖盘覆规象",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai\", \"LXGW WenKai TC\", system-ui, sans-serif": " 16·。一上下两个书了令以们作你便修写制副半南印即厚原古合吸在地垫处子字学它安室对工已底形怎懂成托扣折指收改放教整显最有来枚样桌棋楷槽橡每毛毫河由界的盒盘知示种笔米紧翻老胶脚色言计设语读路边过那都配里长静面颜，",
+    "700 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "。三个二停则十卡印和对局序当打收数暂棋楚槽次河用盒稳纳规语路"
+   },
+   "build-pauses.html": {
+    "400 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "./0124689CENaceghijknoquwxzàéíúāūǐǔ。三两中停入军出分则卡印和子将局序开成打放时是暂来棋楚次段每河片的盒磁规象钢铁间，",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai\", \"LXGW WenKai TC\", system-ui, sans-serif": " .24567ABCSabdeimopstu“”。一上下不个中之从以们作你便停先入再凹初到制刻加印去取叠可台右各同向吸和喷嘴四在块增好子学它完定宽封就层已干平底度开快成所打把按接放数方时暂最有朝机杆枚棋槽止正每毫没滑滴点照片由的盘相着碰磁移端第算米翻胶若藏被要览计设试起转还这进选逐途那里重钢铁键防面顶预高，：；",
+    "700 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": " .268。一上以停先入出则卡印同后在块型子序底打接放暂最枚棋模次每毫片用的盒盘着磁米绘胶要规身都钢铁面顶，",
+    "700 normal | \"Noto Sans\", \"LXGW WenKai\", \"LXGW WenKai TC\", system-ui, sans-serif": " .268毫米"
+   },
+   "guide.html": {
+    "400 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "/12346ENabcefghijknopqstuwxyzàíùāīūǎǐǔ一下中先兵军出分则吃处子对将局懂料来标棋步法源玩用略目看策规认识语读谱象资钟",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai\", \"LXGW WenKai TC\", system-ui, sans-serif": "“”。一上下不两个主之九了交人从他令以位住作你入六军出击划制前十叉双可各后唯喊在声子字学守宫对将就局峙己已帅应开弃所把护拿攻放敌斜方无是最有束条来枚棋次步死每没河法流点画白的盘着离紧红线经结统自色要计设赢走起路轮输这道那都门队隔面顶领高黑，：；",
+    "700 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "一上交先军叉在子对将局懂料方来棋步法源点玩用略立策红行认识语读资"
+   },
+   "index.html": {
+    "400 normal | \"LXGW WenKai TC\", \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "象",
+    "400 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "/246ENegiknoqxzàíǐ“”。一上中写图在大头子字它左懂是本来棋画的着竖脚读象鼻，：",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai\", \"LXGW WenKai TC\", system-ui, sans-serif": "0124567。一上下世今作你元公再出制前副印器四在子字学家己年打来枚棋每浏的盘约纪自至览计认设识里，",
+    "700 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "。一书作你制副原子字扶按教文来样棋楷正甲的看篆认识象金骨"
+   },
+   "learn-pieces.html": {
+    "400 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "/12346ENabcefghijknopqtuwxyzàíùāīūǎǐǔ一下中兵军出处子对将局懂料来棋步法源玩用略策认识语读谱象资",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai\", \"LXGW WenKai TC\", system-ui, sans-serif": " ·。一上下两个中举些今仍从以作你便修俯写出击到制印历原古句可名后和在大天子字学它室工幅底形怎战拿收改放新方是显普最有来枚标样棋楚槽段每法清点然用由画的盒盘直看着示粤纳老色藏计设试话语读象走起车轮还这通遍那都配里重长面颜高鼻，：；",
+    "700 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "一子对局懂料来棋步法源玩用略策认识语读资",
+    "900 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "仕位兵卒士将局帅开炮的相置象车马／"
+   },
+   "learn-reading.html": {
+    "400 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "/123456ENabcefghijknopqrtuwxyzàèíùāīūǎǐǔ一下中二五兵军出处子对将局平懂料来棋步法源炮玩用略策认识语读谱象资",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai\", \"LXGW WenKai TC\", system-ui, sans-serif": "“”、。一下个作再制加动即向哪四在多子字学它常平开往或所把拆数整方时明是最来枚棋横步每用的盘看第脚落见计记设词说象走路远逐那里，：",
+    "700 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "一子对局懂料来棋步法源玩用略策认识语读谱资"
+   },
+   "learn-strategy.html": {
+    "400 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "/12346ENabcefghijknopqtuwxyzàíùāīūǎǐǔ。一下中入兵军出及处子对将局开懂料早来棋步法源玩用略策认识语读谱象资车门",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai\", \"LXGW WenKai TC\", system-ui, sans-serif": "。一下个中主二五以作你保几出初制前匹十卒即口同困在头子学对局己帅带常平应开强形怎护指捣方是最样棋步法浪炮的盘直自落要见角计设诀费走足路跳车过马，：",
+    "700 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "12一兵子守对局开懂攻料来棋步法源玩用略策认识语读资进防",
+    "900 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "。个中为出划及定早计路车马"
+   },
+   "learn-talk.html": {
+    "400 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "/12346ENabcefghijknopqtuwxyzàíùāīūǎǐǔ一下中兵军出吃处子对将局懂捉料普来棋步死法源玩用略策粤认识话语读谱象资通食",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai\", \"LXGW WenKai TC\", system-ui, sans-serif": " 123ceghijknoqsuxzàíā“”。一上下不两个也书了以传伯住作侧入典军几制印口只叫可吃同和咗唯在始子字学对将就局开怎思意我所手把拉捉放文斯时是普有样桌棋没法波源王的盘着确粤经自英行计设证词话语说读转辗辞边这连通里阿面音食，／：；",
+    "500 normal | \"Noto Sans\", \"LXGW WenKai\", \"LXGW WenKai TC\", system-ui, sans-serif": " 126aceghijknoswzāīūǐ",
+    "700 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "acehkmprtu一下子对局懂料来棋步法源玩用略策认识语读资"
+   },
+   "play.html": {
+    "400 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "/46ENegiknoqxzàí。下与中对弈捉普棋电粤脑话语象通",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai\", \"LXGW WenKai TC\", system-ui, sans-serif": " ·。一下以会作你修出到制原吃在失子学它室就局工开手拿改显枚标棋每点由留白的盘示能色计让设走起配面顶颜，",
+    "500 normal | \"Noto Sans\", \"LXGW WenKai\", \"LXGW WenKai TC\", system-ui, sans-serif": " 12eikquxzàí",
+    "700 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": " 23D·一习你关始学对局度开强执提方松棋点盘红轻较这难黑"
+   },
+   "print.html": {
+    "400 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "./01246789CENaceghijknoquwxzàéíúāūǐǔ。个中停军则卡印子将局序开打按暂棋楚次河盒规象这",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai\", \"LXGW WenKai TC\", system-ui, sans-serif": " 03ACD·。一下两个中之些从以们件会作你修像先入共再几出制副印原可后和在块头始子学它室家封小就局工己已并开总打把折改放整文时是显最本机来枚查检棋步每测片的盒盘磁示约自色计设试起载这逐途部都配里钢铁面项颜，",
+    "700 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "件停先则卡印局序开所打料暂材棋次测盒色规试配需颜",
+    "700 normal | \"Noto Sans\", \"LXGW WenKai\", \"LXGW WenKai TC\", system-ui, sans-serif": "。印实尚打未际"
+   },
+   "rules-card.html": {
+    "400 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": " /146AENaegijknoqwxzàíāū。一上中以军则卡印在大将小幕张打按显棋示纸萤规象这里，；",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai\", \"LXGW WenKai TC\", system-ui, sans-serif": " %.0145689A×、。一上下不与世两个为主之九书了交从他令以位作你公其内再击分刚别制剪卡印叉双取古另只可各合后和在域大好子字存学它实宫对将小就局己帅平应开弃张形怎懂成或所手打把按据摹收攻放教文斜方无时是最有本枚样框棋次死每毫沿法流点用甲画白的盒盖看着离种篆米红纸线细翻考背能自色若薄计设话说请赢走起转轮较边还这选那金长间际面顶领骨黏黑（），；",
+    "700 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "一两体侧先军则卡印古圈子字将形怎懂打方是枚样棋正法玩看种简繁红背行规言语象面顶，"
+   },
+   "sources.html": {
+    "400 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "/1346ENceghiknoqtuxyzàíùū中出参处料来棋源考象资",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai\", \"LXGW WenKai TC\", system-ui, sans-serif": "  ·、。一上下个中为么义书了享从以份会体作依公共写切列则到制副卡及取变古只同和在域基大媒子字学对局并库底形成或所据排描摆摹收放文料明有木本条来标棋槽次每法注港源演片甚用甲的目相站篆红纳维脚计设词语读资辞这连部都里金铭面音顶领题香骨，：；",
+    "700 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": " ACacehijnoprst典出划功古基处多字庫汉漢维能語计词（）"
+   },
+   "studio.html": {
+    "400 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "/346ENaceghijknoqstxzàèìí上与中主你半可合墨开描摊方木朱桃棋棕橡漆玉的红胡色花计设象配金铜青题颜",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai\", \"LXGW WenKai TC\", system-ui, sans-serif": " 02ABLMPabceilmstu°·、。一三上下个中为九些从以件作你便光共内再决分制副加动印变可号合同向和哪图在字学定家底形或打拖拿挑换收整文方旋杏材极样棋棕槽款正每法演炭牙用白的盒盖盘着种站红纳线绿网自色褐要解计设象走跟转载边这选部配铁铜键青面颜黑，：",
+    "700 normal | \"LXGW WenKai\", \"LXGW WenKai TC\", \"Noto Sans\", serif": " ·与兵副加卒叠可型墨子字折整方条来棋棕模玉盒盘红线翻计设身载过配铜青面顶黑"
+   }
+  },
+  "zh-Hant": {
+   "build-case.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "./0124689CENaceghijknoquwxzàéíúāūǐǔ。上中停則卡印在子將就局序打是暫棋楚槽次河的盒盤蓋覆規象軍開",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " 16·。一上下了令以作你來便修個們兩副半南印即厚原古合吸在地墊子字學它安室寫對工已底形怎懂成托扣指摺收改放教整書最有枚桌棋楷槽樣橡每毛毫河由界的盒盤知示種筆米緊翻老腳膠色處裏製言計設語讀路過邊那都配長靜面顏顯，",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "。三二個停則十卡印和對局序打收數暫棋楚槽次河用當盒穩納規語路"
+   },
+   "build-pauses.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "./0124689CENaceghijknoquwxzàéíúāūǐǔ。三中來停入兩出分則卡印和子將局序成打放是時暫棋楚次段每河片的盒石磁規象軍鋼開間，",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " .24567ABCSabdeimopstu。「」一上下不中之乾以作你便個們停先入再凹初到刻加印去取可台右各同向吸和嘴噴四在塊增好子學它完定寬封就層已平底度從快成所打把按接放數方時暫最有朝枚桿棋槽機止正每毫沒滑滴照片由疊的盤相着石碰磁移端第算米翻膠若藏被裏製要覽計設試起轉逐途這進選還那重鋼鍵開防面頂預高點，：；",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": " .268。一上以停先入出則卡印同在型塊子序底後打接放暫最枚棋模次每毫片用的盒盤着石磁米繪膠要規身都鋼面頂，",
+    "700 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " .268毫米"
+   },
+   "guide.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "/12346ENabcefghijknopqstuwxyzàíùāīūǎǐǔ一下中來先兵出分則吃子將對局懂料棋標步法源玩用略目看策處規認語識譜讀象資軍鐘",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": "。「」一上下不主之九了交人他令以位住作你來個入兩六出前劃十叉可各唯喊在子字學守宮將對就局峙己已帥後從應所把拿擊攻放敵斜方是最有束枚條棄棋次步死每沒河法流無畫白的盤着紅結統經緊線聲自色製要計設護贏走起路軍輪輸這道那都門開隊隔雙離面頂領高黑點，：；",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "一上交來先叉在子將對局懂料方棋步法源玩用略立策紅行認語識讀資軍點"
+   },
+   "index.html": {
+    "400 normal | \"LXGW WenKai TC\", \"LXGW WenKai TC\", \"Noto Sans\", serif": "象",
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "/246ENegiknoqxzàíǐ。「」一上中來圖在大子字它寫左懂是本棋畫的着腳讀豎象頭鼻，：",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": "0124567。一上下世今作你來元公再出前副印器四在子字學家己年打枚棋每瀏的盤紀約自至裏製覽計設認識，",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "。一作你來副原子字扶按教文書棋楷樣正甲的看篆製認識象金骨"
+   },
+   "learn-pieces.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "/12346ENabcefghijknopqtuwxyzàíùāīūǎǐǔ一下中來兵出子將對局懂料棋步法源玩用略策處認語識譜讀象資軍",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " ·。一上下中些今仍以作你來便修俯個兩出到印原古句可名和在大天子字學它室寫工幅底形後從怎戰拿按收改放新方是普最有枚棋楚槽標樣歷段每法清然用由畫的盒盤直看着示粵納老舉色藏裏製計設試話語讀象走起車輪這通遍還那都配重長面顏顯高點鼻，：；",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "一來子對局懂料棋步法源玩用略策認語識讀資",
+    "900 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "仕位俥傌兵卒士將局帥炮的相砲置象車開馬／"
+   },
+   "learn-reading.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "/123456ENabcefghijknopqrtuwxyzàèíùāīūǎǐǔ一下中二五來兵出子將對局平懂料棋步法源炮玩用略策處認語識譜讀象資軍",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": "、。「」一下作來個再加動即向哪四在多子字學它常平往或所把拆整數方明是時最枚棋橫步每用的盤看第腳落裏製見計記設詞說象走路逐遠那開，：",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "一來子對局懂料棋步法源玩用略策認語識譜讀資"
+   },
+   "learn-strategy.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "/12346ENabcefghijknopqtuwxyzàíùāīūǎǐǔ。一下中來入兵出及子將對局懂料早棋步法源玩用略策處認語識譜讀象資車軍門開",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": "。一下中主二五以作你保個出初前匹十卒即口同困在子學對局己帥帶常平幾強形怎應指搗方是最棋樣步法浪炮的盤直自落製要見角計訣設護費走足路跳車過開頭馬，：",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "12一來兵子守對局懂攻料棋步法源玩用略策認語識讀資進開防",
+    "900 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "。中個出劃及定早為計路車馬"
+   },
+   "learn-talk.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "/12346ENabcefghijknopqtuwxyzàíùāīūǎǐǔ一下中來兵出吃子將對局懂捉料普棋步死法源玩用略策粵處話認語識譜讀象資軍通",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " 123ceghijknoqsuxzàíā。「」一上下不也了以伯住作個側傳入兩典印口只叫可吃同和咗唯在始子字學將對就局幾怎思意我所手把拉捉放文斯是時普書有桌棋樣沒法波源王的盤着確粵經自英行裏製計設詞話語說證讀軍輾轉辭這通連邊開阿隻面音食，／：；",
+    "500 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " 12aceghijnoswzāīūǐ",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "acehkmprtu一下來子對局懂料棋步法源玩用略策認語識讀資"
+   },
+   "play.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "/46ENegiknoqxzàí。下中對弈捉普棋粵腦與話語象通電",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " ·。一下以作你修出到原吃在失子學它室就局工手拿改會枚棋標每由留白的盤示能色製計設讓走起配開面頂顏顯點，",
+    "500 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " 12eikquxzàí",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": " 23D·一你執始學對局度強提方棋盤紅習較輕這開關難鬆黑點"
+   },
+   "print.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "./01246789CENaceghijknoquwxzàéíúāūǐǔ。中個停則卡印子將局序打按暫棋楚次河盒規象軍這開",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " 03ACD·。一下並中之些以件作你來修個們像先入兩共再出副印原可和在塊始子學它室家封小就局工己已幾後從打把摺改放整是時最會本枚查案棋機檔檢步每測片的盒盤石磁示約總自色裏製計設試起載逐途這部都配鋼開面項頭顏顯，",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "件停先則卡印局序所打料暫材棋次測盒色規試配開需顏",
+    "700 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": "。印實尚打未際"
+   },
+   "rules-card.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": " /146AENaegijknoqwxzàíāū。一上中以則卡印在大將小幕張打按棋示紙螢裏規象軍這顯，；",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " %.0145689A×、。一上下不世主之九了交他令以位作你個內兩公其再分別剛剪卡印叉取古另只可各合和在域大好子字存學它宮實將對小就局己帥平張形後從怎懂應成或所手打把按摹擊據收攻放教文斜方是時書最有本枚框棄棋樣次死每毫沿法流為無用甲畫白的盒看着種篆米紅紙細線翻考背能自與色若蓋薄製計設話說請贏走起較輪轉這選還邊那金長開間際雙離面頂領骨黏黑點（），；",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "一側先兩則卡印古圈子字將形怎懂打方是枚棋樣正法玩看種簡紅繁背行規言語象軍面頂體，"
+   },
+   "sources.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "/1346ENceghiknoqtuxyzàíùū中來出參料棋源考處象資",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": "  ·、。一上下並中了享以份作來依個公共切列到則副卡及取古只同和在域基大媒子字學寫對局底庫形從成或所排描摹據擺收放文料明書會有木本條棋槽標次每法港源演為片甚用甲的目相站篆紅納維義腳裏製計設註詞語讀變資辭這連部都金銘面音頂領題香骨體麼，：；",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": " ACacehijnoprst典出劃功古基多字庫漢維能處計詞語（）"
+   },
+   "studio.html": {
+    "400 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": "/346ENaceghijknoqstxzàèìí上中主你半可合墨描攤方木朱桃棋棕橡漆玉的紅胡與色花計設象配金銅開青題顏",
+    "400 normal | \"Noto Sans\", \"LXGW WenKai TC\", system-ui, sans-serif": " 02ABLMPabceilmstu°·、。一三上下中九些以件作你便個光入內共再分副動印可合同向和哪圖在字學定家底形從或打拖拿挑換收整文方旋杏材案棋棕極槽樣檔款正每決法演炭為牙用白的盒盤着種站紅納綠網線自色蓋號製褐要解計設變象走跟載轉這選邊部配銅鍵鐵青面顏黑，：",
+    "700 normal | \"LXGW WenKai TC\", \"Noto Sans\", serif": " ·來入兵副卒可型墨子字摺整方條棋棕模玉疊盒盤紅線翻與計設身載過配銅青面頂黑"
+   }
+  }
+ }
+}

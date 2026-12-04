@@ -357,6 +357,125 @@ def test_fonts_are_subsets_of_what_the_pages_show():
             assert held == set(f["chars"]), (tag, f["file"])
 
 
+def test_chinese_pages_paint_their_first_screen_in_faces_of_their_own():
+    """A Chinese page's first screen comes in small faces of its own (src/fonts.py, from data/first-screen.json, which
+    src/first_screen.py measures), so it is drawn in its fonts from the first frame: each page preloads its own before
+    anything else, preloads no whole Chinese face (~300 kB, which held its first paint), and declares its own after its
+    language's sheet (so they are asked first for their characters), the same family, weight and style as the face
+    each stands in for, its characters as its unicode-range, font-display swap (a whole face the cache already holds
+    draws its characters till it comes). Every Chinese character its head carries (the bar, the page head, the strip)
+    is in them; each is a cut of the face it stands in for (its characters are that face's, with the space and 0 where
+    it sets its lines), and the files are the ones the manifest names, cut from the measurements as they are."""
+    import hashlib
+    import json
+    import sys
+
+    from bs4 import BeautifulSoup
+    sys.path.insert(0, str(ROOT / "src"))
+    import i18n
+    manifest = json.loads((DOCS / "fonts" / "fonts.json").read_text(encoding="utf-8"))
+    assert manifest["first_screen"] == hashlib.sha256((ROOT / "data" / "first-screen.json").read_bytes()).hexdigest(), \
+        "docs/fonts/first/ wasn't cut from data/first-screen.json as it is: run `just fonts`"
+    whole = {f["file"]: f for f in manifest["faces"]}
+    first = manifest["first"]
+    assert {f.name for f in (DOCS / "fonts" / "first").iterdir()} == {f["file"][len("first/"):] for f in first}
+    for f in first:
+        data = (DOCS / "fonts" / f["file"]).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == f["sha"], f["file"] + " isn't the face the manifest cut"
+        of = whole[f["of"]]
+        assert not i18n.latin(of) and [f["lang"]] == of["langs"] and (f["family"], f["weight"], f["style"]) == (
+            of["family"], of["weight"], of["style"]), f["file"]
+        assert set(f["chars"]) - set(" 0") <= set(of["chars"]), f["file"] + ": characters its face doesn't hold"
+        assert f["bytes"] < 80 * 1024, "%s: %d kB, too much to wait for before a first paint" % (
+            f["file"], f["bytes"] // 1024)
+    rule = re.compile(r'@font-face\{font-family:"([^"]+)";font-style:(\w+);font-weight:(\d+);font-display:(\w+);'
+                      r'src:url\(\.\./fonts/([^)?]+)\?v=([0-9a-f]+)\) format\("woff2"\);unicode-range:([^}]*)\}')
+    for path in generated():
+        lang, page = lang_of(path), path.name
+        tag = LANG_TAG[lang]
+        own = [f for f in first if f["lang"] == tag and f["page"] == page]
+        assert own, "%s: no first-screen faces" % path.relative_to(DOCS)
+        block = FONT_BLOCK.search(path.read_text(encoding="utf-8")).group(1)
+        # its own preloaded first, by a script before the sheet, unless the whole faces they stand in for are cached
+        script = re.search(r"<script>" + re.escape(i18n.FIRST_PRELOAD) + r"\((\[[^]]*\]),(\[[^]]*\])\)</script>", block)
+        assert script and block.index("<script>") < block.index("<link"), path.name + ": its own faces' preloads first"
+        assert json.loads(script.group(1)) == ["../fonts/%s?v=%s" % (f["file"], f["sha"][:10]) for f in own], path.name
+        assert json.loads(script.group(2)) == sorted({"%s?v=%s" % (f["of"], whole[f["of"]]["sha"][:10]) for f in own})
+        links = re.findall(r'<link rel="preload" href="\.\./fonts/([^"?]+)\?v=([0-9a-f]+)"', block)
+        assert not [n for n, _ in links if n in whole and not i18n.latin(whole[n])], \
+            path.name + ": a whole Chinese face preloaded"
+        sheet, style = block.index('rel="stylesheet"'), block.index("<style>")
+        assert sheet < style, path.name + ": its own faces are declared after the language's sheet"
+        rules = rule.findall(block[style:])
+        assert len(rules) == len(own), path.name
+        for f, (family, st, weight, display, file, v, ranges) in zip(own, rules):
+            assert (family, st, int(weight), file, v) == (f["family"], f["style"], f["weight"], f["file"],
+                                                          f["sha"][:10]), (path.name, f["file"])
+            assert display == i18n.FIRST_DISPLAY == "swap", (path.name, display)
+            held = set()
+            for part in ranges.split(","):
+                a, _, b = part.strip()[2:].partition("-")
+                held.update(chr(c) for c in range(int(a, 16), int(b or a, 16) + 1))
+            assert held == set(f["chars"]), (path.name, f["file"])
+        head = i18n.first_head(BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser"))
+        lacking = sorted({c for c in head if ord(c) >= i18n.CJK_FROM} - set("".join(f["chars"] for f in own)))
+        assert not lacking, "%s: its head shows %s, not in its first-screen faces" % (
+            path.relative_to(DOCS), "".join(lacking))
+
+
+def test_first_faces_are_the_faces_the_browser_draws_from_and_sets_lines_with():
+    """i18n.first_faces(): each character to the face the browser draws it from (the first family of its stack that
+    has it; in it, the style, then the nearest weight), and each stack's first font too, the face that holds the space,
+    even where it draws nothing: a line's height and baseline and a ch are its (a lede's max-width in ch rewrapped
+    when Noto Sans' Latin, drawing nothing there, came after the first paint)."""
+    import json
+    import sys
+    sys.path.insert(0, str(ROOT / "src"))
+    import i18n
+    faces = json.loads((DOCS / "fonts" / "fonts.json").read_text(encoding="utf-8"))["faces"]
+    sans = ' normal | "Noto Sans", "LXGW WenKai TC", system-ui, sans-serif'
+    assert i18n.first_faces({"400" + sans: "棋子"}, faces, "zh-Hant") == {
+        "kai-zh-hant-400.woff2": "子棋", "sans-latin-400.woff2": " 0"}
+    assert i18n.first_faces({"500" + sans: "棋"}, faces, "yue-Hant") == {
+        "kai-yue-400.woff2": "棋", "sans-latin-400.woff2": " 0"}
+    kai = ' normal | "LXGW WenKai", "LXGW WenKai TC", "Noto Sans", serif'
+    assert i18n.first_faces({"900" + kai: "将a"}, faces, "zh-Hans") == {
+        "sc-zh-hans-700.woff2": "将", "sc-latin-700.woff2": " 0a"}
+    # a first font that draws nothing here: its space and 0 to the Chinese face of its family and weight that does
+    tc = ' normal | "LXGW WenKai TC", "Noto Sans", serif'
+    assert i18n.first_faces({"700" + tc: "棋"}, faces, "zh-Hant") == {"kai-zh-hant-700.woff2": " 0棋"}
+    assert i18n.first_faces({"700" + tc: "棋", "400" + tc: "a"}, faces, "zh-Hant") == {
+        "kai-zh-hant-700.woff2": " 0棋", "kai-latin-400.woff2": " 0a"}
+    # an italic Noto Sans: its italic, the one weight it has, before an upright bold
+    assert i18n.first_faces({"700 italic | \"Noto Sans\", serif": "a"}, faces, "zh-Hant") == {
+        "sans-latin-400i.woff2": " 0a"}
+
+
+def test_first_screen_check_names_a_head_its_faces_werent_cut_for(tmp_path):
+    """`just i18n` fails on a character a Chinese page's head shows that its first screen wasn't measured with (so
+    its first-screen faces lack it, and it would draw in a fallback font till the whole face came), and on faces cut
+    from other measurements; it names the page and the character, and what to run."""
+    import sys
+    sys.path.insert(0, str(ROOT / "src"))
+    import i18n
+    outputs, _, _ = i18n.build()
+    missing = []
+    i18n.set_fonts(outputs, missing, {("zh-Hant", "guide.html"): "棋龘"})
+    said = [m for t, m in missing if t == "first screen"]
+    assert said == ["zh-Hant guide.html: its head shows 龘, which its first-screen faces weren't cut for: run "
+                    "`just first-screen`"], said
+    other = tmp_path / "first-screen.json"  # the measurements, changed
+    other.write_bytes((ROOT / "data" / "first-screen.json").read_bytes() + b"\n")
+    real, i18n.FIRST = i18n.FIRST, str(other)
+    try:
+        missing = []
+        i18n.set_fonts(outputs, missing, {})
+    finally:
+        i18n.FIRST = real
+    assert ("first screen", "docs/fonts/first/ wasn't cut from this data/first-screen.json: run `just fonts`") \
+        in missing
+
+
 def test_font_licenses_ship_with_the_subsets():
     """The subsets are Modified Versions under the SIL Open Font License 1.1: each font's license ships beside them."""
     for name in ("OFL-LXGW-WenKai-TC.txt", "OFL-LXGW-WenKai.txt", "OFL-Noto-Sans.txt"):

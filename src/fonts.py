@@ -28,11 +28,19 @@ Writes docs/fonts/<face>.woff2 and docs/fonts/fonts.json (each face: its file, f
 it holds, its sha-256, and per language the characters it was asked for); src/i18n.py writes each language's
 @font-face sheet (docs/fonts/<language>.css) and the pages' links from it, and fails its check while a page shows a
 character no subset was asked for.
+
+Each Chinese page's first screen has faces of its own too (2026-12-04; src/i18n.py FIRST): a language's Chinese faces
+are ~300 kB a weight, too much to preload without holding up a first paint, so its first screen showed a fallback font
+till they came. data/first-screen.json (src/first_screen.py, measured in a browser) says what each page shows before a
+scroll and in which font; each character is cut, with the others its page's first screen draws from the same face,
+from that face's own font into docs/fonts/first/<page>-<face>.woff2 (a few to 50 kB), and fonts.json lists them under
+"first" with the measurements' sha-256. They are the same OFL fonts, cut smaller: their names and license go with them.
 """
 
 import hashlib
 import io
 import json
+import logging
 import os
 import subprocess
 import sys
@@ -167,6 +175,7 @@ def _bytes(f):
 
 
 def main():
+    logging.getLogger("fontTools").setLevel(logging.ERROR)  # (the tables a subset drops, named for every cut)
     want = asked()
     latin = "".join(sorted({c for chars in want.values() for c in chars if ord(c) < CJK_FROM}))
     faces = []
@@ -192,7 +201,9 @@ def main():
             suffix = "i" if style[2] == "italic" else ""
             add("%s-latin-%d%s" % (SHORT[style[0]], style[1], suffix), style, latin, langs)
     # each language's Chinese characters in the Traditional-standard cut; the Simplified's, all it shows, in the
-    # mainland cut too (its Latin as well: the Simplified pages set it first, Latin and all, as they did from jsDelivr)
+    # mainland cut too (its Latin as well: the Simplified pages set it first, Latin and all, as they did from jsDelivr),
+    # the Latin a face of its own, as the Traditional cut's is: small enough for a first screen that sets a line with
+    # it to preload it whole (2026-12-04: a table's columns, sized by its pinyin below the window, moved when it came)
     # On the Simplified pages the Traditional-standard cut draws only what the mainland cut lacks, and what the site
     # names it for (site.css: the head's 象, .lin-art text, and a character card's, .lw-kai, a piece's character): those
     # in a face of their own, so a page that sets only them fetches only them
@@ -201,20 +212,51 @@ def main():
         cjk = "".join(c for c in chars if ord(c) >= CJK_FROM)
         if tag == "zh-Hans":
             for w in (400, 700):
-                add("sc-%s-%d" % (DIR[tag], w), (MAINLAND, w, "normal"), chars, [tag])
+                add("sc-latin-%d" % w, (MAINLAND, w, "normal"), "".join(c for c in chars if ord(c) < CJK_FROM), [tag])
+                add("sc-%s-%d" % (DIR[tag], w), (MAINLAND, w, "normal"), cjk, [tag])
                 add("kai-%s-named-%d" % (DIR[tag], w), (KAI, w, "normal"), "".join(c for c in cjk if c in named), [tag])
             cjk = "".join(c for c in cjk if c not in named)
         for w in (400, 700):
             add("kai-%s-%d" % (DIR[tag], w), (KAI, w, "normal"), cjk, [tag])
+    # each Chinese page's first screen in faces of its own (src/i18n.py FIRST): what data/first-screen.json says it
+    # shows before a scroll, each character in a cut of the face it is drawn from (and the space and the 0 of a face
+    # that is a line's first font: i18n.first_faces())
+    import i18n
+    first, sizes = [], {}
+    os.makedirs(os.path.join(OUT, "first"), exist_ok=True)
+    for f in os.listdir(os.path.join(OUT, "first")):
+        os.remove(os.path.join(OUT, "first", f))
+    measured = json.load(open(i18n.FIRST, encoding="utf-8"))["pages"] if os.path.exists(i18n.FIRST) else {}
+    for tag, pages in measured.items():
+        for page, entries in pages.items():
+            for of, chars in sorted(i18n.first_faces(entries, faces, tag).items()):
+                whole = next(f for f in faces if f["file"] == of)
+                if i18n.latin(whole):  # the Latin: small, and preloaded whole
+                    continue
+                style = (whole["family"], whole["weight"], whole["style"])
+                data, held = cut(style, chars)
+                name = "first/%s-%s" % (page[:-len(".html")], of)
+                open(os.path.join(OUT, name), "wb").write(data)
+                first.append({"file": name, "family": style[0], "weight": style[1], "style": style[2], "lang": tag,
+                              "page": page, "of": of, "chars": held, "sha": hashlib.sha256(data).hexdigest(),
+                              "bytes": len(data)})
+                sizes.setdefault(tag, {}).setdefault(page, []).append(len(data))
+    for tag, pages in sizes.items():
+        print("first screens, %s:" % tag, ", ".join("%s %s" % (p[:-5], "+".join("%.0f" % (b / 1024) for b in bs))
+                                                    for p, bs in pages.items()), "kB")
     for name in ("OFL-LXGW-WenKai-TC.txt", "OFL-LXGW-WenKai.txt", "OFL-Noto-Sans.txt"):
         text = open(source(name), encoding="utf-8").read()
         with open(os.path.join(OUT, name), "w", encoding="utf-8") as fh:  # as the repo keeps text: no trailing spaces
             fh.write("".join(line.rstrip() + "\n" for line in text.splitlines()))
     manifest = {"_about": "src/fonts.py: the site's font subsets (each face: its characters, its sha-256); 'asked': "
-                          "the characters each language's pages showed when they were cut (src/i18n.py checks them)",
+                          "the characters each language's pages showed when they were cut (src/i18n.py checks them); "
+                          "'first': each Chinese page's first-screen faces, cut from data/first-screen.json "
+                          "('first_screen', its sha-256), each from the face it stands in for ('of')",
                 "sources": {k: v[0] for k, v in SOURCES.items()},
                 "asked": {tag: chars for tag, chars in want.items()},
-                "faces": faces}
+                "faces": faces,
+                "first_screen": i18n.first_sha(),
+                "first": first}
     with open(os.path.join(OUT, "fonts.json"), "w", encoding="utf-8") as fh:
         fh.write(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
     total = {tag: sum(f["bytes"] for f in faces if tag in f["langs"]) for tag in langs}

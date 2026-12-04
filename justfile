@@ -75,6 +75,13 @@ spelling:
 spelling-check:
     python3 -I src/spelling.py --check
 
+# what each Chinese page shows before a scroll, measured in a browser (src/first_screen.py: data/first-screen.json),
+# then the fonts cut again with each page's first-screen faces; after `just i18n` names a head its faces lack
+first-screen:
+    uv run --script src/first_screen.py
+    uv run --script src/fonts.py
+    uv run --script src/i18n.py
+
 # the site's fonts: each language's characters cut from the fonts' own files into docs/fonts/ (src/fonts.py; the pinned
 # sources download once into out/fonts-src/), then the pages' sheets and links; after `just i18n` names a character
 # its fonts weren't cut for

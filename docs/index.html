@@ -177,10 +177,14 @@
     const span = durs.map(d => { const sp = [t0, d * k]; t0 += d * k + lift; return sp; });
     return { m, strokes, span, ms, run, drawn: null, kai: f.dataset.hand === "kaishu" };
   });
-  // the kaishu is the font's glyph: until the font is in, the strokes made for it would cut another font's
-  // (asked until it is, then known: a check asked every frame can bring the page's style up to date to answer)
+  // the kaishu is the font's glyph: until a face of it that draws 象 is in, the strokes made for it would cut another
+  // font's (asked until it is, then known: a check asked every frame can bring the page's style up to date to answer).
+  // Not the font set's check, which waits for every face whose range holds 象: a Chinese page's own first-screen face
+  // draws it from the first frame, and its language's whole face may come later or, on a page that needs it for
+  // nothing else, never
   let fontOk = false;
-  const fontIn = () => { if (!fontOk) try { fontOk = !document.fonts || document.fonts.check('400 100px "LXGW WenKai TC"', "象"); } catch (e) { fontOk = true; } return fontOk; };
+  const holds = (range, c) => range.split(",").some(r => { const [a, b] = r.trim().slice(2).split("-").map(h => parseInt(h, 16)); return c >= a && c <= (b || a); });
+  const fontIn = () => { if (!fontOk) try { fontOk = !document.fonts || [...document.fonts].some(f => f.status === "loaded" && f.family.replace(/"/g, "") === "LXGW WenKai TC" && /^(400|normal)$/.test(f.weight) && holds(f.unicodeRange, 0x8C61)); } catch (e) { fontOk = true; } return fontOk; };
   const penOf = i => pens[i] && (!pens[i].kai || fontIn()) ? pens[i] : null;
   // how much of form i is written (0..1): its strokes in order, each by its time; only what changed is touched
   const write = (i, r) => {

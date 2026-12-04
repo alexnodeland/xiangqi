@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["playwright==1.64.0"]
+# dependencies = ["playwright==1.64.0", "pillow"]
 # ///
 """The site's performance budgets, measured in a browser (2026-12-03, Alex: "The website is a bit slow on the homepage
 on mobile now… do a performance optimization across the whole site"). Each budget is one the performance work met, with
@@ -14,9 +14,14 @@ room; a change that breaks one brings back what it fixed:
   flickered on Alex's iPhone. Their contexts are counted and printed, not budgeted, until a shared one is seen whole on
   iOS: the simulator, `xcrun simctl`, then his phone);
 - the head's 象 cycle, on screen with nothing else moving, spends at most HEAD_LAYOUT_MS ms a second laying the page out
-  on a phone's CPU (Chromium at 4x; its cursor moved by a layout a frame, about 12 ms a second, now about 3).
+  on a phone's CPU (Chromium at 4x; its cursor moved by a layout a frame, about 12 ms a second, now about 3);
+- a Chinese page's first screen is drawn by the faces it preloads (its own first-screen faces, src/i18n.py FIRST, and
+  the Latin it draws from): with every other font refused, its window at a phone's size and a desktop's is pixel for
+  pixel what it is with all of them (its Chinese stood in a fallback font for 0.6-1.3 s on Fast 4G at 4x, till its
+  language's whole faces came).
 
     just perf-budget                     # 390 x 844 at DPR 3, Chromium; --engine webkit for Safari's engine
+    just perf-budget --first             # only the first screens (--design 'd=1&board=…': with a design saved)
 
 It serves docs/ itself and needs Playwright's browsers. Not part of `just check`: CI has no browser; tests/perf.test.mjs
 holds the code that keeps each.
@@ -26,6 +31,7 @@ import argparse
 import functools
 import gzip
 import http.server
+import json
 import re
 import sys
 import threading
@@ -42,6 +48,10 @@ PAGES = ["index.html", "play.html", "guide.html", "learn-pieces.html", "learn-re
          "learn-talk.html", "studio.html", "print.html", "build-pauses.html", "build-case.html", "sources.html",
          "zh-hans/index.html", "zh-hant/index.html", "yue/index.html", "zh-hans/learn-talk.html"]
 GZ = {".html", ".css", ".js", ".json", ".svg", ".glb"}
+# the first screens: each Chinese page at a phone's size and a desktop's, with every font it doesn't preload refused
+FIRST_LANGS = ["zh-hant", "zh-hans", "yue"]
+FIRST_VIEWS = [(390, 844, True), (1440, 900, False)]
+FONT = re.compile(r".*\.woff2(\?.*)?$")
 HOOK = r"""(() => { const W = window.__gl = [], P = HTMLCanvasElement.prototype, g = P.getContext;
   P.getContext = function (k, o) {
     const c = g.call(this, k, o), by = (new Error().stack || '').includes('story.js') ? 'story' : 'other';
@@ -81,6 +91,41 @@ class Pages(http.server.SimpleHTTPRequestHandler):
         super().do_GET()
 
 
+def first_shots(browser, args, base, page, w, h, mobile):
+    """A Chinese page's window, as it ends, with every font and with only those it preloads."""
+    html = (Path(args.docs) / page).read_text(encoding="utf-8")
+    first = re.search(r"\)\((\[\"\.\./fonts/first/[^]]*\])", html)  # its own, preloaded by a script on a cold load
+    preloaded = {h.replace("../", "/", 1) for h in re.findall(r'<link rel="preload" href="([^"]+\.woff2[^"]*)"', html)
+                 + (json.loads(first.group(1)) if first else [])}
+    keep = lambda r: r.continue_() if any(r.request.url.endswith(h) for h in preloaded) else r.abort()
+    shots = []
+    for refuse in (False, True):
+        ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=2,
+                                  is_mobile=mobile and args.engine == "chromium", has_touch=mobile,
+                                  reduced_motion="reduce")
+        ctx.add_init_script("try{localStorage.setItem('xq-lang','set');%s}catch(e){}" % (
+            "localStorage.setItem('xq-studio',%s)" % json.dumps(args.design) if args.design else ""))
+        pg = ctx.new_page()
+        if refuse:
+            pg.route(FONT, keep)
+        pg.goto(base + page, wait_until="networkidle")
+        pg.evaluate("document.fonts.ready")
+        pg.add_style_tag(content="canvas{visibility:hidden!important}")
+        pg.wait_for_timeout(700)
+        shots.append(pg.screenshot(animations="disabled", caret="hide"))
+        ctx.close()
+    return shots
+
+
+def differs(a, b):
+    """How many pixels of two screenshots differ by more than antialiasing's noise."""
+    import io
+
+    from PIL import Image, ImageChops
+    d = ImageChops.difference(Image.open(io.BytesIO(a)).convert("RGB"), Image.open(io.BytesIO(b)).convert("RGB"))
+    return sum(d.convert("L").point(lambda v: 255 if v > 24 else 0).histogram()[255:])
+
+
 def serve(docs):
     server = Server(("127.0.0.1", 0), functools.partial(Pages, directory=docs))
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -91,6 +136,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--engine", default="chromium")
     ap.add_argument("--docs", default=str(DOCS), help="another copy of the site (an older one, to see it fail)")
+    ap.add_argument("--first", action="store_true", help="only the first screens")
+    ap.add_argument("--design", default="", help="the first screens with this design saved (xq-studio), as a reader "
+                    "who made one in Design sees them")
     args = ap.parse_args()
     base, fails = serve(args.docs), []
 
@@ -108,6 +156,24 @@ def main():
             ctx.add_init_script(HOOK)
             ctx.add_init_script("try{localStorage.setItem('xq-lang','set')}catch(e){}")
             return ctx, ctx.new_page()
+
+        # --- a Chinese page's first screen in the faces it preloads: the same window with every other font refused
+        for lang in FIRST_LANGS:
+            for name in [p.name for p in sorted(Path(args.docs).glob(lang + "/*.html"))]:
+                for w, h, mobile in FIRST_VIEWS:
+                    for _ in range(2):  # (once more if they differ: a frame caught mid-change isn't a fallback face)
+                        shots = first_shots(browser, args, base, f"{lang}/{name}", w, h, mobile)
+                        if differs(*shots) == 0:
+                            break
+                    if differs(*shots):
+                        fail(f"{lang}/{name} at {w}x{h}: its first screen isn't all in the faces it preloads "
+                             f"({differs(*shots)} pixels differ with the others refused)")
+            print(f"{lang + '/':24} the first screens in the faces they preload, at "
+                  f"{' and '.join('%dx%d' % v[:2] for v in FIRST_VIEWS)}: checked", flush=True)
+        if args.first:
+            browser.close()
+            print("ok" if not fails else f"{len(fails)} over budget")
+            sys.exit(1 if fails else 0)
 
         # --- before the first paint: nothing from elsewhere, and not much of its own
         for name in PAGES:

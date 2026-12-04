@@ -69,9 +69,63 @@ test("no page waits on a stylesheet from another origin, and its fonts are its o
       const href = (l.match(/href="([^"]*)"/) || [])[1] || "";
       assert.ok(!/^(https?:)?\/\//.test(href), `${p}: a stylesheet from another origin: ${href}`);
     }
-    assert.match(html, /<link rel="preload" href="(\.\.\/)?fonts\/[\w-]+\.woff2\?v=[0-9a-f]+" as="font" type="font\/woff2" crossorigin>/, p + ": its first screen's fonts preloaded");
+    assert.match(html, /<link rel="preload" href="(\.\.\/)?fonts\/(first\/)?[\w-]+\.woff2\?v=[0-9a-f]+" as="font" type="font\/woff2" crossorigin>/, p + ": its first screen's fonts preloaded");
     assert.doesNotMatch(html, /rel="preconnect"/, p + ": nothing to connect to before the first paint");
   }
+});
+
+// A Chinese page's Chinese faces are ~300 kB a weight: the 400 preloaded whole held up its first paint, and till they
+// came its first screen stood in a fallback font (0.6-1.3 s in Chromium on Fast 4G at 4x CPU, 0.16 s in WebKit). Each
+// Chinese page now preloads small faces of its own with just what its first screen shows (src/fonts.py, from
+// data/first-screen.json), before anything else, and declares them after its language's sheet: of faces whose ranges
+// overlap the last declared is asked first, so they draw what they hold, and the whole faces the rest as they come.
+test("a Chinese page's first screen comes in faces of its own, preloaded first and declared after its sheet", () => {
+  const manifest = JSON.parse(read("docs/fonts/fonts.json"));
+  const whole = new Set(manifest.faces.filter(f => [...f.chars].some(c => c.codePointAt(0) >= 0x2e80) && f.langs[0] !== "en").map(f => f.file));
+  let n = 0;
+  for (const d of ["zh-hant", "zh-hans", "yue"]) {
+    for (const f of readdirSync(new URL("../docs/" + d, import.meta.url)).filter(f => f.endsWith(".html"))) {
+      const html = read(`docs/${d}/${f}`), p = `${d}/${f}`;
+      const block = html.slice(html.indexOf("<!-- fonts:"), html.indexOf("<!-- /fonts -->"));
+      const own = JSON.parse(block.match(/<script>\(function\(f,w\)[\s\S]*?\)\((\[[^\]]*\]),\[[^\]]*\]\)<\/script>/)[1]).map(h => h.replace(/^\.\.\/fonts\/|\?v=.*$/g, ""));
+      const links = [...block.matchAll(/<link rel="preload" href="\.\.\/fonts\/([^"?]+)\?v=[0-9a-f]+"/g)].map(m => m[1]);
+      const pre = [...own, ...links];
+      assert.ok(own.length && own.every(x => x.startsWith("first/")) && block.indexOf("<script>") < block.indexOf("<link"), p + ": its own first-screen faces preloaded first");
+      assert.deepEqual(pre.filter(x => whole.has(x)), [], p + ": no whole Chinese face preloaded");
+      const sheet = block.indexOf('rel="stylesheet"'), style = block.indexOf("<style>");
+      assert.ok(sheet > 0 && style > sheet, p + ": its own faces declared after its language's sheet");
+      for (const x of pre.filter(x => x.startsWith("first/"))) {
+        assert.match(block.slice(style), new RegExp(`font-display:swap;src:url\\(\\.\\./fonts/${x.replace(/[.]/g, "\\.")}\\?v=`), p + ": " + x + ", swap: a whole face from the cache draws its characters till it comes");
+      }
+      n++;
+    }
+  }
+  assert.ok(n >= 39, "every Chinese page: " + n);
+  // the preloads are a script's: none when every whole face they stand in for came over the line in the last 10
+  // minutes (the cache has it, and draws their characters till they come: a warm navigation's first paint was 90-120
+  // ms later for them), else all; each whole face that comes over the line is stamped
+  const g = read("docs/zh-hant/guide.html"), m = g.match(/<script>(\(function\(f,w\)[\s\S]*?\}\))\((\[[^\]]*\]),(\[[^\]]*\])\)<\/script>/);
+  const run = (store, entries) => {
+    const added = [], d = { createElement: () => ({}), head: { appendChild: l => added.push(l.href) } };
+    let seen = null;
+    const PO = function (cb) { this.observe = () => { seen = () => cb({ getEntries: () => entries }); }; };
+    new Function("document", "localStorage", "PerformanceObserver", "Date", "return " + m[1])(d, store, PO, { now: () => 1e9 })(JSON.parse(m[2]), JSON.parse(m[3]));
+    return { added, seen };
+  };
+  const store = (o = {}) => ({ getItem: k => o[k] ?? null, setItem: (k, v) => { o[k] = String(v); }, o });
+  const wf = JSON.parse(m[3]);
+  assert.equal(run(store(), []).added.length, JSON.parse(m[2]).length, "cold: every own face preloaded");
+  assert.equal(run(store(Object.fromEntries(wf.map(u => ["xq-font:" + u, 1e9 - 6e4]))), []).added.length, 0, "the whole faces a minute old: none");
+  assert.equal(run(store(Object.fromEntries(wf.map(u => ["xq-font:" + u, 1e9 - 9e5]))), []).added.length, JSON.parse(m[2]).length, "fifteen minutes old: all");
+  const st = store(), r = run(st, [{ name: "https://x/fonts/" + wf[0], transferSize: 300000 }, { name: "https://x/fonts/first/a.woff2?v=1", transferSize: 9000 }, { name: "https://x/fonts/" + wf[1], transferSize: 0 }]);
+  r.seen();
+  assert.deepEqual(Object.keys(st.o), ["xq-font:" + wf[0]], "a whole face that came over the line is stamped as it ends (a resource observer: WebKit fires no loadingdone); a first face, or one from the cache, isn't");
+  // the head's kaishu is written with its pen once a face that draws 象 is in: document.fonts.check() waits for every
+  // face whose range holds it, and a Simplified page needs its whole named face for nothing else (so it never came)
+  assert.doesNotMatch(hero, /document\.fonts\.check\(/, "the head asks for a face that draws 象, not for every face that could");
+  assert.match(hero, /\[\.\.\.document\.fonts\]\.some\(f => f\.status === "loaded" && f\.family\.replace\(\/"\/g, ""\) === "LXGW WenKai TC" && [^;]*holds\(f\.unicodeRange, 0x8C61\)\)/);
+  const holds = eval(hero.match(/const holds = (\(range, c\) => .*);\n/)[1]);
+  assert.ok(holds("U+20-7E,U+8C61", 0x8c61) && holds("U+8000-8FFF", 0x8C61) && holds("u+8c61", 0x8C61) && !holds("U+4E00-8C60,U+8C62", 0x8C61));
 });
 
 // Design fetched its 2.4 MB of models, and Build's pauses three.js and theirs, on any line: on Slow 4G at 4x Design's

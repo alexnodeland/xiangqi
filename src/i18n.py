@@ -27,6 +27,7 @@ What gets translated:
   the guide's piece cards draw) is copied beside it as it is.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -374,12 +375,42 @@ FONT_LINK = FONT_BLOCK  # what font_chars() leaves out of a page's own text
 CJK_FROM = 0x2E80  # Latin, punctuation and symbols below; CJK (and full-width forms) above
 FONT_DIRS = {"en": "en", "zh-Hant": "zh-hant", "zh-Hans": "zh-hans", "yue-Hant": "yue"}
 # the faces a first screen sets, fetched with the page rather than once its sheet is read: the body's and the kaishu's
-# Latin, and the Chinese every page head carries (on a Chinese page the body is set in it: the Simplified's mainland
-# cut)
+# Latin, and on the English pages the Chinese every page head carries. A Chinese page's Chinese faces (~300 kB a
+# weight; the Simplified's mainland cut, its Latin too) would hold up its first paint: it preloads its own
+# first-screen faces instead (FIRST, below), and of the Latin faces (latin()) just those its first screen draws from
+# or sets its lines with (these, where it hasn't been measured); its whole faces come as its text asks for them
 PRELOAD = {"en": ["sans-latin-400", "kai-latin-400", "kai-latin-700", "kai-en-400"],
-           "zh-Hant": ["sans-latin-400", "kai-latin-400", "kai-latin-700", "kai-zh-hant-400"],
-           "yue-Hant": ["sans-latin-400", "kai-latin-400", "kai-latin-700", "kai-yue-400"],
-           "zh-Hans": ["sans-latin-400", "sc-zh-hans-400"]}
+           "zh-Hant": ["sans-latin-400", "kai-latin-400", "kai-latin-700"],
+           "yue-Hant": ["sans-latin-400", "kai-latin-400", "kai-latin-700"],
+           "zh-Hans": ["sans-latin-400"]}
+# The first screen (2026-12-04): each Chinese page has faces of its own with just the characters it shows before a
+# scroll, at phone and desktop sizes, and every one its head carries (FIRST_HEAD: the bar, the page head with its mark,
+# title, lede and buttons, Play's title, the chapters' strip; shown or not, but never a closed menu's contents or a
+# screen reader's words). src/first_screen.py measures them in a browser into data/first-screen.json (by the font each
+# is set in), src/fonts.py cuts them (docs/fonts/first/), and each page preloads them and declares them after its
+# language's sheet: the same families, those characters their unicode-range, so they are the ones drawn for them (of
+# faces whose ranges overlap, the last declared is asked first), the first frame is the last, and the whole faces draw
+# the rest of the page as they come. A head that shows a character they weren't cut for fails the check.
+FIRST = os.path.join(ROOT, "data", "first-screen.json")
+# A page's first-screen faces are preloaded by a script before the sheet (one after it would wait for it), unless every
+# whole face they stand in for came over the line in the last 10 minutes (GitHub Pages' max-age): then the cache has
+# them, they draw those characters till these come (swap), and a preload would only take the line from the page as it
+# loads (a warm navigation's first paint +90-120 ms, measured). Each whole face that comes over the line is stamped
+# (localStorage xq-font:<file>?v=<sha>) as its download ends (a resource observer: WebKit fires no loadingdone).
+FIRST_PRELOAD = ("(function(f,w){var d=document,s,n=Date.now(),c;try{s=localStorage;c=w.every(function(u){return "
+                 "n-s.getItem('xq-font:'+u)<6e5})}catch(e){}if(!c)f.forEach(function(h){var l=d.createElement('link');"
+                 "l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='anonymous';l.href=h;"
+                 "d.head.appendChild(l)});try{new PerformanceObserver(function(l){l.getEntries().forEach(function(r){"
+                 "var u=r.name.split('/fonts/')[1];if(u&&/^[^/]*\\.woff2/.test(u)&&r.transferSize>0)"
+                 "s.setItem('xq-font:'+u,n)})}).observe({type:'resource',buffered:true})}catch(e){}})")
+FIRST_HEAD = "header.site-nav, .phead, .play-title, .lede, .strip-pin"
+FIRST_SKIP = ".sr, script, style, template, noscript, details:not([open]) > :not(summary)"
+# swap, as the whole faces: a reader coming from another page of the site has the whole faces in the cache, and while
+# this page's own first-screen faces come, the cached whole face draws its characters, the same glyphs (with block
+# they stayed unseen ~0.8 s on Slow 4G, measured). On a cold load they come before the first paint where the line is
+# shared evenly (as DevTools' throttling shares it); a server that sends the stylesheets first (HTTP/2 priorities,
+# emulated locally) brings them ~0.2-0.5 s after it on Slow 4G, and that long the head is in a fallback (was 3.5-4.3 s)
+FIRST_DISPLAY = "swap"
 # data fields a language's pages never show (zh() picks *_zh on Traditional pages, *_zh_hans on Simplified, the English
 # otherwise; the color catalog names a color in each language;
 # otherwise; *_yue on the Cantonese pages, falling back to *_zh)
@@ -424,6 +455,79 @@ def font_groups(outputs):
     return {tag: (paths, font_chars([outputs[p] for p in paths], data, tag)) for tag, paths in groups.items()}
 
 
+def latin(face):
+    """A face of Latin, punctuation and symbols only (a few kB, preloaded whole where a first screen uses it), not one
+    of a language's Chinese faces (~300 kB a weight, which a first screen has its own cuts of)."""
+    return all(ord(c) < CJK_FROM for c in face["chars"])
+
+
+def first_head(soup):
+    """The characters a page's head carries (FIRST_HEAD, without FIRST_SKIP), shown or not."""
+    skip = {id(e) for e in soup.select(FIRST_SKIP)}
+    chars = set()
+    for region in soup.select(FIRST_HEAD):
+        for s in region.find_all(string=True):
+            if type(s).__name__ == "NavigableString" and not any(id(p) in skip for p in s.parents):
+                chars.update(s)
+    return "".join(sorted(c for c in chars if not c.isspace() and unicodedata.category(c) != "Cc"))
+
+
+def first_faces(entries, faces, tag):
+    """The faces a first screen draws from, and what from each: {face file: characters}. entries: {"<weight> <style> |
+    <font-family>": characters}, as src/first_screen.py measured them. As the browser picks (CSS Fonts' matching): in
+    the first family of the stack that has the character, its faces of that style (or, with none, the upright), then
+    of the weight nearest as CSS counts it, the one that holds it. And each stack's first font, which sets its lines
+    even where it draws nothing: the face that holds the space (a line's height and baseline are its, a ch its 0's).
+    Where that face is Latin and draws nothing else here, its space and 0 go to the Chinese face of its family, weight
+    and style that does draw here: cut from the same font, a first-screen face holding them is the lines' first font
+    itself (asked first for the space), and the Latin face needn't come before the first paint."""
+    mine = [f for f in faces if tag in f["langs"]]
+    out = {}
+
+    def nearest(weights, d):
+        if 400 <= d <= 500:
+            order = sorted(w for w in weights if d <= w <= 500) + sorted((w for w in weights if w < d), reverse=True)
+            order += sorted(w for w in weights if w > 500)
+        elif d < 400:
+            order = sorted((w for w in weights if w <= d), reverse=True) + sorted(w for w in weights if w > d)
+        else:
+            order = sorted(w for w in weights if w >= d) + sorted((w for w in weights if w < d), reverse=True)
+        return order[0]
+
+    def face(families, weight, style, c):
+        for family in families:
+            own = [f for f in mine if f["family"] == family]
+            own = [f for f in own if f["style"] == style] or [f for f in own if f["style"] == "normal"] or own
+            if own:
+                w = nearest({f["weight"] for f in own}, weight)
+                held = [f for f in own if f["weight"] == w and c in f["chars"]]
+                if held:
+                    return held[0]
+    firsts = []
+    for key, chars in entries.items():
+        look, stack = key.split(" | ", 1)
+        weight, style = look.split()
+        weight = int(weight)
+        families = [s.strip().strip("\"'") for s in stack.split(",")]
+        for c in chars:
+            f = face(families, weight, style, c)
+            if f:
+                out.setdefault(f["file"], set()).add(c)
+        first = face(families, weight, style, " ")
+        if first:
+            firsts.append(first)
+    by = {f["file"]: f for f in mine}
+    for first in firsts:
+        metric = {c for c in " 0" if c in first["chars"]}
+        kin = [by[k] for k in out if not latin(by[k]) and (by[k]["family"], by[k]["weight"], by[k]["style"]) == (
+            first["family"], first["weight"], first["style"])]
+        if latin(first) and not out.get(first["file"], set()) - metric and kin:
+            out[kin[0]["file"]].update(metric)
+        else:
+            out.setdefault(first["file"], set()).update(metric)
+    return {k: "".join(sorted(v)) for k, v in out.items()}
+
+
 def code_ranges(chars):
     """A face's characters as a unicode-range: runs of code points, each a single one or a span."""
     cps, out = sorted(ord(c) for c in chars), []
@@ -435,13 +539,28 @@ def code_ranges(chars):
     return ",".join("U+%X" % a if a == b else "U+%X-%X" % (a, b) for a, b in out)
 
 
-def set_fonts(outputs, missing):
+def first_sha():
+    """data/first-screen.json's sha-256, which docs/fonts/fonts.json records for the first-screen faces cut from it."""
+    return hashlib.sha256(open(FIRST, "rb").read()).hexdigest() if os.path.exists(FIRST) else None
+
+
+def set_fonts(outputs, missing, heads=None):
     """Each language's @font-face sheet (docs/fonts/<language>.css) and every page's links to it, with the faces its
-    first screen sets preloaded, from docs/fonts/fonts.json; a character a page shows that no subset was asked for is
-    named, as a missing translation is (`just fonts` cuts the subsets again)."""
+    first screen sets preloaded, from docs/fonts/fonts.json; a Chinese page's own first-screen faces preloaded first
+    and declared after the sheet (FIRST). A character a page shows that no subset was asked for is named, as a missing
+    translation is (`just fonts` cuts the subsets again), and so is one its head shows (heads: {(tag, page): its
+    characters}, first_head()) that its first screen wasn't measured with (`just first-screen`)."""
     path = os.path.join(FONTS, "fonts.json")
     manifest = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {"asked": {}, "faces": []}
     faces = {f["file"][:-len(".woff2")]: f for f in manifest["faces"]}
+    measured = json.load(open(FIRST, encoding="utf-8"))["pages"] if os.path.exists(FIRST) else {}
+    if manifest.get("first_screen") != first_sha():
+        missing.append(("first screen", "docs/fonts/first/ wasn't cut from this data/first-screen.json: "
+                        "run `just fonts`"))
+    url = lambda f: "%s?v=%s" % (f["file"], f["sha"][:10])
+    rule = ('@font-face{font-family:"%s";font-style:%s;font-weight:%d;font-display:%s;'
+            'src:url(%s) format("woff2");unicode-range:%s}\n')
+    preload = lambda href: '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>\n' % href
     for tag, (paths, chars) in font_groups(outputs).items():
         new = sorted(set(chars) - set(manifest["asked"].get(tag, "")))
         if new:
@@ -449,19 +568,42 @@ def set_fonts(outputs, missing):
                             % (tag, "".join(new))))
         name = FONT_DIRS[tag]
         mine = [f for f in manifest["faces"] if tag in f["langs"]]
-        url = lambda f: "%s?v=%s" % (f["file"], f["sha"][:10])
         sheet = "/* %s's fonts: src/i18n.py writes this from fonts.json (src/fonts.py); licenses: OFL-*.txt */\n" % tag
-        rule = ('@font-face{font-family:"%s";font-style:%s;font-weight:%d;font-display:swap;'
-                'src:url(%s) format("woff2");unicode-range:%s}\n')
-        sheet += "".join(rule % (f["family"], f["style"], f["weight"], url(f), code_ranges(f["chars"])) for f in mine)
+        sheet += "".join(rule % (f["family"], f["style"], f["weight"], "swap", url(f), code_ranges(f["chars"]))
+                         for f in mine)
         css = os.path.join(FONTS, name + ".css")
         outputs[css] = sheet
         up = "" if tag == "en" else "../"
-        block = FONT_START + "\n" + "".join(
-            '<link rel="preload" href="%sfonts/%s" as="font" type="font/woff2" crossorigin>\n' % (up, url(faces[k]))
-            for k in PRELOAD[tag] if k in faces) + \
-            '<link rel="stylesheet" href="%sfonts/%s.css?v=%s">\n' % (up, name, digest(sheet)) + FONT_END + "\n"
         for p in paths:
+            page = os.path.basename(p)
+            own = [f for f in manifest.get("first", []) if f["lang"] == tag and f["page"] == page]
+            shared = [k for k in PRELOAD[tag] if k in faces]
+            if tag != "en":
+                shown = measured.get(tag, {}).get(page)
+                if shown is None:
+                    missing.append(("first screen", "%s %s: no first screen measured: run `just first-screen`"
+                                    % (tag, page)))
+                else:  # the Latin faces its first screen draws from or sets its lines with
+                    drawn = first_faces(shown, manifest["faces"], tag)
+                    shared = sorted((k for k, f in faces.items() if f["file"] in drawn and latin(f)),
+                                    key=lambda k: PRELOAD["en"].index(k) if k in PRELOAD["en"] else 99)
+                    # its Chinese (its Latin is the Latin faces', preloaded whole: an untranslated word isn't this)
+                    new = sorted({c for c in (heads or {}).get((tag, page), "") if ord(c) >= CJK_FROM}
+                                 - set("".join(shown.values())))
+                    if new:
+                        missing.append(("first screen", "%s %s: its head shows %s, which its first-screen faces "
+                                        "weren't cut for: run `just first-screen`" % (tag, page, "".join(new))))
+            block = FONT_START + "\n"
+            if own:  # first, unless the cache has the whole faces they stand in for (FIRST_PRELOAD)
+                block += "<script>%s(%s,%s)</script>\n" % (FIRST_PRELOAD, json.dumps(
+                    [up + "fonts/" + url(f) for f in own]), json.dumps(sorted({url(faces[f["of"][:-6]]) for f in own})))
+            block += "".join(preload(up + "fonts/" + url(faces[k])) for k in shared) + \
+                '<link rel="stylesheet" href="%sfonts/%s.css?v=%s">\n' % (up, name, digest(sheet))
+            if own:  # after the sheet, so they are asked first for their characters
+                block += "<style>/* this page's first screen in faces of its own (src/fonts.py) */\n" + "".join(
+                    rule % (f["family"], f["style"], f["weight"], FIRST_DISPLAY, up + "fonts/" + url(f),
+                            code_ranges(f["chars"])) for f in own) + "</style>\n"
+            block += FONT_END + "\n"
             html = FONT_OLD.sub("", outputs[p])
             at = FONT_BLOCK.search(html)
             if at:
@@ -539,7 +681,7 @@ def build(check=False, zh=None, yue=None):
     yue = load(YUE) if yue is None else yue
     tab = tables(zh, yue)
     table_of = {"zh-Hant": "zh-Hant", "zh-Hans": "zh-Hant", "yue-Hant": "yue"}  # the file each language reads
-    used, missing = {"zh-Hant": set(), "yue": set()}, []
+    used, missing, heads = {"zh-Hant": set(), "yue": set()}, [], {}
     modules = stamped_modules()
     outputs = {os.path.join(DOCS, mod): text for mod, text in modules.items()}
     for page in PAGES + ["404.html"]:  # the English pages get fresh asset stamps (and alternates) too
@@ -591,6 +733,7 @@ def build(check=False, zh=None, yue=None):
             script = soup.new_tag("script")
             script.string = "window.XQ_LANG=%s;window.XQ_T=%s;" % (json.dumps(tag), json.dumps(js, ensure_ascii=False))
             soup.find("head").append(script)
+            heads[(tag, page)] = first_head(soup)
             outputs[os.path.join(DOCS, d, page)] = str(soup)
     # the scripts' strings: every one the Traditional translates, the Cantonese translates too (or marks the same)
     missing += [("yue js", k) for k in zh.get("js", {}) if k not in tab["yue-Hant"]["js"]]
@@ -603,7 +746,7 @@ def build(check=False, zh=None, yue=None):
     outputs[os.path.join(DOCS, "data", "lessons.json")] = open(os.path.join(ROOT, "data", "lessons.json"),
                                                                encoding="utf-8").read()
     outputs.update(studio_data())
-    set_fonts(outputs, missing)
+    set_fonts(outputs, missing, heads)
     lock, stale, data_missing, data_orphans = data_lock(yue.get("data", {}))
     outputs[DATA_LOCK] = json.dumps(lock, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
     missing = list(dict.fromkeys(missing)) + data_missing

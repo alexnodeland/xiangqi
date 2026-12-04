@@ -24,9 +24,15 @@
 <link href="../img/icon-48.png" rel="icon" sizes="48x48"/>
 <link href="../img/apple-touch-icon.png" rel="apple-touch-icon"/>
 <!-- fonts: src/i18n.py writes this from docs/fonts/fonts.json (src/fonts.py) -->
+<script>(function(f,w){var d=document,s,n=Date.now(),c;try{s=localStorage;c=w.every(function(u){return n-s.getItem('xq-font:'+u)<6e5})}catch(e){}if(!c)f.forEach(function(h){var l=d.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='anonymous';l.href=h;d.head.appendChild(l)});try{new PerformanceObserver(function(l){l.getEntries().forEach(function(r){var u=r.name.split('/fonts/')[1];if(u&&/^[^/]*\.woff2/.test(u)&&r.transferSize>0)s.setItem('xq-font:'+u,n)})}).observe({type:'resource',buffered:true})}catch(e){}})(["../fonts/first/play-sc-zh-hans-400.woff2?v=189695f1b7", "../fonts/first/play-sc-zh-hans-700.woff2?v=fe16eacd2f"],["sc-zh-hans-400.woff2?v=a14a38cb35", "sc-zh-hans-700.woff2?v=4d2ac7edcd"])</script>
 <link rel="preload" href="../fonts/sans-latin-400.woff2?v=2518dc64a2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../fonts/sc-zh-hans-400.woff2?v=cb2dc152fd" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../fonts/zh-hans.css?v=dc33e1d6d5">
+<link rel="preload" href="../fonts/sc-latin-400.woff2?v=dbe5c69033" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/sc-latin-700.woff2?v=8549d7c752" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts/zh-hans.css?v=dd31e390cc">
+<style>/* this page's first screen in faces of its own (src/fonts.py) */
+@font-face{font-family:"LXGW WenKai";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/first/play-sc-zh-hans-400.woff2?v=189695f1b7) format("woff2");unicode-range:U+3002,U+4E00,U+4E0B,U+4E0E,U+4E2D,U+4EE5,U+4F1A,U+4F5C,U+4F60,U+4FEE,U+51FA,U+5230,U+5236,U+539F,U+5403,U+5728,U+5931,U+5B50,U+5B66,U+5B83,U+5BA4,U+5BF9,U+5C31,U+5C40,U+5DE5,U+5F00,U+5F08,U+624B,U+62FF,U+6349,U+6539,U+663E,U+666E,U+679A,U+6807,U+68CB,U+6BCF,U+70B9,U+7531,U+7535,U+7559,U+767D,U+7684,U+76D8,U+793A,U+7CA4,U+80FD,U+8111,U+8272,U+8BA1,U+8BA9,U+8BBE,U+8BDD,U+8BED,U+8C61,U+8D70,U+8D77,U+901A,U+914D,U+9762,U+9876,U+989C,U+FF0C}
+@font-face{font-family:"LXGW WenKai";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/first/play-sc-zh-hans-700.woff2?v=fe16eacd2f) format("woff2");unicode-range:U+4E00,U+4E60,U+4F60,U+5173,U+59CB,U+5B66,U+5BF9,U+5C40,U+5EA6,U+5F00,U+5F3A,U+6267,U+63D0,U+65B9,U+677E,U+68CB,U+70B9,U+76D8,U+7EA2,U+8F7B,U+8F83,U+8FD9,U+96BE,U+9ED1}
+</style>
 <!-- /fonts -->
 <link href="../css/site.css?v=bb68f16eab" rel="stylesheet"/>
 <link href="../css/materials.css?v=9aa31fc724" rel="stylesheet"/>
