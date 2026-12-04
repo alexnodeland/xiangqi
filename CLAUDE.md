@@ -154,12 +154,47 @@ site use the custom domain, and `tests/test_site.py` holds that.
     **And on every other page** (Alex, 2026-12-04: "all the design page changes should be reflected in all tabs,
     including on the play page"): see "The reader's studio design, everywhere" below; only what the set teaches stays
     as it is (the wells' lineage, the lid's move guide in Learn, the character card's forms). **The link is the
-    design** (Alex, 2026-12-03: worth showing on its own): one sentence with Copy link and Start over under the stage
+    design** (Alex, 2026-12-03: worth showing on its own): one sentence with My designs and Copy link under the stage
     (`#keep`, held in view with it on a wide screen, the stage leaving it room: `--keep`), and the page ends on one slim
     bar, the way on as a chapter's close (`.lnext.sbar`: 製作 Print it on Build). **The studio makes no files**: its
     "Print your design" kit went to the Build page, which makes them from the design this browser keeps (below, "The
     Build page"). The page wears the design as it is made (`applyDesign()` where design.js has
     it, else `resolve()` on the root) and takes up one the bar or another tab saves.
+  - **My designs** (Alex, 2026-12-04: "make the design page be able to save multiple configurations"; and of the look
+    chip, "your saved designs with their names… If it's just an unsaved ad hoc design… It should just show custom
+    one"; `docs/js/mydesigns.js`, `tests/mydesigns.test.mjs`). The reader keeps up to 20 designs by name. The site shows
+    one design, `xq-studio` as before (every page, the head scripts, Build's downloads and the other tabs follow it
+    unchanged); localStorage `xq-designs` (`{v: 1, on, list: [{id, name, text, link}]}`, read only by `saved.js`
+    `designs()`, written only by `design.js` `keepDesigns()` and `showDesigns()`) says which of the reader's it is, or
+    none: a theme, or **Custom**, a design not kept (one changed from a theme, a link's), which `xq-own` holds while
+    another shows. The rules (each a pure function, tested in node):
+    - Showing another whole design (a theme, in the studio or the look chip; Start over; another of the reader's;
+      Custom; a link) never writes over one of the reader's: the list stops naming the one you were on first
+      (`leave()`), then the design is written, the list before `xq-studio` in one run (`showDesigns()`), so no tab
+      reads the one without the other.
+    - A change to a part in the studio (a color, an inscription, the tops) changes the design you're on: kept in it
+      when it is one of yours (`designs()` reads the named entry's text from `xq-studio`), Custom otherwise. Save a copy
+      keeps one as it is before you change it.
+    - A link that is one of the reader's (its view aside) shows that one; any other shows as Custom, the line saying
+      "This design came from a link." with Save to My designs. The studio marks its own address (`history.state`
+      `{xq: "own"}`), so a tab restored with an old address shows the site's design and never writes the old one back;
+      the bar's colorway sends no address any more (it goes through `go()`, and the studio takes it up on
+      `xqdesign:change`); a cog's address carries `&my=<id>`, left off once read.
+    - The reader's design from before My designs is kept once, as their first entry, unnamed, unless it is just a theme
+      (`mine()`: the studio saves its first theme the moment it opens); the studio writes the list the first time it
+      starts, so from then on a change made to a theme's design is Custom, never a design of theirs nobody kept. A name
+      is plain text on one line, at most 40 characters by code point, escaped wherever drawn; an unnamed entry takes a
+      name in the page's language (a theme's when it is exactly that theme, "My design", or "Shared design" for one first
+      kept from a link), numbered where they meet; a name put away as it showed is no change (`renamed()`), so the
+      site's own names are never frozen into the reader's words.
+    On the page, a button among the link line's (the design's swatch, "My designs" over its name) opens a panel on the
+    face's shade, over the stage on a wide screen and under the button on a phone: your designs and Custom as a radio
+    group of pictures (its own arrows), the one shown in the position marks; Rename, Save a copy and Delete (asked in
+    the panel; deleting the one you're on shows its neighbor, the last leaves the site's design as it was, kept by no
+    one) for one of yours, Save to My designs for any other; and Start over (the first theme, your designs as they
+    were), which moved there from the link line so the held column keeps its height (`tests/studio-stage.test.mjs`,
+    measured again; in the held column the link line's Save to My designs is a 24 px target on the sentence's line and
+    a status is one line, so neither grows it). The look chip lists the same designs (below).
 - **The rules card** (`docs/rules-card.html`, `docs/css/card.css`) prints as two A6 pages from the screen layout, each
   with a 98 × 140 mm card to cut out: the lid's tray is 104.2 mm deep, so a whole A6 card can't lie flat on the pieces.
   Its piece lines and table talk come from `data/set.json`; its rules are the guide's "rules in a minute" sentences,
@@ -598,19 +633,23 @@ site use the custom domain, and `tests/test_site.py` holds that.
     turns edge-on and over when the mode changes (flat, `.turning`: WebKit drew a 3-D flip's far side mirrored). Its
     name says what it opens and the look ("Colors: Light, Cocoa and bronze"; the colorway's name once the studio's
     data is in, which loads with the look or a hand or key on the chip, never for the name alone). It opens one
-    popover (on a phone a sheet from under the bar, whole with no scroll inside it at 320 x 568 in every language; on
+    popover (on a phone a sheet from under the bar, whole with no scroll inside it at 320 x 568 in every language but
+    for a long list of the reader's designs, which scrolls inside itself; on
     a phone on its side the colorways in two columns, so it stays whole there too):
     - **the mode**, the one toggle as a radio group (`.seg.look-mode`), Light 帥 | 將 Dark, the generals facing across
       it, chosen in the lines' color. Light is the red side, dark the black. The choice persists in localStorage
       `xq-mode` and the head script applies it as `:root[data-theme]` before the first paint (site.css turns that into
       the color-scheme that picks every `light-dark()` pair); choosing the system's own mode clears it, so a reader who
       never chooses (or chooses the system's) follows the system; a status says the change.
-    - **the colorways**, the studio's five themes and the reader's own design (shown while one is saved) as a radio
-      group (`.look-ways`), the chosen one in the position marks round its swatch. A choice is saved as the studio
-      saves a design (`design.js` `use()`, through `applyDesign()`) and the whole page follows with no reload: the
-      chrome, the boards, the 3D models, the renders and the objects (each listens for `xqdesign:change`, or for the
-      storage event a design saved in another tab fires, which `applyDesign()` fires too). The reader's own design is
-      kept in `xq-own` while a theme shows. On the studio a choice goes through its `hashchange`, as a pasted link does.
+    - **the colorways**, the studio's five themes, then past a hairline the reader's designs by name (My designs, above)
+      and Custom, a design of theirs not kept, as one radio group (`.look-ways`), the chosen one in the position marks
+      round its swatch. A choice goes through `mydesigns.js` `go()` (the one you were on left as it was, Custom kept in
+      `xq-own`) and design.js `showDesigns()`, and the whole page follows with no reload: the chrome, the boards, the 3D
+      models, the renders and the objects (each listens for `xqdesign:change`, or for the storage event a design saved
+      in another tab fires, which `showDesigns()` fires too). The chosen design's name changes in place (a tap or Enter
+      on it: an input where the name was; Enter or leaving it keeps the name, Escape puts it back; Custom, named, is
+      kept in My designs), and each of the reader's designs and Custom has a cog to the Design page at that design. The
+      list scrolls inside the popover when it is long; the mode and the way out stay.
     - **Design your own set ›**, to the studio (not on the studio itself).
 
     A choice applies at once and keeps the popover open (marked in place, so the focus stays on the option), so both
@@ -1005,7 +1044,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
     everywhere it should be throughout the site"). Every setting the studio saves (its nine colors, the inscriptions
     left off, the characters on the tops) reaches every surface that can show it, live, in every tab:
     - **One reader of the store: `docs/js/saved.js`** (`read()`, `readerSet()`, `topsOf()`, `wanted()`, `cachedLook()`,
-      `custom()`, `onChange()`, `inSet()`). No other script reads `xq-studio`, `xq-look`, `xq-original` or `xq-own`,
+      `custom()`, `onChange()`, `inSet()`; and My designs' list, `designs()`, `onDesigns()`). No other script reads
+      `xq-studio`, `xq-look`, `xq-original`, `xq-own` or `xq-designs` (nor names the last: no page or head script),
       or picks a set of tops (design.js and the studio write); the two that can import nothing keep a copy of its rules,
       held to it: each page's head script (it marks the set on the root, `data-tops`, before the first paint) and
       terms.js's renders loader. `tests/design-everywhere.test.mjs` fails any other.
@@ -1021,7 +1061,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
       surface's drawing checked to carry it (every glyph from Modern's sheet and drawn, a disc in the design's color,
       the river gone, Play's 3D, the landing page's live set and Build's objects on Modern's forms, the stills drawn in
       Modern, Learn's Top line); then another tab saves another design and Play mid-game (2D, then 3D) and the live set
-      follow it without a reload, the game kept; and every recolored still on Build's case and print pages, in Cinnabar
+      follow it without a reload, the game kept; then My designs, two of the reader's designs with their tops and colors
+      apart, one chosen on the Design page and the other in Play's look chip, Play, Build and the Design page following
+      each, a name changed in the look reaching the Design page, a cog opening it at its design, and a theme or a link
+      leaving the reader's designs as they were; and every recolored still on Build's case and print pages, in Cinnabar
       and gold, light and dark, part by part against its filament (`filaments()`: the mean of the pixels a slot owns, in
       OKLCH, within a lighting's reach). Run it after any change to a surface (Chromium, and `--engine webkit`).
   - **The characters on the tops, everywhere** (2026-12-04): `piece.js` draws every piece that names no set of its
