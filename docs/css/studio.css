@@ -75,6 +75,10 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
   margin:0;max-width:none;pointer-events:none}
 .sstage .loading::before{width:14px;height:14px;margin:0;flex:none}
 .sstage .loading span{margin:0}
+/* on a slow line the model waits for the reader's word (js/studio.js offer()): its button on the poster, no spinner */
+.sstage .loading.ask{inset:0;pointer-events:none}
+.sstage .loading.ask button{pointer-events:auto}
+.sstage .loading.ask::before{display:none}
 /* a failed load says so on a plate of the ground, centered, so two lines on a phone never run over the board */
 .sstage .loading.failed span{max-width:min(36ch,92%);padding:5px 12px;border-radius:var(--r-sm);text-align:center;text-wrap:balance;
   background:color-mix(in oklab,var(--ground) 90%,transparent)}

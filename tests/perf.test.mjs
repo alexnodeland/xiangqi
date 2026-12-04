@@ -101,3 +101,19 @@ test("no page waits on a stylesheet from another origin, and its fonts are its o
     assert.doesNotMatch(html, /rel="preconnect"/, p + ": nothing to connect to before the first paint");
   }
 });
+
+// Design fetched its 2.4 MB of models, and Build's pauses three.js and theirs, on any line: on Slow 4G at 4x Design's
+// main thread was busy half a second with them and the pauses page's 0.4 s. On a slow line (js/line.js, the landing
+// page's judgment: Save-Data, 2G or 3G, or the page's own first downloads slow) they now wait for the reader to ask,
+// the printed face (Design) and the list (Build) standing for them till then.
+test("Design's model and Build's pauses wait for the reader on a slow line", () => {
+  const line = read("docs/js/line.js"), studio = read("docs/js/studio.js"), pz = read("docs/build-pauses.html");
+  assert.match(line, /saveData/); assert.match(line, /\(2g\|3g\)/); assert.match(line, /rtt > 300 \|\| rate < 250/);
+  assert.match(studio, /import \{ slow \} from "\.\/line\.js\?v=[0-9a-f]+";/, "the studio asks the line");
+  assert.match(studio, /let askedFor = !slow\(\);/);
+  assert.match(studio, /if \(!renderer\) \{ failed\(\); return; \}\n  if \(!askedFor\) \{ offer\(\); return; \}\n  const names = /, "no model before it's asked for");
+  assert.match(fn(studio, "function offer() {"), /t\("Load the model"\)/);
+  assert.match(pz, /const line = import\(root \+ "js\/line\.js\?v=[0-9a-f]+"\);/, "the pauses fetch the judgment as the page loads");
+  assert.match(pz, /line\.then\(L => L\.slow\(\), \(\) => false\)\.then\(slow => \{\s*if \(!slow\) \{ go\(\); return; \}/, "and ask it as the figure nears");
+  assert.match(pz, /t\("Draw the pauses from the models"\)/);
+});

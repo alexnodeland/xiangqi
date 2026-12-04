@@ -517,6 +517,7 @@
  },
  "js": {
   "Loading the model": "載入緊模型",
+  "Load the model": "=zh-Hant",
   "Loading the board": "載入緊棋盤",
   "Loading the board: {p}%": "載入緊棋盤：{p}%",
   "Loading the piece": "載入緊棋子",
@@ -571,6 +572,7 @@
   "The magnet, at 8.6 mm": "磁石，喺 8.6 毫米放入去",
   "A piece": "一隻棋",
   "Pauses": "=zh-Hant",
+  "Draw the pauses from the models": "用模型畫出暫停",
   "Printed top down, so the ruler starts at the bed.": "頂面向下印，所以刻度由打印平台計起。",
   "Printed face down, so the ruler starts at the bed.": "正面向下印，所以刻度由打印平台計起。",
   "Each print cut through its middle, printed up to the height on the ruler": "每件打印件由中間剖開，印到刻度所示嘅高度",

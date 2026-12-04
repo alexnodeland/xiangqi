@@ -16,6 +16,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import * as D from "./design.js?v=923de9fa09";
 import { icon, MM } from "./piece.js?v=b5757409db";
 import * as TS from "./tops.js?v=a65f6111c2";
+import { slow } from "./line.js?v=afafc6799c";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // the Chinese pages live one directory down and carry their strings (src/i18n.py), as for js/viewer.js
@@ -573,6 +574,21 @@ function busy(on, names = []) {
   } else loadingEl.hidden = true;
   stageEl.classList.toggle("is-in", !on && live);
 }
+// On a slow line (js/line.js) the model waits until the reader asks for it: the printed face stands for it, in their
+// colors, and the colors work on it straight away (2026-12-03: 2.4 MB of models came first on a slow phone line, and its
+// main thread was half a second busy with them)
+let askedFor = !slow();
+function offer() {
+  waitingFor = [];
+  loadingEl.hidden = false;
+  loadingEl.className = "loading ask";
+  if (!loadingEl.querySelector("button")) {
+    loadingEl.innerHTML = `<button type="button" class="btn dark">${esc(t("Load the model"))}</button>`;
+    loadingEl.querySelector("button").addEventListener("click", () => { askedFor = true; show(view, { quiet: true }); }, { once: true });
+  }
+  stageEl.classList.remove("is-in");
+  controlsLive(false);
+}
 function failed() {
   waitingFor = [];
   loadingEl.hidden = false;
@@ -630,6 +646,7 @@ async function show(v, { quiet = false } = {}) {
   drawPoster();
   if (!quiet) save();
   if (!renderer) { failed(); return; }
+  if (!askedFor) { offer(); return; }
   const names = kind === "piece" ? [v] : kind === "board" ? ["board"] : ["board", ...PIECES];
   const have = names.every(n => progress.get(n) === 1);
   const slow = setTimeout(() => { if (my === seq) { stageEl.classList.remove("is-in"); busy(true, names); } }, have ? 120 : 0);

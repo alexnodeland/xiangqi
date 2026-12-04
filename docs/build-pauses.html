@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="css/site.css?v=bb68f16eab">
 <link rel="stylesheet" href="css/materials.css?v=9aa31fc724">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="stylesheet" href="css/pauses.css?v=d5904189d5">
+<link rel="stylesheet" href="css/pauses.css?v=2451fd9793">
 <link rel="stylesheet" href="css/build.css?v=f0bf91ea1a">
 <script type="module" src="js/bar.js?v=1dcf82ae97"></script>
 </head>
@@ -183,21 +183,33 @@ function piece() {
 })();
 
 // --- the pauses drawn from the real models (js/pauses.js), given the page's own measures and words: it and three.js and
-// its models load only as it nears the screen, and not where the reader asked to save data; if it can't run (no
-// WebGL), the list stays
+// its models load only as it nears the screen, and on a slow line (js/line.js: Save-Data, 2G or 3G, or the page's own
+// first downloads slow) only once the reader asks, the list standing for them till then; if it can't run (no WebGL),
+// the list stays
 const pz = document.getElementById("ruler");
-if ("IntersectionObserver" in window && !(navigator.connection && navigator.connection.saveData)) {
+if ("IntersectionObserver" in window) {
+  const root = document.documentElement.dataset.root || "./";
+  const go = () => import(root + "js/pauses.js?v=cf17ca31c4").then(m => m.draw(pz, { lr: LR, say: SAY }))
+    .catch(e => console.warn("pauses:", e));
+  // the judgment (js/line.js) fetched as the page loads and made as the figure nears, from what the page has
+  // downloaded by then: drawn, or on a slow line offered (the figure watched from the start, no round trip then)
+  const line = import(root + "js/line.js?v=afafc6799c");
   const io = new IntersectionObserver(es => {
     if (!es.some(e => e.isIntersecting)) return;
     io.disconnect();
-    import((document.documentElement.dataset.root || "./") + "js/pauses.js?v=cf17ca31c4").then(m => m.draw(pz, { lr: LR, say: SAY }))
-      .catch(e => console.warn("pauses:", e));
-  }, { rootMargin: "300px 0px" });
-  io.observe(pz);
+    line.then(L => L.slow(), () => false).then(slow => {
+      if (!slow) { go(); return; }
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn line pz-ask"; b.textContent = t("Draw the pauses from the models");
+      b.addEventListener("click", () => { b.remove(); go(); }, { once: true });
+      pz.prepend(b);
+    });
+  }, { rootMargin: "100% 0px" });  // a screen ahead: built before the reader comes to it (2026-12-03: 300 px, with the
+  io.observe(pz);                    // page in its own fonts from the first paint, left the build to the moment it showed)
 }
 }
 </script>
-<script type="module" src="js/story.js?v=b77c7cef89"></script>
+<script type="module" src="js/story.js?v=e6091b2904"></script>
 <script src="js/rail.js?v=406497178b" defer></script>
 <script src="js/terms.js?v=dcda18b631" defer></script>
 <script type="module" src="js/charcard.js?v=27aaa75c7b"></script>

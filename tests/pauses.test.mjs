@@ -293,8 +293,11 @@ test("the pauses chapter mounts it in place of the old ruler, with its own measu
   const head = HTML.slice(0, HTML.indexOf("</head>"));
   assert.match(head, /<link rel="stylesheet" href="css\/pauses\.css\?v=[0-9a-f]+">/);
   assert.match(head, /<script type="importmap">/);
-  assert.match(SCRIPT, /new IntersectionObserver\([\s\S]*?import\(\(document\.documentElement\.dataset\.root \|\| "\.\/"\) \+ "js\/pauses\.js\?v=[0-9a-f]+"\)\.then\(m => m\.draw\(pz, \{ lr: LR, say: SAY \}\)\)/);
-  assert.match(SCRIPT, /navigator\.connection\.saveData/, "not for a reader saving data: the list stays");
+  assert.match(SCRIPT, /const root = document\.documentElement\.dataset\.root \|\| "\.\/";[\s\S]*?import\(root \+ "js\/pauses\.js\?v=[0-9a-f]+"\)\.then\(m => m\.draw\(pz, \{ lr: LR, say: SAY \}\)\)[\s\S]*?new IntersectionObserver\(/);
+  // not by itself for a reader saving data or on a slow line (js/line.js, Save-Data among it): the list stays, and a
+  // button draws them (2026-12-03)
+  assert.match(SCRIPT, /line\.then\(L => L\.slow\(\), \(\) => false\)\.then\(slow => \{\s*if \(!slow\) \{ go\(\); return; \}/, "not for a reader saving data: the list stays");
+  assert.match(read("docs/js/line.js"), /c\.saveData/);
   // nowhere else
   for (const f of readdirSync(url("docs/")).filter(f => f.endsWith(".html") && f !== "build-pauses.html")) assert.doesNotMatch(read("docs/" + f), /js\/pauses\.js|css\/pauses\.css/, f);
   for (const f of readdirSync(url("docs/js/")).filter(f => f.endsWith(".js") && f !== "pauses.js")) assert.doesNotMatch(read("docs/js/" + f), /pauses\.js/, f);
