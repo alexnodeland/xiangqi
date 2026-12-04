@@ -32,7 +32,6 @@ import os
 import re
 import sys
 import unicodedata
-import urllib.parse
 import warnings
 
 from bs4 import BeautifulSoup, MarkupResemblesLocatorWarning
@@ -153,15 +152,11 @@ def keep(text):
     return re.sub(r"«([^»]*)»", r"\1", text)
 
 
-SC_FONT = "https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-%s.css"
-
-
 def simplify(soup):
-    """The Simplified pages: the mainland-standard cut of LXGW WenKai first (so 即 and 真 don't draw as 卽 and 眞),
+    """The Simplified pages: the mainland-standard cut of LXGW WenKai first (so 即 and 真 don't draw as 卽 and 眞; its
+    subset is in their font sheet, docs/fonts/zh-hans.css),
     and the reading stacks in Simplified characters; their readings don't change."""
     head = soup.find("head")
-    for weight in ("regular", "bold"):
-        head.append(soup.new_tag("link", rel="stylesheet", href=SC_FONT % weight))
     style = soup.new_tag("style")
     style.string = (':root{--kai:"LXGW WenKai","LXGW WenKai TC","Noto Sans",serif;'
                     '--sans:"Noto Sans","LXGW WenKai","LXGW WenKai TC",system-ui,sans-serif}')
@@ -358,16 +353,33 @@ def menu_links(here):
         ' aria-current="true"' if tag == "en" else "", name) for d, tag, name, short in LANGUAGES)
 
 
-# The fonts, as Google Fonts subsets of exactly the characters each language's pages can show (the css2 API's text=
-# parameter). Served whole, LXGW WenKai TC comes in ~230 slices of about 75 kB, and a page that shows a few dozen
-# Chinese characters pulled a slice for nearly each one: 2-3.7 MB of fonts per page on a phone. A subset is one file
-# per weight and style, and every page of a language shares the same links, so a reader pays for them once.
-FONT_LINK = re.compile(r'<link href="https://fonts\.googleapis\.com/css2\?[^"]*" rel="stylesheet"/?>\n?')
-FONT_API = "https://fonts.googleapis.com/css2?"
-KAI = "family=LXGW+WenKai+TC:wght@400;700"
-SANS = "family=Noto+Sans:ital,wght@0,400;0,700;1,400"
-URL_MAX = 6000  # the API ignores text= on a URL past about 8 kB and serves every slice; Chinese splits over links
+# The fonts: subsets of exactly the characters each language's pages can show, cut from the fonts' own files by
+# src/fonts.py (`just fonts`) into docs/fonts/ and served with the site. Served whole, LXGW WenKai TC came in ~230
+# slices of about 75 kB, and a page that showed a few dozen Chinese characters pulled a slice for nearly each one: 2-3.7
+# MB of fonts a page on a phone; then Google Fonts' text= subsets, behind three stylesheets from another origin that
+# held every first paint, and on the Simplified pages the mainland cut from jsDelivr in ~60 kB slices (0.8-1.8 MB a
+# page).
+# Now each language has one sheet of its own (docs/fonts/<language>.css: each face with the characters it holds as its
+# unicode-range, so a page fetches only the faces it sets), shared by its pages, and the faces a first screen sets are
+# preloaded. A page that shows a character no subset was asked for fails the check (`just fonts`, then `just i18n`).
+FONTS = os.path.join(DOCS, "fonts")
+FONT_START = "<!-- fonts: src/i18n.py writes this from docs/fonts/fonts.json (src/fonts.py) -->"
+FONT_END = "<!-- /fonts -->"
+FONT_OLD = re.compile(r'<link (?:href="https://fonts\.googleapis\.com/css2\?[^"]*" rel="stylesheet"|'
+                      r'href="https://cdn\.jsdelivr\.net/npm/lxgw-wenkai-webfont@[^"]*" rel="stylesheet"|'
+                      r'rel="preconnect" href="https://fonts\.(?:googleapis|gstatic)\.com"(?: crossorigin)?|'
+                      r'(?:crossorigin="" )?href="https://fonts\.(?:googleapis|gstatic)\.com" rel="preconnect")/?>\n?')
+FONT_BLOCK = re.compile(re.escape(FONT_START) + r".*?" + re.escape(FONT_END) + r"\n?", re.S)
+FONT_LINK = FONT_BLOCK  # what font_chars() leaves out of a page's own text
 CJK_FROM = 0x2E80  # Latin, punctuation and symbols below; CJK (and full-width forms) above
+FONT_DIRS = {"en": "en", "zh-Hant": "zh-hant", "zh-Hans": "zh-hans", "yue-Hant": "yue"}
+# the faces a first screen sets, fetched with the page rather than once its sheet is read: the body's and the kaishu's
+# Latin, and the Chinese every page head carries (on a Chinese page the body is set in it: the Simplified's mainland
+# cut)
+PRELOAD = {"en": ["sans-latin-400", "kai-latin-400", "kai-latin-700", "kai-en-400"],
+           "zh-Hant": ["sans-latin-400", "kai-latin-400", "kai-latin-700", "kai-zh-hant-400"],
+           "yue-Hant": ["sans-latin-400", "kai-latin-400", "kai-latin-700", "kai-yue-400"],
+           "zh-Hans": ["sans-latin-400", "sc-zh-hans-400"]}
 # data fields a language's pages never show (zh() picks *_zh on Traditional pages, *_zh_hans on Simplified, the English
 # otherwise; the color catalog names a color in each language;
 # otherwise; *_yue on the Cantonese pages, falling back to *_zh)
@@ -403,39 +415,61 @@ def font_chars(pages, data, tag):
     return sorted(c for c in chars if unicodedata.category(c) != "Cc")
 
 
-def font_links(chars, soup_style=False):
-    """The stylesheet links for a set of characters: Latin and symbols in both families, then the Chinese characters
-    in LXGW WenKai TC, split so no URL is too long for the API."""
-    q = lambda s: urllib.parse.quote(s, safe="")
-    latin = "".join(c for c in chars if ord(c) < CJK_FROM)
-    urls, chunk = [FONT_API + KAI + "&" + SANS + "&display=swap&text=" + q(latin)], ""
-    url = lambda c: FONT_API + KAI + "&display=swap&text=" + q(c)
-    for c in (c for c in chars if ord(c) >= CJK_FROM):
-        if chunk and len(url(chunk + c)) > URL_MAX:
-            urls.append(url(chunk))
-            chunk = ""
-        chunk += c
-    if chunk:
-        urls.append(url(chunk))
-    if soup_style:  # as BeautifulSoup writes the generated pages
-        return "".join('<link href="%s" rel="stylesheet"/>\n' % u.replace("&", "&amp;") for u in urls)
-    return "".join('<link href="%s" rel="stylesheet">\n' % u for u in urls)
-
-
-def set_fonts(outputs):
-    """Point every page's font links at the subsets of what its language can show."""
+def font_groups(outputs):
+    """Each language's pages and the characters they can show: {tag: (paths, chars)}."""
     data = [outputs[os.path.join(DOCS, "data", f)] for f in ("set.json", "studio.json", "bambu-pla.json")]
-    pages = list(PAGES)
-    groups = {"en": [os.path.join(DOCS, p) for p in pages + ["404.html"]]}
+    groups = {"en": [os.path.join(DOCS, p) for p in PAGES + ["404.html"]]}
     for d, tag in LANGS.items():
-        groups[tag] = [os.path.join(DOCS, d, p) for p in pages]
-    for tag, paths in groups.items():
-        links = font_links(font_chars([outputs[p] for p in paths], data, tag), soup_style=tag != "en")
+        groups[tag] = [os.path.join(DOCS, d, p) for p in PAGES]
+    return {tag: (paths, font_chars([outputs[p] for p in paths], data, tag)) for tag, paths in groups.items()}
+
+
+def code_ranges(chars):
+    """A face's characters as a unicode-range: runs of code points, each a single one or a span."""
+    cps, out = sorted(ord(c) for c in chars), []
+    for cp in cps:
+        if out and cp == out[-1][1] + 1:
+            out[-1][1] = cp
+        else:
+            out.append([cp, cp])
+    return ",".join("U+%X" % a if a == b else "U+%X-%X" % (a, b) for a, b in out)
+
+
+def set_fonts(outputs, missing):
+    """Each language's @font-face sheet (docs/fonts/<language>.css) and every page's links to it, with the faces its
+    first screen sets preloaded, from docs/fonts/fonts.json; a character a page shows that no subset was asked for is
+    named, as a missing translation is (`just fonts` cuts the subsets again)."""
+    path = os.path.join(FONTS, "fonts.json")
+    manifest = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {"asked": {}, "faces": []}
+    faces = {f["file"][:-len(".woff2")]: f for f in manifest["faces"]}
+    for tag, (paths, chars) in font_groups(outputs).items():
+        new = sorted(set(chars) - set(manifest["asked"].get(tag, "")))
+        if new:
+            missing.append(("fonts", "%s shows %s, which its fonts weren't cut for: run `just fonts`, then `just i18n`"
+                            % (tag, "".join(new))))
+        name = FONT_DIRS[tag]
+        mine = [f for f in manifest["faces"] if tag in f["langs"]]
+        url = lambda f: "%s?v=%s" % (f["file"], f["sha"][:10])
+        sheet = "/* %s's fonts: src/i18n.py writes this from fonts.json (src/fonts.py); licenses: OFL-*.txt */\n" % tag
+        rule = ('@font-face{font-family:"%s";font-style:%s;font-weight:%d;font-display:swap;'
+                'src:url(%s) format("woff2");unicode-range:%s}\n')
+        sheet += "".join(rule % (f["family"], f["style"], f["weight"], url(f), code_ranges(f["chars"])) for f in mine)
+        css = os.path.join(FONTS, name + ".css")
+        outputs[css] = sheet
+        up = "" if tag == "en" else "../"
+        block = FONT_START + "\n" + "".join(
+            '<link rel="preload" href="%sfonts/%s" as="font" type="font/woff2" crossorigin>\n' % (up, url(faces[k]))
+            for k in PRELOAD[tag] if k in faces) + \
+            '<link rel="stylesheet" href="%sfonts/%s.css?v=%s">\n' % (up, name, digest(sheet)) + FONT_END + "\n"
         for p in paths:
-            html = outputs[p]
-            first = FONT_LINK.search(html)
-            html = FONT_LINK.sub("", html)
-            outputs[p] = html[:first.start()] + links + html[first.start():]
+            html = FONT_OLD.sub("", outputs[p])
+            at = FONT_BLOCK.search(html)
+            if at:
+                html = html[:at.start()] + block + html[at.end():]
+            else:  # (the first time: before the page's own stylesheets, where the old links were)
+                first = re.search(r'<link (?:rel="stylesheet" )?href="(?:\.\./)?css/', html).start()
+                html = html[:first] + block + html[first:]
+            outputs[p] = html
 
 
 def with_bibliography(page):
@@ -569,7 +603,7 @@ def build(check=False, zh=None, yue=None):
     outputs[os.path.join(DOCS, "data", "lessons.json")] = open(os.path.join(ROOT, "data", "lessons.json"),
                                                                encoding="utf-8").read()
     outputs.update(studio_data())
-    set_fonts(outputs)
+    set_fonts(outputs, missing)
     lock, stale, data_missing, data_orphans = data_lock(yue.get("data", {}))
     outputs[DATA_LOCK] = json.dumps(lock, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
     missing = list(dict.fromkeys(missing)) + data_missing

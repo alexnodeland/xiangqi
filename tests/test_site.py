@@ -294,21 +294,24 @@ def test_no_protection_marks_reach_a_reader():
         assert "«" not in text and "»" not in text, "%s shows a protection mark" % path.relative_to(DOCS)
 
 
-FONT_LINK = re.compile(r'<link href="(https://fonts\.googleapis\.com/css2\?[^"]*)" rel="stylesheet"/?>')
+FONT_BLOCK = re.compile(r"<!-- fonts: src/i18n\.py writes this from docs/fonts/fonts\.json \(src/fonts\.py\) -->"
+                        r"(.*?)<!-- /fonts -->", re.S)
 # data fields a language's pages never show (src/i18n.py NOT_SHOWN)
 NOT_SHOWN = {"": re.compile(r"(_zh|_zh_hans|_yue|^zh_hans|^zh_hant)$"),
              "zh-hant": re.compile(r"(_zh_hans|_yue|^zh_hans)$"), "zh-hans": re.compile(r"(_yue)$"),
              "yue": re.compile(r"(_zh_hans|^zh_hans)$")}
+LANG_TAG = {"": "en", "zh-hant": "zh-Hant", "zh-hans": "zh-Hans", "yue": "yue-Hant"}
 
 
 def test_fonts_are_subsets_of_what_the_pages_show():
-    """The fonts are Google Fonts subsets of exactly what each language can show (src/i18n.py, the css2 API's text=):
-    a character left out would draw in a fallback font. Every character of the page, of the scripts and stylesheets,
-    and of the data the page renders is in its subset, and every link stays short enough for the API to honor."""
-    import html as htmllib
+    """The fonts are subsets of exactly what each language can show, served with the site (src/fonts.py into
+    docs/fonts/, src/i18n.py's links): a character left out would draw in a fallback font. Every character of the page,
+    of the scripts and stylesheets, and of the data the page renders was asked of its language's subsets; each page
+    links its own language's sheet and nothing from another origin; each face in the sheet is its file, with its
+    characters as its unicode-range, and each file is the one the manifest cut (its sha-256)."""
+    import hashlib
     import json
     import unicodedata
-    from urllib.parse import parse_qs, urlsplit
 
     def walk(o, skip):
         if isinstance(o, dict):
@@ -316,20 +319,48 @@ def test_fonts_are_subsets_of_what_the_pages_show():
         if isinstance(o, list):
             return "".join(walk(x, skip) for x in o)
         return o if isinstance(o, str) else ""
+    manifest = json.loads((DOCS / "fonts" / "fonts.json").read_text(encoding="utf-8"))
+    for face in manifest["faces"]:
+        data = (DOCS / "fonts" / face["file"]).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == face["sha"], face["file"] + " isn't the subset the manifest cut"
     files = [*sorted(DOCS.glob("js/*.js")), *sorted(DOCS.glob("css/*.css"))]
     shared = "".join(p.read_text(encoding="utf-8") for p in files)
     data = [json.loads((DOCS / "data" / f).read_text(encoding="utf-8"))
             for f in ("set.json", "studio.json", "bambu-pla.json")]
     for path in pages() + [DOCS / "404.html"]:
         text = path.read_text(encoding="utf-8")
-        urls = [htmllib.unescape(u) for u in FONT_LINK.findall(text)]
-        assert urls and "fonts.googleapis.com/css2?family=" not in FONT_LINK.sub("", text), path.name
-        assert all(len(u) < 7000 and "text=" in u for u in urls), path.name
-        subset = set("".join(parse_qs(urlsplit(u).query)["text"][0] for u in urls))
         lang = lang_of(path)
-        shown = FONT_LINK.sub("", text) + shared + "".join(walk(d, NOT_SHOWN[lang]) for d in data)
-        missing = sorted({c for c in shown if unicodedata.category(c) != "Cc"} - subset)  # spaces too: 楚河　漢界
-        assert not missing, "%s: not in its font subset: %s" % (path.relative_to(DOCS), "".join(missing))
+        tag, name = LANG_TAG[lang], lang or "en"
+        block = FONT_BLOCK.search(text)
+        assert block, path.name + ": no font links"
+        up = "../" if lang else ""
+        sheet = r'<link rel="stylesheet" href="%sfonts/%s\.css\?v=[0-9a-f]+">' % (re.escape(up), name)
+        assert re.search(sheet, block.group(1)), path.name
+        for other in ("fonts.googleapis.com", "fonts.gstatic.com", "lxgw-wenkai-webfont"):
+            assert other not in text, (path.name, other)
+        asked = set(manifest["asked"][tag])
+        shown = FONT_BLOCK.sub("", text) + shared + "".join(walk(d, NOT_SHOWN[lang]) for d in data)
+        missing = sorted({c for c in shown if unicodedata.category(c) != "Cc"} - asked)  # spaces too: 楚河　漢界
+        assert not missing, "%s: not in its font subsets: %s" % (path.relative_to(DOCS), "".join(missing))
+    for lang, tag in LANG_TAG.items():
+        sheet = (DOCS / "fonts" / ((lang or "en") + ".css")).read_text(encoding="utf-8")
+        mine = [f for f in manifest["faces"] if tag in f["langs"]]
+        rules = re.findall(r"@font-face\{([^}]*)\}", sheet)
+        assert len(rules) == len(mine), tag
+        for f, rule in zip(mine, rules):
+            assert 'font-family:"%s"' % f["family"] in rule and "font-weight:%d" % f["weight"] in rule, (tag, f["file"])
+            assert "font-display:swap" in rule and "url(%s?v=%s)" % (f["file"], f["sha"][:10]) in rule, (tag, f["file"])
+            held = set()
+            for part in re.search(r"unicode-range:([^;}]*)", rule).group(1).split(","):
+                a, _, b = part.strip()[2:].partition("-")
+                held.update(chr(c) for c in range(int(a, 16), int(b or a, 16) + 1))
+            assert held == set(f["chars"]), (tag, f["file"])
+
+
+def test_font_licenses_ship_with_the_subsets():
+    """The subsets are Modified Versions under the SIL Open Font License 1.1: each font's license ships beside them."""
+    for name in ("OFL-LXGW-WenKai-TC.txt", "OFL-LXGW-WenKai.txt", "OFL-Noto-Sans.txt"):
+        assert "SIL Open Font License" in (DOCS / "fonts" / name).read_text(encoding="utf-8"), name
 
 
 def test_rules_card_prints_on_a6_and_is_linked():

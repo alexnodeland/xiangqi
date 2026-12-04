@@ -66,14 +66,22 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - Wrap anything that must keep its traditional form in «…».
   - 俥 and 傌 are always kept (t2s would make them 伡 and 㐷).
   - Write the particle 着, not 著: t2s can't tell it from 著 in 著名 (the Cantonese keeps the rule too).
-- **The fonts are subsets.** `just i18n` points each page's Google Fonts links at LXGW WenKai TC and Noto Sans cut to
-  the characters its language can show (the pages, `docs/js`, `docs/css` and the data they render; the css2 API's
-  `text=`, split across links to keep each URL under the API's limit). Served whole, the CJK font came in ~75 kB
-  slices, and a page with a few dozen characters pulled 2–3.7 MB of them. A test fails on any character missing from
-  its page's subset; text a script builds from somewhere else needs adding to `font_chars()`.
-- **The Simplified pages load the mainland-standard cut of LXGW WenKai**, so 即 and 真 don't draw as 卽 and 眞.
-  Every Chinese character must be in the font its page uses: the font test reads `ref/fonts/*.ranges`, which
-  `src/font_coverage.py` refreshes.
+- **The fonts are subsets, served with the site** (2026-12-03). `just fonts` (`src/fonts.py`) cuts LXGW WenKai TC,
+  Noto Sans (400, 700, 400 italic) and, for the Simplified pages, the mainland cut of LXGW WenKai down to the
+  characters each language can show (`font_chars()`: the pages, `docs/js`, `docs/css` and the data they render) into
+  `docs/fonts/` (`fonts.json` names each face's characters and sha-256, and what each language asked for); the pinned
+  sources download once into `out/fonts-src/`. The Latin is one file a style for every language; each language's Chinese
+  is a file a weight of its own. `just i18n` writes each language's sheet (`docs/fonts/<language>.css`, each face with
+  its characters as its `unicode-range`, `font-display: swap`) and every page's links between its fonts markers, the
+  faces a first screen sets preloaded (`PRELOAD`); nothing comes from another origin before the first paint. A page that
+  shows a character its fonts weren't cut for fails `just i18n-check` (`missing [fonts]`): run `just fonts`. The OFL 1.1
+  allows the subsets (none of the three fonts reserves its name); their licenses ship beside them (`docs/fonts/OFL-*`).
+  Before: Google Fonts' `text=` subsets behind three cross-origin stylesheets, and the mainland cut from jsDelivr in
+  ~60 kB slices (0.8–1.8 MB a Simplified page; now 0.6 MB, and the fonts in by 1.2 s on Fast 4G, not 7.5 s).
+- **The Simplified pages set the mainland-standard cut of LXGW WenKai first**, so 即 and 真 don't draw as 卽 and 眞;
+  LXGW WenKai TC draws there only what it is named for (the head's 象, a character card's piece: their own small face)
+  and what the mainland cut lacks. Every Chinese character must be in the font its page uses: the font test reads
+  `ref/fonts/*.ranges`, which `src/font_coverage.py` refreshes.
 - **What gets translated:** block elements (`p`, `li`, `h1`–`h4`, `label`, …), bare `a`/`button`/`small`, and anything
   with `class="t"`. A plain `<span>`, `<legend>` or `<output>` holding English stays English and the check still
   passes: give it `class="t"`.

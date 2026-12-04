@@ -75,6 +75,13 @@ spelling:
 spelling-check:
     python3 -I src/spelling.py --check
 
+# the site's fonts: each language's characters cut from the fonts' own files into docs/fonts/ (src/fonts.py; the pinned
+# sources download once into out/fonts-src/), then the pages' sheets and links; after `just i18n` names a character
+# its fonts weren't cut for
+fonts:
+    uv run --script src/fonts.py
+    uv run --script src/i18n.py
+
 # fail if a translation is missing or stale, or the Chinese pages weren't rebuilt
 i18n-check:
     uv run --script src/i18n.py --check

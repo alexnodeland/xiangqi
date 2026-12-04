@@ -3,7 +3,7 @@
 // and WebKit) and is held here by the code that keeps it, as the rest of the site's checks are: `node --test
 // "tests/*.test.mjs"`.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
@@ -81,4 +81,23 @@ test("the live set's shadow map is drawn again only when what casts it moved", (
   assert.match(fn(st, "const moved = () =>"), /matrixWorld\.elements[^]*visible/, "what casts: places and visibility");
   assert.match(st, /casters\.push\(o, \.\.\.\(o\.target \? \[o\.target\] : \[\]\)\)/, "the key light and its target are casters");
   assert.match(fn(st, "    size(w, h) {"), /was = null;/, "a new size draws it again");
+});
+
+// Every first paint waited on stylesheets from other origins: three from Google Fonts on every page, two more from
+// jsDelivr on the Simplified ones (whose mainland font then came in ~60 kB slices, 0.8-1.8 MB a page). The fonts are now
+// subsets served with the site (src/fonts.py, src/i18n.py): no page links a stylesheet from anywhere else, and the faces
+// a first screen sets are preloaded from its own origin.
+test("no page waits on a stylesheet from another origin, and its fonts are its own", () => {
+  const pages = ["", "zh-hant/", "zh-hans/", "yue/"].flatMap(d => readdirSync(new URL("../docs/" + d, import.meta.url)).filter(f => f.endsWith(".html")).map(f => "docs/" + d + f));
+  assert.ok(pages.length >= 50, "every page in every language: " + pages.length);
+  for (const p of pages) {
+    const html = read(p);
+    for (const l of html.match(/<link\b[^>]*>/g) || []) {
+      if (!/\brel="?stylesheet/.test(l)) continue;
+      const href = (l.match(/href="([^"]*)"/) || [])[1] || "";
+      assert.ok(!/^(https?:)?\/\//.test(href), `${p}: a stylesheet from another origin: ${href}`);
+    }
+    assert.match(html, /<link rel="preload" href="(\.\.\/)?fonts\/[\w-]+\.woff2\?v=[0-9a-f]+" as="font" type="font\/woff2" crossorigin>/, p + ": its first screen's fonts preloaded");
+    assert.doesNotMatch(html, /rel="preconnect"/, p + ": nothing to connect to before the first paint");
+  }
 });
