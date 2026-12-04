@@ -122,7 +122,8 @@ perf-budget *args:
 presets:
     python3 -I src/x2d_presets.py
 
-# the studio's 3MFs, sliced: every feature left out must slice, with fewer color changes (needs Bambu Studio)
+# the studio's 3MFs, sliced: every feature left out must slice, with less of its slot's filament; and Build's piece test
+# remade in designs of three to six filaments, each slot used, its colors in the G-code (needs Bambu Studio)
 studio-proof: presets
     node src/studio_proof.mjs
 

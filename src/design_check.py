@@ -12,7 +12,9 @@ every page, and on each surface checks the drawing carries it: every piece's gly
 the design's color, the river gone from the boards, the 3D scenes' tops on Modern's forms (Play's board, the landing
 page's live set, Build's objects), the stills in the set drawn for it, Learn's top line naming it. Then, with Play
 open mid-game (2D, then 3D) and the landing page's live set built, another tab saves another design (Seal tops, the
-palace left off) and the open pages must follow it without a reload, the game as it was.
+palace left off) and the open pages must follow it without a reload, the game as it was. And Build's two tests download
+in the design: each file opened and its slots, colors, parts and tops checked (the piece test in a slot for each of
+its four filaments, the hinge test in the board's three), the card saying so, and "The original" the release's link.
 
 Then My designs (js/mydesigns.js): two of the reader's designs, their tops and colors apart; one chosen on the Design
 page and the other in Play's look chip, while Play (mid-game), Build and the Design page are open, and each must follow;
@@ -29,10 +31,12 @@ It serves docs/ itself and needs Playwright's browsers (and a GPU for the 3D: Ch
 import argparse
 import functools
 import http.server
+import io
 import json
 import re
 import sys
 import threading
+import zipfile
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -326,6 +330,154 @@ def round_trip(browser, w, h, store, path, where):
 
 errors_rt, base_rt = [], [""]
 
+# --- Build's two tests, downloaded in the design ------------------------------------------------------------------
+# the piece test's parts by role (docs/js/threemf.js ROLE) and the inscriptions a design can leave off
+ROLE = {"body": 1, "top disc": 2, "side text": 2, "underside saying": 2, "top glyph": 3}
+INLAY = {"side text": "side", "underside saying": "saying"}
+# the hinge test's parts, the board's: [its slot by the board's roles, the feature that leaves it off, where it goes]
+HINGE = {"body A": 1, "body B": 1, "field A": 2, "field B": 2, "lineage": 2, "guide": 2, "lines A": 3, "lines B": 3,
+         "river A": 3, "river B": 3}
+HINGE_OFF = {"lineage": ("lineage", 1), "guide": ("guide", 1), "river A": ("river", 2), "river B": ("river", 2)}
+
+
+def store_of(text):
+    """A store's design as the files take it: {board, red, black: [3 codes or #hex]}, the features off, the set."""
+    q = dict(kv.split("=", 1) for kv in text.split("&") if "=" in kv)
+    colours = {g: [c if re.fullmatch(r"\d{5}", c) else "#" + c.lower() for c in q[g].split(".")]
+               for g in ("board", "red", "black")}
+    return colours, set(filter(None, q.get("off", "").split("."))), q.get("tops", "oldest")
+
+
+def plan(colours):
+    """The piece test's slots, worked out here on their own (design.js testSlots()): each filament once, the bodies
+    first, then the tops, then the glyphs, red before black. -> (order, {side: [slot of each role]})"""
+    order, at = [], {"red": [0, 0, 0], "black": [0, 0, 0]}
+    for role in range(3):
+        for side in ("red", "black"):
+            c = colours[side][role]
+            if c not in order:
+                order.append(c)
+            at[side][role] = order.index(c) + 1
+    return order, at
+
+
+def opened(data):
+    """A 3MF's project block, each object's name, own extruder and parts' [name, extruder, id], and its meshes'
+    object blocks by file and id."""
+    z = zipfile.ZipFile(io.BytesIO(data))
+    block = json.loads(z.read("Metadata/project_settings.config"))
+    ms = z.read("Metadata/model_settings.config").decode()
+    objects = []
+    for m in re.finditer(r'<object id="\d+">\s*<metadata key="name" value="([^"]*)"/>\s*'
+                         r'<metadata key="extruder" value="(\d+)"/>([\s\S]*?)</object>', ms):
+        parts = [(p[2], int(p[3]), p[1]) for p in re.finditer(
+            r'<part id="(\d+)"[^>]*>\s*<metadata key="name" value="([^"]*)"/>[\s\S]*?key="extruder" value="(\d+)"',
+            m[3])]
+        objects.append((m[1], int(m[2]), parts))
+    meshes = {}
+    for n in z.namelist():
+        if n.startswith("3D/Objects/"):
+            for o in re.finditer(rb'<object id="(\d+)"[\s\S]*?</object>', z.read(n)):
+                meshes[o[1].decode()] = o[0]
+    return block, objects, meshes
+
+
+def test_prints(browser, w, h, base, store, errors, docs):
+    """Each test's Download in a design: the file made in the page, opened, and checked against the design worked out
+    here; the card's word and swatches; then "The original" gives the release's own link."""
+    docs = Path(docs)
+    cat = {c["code"]: c for c in json.loads((docs / "data" / "bambu-pla.json").read_text())["colours"]}
+    hexof = lambda c: (cat[c]["hex"] if c in cat else c).upper()  # noqa: E731
+    colours, off, tops = store_of(store)
+    for f in ("xiangqi-coupon.3mf", "xiangqi-hinge-coupon.3mf"):
+        if not (docs / "print" / f).exists():
+            check(f"Build's test prints: the base file print/{f}", False,
+                  "docs/print/ holds no base files: copy out/fallback/*.3mf there, as the Pages workflow does")
+            return
+    cx = browser.new_context(viewport={"width": w, "height": h}, accept_downloads=True)
+    cx.add_init_script("try { localStorage.setItem('xq-lang', 'set'); "
+                       f"localStorage.setItem('xq-studio', {json.dumps(store)}) }} catch (e) {{}}")
+    pg = cx.new_page()
+    pg.on("pageerror", lambda e: errors.append(f"test prints: {e}"))
+    pg.goto(base + "print.html", wait_until="networkidle")
+    ok = wait_for(pg, "() => document.querySelectorAll('#dl li.test .dl-as.yours').length === 2")
+    check("Build's test prints: both cards say they give your design", ok)
+    got = {}
+    for f in ("xiangqi-coupon.3mf", "xiangqi-hinge-coupon.3mf"):
+        li = f'#dl li[data-file="{f}"]'
+        word, swatches = pg.evaluate(f"() => {{ const t = document.querySelector('{li} .dl-as');"
+                                     " return [t.querySelector('.t').textContent,"
+                                     " t.querySelectorAll('.dl-sw i').length]; }")
+        try:
+            with pg.expect_download(timeout=60000) as d:
+                pg.click(f"{li} .sq-dl a.btn")
+            got[f] = (Path(d.value.path()).read_bytes(), d.value.suggested_filename, word, swatches)
+        except Exception as e:  # (a file that can't be made gives the release's link: no download here)
+            check(f"Build's test prints: {f} made in the page", False, str(e)[:120])
+            cx.close()
+            return
+    release = {f: opened((docs / "print" / f).read_bytes()) for f in got}
+    # the piece test: a slot for each filament, each part in its side's slot for its role, the tops the set's
+    data, name, word, swatches = got["xiangqi-coupon.3mf"]
+    block, objects, meshes = opened(data)
+    order, at = plan(colours)
+    n = len(order)
+    check("the piece test: the file Your design names", name == "xiangqi-coupon-studio.3mf" and word == "Your design",
+          f"{name}, {word}")
+    check(f"the piece test: {n} slots, one a filament, in the design's colors",
+          block["filament_colour"] == [hexof(c) for c in order], f"{block['filament_colour']} for {order}")
+    check("the piece test's card: a swatch a slot", swatches == n, f"{swatches} of {n}")
+    long = [k for k, v in release["xiangqi-coupon.3mf"][0].items() if isinstance(v, list) and len(v) == 3]
+    check("the piece test's project block: every list of one a filament as long as its slots",
+          all(len(block[k]) == n for k in long) and len(block["flush_volumes_matrix"]) == n * n
+          and len(block["flush_volumes_vector"]) == 2 * n and len(block["inherits_group"]) == n + 2,
+          str([k for k in long if len(block[k]) != n][:5]))
+    bad = []
+    for oname, extruder, parts in objects:
+        side = oname.split(" ")[0].lower()
+        if extruder != at[side][0]:
+            bad.append(f"{oname}: object {extruder}")
+        for part, slot, _ in parts:
+            want = at[side][0] if INLAY.get(part) in off else at[side][ROLE[part] - 1]
+            if slot != want:
+                bad.append(f"{oname} {part}: {slot} not {want}")
+    check("the piece test: every part in its side's slot for its role", len(objects) == 4 and not bad,
+          "; ".join(bad[:4]))
+    # the tops: the meshes that changed are exactly those of the tops the set changes (Modern changes all four)
+    _, was_objects, was_meshes = release["xiangqi-coupon.3mf"]
+    changed = {i for i, m in meshes.items() if m != was_meshes.get(i)}
+    sets = json.loads((docs / "data" / "studio.json").read_text())["tops"]["sets"]
+    want = set()
+    for oname, _, parts in was_objects:
+        pid = "-".join(oname.split(" ")[:2]).lower()
+        if sets.get(tops, sets["oldest"])[pid] != sets["oldest"][pid]:
+            want |= {i for part, _, i in parts if part in ("top disc", "top glyph")}
+    check(f"the piece test: the {tops} tops swapped in, nothing else moved", want and changed == want,
+          f"{len(changed)} meshes changed, {len(want)} wanted")
+    # the hinge test: the board's three filaments in the board's slots, its inscriptions as the board's
+    data, name, word, swatches = got["xiangqi-hinge-coupon.3mf"]
+    block, objects, meshes = opened(data)
+    check("the hinge test: the file Your design names",
+          name == "xiangqi-hinge-coupon-studio.3mf" and word == "Your design", f"{name}, {word}")
+    check("the hinge test: the board's case, face and lines in its three slots",
+          block["filament_colour"] == [hexof(c) for c in colours["board"]] and swatches == 3,
+          str(block["filament_colour"]))
+    bad = [f"{part}: {slot}" for _, _, parts in objects for part, slot, _ in parts
+           if slot != (HINGE_OFF[part][1] if part in HINGE_OFF and HINGE_OFF[part][0] in off else HINGE[part])]
+    check("the hinge test: every part in the board's slot for it, the inscriptions left off in the color around them",
+          len(objects[0][2]) == 10 and not bad, "; ".join(bad))
+    check("the hinge test: its geometry the release's", meshes == release["xiangqi-hinge-coupon.3mf"][2])
+    # "The original": the release's own file, its link
+    pg.click("#dlWhich [data-as=original]")
+    ok = wait_for(pg, "() => [...document.querySelectorAll('#dl li.test .dl-as .t')]"
+                      ".every(t => t.textContent === 'The original')")
+    links = pg.evaluate("() => [...document.querySelectorAll('#dl li.test .sq-dl a.btn')].map(a => a.href)")
+    check("Build's test prints, the original chosen: the release's own links", ok and all(
+        re.match(r"https://github\.com/alexnodeland/xiangqi/releases/download/v[\d.]+/xiangqi-(hinge-)?coupon\.3mf$", u)
+        for u in links), str(links))
+    pg.click("#dlWhich [data-as=design]")
+    cx.close()
+
 
 def wait_for(page, fn, arg=None, timeout=20000):
     try:
@@ -458,6 +610,8 @@ def main():
             pages = re.findall(rb"/Type\s*/Page[^s]", pdf)
             check("the rules card's PDF: two pages", len(pages) == 2, str(len(pages)))
         pg.close()
+        # Build's two tests, downloaded in the design (another set of tops, a custom color, the river left off)
+        test_prints(browser, w, h, base, DESIGN, errors, a.docs)
         # Play mid-game: the board, the captured pieces, the sides; then 3D
         play = ctx.new_page()
         play.on("pageerror", lambda e: errors.append(f"play: {e}"))

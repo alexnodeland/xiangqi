@@ -45,7 +45,7 @@ export function lookNow(storage, root, win) {
 // whether a saved design needs design.js (js/saved.js: any but one whose cached look is the site's own; the studio saves
 // its first theme the moment it opens, so a reader who has only looked at the studio loads nothing more)
 export { wanted };
-const withDesign = () => import("./design.js?v=acc01793bc").then(m => m.start()).catch(() => {});
+const withDesign = () => import("./design.js?v=c3d739413e").then(m => m.start()).catch(() => {});
 if (wanted()) {
   lookNow(undefined, document.documentElement, window);
   withDesign();

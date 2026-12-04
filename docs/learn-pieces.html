@@ -31,7 +31,7 @@
 <!-- /fonts -->
 <link rel="stylesheet" href="css/site.css?v=cf86227372">
 <link rel="stylesheet" href="css/materials.css?v=9aa31fc724">
-<script type="module" src="js/bar.js?v=2f752945d9"></script>
+<script type="module" src="js/bar.js?v=32e0054178"></script>
 <link rel="stylesheet" href="css/guide.css?v=c27cef55da">
 </head>
 <body>
@@ -217,8 +217,8 @@ const json = f => fetch(R + "data/" + f).then(r => r.json());
 // the cards wait for the board's code as well as the data; without it they still show the rule and the side's words
 // (import() needs "./": a plain "js/…" is a bare module name, and fails). js/try-moves.js draws the boards and the
 // diagrams, js/board-ui.js answers a piece handled (each card's board to try)
-Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/try-moves.js?v=e0912a6b9e").catch(() => null),
-  import("./" + R + "js/charcard.js?v=f0771d961d"), import("./" + R + "js/board-ui.js?v=849f984e0e").catch(() => null),
+Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/try-moves.js?v=3bcc96e865").catch(() => null),
+  import("./" + R + "js/charcard.js?v=f0771d961d"), import("./" + R + "js/board-ui.js?v=8a47750d25").catch(() => null),
   setNow() === "oldest" ? null : json("studio.json").then(s => s.tops.sets).catch(() => null)]).then(([D, G, M, C, B, S]) => {
   CC = C;
   SETS = S;
@@ -358,6 +358,6 @@ Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/tr
 }
 </script>
 <script src="js/rail.js?v=406497178b" defer></script>
-<script src="js/terms.js?v=4acdac9ac8" defer></script>
+<script src="js/terms.js?v=73e17846b0" defer></script>
 </body>
 </html>

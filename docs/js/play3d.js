@@ -16,8 +16,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { BOARD, FACE, GROUPS, PIECE_TOP, PIECE_Y, fill, meshSlot, playView, readDesign, tapPoint, toWorld } from "./board3d.js?v=e29388ab3f";
-import { differs, marksFor, parse } from "./design.js?v=acc01793bc";
-import { pulse } from "./board-ui.js?v=849f984e0e";
+import { differs, marksFor, parse } from "./design.js?v=c3d739413e";
+import { pulse } from "./board-ui.js?v=8a47750d25";
 import { onChange, readerSet, shownText } from "./saved.js?v=df4f6886ec";
 import { prepare } from "./tops3d.js?v=42284e8cda";
 

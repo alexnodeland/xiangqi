@@ -116,6 +116,23 @@ export function material(c, byCode) {
   return { hex: SOFT[raw] || raw, line: e ? e.line : null, roughness, metalness };
 }
 
+/**
+ * The piece test's filament slots (its one file holds both sides' pieces, js/remake.js): each filament the two sides
+ * use, once, the bodies first (the bulk: slot 1 goes on the X2D's single-spool nozzle), then the tops, then the glyphs,
+ * red before black. A filament is its catalog code or #hex, so two whites of two lines are two slots. Returns {order:
+ * [code or #hex by slot], at: {red: [its body's slot, its top's, its glyph's], black}}; the set's own colors come out
+ * in the release file's layout (1 the bodies, 2 red's top and black's glyph, 3 red's glyph and black's top).
+ */
+export function testSlots(colours) {
+  const order = [], at = { red: [], black: [] };
+  for (const role of [0, 1, 2]) for (const side of ["red", "black"]) {
+    const c = colours[side][role];
+    if (!order.includes(c)) order.push(c);
+    at[side][role] = order.indexOf(c) + 1;
+  }
+  return { order, at };
+}
+
 /** Every slot's material: {board: [slot 1, 2, 3], red, black}. */
 export function materials(design, catalogue) {
   const byCode = new Map(catalogue.colours.map(e => [e.code, e]));

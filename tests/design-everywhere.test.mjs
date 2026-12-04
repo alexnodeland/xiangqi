@@ -78,8 +78,15 @@ const MECH = {
     if (!/stand\(canvas, \{[^}]*tops: set \}\)/.test(read("docs/js/standins.js"))) miss.push("standins.js draws no stand-in in the set");
     return miss.join("; ");
   },
-  // the print files, remade in the design (js/remake.js: colors, inscriptions, tops)
-  remake: files => has(files, /remake\(/) && /retop|tops/.test(read("docs/js/remake.js")) ? "" : "no remake",
+  // the print files, remade in the design (js/remake.js: colors, inscriptions, tops): each print the row names (prints)
+  // is one build.js gives the design for (REMADE) and remake.js has a base file for (FILES)
+  remake: (files, row) => {
+    if (!has(files, /remake\(/) || !/retop|tops/.test(read("docs/js/remake.js"))) return "no remake";
+    if (!(row.prints || []).length) return "names no print it remakes";
+    const build = strip(read("docs/js/build.js")), remake = strip(read("docs/js/remake.js"));
+    return row.prints.filter(f => !build.includes(`"${f}": "`) || !remake.includes(`file: "${f.replace(/\.3mf$/, "")}"`))
+      .map(f => `${f} isn't remade (build.js REMADE, remake.js FILES)`).join("; ");
+  },
   // a design's swatch (My designs, the look chip): drawn from that design's own materials (design.js materials())
   swatch: files => has(files, /\bswatch\(/) && has(files, /\bmaterials\(/) ? "" : "no swatch from a design's materials",
   // the studio: the design being made, on every part

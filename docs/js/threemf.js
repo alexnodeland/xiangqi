@@ -6,6 +6,10 @@
 // Checked by slicing: with the pieces' side script and saying left out, the coupon slices with 9 color changes
 // instead of 69, and slot 2 keeps only the top discs (tests/threemf.test.mjs, `just studio-proof`).
 //
+// The piece test holds both sides' pieces, whose six parts' filaments (each side's body, top and glyph) a design may
+// make six: its file is made in as many slots as the design has filaments (assign(), widen()), every list of the
+// project block that runs one a filament made that long, and the flushing volumes between them Bambu Studio's own.
+//
 // A set of tops other than the released one (js/tops.js) changes geometry, but only the tops': each piece's "top disc"
 // and "top glyph" meshes are swapped for the set's, made for print as the released ones were, and nothing else in the
 // file moves (retop()).
@@ -50,23 +54,114 @@ export function leaveOut(xml, group, features) {
   return [out, moved];
 }
 
-/** project_settings.config: the three slots' colors, as Bambu Studio shows and matches them to the AMS, and, for a
- * slot given one, its filament ({id, profile, vendor} of a Bambu line, data/bambu-pla.json line_info), so Bambu Studio
- * uses that line's profile. A slot without one keeps the filament the block names. */
-export function recolour(json, colours, filaments = {}) {
+/** project_settings.config: the slots' colors, as Bambu Studio shows and matches them to the AMS, and, for a slot
+ * given one, its filament ({id, profile, vendor} of a Bambu line, data/bambu-pla.json line_info), so Bambu Studio uses
+ * that line's profile. A slot without one keeps the filament the block names. The release's block has three; `from`
+ * (the piece test's, assign()) makes it as many, each new slot taking the settings of the release's slot it names
+ * (widen()), and the flushing volumes between them are worked out from their colors. */
+export function recolour(json, colours, filaments = {}, from = null) {
   const d = JSON.parse(json);
   if (!Array.isArray(d.filament_colour) || d.filament_colour.length !== 3) {
     throw new Error("expected a project with three filaments");
   }
-  d.filament_colour = [1, 2, 3].map(s => String(colours[s]).toUpperCase());
-  for (const s of [1, 2, 3]) {
+  if (from) widen(d, from);
+  const slots = d.filament_colour.map((_, i) => i + 1);
+  d.filament_colour = slots.map(s => String(colours[s]).toUpperCase());
+  for (const s of slots) {
     const f = filaments[s];
     if (!f) continue;
     d.filament_ids[s - 1] = f.id;
     d.filament_settings_id[s - 1] = f.profile;
     if (Array.isArray(d.filament_vendor)) d.filament_vendor[s - 1] = f.vendor;
   }
+  if (from) {
+    const min = Math.round(parseFloat([].concat(d.nozzle_volume ?? 107)[0])) || 107;
+    d.flush_volumes_matrix = slots.flatMap(a => slots.map(b =>
+      String(a === b ? 0 : flushVolume(d.filament_colour[a - 1], d.filament_colour[b - 1], min))));
+  }
   return JSON.stringify(d, null, 4);
+}
+
+// --- the piece test: both sides' pieces in one file, in as many slots as the design's filaments ---------------------
+
+// each part of a piece by its role (data/studio.json slots.piece): 1 the body, 2 the top and the text in its color, 3
+// the glyph
+export const ROLE = { "body": 1, "top disc": 2, "side text": 2, "underside saying": 2, "top glyph": 3 };
+
+/**
+ * model_settings.config of a file with both sides' pieces (the piece test): every part in its side's slot for its role
+ * (`at`: {red: [the body's slot, the top's, the glyph's], black}, design.js testSlots()), an inscription left out in
+ * its side's body slot (as a side's own file prints it), and each object's own extruder its body's. A piece's side is
+ * the first word of its object's name ("Red Horse 马 …"). Returns [xml, moved, from]: how many parts were left out, and
+ * for each new slot the release's slot that held its first role (by the order testSlots() fills them), whose filament
+ * settings it takes (widen()). Throws on a part or a piece it can't place, or a slot no part prints in.
+ */
+export function assign(xml, at, features) {
+  const inlays = new Map(Object.entries(FEATURES.pieces).flatMap(([f, [names]]) => names.map(n => [n, f])));
+  const base = { red: [], black: [] };
+  let moved = 0;
+  const out = xml.replace(/<object id="\d+">[\s\S]*?<\/object>/g, obj => {
+    const side = ((obj.match(/<metadata key="name" value="([A-Za-z]+)/) || [])[1] || "").toLowerCase();
+    if (!at[side]) throw new Error(`a piece of no side: ${obj.slice(0, 80)}`);
+    return obj.replace(/(<object id="\d+">\s*<metadata key="name" value="[^"]*"\/>\s*<metadata key="extruder" value=")\d+/, `$1${at[side][0]}`)
+      .replace(/<part [^>]*>[\s\S]*?<\/part>/g, block => {
+        const name = (block.match(/<metadata key="name" value="([^"]*)"\/>/) || [])[1], role = ROLE[name];
+        const was = block.match(/<metadata key="extruder" value="(\d+)"\/>/);
+        if (!role || !was) throw new Error(`a part the piece test doesn't have: ${side} ${name}`);
+        const left = inlays.has(name) && features[inlays.get(name)] === false;
+        if (!inlays.has(name)) base[side][role - 1] = +was[1];  // where the release prints this side's role
+        if (left) moved++;
+        return block.replace(was[0], `<metadata key="extruder" value="${at[side][left ? 0 : role - 1]}"/>`);
+      });
+  });
+  const n = Math.max(...at.red, ...at.black), from = [];
+  for (const role of [0, 1, 2]) for (const side of ["red", "black"]) from[at[side][role] - 1] ??= base[side][role];
+  if (from.length !== n || [...from].some(s => !(s >= 1 && s <= 3))) throw new Error("a slot the piece test doesn't print in");
+  return [out, moved, from];
+}
+
+/**
+ * The release's three-filament project block made as many filaments as `from` is long, in place: every list that
+ * runs one value a filament (as long as the release's filaments: src/fallbacks.py trimmed it so) takes, for each new
+ * slot, the value of the release's slot `from` names; the flushing vector two a filament; and inherits_group and
+ * different_settings_to_system, the process first, then each filament, then the printer last. The flushing matrix is
+ * the colors' (recolour()).
+ */
+export function widen(d, from) {
+  const n = d.filament_colour.length;
+  for (const [k, v] of Object.entries(d)) {
+    if (!Array.isArray(v) || k === "flush_volumes_matrix") continue;
+    if (k === "inherits_group" || k === "different_settings_to_system") d[k] = [v[0], ...from.map(s => v[s] ?? ""), v[v.length - 1]];
+    else if (k === "flush_volumes_vector" && v.length === 2 * n) d[k] = from.flatMap(s => [v[2 * s - 2], v[2 * s - 1]]);
+    else if (v.length === n) d[k] = from.map(s => v[s - 1]);
+  }
+  return d;
+}
+
+/**
+ * How much Bambu Studio flushes going from one filament's color to another's, in cubic millimeters: its own rule
+ * (src/slic3r/Utils/FlushVolCalculator.cpp, calc_flush_vol(): the hue and saturation apart, and how much lighter the
+ * new color is, weighed together, at least 60, plus the nozzle's volume, at most 800), which gives the original
+ * project's six-filament matrix exactly from its six colors (tests/threemf.test.mjs).
+ */
+export function flushVolume(src, dst, min = 107, max = 800) {
+  const rgb = h => { h = h.replace("#", ""); const a = h.length === 8 ? parseInt(h.slice(6), 16) : 255;
+    return a === 0 ? [1, 1, 1] : [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255); };
+  const hsv = ([r, g, b]) => {
+    const hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo;
+    const h = Math.abs(d) < 0.001 ? 0 : hi === r ? 60 * (((g - b) / d) % 6) : hi === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
+    return [h, Math.abs(hi) < 0.001 ? 0 : d / hi, hi];
+  };
+  const lum = ([r, g, b]) => r * 0.3 + g * 0.59 + b * 0.11, rad = x => x / 180 * Math.PI;
+  const s = rgb(src), t = rgb(dst), [h1, s1, v1] = hsv(s), [h2, s2, v2] = hsv(t);
+  let hs = Math.min(1.2, Math.hypot(Math.cos(rad(h1)) * s1 * v1 - Math.cos(rad(h2)) * s2 * v2,
+    Math.sin(rad(h1)) * s1 * v1 - Math.sin(rad(h2)) * s2 * v2));
+  const from = lum(s), to = lum(t);
+  let light;
+  if (to >= from) light = Math.pow(to - from, 0.7) * 560;
+  else { light = (from - to) * 80; hs = Math.min(0.67 * v2 + 0.33 * v1, hs); }
+  const a = 230 * hs, vol = Math.sqrt(a * a + light * light - 2 * a * light * Math.cos(rad(120)));
+  return Math.min(Math.trunc(Math.max(vol, 60) + min), max);
 }
 
 // --- zip ------------------------------------------------------------------------------------------------------
@@ -211,25 +306,27 @@ export function retop(entries, forms, set) {
 
 /**
  * The released 3MF (with its three-filament project settings) made to a design.
- * group: "pieces" or "board"; colors: {1: "#rrggbb", 2: ..., 3: ...}; features: {side: false, ...} (absent = kept);
- * filaments (optional): {1: {id, profile, vendor}, ...} for slots whose color is a catalog color.
- * tops (optional, a pieces file): {set, forms: {top id: form}} for a set of tops other than the released (retop()).
- * Returns {bytes, moved, swapped}: the new file, how many parts changed slot and how many top meshes were swapped.
+ * group: "pieces", "board" or "coupon" (the piece test: both sides' pieces); colors: {1: "#rrggbb", 2: ..., 3: ...}, one
+ * a slot; features: {side: false, ...} (absent = kept); filaments (optional): {1: {id, profile, vendor}, ...} for slots
+ * whose color is a catalog color.
+ * tops (optional, a file of pieces): {set, forms: {top id: form}} for a set of tops other than the released (retop()).
+ * at (the piece test's): each side's slot for each role, design.js testSlots(); its file has as many slots as colors.
+ * Returns {bytes, moved, swapped, slots}: the new file, how many parts changed slot, how many top meshes were swapped
+ * and how many filament slots it has.
  */
-export async function rewrite3mf(buf, group, colours, features, filaments = {}, tops = null) {
-  const entries = await unzip(buf);
-  let moved = 0, settings = false;
-  const swapped = group === "pieces" && tops && Object.keys(tops.forms || {}).length ? retop(entries, tops.forms, tops.set) : 0;
-  for (const e of entries) {
-    if (e.name === "Metadata/model_settings.config") {
-      const [xml, n] = leaveOut(dec.decode(e.data), group, features);
-      e.data = enc.encode(xml);
-      moved = n;
-    } else if (e.name === "Metadata/project_settings.config") {
-      e.data = enc.encode(recolour(dec.decode(e.data), colours, filaments));
-      settings = true;
-    }
+export async function rewrite3mf(buf, group, colours, features, filaments = {}, tops = null, at = null) {
+  const entries = await unzip(buf), get = n => entries.find(e => e.name === n);
+  const swapped = group !== "board" && tops && Object.keys(tops.forms || {}).length ? retop(entries, tops.forms, tops.set) : 0;
+  const ms = get("Metadata/model_settings.config"), ps = get("Metadata/project_settings.config");
+  if (!ps) throw new Error("this 3MF has no project settings to carry colors");
+  if (group === "coupon" && !(ms && at)) throw new Error("the piece test needs its parts and its slots");
+  let moved = 0, from = null;
+  if (ms) {
+    let xml;
+    if (group === "coupon") [xml, moved, from] = assign(dec.decode(ms.data), at, features);
+    else [xml, moved] = leaveOut(dec.decode(ms.data), group, features);
+    ms.data = enc.encode(xml);
   }
-  if (!settings) throw new Error("this 3MF has no project settings to carry colors");
-  return { bytes: await zip(entries), moved, swapped };
+  ps.data = enc.encode(recolour(dec.decode(ps.data), colours, filaments, from));
+  return { bytes: await zip(entries), moved, swapped, slots: from ? from.length : 3 };
 }

@@ -26,8 +26,8 @@ const isVideo = el => el.tagName === "VIDEO";
 // each element's still (its own source, or a video's poster, as the page had it: js/build.js keeps it in data-base before
 // js/renders.js may recolor it) and the stand-in it shows now: {base, url, key}
 const kept = new Map(els.map(el => [el, { base: el.dataset.base || (isVideo(el) ? el.dataset.poster || "" : el.getAttribute("src")), url: null, key: null }]));
-const loops = () => import("./loops.js?v=fed5249d92");
-const design = () => import("./design.js?v=acc01793bc");
+const loops = () => import("./loops.js?v=ce74134352");
+const design = () => import("./design.js?v=c3d739413e");
 
 // --- the design, as the stand-ins take it: its colors (or the first theme's), the inscriptions it leaves off, its set
 async function look() {

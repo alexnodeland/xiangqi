@@ -11,7 +11,7 @@
 // - A link that is one of the reader's shows that one; any other shows as Custom, with Save to My designs.
 // The model is pure and tested in node (tests/mydesigns.test.mjs); start() is the Design page's list, beside the link
 // line under the stage; the look chip (js/bar.js) lists the same designs among the colorways.
-import * as D from "./design.js?v=acc01793bc";
+import * as D from "./design.js?v=c3d739413e";
 import { MAX_DESIGNS, NAME_MAX, cleanName, designs, keyOf, onChange, onDesigns, read, topsOf } from "./saved.js?v=df4f6886ec";
 export { MAX_DESIGNS, NAME_MAX, cleanName, designs };
 

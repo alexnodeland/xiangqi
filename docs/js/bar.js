@@ -27,7 +27,7 @@ const T = window.XQ_T || {}, t = s => T[s] || s;
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: the system's mode, no design */ }
 const root = document.documentElement, bar = document.querySelector(".site-nav");
-const design = () => import("./design.js?v=acc01793bc");
+const design = () => import("./design.js?v=c3d739413e");
 const PHONE = matchMedia("(max-width: 640px)");
 
 // --- the mode ------------------------------------------------------------------------------------------------------
@@ -233,7 +233,7 @@ const COG = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10"
 const stored = () => read().text || "";
 
 let D = null, M = null, data = null;
-const ready = () => data || (data = Promise.all([design(), import("./mydesigns.js?v=3694fe6b30")])
+const ready = () => data || (data = Promise.all([design(), import("./mydesigns.js?v=018e74ba0a")])
   .then(async ([d, m]) => { D = d; M = m; await d.load(); return d.state; }));
 const words = { mine: t("My design"), shared: t("Shared design"), theme: themeName };
 /** Where the site is among the colorways: {list (the reader's designs, as the look shows them), names, key (the one

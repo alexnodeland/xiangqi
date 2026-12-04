@@ -36,7 +36,7 @@ if (web && document.querySelector("[data-stand]")) {
   // each one's still as the page has it, before js/renders.js may recolor it: what a stand-in gives back
   document.querySelectorAll("[data-stand]").forEach(el => { if (!el.dataset.base) el.dataset.base = (el.tagName === "VIDEO" ? el.dataset.poster : el.getAttribute("src")) || ""; });
   // (one that can't load leaves every still as it is, never gray: css/build.css)
-  const stand = () => import("./standins.js?v=44307d5dfc").catch(e => {
+  const stand = () => import("./standins.js?v=7a0c49e893").catch(e => {
     console.warn("stand-ins", e);
     document.querySelectorAll("[data-stand]").forEach(el => { el.dataset.ownTops = ""; });
   });
@@ -45,15 +45,18 @@ if (web && document.querySelector("[data-stand]")) {
 }
 
 // --- the downloads (print.html, #dl). A design kept in this browser that makes files of its own (design.js
-// ownFiles(): its colors, an inscription left off, another set of tops) gives the pieces' and the board's Download that
-// design, remade here (js/remake.js, loaded only when one is asked for); otherwise each Download is the release's own
-// file, as it is without this script. One switch above the prints chooses, and it is the site's own "Show the original"
+// ownFiles(): its colors, an inscription left off, another set of tops) gives every print's Download that design,
+// remade here (js/remake.js, loaded only when one is asked for); otherwise each Download is the release's own file, as
+// it is without this script. One switch above the prints chooses, and it is the site's own "Show the original"
 // (localStorage "xq-original", design.js), so what the page shows and what it downloads never disagree. Each print says
-// which it gives, in a word, beside the three filaments it loads, slot by slot. The two tests mix both sides' pieces in
-// one file of three filaments, so they are always the release's.
+// which it gives, in a word, beside the filaments it loads, slot by slot: three, or the piece test's, which holds both
+// sides' pieces, one a filament the two sides use (design.js testSlots(); the release's file has three).
 
-/** The prints a design remakes, by the release's file name: the studio's group for each. */
-export const REMADE = { "xiangqi-board.3mf": "board", "xiangqi-pieces-red.3mf": "red", "xiangqi-pieces-black.3mf": "black" };
+/** The prints a design remakes, by the release's file name: each one's key in js/remake.js FILES. */
+export const REMADE = { "xiangqi-coupon.3mf": "coupon", "xiangqi-hinge-coupon.3mf": "hinge", "xiangqi-pieces-red.3mf": "red",
+  "xiangqi-pieces-black.3mf": "black", "xiangqi-board.3mf": "board" };
+// the studio's group whose colors each print takes (the hinge test is a piece of the board), as remake.js FILES has it
+const GROUP = { hinge: "board" };
 
 /** What a print's Download gives: "design" (remade here) when the reader has a design of their own and hasn't chosen the
  * original, and the print is one a design changes; else "original" (the release's own file, the link as it stands). */
@@ -65,12 +68,17 @@ const list = web && document.getElementById("dl");
 const stored = () => read().text;  // js/saved.js, the one reader of the store
 let mine = false, D = null;  // design.js, once a design is kept
 
-// the three filaments one print's file loads, slot by slot (the black pieces' file numbers its slots by color), as the
-// site draws them (design.js material())
+// the filaments one print's file loads, slot by slot (the black pieces' file numbers its slots by color; the piece
+// test's are the two sides' filaments, each once), as the site draws them (design.js material()); `colours` is a
+// design's or a theme's {board, red, black}
+export function slotsOf(which, colours, studio, testSlots) {
+  if (which === "coupon") return testSlots(colours).order;
+  const g = GROUP[which] || which, map = studio.file_slots[g];
+  return [1, 2, 3].map(slot => colours[g][+Object.keys(map).find(role => map[role] === slot) - 1]);
+}
 function swatches(which, colours, data) {
-  const byCode = new Map(data.catalogue.colours.map(e => [e.code, e])), map = data.studio.file_slots[which];
-  const bySlot = [1, 2, 3].map(slot => +Object.keys(map).find(role => map[role] === slot));
-  return bySlot.map(role => `<i style="--c:${D.material(colours[role - 1], byCode).hex}"></i>`).join("");
+  const byCode = new Map(data.catalogue.colours.map(e => [e.code, e]));
+  return slotsOf(which, colours, data.studio, D.testSlots).map(c => `<i style="--c:${D.material(c, byCode).hex}"></i>`).join("");
 }
 
 function show(data) {
@@ -109,7 +117,7 @@ function show(data) {
     }
     tag.classList.toggle("yours", yours);
     tag.querySelector(".t").textContent = yours ? t("Your design") : t("The original");
-    tag.querySelector(".dl-sw").innerHTML = g ? swatches(g, yours ? design.colours[g] : own[g], data) : "";
+    tag.querySelector(".dl-sw").innerHTML = g ? swatches(g, yours ? design.colours : own, data) : "";
   });
 }
 
@@ -120,7 +128,7 @@ async function make(a, which) {
   label.textContent = t("Making the file…");
   said.textContent = "";
   try {
-    const { remake } = await import("./remake.js?v=0912ca04cb");
+    const { remake } = await import("./remake.js?v=ed46c00f2a");
     const { bytes, name } = await remake(which, stored());
     const url = URL.createObjectURL(new Blob([bytes], { type: "model/3mf" }));
     const link = Object.assign(document.createElement("a"), { href: url, download: name });
@@ -140,7 +148,7 @@ async function make(a, which) {
 }
 
 if (list && stored()) {
-  import("./design.js?v=acc01793bc").then(m => {
+  import("./design.js?v=c3d739413e").then(m => {
     D = m;
     D.start();
     const go = () => D.load().then(show, () => {});
