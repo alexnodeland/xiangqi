@@ -70,14 +70,49 @@ site use the custom domain, and `tests/test_site.py` holds that.
   Noto Sans (400, 700, 400 italic) and, for the Simplified pages, the mainland cut of LXGW WenKai down to the
   characters each language can show (`font_chars()`: the pages, `docs/js`, `docs/css` and the data they render) into
   `docs/fonts/` (`fonts.json` names each face's characters and sha-256, and what each language asked for); the pinned
-  sources download once into `out/fonts-src/`. The Latin is one file a style for every language; each language's Chinese
-  is a file a weight of its own. `just i18n` writes each language's sheet (`docs/fonts/<language>.css`, each face with
+  sources download once into `out/fonts-src/`. The Latin is one file a style for every language (the mainland cut's,
+  which the Simplified pages set their kaishu's Latin in, one of its own: `sc-latin-*`); each language's Chinese is a
+  file a weight of its own. `just i18n` writes each language's sheet (`docs/fonts/<language>.css`, each face with
   its characters as its `unicode-range`, `font-display: swap`) and every page's links between its fonts markers, the
   faces a first screen sets preloaded (`PRELOAD`); nothing comes from another origin before the first paint. A page that
   shows a character its fonts weren't cut for fails `just i18n-check` (`missing [fonts]`): run `just fonts`. The OFL 1.1
   allows the subsets (none of the three fonts reserves its name); their licenses ship beside them (`docs/fonts/OFL-*`).
   Before: Google Fonts' `text=` subsets behind three cross-origin stylesheets, and the mainland cut from jsDelivr in
   ~60 kB slices (0.8–1.8 MB a Simplified page; now 0.6 MB, and the fonts in by 1.2 s on Fast 4G, not 7.5 s).
+  - **Each Chinese page's first screen has faces of its own** (2026-12-04, Alex: "Yes, as a follow-up"). A language's
+    Chinese faces are ~300 kB a weight: the 400 preloaded whole held up the first paint, and until they came the first
+    screen stood in a fallback font (0.6–1.3 s in Chromium on Fast 4G at 4×, 3.5–4.5 s on Slow 4G). `just first-screen`
+    (`src/first_screen.py`, Chromium, ~7 min) measures what each Chinese page shows before a scroll at 320, 390 and 430
+    px phones and 1024, 1440 and 1920 px desktops (and at 390 and 1440 as a slow line shows it, while its models load
+    and with a design saved; every page twice over, since a script's timing under load can hide a line once), and every
+    character its head carries (`i18n.FIRST_HEAD`: the bar, the page head, Play's title, the lede, the strip; shown or
+    not, never a closed `<details>`' contents or `.sr` words), each by the font it is set in, into
+    `data/first-screen.json`; it measures the pages as `just i18n` would write them, then cuts the fonts and writes the
+    pages. `src/fonts.py` cuts each page's faces from the face each character is drawn from
+    (`docs/fonts/first/<page>-<face>.woff2`, 20–65 kB a page in all), and `src/i18n.py` preloads them first, by a script
+    before the sheet (`FIRST_PRELOAD`; one after the sheet would wait for it), unless every whole face they stand in for
+    came over the line in the last 10 minutes (GitHub Pages' `max-age`; each is stamped in localStorage,
+    `xq-font:<file>?v=<sha>`): the cache has it then, and a preload would only take the line from the page (a warm
+    navigation's first paint was 90–120 ms later for them). Of the Latin faces it preloads only those that first screen
+    draws from or sets its lines with, and no whole Chinese face; and declares them in an inline `<style>` after the
+    language's sheet: the same family, weight and style, their characters as their `unicode-range` (of overlapping faces
+    the last declared is asked first), so the first frame is the last and the whole faces draw the rest as they come.
+    They are `font-display: swap` (`FIRST_DISPLAY`), as the whole faces: coming from another page of the site the reader
+    has the whole faces in the cache, and while this page's own come, those draw its characters, the same glyphs (with
+    `block` its head stayed unseen ~0.8 s on Slow 4G). On a cold load they come before the first paint where the line is
+    shared evenly (as DevTools' throttling shares it); a server that sends the stylesheets first (HTTP/2 priorities,
+    emulated locally) brings them ~0.2–0.5 s after it on Slow 4G, and that long the head is in a fallback (was 3.5–4.3
+    s). A stack's first font (its face that holds the space) sets its lines even where it draws nothing, a line's height
+    and baseline and a `ch`'s width: `i18n.first_faces()` counts it in (a lede's `max-width` in `ch` rewrapped when Noto
+    Sans' Latin, drawing nothing there, came late), and where it is a Latin face that draws nothing else there, its
+    space and 0 go into the page's Chinese first face of that family and weight, which then is the first font itself.
+    The head's kaishu asks whether a loaded face of LXGW WenKai TC holds 象, not `document.fonts.check()`, which waits
+    for every face whose range holds it (the Simplified home's whole named face never comes). `just i18n-check` fails on
+    a Chinese character a head shows that the measurements lack (`missing [first screen]`: run `just first-screen`) and
+    on faces cut from other measurements (`just fonts`). Text a script writes into the first screen, or what a wider
+    screen shows, isn't gated without a browser: `just perf-budget --first` (each engine; `--design` with a saved
+    design) loads each Chinese page at 390 and 1440 with every font it doesn't preload refused, and its window must be
+    pixel for pixel the same; after such a change, run `just first-screen`.
 - **The Simplified pages set the mainland-standard cut of LXGW WenKai first**, so 即 and 真 don't draw as 卽 and 眞;
   LXGW WenKai TC draws there only what it is named for (the head's 象, a character card's piece: their own small face)
   and what the mainland cut lacks. Every Chinese character must be in the font its page uses: the font test reads
