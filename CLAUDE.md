@@ -296,9 +296,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
     (`media/explode.mp4`, render/animate.py) is still the earlier explode: re-rendering it is open.
   - **Objects on other pages** (`.obj[data-shot]`, the Build page's explode, fold, flyover and settling set): story.js
     plays the shot's loop calmly by the clock while the object is the page's most visible and on screen (one at a time,
-    on one WebGL context the page's objects share, loops.js `sharedRenderer()`, each one's scene kept once built), in the
-    reader's design, its poster until then; the context given back 6 s after none is on screen (2026-12-03: one made
-    for each visit and each turn was 23 for 20 visits of the explode; `tests/perf.test.mjs`). A loop's poster is the
+    each on a context of its own, made when it plays and given back when it stops), in the reader's design, its poster
+    until then. (A shared context, and a shadow map drawn again only when its casters moved, were tried on 2026-12-03
+    and reverted on 2026-12-04: the objects flickered on Alex's iPhone. Re-land either only after it's seen whole in
+    the iOS simulator and on his phone.) A loop's poster is the
     live renderer's own frame of it (`docs/img/obj/<loop>.webp`, src/story_posters.py `LOOPS`, the frame story.js
     `KEYS` starts it from, held equal by a test), from the loop's `clearCamera` (loops.js: a camera that holds the
     whole motion in a 16:9 box; stand() then ignores the loop's own moving camera; `near` 0.05, or WebKit's depth

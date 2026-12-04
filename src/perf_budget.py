@@ -10,8 +10,9 @@ room; a change that breaks one brings back what it fixed:
   Google, five with jsDelivr's on the Simplified pages; a module script, which waits for no paint, may come from
   jsDelivr), and the stylesheets it waits on come to at most CSS_KB (gzip, as GitHub
   Pages serves them);
-- Build's standing objects share one WebGL context: VISITS visits of the explode, and VISITS rounds of the case's three
-  loops, make at most 2 contexts each (one, and the software-renderer probe; were one a visit, 20 and more);
+- (Build's standing objects shared one WebGL context from 2026-12-03 until it was reverted on 2026-12-04: they
+  flickered on Alex's iPhone. Their contexts are counted and printed, not budgeted, until a shared one is seen whole on
+  iOS: the simulator, `xcrun simctl`, then his phone);
 - the head's 象 cycle, on screen with nothing else moving, spends at most HEAD_LAYOUT_MS ms a second laying the page out
   on a phone's CPU (Chromium at 4x; its cursor moved by a layout a frame, about 12 ms a second, now about 3).
 
@@ -144,8 +145,7 @@ def main():
             made = pg.evaluate("__gl.filter(x => x.by === 'story').length")
             print(f"{name:24} {VISITS} visits of {', '.join(shots)}: {made} WebGL contexts made by its objects",
                   flush=True)
-            if made > 2:
-                fail(f"{name}: {made} contexts for {VISITS} visits (budget 2)")
+            # (counted, not budgeted: see the docstring; one a visit is the code that showed no flicker on an iPhone)
             ctx.close()
 
         # --- the head's cycle: layouts a second while it runs, nothing else moving (its live set not built)
