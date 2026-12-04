@@ -100,6 +100,11 @@ test:
 play-gaps *args:
     uv run --script src/play_gaps.py {{args}}
 
+# the site's performance budgets in a browser (src/perf_budget.py): nothing from elsewhere before a first paint, Build's
+# objects on one WebGL context, the head's cycle without a layout a frame; needs Playwright's browsers, so not in `check`
+perf-budget *args:
+    uv run --script src/perf_budget.py {{args}}
+
 # the X2D slicer presets, flattened from the installed Bambu Studio's profiles, into out/x2d/
 presets:
     python3 -I src/x2d_presets.py
