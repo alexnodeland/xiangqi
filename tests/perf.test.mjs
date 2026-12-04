@@ -68,3 +68,17 @@ test("the pauses' overlay is patched in place, and its two passes keep one progr
   assert.doesNotMatch(pauses, /#include <(colorspace|tonemapping)_fragment>|linearToOutputTexel/, "and no shader converts its output, so nothing drawn changes");
   assert.doesNotMatch(ov, /querySelector/, "the overlay finds nothing in the page as it draws");
 });
+
+// The story's live set drew its shadow map again every frame: a depth pass of every part (767 k triangles on the story)
+// and two blur passes over 1024 x 1024, half of a frame's GPU work. It is now drawn again only when what casts it moved
+// (each caster's and the key's place, every object's visibility) or the canvas changed size; with keep (a still's passes
+// draw the scene themselves) three keeps drawing it. Checked through the story's whole timeline as a scroll plays it, and
+// jumps, a resize, a shade and the hand: every frame as before (within the renderer's own run-to-run noise).
+test("the live set's shadow map is drawn again only when what casts it moved", () => {
+  const st = loops.slice(loops.indexOf("export async function stand("));
+  assert.match(st, /r\.shadowMap\.autoUpdate = false; r\.shadowMap\.needsUpdate = moved\(\) \|\| r\.shadowMap\.needsUpdate;/, "drawn when moved");
+  assert.match(st, /if \(!keep\) \{ scene\.updateMatrixWorld\(\);/, "not with keep: a still's passes draw the scene themselves");
+  assert.match(fn(st, "const moved = () =>"), /matrixWorld\.elements[^]*visible/, "what casts: places and visibility");
+  assert.match(st, /casters\.push\(o, \.\.\.\(o\.target \? \[o\.target\] : \[\]\)\)/, "the key light and its target are casters");
+  assert.match(fn(st, "    size(w, h) {"), /was = null;/, "a new size draws it again");
+});
