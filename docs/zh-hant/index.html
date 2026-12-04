@@ -143,15 +143,18 @@
   // of a path the browser isn't drawing
   const lenOf = d => { const n = d.match(/-?\d+(\.\d+)?/g).map(Number); let l = 0; for (let i = 2; i + 1 < n.length; i += 2) l += Math.hypot(n[i], n[i + 1]); return l || 1; };
   // a form's pen: a mask holding, for each stroke, its region (shown once the stroke is whole) and its pen pieces in a
-  // group clipped to the region (shown while it is being written)
+  // group clipped to the region (shown while it is being written). The mask and its clips live in the form's own layer,
+  // beside the form they mask: Gecko (Firefox, Zen) repaints a masked form only when a mask in its own svg changes, so
+  // one left in the art's defs wrote nothing there, a dot and then the whole form (Alex, 2026-12-04)
   const pens = forms.map((f, i) => {
     const src = document.getElementById(`f-${f.dataset.form}-strokes`);
     if (!src || still) return null;
-    const m = el("mask", { id: `lin-pen-${i}`, maskUnits: "userSpaceOnUse", x: -600, y: -600, width: 3200, height: 3600 }, defs);
+    const own = layers[i] === f ? defs : layers[i].insertBefore(document.createElementNS(NS, "defs"), layers[i].firstChild);
+    const m = el("mask", { id: `lin-pen-${i}`, maskUnits: "userSpaceOnUse", x: -600, y: -600, width: 3200, height: 3600 }, own);
     const strokes = [];
     for (const q of src.children) {
       if (q.classList.contains("r")) {
-        const c = el("clipPath", { id: `lin-c-${i}-${strokes.length}` }, defs);
+        const c = el("clipPath", { id: `lin-c-${i}-${strokes.length}` }, own);
         el("path", { d: q.getAttribute("d"), "clip-rule": "evenodd" }, c);
         const done = el("path", { d: q.getAttribute("d"), fill: "#fff", "fill-rule": "evenodd" }, m);
         const g = el("g", { "clip-path": `url(#${c.id})`, fill: "none", stroke: "#fff", "stroke-linecap": "round", "stroke-linejoin": "round" }, m);

@@ -27,6 +27,14 @@ test("the head's 象: each form its own layer, the cursor moved by a transform, 
   assert.match(css, /\.lin-cur\{[^}]*will-change:transform/, "the cursor is a layer of its own");
   assert.match(css, /\.lin-one\.live\{will-change:opacity\}/, "the moving forms are layers while they move");
   assert.match(hero, /if \(!fontOk\)/, "the font is asked about until it's in, not every frame");
+  // and each form's pen (its mask and the strokes' clips) lives in the form's own layer: in iOS Safari a mask in another
+  // svg never repainted the form it masks, so the writing showed a dot and then the whole form (Alex's iPhone, 2026-12-04;
+  // the iOS 26 simulator showed it, and the fix)
+  const pens = fn(hero, "const pens = forms.map(");
+  assert.match(pens, /const own = layers\[i\] === f \? defs : layers\[i\]\.insertBefore\(document\.createElementNS\(NS, "defs"\)/);
+  assert.match(pens, /el\("mask", [^\n]*, own\);/, "the mask is made in the form's layer");
+  assert.match(pens, /el\("clipPath", [^\n]*, own\);/, "the strokes' clips too");
+  assert.doesNotMatch(pens, /\}, defs\)/, "nothing of a pen is left in the art's defs");
 });
 
 // Build's standing objects (story.js, .obj[data-shot]) made a WebGL context of their own every time one came on screen or
