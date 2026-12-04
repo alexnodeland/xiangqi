@@ -166,7 +166,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
   some cut short at a sentence break, with their translations cut the same way. After any change, make its PDFs with
   `page.pdf()` in every language (EN, 繁, 简, 粵): each side must fit its card (check under print media that nothing in a card
   overflows it: `.cardwrap` clips silently). The page wears the site's page head (將軍 over 將 in seal script); in
-  print everything but the cards' band (`main > :not(.cardband)`) is hidden.
+  print everything but the cards' band (`main > :not(.cardband)`) is hidden. Its pieces (piece.js `icon()`) print in the
+  reader's design and set of tops, as on the screen, `print-color-adjust: exact` (a browser saving ink may otherwise
+  lighten or drop what it takes for decoration), and Print the card waits for their tops to be drawn; its anatomy
+  pictures stay the release's (below, "Not themed on purpose"). `just design-check` probes it under print media.
 - **The landing page tells one story** (curiosity, experience, ownership, making; the V2 design, 2026-12-01).
   - **The head** is the brown page head: "A chess set you learn to read." (the H1; 象棋 is the brand and the H1's
     hidden name), one sentence, Learn the pieces and Build it; and **象 grows up**, the site's one orchestrated
@@ -1037,8 +1040,43 @@ site use the custom domain, and `tests/test_site.py` holds that.
     oldest's: the tops lie flush in one plane, `--check` measures it); a still names them (`data-sets`) and story.js
     and renders.js show the reader's (saved.js `inSet()`). Run `--tops` for each set after any change to the story shot
     or `TOP_SETS`. Learn's card names what its top carries in the set (the studio's words; the set's own words and
-    sources for the oldest). Blender's stills (Build's prints, gallery and close-ups) keep the oldest tops: `still` in
-    the registry (a per-set Cycles render of each, or the live renderer's own stills in their place).
+    sources for the oldest); its story stays as it is (the character's own history, whatever the top carries: `by
+    design` in the registry, Alex 2026-12-04).
+  - **Build's Blender stills stand in, live** (Alex, 2026-12-04: "live stand-ins"). Blender's stills carry the oldest
+    tops; for a reader whose design picks another set, every one with a top in sight (`data-stand="<shot>"`: print.html's
+    piece test and both armies' cards; the case page's Up close top, the turning piece, and the viewer's copies of the
+    tray, the case open, the board set up and the fourteen tops) is drawn again by `docs/js/standins.js` with the live
+    renderer: loops.js `stand()` with a `STANDINS` shot (the still's own camera from its script, render_pieces.py's,
+    render_board.py's, anatomy.py's or render/objects.py's with its `CROP`: location, target, lens or ortho scale, and
+    Blender's shift, in a frame of the still's shape, at the still's size), the tops by tops3d.js, the design's colors
+    and inscriptions (the first theme's for a reader with only another set), lit as every object on the site
+    (`RIG`, NeutralToneMapping: what renders.js shows a design's reader of those hot stills too). A still standing on the
+    page is the object alone (`alone`, its shadow still the page's mask of the original's); one on a table has the
+    table's color behind it (`ground`) and its own shadow on it. Into the same `<img>`, so every box, loupe and the
+    viewer frame it as they framed the still. **One WebGL context a page, never on the page** (loops.js
+    `stillRenderer()`, a detached canvas `stand({renderer})` draws with, its `dispose()` leaving it): the stand-ins are
+    drawn one after another, each once into an image (toBlob), and the context is given back after the last (a context
+    shared by the page's live objects flickered on Alex's iPhone and was reverted; this one shows nothing live). Each
+    image is kept in Cache Storage (`xq-standins-1`) by the design's text, its set, the script's stamp, the models'
+    (`models/lite/lite.json`) and the tops' forms (studio.json's hashes), so a later visit draws none. The turning piece's poster is its live loop's own first frame (loops.js `loop()`, the renderer that
+    plays it), then it plays live in the set (`take()`), its video held back; with reduced motion the poster alone.
+    Until its stand-in is in, a still is gray (build.css `:root[data-tops] … [data-stand]`, `[data-standing]`), never
+    the oldest tops in the colors shown; one that can't be drawn shows as it is (`data-own-tops`), and renders.js then
+    recolors it (asked by `xq:want`). What a stand-in gives back is the page's own still, kept in `data-base` by build.js
+    before renders.js may recolor it. Drawn as each nears the screen; the viewer's (out of sight in `#gallery`) as the viewer opens on them,
+    with the ones beside it (`xq:want`, which renders.js answers for its own stills too: a reader opening the viewer from
+    the chapter's head saw its gallery-only stills gray). renders.js leaves a `data-stand` still to it for another set.
+    `js/build.js` imports standins.js only for another set (now, or on `xqtops:change`): a reader with the oldest tops,
+    none, or "Show the original" loads nothing more (print.html carries three.js's import map, which costs nothing).
+    The registry's rows say `stand-ins`, and list each still of their pages with no top in sight (`topless`: the hinge
+    test, the case shut, the lid's guide, the undersides, the board's face, and the tray's loupe, whose crop shows only
+    bare wells); `tests/standins.test.mjs` holds each shot to its Blender script's camera, `CROP` and the still's shape.
+    `just design-check` checks each drawn in Modern (and the viewer's), drawn again as another picture when another tab
+    changes only the set, a design of tops alone, a Build page open on the oldest tops (no design, or colors alone)
+    while another tab picks Modern and then the oldest again (the stand-ins come, then every still back whole), and that
+    no Build page loads them for the oldest tops. The turning piece's loupe is square (`.pt-loop video[data-loop]`):
+    the loops' 16:9 had left it a strip at the loupe's top, for every reader. The live
+    renderer's Silk is darker than Cycles' (Champagne's rims read tan beside a recolored still's cream).
   - **A story still or a Build object built while the design changed** is built again in the newest (story.js
     `designs`: a change in another tab while this one was in the background used to be dropped mid-build).
   - **A 2D board is the 3D board seen from above** (Alex, 2026-12-01): field, frame (the body), lines, river text, and
@@ -1157,7 +1195,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
     through the shot's LUT, with GTAO, the key's shadow, MSAA, SMAA and 2x supersampling. It fades in on the still's
     own key frame and plays on; one plays at a time (the most visible; loops as visible as each other, like the Build
     page's side-by-side flyover and settling set, take turns, a whole loop each), only on screen and in a visible
-    tab; reduced motion keeps the still. The Build page's turning piece (anatomy-side) is live too, on a shadow catcher
+    tab; reduced motion keeps the still. The Build page's turning piece (anatomy-side) is live too (and for a reader with
+    only another set of tops: js/standins.js), on a shadow catcher
     like anatomy.py's (three's ShadowMaterial over a clear frame, the table's bounce as the lighting's lower half) and
     laid on the tile cream in the LUT pass, as src/site_assets.py lays the original frames. Each loop's `gain` (the light before the
     LUT) is fitted on the script's own colors against its EEVEE frames and checked on the other designs. Live so far,
