@@ -100,7 +100,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
     `tests/studio-stage.test.mjs`) and docked as a strip under the
     bar on a phone once scrolled past; the board's printed face as its poster
     from the first paint (`board-face.svg`, in the design's colors), with the turning controls off and the load as a
-    percentage until the model is in. It turns without a drag (WCAG 2.5.7): Turn left, Turn right, Turn it over, and the
+    percentage until the model is in; on a slow line (`js/line.js`, the landing page's judgment) the model waits for
+    Load the model. It turns without a drag (WCAG 2.5.7): Turn left, Turn right, Turn it over, and the
     arrow keys, Home and +/- on the focused canvas. Every choice is one radio group with arrows (the views, the
     pieces, the themes, the nine parts, the lines, the filaments). The nine parts are spools beside the board, a red
     piece and a black piece; the catalog shows one Bambu line at a time (the lines as the one toggle, opened at the
@@ -137,7 +138,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
     (Alex, 2026-12-02): it writes the oracle-bone elephant, then the bronze, the seal and the kaishu, stroke after
     stroke, in about 3 s each (the kaishu 4.2 s) and held 1.5 s (the kaishu 2.6 s), the one before receding, then the
     oracle bone again as the kaishu recedes, for as long as the head is on screen and the tab shown (paused otherwise;
-    a hold draws no frames). A hand takes it over (a tap on a stop, a drag along the scale, the arrow keys, Stand it
+    a hold draws no frames; each form a layer of its own, so a frame repaints only the form being written, and the
+    scale's cursor carried by a transform: `tests/perf.test.mjs`). A hand takes it over (a tap on a stop, a drag along the scale, the arrow keys, Stand it
     up) and the cycle goes on from that stop about 8 s after the last touch. **Each stroke is written as a hand makes
     it** (Alex, 2026-12-02: the old skeleton pieces under one wide round pen read as "nubs of strokes";
     `src/strokes.py`, the technique Hanzi Writer uses): a median (its center line, from where it starts to where it
@@ -294,7 +296,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
     (`media/explode.mp4`, render/animate.py) is still the earlier explode: re-rendering it is open.
   - **Objects on other pages** (`.obj[data-shot]`, the Build page's explode, fold, flyover and settling set): story.js
     plays the shot's loop calmly by the clock while the object is the page's most visible and on screen (one at a time,
-    one WebGL context), in the reader's design, its poster until then; given back off screen. A loop's poster is the
+    on one WebGL context the page's objects share, loops.js `sharedRenderer()`, each one's scene kept once built), in the
+    reader's design, its poster until then; the context given back 6 s after none is on screen (2026-12-03: one made
+    for each visit and each turn was 23 for 20 visits of the explode; `tests/perf.test.mjs`). A loop's poster is the
     live renderer's own frame of it (`docs/img/obj/<loop>.webp`, src/story_posters.py `LOOPS`, the frame story.js
     `KEYS` starts it from, held equal by a test), from the loop's `clearCamera` (loops.js: a camera that holds the
     whole motion in a 16:9 box; stand() then ignores the loop's own moving camera; `near` 0.05, or WebKit's depth
@@ -458,8 +462,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
     there and a press jumps). The board has a locator, its printed face (`data/board-face.svg`) with each strip on it.
     The measures and the words are the page's own: its script's `LR` (held to the CAD by `tests/build.test.mjs`; the
     piece taken apart is drawn from it too) and its list `#lrSay`, passed to its `draw()`, which copies none of them; the
-    page imports the module (and three.js and the glb with it) only as the mount nears the screen, and not for a reader
-    saving data; without it (no script, no WebGL) the list shows. `docs/css/pauses.css` styles it inside `.bpause`
+    page imports the module (and three.js and the glb with it) only as the mount nears the screen, and on a slow line
+    (`js/line.js`, Save-Data among it) only when Draw the pauses from the models asks; without it (no script, no WebGL) the list shows. `docs/css/pauses.css` styles it inside `.bpause`
     (whose `--steel`, `--nickel`, `--steel-hi` and `--drawn` it reads). `tests/pauses.test.mjs` holds the glb's cut
     faces to `LR` (each pocket, wall, cap and the well), the data's size, the mount and its loading, the words'
     translations and that nothing is drawn behind the section.
