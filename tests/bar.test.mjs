@@ -237,10 +237,13 @@ test("the colophon is short, on every page in every language, and every attribut
   for (const f of PAGES) {
     const html = read(f), foot = (html.match(/<footer class="site-foot[\s\S]*?<\/footer>/) || [""])[0];
     assert.ok(foot, f);
-    // one row of what a reader may still want (the bar has the pages, and the mark: Alex, 2026-12-02, the footer's 象棋
-    // and its line were the bar's again), and nothing else
+    // one quiet line: the notice in Alex's name (2026-12-04: "a copyright notice using my name"), as the code's
+    // LICENSE has it, and a row of what a reader may still want (the bar has the pages, and the mark: Alex, 2026-12-02,
+    // the footer's 象棋 and its line were the bar's again), and nothing else
     assert.doesNotMatch(foot, /fbrand|class="say|<p[ >]|象棋/, f);
-    assert.match(foot, /^<footer class="site-foot band-x"><div class="wrap foot">\s*<nav [^>]*class="fnav"[^>]*>[\s\S]*?<\/nav>\s*<\/div><\/footer>$/, f);
+    assert.match(foot, /^<footer class="site-foot band-x"><div class="wrap foot">\s*<small [^>]*class="copy"[^>]*>© 2026 Alex Nodeland<\/small>\s*<nav [^>]*class="fnav"[^>]*>[\s\S]*?<\/nav>\s*<\/div><\/footer>$/, f);
+    assert.match(foot, /<small [^>]*data-i18n-skip/, f);
+    assert.ok(read("LICENSE").includes("Copyright (c) 2026 Alex Nodeland"));
     const row = (foot.match(/<nav [^>]*class="fnav"[^>]*>([\s\S]*?)<\/nav>/) || [])[1];
     assert.ok(row, f);
     const hrefs = [...row.matchAll(/href="([^"]+)"/g)].map(m => m[1].replace(/^\.\.\//, ""));
@@ -250,6 +253,10 @@ test("the colophon is short, on every page in every language, and every attribut
     assert.doesNotMatch(foot, /<h4>|aria-label="(The set|Made with|本套棋|製作素材|本套棋|制作素材)"/, f);
     // no small print in the footer: the licenses live on the Sources page, which the footer links (Alex, 2026-12-02)
     assert.doesNotMatch(foot, /class="lic"|class="legal"|creativecommons\.org/, f);
+    // its words short enough for one line on a phone (Alex, 2026-12-04): the release by its number (the word is kept
+    // for a screen reader, and src/i18n.py stamps the version after it), the Sources page by its first word
+    assert.match(row, /<span class="t">(Release|版本)<\/span> v\d/, f);
+    assert.match(row, /<a href="(\.\.\/)?sources\.html">(Sources|資料來源|资料来源)<\/a>$/, f);
   }
 });
 

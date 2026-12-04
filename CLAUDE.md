@@ -611,8 +611,14 @@ site use the custom domain, and `tests/test_site.py` holds that.
   for each language the menu lists, however many, the one shown filled; on a phone a sheet from under the bar, as the
   look's), so the other script is one tap away from a Chinese page too (Alex, 2026-12-02: the phone's old direct switch
   to one Chinese hid the other). Its links keep the reader's choice (`xq-lang`) and place (terms.js).
-  Keep the bar the same on every page (a test holds it). The footer is a colophon: one quiet row of links (the code, the
-  release, a print to report, the sources and credits; two even columns on a phone), the same markup on every page.
+  Keep the bar the same on every page (a test holds it). The footer is a colophon: one quiet line (Alex, 2026-12-04: "really
+  subdued with like gray text, smaller, and in a single row", "a copyright notice using my name", and "One row is
+  better!"): `© 2026 Alex Nodeland` (as LICENSE has it; `data-i18n-skip`, a fixed first-publication year), then the
+  code, the release by its number (its word `Release`/版本 hidden but for a screen reader, and src/i18n.py still stamps
+  the version after it), a print to report and the Sources page, at 12 px in the secondary ink on the page itself (no
+  slab: `--colophon` stays a token design.js fits the ink to, drawn by nothing), one row from 360 px up (the type and
+  its em gaps down to 10.5 px on a narrower phone; under 360 the links go whole under the notice), the same markup on
+  every page. The story's last chapter on a wide screen took the 30 px the colophon gave up (stage less 50 px).
   The 象棋 with its readings and its one line left it when the bar's mark took them (Alex, 2026-12-02: "the footer
   section with that and the headline feels kind of redundant"); the licenses are on the Sources page. It says nothing
   of the colors: the bar's look has them at every width.

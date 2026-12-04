@@ -53,7 +53,10 @@ def test_every_token_is_used():
     unused = [n for n in names if not re.search(r"var\(--%s[,)]" % re.escape(n), corpus)]
     # --rubbing, the page's watermark tone, lost its last drawing when the rubbings went (Alex, 2026-12-03); it stays,
     # because design.js still holds every writing color to read over it, and dropping that would shift saved designs
-    assert not [n for n in unused if n != "rubbing"], "tokens nothing draws: %s" % unused
+    # --colophon, the footer's slab, likewise lost its last surface when the footer became one quiet line on the page
+    # (Alex, 2026-12-04: "really subdued… so that it really doesn't take much space at all"): design.js still fits the
+    # ink and the secondary ink to it, so it stays rather than shift every design's text
+    assert not [n for n in unused if n not in ("rubbing", "colophon")], "tokens nothing draws: %s" % unused
 
 
 def test_one_scale_of_radii_and_shadows():

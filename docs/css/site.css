@@ -906,8 +906,9 @@ figure:has(> figcaption) > .loopbtn{bottom:calc(10px + 1.4em + var(--sp-2))}
 /* and on a wide screen the story's last words have room to leave as the colophon comes, so the page closes on the set
    over it, which moves to the middle as they go (js/story.js, the close): the colophon's top shows a little before
    the words have gone, and they have gone by the page's foot, wholly under the bar (stage less 160 px left the Build
-   button's last 32–50 px showing under it at every wide size, Alex, 2026-12-03: 80 px more carries them 30 px past) */
-@media(min-width:1024px){.story-b > .chapter:last-child{padding-bottom:calc(var(--stage-h) - 80px)}}
+   button's last 32–50 px showing under it at every wide size, Alex, 2026-12-03: 80 px more carries them 30 px past;
+   and 30 px more since the colophon became one line, 30 px shorter, Alex, 2026-12-04, so they still pass as far) */
+@media(min-width:1024px){.story-b > .chapter:last-child{padding-bottom:calc(var(--stage-h) - 50px)}}
 /* --- the river: a full-width band of a deeper brown between the story's two halves, 楚河 on one bank and 漢界 on the
    other, as on the board (src/i18n.py turns 漢 into 汉 on the Simplified pages). The nine files stop at the river,
    but for the two at the edges, which run through ------------------------------------------------------------- */
@@ -1128,17 +1129,23 @@ sup.fn{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px}
   .cc .tc-readings{margin:0 36px 0 0}
 }
 
-/* --- the colophon: short. One quiet row of what a reader may still want (the code, the release, a print to report, the
-   sources and credits): the bar has the pages, the look and the mark (Alex, 2026-12-02: the 象棋 and its line here only
-   said the bar's again), and the licenses are on the Sources page. The row sits on the content's left edge, in the slab's
-   middle; on a phone it is two even columns, so no link is left alone on a line ---------------------------------- */
-.site-foot{background:var(--colophon);color:var(--mute);margin:clamp(24px,4vw,56px) var(--slab-x) 0;border-radius:var(--r-slab) var(--r-slab) 0 0;
-  padding-top:clamp(14px,2vw,22px);padding-bottom:calc(clamp(14px,2vw,22px) + env(safe-area-inset-bottom,0px));
-  padding-left:max(calc(var(--pad) - var(--slab-x)),env(safe-area-inset-left,0px));padding-right:max(calc(var(--pad) - var(--slab-x)),env(safe-area-inset-right,0px))}
-.foot{display:flex;align-items:center}
-.foot .fnav{display:flex;flex-wrap:wrap;gap:0 clamp(18px,2.4vw,32px)}
-@media(max-width:640px){.foot .fnav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;flex:1 1 auto}}
-.foot a{color:var(--mute);text-decoration:none;font-size:var(--fs-sm);line-height:2}
+/* --- the colophon: one quiet line at the page's foot (Alex, 2026-12-04: "really subdued with like gray text, smaller,
+   and in a single row on the bottom, so that it really doesn't take much space at all", with "a copyright notice using
+   my name"; and of a phone's two short lines, "One row is better!"): the notice, then what a reader may still want
+   (the code, the release, a print to report, the sources), small, in the page's secondary ink, on the page itself
+   with no slab of its own. One row at every width from 360 px: 12 px where it fits, the type and its gaps (in em)
+   a step smaller on a narrower phone, down to 10.5 px; under 360 the links go whole under the notice rather than
+   overflow, so no link is ever alone on a line. The bar has the pages, the look and the mark (Alex, 2026-12-02); the
+   licenses are on the Sources page. On a touch screen each link is a fingertip tall, its padding hung over the line
+   rather than added to it ---------------------------------------------------------------------------------------- */
+.site-foot{color:var(--mute);margin-top:clamp(24px,4vw,56px);padding-top:10px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.foot{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 1em;font-size:clamp(10.5px,2.85vw,12px);line-height:1.5}
+.foot .copy{font-size:inherit;white-space:nowrap}
+.foot .fnav{display:flex;gap:0 .9em;white-space:nowrap}
+@media(min-width:640px){.foot .fnav{gap:0 20px}}
+/* the release by its number: its word is a screen reader's alone */
+.foot .fnav .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.foot a{color:var(--mute);text-decoration:none}
 @media(hover:hover){.foot a:hover{color:var(--ink);text-decoration:underline}}
 .foot a:active{color:var(--ink);text-decoration:underline}
 
@@ -1157,8 +1164,8 @@ a,button,.term,input[type=range],summary{-webkit-tap-highlight-color:transparent
   .site-nav nav a,.langs summary{position:relative}
   .site-nav nav a::after,.langs summary::before{content:"";position:absolute;inset:-8px -1px}
   input[type=range]{height:44px}
-  /* the footer's links: a fingertip tall */
-  .foot .fnav a{padding-block:9px}
+  /* the footer's links: a fingertip tall, the line no taller */
+  .foot .fnav a{padding-block:9px;margin-block:-9px}
   input[type=range]::-webkit-slider-thumb{width:30px;height:30px;margin-top:-12px}
   input[type=range]::-moz-range-thumb{width:30px;height:30px}
 }
