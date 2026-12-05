@@ -1078,6 +1078,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
       bar, the colophon and the lede go, and what was the bar's height (`--nav-h`) is the screen's safe areas above and
       below the stage (env()), so every layout's sums (`--hud`, `--bh`, `--slot-h`) hold and the board grows into what
       the bar left; beside a wide board the measure goes and the side margins narrow. Each layout keeps its dvh or svh.
+      In the Home Screen app (`data-app`), where there is a top inset (a status bar), the stage starts 32 px below it
+      (`--top-in`): iOS 26 blurs and fades a band about 30 px under the status bar there, which blurred the top row's
+      first line on Alex's phone (2026-12-04); Safari's full screen, the same layout, has no such band, so it keeps the
+      inset alone. `min(32px, inset * 100)` leaves a screen with no top inset its whole height.
       The game's controls are all there (tools, hints, the moves, the advisor, the review).
     - **The button:** Full screen, a round button among the tools (a toggle, `aria-pressed`, its corners out to go and
       in to come back); beside a wide board at the column's top right in the title row (the tools' row fills a 330 px
