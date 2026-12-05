@@ -168,6 +168,14 @@ def test_site_copies_of_the_studio_data():
     forms = site["tops"].pop("forms")
     files = sorted((DOCS / "models" / "tops").glob("*.json"))
     assert forms == {f.stem: hashlib.sha256(f.read_bytes()).hexdigest()[:10] for f in files}, "run `just i18n`"
+    # and each script's print meshes and its 2D face the same way (the board's script, src/board_scripts.py)
+    meshes = site["scripts"].pop("files")
+    files = sorted((DOCS / "models" / "script").glob("*.json"))
+    assert meshes == {f.stem: hashlib.sha256(f.read_bytes()).hexdigest()[:10] for f in files}, "run `just i18n`"
+    assert sorted(meshes) == ["%s-%s" % (s, k) for s in ("hans", "hant", "yue") for k in ("board", "hinge")]
+    sheets = site["scripts"].pop("sheets")
+    assert sheets == {s: hashlib.sha256((DOCS / "data" / ("board-face-%s.svg" % s)).read_bytes()).hexdigest()[:10]
+                      for s in ("hans", "hant", "yue")}, "run `just i18n`"
     assert site == STUDIO
 
 

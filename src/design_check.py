@@ -16,6 +16,14 @@ palace left off) and the open pages must follow it without a reload, the game as
 in the design: each file opened and its slots, colors, parts and tops checked (the piece test in a slot for each of
 its four filaments, the hinge test in the board's three), the card saying so, and "The original" the release's link.
 
+And the board's script (scripts(), `--only scripts`: Mixed, Simplified Mandarin, Traditional Mandarin, Traditional
+Cantonese): in each, every 2D board's words from the script's sheet (Play, Learn), Play's 3D board, the landing page's
+live set and Build's case loops on the script's parts, the Design page's radio, poster and stage, every Build still with
+the board's face in sight drawn again in it (and none of the pieces alone), and the board and the hinge test downloaded
+in it, the script's meshes swapped in and nothing else; then a saved design keeping its script, a change of script
+marked unsaved and reverted, another tab changing it mid-game, an inscription left off in a script, and an old link
+reading as Mixed.
+
 Then My designs (js/mydesigns.js): two of the reader's designs, their tops and colors apart; one chosen on the Design
 page and the other in Play's look chip, while Play (mid-game), Build and the Design page are open, and each must follow;
 a name changed in the look chip reaches the Design page; a cog opens the Design page at its design; a theme chosen
@@ -117,7 +125,8 @@ STANDS = r"""() => [...document.querySelectorAll('[data-stand]')].map(e => ({ sh
   gallery: !!e.closest('#gallery'),
   blob: (e.tagName === 'VIDEO' ? e.poster : e.getAttribute('src') || '').startsWith('blob:'),
   tops: e.dataset.tops || null, swapped: +(e.dataset.swapped || 0), standing: 'standing' in e.dataset,
-  own: 'ownTops' in e.dataset }))"""
+  own: 'ownTops' in e.dataset, topless: 'topless' in e.dataset, face: 'face' in e.dataset, sets: 'sets' in e.dataset,
+  script: e.dataset.script || null, scripted: +(e.dataset.scripted || 0) }))"""
 # a picture's pixels, summed (a stand-in drawn again in another set must be another picture)
 PIXELS = r"""async (shot) => { const e = document.querySelector(`[data-stand="${shot}"]`);
   const i = new Image(); i.src = e.tagName === 'VIDEO' ? e.poster : e.src; await i.decode();
@@ -254,14 +263,15 @@ def glyphs(page, surface, set_, design=True):
 def stood(pg, where, set_, viewer=True):
     """Every stand-in on a Build page drawn in the set: those in the page as each nears the screen, the viewer's as it
     opens on them. Returns {shot: pixels} of each."""
-    shots = "() => [...document.querySelectorAll('main [data-stand]')].filter(e => !e.closest('#gallery'))" \
-            ".map(e => e.dataset.stand)"
+    shots = "() => [...document.querySelectorAll('main [data-stand]:not([data-topless]):not([data-sets])')]" \
+            ".filter(e => !e.closest('#gallery')).map(e => e.dataset.stand)"
     for shot in pg.evaluate(shots):
         el = f"document.querySelector('[data-stand={json.dumps(shot)}]')"
         pg.evaluate(f"() => {el}.scrollIntoView({{block: 'center'}})")
         wait_for(pg, f"() => {el}.dataset.tops && !('standing' in {el}.dataset)", timeout=40000)
     if viewer:
-        for shot in pg.evaluate("() => [...document.querySelectorAll('#gallery [data-stand]')]"
+        for shot in pg.evaluate("() => [...document.querySelectorAll("
+                                "'#gallery [data-stand]:not([data-topless]):not([data-sets])')]"
                                 ".map(e => e.dataset.stand)"):
             pg.evaluate("() => document.querySelector('.bc-lp').click()")
             pg.evaluate("() => { const v = document.getElementById('viewer');"
@@ -274,7 +284,7 @@ def stood(pg, where, set_, viewer=True):
             pg.evaluate("() => document.getElementById('viewer').close()")
     out = {}
     for r in pg.evaluate(STANDS):
-        if r["gallery"] and not viewer:
+        if (r["gallery"] and not viewer) or r["topless"] or r["sets"]:  # (stood in only for the board's script)
             continue
         # (the black general's top is seal in the oldest set already: Seal changes none of its four)
         none = set_ == "seal" and r["shot"] == "pieces-turn-black-general"
@@ -286,12 +296,14 @@ def stood(pg, where, set_, viewer=True):
 
 
 # every stand-in back to its still, whole: no set, not gray, a picture that loaded (never a stand-in's freed blob)
-STILLS_BACK = r"""() => [...document.querySelectorAll('main [data-stand]')].filter(e => !e.closest('#gallery'))
+STILLS_BACK = r"""() => [...document.querySelectorAll('main [data-stand]:not([data-sets])')]
+  .filter(e => !e.closest('#gallery'))
   .every(e => {
   if (e.dataset.tops || 'standing' in e.dataset) return false;
   if (e.tagName === 'VIDEO') return !!e.poster;
   return e.complete && e.naturalWidth > 0; })"""
-SHOWN = r"""() => [...document.querySelectorAll('main [data-stand]')].filter(e => !e.closest('#gallery'))
+SHOWN = r"""() => [...document.querySelectorAll('main [data-stand]:not([data-sets])')]
+  .filter(e => !e.closest('#gallery'))
   .map(e => [e.dataset.stand,
     (e.tagName === 'VIDEO' ? e.poster : e.getAttribute('src')).replace(/^blob:.*/, 'blob')])"""
 
@@ -487,6 +499,296 @@ def test_prints(browser, w, h, base, store, errors, docs):
     cx.close()
 
 
+
+# --- the script of the board's words (Alex, 2026-12-04): Mixed, Simplified Mandarin, Traditional Mandarin, Traditional
+# Cantonese. Each 2D board's river, palace and talk from the script's sheet and drawn, the rest from the released face's
+FACE2D = r"""(script) => {
+  const sheet = script === 'mixed' ? /\/board-face\.svg/ : new RegExp(`/board-face-${script}\\.svg`);
+  const words = [...document.querySelectorAll('.face use.river, .face use.palace, .face use.talk')];
+  const rest = [...document.querySelectorAll('.face use.numbers, .face use.lines, .face use.field')];
+  const drawn = u => { try { return u.getBBox().width > 0; } catch (e) { return false; } };
+  const shown = u => getComputedStyle(u).display !== 'none';
+  return { n: words.length, wrong: words.filter(u => !sheet.test(u.getAttribute('href'))).length,
+    rest: rest.length, restWrong: rest.filter(u => !/\/board-face\.svg/.test(u.getAttribute('href'))).length,
+    blank: words.filter(u => shown(u) && !drawn(u)).length,
+    hidden: Object.fromEntries(['river', 'palace', 'talk'].map(c =>
+      [c, [...document.querySelectorAll(`.face use.${c}`)].filter(u => !shown(u)).length])),
+    cls: document.documentElement.className };
+}"""
+FACE3D = "() => { " + BOARD3D + " return el ? el.view3d.faceScript() : null; }"
+SCRIPT_NAME = {"hans": "Simplified Mandarin", "hant": "Traditional Mandarin", "yue": "Traditional Cantonese"}
+# a board's file in a script: the parts it swaps for the script's (js/facescript.js PARTS)
+SCRIPT_PARTS = {"xiangqi-board.3mf": ["field A", "river A", "palace A", "talk A", "field B", "river B", "palace B",
+                                      "talk B"],
+                "xiangqi-hinge-coupon.3mf": ["field A", "river A", "field B", "river B"]}
+
+
+def boards2d(pg, where, script):
+    r = pg.evaluate(FACE2D, script)
+    check(f"{where}: every board's words in {script}, drawn, the rest the released face's",
+          r["n"] and not r["wrong"] and not r["blank"] and r["rest"] and not r["restWrong"], json.dumps(r)[:240])
+    return r
+
+
+def scripts(browser, w, h, base, errors, docs, game):
+    """The board's script on every surface that shows the board's words, each script in turn: the 2D boards (Play,
+    Learn), the 3D boards (Play 3D, the landing page's live set, Build's case loops), the Design page, Build's stand-ins
+    (the stills with the board's face in sight), and Build's downloads (the board and the hinge test opened); then a
+    saved design keeping its script, an old link reading as Mixed, another tab changing it mid-game, and an inscription
+    left off in a script."""
+    docs = Path(docs)
+    release = {f: opened((docs / "print" / f).read_bytes()) for f in SCRIPT_PARTS if (docs / "print" / f).exists()}
+    for script in ("hans", "hant", "yue"):
+        store = f"d=1&{FIRST}&script={script}&view=board"
+        cx = browser.new_context(viewport={"width": w, "height": h}, accept_downloads=True)
+        cx.add_init_script("try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('xq-lang', 'set'); "
+                           f"localStorage.setItem('xq-studio', {json.dumps(store)}); "
+                           "localStorage.removeItem('xq-look'); sessionStorage.setItem('seeded', '1'); } }"
+                           " catch (e) {}")
+
+        def page_at(path, wait=1500, init=None, script=script, cx=cx):
+            pg = cx.new_page()
+            pg.on("pageerror", lambda e: errors.append(f"script {script} {path}: {e}"))
+            if init:
+                pg.add_init_script(init)
+            pg.goto(base + path, wait_until="networkidle")
+            pg.wait_for_timeout(wait)
+            return pg
+        # Play, mid-game: 2D, then 3D
+        pg = page_at("play.html", 2500, f"try {{ sessionStorage.setItem('xq-play-game', {game}) }} catch (e) {{}}")
+        boards2d(pg, f"{script}: Play 2D", script)
+        pg.evaluate("() => document.querySelector('button[data-style=\"3d\"]').click()")
+        ok = wait_for(pg, "() => { " + BOARD3D + " const f = el && el.view3d.faceScript();"
+                          f" return f && f.script === '{script}'"
+                          f" && Object.values(f.on).every(s => s === '{script}'); }}",
+                      timeout=40000)
+        f3 = pg.evaluate(FACE3D)
+        check(f"{script}: Play 3D, the board's field and words the script's", ok and f3 and len(f3["on"]) == 8,
+              json.dumps(f3)[:200])
+        pg.close()
+        # Learn's boards
+        pg = page_at("learn-pieces.html")
+        boards2d(pg, f"{script}: Learn, the starting position", script)
+        pg.evaluate("() => document.getElementById('horse').click()")
+        pg.wait_for_timeout(1200)
+        boards2d(pg, f"{script}: Learn, a piece's board to try", script)
+        pg.close()
+        for path in ["learn-strategy.html", "learn-reading.html"]:
+            pg = page_at(path)
+            boards2d(pg, f"{script}: {path}", script)
+            pg.close()
+        # the landing page's live set and Build's case loops, live in the script
+        pg = page_at("index.html", 2500)
+        pg.evaluate("() => scrollTo(0, innerHeight * 1.2)")
+        ok = wait_for(pg, f"() => {{ const c = document.querySelector('.story-obj canvas[data-script]');"
+                          f" return c && c.dataset.script === '{script}'; }}", timeout=45000)
+        c = pg.evaluate("() => { const c = document.querySelector('.story-obj canvas[data-script]');"
+                        " return c ? [c.dataset.script, +c.dataset.scripted] : null; }")
+        check(f"{script}: home's live set, its board's field and words the script's", ok and c and c[1] == 8, str(c))
+        pg.close()
+        pg = page_at("build-case.html")
+        for sel in [".obj[data-shot=flyover]", ".obj[data-shot=assemble]"]:
+            pg.evaluate(f"() => document.querySelector({json.dumps(sel)}).scrollIntoView({{block: 'center'}})")
+            ok = wait_for(pg, f"() => {{ const c = document.querySelector({json.dumps(sel + ' canvas[data-script]')});"
+                              f" return c && c.dataset.script === '{script}'; }}", timeout=40000)
+            c = pg.evaluate(f"() => {{ const c = document.querySelector({json.dumps(sel + ' canvas[data-script]')});"
+                            " return c ? [c.dataset.script, +c.dataset.scripted] : null; }")
+            check(f"{script}: Build's {sel}, live in the script", ok and c and c[1] == 8, str(c))
+        # Build's stand-ins: every still with the board's face in sight drawn again in the script, nothing else
+        for path in ["build-case.html", "print.html"]:
+            if path != "build-case.html":
+                pg.close()
+                pg = page_at(path)
+            for shot in pg.evaluate("() => [...new Set([...document.querySelectorAll('main [data-stand][data-face]')]"
+                                    ".filter(e => !e.closest('#gallery')).map(e => e.dataset.stand))]"):
+                el = f"document.querySelector('main [data-stand={json.dumps(shot)}]')"
+                pg.evaluate(f"() => {el}.scrollIntoView({{block: 'center'}})")
+                ok = wait_for(pg, f"() => {el}.dataset.script === '{script}' && !('standing' in {el}.dataset)",
+                              timeout=40000)
+                r = [x for x in pg.evaluate(STANDS) if x["shot"] == shot and not x["gallery"]]
+                check(f"{script}: {path} {shot} stands in, its board's words the script's",
+                      ok and r and r[0]["blob"] and r[0]["script"] == script and r[0]["scripted"] == 8,
+                      json.dumps(r)[:200])
+            # the viewer's: drawn as it opens on them (the board set up, the case shut)
+            for shot in pg.evaluate("() => [...document.querySelectorAll('#gallery [data-stand][data-face]')]"
+                                    ".map(e => e.dataset.stand)"):
+                pg.evaluate("() => document.querySelector('.bc-lp').click()")
+                pg.evaluate("() => { const v = document.getElementById('viewer');"
+                            " const all = [...document.querySelectorAll('#gallery li')];"
+                            " const at = () => all[+v.querySelector('.v-at').textContent.split(' / ')[0] - 1];"
+                            " for (let k = 0; k < all.length && (at().querySelector('[data-stand]') || {dataset: {}})"
+                            f".dataset.stand !== {json.dumps(shot)}; k++)"
+                            " v.querySelector('[data-step=\"1\"]').click(); }")
+                el = f"document.querySelector('#gallery [data-stand={json.dumps(shot)}]')"
+                ok = wait_for(pg, f"() => {el}.dataset.script === '{script}' && !('standing' in {el}.dataset)"
+                                  " && !document.getElementById('viewer').classList.contains('pending')", timeout=40000)
+                shown = pg.evaluate("() => document.querySelector('#viewer img').src.startsWith('blob:')")
+                check(f"{script}: {path} the viewer's {shot} stands in, in the script", ok and shown)
+                pg.evaluate("() => document.getElementById('viewer').close()")
+            if path == "build-case.html":  # a loop held shows its still: the stand-in, in the script
+                fly = "document.querySelector('.obj[data-shot=flyover]')"
+                pg.evaluate(f"() => {fly}.scrollIntoView({{block: 'center'}})")
+                ok = wait_for(pg, f"() => {fly}.closest('figure').querySelector('.loopbtn')", timeout=40000)
+                pg.evaluate(f"() => {{ const f = {fly}.closest('figure');"
+                            " if (!f.classList.contains('held')) f.querySelector('.loopbtn').click(); }")
+                pg.wait_for_timeout(800)
+                r = pg.evaluate(f"() => {{ const o = {fly}, i = o.querySelector('.poster img');"
+                                " return [o.closest('figure').classList.contains('held'),"
+                                " getComputedStyle(o.querySelector('.poster')).opacity, i.dataset.script || null,"
+                                " i.src.startsWith('blob:')]; }")
+                check(f"{script}: Build's flyover held shows its still, drawn in the script",
+                      ok and r[0] and r[1] == "1" and r[2] == script and r[3], str(r))
+            others = [x for x in pg.evaluate(STANDS) if not x["face"] and x["script"]]
+            check(f"{script}: {path} draws no stand-in of the pieces alone for a script", not others,
+                  json.dumps(others)[:160])
+        pg.close()
+        # the Design page: its radio, its stage's board, its poster
+        pg = page_at("studio.html", 2500)
+        radio = pg.evaluate("() => (document.querySelector('input[name=script]:checked') || {}).value")
+        poster = pg.evaluate("() => [...document.querySelectorAll('#poster use.river, #poster use.palace,"
+                             " #poster use.talk')].map(u => u.getAttribute('href'))")
+        ok = wait_for(pg, f"() => document.getElementById('stage').dataset.script === '{script}'"
+                          " && +document.getElementById('stage').dataset.scripted === 8", timeout=40000)
+        check(f"{script}: the Design page, its Script radio, poster and stage's board", radio == script and poster
+              and all(f"board-face-{script}.svg" in u for u in poster) and ok, f"{radio} {poster[:1]} {ok}")
+        pg.close()
+        # a Chinese page of each (their root is ../): Play's boards, and the Design page's poster's sheets there
+        lang = {"hans": "zh-hans", "hant": "zh-hant", "yue": "yue"}[script]
+        pg = page_at(f"{lang}/play.html", 2500,
+                     f"try {{ sessionStorage.setItem('xq-play-game', {game}) }} catch (e) {{}}")
+        boards2d(pg, f"{script}: {lang}/play.html", script)
+        pg.close()
+        pg = page_at(f"{lang}/studio.html", 2500)
+        got = pg.evaluate("""async () => Promise.all([...document.querySelectorAll(
+            '#poster use.river, #poster use.palace, #poster use.talk')].map(async u => {
+            const h = u.getAttribute('href');
+            const r = await fetch(new URL(h, location.href).href.split('#')[0]); return [h, r.ok]; }))""")
+        check(f"{script}: {lang}/studio.html, the poster's words from the script's sheet, which loads there",
+              len(got) == 3 and all(ok and f"board-face-{script}.svg" in h and h.startswith("../") for h, ok in got),
+              str(got))
+        pg.close()
+        # Build's downloads: the board and the hinge test, each opened
+        if release:
+            pg = page_at("print.html")
+            for f, names in SCRIPT_PARTS.items():
+                li = f'#dl li[data-file="{f}"]'
+                try:
+                    with pg.expect_download(timeout=90000) as d:
+                        pg.click(f"{li} .sq-dl a.btn")
+                    data = Path(d.value.path()).read_bytes()
+                    # kept for `just studio-proof`, which slices the files the page made (out/downloads/)
+                    keep = Path(__file__).resolve().parents[1] / "out" / "downloads"
+                    keep.mkdir(parents=True, exist_ok=True)
+                    (keep / f.replace(".3mf", f"-{script}-studio.3mf")).write_bytes(data)
+                except Exception as e:
+                    check(f"{script}: {f} made in the page", False, str(e)[:120])
+                    continue
+                block, objects, meshes = opened(data)
+                _, was_objects, was_meshes = release[f]
+                ids = {name: i for _, _, parts in was_objects for name, _, i in parts}
+                changed = {i for i, m in meshes.items() if m != was_meshes.get(i)}
+                slots = [(n, sl) for _, _, parts in objects for n, sl, _ in parts]
+                was_slots = [(n, sl) for _, _, parts in was_objects for n, sl, _ in parts]
+                title = re.search(rb'<metadata name="Title">([^<]*)<', zipfile.ZipFile(io.BytesIO(data))
+                                  .read("3D/3dmodel.model")).group(1).decode()
+                check(f"{script}: {f} downloaded, the script's field and words swapped in, nothing else, every slot "
+                      "the release's", changed == {ids[n] for n in names} and slots == was_slots
+                      and title.endswith(SCRIPT_NAME[script]), f"{len(changed)} meshes changed; {title}")
+            pg.close()
+        cx.close()
+
+    # a saved design keeps its script; another chosen, then it again; Play mid-game follows, its game kept
+    cinnabar = CINNABAR.split("&view")[0][4:]
+    mine = {"v": 2, "on": "1", "list": [{"id": "1", "name": "Hant", "text": f"d=1&{FIRST}&script=hant"},
+                                         {"id": "2", "name": "Yue", "text": f"d=1&{cinnabar}&script=yue"}]}
+    mx = browser.new_context(viewport={"width": w, "height": h})
+    mx.add_init_script("try { if (!localStorage.getItem('xq-seeded')) { localStorage.setItem('xq-lang', 'set'); "
+                       f"localStorage.setItem('xq-studio', {json.dumps(mine['list'][0]['text'] + '&view=board')}); "
+                       f"localStorage.setItem('xq-designs', {json.dumps(json.dumps(mine))}); "
+                       "localStorage.removeItem('xq-look'); localStorage.setItem('xq-seeded', '1'); } } catch (e) {}")
+    play = mx.new_page()
+    play.on("pageerror", lambda e: errors.append(f"scripts my designs play: {e}"))
+    play.add_init_script(f"try {{ sessionStorage.setItem('xq-play-game', {game}) }} catch (e) {{}}")
+    play.goto(base + "play.html", wait_until="networkidle")
+    play.wait_for_timeout(2000)
+    moves = play.evaluate(GAME)
+    boards2d(play, "My designs: Play in the one you're on (Traditional Mandarin)", "hant")
+    studio = mx.new_page()
+    studio.on("pageerror", lambda e: errors.append(f"scripts my designs studio: {e}"))
+    studio.goto(base + "studio.html", wait_until="networkidle")
+    studio.wait_for_timeout(2500)
+    studio.evaluate("() => document.getElementById('mdBtn').click()")
+    studio.wait_for_timeout(300)
+    studio.evaluate("() => document.querySelector('#mdList .md-pick[data-id=\"2\"]').click()")
+    ok = wait_for(play, "() => document.documentElement.classList.contains('xq-script-yue')")
+    play.wait_for_timeout(1200)
+    boards2d(play, "My designs: Play follows another of yours chosen on the Design page (Traditional Cantonese)", "yue")
+    radio = studio.evaluate("() => document.querySelector('input[name=script]:checked').value")
+    check("My designs: the Design page shows its script", ok and radio == "yue", radio)
+    studio.evaluate("() => document.querySelector('#mdList .md-pick[data-id=\"1\"]').click()")
+    ok = wait_for(play, "() => document.documentElement.classList.contains('xq-script-hant')")
+    play.wait_for_timeout(1200)
+    r = boards2d(play, "My designs: back to the first, its script kept (Traditional Mandarin)", "hant")
+    kept = studio.evaluate("() => JSON.parse(localStorage.getItem('xq-designs'))")
+    check("My designs: each kept with its script",
+          ok and [e["text"] for e in kept["list"]] == [x["text"] for x in mine["list"]], json.dumps(kept)[:200])
+    check("My designs: Play keeps its game", play.evaluate(GAME) == moves)
+    # a change of script is a change: the one you're on marked unsaved, until Save or Revert
+    studio.evaluate("() => document.querySelector('input[name=script][value=hans]').click()")
+    ok = wait_for(studio, "() => JSON.parse(localStorage.getItem('xq-designs')).list[0].text.includes('script=hant')"
+                          " && localStorage.getItem('xq-studio').includes('script=hans')")
+    marked = wait_for(studio, "() => !document.getElementById('mdDot').hidden", timeout=5000)
+    ok = ok and wait_for(play, "() => document.documentElement.classList.contains('xq-script-hans')")
+    play.wait_for_timeout(1200)
+    boards2d(play, "unsaved changes: a script changed on the Design page shows at once in Play", "hans")
+    check("unsaved changes: a script changed leaves the design as saved, and marks it", ok and marked)
+    studio.evaluate("() => document.getElementById('mdBtn').click()")
+    studio.evaluate("() => document.getElementById('mdRevert').click()")
+    ok = wait_for(studio, "() => document.getElementById('mdDot').hidden"
+                          " && document.querySelector('input[name=script]:checked').value === 'hant'")
+    ok = ok and wait_for(play, "() => document.documentElement.classList.contains('xq-script-hant')")
+    play.wait_for_timeout(1200)
+    boards2d(play, "unsaved changes: Revert, its script back as saved, in Play too", "hant")
+    check("unsaved changes: Revert brings the saved script back, unmarked", ok)
+    # another tab sets another script in the store: the open Play, 3D too, follows, its game kept
+    play.evaluate("() => document.querySelector('button[data-style=\"3d\"]').click()")
+    wait_for(play, "() => { " + BOARD3D + " return el && el.view3d.faceScript().script === 'hans'; }", timeout=30000)
+    other = mx.new_page()
+    other.goto(base + "404.html", wait_until="load")
+    yue_off = json.dumps(f"d=1&{FIRST}&script=yue&off=talk&view=board")
+    other.evaluate(f"() => localStorage.setItem('xq-studio', {yue_off})")
+    other.close()
+    ok = wait_for(play, "() => { " + BOARD3D + " const f = el && el.view3d.faceScript(); return f && f.script === 'yue'"
+                        " && Object.values(f.on).every(s => s === 'yue'); }", timeout=30000)
+    check("another tab: Play 3D follows its script, mid-game", ok and play.evaluate(GAME) == moves)
+    play.evaluate("() => document.querySelector('button[data-style=\"2d\"]').click()")
+    play.wait_for_timeout(1000)
+    r = boards2d(play, "another tab: Play 2D in its script", "yue")
+    check("leave one off, in a script: the talk off every board, the river and palace in Traditional Cantonese",
+          r["hidden"]["talk"] == r["n"] // 3 and not r["hidden"]["river"] and "xq-no-talk" in r["cls"],
+          json.dumps(r["hidden"]))
+    mx.close()
+
+    # an old link (no script=) reads as Mixed, and is kept as Mixed
+    ox = browser.new_context(viewport={"width": w, "height": h})
+    ox.add_init_script("try { localStorage.setItem('xq-lang', 'set') } catch (e) {}")
+    pg = ox.new_page()
+    pg.on("pageerror", lambda e: errors.append(f"old link: {e}"))
+    pg.goto(base + f"studio.html#d=1&{cinnabar}&off=river&view=board", wait_until="networkidle")
+    pg.wait_for_timeout(2500)
+    radio = pg.evaluate("() => document.querySelector('input[name=script]:checked').value")
+    stored = pg.evaluate("() => localStorage.getItem('xq-studio')")
+    check("an old link reads as Mixed: its Script radio, and no script= kept", radio == "mixed" and stored
+          and "script=" not in stored, f"{radio} {stored}")
+    p2 = ox.new_page()
+    p2.goto(base + "play.html", wait_until="networkidle")
+    p2.wait_for_timeout(1500)
+    r = p2.evaluate(FACE2D, "mixed")
+    check("an old link: Play's boards in Mixed, the released face's words (the river left off as the link says)",
+          r["n"] and not r["wrong"] and r["hidden"]["river"] == r["n"] // 3 and "xq-script" not in r["cls"],
+          json.dumps(r)[:200])
+    ox.close()
+
 def wait_for(page, fn, arg=None, timeout=20000):
     try:
         page.wait_for_function(fn, arg=arg, timeout=timeout)
@@ -500,6 +802,7 @@ def main():
     ap.add_argument("--engine", default="chromium")
     ap.add_argument("--size", default="1440x900")
     ap.add_argument("--docs", default=str(DOCS), help="another build of the site to check (an older one fails)")
+    ap.add_argument("--only", default=None, help="scripts: only the board's script")
     a = ap.parse_args()
     w, h = map(int, a.size.split("x"))
     base = serve(a.docs)
@@ -513,6 +816,13 @@ def main():
                             " catch (e) {}")
         errors = []
         game = json.dumps(json.dumps({"you": "red", "level": "learning", "moves": MID}))
+        if a.only == "scripts":
+            scripts(browser, w, h, base, errors, a.docs, game)
+            check("no page error", not errors, "; ".join(errors[:3]))
+            browser.close()
+            bad = [r for r in results if not r[1]]
+            print(f"\n{len(results) - len(bad)} of {len(results)} checks hold" + (f"; {len(bad)} fail" if bad else ""))
+            sys.exit(1 if bad else 0)
 
         def page_at(path, wait=1500):
             pg = ctx.new_page()
@@ -1219,6 +1529,8 @@ def main():
             glyphs(pg, path, "modern")
             pg.close()
         cx.close()
+        # --- the board's script (Alex, 2026-12-04) --------------------------------------------------------------------
+        scripts(browser, w, h, base, errors, a.docs, game)
         check("no page error", not errors, "; ".join(errors[:3]))
         browser.close()
     bad = [r for r in results if not r[1]]

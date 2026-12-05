@@ -1,7 +1,7 @@
 // The Build pages (print.html, build-pauses.html, build-case.html: one chapter each, in Learn's pattern), what they
 // share, and the first chapter's downloads. Nothing here loads for a reader with no design: design.js (and the
 // remaking code after it) only once a design is kept in this browser (js/saved.js, the store's one reader, says so).
-import { read, readerSet } from "./saved.js?v=894c2ce2c0";
+import { read, readerScript, readerSet } from "./saved.js?v=98dd680ec6";
 
 const web = typeof document !== "undefined";
 const T = (web && window.XQ_T) || {}, t = s => T[s] || s;  // see src/i18n.py
@@ -30,18 +30,23 @@ if (web && "IntersectionObserver" in window) {
 }
 
 // --- the stand-ins: Blender's stills with a top in sight (data-stand), drawn again in the reader's set of tops by the live
-// renderer (js/standins.js), for a reader whose design picks a set other than the oldest; for any other reader nothing
-// more loads, and the stills stay
+// renderer (js/standins.js), for a reader whose design picks a set other than the oldest, and those with the board's
+// face in sight (data-face) for one whose design picks a script other than mixed; for any other reader nothing more
+// loads, and the stills stay
 if (web && document.querySelector("[data-stand]")) {
   // each one's still as the page has it, before js/renders.js may recolor it: what a stand-in gives back
   document.querySelectorAll("[data-stand]").forEach(el => { if (!el.dataset.base) el.dataset.base = (el.tagName === "VIDEO" ? el.dataset.poster : el.getAttribute("src")) || ""; });
   // (one that can't load leaves every still as it is, never gray: css/build.css)
-  const stand = () => import("./standins.js?v=f6f2b8a274").catch(e => {
+  const stand = () => import("./standins.js?v=22a84e75f1").catch(e => {
     console.warn("stand-ins", e);
     document.querySelectorAll("[data-stand]").forEach(el => { el.dataset.ownTops = ""; });
   });
   if (readerSet() !== "oldest") stand();
   else addEventListener("xqtops:change", function go(e) { if (e.detail && e.detail.set !== "oldest") { removeEventListener("xqtops:change", go); stand(); } });
+  if (document.querySelector("[data-stand][data-face]")) {
+    if (readerScript() !== "mixed") stand();
+    else addEventListener("xqdesign:change", function words() { if (readerScript() !== "mixed") { removeEventListener("xqdesign:change", words); stand(); } });
+  }
 }
 
 // --- the downloads (print.html, #dl). A design kept in this browser that makes files of its own (design.js
@@ -128,7 +133,7 @@ async function make(a, which) {
   label.textContent = t("Making the file…");
   said.textContent = "";
   try {
-    const { remake } = await import("./remake.js?v=c3b0080194");
+    const { remake } = await import("./remake.js?v=44e2baab7c");
     const { bytes, name } = await remake(which, stored());
     const url = URL.createObjectURL(new Blob([bytes], { type: "model/3mf" }));
     const link = Object.assign(document.createElement("a"), { href: url, download: name });
@@ -148,7 +153,7 @@ async function make(a, which) {
 }
 
 if (list && stored()) {
-  import("./design.js?v=173ad6c317").then(m => {
+  import("./design.js?v=d923e2393d").then(m => {
     D = m;
     D.start();
     const go = () => D.load().then(show, () => {});

@@ -67,7 +67,7 @@ test("the landing page's models wear the studio's first theme without a design, 
   // which are the 3D board's (board3d.js readDesign() without a design), slot by slot
   const src = read("docs/js/story.js");
   assert.match(src, /const first = \(\) => D\.materials\(theme\(studio\.themes\[0\]\), catalogue\);/);
-  assert.match(src, /return \{ mats: first\(\), off: new Set\(\), studio, sweep, tops \};/);
+  assert.match(src, /return \{ mats: first\(\), off: new Set\(\), studio, sweep, script, tops \};/);
   const first = { colours: Object.fromEntries(["board", "red", "black"].map(g => [g, [...STUDIO.themes[0][g]]])), off: new Set() };
   const mats = D.materials(first, CATALOGUE), three = readDesign(null, STUDIO, CATALOGUE).slots;
   for (const g of ["board", "red", "black"]) {

@@ -1,7 +1,8 @@
 // The reader's design as the studio saved it: the one place the site reads it (Alex, 2026-12-04: "make it an
 // invariant that the Design page config is adopted everywhere it should be"). The studio (studio.js, through design.js
 // save()) keeps the design the reader last made in localStorage "xq-studio", as its link's query string:
-//   d=1&board=<case>.<face>.<lines>&red=<body>.<top>.<glyph>&black=…&off=<inscriptions left off>&tops=<set>&view=<piece>
+//   d=1&board=<case>.<face>.<lines>&red=<body>.<top>.<glyph>&black=…&off=<inscriptions left off>&tops=<set>
+//   &script=<the board's script>&view=<piece>
 // every color a Bambu product code or six hex digits; "xq-look", its look resolved for the first paint (design.js);
 // "xq-original", "Show the original" (the design kept, the first theme and the oldest tops shown); "xq-own", the
 // reader's own design while the bar shows a theme. Every module that shows the set reads the design here, through
@@ -50,6 +51,15 @@ export const wanted = (storage = local()) => {
   const r = read(storage), l = r.look;
   return !!r.text && !(l && l.v === LOOK_V && !l.custom && l.key === keyOf(r.text));
 };
+// the scripts of the words on the board's face (data/studio.json scripts: the river, the palace and the table talk):
+// mixed, the released board's and the default; hans, Simplified Mandarin; hant, Traditional Mandarin; yue, Traditional
+// Cantonese (Alex, 2026-12-04)
+export const SCRIPTS = ["mixed", "hans", "hant", "yue"];
+/** The script a design's text carries on the board's face: its script= for d=1, else (none, or unknown) mixed, so old
+ * links and saved designs keep the released board. */
+export const scriptOf = text => { const p = params(text), v = p.get("d") === "1" && p.get("script"); return SCRIPTS.includes(v) ? v : "mixed"; };
+/** The script the site shows on the board's face: the saved design's, or mixed under "Show the original" or with none. */
+export const readerScript = (storage = local()) => { const r = read(storage); return !r.text || r.original ? "mixed" : scriptOf(r.text); };
 /** A still's picture in a set of tops: drawn again in each set it names (data-sets, "bronze seal modern":
  * src/story_posters.py --tops), img/story/<set>/s4.webp for img/story/s4.webp; its own for the oldest, or one it isn't
  * drawn in. */

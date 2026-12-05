@@ -198,7 +198,7 @@ test("every picture of the set takes a reader's design, and none shows the wrong
   const prints = [...body.matchAll(/<li class="sq[^"]*" data-file="([^"]+)">[\s\S]*?<\/li>/g)];
   assert.equal(prints.length, 5, "the five prints");
   for (const li of prints) {
-    const fig = li[0].match(/<figure class="obj sq-obj"><i class="sq-sh ([a-z-]+)"><\/i><img src="img\/obj\/([a-z-]+)\.webp" alt="" loading="lazy" width="\d+" height="\d+" data-render="obj-([a-z-]+)"(?: data-stand="([a-z-]+)")?><\/figure>/);
+    const fig = li[0].match(/<figure class="obj sq-obj"><i class="sq-sh ([a-z-]+)"><\/i><img src="img\/obj\/([a-z-]+)\.webp" alt="" loading="lazy" width="\d+" height="\d+" data-render="obj-([a-z-]+)"(?: data-stand="([a-z-]+)")?(?: data-face(?: data-topless)?)?><\/figure>/);
     assert.ok(fig, `${li[1]}: its object`);
     assert.ok(fig[1] === fig[2] && fig[2] === fig[3] && (!fig[4] || fig[4] === fig[1]), li[1]);  // (its stand-in: js/standins.js)
     assert.ok(css.includes(`.sq-sh.${fig[1]}{-webkit-mask-image:url(../img/obj/${fig[1]}-shadow.webp);mask-image:url(../img/obj/${fig[1]}-shadow.webp)}`), `${fig[1]}: its shadow`);

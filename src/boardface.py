@@ -14,6 +14,9 @@ Writes out/board/face.json with:
   numbers_a/_b, talk_a/_b, river_a/_b, palace_a/_b
                       the face's text by feature (white), so each prints as its own part and can be left out;
                       text_a / text_b is their union, for the previews
+  scripts             the board in one script, for the Design page's choice (hans: Simplified Mandarin, hant:
+                      Traditional Mandarin, yue: Traditional Cantonese): each its own river_a/_b, palace_a/_b and
+                      talk_a/_b, laid out and checked as the released (Mixed) parts above are
   lineage_a           the storage-square artwork on half A's tray floor (brown), already mirrored so it
                       reads correctly looking into the open tray
   cells_a             which piece lives in which storage square
@@ -121,6 +124,7 @@ def river(items, centre_y, upright_sign):
 
 band_c = sum(RIVER_BAND) / 2
 CJK_EM, ROM_EM = 7.0, 4.2
+RIVER_ROM_EM = ROM_EM  # (ROM_EM is the palace readings' size from the palace on: the scripts below keep the river's)
 river_a = river([("楚河", FONT_TC, CJK_EM, True), ("Chǔ hé", FONT_SC, ROM_EM, False),
                  ("co2 ho4", FONT_SC, ROM_EM, False)], -band_c, 1)
 river_b = river([("漢界", FONT_TC, CJK_EM, True), ("汉界", FONT_SC, CJK_EM, True), ("Hàn jiè", FONT_SC, ROM_EM, False),
@@ -299,6 +303,162 @@ for half in ("a", "b"):  # the characters by the move guide's rule; the readings
 text_a = unary_union([river_a, nums_a, talk_a, palace_a])
 text_b = unary_union([river_b, nums_b, talk_b, palace_b])
 
+
+# --- the board's script (Alex, 2026-12-04) ----------------------------------------------------------------------------
+# The river, the palace and the table talk above are the released board's, Mixed: Mandarin in Simplified with pinyin,
+# Cantonese in Traditional with Jyutping. The Design page can choose one language instead, and the Build page's board
+# then carries it (docs/js/remake.js swaps these parts in, src/board_scripts.py makes them for print): Simplified
+# Mandarin (the mainland's board), Traditional Mandarin, or Traditional Cantonese in its own words (捉棋, 食,
+# 打和), each line with its one reading. Every word comes from data/set.json (its talk, river and the glossary's
+# palace), laid out by the same rules as the released board's, at the same sizes (the palace's characters at the
+# released PALACE_EM), and held to the same checks; the file numbers and the pieces' tops are no part of it.
+DATA = json.load(open(os.path.join(ROOT, "data", "set.json"), encoding="utf-8"))
+SCRIPTS = {"hans": ("mandarin", FONT_SC, "sc"), "hant": ("mandarin", FONT_TC, "tc"),
+           "yue": ("cantonese", FONT_TC, "tc")}
+TALK_ROWS = {("a", "left"): ["check", "capture"], ("a", "right"): ["draw", "take back"],
+             ("b", "left"): ["resign", "play chess"], ("b", "right"): ["the classic first move"]}  # as TALK lays them
+PALACE_WORD = next(g for g in DATA["glossary"] if g["id"] == "palace")
+
+
+def said(script, en):
+    """A talk row's word and its reading in one script: (characters, reading)."""
+    t = next(x for x in DATA["talk"] if x["en"] == en)
+    if script == "yue":
+        return tuple(t["cantonese"])
+    return (t["mandarin"][0] if script == "hans" else t["mandarin_hant"]), t["mandarin"][1]
+
+
+def script_talk(script):
+    """TALK in one script: each row its English, its word and its one reading; the first move's word on the first line
+    and its reading on the second, as the released board sets it."""
+    kind = SCRIPTS[script][2]
+    out = {}
+    for key, rows in TALK_ROWS.items():
+        if len(rows) == 1:
+            chars, reading = said(script, rows[0])
+            out[key] = [[(rows[0], "en"), (chars, kind)], [(reading, "rom")]]
+        else:
+            out[key] = [[(en, "en"), (said(script, en)[0], kind), (said(script, en)[1], "rom")] for en in rows]
+    return out
+
+
+def script_river(script):
+    """The two banks in one script: [(text, font, em, is_cjk)] for half A and half B, as river() takes them."""
+    lang, font, _ = SCRIPTS[script]
+    # a: 楚河 (one form in both scripts), pinyin, Jyutping; b: 漢界, 汉界, pinyin, Jyutping
+    a, b = DATA["river"]["a"], DATA["river"]["b"]
+    bank_b = b[1] if script == "hans" else b[0]
+    read_a, read_b = (a[1], b[2]) if lang == "mandarin" else (a[2], b[3])
+    return ([(a[0], font, CJK_EM, True), (read_a, FONT_SC, RIVER_ROM_EM, False)],
+            [(bank_b, font, CJK_EM, True), (read_b, FONT_SC, RIVER_ROM_EM, False)])
+
+
+def script_palace(script, em, lines):
+    """九宮 in one script, in half A's frame, by palace_label()'s rule with its one reading under each character, just
+    outside the palace where the released board's Jyutping lies; None if it doesn't fit at this size."""
+    lang, font, _ = SCRIPTS[script]
+    chars = PALACE_WORD["simp"] if script == "hans" else PALACE_WORD["trad"]
+    readings = PALACE_WORD["pinyin"] if lang == "mandarin" else PALACE_WORD["jyutping"]
+    inside, outside = -RANKS[2] - LINE_W / 2 - LABEL_CLEAR - 0.2, -RANKS[2] + LINE_W / 2 + LABEL_CLEAR + 0.05
+    out = []
+    for ch, rd, sgn in ((chars[0], readings[0], -1), (chars[1], readings[1], 1)):
+        tri = Polygon([(sgn * 23, -RANKS[2]), (0, -RANKS[2]), (0, -RANKS[3])])
+        for k in range(160):
+            cx = sgn * (2.0 + 0.1 * k)
+            c = put(text_poly(ch, font, em), cx, top=inside)
+            r = put(text_poly(rd, FONT_SC, ROM_EM), cx, bottom=outside)
+            g = unary_union([c, r])
+            if tri.contains(c) and g.distance(lines) >= LABEL_CLEAR - 1e-6:
+                out.append(g)
+                break
+        else:
+            return None
+    return unary_union(out)
+
+
+def ink_measure(geom):
+    """How printable a part's ink is, by the palace's raster rule: the share of it narrower than 0.45 mm, and the
+    mm² of gaps narrower than 0.3 mm a mm² of ink."""
+    ink = rasterise(geom, RES)
+    thin = 100 * (1 - opening(ink, 0.45 / 2 / RES).sum() / ink.sum())
+    narrow = ~ink & ~opening(~ink, 0.3 / 2 / RES)
+    lab, n = ndimage.label(narrow)
+    sizes = ndimage.sum(narrow, lab, range(1, n + 1)) * RES ** 2 if n else np.array([0.0])
+    return thin, float(sizes[sizes > 0.05].sum()) / geom.area
+
+
+# every run of text the released river and talk print, by its size: a run a script adds must print as well as the worst
+# the released board prints at that size (the two Noto Sans CJK cuts are one design, regional forms apart)
+def runs_of(river_items, talk):
+    out = {(t, f, e) for items in river_items for t, f, e, _ in items}
+    return out | {(t, *TALK_FONT[k]) for lines in talk.values() for line in lines for t, k in line}
+
+
+RELEASED_RIVER = ([("楚河", FONT_TC, CJK_EM, True), ("Chǔ hé", FONT_SC, RIVER_ROM_EM, False),
+                   ("co2 ho4", FONT_SC, RIVER_ROM_EM, False)],
+                  [("漢界", FONT_TC, CJK_EM, True), ("汉界", FONT_SC, CJK_EM, True),
+                   ("Hàn jiè", FONT_SC, RIVER_ROM_EM, False), ("hon3 gaai3", FONT_SC, RIVER_ROM_EM, False)])
+released_runs = runs_of(RELEASED_RIVER, TALK)
+run_ink = {r: ink_measure(text_poly(*r)) for r in released_runs}
+worst = {}
+for (_t, _f, e), (thin, gaps) in run_ink.items():
+    w = worst.get(e, (0.0, 0.0))
+    worst[e] = (max(w[0], thin), max(w[1], gaps))
+scripts = {}
+for script in SCRIPTS:
+    ra, rb = script_river(script)
+    parts = {"river_a": river(ra, -band_c, 1), "river_b": river(rb, band_c, -1)}
+    t = script_talk(script)
+    parts["talk_a"] = unary_union([strip(t[("a", "left")], "left"), strip(t[("a", "right")], "right")])
+    parts["talk_b"] = affinity.rotate(unary_union([strip(t[("b", "left")], "left"), strip(t[("b", "right")], "right")]),
+                                      180, origin=(0, 0))
+    pa = script_palace(script, PALACE_EM, lines_a)
+    check("palace_label_fits: " + script, pa is not None, "%s at the released %.1f mm" % (script, PALACE_EM))
+    if pa is None:
+        continue
+    parts["palace_a"], parts["palace_b"] = pa, affinity.rotate(pa, 180, origin=(0, 0))
+    for name, s in (("river_a", -1), ("river_b", 1)):
+        b = parts[name].bounds
+        inside = RIVER_BAND[0] <= s * b[1 if s > 0 else 3] and s * b[3 if s > 0 else 1] <= RIVER_BAND[1]
+        check("river_text_in_band: %s %s" % (script, name), inside and abs(b[0]) < 90 and abs(b[2]) < 90,
+              "y %.1f..%.1f, x %.1f..%.1f" % (b[1], b[3], b[0], b[2]))
+    for half, lines in (("a", lines_a), ("b", lines_b)):
+        g, b = parts["talk_" + half], parts["talk_" + half].bounds
+        check("table_talk_in_margins: %s %s" % (script, half), abs(b[0]) <= FX - 0.6 and abs(b[2]) <= FX - 0.6 and
+              max(abs(b[1]), abs(b[3])) <= RANKS[-1] and min(abs(b[1]), abs(b[3])) >= RANKS[0],
+              "x %.1f..%.1f, y %.1f..%.1f" % (b[0], b[2], b[1], b[3]))
+        check("table_talk_clear_of_grid: %s %s" % (script, half), g.distance(lines) >= 0.6,
+              "%.2f mm from the nearest line" % g.distance(lines))
+    for half, lines, sgn in (("a", lines_a, 1), ("b", lines_b, -1)):
+        g = parts["palace_" + half]
+        allowed = unary_union([affinity.scale(front_half, 1, sgn, origin=(0, 0)),
+                               affinity.scale(front_squares, 1, sgn, origin=(0, 0))])
+        check("palace_label_on_palace: %s %s" % (script, half), allowed.buffer(0.01).contains(g),
+              "%.1f x %.1f mm in all" % (g.bounds[2] - g.bounds[0], g.bounds[3] - g.bounds[1]))
+        check("palace_label_clear_of_lines: %s %s" % (script, half), g.distance(lines) >= LABEL_CLEAR - 1e-6,
+              "%.2f mm from the nearest line" % g.distance(lines))
+    chars = PALACE_WORD["simp"] if script == "hans" else PALACE_WORD["trad"]
+    ink = rasterise(unary_union([text_poly(c, SCRIPTS[script][1], PALACE_EM) for c in chars]), RES)
+    thin = 100 * (1 - opening(ink, 0.45 / 2 / RES).sum() / ink.sum())
+    narrow = ~ink & ~opening(~ink, 0.3 / 2 / RES)
+    lab, n = ndimage.label(narrow)
+    sizes = ndimage.sum(narrow, lab, range(1, n + 1)) * RES ** 2 if n else np.array([0.0])
+    gaps = float(sizes[sizes > 0.05].sum())
+    check("palace_label_printable: " + script, thin < 12 and gaps < 5,
+          "%.1f%% of the ink narrower than 0.45 mm, %.1f mm2 of gaps narrower than 0.3 mm" % (thin, gaps))
+    # each run of the river and the talk that the released board doesn't print already prints as well as the worst it
+    # does at that size (within a point of thin ink, and no more narrow gaps for the ink it has)
+    for t, f, e in sorted(runs_of(script_river(script), script_talk(script)) - released_runs):
+        (t0, g0), (t1, g1) = worst[e], ink_measure(text_poly(t, f, e))
+        check("text_printable: %s %s" % (script, t), t1 <= t0 + 1.0 and g1 <= g0 * 1.25 + 0.002,
+              "%s %.1f mm: %.1f%% of the ink under 0.45 mm, %.4f mm2 of gaps under 0.3 mm a mm2 (the released board's "
+              "worst at that size: %.1f%%, %.4f)" % (os.path.basename(f)[:-9], e, t1, g1, t0, g0))
+    # nothing of one part on another's place: the parts are inlays side by side in the face
+    every = list(parts.values()) + [nums_a, nums_b, lines_a, lines_b]
+    crowd = max(a.intersection(b).area for i, a in enumerate(every) for b in every[i + 1:])
+    check("parts_apart: " + script, crowd < 1e-6, "%.6f mm2 shared" % crowd)
+    scripts[script] = parts
+
 # --- storage squares (half A) ------------------------------------------------------------------------------
 # Tray view: looking into the open tray from half A's far edge (u right, v toward the fold). Rows by v.
 ROWS = {
@@ -335,7 +495,8 @@ json.dump({"fillet": FILLET, "field_a": dump(box(-FX, -FY, FX, -SEAM)), "field_b
            "lines_a": dump(lines_a), "lines_b": dump(lines_b), "text_a": dump(text_a),
            "text_b": dump(text_b), "numbers_a": dump(nums_a), "numbers_b": dump(nums_b), "talk_a": dump(talk_a),
            "talk_b": dump(talk_b), "river_a": dump(river_a), "river_b": dump(river_b), "palace_a": dump(palace_a),
-           "palace_b": dump(palace_b), "lineage_a": dump(lineage_a), "cells_a": cells, "checks": checks},
+           "palace_b": dump(palace_b), "lineage_a": dump(lineage_a), "cells_a": cells,
+           "scripts": {s: {k: dump(g) for k, g in parts.items()} for s, parts in scripts.items()}, "checks": checks},
           open(os.path.join(OUT, "face.json"), "w"), ensure_ascii=False)
 
 # preview of the open board's face and of half A's tray floor

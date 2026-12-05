@@ -69,6 +69,59 @@ def test_sheet_parts_are_the_studios():
     assert "data/board-face.svg?v=%s`" % own in tm, "run `just i18n`"
 
 
+@pytest.mark.parametrize("script", fw.SCRIPTS)
+def test_script_sheets_are_the_built_face(script):
+    """Each script's sheet (the board's words in Simplified Mandarin, Traditional Mandarin, Traditional Cantonese) is
+    the one face.json's `scripts` makes, as the released face's is, and try-moves.js names it by its hash as served."""
+    f = face()
+    if "scripts" not in f:
+        pytest.skip("out/board/face.json predates the scripts: run `just art`")
+    sheet = (ROOT / "docs" / "data" / ("board-face-%s.svg" % script)).read_text(encoding="utf-8")
+    fresh = fw.sheet(fw.script_face(f, script), parts=fw.WORDS)
+    recorded = re.search(r'data-source="sha256:([0-9a-f]{64})"', sheet).group(1)
+    if recorded == fw.source_hash(fw.script_face(f, script), fw.WORDS):
+        assert fresh == sheet, "the same face made a different sheet: run `just i18n`"
+    else:
+        gap, where = fw.difference(fresh, sheet, explain=True)
+        assert gap <= 0.05, "out/board/face.json changed since %s's sheet was made (%.3f mm at %s): run `just i18n`" % (
+            script, gap, where)
+    assert re.findall(r'<g id="([a-z]+)">', sheet) == fw.WORDS
+    tm = (ROOT / "docs" / "js" / "try-moves.js").read_text(encoding="utf-8")
+    own = hashlib.sha256(sheet.encode("utf-8")).hexdigest()[:10]
+    assert "data/board-face-%s.svg?v=%s`" % (script, own) in tm, "run `just i18n`"
+
+
+@pytest.mark.parametrize("script", fw.SCRIPTS)
+def test_script_meshes_are_the_built_face(script):
+    """Each script's print meshes (docs/models/script/, src/board_scripts.py) are of face.json's own outlines: each
+    word part's volume is its outline's area through the 1 mm layer, and each half's field is the layer less every part
+    on it, so a face changed without `just board-scripts` fails here, before the 3D boards and the files drift from the
+    2D ones."""
+    f = face()
+    if "scripts" not in f:
+        pytest.skip("out/board/face.json predates the scripts: run `just art`")
+
+    def area(polys):
+        def ring(r):
+            return abs(sum(ax * by - bx * ay for (ax, ay), (bx, by) in zip(r, r[1:] + r[:1]))) / 2
+        return sum(ring(p["coordinates"][0]) - sum(ring(h) for h in p["coordinates"][1:]) for p in polys)
+    data = json.loads((ROOT / "docs" / "models" / "script" / ("%s-board.json" % script)).read_text(encoding="utf-8"))
+    words = fw.script_face(f, script)
+    for part in fw.WORDS:
+        for half in "ab":
+            want = area(words["%s_%s" % (part, half)])
+            got = data["parts"]["%s %s" % (part, half.upper())]["volume_mm3"]
+            assert abs(got - want) < 0.01 * want + 0.2, "%s %s %s: %.2f mm3 shipped, %.2f in face.json: run `just " \
+                "board-scripts`" % (script, part, half, got, want)
+    for half in "ab":
+        layer = 210.0 * (115.5 - 0.2)
+        rest = sum(area(f["%s_%s" % (p, half)]) for p in ("lines", "numbers")) + sum(
+            area(words["%s_%s" % (p, half)]) for p in fw.WORDS)
+        got = data["parts"]["field %s" % half.upper()]["volume_mm3"]
+        assert abs(got - (layer - rest)) < 2.0, "%s field %s: %.1f mm3, %.1f expected" % (
+            script, half, got, layer - rest)
+
+
 TOPS = (ROOT / "docs" / "data" / "tops.svg").read_text(encoding="utf-8")
 
 

@@ -31,8 +31,8 @@
 <link rel="stylesheet" href="css/site.css?v=08c9f027ec">
 <link rel="stylesheet" href="css/materials.css?v=9aa31fc724">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="stylesheet" href="css/build.css?v=5ba1e83ade">
-<script type="module" src="js/bar.js?v=c870b8ccd3"></script>
+<link rel="stylesheet" href="css/build.css?v=1d4debc641">
+<script type="module" src="js/bar.js?v=ae8faef366"></script>
 </head>
 <body>
 <!-- forms: src/i18n.py writes the ancient forms this page draws here, from docs/data/forms.svg --><svg id="xq-forms" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs></defs></svg><!-- /forms -->
@@ -81,7 +81,7 @@
       <p><b>Thirty-two wells</b>, one for each piece. On the floor of each, its character grows up, from its oldest known form to the brush.</p></li>
     <li><button type="button" class="loupe bc-lp" data-view="board-lid-guide" style="--lx:30%;--ly:40%;--lz:3"><img src="img/board-lid-guide.jpg" alt="The move guide inside the lid" loading="lazy" data-render="board-lid-guide"></button>
       <p><b>Every move drawn as a picture</b> inside the lid, each piece shown by its own top.</p></li>
-    <li><button type="button" class="loupe bc-lp" data-view="board-closed" style="--lx:40%;--ly:58%;--lz:3.4"><img src="img/board-closed.jpg" alt="The case shut, its hinge along one edge" loading="lazy" data-render="board-closed"></button>
+    <li><button type="button" class="loupe bc-lp" data-view="board-closed" style="--lx:40%;--ly:58%;--lz:3.4"><img src="img/board-closed.jpg" alt="The case shut, its hinge along one edge" loading="lazy" data-render="board-closed" data-stand="board-shut" data-face data-topless></button>
       <p><b>A hinge printed in place.</b> Cone pins turn in cone sockets, so it needs no supports and no screws. Opened out, it stops just past flat and never folds backwards.</p></li>
   </ul>
   <ul class="bc-more">
@@ -96,16 +96,16 @@
     <li><span class="loupe"><img src="img/anatomy/top.jpg" alt="Oracle-bone 車 on a black top" loading="lazy" data-render="anatomy-top" data-stand="anatomy-top"></span><p><b class="t">On top, an ancient form</b><span class="t"><span class="term" data-term="oracle-bone">Oracle bone</span>, <span class="term" data-term="bronze-script">bronze</span> or <span class="term" data-term="seal-script">seal script</span>, traced from attested forms.</span></p></li>
     <li><figure class="loupe pt-loop"><video muted loop playsinline preload="none" data-loop data-poster="img/anatomy/side.jpg" aria-label="The black chariot turning: 车 jū and 車 geoi1 on its rim" data-render="anatomy-side" data-stand="anatomy-side"><source src="media/anatomy-side.webm" type="video/webm"><source src="media/anatomy-side.mp4" type="video/mp4"></video></figure><p><b class="t">Round the rim, two scripts and two languages</b><span class="t"><span class="term" data-term="simplified">Simplified</span> with <span class="term" data-term="pinyin">pinyin</span>, <span class="term" data-term="traditional">traditional</span> with <span class="term" data-term="jyutping">Jyutping</span>.</span></p></li>
     <li><span class="loupe"><img src="img/anatomy/bottom.jpg" alt="The underside of the black chariot: 前車之鑑" loading="lazy" data-render="anatomy-bottom"></span><p><b class="t">Underneath, a saying</b><span class="t">Four characters round the center, like a cash coin.</span></p></li>
-    <li><span class="loupe"><img src="img/anatomy/board.jpg" alt="A palace on the board: 九宫 with its readings, and the file numbers behind it" loading="lazy" data-render="anatomy-board"></span><p><b class="t">On the board, numbers and table talk</b><span class="t">The files are counted 一 to 九, each <span class="term" data-term="palace">palace</span> carries its name, and the margins hold the words players say.</span></p></li>
+    <li><span class="loupe"><img src="img/anatomy/board.jpg" alt="A palace on the board: 九宫 with its readings, and the file numbers behind it" loading="lazy" data-render="anatomy-board" data-stand="anatomy-board" data-face data-topless></span><p><b class="t">On the board, numbers and table talk</b><span class="t">The files are counted 一 to 九, each <span class="term" data-term="palace">palace</span> carries its name, and the margins hold the words players say.</span></p></li>
   </ul>
 
   <!-- every still of the set, for the viewer: a close look opens its own, and the viewer steps through them all. Out of
        sight; with a design of the reader's it stands at the chapter's foot, a pixel square, so js/renders.js recolors
        its stills as the chapter nears, as it does every picture -->
   <ul class="stills" id="gallery" aria-hidden="true">
-    <li data-view="board-closed"><img src="img/board-closed.jpg" alt="The case shut" loading="lazy" data-render="board-closed"><p>Shut, with the whole army inside</p></li>
+    <li data-view="board-closed"><img src="img/board-closed.jpg" alt="The case shut" loading="lazy" data-render="board-closed" data-stand="board-shut" data-face data-topless><p>Shut, with the whole army inside</p></li>
     <li data-view="board-open"><img src="img/board-open.jpg" alt="The case open with the pieces in their wells" loading="lazy" data-render="board-open" data-stand="board-open"><p>Open, every piece in its well</p></li>
-    <li data-view="board-play"><img src="img/board-play.jpg" alt="The board set up for a game" loading="lazy" data-render="board-play" data-stand="board-play"><p>Set up for a game</p></li>
+    <li data-view="board-play"><img src="img/board-play.jpg" alt="The board set up for a game" loading="lazy" data-render="board-play" data-stand="board-play" data-face><p>Set up for a game</p></li>
     <li data-view="board-tray-lineage"><img src="img/board-tray-lineage.jpg" alt="The lineage on the well floors" loading="lazy" data-render="board-tray-lineage" data-stand="board-tray-lineage"><p>Each well shows where its character came from</p></li>
     <li data-view="board-lid-guide"><img src="img/board-lid-guide.jpg" alt="The move guide inside the lid" loading="lazy" data-render="board-lid-guide"><p>The move guide inside the lid</p></li>
     <li data-view="pieces-tops"><img src="img/pieces-tops.jpg" alt="All fourteen tops" loading="lazy" data-render="pieces-tops" data-stand="pieces-tops"><p>Fourteen tops in ancient script</p></li>
@@ -113,8 +113,8 @@
   </ul>
 
   <div class="bc-loops">
-    <figure class="obj"><div class="obj lp-obj" data-shot="flyover" role="img" aria-label="A flyover of the board set up for a game"><div class="poster flyover"><i></i><img src="img/obj/flyover.webp" data-sets="bronze seal modern" alt="" loading="lazy" width="1200" height="675" data-render="obj-flyover"></div></div><figcaption>Set up for a game.</figcaption></figure>
-    <figure class="obj"><div class="obj lp-obj" data-shot="assemble" role="img" aria-label="All 32 pieces settling onto the board, rank by rank"><div class="poster assemble"><i></i><img src="img/obj/assemble.webp" data-sets="bronze seal modern" alt="" loading="lazy" width="1200" height="675" data-render="obj-assemble"></div></div><figcaption>All 32 pieces settle onto the board, rank by rank.</figcaption></figure>
+    <figure class="obj"><div class="obj lp-obj" data-shot="flyover" role="img" aria-label="A flyover of the board set up for a game"><div class="poster flyover"><i></i><img src="img/obj/flyover.webp" data-sets="bronze seal modern" alt="" loading="lazy" width="1200" height="675" data-render="obj-flyover" data-stand="loop-flyover" data-face></div></div><figcaption>Set up for a game.</figcaption></figure>
+    <figure class="obj"><div class="obj lp-obj" data-shot="assemble" role="img" aria-label="All 32 pieces settling onto the board, rank by rank"><div class="poster assemble"><i></i><img src="img/obj/assemble.webp" data-sets="bronze seal modern" alt="" loading="lazy" width="1200" height="675" data-render="obj-assemble" data-stand="loop-assemble" data-face></div></div><figcaption>All 32 pieces settle onto the board, rank by rank.</figcaption></figure>
   </div>
 
 </div></section>
@@ -188,10 +188,10 @@ frames.forEach(f => made.observe(f.querySelector("img"), { attributes: true, att
 
 }
 </script>
-<script type="module" src="js/story.js?v=d4a4fe3186"></script>
+<script type="module" src="js/story.js?v=25e7fda0ba"></script>
 <script src="js/rail.js?v=406497178b" defer></script>
-<script src="js/terms.js?v=0dd4747cdd" defer></script>
-<script type="module" src="js/charcard.js?v=a119cce5a1"></script>
-<script type="module" src="js/build.js?v=596b948322"></script>
+<script src="js/terms.js?v=b8ce8a8b34" defer></script>
+<script type="module" src="js/charcard.js?v=8eedcb9df0"></script>
+<script type="module" src="js/build.js?v=86ae849f1a"></script>
 </body>
 </html>

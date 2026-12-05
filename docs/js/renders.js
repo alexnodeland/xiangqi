@@ -11,8 +11,8 @@
 // (nothing downloads or plays), and a live loop (js/loops.js) takes over from it in the reader's colors.
 // "Show the original" (the note beside the pictures), or no design, puts every original back, the videos with them. Loaded by js/terms.js, only with a design of the
 // reader's own, or for every visitor once RENDERS_FOR_ALL there is true.
-import { load, materials, parse, start as designStart, state } from "./design.js?v=173ad6c317";
-import { inSet, readerSet } from "./saved.js?v=894c2ce2c0";
+import { load, materials, parse, start as designStart, state } from "./design.js?v=d923e2393d";
+import { inSet, readerScript, readerSet } from "./saved.js?v=98dd680ec6";
 
 const ROOT = document.documentElement.dataset.root || "";
 const CACHE = "xq-renders-2";  // (2: a hot shot exposed and seen as the site's objects are: exposure() below)
@@ -280,7 +280,7 @@ const loopsShown = new Map();  // video -> {poster, dataPoster, controls, url}
 export const LIVE = new Set(["anatomy-side"]);
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let loops = null;
-const liveLoops = () => loops || (loops = import("./loops.js?v=d6eea54c7a").catch(e => { loops = null; throw e; }));  // not kept if it fails
+const liveLoops = () => loops || (loops = import("./loops.js?v=ada093a2db").catch(e => { loops = null; throw e; }));  // not kept if it fails
 
 function still(v, url) {
   let s = loopsShown.get(v);
@@ -338,10 +338,14 @@ const manifests = new Map();
 const manifest = shot => manifests.get(shot) || manifests.set(shot, get(DIR(shot) + "manifest.json").then(r => r.json())
   .catch(e => { manifests.delete(shot); throw e; })).get(shot);  // a failure isn't kept: the next design tries again
 
+// a still with a top in sight, for a reader whose design picks another set (or its board's face, data-face, for one whose
+// design picks a script other than mixed): js/standins.js draws it again in that set and script (unless it couldn't:
+// then it is recolored here as it is)
+const standing = el => !!el.dataset.stand && !("ownTops" in el.dataset) &&
+  ((readerSet() !== "oldest" && !("topless" in el.dataset) && !("sets" in el.dataset)) ||
+  (readerScript() !== "mixed" && "face" in el.dataset));
 async function one(el, key, mats, off) {
-  // a still with a top in sight, for a reader whose design picks another set: js/standins.js draws it again in that set
-  // (unless it couldn't: then it is recolored here as it is)
-  if (el.dataset.stand && readerSet() !== "oldest" && !("ownTops" in el.dataset)) return;
+  if (standing(el)) return;
   const shot = el.dataset.render, my = seq, now = readerSet();
   const set = now !== "oldest" && (el.dataset.sets || "").split(" ").includes(now) ? now : null;
   // cached by the design (and the set on its tops, for a still drawn in it) and by the passes' own version (their size),
@@ -355,7 +359,7 @@ async function one(el, key, mats, off) {
     blob = await serial(() => composite(shot, mats, off, set));
     if (cache) cache.put(name, new Response(blob, { headers: { "content-type": "image/png" } })).catch(() => {});
   }
-  if (my !== seq || (el.dataset.stand && readerSet() !== "oldest" && !("ownTops" in el.dataset))) return;  // (a stand-in's now)
+  if (my !== seq || standing(el)) return;  // (a stand-in's now)
   const url = URL.createObjectURL(blob);
   note();
   if (el.tagName === "VIDEO") {

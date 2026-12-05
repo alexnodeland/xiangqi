@@ -13,9 +13,10 @@
 // scrolls, crossfading; only the first loads with the page, the others as they near. With reduced motion, the stills
 // only. On a connection that saves data or is slow (2G, 3G), the stills too; three.js and the models (about 3 MB)
 // load only on a fast one, once the page is idle, and the live set fades in over the still of the state it opens on.
-// The live set is in the reader's design: its colors, the inscriptions it leaves off, and the characters on its tops
-// (js/piece.js readerSet(), js/tops3d.js), and is built again whenever any of them changes.
-import { inSet, onChange, readerSet, wanted } from "./saved.js?v=894c2ce2c0";
+// The live set is in the reader's design: its colors, the inscriptions it leaves off, the characters on its tops
+// (js/piece.js readerSet(), js/tops3d.js) and the script on the board's face (js/saved.js readerScript(),
+// js/script3d.js), and is built again whenever any of them changes.
+import { inSet, onChange, readerScript, readerSet, wanted } from "./saved.js?v=98dd680ec6";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const conn = navigator.connection;
@@ -485,7 +486,7 @@ const hand = (() => {
 // slots, the first theme's without one. The themes the Design chapter passes through are the studio's own
 // (js/saved.js reads the store, for every page)
 let started = null;
-const design = () => import("./design.js?v=173ad6c317");
+const design = () => import("./design.js?v=d923e2393d");
 const begin = () => started || (started = design().then(D => D.start().then(() => D)));
 if (wanted()) begin().catch(() => {});
 else {  // a design made in the studio in another tab, while this page is open
@@ -496,11 +497,11 @@ async function look() {
   await D.load();
   const { studio, catalogue } = D.state;
   const theme = th => ({ colours: Object.fromEntries(["board", "red", "black"].map(g => [g, [...th[g]]])), off: new Set() });
-  const sweep = studio.themes.slice(1).map(th => D.materials(theme(th), catalogue)), tops = readerSet();
+  const sweep = studio.themes.slice(1).map(th => D.materials(theme(th), catalogue)), tops = readerSet(), script = readerScript();
   // the design's colors where they differ from the first theme's, and its inscriptions left off either way
   const first = () => D.materials(theme(studio.themes[0]), catalogue);
-  if (D.state.applied && D.state.design) return { mats: D.state.materials || first(), off: D.state.design.off, studio, sweep, tops };
-  return { mats: first(), off: new Set(), studio, sweep, tops };
+  if (D.state.applied && D.state.design) return { mats: D.state.materials || first(), off: D.state.design.off, studio, sweep, script, tops };
+  return { mats: first(), off: new Set(), studio, sweep, script, tops };
 }
 // the page's shade, as the set's shadow takes it: read off a probe (a custom property resolves only where it's used)
 function shadeOf(el) {
@@ -520,16 +521,16 @@ async function build() {
   const my = gen, mine = designs;
   const ROOT = document.documentElement.dataset.root || "";
   cells = cells || fetch(ROOT + "renders/fold/cells.json").then(r => r.json());
-  const [{ stand, SWEEP }, L, c] = await Promise.all([import("./loops.js?v=d6eea54c7a"), look(), cells]);
+  const [{ stand, SWEEP }, L, c] = await Promise.all([import("./loops.js?v=ada093a2db"), look(), cells]);
   if (my !== gen) return;
   // while the set wears the studio's other colorways, from the first wipe out of the reader's own to the last back in
   sweepSpan = [SWEEP[0] + SWEEP[1] * SWEEP[2], SWEEP[0] + SWEEP[1] * (L.sweep.length + 1)];
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
-  const l = await stand(canvas, { shot: "story", mats: L.mats, off: L.off, studio: L.studio, cells: c, sweep: L.sweep, shade: shadeOf(stage), tops: L.tops });
+  const l = await stand(canvas, { shot: "story", mats: L.mats, off: L.off, studio: L.studio, cells: c, sweep: L.sweep, shade: shadeOf(stage), script: L.script, tops: L.tops });
   if (my !== gen) { l.dispose(); return; }
   live = { l, canvas, at: null, k: 1, tops: L.tops };
-  Object.assign(canvas.dataset, { tops: l.tops.set, swapped: l.tops.swapped });  // what src/design_check.py reads
+  Object.assign(canvas.dataset, { tops: l.tops.set, swapped: l.tops.swapped, script: l.script.script, scripted: l.script.swapped });  // what src/design_check.py reads
   if (mine !== designs) { letGo(); return build(); }
   // drawn at its box's size, or at its grown size while a phone's close has grown it (k), so it is as sharp there
   live.fit = (k = live.k) => {
@@ -621,9 +622,10 @@ if (stage) {
   const vis = new Map(objs.map(el => [el, 0]));
   // a stand-in drawn in the page's colors (no image: the Build page's explode) already wears the reader's design
   // (a still js/renders.js recolors, data-render, is in the reader's design too, from its passes)
-  // (none for a set of tops other than the oldest, which only the live object shows: js/piece.js, js/tops3d.js)
+  // (none for a set of tops other than the oldest, or a script on the board's face other than mixed, which only the
+  // live object shows: js/piece.js, js/tops3d.js, js/script3d.js)
   const designed = el => ((wanted() && !!el.querySelector(".poster img:not([data-render])")) ||
-    (readerSet() !== "oldest" && !!el.querySelector(".poster img")));
+    ((readerSet() !== "oldest" || readerScript() !== "mixed") && !!el.querySelector(".poster img")));
   // what moves by itself, and what the reader has asked to (its button played: an xq:hold that lets go)
   const auto = el => (!slow() && !reduced) || designed(el);
   const asked = new Set();
@@ -646,18 +648,18 @@ if (stage) {
     const fold = el.dataset.shot === "fold";  // its pieces in their wells (the cells), as the story's
     if (fold) cells = cells || fetch((document.documentElement.dataset.root || "") + "renders/fold/cells.json").then(r => r.json())
       .catch(e => { cells = null; throw e; });
-    const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=d6eea54c7a"), look(), fold ? cells : null]);
+    const [{ stand }, L, c] = await Promise.all([import("./loops.js?v=ada093a2db"), look(), fold ? cells : null]);
     if (my !== tok) return;
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");
-    const l = await stand(canvas, { shot: el.dataset.shot, mats: L.mats, off: L.off, studio: L.studio, cells: c, shade: shadeOf(el), tops: L.tops });
+    const l = await stand(canvas, { shot: el.dataset.shot, mats: L.mats, off: L.off, studio: L.studio, cells: c, shade: shadeOf(el), script: L.script, tops: L.tops });
     if (my !== tok) { l.dispose(); return; }
     el.append(canvas);
     const fit = () => l.size(Math.max(1, el.clientWidth), Math.max(1, el.clientHeight));
     const ro = new ResizeObserver(fit); ro.observe(el); fit();
     const ac = new AbortController();
     made = { el, l, canvas, ro, ac, tops: L.tops };
-    Object.assign(canvas.dataset, { tops: l.tops.set, swapped: l.tops.swapped });  // what src/design_check.py reads
+    Object.assign(canvas.dataset, { tops: l.tops.set, swapped: l.tops.swapped, script: l.script.script, scripted: l.script.swapped });  // what src/design_check.py reads
     if (mine !== designs) { again(); return; }  // a design that came while it was built: again, in that one
     let f = KEYS[el.dataset.shot] || 1, f0 = f, t0 = null;
     l.frame(f); leaders(el, l);

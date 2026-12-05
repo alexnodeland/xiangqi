@@ -14,13 +14,14 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import * as D from "./design.js?v=173ad6c317";
-import { onChange, read, topsOf } from "./saved.js?v=894c2ce2c0";
-import { icon, MM } from "./piece.js?v=23684cc1ed";
+import * as D from "./design.js?v=d923e2393d";
+import { onChange, read, scriptOf, topsOf } from "./saved.js?v=98dd680ec6";
+import { icon, MM } from "./piece.js?v=2def51342b";
 import * as TS from "./tops.js?v=3d71b2372b";
 import * as T3 from "./tops3d.js?v=42284e8cda";
+import * as S3 from "./script3d.js?v=30ea38ce62";
 import { slow } from "./line.js?v=afafc6799c";
-import * as Mine from "./mydesigns.js?v=6fefe80f44";
+import * as Mine from "./mydesigns.js?v=d700705c9d";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // the Chinese pages live one directory down and carry their strings (src/i18n.py), as for js/viewer.js
@@ -67,8 +68,10 @@ const LINE_SAYS = {
 // --- data and the design --------------------------------------------------------------------------------------
 let studio = null, lines = [], setData = null, catalogue = null;
 const byCode = new Map();
-let design = null;  // { colours: { board: [slot 1, 2, 3], red: [...], black: [...] }, off: Set of feature ids, tops: a set }
+let design = null;  // { colours: { board: [slot 1, 2, 3], red: [...], black: [...] }, off: Set of feature ids, tops: a set,
+//                    script: the board's (js/facescript.js) }
 const topsSet = () => (design && design.tops) || TS.DEFAULT;  // the set on the tops (js/tops.js)
+const scriptNow = () => (design && design.script) || "mixed";  // the script of the board's words (js/facescript.js)
 let view = "board";
 const lastOf = { red: "red-general", black: "black-general" };
 let lastSide = "red";
@@ -95,6 +98,7 @@ function encode() {
   const off = featureIds().filter(id => design.off.has(id));
   if (off.length) p.set("off", off.join("."));
   if (design.tops !== TS.DEFAULT) p.set("tops", design.tops);  // the oldest set writes nothing: links stay as they were
+  if (scriptNow() !== "mixed") p.set("script", scriptNow());  // nor does mixed, the released board's script
   p.set("view", view);
   return p.toString();
 }
@@ -111,7 +115,7 @@ function decode(str) {
   }
   const ids = featureIds();
   const off = new Set((p.get("off") || "").split(".").filter(id => ids.includes(id)));
-  return { colours, off, tops: topsOf(str), view: isView(p.get("view")) ? p.get("view") : null };
+  return { colours, off, tops: topsOf(str), script: scriptOf(str), view: isView(p.get("view")) ? p.get("view") : null };
 }
 
 // The page wears the design being made: the look design.js resolves for it (its 2D roles and, from the theme engine,
@@ -466,6 +470,7 @@ function paint() {
     root.setProperty(`--sd-${g}-${i + 1}`, shown(c));
   });
   posterEl.querySelectorAll("[data-feature]").forEach(u => u.classList.toggle("off", design.off.has(u.dataset.feature)));
+  posterWords();
   dirty = true;
 }
 const roles = new Map();
@@ -491,7 +496,26 @@ function dress(root) {
     o.material = mats[r.group + (r.feature && design.off.has(r.feature.id) ? r.feature.off : r.slot)];
   });
   retop(root);
+  rescript(root);
   dirty = true;
+}
+
+// --- the script of the board's words: the river, the palace and the talk of the script chosen (js/script3d.js, which
+// Play's 3D board and the set standing on the other pages share), the field around them with them; mixed, the released
+// board's, fetches nothing
+function rescript(root) {
+  if (!studio || !design) return;
+  const s = scriptNow();
+  S3.prepare(s, studio).then(apply => {
+    if (scriptNow() !== s) return;
+    if (apply(root)) dirty = true;
+    // what the stage's board wears now, for the checks (src/design_check.py): its script, and how many of its parts
+    if (board) {
+      let n = 0;
+      board.traverse(o => { if (o.isMesh && /^board-(field|river|palace|talk)-[AB]$/.test(o.name) && S3.scriptOfMesh(o) === (s === "mixed" ? null : s)) n++; });
+      Object.assign(stageEl.dataset, { script: s, scripted: n });
+    }
+  }).catch(() => {});
 }
 
 // --- the characters on the tops: the set chosen (js/tops.js), its forms fetched only once a piece shown needs one -----
@@ -667,6 +691,19 @@ function drawPoster() {
   }
   posterEl.innerHTML = posterBoard;
   if (design) posterEl.querySelectorAll("[data-feature]").forEach(u => u.classList.toggle("off", design.off.has(u.dataset.feature)));
+  posterWords();
+}
+// the poster's words in the script chosen: the script's own sheet (data/board-face-<id>.svg, its hash in studio.json),
+// the released face's for mixed, as every 2D board takes them (try-moves.js faceHref())
+const WORDS = ["river", "palace", "talk"];
+function posterWords() {
+  const s = scriptNow(), v = studio && studio.scripts && studio.scripts.sheets && studio.scripts.sheets[s];
+  posterEl.querySelectorAll("use").forEach(u => {
+    const part = u.getAttribute("class").split(" ")[0];
+    if (!WORDS.includes(part)) return;
+    const href = s === "mixed" ? `${ROOT}data/board-face.svg#${part}` : `${ROOT}data/board-face-${s}.svg${v ? "?v=" + v : ""}#${part}`;
+    if (u.getAttribute("href") !== href) u.setAttribute("href", href);
+  });
 }
 
 // --- the controls under the stage ---------------------------------------------------------------------------------
@@ -987,6 +1024,21 @@ function showTops(always = false) {
   show(lastOf[lastSide]);
 }
 
+// --- the script of the board's words: one radio group, as the tops' ------------------------------------------------------
+const scriptRadios = [...document.querySelectorAll('input[name="script"]')];
+function scriptShown() {
+  scriptRadios.forEach(r => { r.checked = r.value === scriptNow(); });
+  posterWords();
+}
+scriptRadios.forEach(r => r.addEventListener("change", () => {
+  if (!r.checked || !design) return;
+  design.script = scriptOf("d=1&script=" + r.value);
+  scriptShown();
+  dress(scene);
+  save();
+  reveal(studio.features.find(f => f.id === "river"));
+}));
+
 // a feature's checkbox, and bringing what it changes into view
 document.querySelectorAll("input[data-feature]").forEach(box => box.addEventListener("change", () => {
   const f = studio.features.find(x => x.id === box.dataset.feature);
@@ -999,6 +1051,7 @@ document.querySelectorAll("[data-see]").forEach(b => b.addEventListener("click",
   const f = studio.features.find(x => x.id === b.dataset.see);
   if (f) reveal(f, true);
   else if (b.dataset.see === "tops") showTops(true);
+  else if (b.dataset.see === "script") reveal(studio.features.find(x => x.id === "river"), true);
   if (studioEl.classList.contains("docked")) return;
   if (stageEl.getBoundingClientRect().bottom < 0) $("dockspace").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
 }));
@@ -1075,10 +1128,11 @@ function changed({ quiet = false } = {}) {
   if (!quiet) save();
 }
 function apply(d) {
-  design = { colours: d.colours, off: d.off, tops: TS.setOf(d.tops) };
+  design = { colours: d.colours, off: d.off, tops: TS.setOf(d.tops), script: d.script || "mixed" };
   follow();
   document.querySelectorAll("input[data-feature]").forEach(b => { b.checked = !design.off.has(b.dataset.feature); });
   topsShown();
+  scriptShown();
   paint();
   dress(scene);
   slots();

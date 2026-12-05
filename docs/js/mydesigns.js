@@ -14,8 +14,8 @@
 // - A link that is one of the reader's shows that one; any other shows as Custom, with Save to My designs.
 // The model is pure and tested in node (tests/mydesigns.test.mjs); start() is the Design page's list, beside the link
 // line under the stage; the look chip (js/bar.js) lists the same designs among the colorways.
-import * as D from "./design.js?v=173ad6c317";
-import { MAX_DESIGNS, NAME_MAX, cleanName, designs, keyOf, onChange, onDesigns, read, topsOf } from "./saved.js?v=894c2ce2c0";
+import * as D from "./design.js?v=d923e2393d";
+import { MAX_DESIGNS, NAME_MAX, cleanName, designs, keyOf, onChange, onDesigns, read, topsOf } from "./saved.js?v=98dd680ec6";
 export { MAX_DESIGNS, NAME_MAX, cleanName, designs };
 
 // --- the model --------------------------------------------------------------------------------------------------------
@@ -89,7 +89,7 @@ export function remove(s, id) {
   return { state: { ...s, on: next.id, list }, text: next.text };
 }
 /** A new design (Alex, 2026-12-04: "Just make a new design you can just use a plus"): the studio's first theme, every
- * inscription on, the oldest tops, as the set was released. */
+ * inscription on, the oldest tops, the board's words in mixed script, as the set was released. */
 export const fresh = studio => D.withTheme(null, studio.themes[0]);
 /** A design arriving by a link (or a cog's, js/bar.js: `id` the entry it names, or "custom"): when it is one of the
  * reader's (its view aside), that one; else none, Custom. The reader's designs keep what they were. */
@@ -97,10 +97,11 @@ export function arrive(s, text, id = null) {
   const k = keyOf(text), hit = s.list.find(e => e.id === id && e.text === k) || s.list.find(e => e.text === k);
   return { ...s, on: hit ? hit.id : null };
 }
-/** Whether a design is exactly one of the studio's themes: its colors, nothing left off, the oldest tops. */
+/** Whether a design is exactly one of the studio's themes: its colors, nothing left off, the oldest tops, the board in
+ * the released board's mixed script. */
 export function exact(text, studio, catalogue) {
   const d = D.parse(text, studio, catalogue);
-  return !!d && D.themeOf(d, studio) !== null && !d.off.size && topsOf(text) === "oldest";
+  return !!d && D.themeOf(d, studio) !== null && !d.off.size && topsOf(text) === "oldest" && d.script === "mixed";
 }
 /** The list as the site shows it: before it is kept, the reader's one design (designs()' "1") only when it is their own,
  * not just a theme (the studio saves its first theme the moment it opens). */

@@ -6,8 +6,8 @@
 // (play.js) and the lessons (lessons-ui.js).
 // Every sentence and name this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json
 // "js" (tests/moves.test.mjs checks every one).
-import { MM, PIECE, TOPS, icon, piece, rim, topId } from "./piece.js?v=23684cc1ed";
-import { LOOK_PREV, cachedLook, onChange, read, wanted } from "./saved.js?v=894c2ce2c0";
+import { MM, PIECE, TOPS, icon, piece, rim, topId } from "./piece.js?v=2def51342b";
+import { LOOK_PREV, cachedLook, onChange, read, wanted } from "./saved.js?v=98dd680ec6";
 
 export const ROOT = document.documentElement.dataset.root || "";
 export const LANG = window.XQ_LANG || "en", EN = LANG === "en";
@@ -45,7 +45,7 @@ export function lookNow(storage, root, win) {
 // whether a saved design needs design.js (js/saved.js: any but one whose cached look is the site's own; the studio saves
 // its first theme the moment it opens, so a reader who has only looked at the studio loads nothing more)
 export { wanted };
-const withDesign = () => import("./design.js?v=173ad6c317").then(m => m.start()).catch(() => {});
+const withDesign = () => import("./design.js?v=d923e2393d").then(m => m.start()).catch(() => {});
 if (wanted()) {
   lookNow(undefined, document.documentElement, window);
   withDesign();
@@ -146,6 +146,23 @@ export const pct = (x, y) => ({ left: (x - VIEW.x) / VIEW.w * 100, top: (y - VIE
 // same ids), and the sheet that holds them; src/i18n.py stamps its address with its contents' hash
 export const FACE = ["lines", "river", "palace", "numbers", "talk"];
 export const SHEET = `${ROOT}data/board-face.svg?v=e5fac314af`;
+// The face's words in the reader's script (Alex, 2026-12-04: "choose traditional or simplified modern Chinese script";
+// data/studio.json scripts): the river, the palace and the talk come from the script's own sheet (data/board-face-
+// <id>.svg, src/face_web.py, the parts src/boardface.py lays out in that script), every other part from the released
+// face's. The script is the design's (js/design.js resolve(): the root's xq-script-<id>, which each page's head script
+// paints from the cached look before the first board is drawn); without one, or under "Show the original", mixed, the
+// released board's. A sheet is fetched only once a board is drawn in its script.
+export const WORDS = ["river", "palace", "talk"];
+export const SCRIPT_SHEETS = { hans: `${ROOT}data/board-face-hans.svg?v=d2778c2d98`, hant: `${ROOT}data/board-face-hant.svg?v=eccc9a3e36`,
+  yue: `${ROOT}data/board-face-yue.svg?v=8b6cc090db` };
+const SCRIPT_CLS = /(?:^|\s)xq-script-(hans|hant|yue)(?=\s|$)/;
+/** The script the boards on this page are drawn in: the root's xq-script-<id>, or mixed. */
+export const scriptNow = (root = typeof document !== "undefined" && document.documentElement) => {
+  const m = root && SCRIPT_CLS.exec(root.className || "");
+  return m ? m[1] : "mixed";
+};
+/** A face part's address in a script: the script's sheet for its words, the released face's for the rest. */
+export const faceHref = (part, script = scriptNow()) => `${WORDS.includes(part) && SCRIPT_SHEETS[script] ? SCRIPT_SHEETS[script] : SHEET}#${part}`;
 // a piece as printed, on a board and standing alone (piece.js)
 export { MM, PIECE, TOPS, icon, piece, rim, topId };
 /**
@@ -155,11 +172,58 @@ export { MM, PIECE, TOPS, icon, piece, rim, topId };
  */
 export const grid = (...args) => {
   const turned = args.includes(true);  // (a clip path's id first, as boards once took, is still accepted and ignored)
-  const k = MM / 100, face = ["field", ...FACE].map(f => `<use class="${f}" href="${SHEET}#${f}"/>`).join("");
+  const k = MM / 100, script = scriptNow(), face = ["field", ...FACE].map(f => `<use class="${f}" href="${faceHref(f, script)}"/>`).join("");
   return `<rect class="body" x="${VIEW.x}" y="${VIEW.y}" width="${VIEW.w}" height="${VIEW.h}" rx="${0.8 * MM}"/>
 <g class="face"${turned ? ' transform="rotate(180 460 568)"' : ""}><g transform="matrix(${k} 0 0 ${-k} 460 568)">${face}</g></g>
 <g class="under"></g><g class="pcs"></g><g class="over"></g>`;
 };
+// Every board's words follow the script when the design changes (here, in another tab, "Show the original"): design.js
+// paints the root's class, and each board's river, palace and talk turn to the new script's sheet in place, so nothing
+// is drawn again and a game keeps its state. The new sheet is read first (a hidden word, measured until it is drawn),
+// so no board shows its face without words between two scripts; then every board turns at once, and "xqscript:change"
+// (detail: {script}) tells what is drawn live.
+let shown = scriptNow();
+const sheetsIn = new Map();
+function preloadFace(script) {
+  if (script === "mixed" || !SCRIPT_SHEETS[script]) return Promise.resolve();
+  if (!sheetsIn.has(script)) {
+    sheetsIn.set(script, new Promise(ok => {
+      const box = document.createElementNS(SVG, "svg"), u = document.createElementNS(SVG, "use");
+      box.setAttribute("aria-hidden", "true");
+      box.setAttribute("style", "position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;pointer-events:none");
+      u.setAttribute("href", faceHref("river", script));
+      box.append(u);
+      document.body.append(box);
+      const t0 = Date.now();
+      const look = () => {
+        let w = 0;
+        try { w = u.getBBox().width; } catch (e) { /* not drawn yet */ }
+        if (w > 0 || Date.now() - t0 > 4000) { box.remove(); ok(); } else if (document.hidden) setTimeout(look, 50); else requestAnimationFrame(look);
+      };
+      look();
+    }));
+  }
+  return sheetsIn.get(script);
+}
+/** Turn every board's words under root to `script` (each use.river, use.palace and use.talk of a face). */
+export function turnFace(script, root = document) {
+  for (const u of root.querySelectorAll(".face use.river, .face use.palace, .face use.talk")) {
+    const part = u.getAttribute("class").split(" ")[0], next = faceHref(part, script);
+    if (u.getAttribute("href") !== next) u.setAttribute("href", next);
+  }
+}
+if (typeof MutationObserver !== "undefined" && typeof document !== "undefined") {
+  new MutationObserver(() => {
+    const script = scriptNow();
+    if (script === shown) return;
+    shown = script;
+    preloadFace(script).then(() => {
+      if (shown !== script) return;
+      turnFace(script);
+      dispatchEvent(new CustomEvent("xqscript:change", { detail: { script } }));
+    });
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+}
 // the lid's symbols: a ring where it can go, a cross where it can't, a square round a piece in the way, a ring round
 // a piece it can capture, and the piece itself on a bronze disc
 const at = (x, y) => `transform="translate(${X(x)} ${Y(y)})"`;

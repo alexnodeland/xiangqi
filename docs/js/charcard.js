@@ -6,7 +6,7 @@
 // marks its own with hook()), and it owns the well floor's drawing, which Learn's piece cards use too (floor(), grow(),
 // stopsOf(), lineage()). The card is a popover: its ×, Escape and a tap elsewhere close it, and the keyboard goes back
 // to the character that opened it. The forms and the pieces' data load with the first card opened, never before.
-import { icon } from "./piece.js?v=23684cc1ed";
+import { icon } from "./piece.js?v=2def51342b";
 
 const W = typeof window !== "undefined" ? window : {}, DOC = typeof document !== "undefined" && document.createElementNS ? document : null;
 const T = W.XQ_T || {}, t = s => T[s] || s;

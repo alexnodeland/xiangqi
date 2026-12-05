@@ -1,5 +1,6 @@
 // The reader's design on every surface of the site (Alex, 2026-12-04: "all the design page changes should be reflected
-// in all tabs, including on the play page"): its colors, the inscriptions it leaves off, and the characters on its tops.
+// in all tabs, including on the play page"): its colors, the inscriptions it leaves off, the characters on its tops, and
+// the script of its board's words (the river, the palace and the table talk: Mixed as released, or one language).
 // tests/design-surfaces.json is the audit, a row per surface and a value per setting (yes; by design, with its reason;
 // not seen there; or a still, which a set of tops can't reach); each "yes" is checked here by the mechanism that makes
 // it so, read from the surface's own files. Then the 2D tops per set (js/piece.js) and the 3D swap (js/tops.js
@@ -13,7 +14,7 @@ const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const AUDIT = JSON.parse(read("tests/design-surfaces.json"));
 const STUDIO = JSON.parse(read("docs/data/studio.json")), TOPS = STUDIO.tops.sets;
 const IDS = Object.keys(TOPS.oldest);
-const SETTINGS = ["colors", "off", "tops"];
+const SETTINGS = ["colors", "off", "tops", "script"];
 const storage = o => ({ getItem: k => (k in o ? o[k] : null), setItem() {}, removeItem() {} });
 const FIRST = "board=11800.10802.10201&red=10801.10201.10101&black=10801.10101.10201";
 
@@ -91,6 +92,52 @@ const MECH = {
   swatch: files => has(files, /\bswatch\(/) && has(files, /\bmaterials\(/) ? "" : "no swatch from a design's materials",
   // the studio: the design being made, on every part
   studio: files => has(files, /tops: topsSet\(\)/) && has(files, /T3\.prepare\(/) ? "" : "the studio's pieces don't take its set",
+  // --- the script of the board's words (js/saved.js readerScript(), the look's xq-script-<id>) ---
+  // a 2D board (grid()) draws its words from the script's sheet (try-moves.js faceHref()) and turns them when it changes
+  "face-script": files => {
+    const tm = strip(read("docs/js/try-moves.js"));
+    if (!has(files, /\bgrid\(/)) return "draws no board";
+    if (!/script = scriptNow\(\), face = \["field", \.\.\.FACE\]\.map\(f => `<use class="\$\{f\}" href="\$\{faceHref\(f, script\)\}"\/>`\)/.test(tm)) return "grid() draws no script";
+    return /turnFace\(script\);/.test(tm) && /attributeFilter: \["class"\]/.test(tm) ? "" : "nothing turns a board's words";
+  },
+  // a 3D scene puts the reader's script on its board (js/script3d.js), before its first frame
+  script3d: files => has(files, /script: L\.script|prepareScript\(readerScript\(\), studio\)|prepareScript\(script, studio\)/) ? "" : "no script on the board",
+  // the studio: its stage, its poster and its radios, the design being made
+  "studio-script": files => has(files, /S3\.prepare\(s, studio\)/) && has(files, /function posterWords\(\)/) &&
+    /<input type="radio" name="script" value="mixed" checked>/.test(read("docs/studio.html")) ? "" : "the studio doesn't show its script",
+  // the print files: the board's and the hinge test's words and field swapped for the script's (js/threemf.js rescript())
+  "remake-script": (files, row) => {
+    if (!has(files, /remake\(/) || !/fileOf\(design\.script, f\.face\)/.test(read("docs/js/remake.js"))) return "no script in the remake";
+    if (!/export function rescript\(entries, file\)/.test(read("docs/js/threemf.js"))) return "no rescript()";
+    return (row.prints || []).some(f => /board|hinge/.test(f)) ? "" : "names no print of the board";
+  },
+  // the Build page's case loops: the live object (story.js stand()) comes in the reader's script, even where it would
+  // otherwise stay its still (reduced motion, a slow line); and each still with the board's face in sight (the flyover,
+  // the settling set) is drawn again in it (js/standins.js), so a loop held, or not the one playing, never shows Mixed
+  "objects-live": () => {
+    const story = strip(read("docs/js/story.js")), page = read("docs/build-case.html");
+    if (!(/readerScript\(\) !== "mixed"\) && !!el\.querySelector\("\.poster img"\)/.test(story) && /script: L\.script, tops: L\.tops \}\);\n\s*if \(my !== tok\)/.test(story))) return "the live objects don't take the script";
+    return ["flyover", "assemble"].every(s => page.includes(`data-render="obj-${s}" data-stand="loop-${s}" data-face>`) &&
+      new RegExp(`^  "loop-${s}": \\{ \\.\\.\\.SHOTS\\.${s}, key: `, "m").test(read("docs/js/loops.js"))) ? "" : "a loop's still isn't drawn in the script";
+  },
+  // a Blender still with the board's face in sight (data-face), drawn again in the reader's script by the live renderer
+  // (js/standins.js): every still on the row's pages either does, or is listed with why it needn't (unscripted)
+  "stand-ins-script": (files, row) => {
+    const loops = read("docs/js/loops.js"), miss = [];
+    let n = 0;
+    for (const f of files.filter(f => f.endsWith(".html"))) for (const m of strip(read(f)).matchAll(/<(?:img|video)\b[^>]*>/g)) {
+      const render = (m[0].match(/data-render="([^"]+)"/) || [])[1], stand = (m[0].match(/data-stand="([^"]+)"/) || [])[1];
+      if (!render || render.startsWith("$")) continue;
+      if (/ data-face\b/.test(m[0])) {
+        n++;
+        if (!stand || !new RegExp(`^  "${stand}": `, "m").test(loops)) miss.push(`${render}: its face in sight, and no stand-in`);
+      } else if (!(row.unscripted && row.unscripted[render] && row.unscripted[render].length > 12)) miss.push(`${render}: neither a stand-in for the script nor unscripted`);
+    }
+    if (!n) return "no still of the face";
+    if (!/if \(readerScript\(\) !== "mixed"\) stand\(\);/.test(read("docs/js/build.js"))) miss.push("build.js doesn't load the stand-ins for a script");
+    if (!/stand\(canvas, \{[^}]*script, tops: set \}\)/.test(read("docs/js/standins.js"))) miss.push("standins.js draws no stand-in in the script");
+    return miss.join("; ");
+  },
 };
 // every way the site draws the set, a piece, a top or the board; each one found must be a registered surface's
 const ENTRIES = {

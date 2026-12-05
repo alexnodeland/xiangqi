@@ -45,7 +45,13 @@ const BLENDER = {
   "board-play": { script: "render/render_board.py", camera: "camera(Vector((0.0, -0.50, 0.42)), (0, -0.01, 0), lens=48)", still: "docs/img/board-play.jpg" },
   "pieces-tops": { script: "render/render_pieces.py", camera: "camera(Vector((0, 0, 0.5)), (0, 0, 0), ortho=0.19)", still: "docs/img/pieces-tops.jpg" },
   "anatomy-top": { script: "render/anatomy.py", camera: "aim((0, 0, 0.3), (0, 0, 0), ortho=0.032)", still: "docs/img/anatomy/top.jpg" },
+  // (the board's face, for the script of its words: js/standins.js draws these only for another script, data-topless)
+  "board-closed": { script: "render/objects.py", camera: "camera(Vector((0.30, -0.30, 0.25)), (0, 0.06, 0.005), lens=55)", frame: "WIDTH, WIDTH * 2 // 3", still: "docs/img/obj/board-closed.webp" },
+  "board-shut": { script: "render/render_board.py", camera: "camera(Vector((0.30, -0.30, 0.25)), (0, 0.06, 0.005), lens=55)", still: "docs/img/board-closed.jpg" },
 };
+// anatomy.py's board, red's palace straight down: its camera is placed and scaled by hand there
+const ANATOMY_BOARD = { script: "render/anatomy.py", still: "docs/img/anatomy/board.jpg",
+  lines: ["bpy.ops.object.camera_add(location=(0.0, -0.081, 0.3))", 'scene.camera.data.type, scene.camera.data.ortho_scale = "ORTHO", 0.070', "RES = 480"] };
 
 test("each stand-in is its still's own shot: the camera, the crop, the frame's shape", () => {
   const objects = read("render/objects.py");
@@ -75,13 +81,35 @@ test("each stand-in is its still's own shot: the camera, the crop, the frame's s
     assert.ok(Math.abs(sw / sh - fw / fh) / (fw / fh) < 0.005, `${name}: its frame's shape, as cropped`);
   }
   // a still that stands on the page is the object alone (its shadow is the page's own mask); one on a table has it
-  for (const n of ["pieces-coupon", "pieces-turn-red-horse", "pieces-turn-black-general"]) assert.match(shotOf(n), /alone: true/, n);
-  for (const n of ["board-tray-lineage", "board-open", "board-play", "pieces-tops", "anatomy-top"]) assert.match(shotOf(n), /ground: /, n);
+  for (const n of ["pieces-coupon", "pieces-turn-red-horse", "pieces-turn-black-general", "board-closed"]) assert.match(shotOf(n), /alone: true/, n);
+  for (const n of ["board-tray-lineage", "board-open", "board-play", "pieces-tops", "anatomy-top", "board-shut", "anatomy-board"]) assert.match(shotOf(n), /ground: /, n);
+  // anatomy.py's board: the same place, straight down, the same orthographic scale, at its still's shape
+  const ab = read(ANATOMY_BOARD.script), D = shotOf("anatomy-board");
+  for (const l of ANATOMY_BOARD.lines) assert.ok(ab.includes(l), l);
+  assert.match(D, /camera: \[\[0, -0\.081, 0\.3\], \[0, -0\.081, 0\], null\]/);
+  assert.match(D, /view: \{ frame: \[480, 480\], ortho: 0\.070, up: \[0, 1, 0\] \}/);
+  assert.deepEqual(size(ANATOMY_BOARD.still), [360, 360]);
+  assert.match(D, /size: \[360, 360\]/);
+  // the case shut: half A folded under half B about the hinge, on the table on half A's face, as both scripts lay it
+  assert.match(read("render/render_board.py"), /case\.location = \(0, 0, T \* S\)[\s\S]{0,80}roots\["A"\]\.rotation_euler = \(math\.pi, 0, 0\)/);
+  assert.match(read("render/objects.py"), /case\.location = \(0, 0, T \* S\)[\s\S]{0,40}halves\["A"\]\.rotation_euler = \(math\.pi, 0, 0\)/);
+  assert.match(LOOPS, /lift\.position\.z = T \* S; root\.add\(lift\);\n\s*const board = zUp\(await lite\("board"\)\); dress\(board\); lift\.add\(board\);\n\s*board\.getObjectByName\("halfA"\)\.rotation\.x = Math\.PI;/);
 });
 
 test("the pages: each still with a top in sight names its stand-in, and the loop's poster is its own first frame", () => {
   const named = [...(PRINT + CASE).matchAll(/data-stand="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual([...named].sort(), [...Object.keys(BLENDER), "anatomy-side"].sort());
+  assert.deepEqual([...new Set(named)].sort(), [...Object.keys(BLENDER), "anatomy-side", "anatomy-board", "loop-flyover", "loop-assemble"].sort());
+  // the case loops' stills (src/story_posters.py's, drawn per set of tops), drawn again only for the board's script: the
+  // loop's own shot, at the frame its still is (js/story.js KEYS, src/story_posters.py LOOPS), the object alone
+  const keys = read("docs/js/story.js").match(/const KEYS = \{([^}]*)\}/)[1];
+  for (const s of ["flyover", "assemble"]) {
+    const k = keys.match(new RegExp(`${s}: (\\d+)`))[1];
+    assert.match(LOOPS, new RegExp(`^  "loop-${s}": \\{ \\.\\.\\.SHOTS\\.${s}, key: ${k}, alone: true, size: \\[1200, 675\\] \\},$`, "m"), s);
+    assert.match(CASE, new RegExp(`<img src="img/obj/${s}\\.webp" data-sets="[a-z ]+"[^>]* width="1200" height="675" data-render="obj-${s}" data-stand="loop-${s}" data-face>`), s);
+  }
+  assert.match(STAND, /l\.frame\(D\.key \|\| 1\);/);
+  // the stills drawn again only for the board's script are its face's: marked so, and no top in sight
+  for (const m of (PRINT + CASE).matchAll(/<img [^>]*data-topless[^>]*>/g)) assert.match(m[0], / data-face /, m[0]);
   // every stand-in drawn is one the pages name
   const start = LOOPS.indexOf("export const STANDINS"), end = LOOPS.indexOf("Object.assign(SHOTS, STANDINS)");
   for (const m of LOOPS.slice(start, end).matchAll(/^ {2}"([a-z-]+)": /gm)) assert.ok(named.includes(m[1]), m[1]);
@@ -102,6 +130,8 @@ test("loaded only for another set, one context for the page, each stand-in drawn
   const build = read("docs/js/build.js");
   assert.match(build, /const stand = \(\) => import\("\.\/standins\.js\?v=[0-9a-f]{10}"\)/);
   assert.match(build, /if \(readerSet\(\) !== "oldest"\) stand\(\);\n\s*else addEventListener\("xqtops:change"/);
+  // and for a reader whose design picks a script other than mixed, where a still shows the board's face
+  assert.match(build, /if \(document\.querySelector\("\[data-stand\]\[data-face\]"\)\) \{\n\s*if \(readerScript\(\) !== "mixed"\) stand\(\);/);
   // and one that can't load, or a stand-in that can't be drawn, leaves the still as it is, never gray
   assert.match(build, /document\.querySelectorAll\("\[data-stand\]"\)\.forEach\(el => \{ el\.dataset\.ownTops = ""; \}\)/);
   assert.match(STAND, /el\.dataset\.ownTops = ""; delete el\.dataset\.standing;/);
@@ -111,23 +141,26 @@ test("loaded only for another set, one context for the page, each stand-in drawn
   assert.match(STAND, /renderer = renderer \|\| M\.stillRenderer\(\);/);
   assert.match(STAND, /if \(renderer\) \{ renderer\.dispose\(\); renderer\.forceContextLoss\(\); renderer = null; \}/);
   assert.doesNotMatch(STAND, /\.(append|appendChild|after|before|prepend)\(canvas/, "no stand-in's canvas on the page");
-  assert.match(STAND, /M\.stand\(canvas, \{[^}]*renderer, pixelRatio: 1, tops: set \}\)/);
+  assert.match(STAND, /M\.stand\(canvas, \{[^}]*renderer, pixelRatio: 1, script, tops: set \}\)/);
   // stand() with a renderer given leaves it to its caller
   assert.match(LOOPS, /const r = renderer \|\| new THREE\.WebGLRenderer\(/);
   assert.match(LOOPS, /if \(renderer\) \{ if \(key\.shadow\.map\) key\.shadow\.map\.dispose\(\); r\.renderLists\.dispose\(\); return; \}/);
   // the reader's set (js/saved.js), and an image kept by the design, its set and this script's version
-  assert.match(STAND, /const set = readerSet\(\), text = shownText\(\);/);
+  assert.match(STAND, /const set = readerSet\(\), script = readerScript\(\), text = shownText\(\);/);
+  assert.match(STAND, /const needs = \(el, n = now\) => !!n && \(\(n\.set !== "oldest" && !\("topless" in el\.dataset\) && !\("sets" in el\.dataset\)\) \|\|\n\s*\(n\.script !== "mixed" && "face" in el\.dataset\)\);/);
   assert.match(STAND, /standins\/\$\{shot\}\?d=\$\{encodeURIComponent\(key\)\}&v=\$\{await sources\(\)\}/);
   // (and what it was drawn from: this script, the models and the tops' forms)
   assert.match(STAND, /fetch\(ROOT \+ "models\/lite\/lite\.json"\)/);
   assert.match(STAND, /JSON\.stringify\(S\.studio\.tops\.forms\)/);
+  assert.match(STAND, /JSON\.stringify\(\(S\.studio\.scripts \|\| \{\}\)\.files\)/);
   // the still each gives back is the page's own, kept before js/renders.js may recolor it
   assert.match(read("docs/js/build.js"), /document\.querySelectorAll\("\[data-stand\]"\)\.forEach\(el => \{ if \(!el\.dataset\.base\) el\.dataset\.base = /);
   assert.match(STAND, /base: el\.dataset\.base \|\| /);
   // js/renders.js leaves them to it (it recolors the still for the oldest set, or where a stand-in couldn't be drawn)
-  assert.match(read("docs/js/renders.js"), /if \(el\.dataset\.stand && readerSet\(\) !== "oldest" && !\("ownTops" in el\.dataset\)\) return;/);
-  // gray until in: never the oldest tops in the colors shown
-  assert.ok(read("docs/css/build.css").includes(':root[data-tops] main :is(img[data-stand]:not([src^="blob:"]),video[data-stand]:not([poster^="blob:"])):not([data-own-tops]),main [data-stand][data-standing]{filter:grayscale(1)'));
+  assert.match(read("docs/js/renders.js"), /const standing = el => !!el\.dataset\.stand && !\("ownTops" in el\.dataset\) &&\n\s*\(\(readerSet\(\) !== "oldest" && !\("topless" in el\.dataset\) && !\("sets" in el\.dataset\)\) \|\|\n\s*\(readerScript\(\) !== "mixed" && "face" in el\.dataset\)\);/);
+  assert.match(read("docs/js/renders.js"), /async function one\(el, key, mats, off\) \{\n\s*if \(standing\(el\)\) return;/);
+  // gray until in: never the oldest tops in the colors shown (a still drawn again only for its face's words stays itself)
+  assert.ok(read("docs/css/build.css").includes(':root[data-tops] main :is(img[data-stand]:not([data-topless]):not([data-sets]):not([src^="blob:"]),video[data-stand]:not([poster^="blob:"])):not([data-own-tops]),main [data-stand][data-standing]{filter:grayscale(1)'));
   // the viewer asks for its still and the ones beside it: a stand-in, or a recolored still, made next
   assert.match(CASE, /dispatchEvent\(new CustomEvent\("xq:want", \{ bubbles: true \}\)\)/);
   assert.match(STAND, /document\.addEventListener\("xq:want"/);
@@ -135,7 +168,7 @@ test("loaded only for another set, one context for the page, each stand-in drawn
   // a still made already (or fading in) isn't made again: the viewer asks each time it shows one
   assert.match(read("docs/js/renders.js"), /\(s && s\.key === current\.key\)\) return;/);
   // and a recolored still that comes once a stand-in has its place gives way to it
-  assert.match(read("docs/js/renders.js"), /if \(my !== seq \|\| \(el\.dataset\.stand && readerSet\(\) !== "oldest" && !\("ownTops" in el\.dataset\)\)\) return;/);
+  assert.match(read("docs/js/renders.js"), /if \(my !== seq \|\| standing\(el\)\) return;/);
 });
 
 test("the rules card prints the reader's pieces as drawn, on its A6 pages cut to 98 x 140 mm", () => {

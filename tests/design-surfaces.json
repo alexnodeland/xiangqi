@@ -1,5 +1,5 @@
 {
- "_about": "Every surface of the site that draws the set, a piece, a top or the board: its page, what it draws, and how each setting of the reader's design (localStorage xq-studio, read only through docs/js/saved.js) reaches it. is: yes (by: the mechanism tests/design-everywhere.test.mjs checks in its files), by design, not seen (with why), or still (a pre-rendered picture that can't show another set of tops, with what it would take). entries: the drawing entry points tests/design-everywhere.test.mjs finds in the site's scripts and pages; every one must be listed here, so a new surface fails `just check` until it is registered. prints: on a row of downloads, the release files its Download remakes (build.js REMADE, remake.js FILES). topless: on a row whose tops are by stand-ins (js/standins.js), each still on its pages with no top in sight, and why. before: what the surface showed before 2026-12-04 (main 975ae3ca). src/design_check.py checks each in a browser.",
+ "_about": "Every surface of the site that draws the set, a piece, a top or the board: its page, what it draws, and how each setting of the reader's design (its colors, the inscriptions it leaves off, the characters on its tops, the script of its board's words) (localStorage xq-studio, read only through docs/js/saved.js) reaches it. is: yes (by: the mechanism tests/design-everywhere.test.mjs checks in its files), by design, not seen (with why), or still (a pre-rendered picture that can't show another set of tops, with what it would take). entries: the drawing entry points tests/design-everywhere.test.mjs finds in the site's scripts and pages; every one must be listed here, so a new surface fails `just check` until it is registered. prints: on a row of downloads, the release files its Download remakes (build.js REMADE, remake.js FILES). topless: on a row whose tops are by stand-ins (js/standins.js), each still on its pages with no top in sight, and why. before: what the surface showed before 2026-12-04 (main 975ae3ca). src/design_check.py checks each in a browser. unscripted: on a row whose stills follow the board's script by stand-ins, each still on its pages that has no board face in sight (or that a live object takes over), and why.",
  "surfaces": [
   {
    "surface": "home: the stills (the story's stages)",
@@ -33,10 +33,15 @@
     "is": "yes",
     "by": "stills-per-set"
    },
+   "script": {
+    "is": "still",
+    "why": "the live renderer's frames of the set, drawn per set of tops (src/story_posters.py --tops) and in Mixed; the live set over them takes the reader's script as soon as it is built (home: the live set), but with reduced motion or on a slow line the stills stay: drawing each still again in each script, and again under each set of tops (src/story_posters.py, three scripts by nine states by four sets) is what it would take"
+   },
    "before": {
     "colors": "yes",
     "off": "yes",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -46,7 +51,8 @@
    "files": [
     "docs/js/story.js",
     "docs/js/loops.js",
-    "docs/js/tops3d.js"
+    "docs/js/tops3d.js",
+    "docs/js/script3d.js"
    ],
    "entries": [
     [
@@ -64,6 +70,10 @@
     [
      "docs/js/tops3d.js",
      "scene3d"
+    ],
+    [
+     "docs/js/script3d.js",
+     "scene3d"
     ]
    ],
    "colors": {
@@ -78,10 +88,15 @@
     "is": "yes",
     "by": "tops3d"
    },
+   "script": {
+    "is": "yes",
+    "by": "script3d"
+   },
    "before": {
     "colors": "yes",
     "off": "gap (a design that only left inscriptions off showed every one)",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -105,10 +120,15 @@
     "is": "yes",
     "by": "tops3d"
    },
+   "script": {
+    "is": "yes",
+    "by": "script3d"
+   },
    "before": {
     "colors": "yes",
     "off": "gap",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -137,10 +157,15 @@
     "is": "yes",
     "by": "piece.js"
    },
+   "script": {
+    "is": "not seen",
+    "why": "pieces standing alone in their wells: no board face"
+   },
    "before": {
     "colors": "yes",
     "off": "not seen",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -168,10 +193,15 @@
     "is": "not seen",
     "why": "the floor under where a piece stands, not its top"
    },
+   "script": {
+    "is": "not seen",
+    "why": "a well's floor, inside the case: no board face"
+   },
    "before": {
     "colors": "yes",
     "off": "by design",
-    "tops": "not seen"
+    "tops": "not seen",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -195,10 +225,15 @@
     "is": "yes",
     "by": "top-line"
    },
+   "script": {
+    "is": "not seen",
+    "why": "a piece standing alone and its well's floor: no board face"
+   },
    "before": {
     "colors": "yes",
     "off": "not seen",
-    "tops": "gap (the piece and its Top line)"
+    "tops": "gap (the piece and its Top line)",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -221,10 +256,15 @@
     "is": "by design",
     "why": "the story is the character's own history, from its oldest forms, which the set teaches whatever a design prints on its top; the card's Top line, just above it, already names what the top carries in the reader's set (Alex, 2026-12-04: the stories stay as they are)"
    },
+   "script": {
+    "is": "not seen",
+    "why": "words, with no picture of the set: no board face"
+   },
    "before": {
     "colors": "not seen",
     "off": "not seen",
-    "tops": "by design"
+    "tops": "by design",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -252,10 +292,15 @@
     "is": "not seen",
     "why": "the diagrams mark points, with no piece's top on them"
    },
+   "script": {
+    "is": "not seen",
+    "why": "the lid's move guide, drawn without the face's words"
+   },
    "before": {
     "colors": "yes",
     "off": "by design",
-    "tops": "not seen"
+    "tops": "not seen",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -284,10 +329,15 @@
     "is": "yes",
     "by": "piece.js"
    },
+   "script": {
+    "is": "yes",
+    "by": "face-script"
+   },
    "before": {
     "colors": "yes",
     "off": "yes",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -316,10 +366,15 @@
     "is": "yes",
     "by": "piece.js"
    },
+   "script": {
+    "is": "yes",
+    "by": "face-script"
+   },
    "before": {
     "colors": "yes",
     "off": "yes",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -352,10 +407,15 @@
     "is": "yes",
     "by": "piece.js"
    },
+   "script": {
+    "is": "yes",
+    "by": "face-script"
+   },
    "before": {
     "colors": "yes",
     "off": "yes",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -379,10 +439,15 @@
     "is": "yes",
     "by": "piece.js"
    },
+   "script": {
+    "is": "yes",
+    "by": "face-script"
+   },
    "before": {
     "colors": "yes",
     "off": "yes",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -405,10 +470,15 @@
     "is": "not seen",
     "why": "no piece is drawn"
    },
+   "script": {
+    "is": "by design",
+    "why": "the chapter teaches the words of both languages, Mandarin's and Cantonese's, whatever script the reader's board prints them in"
+   },
    "before": {
     "colors": "yes",
     "off": "by design",
-    "tops": "not seen"
+    "tops": "not seen",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -436,10 +506,15 @@
     "is": "yes",
     "by": "piece.js"
    },
+   "script": {
+    "is": "not seen",
+    "why": "seen from above, a piece shows its top, never the board's face: the words a script changes aren't in sight"
+   },
    "before": {
     "colors": "yes",
     "off": "not seen",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -467,10 +542,15 @@
     "is": "yes",
     "by": "piece.js"
    },
+   "script": {
+    "is": "not seen",
+    "why": "seen from above, a piece shows its top, never the board's face: the words a script changes aren't in sight"
+   },
    "before": {
     "colors": "yes",
     "off": "not seen",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -507,10 +587,15 @@
     "is": "yes",
     "by": "piece.js"
    },
+   "script": {
+    "is": "yes",
+    "by": "face-script"
+   },
    "before": {
     "colors": "yes",
     "off": "yes",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -533,10 +618,15 @@
     "is": "yes",
     "by": "piece.js"
    },
+   "script": {
+    "is": "not seen",
+    "why": "seen from above, a piece shows its top, never the board's face: the words a script changes aren't in sight"
+   },
    "before": {
     "colors": "yes",
     "off": "not seen",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -559,10 +649,15 @@
     "is": "yes",
     "by": "piece.js"
    },
+   "script": {
+    "is": "yes",
+    "by": "face-script"
+   },
    "before": {
     "colors": "yes",
     "off": "yes",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -586,10 +681,15 @@
     "is": "yes",
     "by": "piece.js"
    },
+   "script": {
+    "is": "yes",
+    "by": "face-script"
+   },
    "before": {
     "colors": "yes",
     "off": "yes",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -613,10 +713,15 @@
     "is": "yes",
     "by": "markup"
    },
+   "script": {
+    "is": "not seen",
+    "why": "seen from above, a piece shows its top, never the board's face: the words a script changes aren't in sight"
+   },
    "before": {
     "colors": "gap (its words said white and black tops in any design)",
     "off": "not seen",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -625,7 +730,8 @@
    "draws": "the studio's set, live (play3d.js)",
    "files": [
     "docs/js/play3d.js",
-    "docs/js/tops3d.js"
+    "docs/js/tops3d.js",
+    "docs/js/script3d.js"
    ],
    "entries": [
     [
@@ -645,10 +751,15 @@
     "is": "yes",
     "by": "tops3d"
    },
+   "script": {
+    "is": "yes",
+    "by": "script3d"
+   },
    "before": {
     "colors": "yes",
     "off": "yes",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -673,10 +784,15 @@
     "is": "yes",
     "by": "piece.js"
    },
+   "script": {
+    "is": "yes",
+    "by": "face-script"
+   },
    "before": {
     "colors": "not there (new, 2026-12-04)",
     "off": "not there (new, 2026-12-04)",
-    "tops": "not there (new, 2026-12-04)"
+    "tops": "not there (new, 2026-12-04)",
+    "script": "not there (new, 2026-12-04)"
    }
   },
   {
@@ -700,10 +816,15 @@
     "is": "by design",
     "why": "the site's own mark, the same for every reader"
    },
+   "script": {
+    "is": "by design",
+    "why": "the site's own mark, the same for every reader"
+   },
    "before": {
     "colors": "not there (new, 2026-12-04)",
     "off": "not there (new, 2026-12-04)",
-    "tops": "not there (new, 2026-12-04)"
+    "tops": "not there (new, 2026-12-04)",
+    "script": "not there (new, 2026-12-04)"
    }
   },
   {
@@ -735,10 +856,15 @@
     "is": "yes",
     "by": "studio"
    },
+   "script": {
+    "is": "yes",
+    "by": "studio-script"
+   },
    "before": {
     "colors": "yes",
     "off": "yes",
-    "tops": "yes"
+    "tops": "yes",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -762,10 +888,15 @@
     "is": "by design",
     "why": "a picture of colors, too small for a character; the design's tops show everywhere once it is chosen"
    },
+   "script": {
+    "is": "by design",
+    "why": "a fingertip's picture of a design's colors; its words show on the Design page's stage and poster"
+   },
    "before": {
     "colors": "no such surface (My designs, 2026-12-04; the look chip's own colorway swatches drew the reader's one design)",
     "off": "no such surface",
-    "tops": "no such surface"
+    "tops": "no such surface",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -801,14 +932,25 @@
     "is": "yes",
     "by": "stand-ins"
    },
+   "script": {
+    "is": "yes",
+    "by": "stand-ins-script"
+   },
    "before": {
     "colors": "yes",
     "off": "yes",
-    "tops": "still"
+    "tops": "still",
+    "script": "none (one script: Mixed, the released board's)"
    },
    "topless": {
     "obj-hinge-coupon": "the hinge test: a part of the board, no piece",
     "obj-board-closed": "the case shut: its faces are the case's outside"
+   },
+   "unscripted": {
+    "obj-pieces-coupon": "the piece test: pieces, no board",
+    "obj-pieces-turn-red-horse": "a red piece turned four ways: no board",
+    "obj-pieces-turn-black-general": "a black piece turned four ways: no board",
+    "obj-hinge-coupon": "the hinge test turned over, trays up: its river lies face down, out of sight"
    }
   },
   {
@@ -837,10 +979,15 @@
     "is": "yes",
     "by": "remake"
    },
+   "script": {
+    "is": "yes",
+    "by": "remake-script"
+   },
    "before": {
     "colors": "yes",
     "off": "yes",
-    "tops": "yes"
+    "tops": "yes",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -869,10 +1016,15 @@
     "is": "yes",
     "by": "remake"
    },
+   "script": {
+    "is": "yes",
+    "by": "remake-script"
+   },
    "before": {
     "colors": "by design",
     "off": "by design",
-    "tops": "by design"
+    "tops": "by design",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -897,10 +1049,15 @@
     "is": "yes",
     "by": "tops3d"
    },
+   "script": {
+    "is": "not seen",
+    "why": "the chariot taken apart: a piece, no board"
+   },
    "before": {
     "colors": "yes",
     "off": "gap",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -928,16 +1085,21 @@
     "is": "by design",
     "why": "the same section for any set of tops: the drawing is where the printer pauses"
    },
+   "script": {
+    "is": "by design",
+    "why": "a section of the release's print (pauses.glb) through where the printer stops, and its locator the released face: the same for any script, the words printing in the same pass"
+   },
    "before": {
     "colors": "yes",
     "off": "by design",
-    "tops": "by design"
+    "tops": "by design",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
    "surface": "Build: the case's loops",
    "page": "build-case.html",
-   "draws": "the fold, the flyover and the settling set: their stills (img/obj/), then live (stand())",
+   "draws": "the fold, the flyover and the settling set: their stills (img/obj/), then live (stand()); for a reader whose design picks a script for the board's words, the flyover's and the settling set's stills drawn again in it (js/standins.js: loop-flyover, loop-assemble) and each object live in it",
    "files": [
     "docs/build-case.html",
     "docs/js/story.js",
@@ -961,10 +1123,15 @@
     "is": "yes",
     "by": "stills-per-set"
    },
+   "script": {
+    "is": "yes",
+    "by": "objects-live"
+   },
    "before": {
     "colors": "yes",
     "off": "yes",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -1000,10 +1167,15 @@
     "is": "yes",
     "by": "stand-ins"
    },
+   "script": {
+    "is": "yes",
+    "by": "stand-ins-script"
+   },
    "before": {
     "colors": "washed (a saturated or dark filament lifted toward white: Cinnabar's case a pale coral)",
     "off": "yes",
-    "tops": "still"
+    "tops": "still",
+    "script": "none (one script: Mixed, the released board's)"
    },
    "topless": {
     "obj-fold": "the case folding shut, its pieces upside down in their wells (src/story_posters.py TOPLESS)",
@@ -1013,6 +1185,17 @@
     "pieces-undersides": "the pieces turned over: their sayings, no top",
     "anatomy-bottom": "the chariot's underside: its saying, no top",
     "anatomy-board": "the board's face: a palace and the file numbers, no piece"
+   },
+   "unscripted": {
+    "anatomy-top": "a piece's top, close: no board",
+    "anatomy-side": "a piece's rim, turning: no board",
+    "anatomy-bottom": "a piece's underside: no board",
+    "pieces-tops": "the fourteen tops: no board",
+    "pieces-undersides": "the pieces turned over: no board",
+    "board-open": "the case open, trays up: its face lies under it",
+    "board-tray-lineage": "the tray's wells: inside the case",
+    "board-lid-guide": "the lid's move guide: inside the case",
+    "obj-fold": "the case folding, trays up: its face out of sight (the live object takes the script: Build: the case's loops)"
    }
   },
   {
@@ -1044,10 +1227,15 @@
     "is": "yes",
     "by": "piece.js"
    },
+   "script": {
+    "is": "not seen",
+    "why": "its pieces stand alone and its talk is the card's own lines in both languages: no board face"
+   },
    "before": {
     "colors": "yes",
     "off": "not seen",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -1070,10 +1258,15 @@
     "is": "yes",
     "by": "markup"
    },
+   "script": {
+    "is": "not seen",
+    "why": "no board is drawn"
+   },
    "before": {
     "colors": "yes",
     "off": "not seen",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -1167,10 +1360,15 @@
     "is": "yes",
     "by": "markup"
    },
+   "script": {
+    "is": "not seen",
+    "why": "a point of the board, without its inscriptions"
+   },
    "before": {
     "colors": "yes",
     "off": "not seen",
-    "tops": "gap"
+    "tops": "gap",
+    "script": "none (one script: Mixed, the released board's)"
    }
   },
   {
@@ -1193,10 +1391,15 @@
     "is": "by design",
     "why": "the site's own mark"
    },
+   "script": {
+    "is": "by design",
+    "why": "the site's own mark"
+   },
    "before": {
     "colors": "by design",
     "off": "by design",
-    "tops": "by design"
+    "tops": "by design",
+    "script": "none (one script: Mixed, the released board's)"
    }
   }
  ]

@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="css/site.css?v=08c9f027ec">
 <link rel="stylesheet" href="css/materials.css?v=9aa31fc724">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="js/bar.js?v=c870b8ccd3"></script>
+<script type="module" src="js/bar.js?v=ae8faef366"></script>
 <link rel="stylesheet" href="css/studio.css?v=6d5447e02f">
 </head>
 <body>
@@ -167,6 +167,18 @@
           <label class="feat"><input type="checkbox" data-feature="talk" checked><span class="ft"><span class="t">Table talk</span><span class="t hint">The words players say over the board, down its side margins</span></span></label>
         </div>
       </div>
+      <!-- the script of the face's words, the river, the palace and the talk: mixed (the released board) unless another
+           is chosen (data/studio.json scripts, js/facescript.js); saved in the link as script=<id> -->
+      <div class="fgroup" data-where="script">
+        <div class="fhead"><h3 id="hScript">Script</h3><button class="see" type="button" data-see="script"><span class="t">Show where</span></button></div>
+        <div class="feats picks" role="radiogroup" aria-labelledby="hScript">
+          <label class="feat pick"><input type="radio" name="script" value="mixed" checked><span class="ft"><span class="t">Mixed</span><span class="t hint">Mandarin as the mainland writes it, with pinyin, and Cantonese as Hong Kong does, with Jyutping. The board as released.</span></span></label>
+          <label class="feat pick"><input type="radio" name="script" value="hans"><span class="ft"><span class="t">Simplified Mandarin</span><span class="t hint">Mandarin alone, in the mainland's simplified characters, with pinyin.</span></span></label>
+          <label class="feat pick"><input type="radio" name="script" value="hant"><span class="ft"><span class="t">Traditional Mandarin</span><span class="t hint">Mandarin alone, in traditional characters, with pinyin.</span></span></label>
+          <label class="feat pick"><input type="radio" name="script" value="yue"><span class="ft"><span class="t">Traditional Cantonese</span><span class="t hint">Cantonese alone, as Hong Kong writes it, with Jyutping, in its own words for the game: 捉棋, 食, 打和.</span></span></label>
+        </div>
+        <p class="pnote picknote">The file numbers, 一 to 九, read the same in every script.</p>
+      </div>
       <div class="fgroup" data-where="inside">
         <div class="fhead"><h3 id="hInside">Inside the case</h3><button class="see" type="button" data-see="lineage"><span class="t">Show where</span></button></div>
         <div class="feats" role="group" aria-labelledby="hInside">
@@ -190,7 +202,7 @@
   <nav class="fnav" aria-label="Source"><a href="https://github.com/alexnodeland/xiangqi" data-i18n-skip>GitHub</a><a href="https://github.com/alexnodeland/xiangqi/releases/tag/v0.3.1"><span class="t">Release</span> v0.3.1</a><a href="https://github.com/alexnodeland/xiangqi/issues">Report a print</a><a href="sources.html">Sources</a></nav>
 </div></footer>
 
-<script src="js/terms.js?v=0dd4747cdd" defer></script>
-<script type="module" src="js/studio.js?v=54e6df14fc"></script>
+<script src="js/terms.js?v=b8ce8a8b34" defer></script>
+<script type="module" src="js/studio.js?v=fab55987fb"></script>
 </body>
 </html>

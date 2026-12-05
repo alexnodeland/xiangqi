@@ -37,14 +37,14 @@
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
 import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=6cd081f23e";
-import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=66e967c6d7";
+import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=f77ecae503";
 import { closing, deskState, focusAfter, fullAddress, fullWay, hinted as hintedState, homeTip, keeper, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=8be5e99e9e";
 import { ideasOfChoice } from "./advise.js?v=a4a5029a29";
 import * as advisor from "./advisor.js?v=5eb6b8b78f";
 import * as review from "./review.js?v=2abdf63a7b";
-import { hook } from "./charcard.js?v=a119cce5a1";
+import { hook } from "./charcard.js?v=8eedcb9df0";
 // a piece handled, as on every board (its moves, its card, the hold): board-ui.js
-import { INFO_ICON, cardKey, hintMarks, holds, list, moveMarks, movesOf, pieceCard, stackOf } from "./board-ui.js?v=91dec5acab";
+import { INFO_ICON, cardKey, hintMarks, holds, list, moveMarks, movesOf, pieceCard, stackOf } from "./board-ui.js?v=7f252e7fbd";
 
 const HANS = LANG === "zh-Hans", YUE = LANG === "yue-Hant";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
@@ -2151,7 +2151,7 @@ function load3d() {
     note.hidden = false;
     note.textContent = t("Loading the 3D board…");
     const box = field.querySelector(".play3d");
-    loading3d = import("./play3d.js?v=228cd71411").then(m => m.start(box, {
+    loading3d = import("./play3d.js?v=785b0ea94b").then(m => m.start(box, {
       root: ROOT, reduced: REDUCE.matches, onFrame: numbers,
       onTap: (x, y) => { if (hold.swallowed()) return; if (x == null) offPoint(); else choose(x, y, false); },
       onPress: (x, y, e) => { if (x != null) hold.down(x, y, e); },

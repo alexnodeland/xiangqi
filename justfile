@@ -35,6 +35,12 @@ top-sets:
 board:
     PYTHONUNBUFFERED=1 {{freecad}} src/board.py
 
+# the board's face in each script the Design page offers, as print meshes (docs/models/script/, checked in), through the
+# board's own inlay construction, after `just art` and with the release's base files in docs/print/ or out/fallback/ to
+# hold Mixed to (about 17 min); then `just i18n`
+board-scripts:
+    PYTHONUNBUFFERED=1 {{freecad}} src/board_scripts.py
+
 # copies of the 3MFs that carry a project-settings block (for Bambu's CLI, or if the GUI refuses the others)
 fallbacks:
     python3 -I src/fallbacks.py

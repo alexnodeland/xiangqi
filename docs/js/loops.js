@@ -15,8 +15,9 @@ import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { meshSlot } from "./design.js?v=173ad6c317";
+import { meshSlot } from "./design.js?v=d923e2393d";
 import { prepare } from "./tops3d.js?v=42284e8cda";
+import { prepare as prepareScript } from "./script3d.js?v=30ea38ce62";
 
 const ROOT = document.documentElement.dataset.root || "";
 // a phone's budget for WebGL: a touch screen draws at no more than 1.5 pixels a CSS pixel and without multisampling,
@@ -337,6 +338,7 @@ export const SHOTS = {
 // down (Blender's frame)
 // render/objects.py CROP (held equal by tests/standins.test.mjs)
 export const CROP = {
+  "board-closed": [0.100, 0.108, 0.936, 0.815],
   "pieces-coupon": [-0.045, 0.166, 1.075, 0.852],
   "pieces-turn-red-horse": [-0.028, 0.141, 1.027, 0.888],
   "pieces-turn-black-general": [-0.028, 0.141, 1.027, 0.888],
@@ -376,7 +378,19 @@ const turned = (side, kind) => ({
     return {};
   },
 });
+// the case shut, as render_board.py and render/objects.py lay it: half A folded under half B about the hinge, the case on
+// the table on half A's face; half B's face up, its words in sight (the board's script, js/script3d.js)
+async function shut(root, dress, zUp) {
+  const lift = new THREE.Group(); lift.position.z = T * S; root.add(lift);
+  const board = zUp(await lite("board")); dress(board); lift.add(board);
+  board.getObjectByName("halfA").rotation.x = Math.PI;
+}
 export const STANDINS = {
+  // print.html's board: the case shut (render/objects.py, from render_board.py's camera), its face's words in sight
+  "board-closed": {
+    frames: 1, reach: 0.3, alone: true, camera: [[0.30, -0.30, 0.25], [0, 0.06, 0.005], 55], near: 0.05, view: { frame: [1600, 1066], crop: CROP["board-closed"] }, size: [1200, 676],
+    async build({ root, dress, zUp }) { await shut(root, dress, zUp); return {}; },
+  },
   // print.html's piece test: render_pieces.py's four test pieces, three-quarters from above (render/objects.py)
   "pieces-coupon": {
     frames: 1, reach: 0.09, alone: true, camera: [[0.03, -0.17, 0.11], [0, 0, 0.003], 70], view: { frame: [1600, 888], crop: CROP["pieces-coupon"] }, size: [1200, 408],
@@ -422,6 +436,22 @@ export const STANDINS = {
       return {};
     },
   },
+  // build-case.html: the case shut, on its table (render_board.py), half B's face and its words up
+  "board-shut": {
+    frames: 1, reach: 0.3, ground: TABLE, shade: ON_TABLE, camera: [[0.30, -0.30, 0.25], [0, 0.06, 0.005], 55], near: 0.05, view: { frame: [1800, 1200] }, size: [1600, 1067],
+    async build({ root, dress, zUp }) { await shut(root, dress, zUp); return {}; },
+  },
+  // Up close, the board's face: red's palace straight down, 九宫 and its readings and the file numbers behind it
+  // (anatomy.py --board), the full model's words at the still's size
+  "anatomy-board": {
+    frames: 1, reach: 0.05, ground: TILE, shade: [0.36, 0.25, 0.17, 0.55], camera: [[0, -0.081, 0.3], [0, -0.081, 0], null], near: 0.1, view: { frame: [480, 480], ortho: 0.070, up: [0, 1, 0] }, size: [360, 360],
+    async build({ root, dress, zUp }) { const board = zUp(await model("board")); dress(board); root.add(board); return {}; },
+  },
+  // build-case.html's loops' stills (src/story_posters.py: the loop standing free at the frame js/story.js starts it
+  // from, from its clear camera, the object alone, its shadow the page's mask), for a reader whose design picks a script
+  // for the board's words: the same live shot at the same frame, so the still matches the live object it gives way to
+  "loop-flyover": { ...SHOTS.flyover, key: 1, alone: true, size: [1200, 675] },
+  "loop-assemble": { ...SHOTS.assemble, key: 85, alone: true, size: [1200, 675] },
   // Up close: the black chariot's top, straight down, on anatomy.py's cream
   "anatomy-top": {
     frames: 1, reach: 0.04, ground: TILE, shade: [0.36, 0.25, 0.17, 0.55], camera: [[0, 0, 0.3], [0, 0, 0], null], near: 0.1, view: { frame: [480, 480], ortho: 0.032, up: [0, 1, 0] }, size: [480, 480],
@@ -723,7 +753,7 @@ export const SWEEP = [4.04, 0.188, 0.55];
  * dispose()}. at(p) draws the loop p of the way through (0 to 1): its progress, set by whatever drives it (the reader's
  * scroll), never a timer of its own. shade: the shadow's [r, g, b, a] (0-1, sRGB), the page's --obj-shade.
  */
-export async function stand(canvas, { shot, mats, off = new Set(), studio, cells, sweep, shade = [0.16, 0.09, 0.03, 0.46], pixelRatio = ratio(), keep = false, antialias = true, renderer = null, tops = "oldest" }) {
+export async function stand(canvas, { shot, mats, off = new Set(), studio, cells, sweep, shade = [0.16, 0.09, 0.03, 0.46], pixelRatio = ratio(), keep = false, antialias = true, renderer = null, script = "mixed", tops = "oldest" }) {
   const D = SHOTS[shot];
   // in a phone's budget: a capped pixel ratio (a page keeps one live view, and iOS's web-content process was killed by
   // too much WebGL, 2026-12-01), but multisampled on a phone too: at 1.5 pixels a CSS pixel the board's hairlines (its
@@ -759,6 +789,8 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
   const motion = await D.build({ root, dress, zUp, cells, slotMat, sweep });
   // the characters on the tops in the reader's set (js/tops3d.js): all its forms in before the first frame
   const topsOn = await prepare(tops, studio), swapped = topsOn(root);
+  // and the words on the board's face in the reader's script (js/script3d.js), the same way
+  const scriptOn = await prepareScript(script, studio), scripted = scriptOn(root);
   root.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   ownRoom(root, scene);
   // the catcher: the table, seen only where a shadow falls on it
@@ -891,6 +923,8 @@ export async function stand(canvas, { shot, mats, off = new Set(), studio, cells
     hand(yaw, over, zoom = 1, whole = false) { if (motion.hand) { motion.hand(yaw, over, zoom, whole); draw(F); } },
     /** The set on its tops, and how many top meshes took another set's form (the checks: src/design_check.py). */
     tops: { set: topsOn.set, swapped },
+    /** The script on the board's face, and how many of its meshes took the script's parts (the checks). */
+    script: { script: scriptOn.script, swapped: scripted },
     /** The scene as drawn, for a still's passes (src/story_posters.py, which keeps the drawing): null otherwise. */
     inside: keep ? { scene, renderer: r, camera, catcher, slotMat } : null,
     /** Give it all back: geometry, materials, the room's light, and the context itself. */

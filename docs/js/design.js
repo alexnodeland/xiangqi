@@ -1,6 +1,7 @@
 // The reader's studio design, everywhere the site draws the set. The studio (studio.js) keeps the design the reader last
 // made in localStorage "xq-studio", as the query string of its link: d=1&board=<slot 1>.<slot 2>.<slot 3>&red=…&black=…
-// &off=<features left off>&tops=<the set on the tops, none for the oldest>&view=…, each color a Bambu product code or
+// &off=<features left off>&tops=<the set on the tops, none for the oldest>&script=<the board's script, none for mixed>
+// &view=…, each color a Bambu product code or
 // six hex digits. This module reads it, resolves it into colors by role, and applies them:
 // - the 2D drawings (try-moves.js boards and diagrams, pieces standing alone, lineage tiles) take CSS custom
 //   properties on the root (--xq-field, --xq-line, --xq-red-disc, …), and an SVG filter that recolors the lineage
@@ -20,7 +21,7 @@
 
 // the store's keys, and its reading, are js/saved.js's: the one place the site reads the design; this module writes it
 // (save(), applyDesign(), and the reader's list of designs: keepDesigns()) and shows it
-import { DESIGNS, LOOK, ORIGINAL, OWN, STORE, cachedLook as cached, keyOf, onChange, read, topsOf } from "./saved.js?v=894c2ce2c0";
+import { DESIGNS, LOOK, ORIGINAL, OWN, STORE, cachedLook as cached, keyOf, onChange, read, scriptOf, topsOf } from "./saved.js?v=98dd680ec6";
 export { DESIGNS, LOOK, ORIGINAL, OWN, STORE, keyOf };
 export const VERSION = 3;  // of the cached look; a different one is computed afresh (2: the chrome, the mode; 3: running text and watermarks)
 // The version before, still painted at first paint (its colors are near enough), its two missing tokens filled from what
@@ -60,8 +61,8 @@ export const MARKS = {
 
 /**
  * The design in a store's text, read as the studio's own decode() does: {colours: {board: [3 codes or #hex], red,
- * black}, off: Set of feature ids}, or null when there is none (no text, or not the studio's d=1). A group that can't
- * be read falls back to the first theme's.
+ * black}, off: Set of feature ids, script: the board's script (js/saved.js scriptOf(): mixed for none)}, or null when
+ * there is none (no text, or not the studio's d=1). A group that can't be read falls back to the first theme's.
  */
 export function parse(stored, studio, catalogue) {
   const p = new URLSearchParams(typeof stored === "string" ? stored.replace(/^#/, "") : "");
@@ -73,7 +74,7 @@ export function parse(stored, studio, catalogue) {
     colours[g] = v.length === 3 && !v.includes(null) ? v : [...theme[g]];
   }
   const ids = studio.features.map(f => f.id);
-  return { colours, off: new Set((p.get("off") || "").split(".").filter(id => ids.includes(id))) };
+  return { colours, off: new Set((p.get("off") || "").split(".").filter(id => ids.includes(id))), script: scriptOf(stored) };
 }
 
 /** Which of the studio's themes a design's colors are (its id; no design is the first), or null for the reader's own. */
@@ -84,30 +85,32 @@ export function themeOf(design, studio) {
 }
 
 /** A store's text with a theme's colors, keeping the inscriptions it leaves off, the characters on its tops (tops=, the
- * studio's set: js/tops.js) and the piece the studio last showed. */
+ * studio's set: js/tops.js), the board's script (script=) and the piece the studio last showed. */
 export function withTheme(stored, theme) {
   const p = new URLSearchParams(typeof stored === "string" ? stored.replace(/^#/, "") : "");
   const q = new URLSearchParams({ d: "1" });
   for (const g of GROUPS) q.set(g, theme[g].join("."));
-  for (const k of ["off", "tops", "view"]) if (p.get(k)) q.set(k, p.get(k));
+  for (const k of ["off", "tops", "script", "view"]) if (p.get(k)) q.set(k, p.get(k));
   return q.toString();
 }
 
-/** How a design differs from the site's own look: {colours, off}, each true when it differs. */
+/** How a design differs from the site's own look: {colours, off, script}, each true when it differs (the script: one
+ * other than the released board's mixed). */
 export function differs(design, studio) {
-  if (!design) return { colours: false, off: false };
+  if (!design) return { colours: false, off: false, script: false };
   const theme = studio.themes[0];
-  return { colours: GROUPS.some(g => design.colours[g].some((c, i) => c !== theme[g][i])), off: design.off.size > 0 };
+  return { colours: GROUPS.some(g => design.colours[g].some((c, i) => c !== theme[g][i])), off: design.off.size > 0,
+    script: !!design.script && design.script !== "mixed" };
 }
 
 /** Whether a store's design makes print files other than the release's (the Build page's downloads, js/build.js): its
- * colors, an inscription left off, or a set of tops other than the oldest (data/studio.json tops.sets). The site's look
- * leaves the tops out (resolve()); the files don't. */
+ * colors, an inscription left off, a set of tops other than the oldest (data/studio.json tops.sets), or a script on
+ * the board's face other than mixed. The site's look leaves the tops out (resolve()); the files don't. */
 export function ownFiles(stored, studio, catalogue) {
   const d = parse(stored, studio, catalogue), x = differs(d, studio);
   if (!d) return false;
   const tops = topsOf(stored), sets = (studio.tops && studio.tops.sets) || {};
-  return x.colours || x.off || (tops !== "oldest" && Object.hasOwn(sets, tops));
+  return x.colours || x.off || x.script || (tops !== "oldest" && Object.hasOwn(sets, tops));
 }
 
 /** A color of the design as the site shows it: {hex (softened), line, roughness, metalness}. */
@@ -540,17 +543,20 @@ export function defaultLook(studio, catalogue) {
  * custom: the design differs from the site's own look (the note shows). vars: CSS custom properties for the 2D roles
  * and the chrome, only when its colors differ. cls: the root's classes (xq-theme when the colors differ; xq-tops-red,
  * xq-tops-black and xq-tiles where the guide's figures stay legible in them; xq-mat-<line>, the face's material;
- * xq-no-<feature> for each of the face's inscriptions,
- * which every 2D board shows). defs: the SVG filter for the lineage tiles.
+ * xq-no-<feature> for each of the face's inscriptions, which every 2D board shows; xq-script-<id>, the board's script
+ * where it isn't mixed, which every 2D board draws its face in: js/try-moves.js). defs: the SVG filter for the lineage
+ * tiles.
  */
 export function resolve(stored, studio, catalogue) {
   const design = parse(stored, studio, catalogue), d = differs(design, studio);
-  const look = { v: VERSION, key: keyOf(stored), custom: d.colours || d.off, colours: d.colours, off: design ? [...design.off] : [],
+  const look = { v: VERSION, key: keyOf(stored), custom: d.colours || d.off || d.script, colours: d.colours, off: design ? [...design.off] : [],
     vars: {}, cls: "", defs: "" };
   if (!look.custom) return look;
-  // the face's inscriptions left off leave every 2D board too (the studio's features printed on the face)
+  // the face's inscriptions left off leave every 2D board too (the studio's features printed on the face), and its
+  // script is theirs (the head script paints the class before the first board is drawn)
   const face = new Set(studio.features.filter(f => f.where === "face").map(f => f.id));
   const cls = look.off.filter(id => face.has(id)).map(id => "xq-no-" + id);
+  if (d.script) cls.push("xq-script-" + design.script);
   if (d.colours) {
     const m = materials(design, catalogue);
     look.vars = roles(m);

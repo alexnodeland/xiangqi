@@ -354,6 +354,20 @@
    }
   }
  },
+ "scripts": {
+  "_about": "The script of the words on the board's face (docs/studio.html, \"Script\"): the river, the palace and the table talk. \"mixed\" is the released board's (Mandarin in Simplified with pinyin, Cantonese in Traditional with Jyutping) and the default; \"hans\" Simplified Mandarin, \"hant\" Traditional Mandarin and \"yue\" Traditional Cantonese are one language each, every line with its reading (src/boardface.py). A link or a saved design names its script as script=<id>; none, or one unknown, is mixed, so old links and saved designs keep the released board. Each other script's 2D face ships as docs/data/board-face-<id>.svg (src/face_web.py) and its print meshes as docs/models/script/<id>-board.json and <id>-hinge.json (src/board_scripts.py: the parts it changes, the field among them, whose pockets are where its text lies); src/i18n.py adds each file's hash to the website's copy.",
+  "ids": [
+   "mixed",
+   "hans",
+   "hant",
+   "yue"
+  ],
+  "features": [
+   "river",
+   "palace",
+   "talk"
+  ]
+ },
  "no_fine_nozzle": {
   "lines": [
    "PLA Wood",

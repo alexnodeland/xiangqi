@@ -277,23 +277,25 @@ ASSETS = ["css/site.css", "css/materials.css", "css/guide.css", "css/studio.css"
 MODULE_IMPORTS = {"js/saved.js": [], "js/design.js": ["js/saved.js"], "js/piece.js": ["js/saved.js"],
                   "js/charcard.js": ["js/piece.js"],
                   "js/tops.js": [], "js/tops3d.js": ["js/tops.js"],
+                  "js/facescript.js": ["js/tops.js"], "js/script3d.js": ["js/facescript.js"],
                   "js/try-moves.js": ["js/design.js", "js/piece.js", "js/saved.js"],
                   "js/advise.js": ["js/moves.js"], "js/advisor.js": ["js/advise.js", "js/moves.js"],
                   "js/play-state.js": ["js/moves.js"],
                   "js/board-ui.js": ["js/moves.js", "js/play-state.js", "js/advise.js", "js/try-moves.js"],
-                  "js/play3d.js": ["js/board3d.js", "js/design.js", "js/board-ui.js", "js/saved.js", "js/tops3d.js"],
+                  "js/play3d.js": ["js/board3d.js", "js/design.js", "js/board-ui.js", "js/saved.js", "js/tops3d.js",
+                                   "js/script3d.js"],
                   "js/lessons.js": ["js/moves.js", "js/play-state.js"],
                   "js/lessons-ui.js": ["js/try-moves.js", "js/lessons.js", "js/board-ui.js", "js/charcard.js"],
                   "js/review.js": ["js/moves.js", "js/advise.js"],
                   "js/play.js": ["js/moves.js", "js/try-moves.js", "js/play-worker.js", "js/play3d.js", "js/advise.js",
                                  "js/advisor.js", "js/play-state.js", "js/review.js", "js/charcard.js",
                                  "js/board-ui.js"],
-                  "js/threemf.js": ["js/tops.js"],
-                  "js/remake.js": ["js/threemf.js", "js/design.js", "js/tops.js", "js/saved.js"],
+                  "js/threemf.js": ["js/tops.js", "js/facescript.js"],
+                  "js/remake.js": ["js/threemf.js", "js/design.js", "js/tops.js", "js/saved.js", "js/facescript.js"],
                   "js/mydesigns.js": ["js/design.js", "js/saved.js"],
                   "js/studio.js": ["js/design.js", "js/piece.js", "js/tops.js", "js/tops3d.js", "js/line.js",
-                                   "js/saved.js", "js/mydesigns.js"],
-                  "js/loops.js": ["js/design.js", "js/tops3d.js"],
+                                   "js/saved.js", "js/mydesigns.js", "js/script3d.js", "js/try-moves.js"],
+                  "js/loops.js": ["js/design.js", "js/tops3d.js", "js/script3d.js"],
                   "js/standins.js": ["js/design.js", "js/loops.js", "js/saved.js"],
                   "js/build.js": ["js/design.js", "js/remake.js", "js/saved.js", "js/standins.js"],
                   "js/renders.js": ["js/design.js", "js/loops.js", "js/saved.js"],
@@ -304,7 +306,8 @@ MODULE_IMPORTS = {"js/saved.js": [], "js/design.js": ["js/saved.js"], "js/piece.
 
 # data a module names by its address, stamped the same way: the printed board face and the tops' glyphs every 2D
 # board and every piece standing alone draw from (src/face_web.py), named for every page's <use> elements
-MODULE_DATA = {"js/try-moves.js": ["data/board-face.svg"],
+MODULE_DATA = {"js/try-moves.js": ["data/board-face.svg", "data/board-face-hans.svg", "data/board-face-hant.svg",
+                                   "data/board-face-yue.svg"],
                "js/piece.js": ["data/tops.svg", "data/tops-bronze.svg", "data/tops-seal.svg", "data/tops-modern.svg"],
                "js/charcard.js": ["data/forms.svg"]}
 
@@ -927,6 +930,14 @@ def studio_data():
     forms = os.path.join(DOCS, "models", "tops")
     studio["tops"]["forms"] = {f[:-5]: digest(open(os.path.join(forms, f), "rb").read())
                                for f in sorted(os.listdir(forms)) if f.endswith(".json")}
+    # and each script's print meshes (src/board_scripts.py) and its 2D face (src/face_web.py) the same way
+    studio["scripts"]["sheets"] = {s: digest(open(os.path.join(DOCS, "data", "board-face-%s.svg" % s), "rb").read())
+                                   for s in studio["scripts"]["ids"] if s != "mixed"
+                                   and os.path.exists(os.path.join(DOCS, "data", "board-face-%s.svg" % s))}
+    meshes = os.path.join(DOCS, "models", "script")
+    studio["scripts"]["files"] = ({f[:-5]: digest(open(os.path.join(meshes, f), "rb").read())
+                                   for f in sorted(os.listdir(meshes)) if f.endswith(".json")}
+                                  if os.path.isdir(meshes) else {})
     out[os.path.join(DOCS, "data", "studio.json")] = json.dumps(studio, ensure_ascii=False, indent=1) + "\n"
     return out
 

@@ -21,13 +21,13 @@
 //   their one tab stop.
 // design.js loads only when it is needed: a design saved whose look isn't cached yet, or the look opened (or about to
 // be: a hand over the chip, or the keyboard on it); js/mydesigns.js with the look.
-import { onChange, onDesigns, read, readerSet, wanted } from "./saved.js?v=894c2ce2c0";
+import { onChange, onDesigns, read, readerSet, wanted } from "./saved.js?v=98dd680ec6";
 
 const T = window.XQ_T || {}, t = s => T[s] || s;
 let store = null;
 try { store = localStorage; } catch (e) { /* no storage: the system's mode, no design */ }
 const root = document.documentElement, bar = document.querySelector(".site-nav");
-const design = () => import("./design.js?v=173ad6c317");
+const design = () => import("./design.js?v=d923e2393d");
 const PHONE = matchMedia("(max-width: 640px)");
 
 // --- the mode ------------------------------------------------------------------------------------------------------
@@ -212,7 +212,7 @@ if (wanted()) design().then(D => D.start()).catch(() => {});
 // --- the set on the reader's tops: js/piece.js turns every piece's glyph on the page to it (the markup's too: the look
 // chip's generals) and follows it. Loaded here, on every page, only for a set other than the oldest (the head script
 // marks it on the root) or once a design saved in another tab carries one; every page that draws a piece loads it anyway
-const followTops = () => import("./piece.js?v=23684cc1ed").catch(() => {});
+const followTops = () => import("./piece.js?v=2def51342b").catch(() => {});
 if (root.dataset.tops) followTops();
 else {
   const tops = onChange(() => { if (readerSet() !== "oldest") { removeEventListener("storage", tops); followTops(); } });
@@ -233,7 +233,7 @@ const COG = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10"
 const stored = () => read().text || "";
 
 let D = null, M = null, data = null;
-const ready = () => data || (data = Promise.all([design(), import("./mydesigns.js?v=6fefe80f44")])
+const ready = () => data || (data = Promise.all([design(), import("./mydesigns.js?v=d700705c9d")])
   .then(async ([d, m]) => { D = d; M = m; await d.load(); return d.state; }));
 const words = { mine: t("My design"), shared: t("Shared design"), theme: themeName };
 /** Where the site is among the colorways: {list (the reader's designs, as the look shows them), names, key (the one

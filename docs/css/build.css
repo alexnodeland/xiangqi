@@ -262,7 +262,7 @@
 :root.xq-saved:not(.xq-orig) main :is(img[data-render]:not([src^="blob:"]),video[data-render]:not([poster^="blob:"])):not([data-own-colours]){filter:grayscale(1);opacity:.6;transition:filter .45s ease,opacity .45s ease}
 /* a still with a top in sight, for a reader whose design picks another set: gray until its stand-in (js/standins.js) is
    in, never the oldest tops; one that can't be drawn shows as it is (data-own-tops) */
-:root[data-tops] main :is(img[data-stand]:not([src^="blob:"]),video[data-stand]:not([poster^="blob:"])):not([data-own-tops]),main [data-stand][data-standing]{filter:grayscale(1);opacity:.6;transition:filter .45s ease,opacity .45s ease}
+:root[data-tops] main :is(img[data-stand]:not([data-topless]):not([data-sets]):not([src^="blob:"]),video[data-stand]:not([poster^="blob:"])):not([data-own-tops]),main [data-stand][data-standing]{filter:grayscale(1);opacity:.6;transition:filter .45s ease,opacity .45s ease}
 /* (the word itself is site.css's .own-c, the landing page's story's too: here, where it sits) */
 :is(.sq-obj,.bx-explode,.bc-fold,.bc-loops figure){position:relative}
 .own-c.under{position:static;grid-column:1;justify-self:start;align-self:start;margin-top:4px}

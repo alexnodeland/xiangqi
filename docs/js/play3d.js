@@ -16,10 +16,11 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { BOARD, FACE, GROUPS, PIECE_TOP, PIECE_Y, fill, meshSlot, playView, readDesign, tapPoint, toWorld } from "./board3d.js?v=e29388ab3f";
-import { differs, marksFor, parse } from "./design.js?v=173ad6c317";
-import { pulse } from "./board-ui.js?v=91dec5acab";
-import { onChange, readerSet, shownText } from "./saved.js?v=894c2ce2c0";
+import { differs, marksFor, parse } from "./design.js?v=d923e2393d";
+import { pulse } from "./board-ui.js?v=7f252e7fbd";
+import { onChange, readerScript, readerSet, shownText } from "./saved.js?v=98dd680ec6";
 import { prepare } from "./tops3d.js?v=42284e8cda";
+import { prepare as prepareScript, scriptOfMesh } from "./script3d.js?v=30ea38ce62";
 
 // the same three.js and Draco decoder as the landing page and the studio (js/loops.js, js/studio.js)
 const DRACO = "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/";
@@ -76,6 +77,10 @@ export async function start(el, { root = "", onTap, onPress = () => {}, onPressM
   // the characters on the tops in the reader's set (js/tops3d.js): its forms in before the board is first drawn, put on
   // each piece as it is placed (the models it is cloned from keep their own)
   let tops = await prepare(readerSet(), studio);
+  // and the words on its face in the reader's script (js/script3d.js): the script's river, palace, talk and field on
+  // the board before it is first drawn
+  let script = await prepareScript(readerScript(), studio).catch(() => prepareScript("mixed", studio));
+  script(board);
   // every piece casts its shadow on the face, and the board its own on the page under it
   board.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   for (const s of Object.values(source)) s.traverse(o => { if (o.isMesh) o.castShadow = true; });
@@ -565,16 +570,25 @@ export async function start(el, { root = "", onTap, onPress = () => {}, onPressM
       for (const { obj } of objs.values()) obj.traverse(o => { if (o.isMesh && /-glyph$/.test(o.name)) on.push((o.geometry.userData && o.geometry.userData.form) || null); });
       return { set: tops.set, on };
     },
+    /** The script on the board's face, and the script each of its parts wears (null: the model's own), for the checks. */
+    faceScript() {
+      const on = {};
+      board.traverse(o => { if (o.isMesh && /^board-(field|river|palace|talk)-[AB]$/.test(o.name)) on[o.name] = scriptOfMesh(o); });
+      return { script: script.script, on };
+    },
   };
   // a design changed while the board is up: its colors, finishes and inscriptions, the characters on its tops, and the
   // marks' set; a new set's forms are fetched first, so the colors and the tops change in one frame, the game as it was
   let restyling = 0;
   const restyle = async () => {
-    const my = ++restyling, set = readerSet();
+    const my = ++restyling, set = readerSet(), sc = readerScript();
     const next = set === tops.set ? tops : await prepare(set, studio).catch(() => tops);
+    const words = sc === script.script ? script : await prepareScript(sc, studio).catch(() => script);
     if (my !== restyling) return;
     tops = next;
     tops(scene);
+    script = words;
+    script(scene);
     design = readDesign(stored(), studio, catalogue);
     for (const g of GROUPS) design.slots[g].forEach((sl, i) => {
       const m = mats[g + (i + 1)];

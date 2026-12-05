@@ -12,11 +12,14 @@
 //
 // A set of tops other than the released one (js/tops.js) changes geometry, but only the tops': each piece's "top disc"
 // and "top glyph" meshes are swapped for the set's, made for print as the released ones were, and nothing else in the
-// file moves (retop()).
+// file moves (retop()). So does a script on the board's face other than the released Mixed (js/facescript.js): each
+// half's river, palace and talk, and the field whose pockets they fill, swapped for the script's, in the same slots
+// (rescript()); the lines, the file numbers and every other byte stay the release's.
 //
-// No dependencies beyond js/tops.js: a small zip reader and writer on the platform's deflate streams, so the same
-// module runs in the browser and in Node.
+// No dependencies beyond js/tops.js and js/facescript.js: a small zip reader and writer on the platform's deflate
+// streams, so the same module runs in the browser and in Node.
 import { meshXML, topMeshes } from "./tops.js?v=3d71b2372b";
+import { partMesh } from "./facescript.js?v=94f46a9a20";
 
 // feature -> [part names in the file, the slot it prints in when left out]
 export const FEATURES = {
@@ -275,6 +278,17 @@ export function retop(entries, forms, set) {
       edits.get(file).push([p[1], meshXML(made.get(form)[part])]);
     }
   }
+  const swapped = swapMeshes(byName, edits);
+  if (swapped && TOPS_TITLE[set]) {
+    main = main.replace(/(<metadata name="Title">[^<]*?)ancient tops/, `$1${TOPS_TITLE[set]}`);
+    model.data = enc.encode(main);
+  }
+  return swapped;
+}
+
+/** Each object's mesh in the edits ({object file: [[object id, mesh xml]]}) swapped in place, every other byte kept.
+ * Returns how many meshes were swapped. */
+function swapMeshes(byName, edits) {
   let swapped = 0;
   for (const [file, list] of edits) {
     const e = byName.get(file), b = e.data, cuts = [];
@@ -295,8 +309,39 @@ export function retop(entries, forms, set) {
     e.data = out;
     swapped += cuts.length;
   }
-  if (swapped && TOPS_TITLE[set]) {
-    main = main.replace(/(<metadata name="Title">[^<]*?)ancient tops/, `$1${TOPS_TITLE[set]}`);
+  return swapped;
+}
+
+// --- the board's script -------------------------------------------------------------------------------------------
+
+// how the file's title names the board's script (src/board.py writes "Folding xiangqi board (open, face down)")
+const SCRIPT_TITLE = { hans: "Simplified Mandarin", hant: "Traditional Mandarin", yue: "Traditional Cantonese" };
+/**
+ * The board's file (or the hinge test's) with its face in a script: `file` is that script's models/script/<script>-
+ * <board|hinge>.json (js/facescript.js), and every part it names ("field A", "river A", …) gets the script's closed
+ * mesh in place of its own, in the board's frame; every other part keeps its mesh, every part its slot. Each part is
+ * found by its name in Metadata/model_settings.config, its mesh through 3D/3dmodel.model's components. Throws on a part
+ * the file doesn't have. Returns how many meshes were swapped.
+ */
+export function rescript(entries, file) {
+  const byName = new Map(entries.map(e => [e.name, e]));
+  const settings = dec.decode(byName.get("Metadata/model_settings.config").data);
+  const model = byName.get("3D/3dmodel.model");
+  let main = dec.decode(model.data);
+  const where = new Map();
+  for (const m of main.matchAll(/<component p:path="\/([^"]+)" objectid="(\d+)"/g)) where.set(m[2], m[1]);
+  const ids = new Map();
+  for (const p of settings.matchAll(/<part id="(\d+)"[^>]*>\s*<metadata key="name" value="([^"]*)"\/>/g)) ids.set(p[2], p[1]);
+  const edits = new Map();
+  for (const name of Object.keys(file.parts)) {
+    const id = ids.get(name), f = id && where.get(id);
+    if (!f) throw new Error(`no part ${name} in this file`);
+    if (!edits.has(f)) edits.set(f, []);
+    edits.get(f).push([id, meshXML(partMesh(file, name))]);
+  }
+  const swapped = swapMeshes(byName, edits);
+  if (swapped && SCRIPT_TITLE[file.script]) {
+    main = main.replace(/(<metadata name="Title">[^<]*?)(<\/metadata>)/, `$1, ${SCRIPT_TITLE[file.script]}$2`);
     model.data = enc.encode(main);
   }
   return swapped;
@@ -311,12 +356,15 @@ export function retop(entries, forms, set) {
  * whose color is a catalog color.
  * tops (optional, a file of pieces): {set, forms: {top id: form}} for a set of tops other than the released (retop()).
  * at (the piece test's): each side's slot for each role, design.js testSlots(); its file has as many slots as colors.
- * Returns {bytes, moved, swapped, slots}: the new file, how many parts changed slot, how many top meshes were swapped
- * and how many filament slots it has.
+ * script (optional, the board's or the hinge test's file): its script's models/script file, for a script other than
+ * the released Mixed (rescript()).
+ * Returns {bytes, moved, swapped, slots}: the new file, how many parts changed slot, how many meshes were swapped (the
+ * tops', or the board's face's) and how many filament slots it has.
  */
-export async function rewrite3mf(buf, group, colours, features, filaments = {}, tops = null, at = null) {
+export async function rewrite3mf(buf, group, colours, features, filaments = {}, tops = null, at = null, script = null) {
   const entries = await unzip(buf), get = n => entries.find(e => e.name === n);
-  const swapped = group !== "board" && tops && Object.keys(tops.forms || {}).length ? retop(entries, tops.forms, tops.set) : 0;
+  const swapped = group === "board" ? (script ? rescript(entries, script) : 0)
+    : tops && Object.keys(tops.forms || {}).length ? retop(entries, tops.forms, tops.set) : 0;
   const ms = get("Metadata/model_settings.config"), ps = get("Metadata/project_settings.config");
   if (!ps) throw new Error("this 3MF has no project settings to carry colors");
   if (group === "coupon" && !(ms && at)) throw new Error("the piece test needs its parts and its slots");

@@ -15,7 +15,11 @@
 // drawn as it opens on them (the xq:want event, build-case.html), the shots near the screen as they near it. Loaded by
 // js/build.js only for a reader with another set: a reader with the oldest tops, no design, or "Show the original"
 // loads none of this and keeps the stills.
-import { keyOf, onChange, readerSet, shownText } from "./saved.js?v=894c2ce2c0";
+// And the board's script (Alex, 2026-12-04: the river, the palace and the table talk in the script the reader chose;
+// js/saved.js readerScript()): a still whose board face is in sight (data-face, as well as data-stand) is drawn again
+// the same way for a reader whose design carries a script other than the released board's mixed, its words put on by
+// js/script3d.js; one that shows the pieces alone keeps its still for a script alone.
+import { inSet, keyOf, onChange, readerScript, readerSet, shownText } from "./saved.js?v=98dd680ec6";
 
 const ROOT = document.documentElement.dataset.root || "";
 const VERSION = new URL(import.meta.url).searchParams.get("v") || "0";  // (src/i18n.py stamps it: loops.js's in it)
@@ -26,8 +30,8 @@ const isVideo = el => el.tagName === "VIDEO";
 // each element's still (its own source, or a video's poster, as the page had it: js/build.js keeps it in data-base before
 // js/renders.js may recolor it) and the stand-in it shows now: {base, url, key}
 const kept = new Map(els.map(el => [el, { base: el.dataset.base || (isVideo(el) ? el.dataset.poster || "" : el.getAttribute("src")), url: null, key: null }]));
-const loops = () => import("./loops.js?v=d6eea54c7a");
-const design = () => import("./design.js?v=173ad6c317");
+const loops = () => import("./loops.js?v=ada093a2db");
+const design = () => import("./design.js?v=d923e2393d");
 
 // --- the design, as the stand-ins take it: its colors (or the first theme's), the inscriptions it leaves off, its set
 async function look() {
@@ -39,6 +43,11 @@ async function look() {
   if (D.state.applied && D.state.design) return { mats: D.state.materials || first(), off: D.state.design.off, studio };
   return { mats: first(), off: new Set(), studio };
 }
+// which stills stand in now: every one with a top in sight for another set of tops, every one with the board's face in
+// sight for another script (data-topless: one drawn again only for its face's words; data-sets: one drawn in each set
+// already, src/story_posters.py, which stands in only for the script)
+const needs = (el, n = now) => !!n && ((n.set !== "oldest" && !("topless" in el.dataset) && !("sets" in el.dataset)) ||
+  (n.script !== "mixed" && "face" in el.dataset));
 
 // --- a video held back (its sources' src kept in data-src, as js/terms.js and js/renders.js hold one), and let go
 const SRC = v => [v, ...v.querySelectorAll("source")];
@@ -59,20 +68,20 @@ const designed = () => document.documentElement.matches(".xq-saved:not(.xq-orig)
 let renderer = null, cells = null;
 const blobOf = (canvas, type, q) => new Promise((ok, no) => canvas.toBlob(b => b ? ok(b) : no(new Error("toBlob")), type, q));
 /** A still's stand-in, drawn: {blob, tops: {set, swapped}}. */
-async function drawStill(shot, L, set) {
+async function drawStill(shot, L, set, script) {
   const M = await loops(), D = M.STANDINS[shot];
   if (/^board-(open|tray)/.test(shot)) cells = cells || fetch(ROOT + "renders/fold/cells.json").then(r => r.json()).catch(e => { cells = null; throw e; });
   renderer = renderer || M.stillRenderer();
   const canvas = renderer.domElement;
-  const l = await M.stand(canvas, { shot, mats: L.mats, off: L.off, studio: L.studio, cells: cells && await cells, renderer, pixelRatio: 1, tops: set });
+  const l = await M.stand(canvas, { shot, mats: L.mats, off: L.off, studio: L.studio, cells: cells && await cells, renderer, pixelRatio: 1, script, tops: set });
   try {
     l.size(...D.size);
-    l.frame(1);
+    l.frame(D.key || 1);  // (a loop's still: the frame it is)
     if (renderer.getContext().isContextLost()) throw new Error("the context was lost");  // (a blank picture, never shown)
     // an object that stands on the page keeps its alpha (lossless); one on its table is a photograph
     const blob = D.alone ? await blobOf(canvas, "image/webp", 0.92).then(b => b.type === "image/webp" ? b : blobOf(canvas, "image/png"))
       : await blobOf(canvas, "image/jpeg", 0.9);
-    return { blob, tops: l.tops };
+    return { blob, tops: l.tops, script: l.script };
   } finally { l.dispose(); }
 }
 /** The turning piece's poster: its live loop's first frame, drawn by the loop's own renderer. */
@@ -122,26 +131,33 @@ async function pump() {
 // holds each full one's sha-256) and the forms of the sets' tops (data/studio.json's hashes)
 let drawnFrom = null;
 const sources = () => drawnFrom || (drawnFrom = Promise.all([fetch(ROOT + "models/lite/lite.json").then(r => r.text()), design().then(D => D.load())])
-  .then(([lite, S]) => { let h = 5381; for (const c of lite + JSON.stringify(S.studio.tops.forms)) h = (h * 33 + c.charCodeAt(0)) >>> 0; return `${VERSION}.${h.toString(36)}`; })
+  .then(([lite, S]) => { let h = 5381; for (const c of lite + JSON.stringify(S.studio.tops.forms) + JSON.stringify((S.studio.scripts || {}).files)) h = (h * 33 + c.charCodeAt(0)) >>> 0; return `${VERSION}.${h.toString(36)}`; })
   .catch(e => { drawnFrom = null; throw e; }));
 async function one(el) {
-  const my = seq, { set, key } = now, shot = el.dataset.stand, k = kept.get(el);
-  if (k.key === key) return;
+  const my = seq, { set, script, key } = now, shot = el.dataset.stand, k = kept.get(el);
+  if (k.key === key || !needs(el)) return;
   const name = `${ROOT}standins/${shot}?d=${encodeURIComponent(key)}&v=${await sources()}`;
   const cache = "caches" in window ? await caches.open(CACHE).catch(() => null) : null;
-  let blob = null, tops = null;
+  let blob = null, tops = null, words = { script: "mixed", swapped: 0 };
   const hit = cache && await cache.match(name).catch(() => null);
-  if (hit) { blob = await hit.blob(); tops = { set: hit.headers.get("x-tops"), swapped: +hit.headers.get("x-swapped") }; }
+  if (hit) {
+    blob = await hit.blob();
+    tops = { set: hit.headers.get("x-tops"), swapped: +hit.headers.get("x-swapped") };
+    words = { script: hit.headers.get("x-script") || "mixed", swapped: +hit.headers.get("x-scripted") || 0 };
+  }
   if (!blob) {
     const L = await look();
     if (my !== seq) return;
-    ({ blob, tops } = await (isVideo(el) ? drawPoster : drawStill)(shot, L, set));
-    if (cache) cache.put(name, new Response(blob, { headers: { "content-type": blob.type, "x-tops": tops.set, "x-swapped": String(tops.swapped) } })).catch(() => {});
+    const got = await (isVideo(el) ? drawPoster : drawStill)(shot, L, set, script);
+    ({ blob, tops } = got);
+    if (got.script) words = got.script;
+    if (cache) cache.put(name, new Response(blob, { headers: { "content-type": blob.type, "x-tops": tops.set, "x-swapped": String(tops.swapped),
+      "x-script": words.script, "x-scripted": String(words.swapped) } })).catch(() => {});
   }
   if (my !== seq) return;  // a newer design came while this one was drawn: it is drawn again in that one
   const url = URL.createObjectURL(blob), was = k.url;
   k.url = url; k.key = key;
-  Object.assign(el.dataset, { tops: tops.set, swapped: tops.swapped });  // what src/design_check.py reads
+  Object.assign(el.dataset, { tops: tops.set, swapped: tops.swapped, script: words.script, scripted: words.swapped });  // what src/design_check.py reads
   if (isVideo(el)) {
     hold(el);
     el.dataset.poster = url; el.poster = url;
@@ -159,7 +175,7 @@ async function one(el) {
 }
 function restore(el) {
   const k = kept.get(el);
-  delete el.dataset.standing; delete el.dataset.tops; delete el.dataset.swapped;
+  delete el.dataset.standing; delete el.dataset.tops; delete el.dataset.swapped; delete el.dataset.script; delete el.dataset.scripted;
   if (!k.url) return;
   if (isVideo(el)) {
     if (el.poster === k.url) { el.dataset.poster = k.base; el.poster = k.base; }
@@ -167,7 +183,7 @@ function restore(el) {
       release(el);
       if (el.dataset.near && !el.dataset.held && !reduced) el.play().catch(() => {});  // on screen: playing again (js/pause.js)
     }
-  } else if (el.getAttribute("src") === k.url) el.src = k.base;
+  } else if (el.getAttribute("src") === k.url) el.src = el.dataset.sets ? inSet(k.base, el.dataset.sets, readerSet()) : k.base;
   setTimeout(() => URL.revokeObjectURL(k.url), 2000);
   k.url = k.key = null;
 }
@@ -177,8 +193,8 @@ const near = new IntersectionObserver(es => es.forEach(e => {
   queue.add(e.target); pump();
 }), { rootMargin: "60% 0px" });
 function update() {
-  const set = readerSet(), text = shownText();
-  const key = set === "oldest" ? null : keyOf(text);
+  const set = readerSet(), script = readerScript(), text = shownText();
+  const key = set === "oldest" && script === "mixed" ? null : keyOf(text);
   if (now && now.key === key) return;
   seq++;
   queue.clear();
@@ -188,9 +204,10 @@ function update() {
     els.forEach(restore);
     return;
   }
-  now = { set, key };
-  if (els.some(isVideo)) loops().then(M => M.stop()).catch(() => {});
+  now = { set, script, key };
+  if (els.some(el => isVideo(el) && needs(el))) loops().then(M => M.stop()).catch(() => {});
   for (const el of els) {
+    if (!needs(el)) { restore(el); continue; }  // (the pieces alone, for a script alone: the still as it is)
     if (kept.get(el).key === key) continue;
     el.dataset.standing = "";  // gray until it's in (css/build.css)
     if (isVideo(el)) hold(el);  // never the oldest tops playing
