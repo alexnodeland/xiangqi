@@ -394,6 +394,9 @@ def test_chinese_pages_paint_their_first_screen_in_faces_of_their_own():
         lang, page = lang_of(path), path.name
         tag = LANG_TAG[lang]
         own = [f for f in first if f["lang"] == tag and f["page"] == page]
+        if page in i18n.UNMEASURED:  # (the offline page: only Play's worker serves it, from its cache, whole faces too)
+            assert not own and "<script>" + i18n.FIRST_PRELOAD not in path.read_text(encoding="utf-8"), path.name
+            continue
         assert own, "%s: no first-screen faces" % path.relative_to(DOCS)
         block = FONT_BLOCK.search(path.read_text(encoding="utf-8")).group(1)
         # its own preloaded first, by a script before the sheet, unless the whole faces they stand in for are cached

@@ -15,6 +15,10 @@ room; a change that breaks one brings back what it fixed:
   iOS: the simulator, `xcrun simctl`, then his phone);
 - the head's 象 cycle, on screen with nothing else moving, spends at most HEAD_LAYOUT_MS ms a second laying the page out
   on a phone's CPU (Chromium at 4x; its cursor moved by a layout a frame, about 12 ms a second, now about 3);
+- Play's service worker (sw.js, 2026-12-04) is registered after the page's load, never before its first paint, and a
+  page it controls (Play, and the English pages under its scope) paints as soon as the same page without it: a second
+  load of each, with the worker and without, VISITS_SW times, the medians at most SW_SLACK_MS apart (printed: the
+  first paints with and without);
 - a Chinese page's first screen is drawn by the faces it preloads (its own first-screen faces, src/i18n.py FIRST, and
   the Latin it draws from): with every other font refused, its window at a phone's size and a desktop's is pixel for
   pixel what it is with all of them (its Chinese stood in a fallback font for 0.6-1.3 s on Fast 4G at 4x, till its
@@ -42,6 +46,8 @@ from playwright.sync_api import sync_playwright
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 CSS_KB = 80
+VISITS_SW = 7
+SW_SLACK_MS = 60
 VISITS = 10
 HEAD_LAYOUT_MS = 6
 PAGES = ["index.html", "play.html", "play.html?full", "guide.html", "learn-pieces.html", "learn-reading.html",
@@ -53,6 +59,9 @@ GZ = {".html", ".css", ".js", ".json", ".svg", ".glb"}
 FIRST_LANGS = ["zh-hant", "zh-hans", "yue"]
 FIRST_VIEWS = [(390, 844, True), (1440, 900, False)]
 FONT = re.compile(r".*\.woff2(\?.*)?$")
+# pages with no first-screen faces of their own (src/i18n.py UNMEASURED, with why: the offline page, which only Play's
+# worker serves, from its cache)
+UNMEASURED = {"offline.html"}
 HOOK = r"""(() => { const W = window.__gl = [], P = HTMLCanvasElement.prototype, g = P.getContext;
   P.getContext = function (k, o) {
     const c = g.call(this, k, o), by = (new Error().stack || '').includes('story.js') ? 'story' : 'other';
@@ -103,7 +112,7 @@ def first_shots(browser, args, base, page, w, h, mobile):
     for refuse in (False, True):
         ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=2,
                                   is_mobile=mobile and args.engine == "chromium", has_touch=mobile,
-                                  reduced_motion="reduce")
+                                  reduced_motion="reduce", service_workers="block")  # (a first visit's)
         ctx.add_init_script("try{localStorage.setItem('xq-lang','set');%s}catch(e){}" % (
             "localStorage.setItem('xq-studio',%s)" % json.dumps(args.design) if args.design else ""))
         pg = ctx.new_page()
@@ -160,7 +169,7 @@ def main():
 
         # --- a Chinese page's first screen in the faces it preloads: the same window with every other font refused
         for lang in FIRST_LANGS:
-            for name in [p.name for p in sorted(Path(args.docs).glob(lang + "/*.html"))]:
+            for name in [p.name for p in sorted(Path(args.docs).glob(lang + "/*.html")) if p.name not in UNMEASURED]:
                 for w, h, mobile in FIRST_VIEWS:
                     for _ in range(2):  # (once more if they differ: a frame caught mid-change isn't a fallback face)
                         shots = first_shots(browser, args, base, f"{lang}/{name}", w, h, mobile)
@@ -197,6 +206,53 @@ def main():
             if css > CSS_KB:
                 fail(f"{name}: {css:.0f} kB of stylesheets before its first paint (budget {CSS_KB})")
             ctx.close()
+
+        # --- Play's worker: registered after the load; a page it controls paints as soon as without it (--docs an older
+        # copy with no worker: the first paints alone, as they were)
+        has_sw = (Path(args.docs) / "sw.js").exists()
+        reg = ("(() => { const sw = navigator.serviceWorker; if (!sw) return; const r = sw.register.bind(sw);"
+               " sw.register = (...a) => { window.__xqReg = performance.now(); return r(...a); }; })()")
+        ctx = browser.new_context(viewport={"width": 390, "height": 844})
+        ctx.add_init_script(reg)
+        ctx.add_init_script("try{localStorage.setItem('xq-lang','set')}catch(e){}")
+        pg = ctx.new_page()
+        pg.goto(base + "play.html", wait_until="load")
+        if has_sw:
+            pg.wait_for_function("window.__xqReg !== undefined", timeout=15000)
+        at, load, fcp = pg.evaluate("[window.__xqReg ?? -1, performance.getEntriesByType('navigation')[0].loadEventEnd,"
+                                    " performance.getEntriesByName('first-contentful-paint')[0].startTime]")
+        if has_sw:
+            print(f"{'play.html':24} its worker registered {at - load:.0f} ms after the load "
+                  f"(the first paint at {fcp:.0f} ms)", flush=True)
+        if has_sw and (at < load or at < fcp):
+            fail(f"play.html: its worker registered at {at:.0f} ms, before the load ({load:.0f} ms) or the first paint")
+        ctx.close()
+        first = "performance.getEntriesByName('first-contentful-paint')[0].startTime"
+        for name in ("play.html", "index.html"):
+            times = {}
+            for worker in ("block", "allow"):
+                ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=3, is_mobile=True,
+                                          has_touch=True, service_workers=worker)
+                ctx.add_init_script("try{localStorage.setItem('xq-lang','set')}catch(e){}")
+                pg = ctx.new_page()
+                pg.goto(base + "play.html", wait_until="load")  # (Play registers the worker, whose scope is every page)
+                if worker == "allow" and has_sw:
+                    pg.wait_for_function("navigator.serviceWorker.controller", timeout=30000)
+                    pg.wait_for_timeout(1500)
+                got = []
+                for _ in range(VISITS_SW):
+                    pg.goto(base + name, wait_until="load")
+                    pg.wait_for_function("performance.getEntriesByName('first-contentful-paint').length",
+                                         timeout=30000)
+                    got.append(pg.evaluate(first))
+                    if worker == "allow" and has_sw and not pg.evaluate("!!navigator.serviceWorker.controller"):
+                        fail(f"{name}: not controlled by the worker")
+                times[worker] = sorted(got)[len(got) // 2]
+                ctx.close()
+            print(f"{name:24} a second load's first paint: {times['block']:.0f} ms without the worker, "
+                  f"{times['allow']:.0f} ms with it (medians of {VISITS_SW})", flush=True)
+            if times["allow"] > times["block"] + SW_SLACK_MS:
+                fail(f"{name}: with the worker its first paint is {times['allow'] - times['block']:.0f} ms later")
 
         # --- Build's objects: one context however often they come back
         for name, shots in (("build-pauses.html", ["explode"]), ("build-case.html", ["fold", "flyover", "assemble"])):

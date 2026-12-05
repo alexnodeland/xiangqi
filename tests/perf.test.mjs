@@ -86,6 +86,9 @@ test("a Chinese page's first screen comes in faces of its own, preloaded first a
   for (const d of ["zh-hant", "zh-hans", "yue"]) {
     for (const f of readdirSync(new URL("../docs/" + d, import.meta.url)).filter(f => f.endsWith(".html"))) {
       const html = read(`docs/${d}/${f}`), p = `${d}/${f}`;
+      // (the offline page has none: only Play's worker serves it, from its cache, with its language's whole faces;
+      // src/i18n.py UNMEASURED)
+      if (f === "offline.html") { assert.ok(!html.includes("<script>(function(f,w)"), p); continue; }
       const block = html.slice(html.indexOf("<!-- fonts:"), html.indexOf("<!-- /fonts -->"));
       const own = JSON.parse(block.match(/<script>\(function\(f,w\)[\s\S]*?\)\((\[[^\]]*\]),\[[^\]]*\]\)<\/script>/)[1]).map(h => h.replace(/^\.\.\/fonts\/|\?v=.*$/g, ""));
       const links = [...block.matchAll(/<link rel="preload" href="\.\.\/fonts\/([^"?]+)\?v=[0-9a-f]+"/g)].map(m => m[1]);

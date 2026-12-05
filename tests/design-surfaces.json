@@ -1270,6 +1270,37 @@
    }
   },
   {
+   "surface": "the offline page",
+   "page": "offline.html (each language's: what Play's worker shows for a page it hasn't kept, offline)",
+   "draws": "the look chip only, and the page's colors",
+   "files": [
+    "docs/offline.html"
+   ],
+   "entries": [],
+   "colors": {
+    "is": "yes",
+    "by": "tokens"
+   },
+   "off": {
+    "is": "not seen",
+    "why": "no board is drawn"
+   },
+   "tops": {
+    "is": "yes",
+    "by": "markup"
+   },
+   "script": {
+    "is": "not seen",
+    "why": "no board is drawn"
+   },
+   "before": {
+    "colors": "not there (new, 2026-12-04)",
+    "off": "not there (new, 2026-12-04)",
+    "tops": "not there (new, 2026-12-04)",
+    "script": "not there (new, 2026-12-04)"
+   }
+  },
+  {
    "surface": "the look chip",
    "page": "every page",
    "draws": "the general of the side shown, on a point of the reader's board (the bar's markup)",
@@ -1284,6 +1315,7 @@
     "docs/learn-reading.html",
     "docs/learn-strategy.html",
     "docs/learn-talk.html",
+    "docs/offline.html",
     "docs/play.html",
     "docs/print.html",
     "docs/rules-card.html",
@@ -1325,6 +1357,10 @@
     ],
     [
      "docs/learn-talk.html",
+     "markup"
+    ],
+    [
+     "docs/offline.html",
      "markup"
     ],
     [

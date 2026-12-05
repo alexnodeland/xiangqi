@@ -15,6 +15,9 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+// GLTFLoader imports this itself; imported here first, so offline the worker has it in WebKit, whose module loader asks
+// for a module that another origin's module imports without the worker (sw.js; `just offline-check --engine webkit`)
+import "three/addons/utils/BufferGeometryUtils.js";
 import { BOARD, FACE, GROUPS, PIECE_TOP, PIECE_Y, fill, meshSlot, playView, readDesign, tapPoint, toWorld } from "./board3d.js?v=e29388ab3f";
 import { differs, marksFor, parse } from "./design.js?v=d923e2393d";
 import { pulse } from "./board-ui.js?v=7f252e7fbd";

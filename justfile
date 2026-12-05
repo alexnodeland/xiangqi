@@ -124,6 +124,13 @@ design-check *args:
 perf-budget *args:
     uv run --script src/perf_budget.py {{args}}
 
+# Play offline, in a browser (src/offline_check.py): each language's Play loaded once, then from its worker alone with
+# the line cut (a game against the engine, the menu, 3D where seen, the offline page for a page not kept), then a deploy
+# (the new build loaded before a game, never mid-game; its worker taking over, the old cache gone); needs Playwright's
+# browsers, so not in `check` (tests/offline.test.mjs and tests/test_offline.py hold the worker and its list)
+offline-check *args:
+    uv run --script src/offline_check.py {{args}}
+
 # the X2D slicer presets, flattened from the installed Bambu Studio's profiles, into out/x2d/
 presets:
     python3 -I src/x2d_presets.py

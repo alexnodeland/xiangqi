@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- the site draws its own light and dark (the red side and the black): a reader's dark-mode extension that repaints pages
+     (Dark Reader honors the lock) turns its faint rubbings cream and its light buttons brown -->
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<title>象棋 Xiangqi · Offline</title>
+<link rel="alternate" hreflang="en" href="https://xiangqi.alexnodeland.com/offline.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://xiangqi.alexnodeland.com/zh-hans/offline.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://xiangqi.alexnodeland.com/zh-hant/offline.html">
+<link rel="alternate" hreflang="yue-Hant" href="https://xiangqi.alexnodeland.com/yue/offline.html">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#56351a">
+<!-- the service worker (sw.js, src/sw.js) answers a page it hasn't kept with this one, at that page's own address:
+     the base puts its links and files where they are (src/i18n.py makes it each language's own directory) -->
+<base href="/">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="img/icon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<!-- fonts: src/i18n.py writes this from docs/fonts/fonts.json (src/fonts.py) -->
+<link rel="preload" href="fonts/sans-latin-400.woff2?v=e40493c5e0" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kai-latin-400.woff2?v=ea40620209" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kai-latin-700.woff2?v=ccf423655a" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/kai-en-400.woff2?v=cc3ffe076e" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/en.css?v=bba8bb955e">
+<!-- /fonts -->
+<link rel="stylesheet" href="css/site.css?v=08c9f027ec">
+<link rel="stylesheet" href="css/materials.css?v=9aa31fc724">
+<script id="xq-look">/* the reader's light or dark (js/bar.js) and studio colors (js/design.js), before the first paint: the mode chosen, and the look cached for the design saved (this version's, or the one before with its two new tokens filled: design.js carried()), and the set on its tops (js/piece.js) */try{var s=localStorage,r=document.documentElement,m=s.getItem("xq-mode");if(m==="light"||m==="dark")r.setAttribute("data-theme",m);var d=s.getItem("xq-studio"),l=d&&JSON.parse(s.getItem("xq-look")||"null"),o=s.getItem("xq-original"),t=d&&!o&&/(?:^|[#&])d=1(?:&|$)/.test(d)&&(d.match(/(?:^|[#&])tops=(bronze|seal|modern)(?:&|$)/)||[])[1];if(t)r.setAttribute("data-tops",t);if(l&&(l.v===3||l.v===2)&&l.custom&&l.key===d.replace(/^#/,"").split("&").filter(function(p){return p.indexOf("view=")}).join("&")){r.className+=" xq-saved "+(o?"xq-orig":l.cls);if(!o){var v=l.vars;for(var k in v)r.style.setProperty(k,v[k]);if(l.v===2&&v["--face"]){r.style.setProperty("--on-face-prose",v["--on-face-prose"]||v["--on-face"]);r.style.setProperty("--face-rubbing",v["--face-rubbing"]||"color-mix(in oklab,"+v["--on-face"]+" 9%,"+v["--face"]+")")}window.XQ_DEFS=l.defs}}}catch(e){}</script>
+<script type="module" src="js/bar.js?v=ae8faef366"></script>
+<script type="module" src="js/offline.js?v=5dc338d4ce"></script>
+</head>
+<body>
+<!-- forms: src/i18n.py writes the ancient forms this page draws here, from docs/data/forms.svg --><svg id="xq-forms" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs></defs></svg><!-- /forms -->
+<header class="site-nav band-x"><div class="wrap navbar">
+  <a class="brand" href="./" data-i18n-skip><span class="sr">象棋, xiàngqí, zoeng6 kei4, </span><span class="sr" lang="en">Xiangqi</span><span class="bmark" aria-hidden="true" lang="zh-Hant"><span class="c"><span class="py">xiàng</span><b>象</b><span class="jp">zoeng6</span></span><span class="c"><span class="py">qí</span><b>棋</b><span class="jp">kei4</span></span></span></a>
+  <nav aria-label="Site"><a href="guide.html">Learn</a><a href="play.html">Play</a><a href="studio.html">Design</a><a href="print.html">Build</a></nav>
+  <details class="look-chip" data-i18n-skip><summary aria-label="Colors"><span class="lk-face"><svg class="lk-pt" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect class="lk-f" x="1" y="1" width="26" height="26" rx="6"/><path class="lk-l" d="M2 14h24M14 2v24"/></svg><span class="coin"><span class="face"><svg class="xq-pc" viewBox="-46.54 -46.54 93.08 93.08" aria-hidden="true" focusable="false"><circle class="disc red" cx="0" cy="0" r="38.77"/><use class="glyph red" href="data/tops.svg?v=7f047e4c0d#red-general" transform="matrix(0.043478260869565216 0 0 -0.043478260869565216 0 0)"/><circle class="rim red" cx="0" cy="0" r="42.66"/></svg></span><span class="face"><svg class="xq-pc" viewBox="-46.54 -46.54 93.08 93.08" aria-hidden="true" focusable="false"><circle class="disc black" cx="0" cy="0" r="38.77"/><use class="glyph black" href="data/tops.svg?v=7f047e4c0d#black-general" transform="matrix(0.043478260869565216 0 0 -0.043478260869565216 0 0)"/><circle class="rim black" cx="0" cy="0" r="42.66"/></svg></span></span></span></summary><div class="look-menu"></div></details><span class="sr mode-said" role="status" data-i18n-skip></span>
+  <details class="langs" data-i18n-skip><summary aria-label="Language"><span class="zh" lang="zh">中</span><span class="sl" aria-hidden="true">/</span><span class="en" lang="en">EN</span></summary><div class="langmenu"><a data-short="EN" href="offline.html" hreflang="en" lang="en" aria-current="true">English</a><a data-short="简" href="zh-hans/offline.html" hreflang="zh-Hans" lang="zh-Hans">简体中文</a><a data-short="繁" href="zh-hant/offline.html" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a><a data-short="粵" href="yue/offline.html" hreflang="yue-Hant" lang="yue-Hant">廣東話</a></div></details>
+</div></header>
+<main>
+<!-- Play keeps working offline (sw.js); a page it hasn't kept shows this one, quietly: the 404's head alone (site.css
+     .notfound), the river as its mark, and the ways on: back to Play, or the page again once the line is back -->
+<section class="band brown phead slab top notfound"><div class="wrap">
+
+  <div class="head"><span class="say mark disp" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">Chǔ</span><b>楚</b><span class="jp">co2</span></span><span class="c"><span class="py">hé</span><b>河</b><span class="jp">ho4</span></span></span>
+  <h1>This page needs a connection.</h1></div>
+  <p class="lede">Play doesn't. The board, the pieces and the computer you play are kept on this device, so a game goes on wherever you are.</p>
+  <div class="btns"><a class="btn solid" href="play.html">Back to Play</a><button type="button" class="btn ghost" id="offline-again">Try again</button></div>
+</div></section>
+
+</main>
+<footer class="site-foot band-x"><div class="wrap foot">
+  <small class="copy" data-i18n-skip>© 2026 Alex Nodeland</small>
+  <nav class="fnav" aria-label="Source"><a href="https://github.com/alexnodeland/xiangqi" data-i18n-skip>GitHub</a><a href="https://github.com/alexnodeland/xiangqi/releases/tag/v0.3.1"><span class="t">Release</span> v0.3.1</a><a href="https://github.com/alexnodeland/xiangqi/issues">Report a print</a><a href="sources.html">Sources</a></nav>
+</div></footer>
+</body>
+</html>

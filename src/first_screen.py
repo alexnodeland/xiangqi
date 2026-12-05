@@ -86,8 +86,9 @@ COLLECT = r"""([head, skip]) => {
 
 
 async def measure(browser, base, page, w, h, mobile, state):
+    # (a first visit: no worker, and none that Play's page registers once loaded, whose fetches the routes wouldn't see)
     ctx = await browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, is_mobile=mobile,
-                                    has_touch=mobile)
+                                    has_touch=mobile, service_workers="block")
     await ctx.add_init_script("try{localStorage.setItem('xq-lang','set')}catch(e){}")
     if state == "slow":
         await ctx.add_init_script(SLOW)
@@ -137,6 +138,7 @@ async def main():
     outputs, _, _ = i18n.build()
     base = serve({os.path.realpath(k): v for k, v in outputs.items()})
     jobs = [(d, tag, page, view, state) for _ in range(ROUNDS) for d, tag in i18n.LANGS.items() for page in i18n.PAGES
+            if page not in i18n.UNMEASURED
             for view in VIEWS for state in (["", "slow", "loading", "design"] if view[:2] in STATES else [""])]
     found = {}
     gate = asyncio.Semaphore(WIDE)

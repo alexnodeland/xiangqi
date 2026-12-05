@@ -2151,14 +2151,18 @@ function load3d() {
     note.hidden = false;
     note.textContent = t("Loading the 3D board…");
     const box = field.querySelector(".play3d");
-    loading3d = import("./play3d.js?v=785b0ea94b").then(m => m.start(box, {
+    loading3d = import("./play3d.js?v=83d05e6b63").then(m => m.start(box, {
       root: ROOT, reduced: REDUCE.matches, onFrame: numbers,
       onTap: (x, y) => { if (hold.swallowed()) return; if (x == null) offPoint(); else choose(x, y, false); },
       onPress: (x, y, e) => { if (x != null) hold.down(x, y, e); },
       onPressMove: e => hold.move(e),
       onPressEnd: up => (up ? hold.up() : hold.cancel()),
       onProgress: f => { note.textContent = fill(t("Loading the 3D board: {p}%"), { p: Math.round(f * 100) }); },
-    })).then(v => { view3d = v; v.draw(marks()); note.hidden = true; return v; }, e => { note.hidden = true; loading3d = null; throw e; });
+    })).then(v => {
+      view3d = v; v.draw(marks()); note.hidden = true;
+      kept3d();  // its files handed to the worker, for a board this page loaded before the worker was there
+      return v;
+    }, e => { note.hidden = true; loading3d = null; throw e; });
   }
   return loading3d;
 }
@@ -2171,7 +2175,7 @@ async function to3d() {
     styleNote.hidden = false;
     style = "2d";
     pressed("2d");
-    remember("2d");
+    if (navigator.onLine !== false) remember("2d");  // (offline, its files not kept yet: 3D again once the line is back)
     return;
   }
   if (style !== "3d") return;  // switched back while it loaded
@@ -2294,3 +2298,11 @@ fetch(ROOT + "data/set.json").then(r => r.json()).then(d => {
   } else if (started) record();
 }).catch(() => {});
 fetch(ROOT + "data/move-guide.json").then(r => r.json()).then(g => { GUIDE = g; }).catch(() => {});
+
+// --- offline (js/offline.js; the worker, sw.js beside this page): Play's files kept on this device, so the app and a
+// tab that has been here play without a connection. The worker is registered once the page has loaded, never in the
+// first paint's path; a new build is loaded only with no game on (busy), never mid-game.
+const offline = () => import("./offline.js?v=5dc338d4ce");
+function kept3d() { offline().then(m => m.seen()).catch(() => {}); }
+const register = () => setTimeout(() => offline().then(m => m.start({ busy: () => started })).catch(() => {}), 0);
+if (document.readyState === "complete") register(); else addEventListener("load", register, { once: true });

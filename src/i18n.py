@@ -267,7 +267,7 @@ ASSETS = ["css/site.css", "css/materials.css", "css/guide.css", "css/studio.css"
           "css/sources.css", "css/build.css", "js/terms.js", "js/studio.js",
           "js/try-moves.js", "js/board-ui.js", "js/play.js", "js/lessons-ui.js", "js/piece.js", "js/bar.js",
           "data/tops.svg", "js/story.js", "data/forms.svg", "js/rail.js", "js/pause.js", "js/charcard.js",
-          "js/build.js", "css/pauses.css", "js/pauses.js", "js/line.js"]
+          "js/build.js", "css/pauses.css", "js/pauses.js", "js/line.js", "js/offline.js"]
 
 
 # a module's own imports, stamped the same way: the page names the module by its hash, but the files it imports would
@@ -281,6 +281,7 @@ MODULE_IMPORTS = {"js/saved.js": [], "js/design.js": ["js/saved.js"], "js/piece.
                   "js/try-moves.js": ["js/design.js", "js/piece.js", "js/saved.js"],
                   "js/advise.js": ["js/moves.js"], "js/advisor.js": ["js/advise.js", "js/moves.js"],
                   "js/play-state.js": ["js/moves.js"],
+                  "js/offline.js": [],
                   "js/board-ui.js": ["js/moves.js", "js/play-state.js", "js/advise.js", "js/try-moves.js"],
                   "js/play3d.js": ["js/board3d.js", "js/design.js", "js/board-ui.js", "js/saved.js", "js/tops3d.js",
                                    "js/script3d.js"],
@@ -289,7 +290,7 @@ MODULE_IMPORTS = {"js/saved.js": [], "js/design.js": ["js/saved.js"], "js/piece.
                   "js/review.js": ["js/moves.js", "js/advise.js"],
                   "js/play.js": ["js/moves.js", "js/try-moves.js", "js/play-worker.js", "js/play3d.js", "js/advise.js",
                                  "js/advisor.js", "js/play-state.js", "js/review.js", "js/charcard.js",
-                                 "js/board-ui.js"],
+                                 "js/board-ui.js", "js/offline.js"],
                   "js/threemf.js": ["js/tops.js", "js/facescript.js"],
                   "js/remake.js": ["js/threemf.js", "js/design.js", "js/tops.js", "js/saved.js", "js/facescript.js"],
                   "js/mydesigns.js": ["js/design.js", "js/saved.js"],
@@ -421,6 +422,10 @@ FIRST_PRELOAD = ("(function(f,w){var d=document,s,n=Date.now(),c;try{s=localStor
                  "var u=r.name.split('/fonts/')[1];if(u&&/^[^/]*\\.woff2/.test(u)&&r.transferSize>0)"
                  "s.setItem('xq-font:'+u,n)})}).observe({type:'resource',buffered:true})}catch(e){}})")
 FIRST_HEAD = "header.site-nav, .phead, .play-title, .lede, .strip-pin"
+# pages with no first-screen faces of their own, each with why (src/first_screen.py doesn't measure them, and
+# `just perf-budget --first` doesn't hold them): they preload their language's Latin faces, as an English page does
+UNMEASURED = {"offline.html": "served only by Play's worker (sw.js), from its cache, which keeps its language's whole "
+                              "faces too: first-screen faces are for a first paint over the line"}
 FIRST_SKIP = ".sr, script, style, template, noscript, details:not([open]) > :not(summary)"
 # swap, as the whole faces: a reader coming from another page of the site has the whole faces in the cache, and while
 # this page's own first-screen faces come, the cached whole face draws its characters, the same glyphs (with block
@@ -595,7 +600,7 @@ def set_fonts(outputs, missing, heads=None):
             page = os.path.basename(p)
             own = [f for f in manifest.get("first", []) if f["lang"] == tag and f["page"] == page]
             shared = [k for k in PRELOAD[tag] if k in faces]
-            if tag != "en":
+            if tag != "en" and page not in UNMEASURED:
                 shown = measured.get(tag, {}).get(page)
                 if shown is None:
                     missing.append(("first screen", "%s %s: no first screen measured: run `just first-screen`"
@@ -771,6 +776,9 @@ def build(check=False, zh=None, yue=None):
             if redirect:
                 redirect.decompose()  # only the English pages send a Chinese browser on
             rewrite_urls(soup)
+            base = soup.find("base")
+            if base is not None:  # (the offline page's, served at any address in its scope: its own directory)
+                base["href"] = "/%s/" % d
             here = "" if page == "index.html" else page
             for a in soup.select(".langs a[hreflang]"):  # the switch: the same page in each language
                 code = a["hreflang"]
@@ -802,6 +810,10 @@ def build(check=False, zh=None, yue=None):
                                                                encoding="utf-8").read()
     outputs.update(studio_data())
     set_fonts(outputs, missing, heads)
+    # Play offline: each language's service worker, from the files its Play loads as they are served (src/offline.py)
+    sys.path.insert(0, os.path.join(ROOT, "src"))
+    import offline
+    outputs.update(offline.workers(DOCS, outputs, list(LANGS)))
     lock, stale, data_missing, data_orphans = data_lock(yue.get("data", {}))
     outputs[DATA_LOCK] = json.dumps(lock, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
     missing = list(dict.fromkeys(missing)) + data_missing
