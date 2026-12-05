@@ -362,8 +362,9 @@ test("play.html's head script marks the full layout by the same rule as fullAske
   const html = readFileSync(new URL("../docs/play.html", import.meta.url), "utf8");
   const script = html.match(/<script id="xq-full">([\s\S]*?)<\/script>/)[1];
   const run = (search, standalone = false, display = false) => {
-    const classes = new Set();
-    const document = { documentElement: { setAttribute: c => classes.add(c), classList: { add: c => classes.add(c) } } };
+    const classes = new Set(), values = {};
+    const document = { documentElement: { setAttribute: (c, v) => { classes.add(c); values[c] = v; }, classList: { add: c => classes.add(c) } } };
+    classes.values_ = values;
     const navigator = { standalone }, location = { search };
     const matchMedia = q => ({ matches: display && /display-mode: standalone/.test(q) });
     new Function("document", "navigator", "location", "matchMedia", script)(document, navigator, location, matchMedia);
@@ -376,6 +377,8 @@ test("play.html's head script marks the full layout by the same rule as fullAske
   for (const [s, d] of [[true, false], [false, true]]) {
     const c = run("", s, d);
     assert.ok(c.has("data-app") && c.has("data-full"), `${s} ${d}`);
+    // (iOS's app is "ios": its page starts under a blurred band the CSS keeps the stage clear of)
+    assert.equal(c.values_["data-app"], s ? "ios" : "", `${s} ${d}`);
     assert.equal(installed({ standalone: s, display: d }), true);
   }
   assert.equal(installed({}), false);

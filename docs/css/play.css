@@ -902,11 +902,12 @@ button.nt.chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-heig
    board and the column take the whole screen, still centered. The way out is the same round button, its corners turned
    in (the app has none: it has no other layout). Nothing here moves the board while the page is in either mode. */
 :root[data-full]{--top-in:env(safe-area-inset-top,0px);--nav-h:calc(var(--top-in) + env(safe-area-inset-bottom,0px));overscroll-behavior:none}
-/* (in the Home Screen app the screen's top is not all the system's inset: iOS 26 blurs and fades a band about 30 px
-   under the status bar, over the page; Alex, 2026-12-04, of the top row's first line: "it's blurred a little bit at
-   the top", and of Safari's full screen, the same layout, "I don't have that issue". So in the app, where there is a
-   top inset, the stage starts 32 px under it; a screen with none, a phone on its side, keeps its whole height) */
-:root[data-app]{--top-in:calc(env(safe-area-inset-top,0px) + min(32px,env(safe-area-inset-top,0px) * 100))}
+/* (in the iPhone's Home Screen app iOS 26 blurs and fades a band about 33 px deep at the top of the page, under the
+   status bar, and reports no top inset for it: the page already starts below the status bar. Alex, 2026-12-04, of
+   the top row's first line: "it's blurred a little bit at the top"; of Safari's full screen, the same layout, "I don't
+   have that issue"; and of a clearance kept to a top inset, "the blur is still there". So in the iOS app held upright
+   the stage starts 36 px lower, whatever the inset says) */
+@media(orientation:portrait){:root[data-app=ios]{--top-in:calc(env(safe-area-inset-top,0px) + 36px)}}
 :root[data-full] :is(.site-nav,.site-foot,#lede){display:none!important}
 :root[data-full] .play-band{--pad:max(16px,1.6vw);padding-top:var(--top-in);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-full] .play-band > .wrap{max-width:none}

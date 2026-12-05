@@ -41,9 +41,9 @@ test("the full layout: no bar, colophon or lede; the safe areas where the bar wa
   assert.ok(at > 0);
   const block = css.slice(at);
   assert.match(block, /:root\[data-full\]\{--top-in:env\(safe-area-inset-top,0px\);--nav-h:calc\(var\(--top-in\) \+ env\(safe-area-inset-bottom,0px\)\);overscroll-behavior:none\}/);
-  // (in the app, under a status bar, 32 px more: iOS 26 blurs a band below it there, not in Safari's full screen;
-  // none where there is no top inset)
-  assert.match(block, /:root\[data-app\]\{--top-in:calc\(env\(safe-area-inset-top,0px\) \+ min\(32px,env\(safe-area-inset-top,0px\) \* 100\)\)\}/);
+  // (in the iPhone's app held upright, 36 px more whatever the inset says: iOS 26 blurs a band at the page's top there,
+  // reporting no inset for it, and not in Safari's full screen)
+  assert.match(block, /@media\(orientation:portrait\)\{:root\[data-app=ios\]\{--top-in:calc\(env\(safe-area-inset-top,0px\) \+ 36px\)\}\}/);
   assert.match(block, /:root\[data-full\] :is\(\.site-nav,\.site-foot,#lede\)\{display:none!important\}/);
   assert.match(block, /:root\[data-full\] \.play-band\{[^}]*padding-top:var\(--top-in\);padding-bottom:env\(safe-area-inset-bottom,0px\)\}/);
   // every rule of the full layout's own is the full layout's, the button's, the tip's or the move's: none rewrites a
