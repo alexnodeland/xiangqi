@@ -168,7 +168,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     read only by `saved.js` `designs()`, written only by `design.js` `keepDesigns()` and `showDesigns()`) says which of
     the reader's it is, or none: a theme, or **Custom**, a design not kept (one changed from a theme, a link's), which
     `xq-own` holds while another shows. The rules (each a pure function, tested in node):
-    - Showing another whole design (a theme, in the studio or the look chip; Start over; another of the reader's;
+    - Showing another whole design (a theme, in the studio or the look chip; + New design; another of the reader's;
       Custom; a link) never writes over one of the reader's: the list stops naming the one you were on first
       (`leave()`), then the design is written, the list before `xq-studio` in one run (`showDesigns()`), so no tab
       reads the one without the other.
@@ -178,7 +178,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
       tab keeps it, and `designs()` says `modified` (the named entry's saved text differs from it). It is marked, a
       quiet dot after the name (Design's button and its row, the look chip's row), and the panel offers Save (`saved()`:
       kept in it) and Revert (`revert()`: shown again as saved); Save a copy keeps the changed one as a new design, the
-      original as saved. Leaving it for another whole design (another of yours, Custom, a theme, Start over) asks
+      original as saved. Leaving it for another whole design (another of yours, Custom, a theme, + New design) asks
       first, in the page, never a browser's dialog (`guard()`): on Design in the link line's sentence's place (Your
       changes aren't saved. Save, Discard, Cancel; one line in the held column, measured), in the look chip as a compact
       strip under the colorway pressed; a cog to another design asks the same (Discard shows yours as saved first),
@@ -203,10 +203,16 @@ site use the custom domain, and `tests/test_site.py` holds that.
     group of pictures (its own arrows), the one shown in the position marks; Save and Revert while it has unsaved
     changes; Rename, Save a copy and Delete (asked in
     the panel; deleting the one you're on shows its neighbor, the last leaves the site's design as it was, kept by no
-    one) for one of yours, Save to My designs for any other; and Start over (the first theme, your designs as they
-    were), which moved there from the link line so the held column keeps its height (`tests/studio-stage.test.mjs`,
-    measured again; in the held column the link line's Save to My designs is a 24 px target on the sentence's line and
-    a status is one line, so neither grows it). The look chip lists the same designs (below).
+    one) for one of yours, Save to My designs for any other. After the list, **+ New design** (a row with a plus where a
+    picture sits, a button after the radio group, not a radio in it; Alex, 2026-12-04, of Start over: "Just make a new
+    design you can just use a plus"; `newDesign()`): asked first with unsaved changes (`guard()`), then one more of
+    yours, the set as released (`fresh()`: the first theme, every inscription on, the oldest tops), named as a new one
+    is (its theme's name, numbered), kept and shown everywhere, Custom kept as it was; its name field opens focused in
+    the tap with the name selected (Enter keeps a name typed; Cancel or Escape the one given); with My designs full it
+    says so instead. It replaced Start over, which had moved from the link line into the panel so the held column keeps
+    its height (`tests/studio-stage.test.mjs`, measured again; in the held column the link line's Save to My designs is
+    a 24 px target on the sentence's line and a status is one line, so neither grows it). The look chip lists the same
+    designs (below), with no plus: making one, and naming it, is the Design page's.
 - **The rules card** (`docs/rules-card.html`, `docs/css/card.css`; its phone rule is `screen and (max-width:700px)`: an A6
   page is about 397 px wide, so a bare width query printed too and ran the back's address past its card, which
   `tests/test_site.py` now refuses) prints as two A6 pages from the screen layout, each
@@ -1107,7 +1113,10 @@ site use the custom domain, and `tests/test_site.py` holds that.
       follow it without a reload, the game kept; then My designs, two of the reader's designs with their tops and colors
       apart, one chosen on the Design page and the other in Play's look chip, Play, Build and the Design page following
       each, a name changed in the look reaching the Design page, a cog opening it at its design, and a theme or a link
-      leaving the reader's designs as they were; and every recolored still on Build's case and print pages, in Cinnabar
+      leaving the reader's designs as they were; then unsaved changes (a change shown and marked, a reload, Save,
+      Revert, the question on Design and in the look, Save a copy, the cogs) and + New design (asked first with
+      changes, one more design, Play in another tab following, a name typed at once); and every recolored still on
+      Build's case and print pages, in Cinnabar
       and gold, light and dark, part by part against its filament (`filaments()`: the mean of the pixels a slot owns, in
       OKLCH, within a lighting's reach); and Build's two tests downloaded in the design and opened (`test_prints()`:
       the piece test's slots, colors, every part's slot and the swapped tops against the design worked out on its own,
