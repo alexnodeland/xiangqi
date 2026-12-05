@@ -1063,7 +1063,53 @@ site use the custom domain, and `tests/test_site.py` holds that.
       page's list); the game is kept for the tab, so it is there to come back to. The colophon's license line names
       the GPL.
     - A game in progress is kept in sessionStorage `xq-play-game` (side, level, moves), so the bar's language switch
-      carries it to the other page, and a finished one comes back as its ending.
+      carries it to the other page, and a finished one comes back as its ending; in the app from the Home Screen, in
+      localStorage, so closing the app keeps it (below).
+  - **Full screen, and the app from the Home Screen** (Alex, 2026-12-04: "Can we also make a full screen mode for
+    play? This should be optimized for both desktop and mobile", then "a different URL or like a query parameter on the
+    URL so that I can use the add to home screen button to treat it sort of like a little web app"). **The address is
+    the mode:** `play.html?full` in every language (play-state.js `fullAsked()`, `fullAddress()`); play.html's head
+    script `#xq-full` (held to those rules by tests/play-state.test.mjs) marks the root `data-full` before the
+    first paint, and `data-app` too when the page was opened from the Home Screen (`navigator.standalone`, or the
+    display mode standalone; never fullscreen, which a tab in full screen matches), decided once at load. They are
+    attributes, not classes: design.js `paint()` owns the root's `xq-` classes and rewrites them.
+    - **The layout** (play.css, its own block at the end: deltas on the layouts above, none of theirs rewritten): the
+      bar, the colophon and the lede go, and what was the bar's height (`--nav-h`) is the screen's safe areas above and
+      below the stage (env()), so every layout's sums (`--hud`, `--bh`, `--slot-h`) hold and the board grows into what
+      the bar left; beside a wide board the measure goes and the side margins narrow. Each layout keeps its dvh or svh.
+      The game's controls are all there (tools, hints, the moves, the advisor, the review).
+    - **The button:** Full screen, a round button among the tools (a toggle, `aria-pressed`, its corners out to go and
+      in to come back); beside a wide board at the column's top right in the title row (the tools' row fills a 330 px
+      column at 1024-1200 px), the title and, under 800 px tall, whose move keeping clear of it; below 420 px wide it
+      takes the place of the board's marks (?), which the ⋯ menu also opens, so whose move keeps its room.
+    - **The screen:** where the Fullscreen API is (desktop browsers, Android, an iPad; webkit's prefixed one too) the
+      button asks for the whole screen and the layout follows once the screen is the page's: `fullscreenchange` keeps
+      the two in step whichever way the screen is left (the button, Escape, the browser's own way out). An iPhone's
+      Safari gives a page no full screen: the layout alone, and once (`xq-play-cues` home) a line in the page, the
+      board's dark card under the tools, on adding Play to the Home Screen (play-state.js `homeTip()`; never a browser
+      dialog). A page opened at `?full` is the layout alone (only a tap may ask for the screen); there Escape, once
+      nothing else is open (play-state.js `closing()`'s last step, `closeOne(true)`; never a tap), leaves it. The
+      address follows with `history.replaceState`, so a reload or Add to Home Screen keeps the mode. theme-color is the
+      page's ground in the layout (the body's computed background, again on any change of the root's class, style or
+      mode), the head's static brown elsewhere.
+    - **Going in and out** is one move (play.js `morph()`: a view transition where the browser has one): the board
+      grows or shrinks from where it lay to where it lies, the strip's parts glide, the bar lifts away or comes down,
+      the rest crossfades (`data-morph`); with reduced motion nothing travels, the page dissolves (`data-morph=still`).
+      play3d.js draws the model at its new size in the resize's own frame (a resized canvas is blank until drawn), so
+      the transition's picture of the 3D board isn't blank.
+    - **The app** (`docs/play.webmanifest` and each language's beside its play.html, written by src/i18n.py `webapp()`
+      and held by `--check`; tests/test_webapp.py): start_url that language's `play.html?full`, scope its directory
+      (`./`: the rest of the site opens inside the app too, so the app's Design page dresses it, an app from the Home
+      Screen possibly keeping storage of its own, apart from Safari's; Play itself is always full there, the other
+      pages wear the site's bar), display standalone (iOS treats fullscreen as standalone anyway, and Android's would hide its
+      clock from a board game), name the page's title, short_name its `apple-mobile-web-app-title` (Xiangqi, 象棋),
+      the site's brown as its colors and the site's icons (src/icons.py: `icon-192.png`, `icon-512.png`,
+      `icon-maskable-512.png`), status bar `default`. In the app Play is always full, has no button and no way back to
+      a browser's layout, and keeps its game in localStorage (play-state.js `keeper()`); the Chinese browser's redirect
+      keeps `?full` and leaves the app in the language it was added in. A manifest and an icon are read once, when the
+      app is added, so neither wears the reader's design (registered "by design" in tests/design-surfaces.json, with
+      why); the page does from its first frame. No service worker and no offline cache: the app loads from the network
+      as the site does.
   - **The review** (`docs/js/review.js`, pure, MIT; the engine's side is the worker's `review` message): what a move is
     for (`purpose()`: mate, defense, capture, a named opening from `set.json` "openings" at its moment, attack,
     development or position, each fact read off the rules; one about material is said only when `confirm` finds it at
