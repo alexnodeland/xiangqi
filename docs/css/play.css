@@ -502,25 +502,23 @@ a.mi{text-decoration:none}
 /* a phone held upright (any narrow screen but a phone on its side, which has its own block below) is an app's screen,
    exactly as tall as the window below the bar (dvh: it follows the phone's toolbars, so the buttons stay on the
    screen's foot): one top row of two things (Alex, 2026-12-04, of the mark, the title and the two round buttons in one
-   row: "This part still feels awkward"): before a game the page's mark, at a size to read, and the tools (the title
-   is the screen reader's: the bar's Play says it), and during one whose move and the tools; the buttons at the foot,
-   in the thumb's reach, with the context row (a box of one height with its one thing in the middle, so nothing below
-   it moves; a hint's purpose in a line, the whole of it behind Why) right above them; and between them the board, as large as the width
+   row: "This part still feels awkward"): the page's mark, at a size to read, and the tools (the title is the screen
+   reader's: the bar's Play says it); the buttons at the foot, in the thumb's reach, with the context row (a box of one
+   height with its one thing in the middle, so nothing below it moves; a hint's purpose in a line, the whole of it
+   behind Why) and whose move right above them (whose move under the board, so the room above the board and below it
+   stay even with the context row empty: in the top row it left 99 px above and 172 below); and between them the board, as large as the width
    allows (the screen less a narrow gutter: the board's alone, the rows keep the site's) and as the height allows once
    the rows have theirs (--hud, their sum, which tests/play-stage.test.mjs holds), in the middle of the room it has.
    The board's row is the stage's one flexible row, and the board lies in it on a grid of its own, the spare height
    split evenly above and below it, the room under it never less than what each side has taken needs (Alex,
    2026-12-02: "it should still be full screen because it is an application… center the board in that area"). Before
-   a game the lede stands in the middle of the room the context row will take, and the choices' control
+   a game the lede stands in the middle of the room whose move and the context row will take, and the choices' control
    with Start where the buttons will, so the board never moves. A summoned thing is a sheet from the bottom. */
 @media(max-width:900px) and (orientation:portrait),(max-width:900px) and (min-height:521px){
-  .game{--stage-h:calc(100dvh - var(--nav-h));--tk-room:28px;--ctx-h:64px;--hud:222px;--bh:calc(var(--stage-h) - var(--hud));
-    grid-template-columns:minmax(0,1fr) auto;grid-template-rows:44px 1fr var(--ctx-h) 46px;
-    grid-template-areas:"title tools" "board board" "ctx ctx" "act act"}
-  .game:not(.on) .lede{grid-row:3;align-self:center}
-  /* the top row: the mark, or whose move */
-  .game.on .play-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  .hud-turn{grid-area:title}
+  .game{--stage-h:calc(100dvh - var(--nav-h));--tk-room:28px;--ctx-h:64px;--hud:274px;--bh:calc(var(--stage-h) - var(--hud));
+    grid-template-columns:minmax(0,1fr) auto;grid-template-rows:44px 1fr 44px var(--ctx-h) 46px;
+    grid-template-areas:"title tools" "board board" "turn turn" "ctx ctx" "act act"}
+  .game:not(.on) .lede{grid-row:3 / 5;align-self:center}
   .board-slot{container-type:inline-size;margin-left:calc(max(8px,env(safe-area-inset-left,0px)) - max(var(--pad),env(safe-area-inset-left,0px)));
     margin-right:calc(max(8px,env(safe-area-inset-right,0px)) - max(var(--pad),env(safe-area-inset-right,0px)));
     align-self:stretch;grid-template-rows:minmax(0,1fr) auto minmax(var(--tk-room),1fr);place-items:center}
@@ -565,11 +563,16 @@ a.mi{text-decoration:none}
      ending's card, and Review the game in two lines) */
   #hud-ctx .btn.small{padding-inline:10px}#hud-ctx :is(.play-hint,#ctx-again) svg{display:none}
   .ctx-end #review-game{white-space:normal;font-size:var(--fs-xs);line-height:1.1;text-align:center}}
-/* a short phone: the rows close up; below 640 px the context row has room for a hint's Play it alone, and its purpose
+/* a short phone: whose move takes the mark's place in the top row during a game (the mark and the title stay for the
+   screen reader), and the rows close up; below 640 px the context row has room for a hint's Play it alone, and its purpose
    waits behind Why */
 @media(max-width:900px) and (orientation:portrait) and (max-height:740px){
-  .game{--ctx-h:52px;--tk-room:26px;--hud:196px;gap:6px;padding-block:6px;grid-template-rows:44px 1fr var(--ctx-h) 44px}
+  .game{--ctx-h:52px;--tk-room:26px;--hud:196px;gap:6px;padding-block:6px;grid-template-rows:44px 1fr var(--ctx-h) 44px;
+    grid-template-areas:"title tools" "board board" "ctx ctx" "act act"}
+  .game:not(.on) .lede{grid-row:3;align-self:center}
   .ctx-hint + .ctx-sub{display:none}
+  .game.on .play-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .game.on .hud-turn{grid-area:title}
   .controls .btn,.pre-act .btn,.setup-btn{min-height:44px}
   .lede{font-size:var(--fs-sm);line-height:1.4}
   .end-sum{display:none}
@@ -872,8 +875,8 @@ button.nt.chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-heig
 .linestep .rv-btns{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-2)}
 .tray-view .hinttop .adv-x{margin-left:auto}
 .turn-text .ts{display:none}
-/* whose move in a phone's top row, beside the tools: the shorter words where they differ, a closer chip */
-@media(max-width:900px) and (orientation:portrait),(max-width:900px) and (min-height:521px){
+/* whose move in a short phone's top row, beside the tools: the shorter words where they differ, a closer chip */
+@media(max-width:900px) and (orientation:portrait) and (max-height:740px){
   .game.on .hud-turn{gap:var(--sp-2)}
   .game.on .turn-who{font-size:15.5px;gap:7px}
   .turn-text .tl{display:none}
@@ -923,10 +926,10 @@ button.nt.chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-heig
   :root:not([data-app]) .play-title{padding-right:52px}
 }
 @media(min-width:901px) and (min-height:521px) and (max-height:799px){:root:not([data-app]) .game.on .hud-turn{padding-right:52px}}
-/* (a phone narrower than 420 px has room in its top row for whose move and two round buttons, not three: there Full
-   screen takes the place of the board's marks, which the ⋯ menu also opens; in the app, which has no Full screen, the
-   marks keep it) */
-@media(max-width:419px){:root:not([data-app]) .gbar .key-btn{display:none}}
+/* (a short phone narrower than 420 px has room in its top row, during a game, for whose move and two round buttons,
+   not three: there Full screen takes the place of the board's marks, which the ⋯ menu also opens; in the app, which
+   has no Full screen, the marks keep it; a taller phone's top row is the mark's, with room for all three) */
+@media(max-width:419px) and (orientation:portrait) and (max-height:740px){:root:not([data-app]) .game.on .gbar .key-btn{display:none}}
 /* the Home Screen tip (an iPhone: the layout alone; once): the board's dark card, under the top row at its right, over
    the board's top, closed as everything is (its ×, Escape, a tap elsewhere) */
 .full-tip{position:absolute;z-index:40;top:58px;right:0;width:min(330px,calc(100% - 8px));display:flex;align-items:flex-start;gap:2px;

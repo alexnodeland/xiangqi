@@ -983,11 +983,12 @@ site use the custom domain, and `tests/test_site.py` holds that.
       runs to an 8 px gutter: the board's alone, while the rows keep the site's.
       - The top row holds two things (Alex, 2026-12-04, of the mark, the title and the two round buttons in one row:
         "This part still feels awkward. Make that better"): before a game the page's mark (the labeled lines, at
-        19 px, at every width) and the tools, the title `h1` kept for the screen reader (the bar's Play says it);
-        during a game whose move and the tools, at every height (it was a short phone's alone). There is no row of
-        whose move of its own.
+        19 px, at every width) and the tools, the title `h1` kept for the screen reader (the bar's Play says it).
+        On a short phone (to 740 px tall) whose move takes the mark's place during a game. On a taller one whose
+        move keeps its row under the board: in the top row (bb7f04e6, undone the same day) it left the board 99 px
+        under the top row and 172 above the buttons when the context row was empty (`just play-gaps`, quiet).
       - The board's row is the stage's one flexible row (`1fr`); every other row has its own height. The buttons lie
-        on the stage's foot, with the context row right above them.
+        on the stage's foot, with the context row and whose move right above them.
       - The board lies in its row on a grid of its own (`minmax(0,1fr) auto minmax(--tk-room,1fr)`), so the spare
         height splits evenly above and below it, and the room under it is never less than the piles need. At
         320 × 568 there is no spare.
@@ -995,8 +996,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
         short phone 52, and 64 again from 640 px tall.
       - A hint's purpose takes one line there. Below 640 px tall it waits behind Why, where the row has room for Play
         it alone.
-      - Before a game the rows are the game's: the lede stands in the middle of the context row's room, and the
-        choices and Start where the buttons will, so the board never moves.
+      - Before a game the rows are the game's: the lede stands in the middle of the room whose move and the context
+        row will take, and the choices and Start where the buttons will, so the board never moves.
       - `--hud` is the other rows' sum, which sizes the board where the height binds.
       - `tests/play-stage.test.mjs` holds all of it: one flexible row, the board's grid, `--hud` equal to its sum. It
         lays the stage out at 320 × 568 to 430 × 932, with the board in the middle on a tall phone and an empty

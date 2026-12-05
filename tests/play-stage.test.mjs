@@ -69,12 +69,16 @@ test("a phone's stage is the window: the board's row alone takes what's left, th
   // before a game the rows are the game's, so the board never moves: the lede in the middle of the context row's room,
   // the choices and Start where the buttons will
   assert.doesNotMatch(PHONE + SHORT + MID, /\.game:not\(\.on\)\{/);
-  assert.match(rule(PHONE, ".game:not(.on) .lede"), /^grid-row:3;align-self:center$/);
-  // one top row of two things (Alex, 2026-12-04: "This part still feels awkward"): before a game the mark and the
-  // tools, the title the screen reader's; during one whose move and the tools; and no row of whose move of its own
-  assert.match(rule(PHONE, ".game"), /grid-template-areas:"title tools" "board board" "ctx ctx" "act act"/);
-  assert.match(rule(PHONE, ".hud-turn"), /^grid-area:title$/);
-  assert.match(rule(PHONE, ".game.on .play-title"), /clip-path:inset\(50%\)/);
+  assert.match(rule(PHONE, ".game:not(.on) .lede"), /^grid-row:3 \/ 5;align-self:center$/);
+  assert.match(rule(SHORT, ".game:not(.on) .lede"), /^grid-row:3;align-self:center$/);
+  // one top row of two things (Alex, 2026-12-04: "This part still feels awkward"): the mark and the tools, the title
+  // the screen reader's; on a short phone during a game whose move and the tools. On a tall phone whose move stays
+  // under the board, so the room above the board and below it stay even when the context row is empty (in the top row
+  // it left 99 px above and 172 below at 390 x 844)
+  assert.match(rule(PHONE, ".game"), /grid-template-areas:"title tools" "board board" "turn turn" "ctx ctx" "act act"/);
+  assert.match(rule(SHORT, ".game"), /grid-template-areas:"title tools" "board board" "ctx ctx" "act act"/);
+  assert.match(rule(SHORT, ".game.on .hud-turn"), /^grid-area:title$/);
+  assert.match(rule(SHORT, ".game.on .play-title"), /clip-path:inset\(50%\)/);
   assert.match(rule(PHONE, ".play-band .play-title h1"), /clip-path:inset\(50%\)/);
   assert.doesNotMatch(CSS, /tc-readings\{display:none\}/, "the mark is the top row's one word before a game, at every width");
   // the board alone runs to a narrow gutter; the rows keep the site's
