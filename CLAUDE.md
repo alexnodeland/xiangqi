@@ -110,10 +110,11 @@ site use the custom domain, and `tests/test_site.py` holds that.
     The head's kaishu asks whether a loaded face of LXGW WenKai TC holds 象, not `document.fonts.check()`, which waits
     for every face whose range holds it (the Simplified home's whole named face never comes). `just i18n-check` fails on
     a Chinese character a head shows that the measurements lack (`missing [first screen]`: run `just first-screen`) and
-    on faces cut from other measurements (`just fonts`). Text a script writes into the first screen, or what a wider
-    screen shows, isn't gated without a browser: `just perf-budget --first` (each engine; `--design` with a saved
-    design) loads each Chinese page at 390 and 1440 with every font it doesn't preload refused, and its window must be
-    pixel for pixel the same; after such a change, run `just first-screen`.
+    on faces cut from other measurements (`just fonts`); a page in `i18n.UNMEASURED` (the offline page, which only Play's
+    worker serves, from its cache) has none and is measured by neither. Text a script writes into the first screen,
+    or what a wider screen shows, isn't gated without a browser: `just perf-budget --first` (each engine; `--design`
+    with a saved design) loads each Chinese page at 390 and 1440 with every font it doesn't preload refused, and its
+    window must be pixel for pixel the same; after such a change, run `just first-screen`.
 - **The Simplified pages set the mainland-standard cut of LXGW WenKai first**, so 即 and 真 don't draw as 卽 and 眞;
   LXGW WenKai TC draws there only what it is named for (the head's 象, a character card's piece: their own small face)
   and what the mainland cut lacks. Every Chinese character must be in the font its page uses: the font test reads
@@ -884,7 +885,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - **The engine is XQWLight** (GPL-2.0-or-later), vendored unmodified in `docs/vendor/xqwlight-<commit>/` with its
     license and a README of SHA-256 sums that `tests/test_site.py` checks; `.gitattributes` and the whitespace hooks
     leave those files alone (CRLF, no final newline). Fairy-Stockfish's browser builds need SharedArrayBuffer: GitHub
-    Pages can't send the headers, and a service worker scoped to the play page alone broke the engine's threads.
+    Pages can't send the headers, and a service worker scoped to the play page alone broke the engine's threads. (The
+    site's service worker now, Play offline's, below, is another thing: it adds no header, so no page is cross-origin
+    isolated, and XQWLight runs in one plain worker without SharedArrayBuffer.)
   - **`docs/js/play-worker.js`** (ours, but GPL-2.0-or-later: it calls the engine directly; the rest of the site's
     code is MIT and talks to it only in messages) loads it in a Web Worker with `importScripts` when a game starts,
     and sets the levels (by depth, never time). `tests/play.test.mjs` runs that worker against `moves.js` (every
@@ -1137,8 +1140,67 @@ site use the custom domain, and `tests/test_site.py` holds that.
       a browser's layout, and keeps its game in localStorage (play-state.js `keeper()`); the Chinese browser's redirect
       keeps `?full` and leaves the app in the language it was added in. A manifest and an icon are read once, when the
       app is added, so neither wears the reader's design (registered "by design" in tests/design-surfaces.json, with
-      why); the page does from its first frame. No service worker and no offline cache: the app loads from the network
-      as the site does.
+      why); the page does from its first frame. It plays offline: below.
+  - **Offline** (Alex, 2026-12-04: "And yeah, offline play would be nice"): Play works with no connection, in the app
+    and in a tab that has been to Play once, in every language. **One service worker a language**, beside its play.html
+    (`docs/sw.js`, `docs/zh-hant/sw.js`, …), so its scope is the language's directory, the app's (its manifest's `./`;
+    English's is the site's root, inside which the other languages' directories are their own workers'). **Written,
+    never kept by hand:** `src/offline.py` (called last by src/i18n.py build(), so `just i18n-check` holds it) writes
+    each from `src/sw.js` (the logic, with a `SITE` slot) and the list of what that language's Play and its offline page
+    load, read from them as served: links, scripts, the first-screen faces, every face of the language's sheet, every
+    module imported or started (the engine's worker; XQWLight by `importScripts`), what a script fetches by a written
+    address (so every set's sheet of tops and every script's board face: the reader's design, read from localStorage
+    by saved.js, draws offline in 2D), `COMPUTED` (an address built at run time: design.js's `"data/" + f`), the
+    manifest's icons, the Hear clips; `NEVER` leaves out what Play never loads (renders.js, the story's masks). Each
+    file carries its sha-256 (`digest()`, 10 digits) and the build is a hash of them and the template, so any change to
+    a file Play keeps is a new worker.
+    After a change to what Play loads, `tests/test_offline.py` and `just offline-check` say whether the list follows; an
+    address a script builds goes in `COMPUTED`.
+    - **What it does** (the head of src/sw.js): install puts the list in one cache, `xq-offline-<language>-<build>`,
+      copying from a build before what is the same to its hash and fetching the rest (an unstamped file past the HTTP
+      cache), each held to its hash, all or nothing; activate deletes this language's other builds' caches and nothing
+      else (never `xq-standins-1`, `xq-renders-2` or another language's), turns on navigation preload, claims. A page:
+      network first (Play's own past the HTTP cache, `cache: "no-cache"`, so a launch after a deploy is the deploy's
+      inside GitHub Pages' max-age=600; its copy after 4 s on a weak line); offline, Play's copy (`?full` too), and for
+      any other page the offline page. A copy is never replaced by the network's: the page kept and its files are one
+      build. A stamped file (`?v=`, `vendor/xqwlight-<commit>/`): the copy first; an unstamped one of the list
+      (set.json, the icons, the clips): the network first; offline, a clip's range is cut from its copy (206). It
+      answers nothing else (other pages' files, their videos' ranges) and never adds or changes a header. Only its
+      install opens its cache: a worker a newer build replaced must not make the deleted cache again.
+    - **The 3D board is kept once seen:** three.js 0.170.0 and its decoder from jsDelivr (1.8 MB, 0.4 over the line)
+      and the 15 models Play loads (5.7 MB, 5.4 over the line; board.glb 2.6) are 3 to 6 times Play's whole list (1.0
+      MB over the line in English, 1.5 in Traditional and Cantonese, 2.1 in Simplified), too heavy to fetch for every
+      reader, so the worker keeps them, the tops' forms and a chosen script's board face (its `<script>-board.json` in
+      models/script, 0.7-0.8 MB; never the hinge test's), the first time they pass (then the copy first); a first
+      visit that loaded them before the worker was there hands them over (offline.js `seen()`). WebKit fetches a module
+      that another origin's module imports without the worker: play3d.js imports `BufferGeometryUtils.js` itself
+      (GLTFLoader's own import), or 3D fails offline there. Offline with 3D never seen, the board stays 2D and the
+      reader's 3D choice is kept.
+    - **Updates** (`docs/js/offline.js`, which play.js imports once the page has loaded, never before its first paint):
+      a new build's worker installs and waits, and takes over only once every Play page open in its scope is its build
+      (a page's build is its stylesheets' and scripts' stamped addresses, `identity()`; the worker asks each open page
+      by message), so an open page never loses the files it was built with and is never reloaded under a game. Coming
+      back to a page (shown again, or from the back-forward cache) looks for a new build, and when one is ready and the
+      page isn't it, loads the page again, only with no game on (`busy()`: play.js `started`). Offline it doesn't ask
+      the network for a worker. The Home Screen app keeps its storage apart from Safari's: it needs a launch online of
+      its own before it plays offline.
+    - **The offline page** (`docs/offline.html`, translated like any page; the 404's head, the river 楚河 as its mark,
+      Back to Play and Try again; noindex): the worker serves it at the address of the page it hasn't kept, so its
+      `<base>` is its own directory (`/`, `/zh-hant/`, …; src/i18n.py sets the generated ones'). It has no first-screen
+      faces (`i18n.UNMEASURED`: only the worker serves it, from its cache, with its language's whole faces), so
+      src/first_screen.py and `perf-budget --first` skip it.
+    - **Gates:** `tests/test_offline.py` (each Play read on its own against its worker's list; every file listed there
+      and its hash; the build following its files; the offline pages), `tests/offline.test.mjs` (the worker run in a
+      stand-in scope: install, carry-over, activate, pages, a weak line, stamped and unstamped files, the 3D board,
+      ranges, take-over; offline.js), `just offline-check` (Chromium and `--engine webkit`: each language online then
+      with the line cut, the offline page at every width, a first visit already in 3D, and a deploy four ways: coming
+      back before a game, the next launch inside the HTTP cache's 10 minutes, a plain launch while the new worker still
+      installs, and mid-game; `--frames DIR`), `just perf-budget` (registered after
+      the load; a page the worker controls paints as soon). `first_screen.py` and perf-budget's first shots block
+      workers (a first visit, whose routes a worker's fetches would get past); Chromium's own look for a new sw.js
+      ignores Playwright's offline switch (counted, allowed). The page's `no-cache` is shown in Chromium only before
+      anything looks for the new worker (its install fetches the page past the cache, putting the new one there): the
+      HTTP cache still holding the old page, a launch is the new (WebKit keeps no copy of the check's pages at all).
   - **The review** (`docs/js/review.js`, pure, MIT; the engine's side is the worker's `review` message): what a move is
     for (`purpose()`: mate, defense, capture, a named opening from `set.json` "openings" at its moment, attack,
     development or position, each fact read off the rules; one about material is said only when `confirm` finds it at
