@@ -1130,6 +1130,39 @@ def main():
         check("Unsaved: another's cog asks first; Discard leaves the one you were on as saved, then Design there",
               asked and ok and s11["texts"][0] == s9["texts"][0] and s11["shown"] == MINE_B
               and pl.evaluate("() => localStorage.getItem('xq-own')") is None, json.dumps(s11)[:200])
+        # + New design (Alex, 2026-12-04: "Just make a new design you can just use a plus"): with changes, asked first;
+        # then exactly one more of yours, the set as released, shown on Play in another tab; its name to type at once
+        p2 = ux.new_page()
+        p2.on("pageerror", lambda e: errors.append(f"new design play: {e}"))
+        p2.goto(base + "play.html", wait_until="networkidle")
+        p2.wait_for_timeout(1200)
+        st.bring_to_front()
+        n0 = st.evaluate(state)
+        st.evaluate(edit)
+        ok = wait_for(st, dot)
+        st.evaluate(panel)
+        st.evaluate("() => document.getElementById('mdNew').click()")
+        asked = wait_for(st, "() => !document.getElementById('keepAsk').hidden")
+        st.evaluate("() => document.getElementById('askDiscard').click()")
+        ok = ok and asked and wait_for(st, f"() => JSON.parse(localStorage.getItem('xq-designs')).list.length === "
+                                           f"{len(n0['texts']) + 1}"
+                                           f" && localStorage.getItem('xq-studio').startsWith('d=1&{FIRST}')")
+        s12 = st.evaluate(state)
+        named = st.evaluate("() => [document.activeElement.id, document.getElementById('mdInput').value,"
+                            " document.getElementById('mdName').textContent]")
+        check("New design: with changes it asks first; then exactly one more of yours, the set as released, the one "
+              "you're on, its name to type", ok and s12["texts"][:-1] == n0["texts"]
+              and s12["texts"][-1] == f"d=1&{FIRST}" and s12["shown"] == f"d=1&{FIRST}"
+              and named[0] == "mdInput" and named[1] == named[2],
+              f"{json.dumps(s12)[:160]} {named}")
+        ok = wait_for(p2, "() => !document.documentElement.classList.contains('xq-saved')"
+                          " && !document.documentElement.dataset.tops")
+        check("New design: Play in another tab shows it (the set as released: no design's look, the oldest tops)", ok)
+        st.keyboard.type("Fresh start")
+        st.keyboard.press("Enter")
+        ok = wait_for(st, "() => JSON.parse(localStorage.getItem('xq-designs')).list.slice(-1)[0].name"
+                          " === 'Fresh start'")
+        check("New design: typed at once, its name kept", ok)
         ux.close()
         # the Chinese pages: their root is ../, their markup BeautifulSoup's
         cx = browser.new_context(viewport={"width": w, "height": h})

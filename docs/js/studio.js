@@ -20,7 +20,7 @@ import { icon, MM } from "./piece.js?v=23684cc1ed";
 import * as TS from "./tops.js?v=3d71b2372b";
 import * as T3 from "./tops3d.js?v=42284e8cda";
 import { slow } from "./line.js?v=afafc6799c";
-import * as Mine from "./mydesigns.js?v=ebb8b75194";
+import * as Mine from "./mydesigns.js?v=6fefe80f44";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // the Chinese pages live one directory down and carry their strings (src/i18n.py), as for js/viewer.js
@@ -1085,12 +1085,6 @@ function apply(d) {
   palette();
 }
 
-// Start over: the first theme, another whole design; the one you were on (one of yours, or Custom) is left as it was
-$("reset").addEventListener("click", () => Mine.guard(() => {
-  Mine.leaving();
-  apply({ colours: themed(studio.themes[0].id), off: new Set(), tops: TS.DEFAULT });
-  save();
-}));
 // the line's few words for a moment (the link copied, a design kept), in the sentence's place
 const copied = $("copied");
 let copiedT = 0;

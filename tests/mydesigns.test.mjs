@@ -182,6 +182,27 @@ test("a name put away as it showed is no change: the site's own names are never 
   assert.match(read("docs/js/bar.js"), /M\.renamed\(st, key\.slice\(3\), v, was\)/);
 });
 
+test("+ New design: the set as released, one more of yours, named as a new one is; the one you were on as it was", () => {
+  // the studio's first theme, every inscription on, the oldest tops: exactly a theme, so it takes the theme's name
+  const text = M.fresh(STUDIO);
+  assert.equal(text, FIRST);
+  assert.ok(M.exact(text, STUDIO, CATALOGUE));
+  assert.equal(given({ text }), STUDIO.themes[0].name);
+  // kept after the others and shown; Custom (the design shown when it is one) kept while it shows; another "Cocoa and
+  // bronze" numbered
+  const s = { on: null, list: [{ id: "1", name: null, text: FIRST }, { id: "2", name: "Gold", text: GOLD }], kept: true, modified: false };
+  const l = M.leave(s, MINE + "&view=board", STUDIO, CATALOGUE), n = M.keep(l.state, text);
+  assert.equal(l.own, MINE, "Custom kept as it was");
+  assert.deepEqual(n.list.map(e => e.id), ["1", "2", "3"]);
+  assert.equal(n.on, "3");
+  assert.deepEqual([...M.shownNames(n, given).values()], [STUDIO.themes[0].name, "Gold", `${STUDIO.themes[0].name} 2`]);
+  // one of yours left as saved; the list full: nothing kept
+  assert.deepEqual(M.leave({ ...s, on: "2" }, GOLD, STUDIO, CATALOGUE).state.list, s.list);
+  let f = { on: null, list: [], kept: true };
+  for (let i = 0; i < MAX_DESIGNS; i++) f = M.keep(f, INK, { go: false });
+  assert.equal(M.keep(f, text), null);
+});
+
 test("the names the site gives: a theme's own, My design, Shared design; numbered where they meet", () => {
   assert.equal(given({ text: CINNABAR }), "Cinnabar and gold");
   assert.equal(given({ text: GOLD }), "My design", "Cinnabar's colors with Modern tops are the reader's own");
@@ -216,10 +237,20 @@ test("the pages: the list's names escaped, its writes in order, and every choice
   assert.doesNotMatch(my, /innerHTML = [^;]*fill\(/, "a message with a name is text, never markup");
   // the list first, then the design, in one run
   assert.match(design, /keepDesigns\(s\);\n {2}if \(!text\) return state;\n {2}save\(text, state\.studio, state\.catalogue\);/);
-  // a theme chosen in the studio, Start over, and a choice in the look all leave the one you were on first
+  // a theme chosen in the studio, + New design, and a choice in the look all leave the one you were on first
   // (each asked first when the one you're on has unsaved changes: Mine.guard())
   assert.match(studio, /if \(D\.themeOf\(design, studio\) === b\.dataset\.theme\) return;\n {4}Mine\.guard\(\(\) => \{\n {6}Mine\.leaving\(\);/);
-  assert.match(studio, /\$\("reset"\)\.addEventListener\("click", \(\) => Mine\.guard\(\(\) => \{\n {2}Mine\.leaving\(\);/);
+  assert.doesNotMatch(studio + read("docs/studio.html"), /\$\("reset"\)|id="reset"|Start over/, "Start over is gone: + New design");
+  assert.match(my, /\$\("mdNew"\)\.addEventListener\("click", \(\) => guard\(newDesign\)\);/);
+  // + New design: full says so; else the one you were on left (Custom kept), the new one kept and shown, its name
+  // focused in the tap (nothing awaited before the focus)
+  const nd = my.slice(my.indexOf("function newDesign()"), my.indexOf("function renaming("));
+  assert.match(nd, /if \(full\(s\)\) \{ say\(fullSaid\(\)\); return; \}/);
+  assert.match(nd, /l = leave\(s, read\(\)\.text, o\.studio, o\.catalogue\), n = keep\(l\.state, text\);/);
+  assert.match(nd, /D\.keepDesigns\(n\);[\s\S]*D\.showDesigns\(n, text\)[\s\S]*renaming\(n\);/);
+  assert.doesNotMatch(nd, /\bawait\b/);
+  // a row after the radio group, not a radio in it
+  assert.match(read("docs/studio.html"), /role="radiogroup" aria-labelledby="mdH"><\/div><button class="cw-pick md-new" id="mdNew" type="button">/);
   assert.match(my, /guard\(async \(\) => \{\n {6}await go\(/, "another of yours, chosen on Design");
   assert.match(bar, /if \(M\.mine\(M\.designs\(\), s\.studio, s\.catalogue\)\.modified && b\) return asking\(b,/, "chosen in the look");
   // a link asks nothing and keeps the changes as Custom

@@ -4,7 +4,7 @@
 // page, Build's downloads and the other tabs follow it), and the list ("xq-designs", read only by js/saved.js designs())
 // says which of the reader's it is, or none: a theme, or Custom, a design not kept (one changed from a theme, or a
 // link's), which "xq-own" holds while another shows so the look chip's Custom brings it back.
-// - Showing another whole design (a theme, Start over, another of the reader's, Custom, a link) never writes over one of
+// - Showing another whole design (a theme, + New design, another of the reader's, Custom, a link) never writes over one of
 //   the reader's: the list stops naming the one you were on first (leave()), so it keeps what it was.
 // - Unsaved changes first (Alex, 2026-12-04): a change made in the studio to a part (a color, an inscription, the tops)
 //   of one of yours shows at once, everywhere, and leaves that design as saved until Save (Revert puts it back on show;
@@ -88,6 +88,9 @@ export function remove(s, id) {
   const next = list[Math.min(i, list.length - 1)];
   return { state: { ...s, on: next.id, list }, text: next.text };
 }
+/** A new design (Alex, 2026-12-04: "Just make a new design you can just use a plus"): the studio's first theme, every
+ * inscription on, the oldest tops, as the set was released. */
+export const fresh = studio => D.withTheme(null, studio.themes[0]);
 /** A design arriving by a link (or a cog's, js/bar.js: `id` the entry it names, or "custom"): when it is one of the
  * reader's (its view aside), that one; else none, Custom. The reader's designs keep what they were. */
 export function arrive(s, text, id = null) {
@@ -244,7 +247,7 @@ function open(on) {
 const shut = back => { if (els.pop.hidden) return; open(false); if (back) els.btn.focus({ preventScroll: true }); };
 
 /**
- * Leaving the one you're on for another whole design (another of yours, Custom, a theme, Start over): with changes
+ * Leaving the one you're on for another whole design (another of yours, Custom, a theme, + New design): with changes
  * unsaved, the page asks first (Save, Discard, Cancel: the link line's, never a browser's dialog) and goes on with
  * proceed() after Save or Discard; else at once.
  */
@@ -277,8 +280,25 @@ function keepShown() {
   if (els.pop.hidden) open(true);
   renaming();
 }
-function renaming() {
+/**
+ * + New design: one more of yours, the set as released (fresh()), kept, named as a new one is (its theme's name, the
+ * site's), and shown everywhere; the one you were on left as it was (Custom kept as it was), its unsaved changes asked
+ * about first (guard()). Then its name to change, focused in the tap itself (a phone raises its keyboard only so): Enter
+ * keeps a name typed, Cancel or Escape the one given. When My designs is full, it says so instead.
+ */
+function newDesign() {
   const s = now();
+  if (full(s)) { say(fullSaid()); return; }
+  const text = fresh(o.studio), l = leave(s, read().text, o.studio, o.catalogue), n = keep(l.state, text);
+  if (l.own && keyOf(text) !== l.own) D.keepOwn(l.own);
+  D.keepDesigns(n);  // (the list now, so the panel names it at once; the design follows, every page with it)
+  D.showDesigns(n, text).then(render);
+  fromLink = false;
+  say(o.fill(o.t("Saved as {name}."), { name: nameOf(n, n.on) }));
+  if (els.pop.hidden) open(true);
+  renaming(n);
+}
+function renaming(s = now()) {
   if (!s.on) return;
   mode = "rename";
   render();
@@ -395,6 +415,7 @@ export function start(opts) {
   });
   els.saveLink.addEventListener("click", keepShown);
   els.saveLinkRow.addEventListener("click", keepShown);
+  $("mdNew").addEventListener("click", () => guard(newDesign));
   // another tab keeping, renaming, deleting or choosing; the design itself changing (here, in the bar, in another tab)
   onDesigns(render);
   onChange(render);
@@ -414,7 +435,7 @@ export async function arriving(hash) {
   fromLink = !!r && !r.state.on && !id && where(r.state, text, o.studio, o.catalogue).kind === "custom";
   render();
 }
-/** Before the studio shows another whole design itself (a theme chosen, Start over), once guard() has asked about
+/** Before the studio shows another whole design itself (a theme chosen), once guard() has asked about
  * unsaved changes: the one you were on left as saved, the list naming none (the studio then writes the design). Custom
  * is kept while another shows. */
 export function leaving() {

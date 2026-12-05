@@ -207,8 +207,8 @@ def test_studio_css_has_no_gradients():
 def test_the_page_ends_on_the_way_to_build_and_keeps_no_downloads():
     """The print files are made on the Build page now (Alex, 2026-12-03: "a reconstruction of information that all
     exists in the build tab"): no kit, no download rows, no remaking script here. The page ends on one slim bar, the
-    way on to Build as a chapter's close, after the studio; the link that is the design sits by the stage, with Copy
-    link and Start over, where a reader making a design sees it."""
+    way on to Build as a chapter's close, after the studio; the link that is the design sits by the stage, with My
+    designs (its + New design in the panel) and Copy link, where a reader making a design sees it."""
     html = studio_page()
     main = html[html.index("<main>"):html.index("</main>")]
     assert re.findall(r'<section class="([^"]*)"', main)[:2] == ["band brown phead slab top shead", "band studioband"]
@@ -222,7 +222,7 @@ def test_the_page_ends_on_the_way_to_build_and_keeps_no_downloads():
     view = main[main.index('id="viewcol"'):main.index('id="panel"')]
     keep = view[view.index('id="keep"'):]
     assert "the link is your design" in keep
-    for b in ('id="copyLink"', 'id="reset"', 'id="copied"'):
+    for b in ('id="copyLink"', 'id="mdNew"', 'id="copied"'):
         assert keep.count(b) == 1 and html.count(b) == 1, b
 
 

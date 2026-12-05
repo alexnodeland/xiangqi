@@ -303,7 +303,11 @@ html{overflow-anchor:none}  /* js/studio.js keeps a tapped part in place itself 
 .mdtop .xclose{color:var(--line)}
 .md-pick .sw-at{--pm-g:3px;--pm-a:7px}
 .studioband .studio .md-pick[aria-checked=true] .sw-at.pm::after{opacity:1;inset:calc(-1 * (var(--pm-g) + var(--pm-a)))}
-.mdnew{margin-top:6px;padding-top:6px;border-top:1px solid var(--line-18)}
+/* + New design: a row after the list, its plus where a design's picture sits */
+.md-new{margin-top:2px}
+.md-plus{display:block;flex:none;width:37px;height:24px}
+.md-plus svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.md-plus rect{stroke-opacity:.55}
 .md-pick .sw-at .mdsw{width:37px;height:24px}
 .md-pick .md-n{overflow-wrap:anywhere}
 .mdfoot{margin-top:6px;padding-top:6px;border-top:1px solid var(--line-18)}
