@@ -28,9 +28,10 @@ deploy, built by src/i18n.py from a copy with a stamped file changed (play.css) 
     just offline-check --engine webkit
     just offline-check --frames DIR     # and checkpoint frames (Play offline, the offline page, light and dark)
 
-It serves docs/ itself as GitHub Pages does (gzip, max-age=600), and needs Playwright's browsers and, for the 3D board,
-jsDelivr. Not part of `just check`: CI has no browser. tests/offline.test.mjs and tests/test_offline.py hold the worker
-and its list in `just check`.
+It serves docs/ itself as GitHub Pages does (gzip, max-age=600; no-store for each language's launch, as after those
+10 minutes, so nothing offline comes from the browser's HTTP cache), and needs Playwright's browsers and, for the 3D
+board, jsDelivr. Not part of `just check`: CI has no browser. tests/offline.test.mjs and tests/test_offline.py hold
+the worker and its list in `just check`.
 """
 
 import argparse
@@ -103,12 +104,18 @@ TOOK = """async old => !(await caches.keys()).includes(old)
   && !(await navigator.serviceWorker.getRegistration()).waiting"""
 DECOYS = """async () => { for (const n of ['xq-standins-1', 'xq-renders-2'])
   await (await caches.open(n)).put('/decoy-' + n, new Response(n)); }"""
-STATE = {"root": str(DOCS), "down": False, "hits": [], "slow": ""}
+# what the server says of the HTTP cache: GitHub Pages' max-age=600 for a deploy; for each language's launch offline,
+# no-store, as a launch after those 10 minutes is: the browser's own cache then holds nothing fresh, so everything Play
+# loads offline must come from its worker. (With max-age=600, WebKit took a Chinese page's engine, js/play-worker.js,
+# outside that language's worker's scope, from its HTTP cache, and the check passed while the live site, past the
+# 10 minutes, had no engine offline: 2026-12-05.)
+PAGES_CACHE, EXPIRED = "max-age=600", "no-store"
+STATE = {"root": str(DOCS), "down": False, "hits": [], "slow": "", "cache": PAGES_CACHE}
 
 
 class Site(Pages):
-    """GitHub Pages, as perf_budget's (gzip), with its max-age; or, with the line cut, nothing (a request reaching it
-    is counted, and its connection closed unanswered)."""
+    """GitHub Pages, as perf_budget's (gzip), with its max-age (or none: STATE["cache"]); or, with the line cut,
+    nothing (a request reaching it is counted, and its connection closed unanswered)."""
 
     def __init__(self, *a, **k):
         super().__init__(*a, directory=STATE["root"], **k)
@@ -118,7 +125,7 @@ class Site(Pages):
         return super().translate_path(path)
 
     def end_headers(self):
-        self.send_header("Cache-Control", "max-age=600")
+        self.send_header("Cache-Control", STATE["cache"])
         super().end_headers()
 
     def do_GET(self):
@@ -250,13 +257,13 @@ def main():
             for d in langs:
                 name = d or "en"
                 print(f"{name}:", flush=True)
-                STATE.update(root=str(DOCS), down=False, hits=[])
+                STATE.update(root=str(DOCS), down=False, hits=[], cache=EXPIRED)
                 ctx = context(DESIGNS.get(d, ""))
                 pg, log, asked = ctx.new_page(), [], []
                 watch(pg, log)
                 pg.on("request", lambda r, asked=asked: asked.append(r.url))
                 failed = []
-                pg.on("requestfailed", lambda r, failed=failed: failed.append(r.url))
+                pg.on("requestfailed", lambda r, failed=failed: failed.append(f"{r.url} {r.failure}"))
                 here = base + (d + "/" if d else "")
                 pg.goto(here + "play.html?full", wait_until="load")
                 ready(pg, d)
@@ -333,7 +340,12 @@ def main():
                 check("offline: nothing reached the server but the browser's own look for a new worker", not stray,
                       str(stray[:6]))
                 check("offline: no errors", not quiet(log), str(quiet(log)[:4]))
-                lost = [u for u in failed if not u.endswith("sw.js")]
+                # (Chromium reports a model the worker serves to the 3D board as aborted, online and offline alike,
+                # while it arrives whole and the board draws: the 3D check above, and a look at it, 2026-12-05; under
+                # max-age=600 the page's memory cache answered it again and nothing was reported. A model the worker
+                # lacks fails otherwise offline: net::ERR_INTERNET_DISCONNECTED)
+                lost = [u for u in failed if not u.split(" ")[0].endswith("sw.js")
+                        and not re.match(r"\S+\.glb net::ERR_ABORTED$", u)]
                 check("offline: no request failed (but the browser's own look for a new worker)", not lost,
                       str(lost[:6]))
                 ctx.set_offline(False)
@@ -369,7 +381,7 @@ def main():
             # --- a first visit with 3D already chosen (before there was a worker): what loaded before it was there is
             # handed to it (js/offline.js seen()), so the next launch offline is 3D too
             print("a first visit with 3D chosen:", flush=True)
-            STATE.update(root=str(DOCS), down=False, hits=[])
+            STATE.update(root=str(DOCS), down=False, hits=[], cache=EXPIRED)
             ctx = context()
             ctx.add_init_script("try{localStorage.setItem('xq-play-style','3d')}catch(e){}")
             pg, log = ctx.new_page(), []
@@ -399,7 +411,7 @@ def main():
                 A, B = f"xq-offline-en-{a_site['build']}", f"xq-offline-en-{b_site['build']}"
 
                 print("a deploy, before a game:", flush=True)
-                STATE.update(root=str(DOCS), down=False)
+                STATE.update(root=str(DOCS), down=False, cache=PAGES_CACHE)
                 ctx = context()
                 pg, log = ctx.new_page(), []
                 watch(pg, log)

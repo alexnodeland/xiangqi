@@ -1176,6 +1176,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
       that another origin's module imports without the worker: play3d.js imports `BufferGeometryUtils.js` itself
       (GLTFLoader's own import), or 3D fails offline there. Offline with 3D never seen, the board stays 2D and the
       reader's 3D choice is kept.
+    - **The engine is a blob: worker** (play.js `startEngine()`, 2026-12-05): a worker started from its own address
+      belongs to the service worker whose scope holds that address, and `js/play-worker.js` is outside a Chinese
+      page's worker's scope (`zh-hant/`, …), so WebKit asked the network for it and, live past the HTTP cache's 10
+      minutes, the computer never answered offline in 繁, 简 or 粵 (English, scope `/`, was fine; Chromium gives a
+      page's worker its own workers either way). A blob: worker belongs to the page's service worker: it imports the
+      engine by its full address (`XQ_HERE`, which play-worker.js's `xqAt()` resolves XQWLight against). Any new
+      `new Worker(...)` on Play has to start the same way.
     - **Updates** (`docs/js/offline.js`, which play.js imports once the page has loaded, never before its first paint):
       a new build's worker installs and waits, and takes over only once every Play page open in its scope is its build
       (a page's build is its stylesheets' and scripts' stamped addresses, `identity()`; the worker asks each open page
@@ -1195,7 +1202,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
       ranges, take-over; offline.js), `just offline-check` (Chromium and `--engine webkit`: each language online then
       with the line cut, the offline page at every width, a first visit already in 3D, and a deploy four ways: coming
       back before a game, the next launch inside the HTTP cache's 10 minutes, a plain launch while the new worker still
-      installs, and mid-game; `--frames DIR`), `just perf-budget` (registered after
+      installs, and mid-game; `--frames DIR`; each language's launch is served `no-store`, as a launch after the 10
+      minutes is, so nothing offline comes from the browser's HTTP cache, which hid the engine's bug above, while the
+      deploy keeps Pages' max-age=600), `just perf-budget` (registered after
       the load; a page the worker controls paints as soon). `first_screen.py` and perf-budget's first shots block
       workers (a first visit, whose routes a worker's fetches would get past); Chromium's own look for a new sw.js
       ignores Playwright's offline switch (counted, allowed). The page's `no-cache` is shown in Chromium only before

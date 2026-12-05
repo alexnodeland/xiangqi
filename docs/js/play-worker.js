@@ -25,7 +25,10 @@
 "use strict";
 
 const XQW = "../vendor/xqwlight-6221733/";
-importScripts(XQW + "position.js", XQW + "search.js");
+// a file of the engine by its full address: js/play.js starts this file inside a blob: worker (so the page's service
+// worker serves it offline), whose own address is no base for XQW, and names this file's own address, XQ_HERE
+const xqAt = f => (self.XQ_HERE ? new URL(f, self.XQ_HERE).href : f);
+importScripts(xqAt(XQW + "position.js"), xqAt(XQW + "search.js"));
 
 const XQ_START = "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w";
 const XQ_FILES = "abcdefghi";
@@ -51,7 +54,7 @@ const XQ_LINE_DEPTH = 5;     // each move of a hint's line
 
 let xqBook = false;
 function xqLoadBook() {
-  if (!xqBook) { importScripts(XQW + "book.js"); xqBook = true; }
+  if (!xqBook) { importScripts(xqAt(XQW + "book.js")); xqBook = true; }
 }
 
 // our files and ranks to XQWLight's squares: a 16 × 16 board with the 9 × 10 points from file 3 and rank 3, black's

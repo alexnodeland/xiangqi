@@ -646,7 +646,8 @@ def test_vendored_engine_is_unmodified_and_loads_only_for_a_game():
     texts = {p.relative_to(DOCS).as_posix(): p.read_text(encoding="utf-8")
              for p in [*DOCS.glob("*.html"), *generated(), *DOCS.glob("js/*.js"), DOCS / "404.html"]}
     loads = lambda pattern: sorted(k for k, v in texts.items() if re.search(pattern, v))  # noqa: E731
-    assert loads(r"importScripts\(") == ["js/play-worker.js"]
+    # (play.js's is its blob: worker importing play-worker.js, so the page's service worker serves the engine offline)
+    assert loads(r"importScripts\(") == ["js/play-worker.js", "js/play.js"]
     assert loads(r"play-worker\.js\?v=") == ["js/play.js"]
     assert loads(r'<script[^>]+js/play\.js') == ["play.html", "yue/play.html", "zh-hans/play.html", "zh-hant/play.html"]
 

@@ -708,9 +708,20 @@ function yours(fx, fy, x, y, keyboard) {
 }
 
 // --- the computer's turn --------------------------------------------------------------------------------------------
+// The engine's worker, js/play-worker.js: started as a blob: worker that imports it, never from its own address. A
+// worker started from its own address belongs to the service worker whose scope holds that address, and js/ is outside
+// a Chinese page's (zh-hant/, …: sw.js): WebKit then asked the network for the engine, so offline there was none. A
+// blob: worker belongs to this page's service worker, which serves the engine and XQWLight from its copy; XQ_HERE is
+// the address the engine's own imports are relative to. (`just offline-check --engine webkit`)
+function startEngine() {
+  const here = new URL("./play-worker.js?v=5580ce44dd", import.meta.url).href;
+  const boot = `self.XQ_HERE = ${JSON.stringify(here)}; importScripts(self.XQ_HERE);`;
+  return new Worker(URL.createObjectURL(new Blob([boot], { type: "text/javascript" })));
+}
+
 function engine() {
   if (!worker) {
-    worker = new Worker(new URL("./play-worker.js?v=0d882c6bd0", import.meta.url));
+    worker = startEngine();
     worker.onmessage = e => (typeof e.data.id === "string" ? aside(e.data) : answered(e.data));
     worker.onerror = () => failed();
   }
@@ -1607,7 +1618,7 @@ let reviewProg = "";     // how far Review the game has got
 const reviewAsks = new Map(), reviewCache = new Map(), reviewed = new Map();  // reviewed: a move list's key -> its review
 function askReview(msg) {
   if (!reviewer) {
-    reviewer = new Worker(new URL("./play-worker.js?v=0d882c6bd0", import.meta.url));
+    reviewer = startEngine();
     reviewer.onmessage = e => { const done = reviewAsks.get(e.data.id); reviewAsks.delete(e.data.id); if (done) done(e.data); };
     // a worker that fails answers every question still open with an error, so nothing waits on it for ever
     reviewer.onerror = () => {

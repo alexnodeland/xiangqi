@@ -21,7 +21,7 @@
 //   fetch for every reader: kept the first time it is seen, then the copy first.
 "use strict";
 
-const SITE = {"build": "614c9e2145", "name": "yue", "pages": ["play.html", "offline.html"], "offline": "offline.html", "cdn": ["https://cdn.jsdelivr.net/npm/three@0.170.0/"], "others": [],
+const SITE = {"build": "e0f75ba806", "name": "yue", "pages": ["play.html", "offline.html"], "offline": "offline.html", "cdn": ["https://cdn.jsdelivr.net/npm/three@0.170.0/"], "others": [],
  "files": [
   ["../audio/yue/5148.mp3", "ae4b0418e6", 0],
   ["../audio/yue/5148.ogg", "8a2b147f74", 0],
@@ -95,8 +95,8 @@ const SITE = {"build": "614c9e2145", "name": "yue", "pages": ["play.html", "offl
   ["../js/offline.js?v=5dc338d4ce", "5dc338d4ce", 1],
   ["../js/piece.js?v=2def51342b", "2def51342b", 1],
   ["../js/play-state.js?v=8be5e99e9e", "8be5e99e9e", 1],
-  ["../js/play-worker.js?v=0d882c6bd0", "0d882c6bd0", 1],
-  ["../js/play.js?v=e3705b1d94", "e3705b1d94", 1],
+  ["../js/play-worker.js?v=5580ce44dd", "5580ce44dd", 1],
+  ["../js/play.js?v=5b14d3e895", "5b14d3e895", 1],
   ["../js/play3d.js?v=83d05e6b63", "83d05e6b63", 1],
   ["../js/review.js?v=2abdf63a7b", "2abdf63a7b", 1],
   ["../js/saved.js?v=98dd680ec6", "98dd680ec6", 1],
@@ -109,7 +109,7 @@ const SITE = {"build": "614c9e2145", "name": "yue", "pages": ["play.html", "offl
   ["../vendor/xqwlight-6221733/position.js", "4075706c7a", 1],
   ["../vendor/xqwlight-6221733/search.js", "86f24a539f", 1],
   ["offline.html", "68cae3eda3", 0],
-  ["play.html", "5e542bba6d", 0],
+  ["play.html", "9090de9a4b", 0],
   ["play.webmanifest", "0182cebc91", 0]],
  "runtime": [
   ["../models/board.glb", "3de5f84f1b"],
