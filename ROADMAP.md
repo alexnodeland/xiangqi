@@ -32,6 +32,15 @@ whole site is in American English.
   are 1200 px wide; the live loops take 30–40 s to arrive on a slow phone.
 - **The play page, still to do.** The rule against perpetual chasing (only perpetual check is judged now), and a game
   on a real phone and in real Safari (it was checked in Chromium and Playwright's WebKit).
+- **Play offline, still unproven.** It's checked in Chromium and Playwright's WebKit, and in Safari on the iOS
+  simulator, but not in Firefox, not in the Home Screen app itself, and not in 3D on iOS. Only Play's own page gives up
+  on a weak line after 4 s. The files that come from the network first (set.json, the move guide, the icons) have no
+  limit, so on a line that hangs, rather than one that's down, the board may wait. Try it on a hanging line, and give
+  those files the same 4 s if it does.
+- **A flaky design check.** `just design-check --engine webkit --size 390x844` failed about 1 run in 5 with
+  `FAIL print.html (a design on the oldest tops), then the oldest again`: a still that should be back whole and
+  recolored is named as its stand-in (`pieces-coupon blob -> img/obj/pieces-coupon.webp`). A second run passes. Find
+  the race, don't retry it away.
 
 - **The mainland font, subset.** The Simplified pages still load LXGW WenKai from jsDelivr in slices (2.4–3.5 MB a
   page); a self-hosted subset built by a script, like the other pages' Google Fonts subsets, would cut that.
