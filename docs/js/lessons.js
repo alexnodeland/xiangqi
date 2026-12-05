@@ -10,7 +10,7 @@
 //   with its marks resolved to points and checked against the rules as they are drawn, and opening(): an opening's
 //   moves stepped through from the start.
 import { analyse, current, facing, fromIccs, inCheck, inPalace, move, newGame, notationParts, other, outcome, pieceAt, play } from "./moves.js?v=6cd081f23e";
-import { readings, wordsFor } from "./play-state.js?v=4bec41108f";
+import { readings, wordsFor } from "./play-state.js?v=8be5e99e9e";
 
 /**
  * The examples: the moves before each (ICCS, from the opening) and the move itself. Their order is the page's.

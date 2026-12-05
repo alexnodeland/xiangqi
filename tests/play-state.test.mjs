@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { HOLD, SLOP, card, closing, deskState, focusAfter, hinted, look, press, readings, tap, trayClose, trayOpen, wordsFor } from "../docs/js/play-state.js";
+import { FULL, HOLD, SLOP, card, closing, deskState, focusAfter, fullAddress, fullAsked, fullWay, hinted, homeTip, installed, keeper, look, press, readings, tap, trayClose, trayOpen, wordsFor } from "../docs/js/play-state.js";
 import { allMoves, current, legal, move, newGame, notation, notationParts, opening, outcome, pieceAt, takeBack, toMove } from "../docs/js/moves.js";
 
 const DATA = JSON.parse(readFileSync(new URL("../docs/data/set.json", import.meta.url), "utf8"));
@@ -335,4 +335,90 @@ test("the advisor's note said whole in the desk marks its reasons on the board a
   } finally {
     globalThis.document.createElement = created;
   }
+});
+
+// --- full screen, and the app from the Home Screen (Alex, 2026-12-04) ---------------------------------------------------
+test("the address is the mode: ?full asks for the full layout, with a value or none, among other parts", () => {
+  for (const q of ["?full", "full", "?full=1", "?a=1&full", "?full&a=1", "?a&full=&b"]) assert.equal(fullAsked(q), true, q);
+  for (const q of ["", "?", "?fully", "?a=full", "?xfull", "?a=1", null, undefined]) assert.equal(fullAsked(q), false, String(q));
+  assert.equal(FULL, "full");
+});
+
+test("going full writes ?full into the address and coming back takes it out, the rest of the address as it was", () => {
+  assert.equal(fullAddress("/play.html", "", "", true), "/play.html?full");
+  assert.equal(fullAddress("/play.html", "?full", "", false), "/play.html");
+  assert.equal(fullAddress("/zh-hans/play.html", "?a=1", "#x", true), "/zh-hans/play.html?a=1&full#x");
+  assert.equal(fullAddress("/yue/play.html", "?full=1&a=1", "#x", false), "/yue/play.html?a=1#x");
+  // once only, and a round trip gives the address back
+  assert.equal(fullAddress("/play.html", "?full", "", true), "/play.html?full");
+  for (const q of ["", "?a=1", "?a=1&b=2"]) {
+    const on = fullAddress("/play.html", q, "#h", true), u = new URL(on, "https://x.test");
+    assert.ok(fullAsked(u.search), on);
+    assert.equal(fullAddress(u.pathname, u.search, u.hash, false), "/play.html" + q + "#h");
+  }
+});
+
+test("play.html's head script marks the full layout by the same rule as fullAsked(), and the app by installed()", () => {
+  const html = readFileSync(new URL("../docs/play.html", import.meta.url), "utf8");
+  const script = html.match(/<script id="xq-full">([\s\S]*?)<\/script>/)[1];
+  const run = (search, standalone = false, display = false) => {
+    const classes = new Set();
+    const document = { documentElement: { setAttribute: c => classes.add(c), classList: { add: c => classes.add(c) } } };
+    const navigator = { standalone }, location = { search };
+    const matchMedia = q => ({ matches: display && /display-mode: standalone/.test(q) });
+    new Function("document", "navigator", "location", "matchMedia", script)(document, navigator, location, matchMedia);
+    return classes;
+  };
+  for (const q of ["", "?full", "?full=1", "?a=1&full", "?fully", "?a=full", "?xfull", "?a&full=&b"]) {
+    assert.equal(run(q).has("data-full"), fullAsked(q), q);
+    assert.equal(run(q).has("data-app"), false, q);
+  }
+  for (const [s, d] of [[true, false], [false, true]]) {
+    const c = run("", s, d);
+    assert.ok(c.has("data-app") && c.has("data-full"), `${s} ${d}`);
+    assert.equal(installed({ standalone: s, display: d }), true);
+  }
+  assert.equal(installed({}), false);
+  // (before the first paint: in the head, before any stylesheet)
+  assert.ok(html.indexOf('id="xq-full"') < html.indexOf('rel="stylesheet"'));
+});
+
+test("the game is kept for the tab in a browser and for good in the app, through the same play-state code", () => {
+  assert.equal(keeper(false), "sessionStorage");
+  assert.equal(keeper(true), "localStorage");
+  const js = readFileSync(new URL("../docs/js/play.js", import.meta.url), "utf8");
+  const keepCode = js.slice(js.indexOf("const KEEP = "), js.indexOf("// --- the stage's menu"));
+  assert.match(keepCode, /const store = \(\) => window\[keeper\(APP\)\];/);
+  assert.doesNotMatch(keepCode, /sessionStorage|localStorage/, "keep(), forget() and kept() go through store()");
+  assert.equal((keepCode.match(/store\(\)\./g) || []).length, 3);
+});
+
+test("the way in: the screen where the Fullscreen API is, the layout alone on an iPhone, none in the app", () => {
+  assert.equal(fullWay({ app: true, api: true }), "app");
+  assert.equal(fullWay({ app: true, api: false }), "app");
+  assert.equal(fullWay({ api: true }), "screen");
+  assert.equal(fullWay({ api: false }), "layout");
+  // the Home Screen tip: once, where Safari can add the page and gives it no full screen
+  assert.equal(homeTip({ addable: true }), true);
+  assert.equal(homeTip({ addable: true, seen: true }), false);
+  assert.equal(homeTip({ addable: true, api: true }), false);
+  assert.equal(homeTip({ addable: true, app: true }), false);
+  assert.equal(homeTip({ addable: false }), false);
+});
+
+test("Escape closes one thing at a time, and only with nothing else open leaves the full layout; a tap never does", () => {
+  const all = { top: "card", note: true, hint: true, piece: true, full: true };
+  const order = [];
+  const st = { ...all };
+  for (;;) {
+    const w = closing(st);
+    if (!w) break;
+    order.push(w);
+    if (w === "view") st.top = null; else if (w === "full") st.full = false; else st[w] = false;
+  }
+  assert.deepEqual(order, ["view", "note", "hint", "piece", "full"]);
+  assert.equal(closing({ full: false }), null);  // (play.js asks with full only for Escape: closeOne(true))
+  const js = readFileSync(new URL("../docs/js/play.js", import.meta.url), "utf8");
+  assert.equal((js.match(/closeOne\(true\)/g) || []).length, 1, "only Escape's listener asks to leave");
+  assert.match(js, /const full = byKey && fullNow\(\) && !APP && !screenEl\(\) && !ending\(\);/);
 });

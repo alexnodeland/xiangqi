@@ -652,6 +652,61 @@
    }
   },
   {
+   "surface": "Play: the full layout (?full, and the app from the Home Screen)",
+   "page": "play.html?full",
+   "draws": "the same game laid out for the screen alone: the board, the captured pieces, the sides, the ending and the review as Play 2D and 3D draw them, with the bar, the colophon and the lede gone (play.css :root.xq-full); the browser's bar color (theme-color) the page's ground",
+   "files": [
+    "docs/play.html",
+    "docs/js/play.js",
+    "docs/css/play.css"
+   ],
+   "entries": [],
+   "colors": {
+    "is": "yes",
+    "by": "css-roles"
+   },
+   "off": {
+    "is": "yes",
+    "by": "face-classes"
+   },
+   "tops": {
+    "is": "yes",
+    "by": "piece.js"
+   },
+   "before": {
+    "colors": "not there (new, 2026-12-04)",
+    "off": "not there (new, 2026-12-04)",
+    "tops": "not there (new, 2026-12-04)"
+   }
+  },
+  {
+   "surface": "Play's app: its Home Screen icon and its colors while it opens",
+   "page": "play.html (the manifests, play.webmanifest in each language)",
+   "draws": "the black chariot's piece on the site's brown (docs/img/apple-touch-icon.png, icon-192.png, icon-512.png, icon-maskable-512.png, src/icons.py), and the manifest's theme and background colors, the same brown",
+   "files": [
+    "src/icons.py",
+    "src/i18n.py"
+   ],
+   "entries": [],
+   "colors": {
+    "is": "by design",
+    "why": "read once, when the app is added: Chrome takes the manifest's icons and colors, a file served the same to everyone; whether iOS takes a runtime icon drawn in the reader's design (a data: or blob: apple-touch-icon) is not determined (its share sheet couldn't be driven in the simulator here); so the site's own mark, as every page's icon (the page itself wears the design from its first frame, and its theme-color follows the design's ground)"
+   },
+   "off": {
+    "is": "by design",
+    "why": "the site's own mark, the same for every reader"
+   },
+   "tops": {
+    "is": "by design",
+    "why": "the site's own mark, the same for every reader"
+   },
+   "before": {
+    "colors": "not there (new, 2026-12-04)",
+    "off": "not there (new, 2026-12-04)",
+    "tops": "not there (new, 2026-12-04)"
+   }
+  },
+  {
    "surface": "Design",
    "page": "studio.html",
    "draws": "the set being made, live, and its pieces, parts and poster (studio.js)",

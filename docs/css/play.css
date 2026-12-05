@@ -889,3 +889,73 @@ button.nt.chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-heig
   .linebtns #line-prev .t,.linebtns #line-next .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .linebtns #line-end{flex:1;justify-content:center}
 }
+
+/* --- full screen (play.html?full, and the app from the Home Screen; js/play.js "full screen") -------------------------
+   The same game laid out for the screen alone: the site's bar, the colophon and the lede go, and the stage is the whole
+   screen less its safe areas (the notch, the home indicator, a phone's rounded corners on its side: env()), in dvh or
+   svh where each layout above has it. Every layout above holds as it is: what was the bar's height (--nav-h) is the safe
+   areas' above and below the stage, so each layout's own sums (--hud, --bh, --slot-h) hold, and the board grows into
+   what the bar and the margins left. Beside a wide board the page's measure goes and its side margins narrow, so the
+   board and the column take the whole screen, still centered. The way out is the same round button, its corners turned
+   in (the app has none: it has no other layout). Nothing here moves the board while the page is in either mode. */
+:root[data-full]{--nav-h:calc(env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px));overscroll-behavior:none}
+:root[data-full] :is(.site-nav,.site-foot,#lede){display:none!important}
+:root[data-full] .play-band{--pad:max(16px,1.6vw);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-full] .play-band > .wrap{max-width:none}
+:root[data-full] .game{padding-bottom:8px}  /* (the band holds the inset) */
+@media(max-width:900px) and (orientation:portrait) and (max-height:740px){:root[data-full] .game{padding-bottom:6px}}
+/* (a phone on its side: the choices' sheet from the side runs from the screen's top, its words clear of the notch's side
+   and the home indicator) */
+@media(orientation:landscape) and (max-height:520px) and (max-width:1100px){
+  :root[data-full] .setup-pop{top:env(safe-area-inset-top,0px);padding-right:max(16px,env(safe-area-inset-right,0px));
+    padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+}
+
+/* the button: among the tools on a phone, at the column's top right beside a wide board (the tools' row there, Hint,
+   Take back, ? and ⋯, fills a 330 px column at 1024 px), the title and, on a short screen, whose move keeping clear of
+   it; its corners out to go full, in to come back */
+.full-btn .fs-out,:root[data-full] .full-btn .fs-in{display:none}
+:root[data-full] .full-btn .fs-out{display:block}
+:root[data-app] .full-btn,.full-top{display:none!important}
+@media(min-width:901px) and (min-height:521px),(min-width:1101px){
+  :root:not([data-app]) .full-top{display:grid!important;grid-area:title;justify-self:end;align-self:start;z-index:2}
+  .gbar .full-btn{display:none}
+  :root:not([data-app]) .play-title{padding-right:52px}
+}
+@media(min-width:901px) and (min-height:521px) and (max-height:799px){:root:not([data-app]) .game.on .hud-turn{padding-right:52px}}
+/* (a phone narrower than 420 px has room in its top row for whose move and two round buttons, not three: there Full
+   screen takes the place of the board's marks, which the ⋯ menu also opens; in the app, which has no Full screen, the
+   marks keep it) */
+@media(max-width:419px){:root:not([data-app]) .gbar .key-btn{display:none}}
+/* the Home Screen tip (an iPhone: the layout alone; once): the board's dark card, under the top row at its right, over
+   the board's top, closed as everything is (its ×, Escape, a tap elsewhere) */
+.full-tip{position:absolute;z-index:40;top:58px;right:0;width:min(330px,calc(100% - 8px));display:flex;align-items:flex-start;gap:2px;
+  padding:10px 8px 10px 14px;border-radius:var(--r-lg);background:var(--face-lo);color:var(--on-face);box-shadow:var(--sh-pop);
+  font:var(--fs-ui)/1.45 var(--sans);animation:pop .14s ease-out}
+.full-tip[hidden]{display:none}
+.full-tip p{margin:0;padding-top:3px;color:var(--on-face-prose)}
+.full-tip .adv-x{flex:none;margin:-6px -2px -6px 0;color:var(--on-face)}
+.full-tip .adv-x:focus-visible{outline-color:var(--focus-on-dark)}
+
+/* going in and out (js/play.js morph(), a view transition): the board grows or shrinks from where it lay to where it
+   lies, the column's parts (the desk among them) glide with it, the bar lifts away or comes down, and the rest
+   crossfades; with reduced motion nothing travels, the page dissolves */
+:root[data-morph] .play-obj{view-transition-name:xq-play-board}
+:root[data-morph] .play-title{view-transition-name:xq-play-title}
+:root[data-morph] .gbar{view-transition-name:xq-play-tools}
+:root[data-morph] .full-top{view-transition-name:xq-play-full}
+:root[data-morph] .hud-turn{view-transition-name:xq-play-turn}
+:root[data-morph] .panel{view-transition-name:xq-play-panel}
+:root[data-morph] .tray{view-transition-name:xq-play-desk}
+:root[data-morph] .controls{view-transition-name:xq-play-act}
+:root[data-morph] .pre-act{view-transition-name:xq-play-pre}
+:root[data-morph=still] :is(.play-obj,.play-title,.gbar,.full-top,.hud-turn,.panel,.tray,.controls,.pre-act,.site-nav){view-transition-name:none}
+:root[data-morph]::view-transition-group(*){animation-duration:.38s;animation-timing-function:cubic-bezier(.45,.05,.2,1)}
+/* (the panel beside a wide board changes its height: its two pictures keep their own sizes, the score sheet at their
+   tops in the same place, so its words never show twice; the desk in it goes as a thing of its own) */
+:root[data-morph]::view-transition-old(xq-play-panel),:root[data-morph]::view-transition-new(xq-play-panel){inline-size:auto;block-size:auto}
+:root[data-morph]::view-transition-old(xq-bar):only-child{animation:xq-bar-off .3s cubic-bezier(.45,.05,.2,1) both}
+:root[data-morph]::view-transition-new(xq-bar):only-child{animation:xq-bar-on .3s cubic-bezier(.45,.05,.2,1) both}
+:root[data-morph=still]::view-transition-old(root),:root[data-morph=still]::view-transition-new(root){animation-duration:.18s}
+@keyframes xq-bar-off{to{transform:translateY(-100%);opacity:0}}
+@keyframes xq-bar-on{from{transform:translateY(-100%);opacity:0}}

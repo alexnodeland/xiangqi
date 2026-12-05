@@ -12,6 +12,10 @@ studio's first theme (data/studio.json, data/bambu-pla.json, softened as docs/js
   docs/img/icon.svg               the favicon, on a transparent background
   docs/img/icon-48.png            the favicon for browsers without SVG icons, transparent
   docs/img/apple-touch-icon.png   180 x 180 on the site's brown (iOS paints a transparent icon's background black)
+  docs/img/icon-192.png, icon-512.png   Play's app from the Home Screen (the manifests, src/i18n.py webapp()): the same
+                                  piece on the same brown, at the sizes Chrome's install asks for
+  docs/img/icon-maskable-512.png  the same, smaller in its square, for a launcher that crops its icons to a shape of its
+                                  own (the piece inside the maskable icon's safe zone, a circle 80 % of the square wide)
 """
 
 import json
@@ -23,7 +27,8 @@ IMG = os.path.join(ROOT, "docs", "img")
 TOP = "black-chariot"
 EDGE, DISC = 10.704, 8.918  # mm: the piece's edge and its top's recess (src/pieces.py R_EQ, RECESS_R)
 SOFT = {"#FFFFFF": "#F1EEE8", "#000000": "#1E1D1C"}  # design.js SOFT: no plastic is pure white or black
-BRAND = "#56351A"  # the site's own brown (every page's theme-color)
+BRAND = "#56351A"  # the site's own brown (every page's theme-color, and Play's app's colors in its manifests)
+APP = {"icon-192.png": (192, 0.84), "icon-512.png": (512, 0.84), "icon-maskable-512.png": (512, 0.72)}
 
 
 def colours():
@@ -86,7 +91,9 @@ def main():
         fh.write(svg())
     png(48).save(os.path.join(IMG, "icon-48.png"), optimize=True)
     png(180, BRAND, 0.84).convert("RGB").save(os.path.join(IMG, "apple-touch-icon.png"), optimize=True)
-    print("icons: docs/img/icon.svg, icon-48.png, apple-touch-icon.png")
+    for name, (size, fill) in APP.items():
+        png(size, BRAND, fill).convert("RGB").save(os.path.join(IMG, name), optimize=True)
+    print("icons: docs/img/icon.svg, icon-48.png, apple-touch-icon.png, " + ", ".join(APP))
 
 
 if __name__ == "__main__":

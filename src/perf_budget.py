@@ -44,8 +44,9 @@ DOCS = Path(__file__).resolve().parent.parent / "docs"
 CSS_KB = 80
 VISITS = 10
 HEAD_LAYOUT_MS = 6
-PAGES = ["index.html", "play.html", "guide.html", "learn-pieces.html", "learn-reading.html", "learn-strategy.html",
-         "learn-talk.html", "studio.html", "print.html", "build-pauses.html", "build-case.html", "sources.html",
+PAGES = ["index.html", "play.html", "play.html?full", "guide.html", "learn-pieces.html", "learn-reading.html",
+         "learn-strategy.html", "learn-talk.html", "studio.html", "print.html", "build-pauses.html", "build-case.html",
+         "sources.html",
          "zh-hans/index.html", "zh-hant/index.html", "yue/index.html", "zh-hans/learn-talk.html"]
 GZ = {".html", ".css", ".js", ".json", ".svg", ".glb"}
 # the first screens: each Chinese page at a phone's size and a desktop's, with every font it doesn't preload refused

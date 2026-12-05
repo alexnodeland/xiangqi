@@ -32,17 +32,19 @@
 //   sentences go to the visually hidden live region; the detail is one tap away (the read-out, a card, Why).
 // - The review (review.js, in a worker of its own): with the advisor on, each of the reader's moves against the
 //   computer's own choice, its symbol in the list and its comment in the move's read-out; at the end, Review the game.
+// - Full screen (play.html?full; the app from the Home Screen): the same game laid out for the screen alone, with the
+//   browser's whole screen where it has one to give (below, "full screen").
 // Every sentence this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json "js"
 // (tests/moves.test.mjs checks every one).
 import { analyse, current, fromIccs, iccs, inCheck, legal, move, notation, notationParts, opening, other, outcome, pieceAt, takeBack, toMove } from "./moves.js?v=6cd081f23e";
 import { EN, LANG, MARK, NAME, NUM, REDUCE, ROOT, SVG, VIEWBOX, X, Y, arrow, cap, esc, fill, grid, icon, pct, piece, t } from "./try-moves.js?v=66e967c6d7";
-import { closing, deskState, focusAfter, hinted as hintedState, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=4bec41108f";
+import { closing, deskState, focusAfter, fullAddress, fullWay, hinted as hintedState, homeTip, keeper, look, readings, tap, trayClose as stackClose, trayOpen as stackOpen, wordsFor } from "./play-state.js?v=8be5e99e9e";
 import { ideasOfChoice } from "./advise.js?v=a4a5029a29";
 import * as advisor from "./advisor.js?v=5eb6b8b78f";
 import * as review from "./review.js?v=2abdf63a7b";
 import { hook } from "./charcard.js?v=a119cce5a1";
 // a piece handled, as on every board (its moves, its card, the hold): board-ui.js
-import { INFO_ICON, cardKey, hintMarks, holds, list, moveMarks, movesOf, pieceCard, stackOf } from "./board-ui.js?v=22c97ff842";
+import { INFO_ICON, cardKey, hintMarks, holds, list, moveMarks, movesOf, pieceCard, stackOf } from "./board-ui.js?v=91dec5acab";
 
 const HANS = LANG === "zh-Hans", YUE = LANG === "yue-Hant";
 const ZH_LANG = HANS ? "zh-Hans" : "zh-Hant";
@@ -546,10 +548,13 @@ function trayClose(kind = null, back = true) {
 }
 // One close, whatever asks for it (a view's ×, Escape, a tap on an empty point or off the panel): the view on show
 // goes, back to the one under it or home (a line, back where it came from); at home, the advisor's note goes, or the
-// hint's own row (the hint goes, and the status shows), or else the piece lifted is put down. True when something
+// hint's own row (the hint goes, and the status shows), or else the piece lifted is put down; and Escape (byKey), with
+// none of those, takes the page out of a full layout that has no screen of its own to leave (in real full screen the
+// browser's Escape leaves it, and fullscreenchange the layout; the app has no other layout). True when something
 // closed.
-function closeOne() {
-  const what = closing({ top: view && view.kind, note: advisor.open(), hint: hintUp(), piece: started && !!selected });
+function closeOne(byKey = false) {
+  const full = byKey && fullNow() && !APP && !screenEl() && !ending();
+  const what = closing({ top: view && view.kind, note: advisor.open(), hint: hintUp(), piece: started && !!selected, full });
   if (what === "line") endLine();
   else if (what === "view") trayClose();
   else if (what === "note") {
@@ -563,7 +568,7 @@ function closeOne() {
   } else if (what === "piece") {
     selected = null; draw(); render();
     if (!document.activeElement || document.activeElement === document.body) focusPoint();
-  }
+  } else if (what === "full") fullLeave();
   return !!what;
 }
 // focus, when what held it has closed (play-state.js focusAfter): a control by its id, or the board's point
@@ -611,7 +616,7 @@ function fitTray() {
   // a popover never scrolls inside itself (Alex, 2026-12-02: "that little section is scrollable in there… it follows
   // our single non-scroll view philosophy"): it shows the whole of what it says, between the bar's foot (ceil) and the
   // stage's (floor), over the board where it must. Its height is what it holds (need)
-  const ceil = document.querySelector(".site-nav").getBoundingClientRect().bottom + 6;
+  const ceil = (fullNow() ? stageEl : document.querySelector(".site-nav")).getBoundingClientRect()[fullNow() ? "top" : "bottom"] + 6;
   const floor = Math.min(innerHeight, $("game").getBoundingClientRect().bottom) - 8;
   const whole = () => { trayView.style.maxHeight = "none"; return trayView.scrollHeight; };
   if (view.at && (view.kind === "card" || view.kind === "readout") && SHORT.matches && field.closest(".game.on")) {
@@ -663,7 +668,8 @@ document.addEventListener("keydown", e => {
   if (e.key !== "Escape" || e.defaultPrevented) return;
   const tc = document.getElementById("termcard");
   if ((tc && !tc.hidden) || !$("menu").hidden || $("record").classList.contains("open") || !$("setup-pop").hidden) return;
-  closeOne();
+  if (!$("full-tip").hidden) { tipClose(); return; }
+  closeOne(true);
 }, true);
 // the live region: everything said in one frame goes as one announcement, so none is cut off by the next
 const liveEl = $("tray-live");
@@ -1217,16 +1223,19 @@ document.addEventListener("pointerdown", e => {
 });
 $("start").addEventListener("click", () => start(null));
 
-// --- the game kept for this tab: a change of language (the bar's switch) loads the other page, which picks it up ------
+// --- the game kept for this tab: a change of language (the bar's switch) loads the other page, which picks it up; in the
+// app from the Home Screen, kept for good, so closing the app and opening it again finds the game (play-state.js keeper())
 const KEEP = "xq-play-game";
+const APP = document.documentElement.hasAttribute("data-app");  // (the head script's, decided once at load)
+const store = () => window[keeper(APP)];
 function keep() {
   if (!started) return;
-  try { sessionStorage.setItem(KEEP, JSON.stringify({ you, level, moves: game.moves.map(iccs) })); } catch (e) { /* not kept */ }
+  try { store().setItem(KEEP, JSON.stringify({ you, level, moves: game.moves.map(iccs) })); } catch (e) { /* not kept */ }
 }
-function forget() { try { sessionStorage.removeItem(KEEP); } catch (e) { /* nothing kept */ } }
+function forget() { try { store().removeItem(KEEP); } catch (e) { /* nothing kept */ } }
 function kept() {
   try {
-    const k = JSON.parse(sessionStorage.getItem(KEEP));
+    const k = JSON.parse(store().getItem(KEEP));
     if (k && ["red", "black"].includes(k.you) && ["learning", "casual", "stronger"].includes(k.level) && Array.isArray(k.moves)) return k;
   } catch (e) { /* nothing kept */ }
   return null;
@@ -1239,8 +1248,10 @@ menuBtn.addEventListener("click", () => {
   const opening = menuEl.hidden;
   menuEl.hidden = !opening;
   menuBtn.setAttribute("aria-expanded", String(opening));
-  // never past the screen's foot (a phone on its side): what doesn't fit scrolls inside the menu, never the page
-  if (opening) menuEl.style.maxHeight = `${Math.max(160, innerHeight - menuEl.getBoundingClientRect().top - 8)}px`;
+  // never past the screen's foot (a phone on its side): what doesn't fit scrolls inside the menu, never the page; in the
+  // full layout the stage's foot, above the screen's own inset there (a home indicator)
+  const foot = fullNow() ? stageEl.getBoundingClientRect().bottom : innerHeight;
+  if (opening) menuEl.style.maxHeight = `${Math.max(160, foot - menuEl.getBoundingClientRect().top - 8)}px`;
   if (opening) { const f = menuEl.querySelector(".style button, .mi"); if (f) f.focus({ preventScroll: true }); }
 });
 // its ×, as the tray's: closes it, and the focus goes back to ⋯
@@ -1296,6 +1307,109 @@ document.addEventListener("pointerdown", e => {
   if (WIDE.matches || !recordEl.classList.contains("open") || recordEl.contains(e.target) || e.target.closest("#moves-btn, #end-moves, .gmenu")) return;
   closeList();
 });
+
+// --- full screen, and the app from the Home Screen (Alex, 2026-12-04: "a full screen mode for play… optimized for both
+// desktop and mobile", "a different URL… so that I can use the add to home screen button to treat it sort of like a
+// little web app"). The address is the mode: play.html?full lays Play out for the screen alone (play.css
+// :root[data-full]: no bar, colophon or lede, the board as large as the screen allows, its controls kept, the screen's
+// safe areas respected); the head script marks the root before the first paint (data-full, data-app: attributes, as
+// design.js owns the root's xq- classes). Full screen (the round button among the tools; beside a wide board at the
+// column's top right) asks the browser for the whole screen where it has the Fullscreen API (desktop browsers, Android,
+// an iPad; webkit's prefixed one too) and lays the page out once the screen is the page's: fullscreenchange keeps the
+// two in step, whichever way the screen is left (the button, Escape, the browser's own way out). An iPhone's Safari
+// gives a page no full screen, so there the layout alone, and once a line on adding Play to the Home Screen
+// (play-state.js homeTip()). Either way the address follows (history.replaceState: ?full on, off when left), so a
+// reload or Add to Home Screen keeps the mode. Opened from the Home Screen (data-app) Play is always full, with no
+// button and no way back to a browser's layout, and keeps its game for good (keeper()); the rest of the site opens
+// inside the app too (the manifest's scope is the language's directory), so its own Design page dresses it. Going in or
+// out is one move of the board from where it lay to where it lies (a view transition, where the browser has them: the
+// board grows, the bar lifts away, the rest crossfades; with reduced motion a short dissolve), and in 3D the model is
+// drawn at its new size before that frame is shown.
+const fullNow = () => document.documentElement.hasAttribute("data-full");
+let fullWant = fullNow();  // the layout asked for, which a view transition lays out a frame or two later
+const SCREEN = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const screenEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+const ending = () => !$("ending").hidden;
+const fullBtns = [...document.querySelectorAll(".full-btn")];
+const tipEl = $("full-tip");
+// the browser's color for its bars (Android's toolbar, an app's status bar) is the page's ground in the full layout,
+// in the reader's design and mode as the page shows it (the head's static brown, the site's, everywhere else)
+const themeMeta = document.querySelector('meta[name="theme-color"]'), THEME = themeMeta ? themeMeta.content : "";
+function themeColor() {
+  if (!themeMeta) return;
+  const c = fullNow() ? getComputedStyle(document.body).backgroundColor : THEME;
+  if (c && themeMeta.content !== c) themeMeta.content = c;
+}
+new MutationObserver(themeColor).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme", "data-full"] });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", themeColor);
+addEventListener("xqdesign:change", themeColor);
+// one move from the layout as it was to the layout as it is (startViewTransition), or the change at once
+function morph(change) {
+  const root = document.documentElement;
+  if (!document.startViewTransition || document.visibilityState !== "visible") { change(); return Promise.resolve(); }
+  root.setAttribute("data-morph", REDUCE.matches ? "still" : "");
+  let vt;
+  try { vt = document.startViewTransition(change); } catch (e) { root.removeAttribute("data-morph"); change(); return Promise.resolve(); }
+  vt.ready.catch(() => {});  // (skipped, by a hidden tab or another transition: the change is made all the same)
+  return vt.finished.catch(() => {}).then(() => root.removeAttribute("data-morph"));
+}
+function setFull(on) {
+  if (on === fullWant) return;
+  fullWant = on;
+  if (!on) tipClose(false);
+  morph(() => {
+    document.documentElement.toggleAttribute("data-full", on);
+    fullBtns.forEach(b => b.setAttribute("aria-pressed", String(on)));
+    themeColor();
+    if (!APP) history.replaceState(history.state, "", fullAddress(location.pathname, location.search, location.hash, on));
+    if (view) fitTray();
+    if (on) tipOpen();
+  }).then(() => { if (view) fitTray(); });
+}
+function screenAsk() {
+  const r = document.documentElement, f = r.requestFullscreen || r.webkitRequestFullscreen;
+  try { const p = f.call(r); return p && p.then ? p : Promise.resolve(); } catch (e) { return Promise.reject(e); }
+}
+function fullEnter() {
+  if (APP || fullWant) return;
+  if (fullWay({ app: APP, api: SCREEN }) === "screen") {
+    // the layout follows the screen (fullscreenchange); refused (no gesture, a frame that may not), the layout alone
+    screenAsk().then(() => { if (screenEl()) setFull(true); }, () => setFull(true));
+    return;
+  }
+  setFull(true);
+}
+function fullLeave() {
+  if (APP || !fullWant) return;
+  if (screenEl()) {
+    const f = document.exitFullscreen || document.webkitExitFullscreen;
+    try { const p = f.call(document); if (p && p.catch) p.catch(() => setFull(false)); } catch (e) { setFull(false); }
+    return;  // (the layout follows on fullscreenchange)
+  }
+  setFull(false);
+}
+function screenChanged() { if (!APP) setFull(!!screenEl()); }
+document.addEventListener("fullscreenchange", screenChanged);
+document.addEventListener("webkitfullscreenchange", screenChanged);
+fullBtns.forEach(b => b.addEventListener("click", () => (fullWant ? fullLeave() : fullEnter())));
+// the Home Screen tip: a line in the page, once (localStorage "xq-play-cues" home), closed as everything is closed
+function tipOpen() {
+  if (!fullNow() || !homeTip({ app: APP, api: SCREEN, addable: "standalone" in navigator, seen: !!cues.home })) return;
+  tipEl.hidden = false;
+}
+function tipClose(back = true) {
+  if (tipEl.hidden) return;
+  const had = tipEl.contains(document.activeElement);
+  tipEl.hidden = true;
+  cues.home = true;
+  keepCues();
+  if (back && had) { const b = fullBtns.find(x => x.offsetParent); if (b) b.focus({ preventScroll: true }); }
+}
+tipEl.querySelector(".adv-x").addEventListener("click", () => tipClose());
+document.addEventListener("pointerdown", e => { if (!tipEl.hidden && !tipEl.contains(e.target)) tipClose(false); });
+fullBtns.forEach(b => b.setAttribute("aria-pressed", String(fullNow())));
+themeColor();
+tipOpen();
 
 // --- the advisor ---------------------------------------------------------------------------------------------------
 // On at Learning and off at the other levels until the reader sets the switch, which is then kept.
@@ -2037,7 +2151,7 @@ function load3d() {
     note.hidden = false;
     note.textContent = t("Loading the 3D board…");
     const box = field.querySelector(".play3d");
-    loading3d = import("./play3d.js?v=d53aa00e19").then(m => m.start(box, {
+    loading3d = import("./play3d.js?v=228cd71411").then(m => m.start(box, {
       root: ROOT, reduced: REDUCE.matches, onFrame: numbers,
       onTap: (x, y) => { if (hold.swallowed()) return; if (x == null) offPoint(); else choose(x, y, false); },
       onPress: (x, y, e) => { if (x != null) hold.down(x, y, e); },

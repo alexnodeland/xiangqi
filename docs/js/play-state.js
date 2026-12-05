@@ -19,6 +19,8 @@
 //   there puts the hint away, and the status shows.
 // - deskState(): what the desk beside a wide board shows, under the score sheet: the view on show, else the context
 //   row's one thing said whole, else the last move read out.
+// - fullAsked(), fullAddress(), keeper(), fullWay() and homeTip(): Play in full screen and as an app from the Home
+//   Screen (below).
 import { analyse, pieceAt } from "./moves.js?v=6cd081f23e";
 
 /** The piece on (x, y), its legal moves now and the pieces it could take: {piece, moves, threats}, or null. */
@@ -158,11 +160,12 @@ export function trayClose(stack, byReader = true) {
  * status shows), "piece" (the piece lifted is put down), or null (nothing is open). top: the kind of the view on show,
  * or null; piece: a piece is lifted.
  */
-export function closing({ top = null, note = false, hint = false, piece = false }) {
+export function closing({ top = null, note = false, hint = false, piece = false, full = false }) {
   if (top) return top === "line" || top === "review" ? "line" : "view";
   if (note) return "note";
   if (hint) return "hint";
   if (piece) return "piece";
+  if (full) return "full";  // Escape, with nothing else to close: out of the full layout (never a tap: play.js closeOne)
   return null;
 }
 
@@ -192,3 +195,53 @@ export function focusAfter(closed, on, opener = null) {
     end: ["ctx-again", "review-game", "hint"] }[closed] || [];
   return order.find(id => id && on(id)) || "board";
 }
+
+// --- full screen, and the app from the Home Screen (Alex, 2026-12-04: "Can we also make a full screen mode for play?
+// This should be optimized for both desktop and mobile", then "a different URL or like a query parameter on the URL so
+// that I can use the add to home screen button to treat it sort of like a little web app"). The address is the mode:
+// play.html?full, in every language. Play's head script (play.html #xq-full, a copy of these rules, held to them by
+// tests/play-state.test.mjs) marks the root before the first paint: xq-full for the full layout, and xq-app when the
+// page was opened from the Home Screen, which is decided once, at load, and is always full.
+export const FULL = "full";
+
+/** Whether a query string asks for the full layout: `full` among its parts, with a value or none. */
+export const fullAsked = search => String(search || "").replace(/^\?/, "").split("&").some(p => p.split("=")[0] === FULL);
+
+/**
+ * The address with the full layout asked for (on) or not: the path, the query's other parts as they were with `full`
+ * bare at its end, then the hash. Play writes it with history.replaceState, so a reload, a bookmark or Add to Home
+ * Screen from there keeps the mode, and leaving it gives the address back as it was.
+ */
+export function fullAddress(path, search, hash, on) {
+  const rest = String(search || "").replace(/^\?/, "").split("&").filter(p => p && p.split("=")[0] !== FULL);
+  if (on) rest.push(FULL);
+  return path + (rest.length ? "?" + rest.join("&") : "") + (hash || "");
+}
+
+/**
+ * Opened from the Home Screen: iOS says so in navigator.standalone, the others by the manifest's display (standalone).
+ * Never the fullscreen display mode, which a browser tab in full screen can match too.
+ */
+export const installed = ({ standalone = false, display = false } = {}) => !!(standalone || display);
+
+/**
+ * Where the game in progress is kept: a browser tab keeps it for the tab (sessionStorage), so the bar's language switch
+ * carries it to the other page and a new tab starts fresh; the app keeps it for good (localStorage), so a game survives
+ * the app being closed and opened again. One key, "xq-play-game", the same code either way (play.js keep()).
+ */
+export const keeper = app => (app ? "localStorage" : "sessionStorage");
+
+/**
+ * How the Full screen button takes Play full. "app": opened from the Home Screen, always full, with no way back to a
+ * browser's layout (the button isn't there); "screen": the Fullscreen API, prefixed or not (desktop browsers, Android,
+ * iPad), the screen and the layout together, kept in step by fullscreenchange; "layout": the layout alone (an iPhone,
+ * whose Safari has no Fullscreen API for a page). A page opened at ?full is the layout alone either way: only a tap may
+ * ask for the screen.
+ */
+export const fullWay = ({ app = false, api = false } = {}) => (app ? "app" : api ? "screen" : "layout");
+
+/**
+ * The Home Screen tip: once, the first time the full layout is all a browser can give and it can add the page to its
+ * Home Screen for no bars at all (iOS Safari: "standalone" in navigator), never in the app or once seen.
+ */
+export const homeTip = ({ app = false, api = false, addable = false, seen = false } = {}) => !app && !api && addable && !seen;

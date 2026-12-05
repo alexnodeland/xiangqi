@@ -104,6 +104,14 @@ LIVE = r"""(sel) => [...document.querySelectorAll(sel)]
 BOARD3D = 'const el = [...document.querySelectorAll("*")].find(e => e.view3d);'
 VIEW3D = "() => { " + BOARD3D + " return el ? el.view3d.topSet() : null; }"
 GAME = "() => sessionStorage.getItem('xq-play-game')"
+# Play's full layout (play.html?full, and the app from the Home Screen): the root's mark, the bar and colophon gone, the
+# browser's bar color (theme-color) and the page's ground
+FULL = r"""() => ({ full: document.documentElement.hasAttribute('data-full'),
+  app: document.documentElement.hasAttribute('data-app'),
+  bar: getComputedStyle(document.querySelector('.site-nav')).display,
+  foot: getComputedStyle(document.querySelector('.site-foot')).display,
+  theme: document.querySelector('meta[name=theme-color]').content,
+  ground: getComputedStyle(document.body).backgroundColor })"""
 # Build's stand-ins (js/standins.js): each still with a top in sight, drawn again live in the reader's set
 STANDS = r"""() => [...document.querySelectorAll('[data-stand]')].map(e => ({ shot: e.dataset.stand,
   gallery: !!e.closest('#gallery'),
@@ -631,6 +639,18 @@ def main():
         check("Play: the ending is up", shown)
         glyphs(end, "Play: the ending", "modern")
         end.close()
+        # Play at ?full, mid-game: the same design on the same surfaces, with the bar and the colophon gone and the
+        # browser's bar color the design's ground; it stays open, to follow another tab below
+        full = ctx.new_page()
+        full.on("pageerror", lambda e: errors.append(f"play ?full: {e}"))
+        full.add_init_script(f"try {{ sessionStorage.setItem('xq-play-game', {game}) }} catch (e) {{}}")
+        full.goto(base + "play.html?full", wait_until="networkidle")
+        full.wait_for_timeout(2500)
+        glyphs(full, "Play ?full (the board, the captured pieces, the sides)", "modern")
+        f0 = full.evaluate(FULL)
+        check("Play ?full: the full layout, the bar and the colophon gone",
+              f0["full"] and f0["bar"] == "none" and f0["foot"] == "none", str(f0))
+        check("Play ?full: theme-color is the design's ground", f0["theme"] == f0["ground"], str(f0))
 
         # --- another tab changes the design: the open pages follow --------------------------------------------------
         other = ctx.new_page()
@@ -645,6 +665,17 @@ def main():
         check("Play 2D follows another tab: the palace left off",
               all(d == "none" for d in r["palace"]) and "xq-no-palace" in r["cls"], str(r["palace"]))
         check("Play keeps its game", play.evaluate(GAME) == moves0)
+        followed = wait_for(full, "() => document.documentElement.dataset.tops === 'seal'")
+        full.wait_for_timeout(800)
+        r = full.evaluate(PROBE, "seal")
+        f1 = full.evaluate(FULL)
+        check("Play ?full follows another tab: Seal on every glyph, the palace left off",
+              followed and r["n"] and not r["nWrong"] and not r["blank"] and "xq-no-palace" in r["cls"],
+              f"{r['nWrong']} of {r['n']} from another sheet, {r['blank']} blank")
+        check("Play ?full follows another tab: theme-color the new design's ground",
+              f1["theme"] == f1["ground"] and f1["ground"] != f0["ground"] and f1["full"], f"{f0} -> {f1}")
+        check("Play ?full keeps its game", full.evaluate(GAME) == moves0)
+        full.close()
         # 3D, in Seal; then the other tab goes back to Modern
         play.evaluate("() => document.querySelector('button[data-style=\"3d\"]').click()")
         ok = wait_for(play, "() => { " + BOARD3D + " return !!el; }", timeout=30000)
@@ -696,6 +727,18 @@ def main():
         pg.goto(base + "play.html", wait_until="networkidle")
         pg.wait_for_timeout(2000)
         glyphs(pg, "tops only: Play 2D", "modern", design=False)
+        # the app from the Home Screen (navigator.standalone, as iOS says it), opened on a design of tops alone
+        app = tx.new_page()
+        app.add_init_script("Object.defineProperty(Navigator.prototype, 'standalone', "
+                            "{ get() { return true }, configurable: true })")
+        app.on("pageerror", lambda e: errors.append(f"tops only, the app: {e}"))
+        app.goto(base + "play.html", wait_until="networkidle")
+        app.wait_for_timeout(1500)
+        glyphs(app, "tops only: Play as the app (full)", "modern", design=False)
+        f = app.evaluate(FULL)
+        check("tops only: Play as the app is full, the bar gone", f["full"] and f["app"] and f["bar"] == "none",
+              str(f))
+        app.close()
         # (the first page read the design and cached its look, the site's own; from the next on, nothing more loads)
         pg.reload(wait_until="networkidle")
         check("tops only: Play 2D loads no design.js once its look is cached (the colors are the site's own)",

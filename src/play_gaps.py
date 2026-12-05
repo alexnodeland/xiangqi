@@ -16,6 +16,7 @@ is the piles' at least); no other gap may exceed --limit (an empty context row i
     just play-gaps                      # 320x568 375x667 390x844 430x932, EN 繁 简 粵, in 2D: before a game, the first
                                         # move's cue, a hint, nothing to say, check, an attacker looked at, a result
     just play-gaps --styles 2d,3d --sizes 390x844,430x932
+    just play-gaps --full               # the same at play.html?full (the full layout: no bar, the screen's own)
 
 It serves docs/ itself and needs Playwright's Chromium (or --engine webkit). Not part of `just check`: CI has no
 browser; tests/play-stage.test.mjs holds the rules that make it so.
@@ -169,6 +170,7 @@ def main():
     ap.add_argument("--styles", default="2d")
     ap.add_argument("--limit", type=int, default=84, help="the widest gap allowed between two rows, in CSS px")
     ap.add_argument("--engine", default="chromium", choices=("chromium", "webkit"))
+    ap.add_argument("--full", action="store_true", help="Play's full layout (play.html?full)")
     a = ap.parse_args()
     base, bad = serve(), []
     with sync_playwright() as pw:
@@ -183,7 +185,7 @@ def main():
                         ctx.add_init_script(setup_script(state, style))
                         page, errors = ctx.new_page(), []
                         page.on("pageerror", lambda e, errors=errors: errors.append(str(e)[:120]))
-                        url = base + ("" if lang == "en" else lang + "/") + "play.html"
+                        url = base + ("" if lang == "en" else lang + "/") + "play.html" + ("?full" if a.full else "")
                         page.goto(url, wait_until="networkidle")
                         page.wait_for_timeout(600)
                         drive(page, state)

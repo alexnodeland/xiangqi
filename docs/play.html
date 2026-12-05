@@ -17,11 +17,20 @@
 <meta property="og:title" content="象棋 Xiangqi · play the computer">
 <meta property="og:image" content="https://xiangqi.alexnodeland.com/img/board-play.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<script id="lang-redirect">/* a Chinese browser goes to the Chinese page once; a choice made on the switch sticks */try{if(!localStorage.getItem("xq-lang")){var l=((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();if(l.indexOf("zh")===0){var d=/hant|tw|hk|mo/.test(l)?"zh-hant/":"zh-hans/",f=location.pathname.split("/").pop();location.replace(d+(f==="index.html"?"":f)+location.hash)}}}catch(e){}</script>
+<script id="lang-redirect">/* a Chinese browser goes to the Chinese page once, its query (?full) kept; a choice made on the switch sticks; the app from the Home Screen stays in the language it was added in */try{if(!localStorage.getItem("xq-lang")&&!navigator.standalone&&!matchMedia("(display-mode: standalone)").matches){var l=((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();if(l.indexOf("zh")===0){var d=/hant|tw|hk|mo/.test(l)?"zh-hant/":"zh-hans/",f=location.pathname.split("/").pop();location.replace(d+(f==="index.html"?"":f)+location.search+location.hash)}}}catch(e){}</script>
 <script id="xq-look">/* the reader's light or dark (js/bar.js) and studio colors (js/design.js), before the first paint: the mode chosen, and the look cached for the design saved (this version's, or the one before with its two new tokens filled: design.js carried()), and the set on its tops (js/piece.js) */try{var s=localStorage,r=document.documentElement,m=s.getItem("xq-mode");if(m==="light"||m==="dark")r.setAttribute("data-theme",m);var d=s.getItem("xq-studio"),l=d&&JSON.parse(s.getItem("xq-look")||"null"),o=s.getItem("xq-original"),t=d&&!o&&/(?:^|[#&])d=1(?:&|$)/.test(d)&&(d.match(/(?:^|[#&])tops=(bronze|seal|modern)(?:&|$)/)||[])[1];if(t)r.setAttribute("data-tops",t);if(l&&(l.v===3||l.v===2)&&l.custom&&l.key===d.replace(/^#/,"").split("&").filter(function(p){return p.indexOf("view=")}).join("&")){r.className+=" xq-saved "+(o?"xq-orig":l.cls);if(!o){var v=l.vars;for(var k in v)r.style.setProperty(k,v[k]);if(l.v===2&&v["--face"]){r.style.setProperty("--on-face-prose",v["--on-face-prose"]||v["--on-face"]);r.style.setProperty("--face-rubbing",v["--face-rubbing"]||"color-mix(in oklab,"+v["--on-face"]+" 9%,"+v["--face"]+")")}window.XQ_DEFS=l.defs}}}catch(e){}</script>
+<script id="xq-full">/* Play's full layout, before the first paint (js/play-state.js fullAsked() and installed(), held to it): data-full on the root when the address asks for it (?full) or the page was opened from the Home Screen, which is data-app too (attributes: design.js owns the root's xq- classes) */try{var r=document.documentElement,a=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;if(a)r.setAttribute("data-app","");if(a||/^\?(?:.*&)?full(?:[=&]|$)/.test(location.search))r.setAttribute("data-full","")}catch(e){}</script>
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="icon" href="img/icon-48.png" sizes="48x48">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<!-- Play as an app from the Home Screen: this language's manifest (src/i18n.py webapp()), its label under the icon, the
+     status bar over it (default: the system's own; meant to take the theme-color, which js/play.js keeps to the page's
+     ground, not yet seen on a phone) -->
+<link rel="manifest" href="play.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Xiangqi">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- fonts: src/i18n.py writes this from docs/fonts/fonts.json (src/fonts.py) -->
 <link rel="preload" href="fonts/sans-latin-400.woff2?v=e40493c5e0" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/kai-latin-400.woff2?v=ea40620209" as="font" type="font/woff2" crossorigin>
@@ -34,7 +43,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="js/bar.js?v=c870b8ccd3"></script>
 <link rel="stylesheet" href="css/guide.css?v=c27cef55da">
-<link rel="stylesheet" href="css/play.css?v=f9ba8751b2">
+<link rel="stylesheet" href="css/play.css?v=03f18284f6">
 </head>
 <body>
 <!-- forms: src/i18n.py writes the ancient forms this page draws here, from docs/data/forms.svg --><svg id="xq-forms" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs></defs></svg><!-- /forms -->
@@ -60,6 +69,7 @@
 
     <div class="gbar" id="gbar">
       <div class="style bar-style" role="group" aria-label="Board"><span class="seg"><button type="button" data-style="2d" aria-pressed="true">2D</button><button type="button" data-style="3d" aria-pressed="false">3D</button></span></div>
+      <button type="button" class="round-btn full-btn" aria-pressed="false" aria-label="Full screen"><svg class="fs-in" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4"/></svg><svg class="fs-out" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3.5v4h-4M12.5 3.5v4h4M12.5 16.5v-4h4M7.5 16.5v-4h-4"/></svg></button>
       <button type="button" class="round-btn key-btn" id="key-btn" aria-label="The board's marks" aria-controls="tray-view" aria-expanded="false"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.6 7.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M10 15h.01"/></svg></button>
       <div class="gmenu">
         <button type="button" class="round-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="More"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="15.5" cy="10" r="1.8"/></svg></button>
@@ -75,6 +85,14 @@
           <p class="xq-note"><span class="xq-now">Shown in your studio colors. <a href="studio.html">Change them</a> · <button type="button" class="xq-toggle">Show the original</button></span><span class="xq-was">Shown in the original colors. <button type="button" class="xq-toggle">Show your studio colors</button></span></p>
         </div>
       </div>
+    </div>
+
+    <!-- Full screen beside a wide board: the column's top right (its tools' row has no room for it at 1024 px) -->
+    <button type="button" class="round-btn full-btn full-top" aria-pressed="false" aria-label="Full screen"><svg class="fs-in" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4"/></svg><svg class="fs-out" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3.5v4h-4M12.5 3.5v4h4M12.5 16.5v-4h4M7.5 16.5v-4h-4"/></svg></button>
+    <!-- the Home Screen tip: once, on an iPhone, whose Safari can't fill the screen for a page (js/play.js homeTip) -->
+    <div class="full-tip" id="full-tip" role="note" hidden>
+      <p>Add Play to your Home Screen and it opens without Safari's bars. In Safari's menu, choose Share, then Add to Home Screen.</p>
+      <button type="button" class="adv-x" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button>
     </div>
 
     <div class="board-slot"><figure class="obj play-obj"><div class="try-board play-board">
@@ -193,7 +211,7 @@
   <nav class="fnav" aria-label="Source"><a href="https://github.com/alexnodeland/xiangqi" data-i18n-skip>GitHub</a><a href="https://github.com/alexnodeland/xiangqi/releases/tag/v0.3.1"><span class="t">Release</span> v0.3.1</a><a href="https://github.com/alexnodeland/xiangqi/issues">Report a print</a><a href="sources.html">Sources</a></nav>
 </div></footer>
 
-<script type="module" src="js/play.js?v=1ccc12e55d"></script>
+<script type="module" src="js/play.js?v=943b1f55e4"></script>
 <script src="js/terms.js?v=0dd4747cdd" defer></script>
 </body>
 </html>

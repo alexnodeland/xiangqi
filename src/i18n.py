@@ -115,7 +115,8 @@ def attr_units(soup):
         for a in ATTRS:
             v = el.get(a)
             if isinstance(v, str) and LATIN.search(v) and not v.startswith(("http", "#")) and el.name != "link":
-                meta_text = el.get("name") == "description" or el.get("property") in ("og:title", "og:description")
+                meta_text = (el.get("name") in ("description", "apple-mobile-web-app-title")
+                             or el.get("property") in ("og:title", "og:description"))
                 if el.name == "meta" and not meta_text:
                     continue
                 out.append((el, a, v))
@@ -130,7 +131,11 @@ ALWAYS_KEEP = "俥傌"  # the red chariot and horse: t2s would make them 伡 and
 MAINLAND = [("程式码", "代码"), ("原始码", "源代码"), ("储存库", "仓库"), ("专案设定", "项目设置"), ("专案", "项目"),
             ("字型", "字体"), ("磁石", "磁铁"), ("载入", "加载"), ("回报", "反馈"), ("点按", "点击"), ("档案", "文件"),
             ("档", "文件"), ("吋", "英寸"), ("连结", "链接"),
-            ("网址列", "地址栏"), ("「", "“"), ("」", "”"), ("『", "‘"), ("』", "’")]
+            ("网址列", "地址栏"), ("工具列", "工具栏"), ("全萤幕", "全屏"),
+            # iOS's own labels as Apple's mainland guide was read to write them (Hong Kong's 加至主畫面 and 分享, its
+            # 選單): for the native reader to confirm on a phone
+            ("加至主画面", "添加到主屏幕"), ("「分享」", "“共享”"), ("选单", "菜单"),
+            ("「", "“"), ("」", "”"), ("『", "‘"), ("』", "’")]
 
 
 def mainland(text):
@@ -251,6 +256,8 @@ def rewrite_urls(soup):
                 continue
             if v == "./" or v.startswith("./#") or v.split("#")[0] in PAGES:
                 continue  # a page of the site: the same page in this language
+            if a == "href" and "manifest" in (el.get("rel") or []):
+                continue  # Play's app: this language's own manifest, beside its page (webapp())
             el[a] = "../" + v
     el = soup.find("html")
     el["data-root"] = "../"
@@ -660,6 +667,40 @@ def with_forms(page):
     return page[:a] + block + page[b:]
 
 
+# Play as an app from the Home Screen (Alex, 2026-12-04: "so that I can use the add to home screen button to treat it
+# sort of like a little web app"): a manifest for each language, beside its play.html, which links it. It opens that
+# language's Play at ?full (the full layout, js/play-state.js), standalone (iOS shows only the status bar either way,
+# and Android's fullscreen would hide its clock and bars from a board game); its scope is that language's directory, so
+# the rest of the site opens inside the app too: an app from the Home Screen may keep storage of its own (iOS's are said
+# to), and the Design page inside it is how its reader makes a design it wears (a Play-only scope would send the Design
+# page to the system's browser view, whose storage isn't known to be the app's). Its name is the page's title, its label
+# on the Home Screen the page's apple-mobile-web-app-title, both in the language; its icons are the site's
+# (src/icons.py), on the site's brown, which is also its color while it opens: a manifest is a file, read once when the
+# app is added, so it can't wear the reader's design (the page itself does, from its first frame, and its theme-color
+# follows the design's ground: js/play.js).
+WEBAPP_ICONS = [("img/icon-192.png", "192x192", "any"), ("img/icon-512.png", "512x512", "any"),
+                ("img/icon-maskable-512.png", "512x512", "maskable")]
+
+
+def webapp(d, tag, soup):
+    """The manifest of Play's app in one language (d: its directory, "" for English), from its page as served."""
+    up = "../" if d else ""
+    color = soup.find("meta", attrs={"name": "theme-color"})["content"]
+    return json.dumps({
+        "id": "/" + (d + "/" if d else "") + "play.html?full",
+        "name": soup.title.get_text(),
+        "short_name": soup.find("meta", attrs={"name": "apple-mobile-web-app-title"})["content"],
+        "lang": tag,
+        "start_url": "play.html?full",
+        "scope": "./",
+        "display": "standalone",
+        "background_color": color,
+        "theme_color": color,
+        "icons": [{"src": up + src, "sizes": size, "type": "image/png", "purpose": purpose}
+                  for src, size, purpose in WEBAPP_ICONS],
+    }, ensure_ascii=False, indent=1) + "\n"
+
+
 def load(path):
     return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {"units": {}, "js": {}}
 
@@ -697,6 +738,8 @@ def build(check=False, zh=None, yue=None):
     # the Sources page, from the footnotes' own records (src/refs.py), before it is translated
     sources = os.path.join(DOCS, "sources.html")
     outputs[sources] = with_bibliography(outputs[sources])
+    english_play = BeautifulSoup(outputs[os.path.join(DOCS, "play.html")], "html.parser")
+    outputs[os.path.join(DOCS, "play.webmanifest")] = webapp("", "en", english_play)
     for page in PAGES:
         english = outputs[os.path.join(DOCS, page)]
         for d, tag in LANGS.items():
@@ -742,6 +785,8 @@ def build(check=False, zh=None, yue=None):
             soup.find("head").append(script)
             heads[(tag, page)] = first_head(soup)
             outputs[os.path.join(DOCS, d, page)] = str(soup)
+            if page == "play.html":
+                outputs[os.path.join(DOCS, d, "play.webmanifest")] = webapp(d, tag, soup)
     # the scripts' strings: every one the Traditional translates, the Cantonese translates too (or marks the same)
     missing += [("yue js", k) for k in zh.get("js", {}) if k not in tab["yue-Hant"]["js"]]
     js_orphans = [("yue js", k) for k in yue.get("js", {}) if k not in zh.get("js", {})]
