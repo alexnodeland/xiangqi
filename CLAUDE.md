@@ -11,6 +11,7 @@ source. Read `README.md` for what it is and `PRINTING.md` for the print and tech
 | `just pieces` | FreeCAD (`freecadcmd`) | 14 piece variants + plates → `out/pieces/` (3MF with per-part filament, STEP/STL) |
 | `just top-sets` | FreeCAD | the studio's other sets of tops (`out/glyphs/tops/<set>/`, from `just art`) → one print-mesh file per form, `docs/models/tops/<script>-<code point>.json` (checked in), through `src/piece_top.py`, the released tops' own construction; ~2.5 min |
 | `just board` | FreeCAD | the folding board + hinge coupon → `out/board/`; ~15 min (fold sweep, booleans) |
+| `just board-scripts` | FreeCAD | the board's face in each script the Design page offers (face.json `scripts`) → `docs/models/script/<script>-{board,hinge}.json` (checked in) and `out/board/scripts.json`, through board.py's own inlay construction, Mixed held to the release's files first; ~17 min, after `just art`, then `just i18n` |
 | `just pauses` | uv script | `out/pieces/` and `out/board/` meshes → `docs/models/pauses.glb` (`src/cut_pauses.py`: the red chariot and a strip of each board half through one point, cut as they lie on the bed, the faces the cut made their own parts, the piece decimated); `docs/js/pauses.js` draws it printed up to each pause, `tests/pauses.test.mjs` holds the cut to print.html's `LR` |
 | `just render` / `animate` / `site` | Blender + ffmpeg | renders, loops (MP4/GIF) and glTF models → `render/`, `docs/` |
 | `just fallbacks` | python | `out/fallback/`: the 3MFs with a three-filament project block in the set's Bambu colors (what the studio starts from) |
@@ -151,6 +152,28 @@ site use the custom domain, and `tests/test_site.py` holds that.
     in the stage (studio.js `retop()`, through `js/tops3d.js`: a piece whose top the set changes takes its form's glyph
     and disc, fetched only when a piece shown needs it, `docs/models/tops/`), the pieces under it, a piece's poster and
     its Top line, and the kit (piece.js `icon({tops})`, from `docs/data/tops-<set>.svg`), and in the pieces' downloads.
+    **The script of the board's words** (Alex, 2026-12-04: "For the River, Palace and Table Talk notes on the board, we
+    should be able to choose traditional or simplified modern Chinese script"; then four options, "The mixed would stay
+    the combination that it currently is… single language options for each of the 3… all would carry pinyin or
+    jyutping accordingly"): one radio group after the face's switches, Script, with a line each: **Mixed** (the default
+    and the release: Mandarin in Simplified with pinyin, Cantonese in Traditional with Jyutping, 漢界 汉界 together),
+    **Simplified Mandarin** (the mainland's board), **Traditional Mandarin**, **Traditional Cantonese** (its own words:
+    捉棋, 食, 打和), each line with its one reading. It changes the river, the palace and the talk only (the file numbers
+    and the tops are no part of it; each switch still leaves its part off). A link keeps it as `script=<hans|hant|yue>`,
+    written only when it isn't mixed; none or an unknown one is mixed, so old links and saved designs keep the released
+    board (js/saved.js `scriptOf()`, `readerScript()`; js/facescript.js). The words are set.json's (talk `mandarin`,
+    `mandarin_hant`, `cantonese`; `river`; the glossary's palace), laid out by src/boardface.py's own rules at the
+    release's sizes (the palace's characters at the released `PALACE_EM`) into face.json `scripts`, with every check the
+    released face has, per script, and one more: each run of text a script adds prints as well as the worst the release
+    prints at that size (`text_printable`). The design shows it everywhere (below): design.js `resolve()` puts
+    `xq-script-<id>` in the look's classes, so each page's head script paints it before the first board; every 2D board
+    takes its words from `docs/data/board-face-<id>.svg` (try-moves.js `faceHref()`, turned in place when the class
+    changes, `turnFace()`); every 3D board takes the script's field, river, palace and talk (js/script3d.js, from
+    `docs/models/script/<id>-board.json`: each part's top face, and the field's wall along the river, the one wall a
+    folding board shows, facescript.js `riverWall()`); the Design page's stage, poster and radios; Build's stills with the face in
+    sight stand in (data-face; below); and the board's and the hinge test's downloads carry it (threemf.js `rescript()`).
+    A design whose only change is its script is a design of the reader's own, as one that only leaves an inscription
+    off is: design.js loads, the stills are recolored (in the first theme's colors) and the note shows.
     **And on every other page** (Alex, 2026-12-04: "all the design page changes should be reflected in all tabs,
     including on the play page"): see "The reader's studio design, everywhere" below; only what the set teaches stays
     as it is (the wells' lineage, the lid's move guide in Learn, the character card's forms). **The link is the
@@ -1143,7 +1166,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
   `xq-look`, the design resolved into 2D roles, cached so the next page paints in it from its first frame.
   - **An invariant, with two gates** (Alex, 2026-12-04: "make it an invariant that the Design page config is adopted
     everywhere it should be throughout the site"). Every setting the studio saves (its nine colors, the inscriptions
-    left off, the characters on the tops) reaches every surface that can show it, live, in every tab:
+    left off, the characters on the tops, the script of the board's words) reaches every surface that can show it,
+    live, in every tab:
     - **One reader of the store: `docs/js/saved.js`** (`read()`, `readerSet()`, `topsOf()`, `wanted()`, `cachedLook()`,
       `custom()`, `onChange()`, `inSet()`; and My designs' list, `designs()`, `onDesigns()`). No other script reads
       `xq-studio`, `xq-look`, `xq-original`, `xq-own` or `xq-designs` (nor names the last: no page or head script),
@@ -1151,8 +1175,9 @@ site use the custom domain, and `tests/test_site.py` holds that.
       held to it: each page's head script (it marks the set on the root, `data-tops`, before the first paint) and
       terms.js's renders loader. `tests/design-everywhere.test.mjs` fails any other.
     - **A registry of surfaces: `tests/design-surfaces.json`**, one row per surface that draws the set, a piece, a top
-      or the board (2D or 3D, live or still): its page, what it draws, and for each setting `yes` (with the mechanism
-      that makes it so, which the test checks in its files), `by design` or `not seen` (each with why), or `still` (a
+      or the board (2D or 3D, live or still): its page, what it draws, and for each setting (colors, off, tops,
+      script) `yes` (with the mechanism that makes it so, which the test checks in its files), `by design` or `not
+      seen` (each with why), or `still` (a
       Blender still that can't show another set of tops, with what it would take), and what it showed before. **A new
       surface must be registered:** the static gate (`just check`) finds every drawing entry point in docs/js and the
       pages (piece.js `piece()`/`icon()` and a page's glyph markup, try-moves.js `grid()`, loops.js `stand()`/`loop()`/
@@ -1173,7 +1198,11 @@ site use the custom domain, and `tests/test_site.py` holds that.
       OKLCH, within a lighting's reach); and Build's two tests downloaded in the design and opened (`test_prints()`:
       the piece test's slots, colors, every part's slot and the swapped tops against the design worked out on its own,
       the hinge test's the board's, each card's word and swatches, "The original" the release's link; it needs the base
-      files in `docs/print/`). Run it after any change to a surface (Chromium, and `--engine webkit`).
+      files in `docs/print/`); and the board's script (`scripts()`, alone with `--only scripts`): each script on every 2D
+      board (Play, Learn), Play's 3D board, the live set and Build's loops, the Design page, every face still's
+      stand-in (the viewer's too) and the board's and the hinge test's downloads opened; a saved design keeping its
+      script, a change of script marked unsaved and reverted, another tab changing it mid-game, an inscription left off
+      in a script, an old link reading as Mixed. Run it after any change to a surface (Chromium, and `--engine webkit`).
   - **The characters on the tops, everywhere** (2026-12-04): `piece.js` draws every piece that names no set of its
     own in the set the page is drawn in (`topsNow()`, from the head script's `data-tops`, `docs/data/tops-<set>.svg`),
     and turns every glyph on the page in place when the reader's set changes (`follow()`: the new sheet read first, a
@@ -1227,6 +1256,18 @@ site use the custom domain, and `tests/test_site.py` holds that.
     no Build page loads them for the oldest tops. The turning piece's loupe is square (`.pt-loop video[data-loop]`):
     the loops' 16:9 had left it a strip at the loupe's top, for every reader. The live
     renderer's Silk is darker than Cycles' (Champagne's rims read tan beside a recolored still's cream).
+  - **The board's script on the stills** (2026-12-04): a Blender still with the board's face in sight is marked
+    `data-face` and stands in the same way for a reader whose design carries a script other than Mixed: Build's board
+    print (`board-closed`, render/objects.py's case shut), the case page's case shut (`board-shut`, render_board.py's,
+    and its viewer copy), the board set up (`board-play`) and Up close's palace (`anatomy-board`, anatomy.py's, the full
+    model); those with no top in sight are `data-topless` too, so another set of tops alone never draws them
+    (standins.js `needs()`, renders.js `standing()`, build.css). The stills with no face in sight keep theirs for a
+    script alone (the registry's `unscripted`, each with why). Build's case loops (fold, flyover, settling set) stand
+    live in the script, as they do for another set (story.js `designed()`), and the flyover's and the settling set's
+    stills (src/story_posters.py's, drawn per set of tops: `data-sets`, so another set alone never stands them in) are
+    drawn again in the script by their loop's own shot at the frame the still is (`loop-flyover`, `loop-assemble`,
+    `key`), so a loop held, or waiting its turn beside the other, shows the script too. The landing page's story stills are drawn per
+    set of tops, not per script: a `still` in the registry; the live set over them takes the script once built.
   - **A story still or a Build object built while the design changed** is built again in the newest (story.js
     `designs`: a change in another tab while this one was in the background used to be dropped mid-build).
   - **A 2D board is the 3D board seen from above** (Alex, 2026-12-01): field, frame (the body), lines, river text, and
@@ -1481,6 +1522,18 @@ site use the custom domain, and `tests/test_site.py` holds that.
 - **Every inscription is a flush inlay**, so leaving one out means printing its part in the slot around it
   (`docs/js/threemf.js`); the geometry never changes. The face's text is four parts per half (numbers, talk, river,
   palace) for that reason.
+- **A script other than Mixed** changes the board's and the hinge test's files only where the face's words lie:
+  threemf.js `rescript()` swaps each half's river, palace, talk and field (whose pockets lie where the words do) for the
+  script's (`docs/models/script/<script>-board.json`, `-hinge.json`, the hinge test's field and river cut to its box),
+  each part found by its name in `model_settings.config`, its mesh rebuilt from its top face (tops.js `prism()`), in the
+  same slot; every other byte stays the release's, so "leave one off" works as before, and the title names the script.
+  The release's files stay as they are: no new asset. `src/board_scripts.py` (`just board-scripts`) builds the parts by
+  board.py's own construction (its functions copied, held equal by `tests/test_board_scripts.py`), meshes them with its
+  tolerances, and first builds Mixed the same way and holds each part to the release file's own mesh (`as_released`), so
+  a script's field fits the release's lines exactly; every half's parts fill the 1 mm layer
+  (`face_fills_inlay_layer`), each shipped face is a closed prism of FreeCAD's volume. `tests/facescript.test.mjs`
+  swaps each into the real base files and holds each half's face whole. `just studio-proof` slices the board in
+  Traditional and in Simplified.
 - **A set of tops other than the released one** changes the pieces' files only where a top changes: threemf.js
   `retop()` finds each piece by its object's name in `model_settings.config` and swaps its "top disc" and "top glyph"
   meshes for its form's (`docs/js/tops.js` `prism()`: the form's file holds the top faces as FreeCAD meshed them, and
