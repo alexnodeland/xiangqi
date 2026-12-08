@@ -39,7 +39,7 @@ FONT_TC = os.path.join(ROOT, "fonts", "NotoSansTC-Bold.otf")
 
 # the lid's tray floor in tray view: u right, v away from a reader at half A's far edge (play: x = -u, y = v)
 U0, U1 = -109.5 + 1.5, 109.5 - 1.5
-V0, V1 = 3.8 + 1.5, 108.0 - 1.5
+V0, V1 = 7.2 + 1.5, 108.0 - 1.5  # from the lid's river wall (0.2 + 7.0, src/board.py) to its far wall
 COLS, ROWS = 4, 2
 PW, PH = (U1 - U0) / COLS, (V1 - V0) / ROWS
 LINE = 0.5  # grid lines and frames

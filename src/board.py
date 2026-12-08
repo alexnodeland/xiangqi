@@ -5,7 +5,7 @@ Run headless from the project root (after src/glyphs.py and src/boardface.py):
 
 Two halves hinge at the river. Playing: faces up, standing on their rims, feet and hinge. Packing: flip it
 over (trays up), drop the pieces into half A's 32 wells, fold half B over. The halves close rim to rim; two
-feet per half nest into recesses in the other, and two pairs of 4x6 catch magnets hold it shut.
+feet per half nest into recesses in the other, and two pairs of sealed 4x6 catch magnets hold it shut.
 
 Half A (y < 0) is a solid slab: 45 board magnets (4 x 6 mm) sealed under its points, and 32 wells, one per
 piece, each showing that piece's lineage on its floor (oracle bone -> bronze -> seal -> modern). Half B (y > 0)
@@ -13,8 +13,16 @@ is the lid: 45 steel discs (1/2 inch, ~1 mm thick) sealed under its points, and 
 floor. Board magnets in both halves would repel each other when closed. Both sets are dropped in during print pauses.
 
 Play frame: fold line = x axis at y = z = 0; faces up at z = T; rims at z = 0; the knuckles and feet reach
-down to z = -R_K. Prints face down, open, in one go: the hinge is print-in-place (Josh-3D's case hinge,
-scaled: short 45-degree cone pins in cone sockets, 0.45 mm clearance).
+down to z = -R_K. Prints face down, open, in one go, the knuckles apart. The hinge's pin is steel: a 3 mm rod, 200 mm
+long, slid in along the fold line afterwards (a printed pin has its layers along the hinge line and splits there).
+
+The case test (out/board/xiangqi-case-test.3mf) is a small board through the same functions: the middle 80 mm of the
+hinge, three points a side, two wells, and the far edge's catch, foot and recess brought in to 50 mm, so it shuts
+into a box. Its points are ladders (magnet pockets, the lid's skin over a disc), and beside it lie a gauge for the
+pin's bore, one for its grip, the board's own two hinge ends, and two plain stand-in pieces (src/pieces.py, so
+run that first). Print it before the board.
+
+XQ_STRUCTURE_ONLY=1 builds the halves and runs their checks only (seconds, nothing written): for working on them.
 """
 
 import json
@@ -33,6 +41,7 @@ import bambu3mf  # noqa: E402
 
 OUT = os.path.join(ROOT, "out", "board")
 FACE = json.load(open(os.path.join(OUT, "face.json")))
+QUICK = bool(os.environ.get("XQ_STRUCTURE_ONLY"))
 
 # --- board (Josh-3D's: 225 x 246, field 210 x 231, grid pitch 23) ---------------------------------------------
 BX, BY = 112.5, 123.0  # half-extents of the open board
@@ -43,9 +52,9 @@ RANKS = [11.5 + PITCH * k for k in range(5)]
 SEAM = 0.2  # each half's river edge is SEAM from the fold line
 T = 8.0  # half thickness; closed, the case is 2T = 16.0 thick (+ the hinge spine)
 INLAY = 1.0  # the colored face layer (field, lines, river text), as in the original
-WALL, RIVER_WALL, FAR_WALL = 3.0, 3.6, 15.0
+WALL, RIVER_WALL, FAR_WALL = 3.0, 7.0, 15.0  # the lid's river wall is deep enough to hold the hinge's notches whole
 # --- magnets and steel ----------------------------------------------------------------------------------------
-MAG_D, MAG_L, MAG_MOUTH = 4.09, 6.0, 5.0  # Josh-3D's 4 x 6 pocket (the mouth chamfer is for the catches)
+MAG_D, MAG_L = 4.09, 6.0  # Josh-3D's 4 x 6 pocket
 MAG_POCKET, MAG_CAP = MAG_L + 0.2, 0.4  # sealed: pocket, then plastic over it on the well side
 SKIN_A = T - MAG_CAP - MAG_POCKET  # 1.4 mm of plastic between a board magnet and a piece (original: 2.0)
 # 1/2-inch (12.7 mm) steel strike-plate discs, the size Amazon stocks; 3/8-inch and 10 mm discs fit too. The board
@@ -54,20 +63,31 @@ DISC_D, DISC_T, SKIN_B = 13.2, 1.0, 1.0
 DISC_POCKET, DISC_CAP = DISC_T + 0.4, 0.2  # deep enough for a disc with a self-adhesive backing too
 DISC_WALL = 0.8  # least plastic around a disc pocket (the hinge notches, the edges, its neighbors)
 GUIDE_T = 0.4  # the move guide inlay on the lid's floor
-FLOOR_B = SKIN_B + DISC_POCKET + DISC_CAP + GUIDE_T  # 2.8
+FLOOR_B = SKIN_B + DISC_POCKET + DISC_CAP + GUIDE_T  # 3.0
 LAYER = 0.2
 PAUSES = {"iron discs (half B)": SKIN_B + DISC_POCKET, "board magnets (half A)": SKIN_A + MAG_POCKET}  # print z
 # --- pieces in storage ---------------------------------------------------------------------------------------
 PIECE_D, PIECE_H = 21.4, 9.0
 WELL_R, WELL_D = PIECE_D / 2 + 0.3, 4.8  # one well per piece in half A; 4.8 keeps 0.8 mm over the pieces
 LINEAGE_T = 0.4  # the lineage inlay on each well's floor (two 0.2 mm layers)
-# --- hinge (print-in-place, along the fold line) -------------------------------------------------------------
-# Josh-3D's case hinge uses short self-supporting cone pins in cone sockets (src/probe_case.py); so does this:
-# 45-degree cones print without support either way up, and 0.45 mm of clearance normal to the cone surface.
+# --- hinge: knuckles printed apart along the fold line, on a steel pin slid in afterwards ---------------------
+# Josh-3D's case hinge turns on short printed cone pins (src/probe_case.py). A printed pin's layers run along the
+# hinge line, and it splits between them. This one's pin is a 3 mm stainless rod through all seven knuckles, 200 mm
+# as sold: it goes in from the +x edge, along the groove its bore leaves in the two corners there, and its far end
+# taps into a hexagonal hole in half A's last knuckle, which holds it. A wire through the small hole beyond pushes
+# it back out.
 R_K = 3.5
 N_KN, KN_X, KN_GAP = 7, 104.0, 0.5  # 0.5 mm between knuckles: little side play, still prints apart
-PIN_RB, PIN_CLR = 2.6, 0.45  # cone pin base radius at the knuckle face; clearance normal to the cone
-SOCKET_R = PIN_RB - KN_GAP + PIN_CLR * math.sqrt(2)  # socket radius at the neighbor's face
+PIN_D, PIN_L = 3.0, 200.0  # the rod as measured: the bores and both gauges follow PIN_D
+# in every knuckle of both halves, 0.2 mm a side: the rod slides through all seven, the lid turns on it
+BORE_FIT = 0.4
+BORE = round(PIN_D + BORE_FIT, 2)
+# the hole for the pin's last 8 mm, across its flats (they print top and bottom, a 1.7 mm bridge): a hexagon's
+# corners give the plastic somewhere to go, where a round press fit would split the knuckle between its layers
+GRIP_FIT, GRIP_L = 0.0, 8.0
+GRIP_AF = round(PIN_D + GRIP_FIT, 2)
+LEAD = 0.4  # a 45-degree lead-in at every bore mouth, so the rod's end finds the next knuckle
+PIN_END, POKE_D = 0.5, 1.6  # room past the pin's far end; the hole a wire pushes it back out through
 FILL_TIP = math.hypot(SEAM, R_K * math.sqrt(2) + SEAM)  # farthest point of a knuckle's 45-degree print fill
 NOTCH_R = FILL_TIP + 0.4  # the other half is cut back to this radius around each knuckle
 # --- feet, recesses, catches ---------------------------------------------------------------------------------
@@ -77,10 +97,11 @@ BUMP_D, SEAT_D, SEAT_H, BUMP_T_MIN, BUMP_T_MAX = 8.0, 8.4, 1.0, 2.0, 2.5
 FOOT_R, FOOT_CH = 5.2, 0.4
 FOOT_H = R_K - (BUMP_T_MIN - SEAT_H)
 RECESS_R, RECESS_H = FOOT_R + 0.35, FOOT_H + (BUMP_T_MAX - SEAT_H) + 0.2  # room for the thickest bumper
-FOOT_Y = 115.0
+FOOT_IN, CATCH_IN = 8.0, 7.0  # feet and catch magnets, in from the far edge
 CHAMFER = 0.8  # every outer edge of the case except the river's
 FEET = {"A": [103.0, -80.0], "B": [-103.0, 80.0]}  # x of each half's feet; it has recesses under the other's
-CATCH_X, CATCH_Y = [-55.0, 55.0], 116.0
+CATCH_X = [-55.0, 55.0]  # the same in both halves, so each pair meets when it shuts
+PIP_D, PIP_PITCH = 1.6, 2.6  # how a ladder's steps are told apart on a print: one, two, three dimples
 # --- print ---------------------------------------------------------------------------------------------------
 BED, DUAL_X = 256.0, 235.5  # X2D bed and the width both nozzles reach
 TEXT_FEATURES = ("numbers", "talk", "river", "palace")  # the face's text parts (src/boardface.py), white
@@ -104,6 +125,18 @@ def cyl_z(x, y, r, z0, z1):
 
 def cyl_x(r, x0, x1):
     return Part.makeCylinder(r, x1 - x0, V(x0, 0, 0), V(1, 0, 0))
+
+
+def hex_x(af, x0, x1):
+    """A hexagonal hole along the fold line, af across its flats, which lie top and bottom as it prints."""
+    r = af / math.sqrt(3)
+    ring = [V(x0, r * math.cos(math.radians(60 * k)), r * math.sin(math.radians(60 * k))) for k in range(6)]
+    return Part.Face(Part.makePolygon(ring + ring[:1])).extrude(V(x1 - x0, 0, 0))
+
+
+def pips(x, y, n, z0, z1):
+    """n dimples in a row centered on (x, y)."""
+    return [cyl_z(x + (i - (n - 1) / 2) * PIP_PITCH, y, PIP_D / 2, z0, z1) for i in range(n)]
 
 
 def fuse(shapes):
@@ -142,11 +175,32 @@ def knuckle(x0, x1, owner):
 CELLS = [(c["x"], c["y"]) for c in FACE["cells_a"]]
 
 
-def edge_cutter(which):
+def spec(bx, by, pts, cells, feet, catch_x, segs, pin, mag_d=None, skin_b=None):
+    """What half() builds: half-extents, points (their magnets or discs), wells, each half's feet, catches, the
+    hinge's knuckles, and the pin (its two ends, or None for a bore right through). mag_d and skin_b are ladders:
+    a magnet pocket's diameter and the lid's skin over a disc, by the point's x."""
+    return {"bx": bx, "by": by, "pts": pts, "cells": cells, "feet": feet, "catch_x": catch_x, "segs": segs,
+            "pin": pin, "mag_d": mag_d or {}, "skin_b": skin_b or {}}
+
+
+BOARD = spec(BX, BY, [(x, y) for x in FILES for y in RANKS], CELLS, FEET, CATCH_X, SEGS, (-PIN_L / 2, PIN_L / 2))
+# the case test: the middle of the river, three points a side, the two wells beside the middle file, and the far
+# edge 50 mm from the fold line. Its pin is the board's own rod, passing through and out of both sides.
+TEST_BX, TEST_BY = 40.0, 50.0
+TEST_FILES = FILES[3:6]
+TEST_MAG_D = dict(zip(TEST_FILES, (round(MAG_D - 0.1, 2), MAG_D, round(MAG_D + 0.1, 2))))  # one, two, three pips
+TEST_SKIN_B = dict(zip(TEST_FILES, (SKIN_B, 0.8, 0.6)))  # one, two, three pips on the lid's face
+TEST = spec(TEST_BX, TEST_BY, [(x, RANKS[0]) for x in TEST_FILES],
+            [c for c in CELLS if abs(c[0]) < PITCH / 2 + 1 and c[1] > -PITCH - 1], {"A": [25.0], "B": [-25.0]}, [0.0],
+            [(max(x0, -TEST_BX), min(x1, TEST_BX), o) for x0, x1, o in SEGS if x0 < TEST_BX and x1 > -TEST_BX],
+            None, TEST_MAG_D, TEST_SKIN_B)
+
+
+def edge_cutter(which, bx=BX, by=BY):
     """What a CHAMFER on the case's outer edges removes from one half: every edge of its block except the four on
     the river face, so the open board shows one continuous chamfer and the river seam stays square."""
     s = -1 if which == "A" else 1
-    box = blk(-BX, BX, s * SEAM, s * BY, 0, T)
+    box = blk(-bx, bx, s * SEAM, s * by, 0, T)
     outer = [e for e in box.Edges if not all(abs(v.Point.y - s * SEAM) < 1e-6 for v in e.Vertexes)]
     return box.cut(box.makeChamfer(CHAMFER, outer))
 
@@ -154,58 +208,61 @@ def edge_cutter(which):
 EDGE_CUT = {w: edge_cutter(w) for w in ("A", "B")}
 
 
-def half(which):
-    s = -1 if which == "A" else 1
-    body = blk(-BX, BX, s * SEAM, s * BY, 0, T)
-    adds, cuts = [], []
-    pts = [(x, s * y) for x in FILES for y in RANKS]
-    if which == "A":  # solid slab: a well per piece, magnets sealed under the points
-        cuts += [cyl_z(x, y, WELL_R, -0.01, WELL_D) for x, y in CELLS]
-        cuts += [cyl_z(x, y, MAG_D / 2, MAG_CAP, MAG_CAP + MAG_POCKET) for x, y in pts]
-    else:  # lid: open tray, iron discs sealed under the points
-        body = body.cut(blk(-(BX - WALL), BX - WALL, s * (SEAM + RIVER_WALL), s * (BY - FAR_WALL), 0, T - FLOOR_B))
-        cuts += [cyl_z(x, y, DISC_D / 2, T - SKIN_B - DISC_POCKET, T - SKIN_B) for x, y in pts]
-    for fx in FEET[which]:  # feet, chamfered at the tip, each with a seat for a rubber bumper
-        adds.append(cyl_z(fx, s * FOOT_Y, FOOT_R, -FOOT_H + FOOT_CH, 0.01).fuse(
-            Part.makeCone(FOOT_R - FOOT_CH, FOOT_R, FOOT_CH, V(fx, s * FOOT_Y, -FOOT_H))))
-        cuts.append(cyl_z(fx, s * FOOT_Y, SEAT_D / 2, -FOOT_H - 0.01, -FOOT_H + SEAT_H))
-    other = "B" if which == "A" else "A"
-    for fx in FEET[other]:  # recesses for the other half's feet, mouth chamfered
-        cuts += [cyl_z(fx, s * FOOT_Y, RECESS_R, -0.01, RECESS_H),
-                 Part.makeCone(RECESS_R + 0.4, RECESS_R, 0.4, V(fx, s * FOOT_Y, -0.01))]
-    for cx in CATCH_X:  # catch magnet pockets, flush with the rim
-        cuts += [cyl_z(cx, s * CATCH_Y, MAG_D / 2, -0.01, MAG_L + 0.2),
-                 Part.makeCone(MAG_MOUTH / 2, MAG_D / 2, (MAG_MOUTH - MAG_D) / 2, V(cx, s * CATCH_Y, -0.01))]
-    for x0, x1, owner in SEGS:  # cut back around the other half's knuckles
-        if owner != which:
-            cuts.append(cyl_x(NOTCH_R, x0 - KN_GAP, x1 + KN_GAP))  # the gaps too: A's pins cross them
-    body = fuse([body] + adds).cut(Part.makeCompound(cuts))
-    hinge = []
-    for i, (x0, x1, owner) in enumerate(SEGS):
+def pin_cuts(which, sp):
+    """What the pin takes out of one half: the bore through its knuckles (past the last one it leaves a groove in
+    the half's corner, the pin's way in from the +x edge), a lead-in at every mouth, and at the blind end the
+    hexagonal hole in half A that holds the pin, and the hole a wire pushes it back out through: straight in from
+    the -x edge, along a small groove in the two corners and through the end of half A's last knuckle."""
+    bx, segs, pin = sp["bx"], sp["segs"], sp["pin"]
+    cuts = [cyl_x(BORE / 2, -bx - 0.01 if pin is None else pin[0] + GRIP_L, bx + 0.01)]
+    for x0, x1, owner in segs:
         if owner != which:
             continue
-        hinge.append(knuckle(x0, x1, owner))
-        if which == "A":  # A's knuckles carry 45-degree cone pins into B's cone sockets
-            if i > 0:
-                hinge.append(Part.makeCone(PIN_RB, 0, PIN_RB, V(x0 + 0.01, 0, 0), V(-1, 0, 0)))
-            if i < N_KN - 1:
-                hinge.append(Part.makeCone(PIN_RB, 0, PIN_RB, V(x1 - 0.01, 0, 0), V(1, 0, 0)))
-    body = fuse([body] + hinge)
-    if which == "B":
-        sockets = []
-        for x0, x1, o in SEGS:
-            if o == "B":
-                sockets += [Part.makeCone(SOCKET_R, 0, SOCKET_R, V(x0 - 0.01, 0, 0), V(1, 0, 0)),
-                            Part.makeCone(SOCKET_R, 0, SOCKET_R, V(x1 + 0.01, 0, 0), V(-1, 0, 0))]
-        body = body.cut(Part.makeCompound(sockets))
-    return body.cut(EDGE_CUT[which]).removeSplitter()
+        if pin is None or x0 > pin[0]:  # every mouth but the blind end
+            cuts.append(Part.makeCone(BORE / 2 + LEAD, BORE / 2, LEAD, V(x0 - 0.001, 0, 0), V(1, 0, 0)))
+        cuts.append(Part.makeCone(BORE / 2 + LEAD, BORE / 2, LEAD, V(x1 + 0.001, 0, 0), V(-1, 0, 0)))
+    if pin is not None:
+        cuts.append(cyl_x(POKE_D / 2, -bx - 0.01, pin[0] - PIN_END + 0.01))
+        if which == "A":
+            cuts += [hex_x(GRIP_AF, pin[0] - PIN_END, pin[0] + GRIP_L + 0.01),
+                     Part.makeCone(BORE / 2, GRIP_AF / 2, LEAD, V(pin[0] + GRIP_L + 0.01, 0, 0), V(-1, 0, 0))]
+    return cuts
 
 
-print("building halves ...")
-A_STRUCT, B_STRUCT = half("A"), half("B")
-check("halves_valid", A_STRUCT.isValid() and B_STRUCT.isValid() and len(A_STRUCT.Solids) == 1
-      and len(B_STRUCT.Solids) == 1, "A %d solid(s), B %d" % (len(A_STRUCT.Solids), len(B_STRUCT.Solids)))
-check("halves_apart_when_open", A_STRUCT.common(B_STRUCT).Volume < 1e-3, "print-in-place: no fused contact")
+def half(which, sp=BOARD):
+    s = -1 if which == "A" else 1
+    bx, by = sp["bx"], sp["by"]
+    foot_y, catch_y = by - FOOT_IN, by - CATCH_IN
+    body = blk(-bx, bx, s * SEAM, s * by, 0, T)
+    adds, cuts = [], []
+    pts = [(x, s * y) for x, y in sp["pts"]]
+    if which == "A":  # solid slab: a well per piece, magnets sealed under the points
+        cuts += [cyl_z(x, y, WELL_R, -0.01, WELL_D) for x, y in sp["cells"]]
+        cuts += [cyl_z(x, y, sp["mag_d"].get(x, MAG_D) / 2, MAG_CAP, MAG_CAP + MAG_POCKET) for x, y in pts]
+        for n, x in enumerate(sorted(sp["mag_d"]), 1):  # a ladder's pips: open at the magnets' pause, then sealed
+            cuts += pips(x, -(RANKS[0] - 4.5), n, MAG_CAP, MAG_CAP + 0.6)
+    else:  # lid: open tray, iron discs sealed under the points (every pocket opens at the one pause, whatever its skin)
+        body = body.cut(blk(-(bx - WALL), bx - WALL, s * (SEAM + RIVER_WALL), s * (by - FAR_WALL), 0, T - FLOOR_B))
+        cuts += [cyl_z(x, y, DISC_D / 2, T - SKIN_B - DISC_POCKET, T - sp["skin_b"].get(x, SKIN_B)) for x, y in pts]
+        for n, x in enumerate(sorted(sp["skin_b"]), 1):  # a ladder's pips: in the face, beside each point
+            cuts += pips(x, RANKS[0] + 8.5, n, T - 0.4, T + 0.01)
+    for fx in sp["feet"][which]:  # feet, chamfered at the tip, each with a seat for a rubber bumper
+        adds.append(cyl_z(fx, s * foot_y, FOOT_R, -FOOT_H + FOOT_CH, 0.01).fuse(
+            Part.makeCone(FOOT_R - FOOT_CH, FOOT_R, FOOT_CH, V(fx, s * foot_y, -FOOT_H))))
+        cuts.append(cyl_z(fx, s * foot_y, SEAT_D / 2, -FOOT_H - 0.01, -FOOT_H + SEAT_H))
+    other = "B" if which == "A" else "A"
+    for fx in sp["feet"][other]:  # recesses for the other half's feet, mouth chamfered
+        cuts += [cyl_z(fx, s * foot_y, RECESS_R, -0.01, RECESS_H),
+                 Part.makeCone(RECESS_R + 0.4, RECESS_R, 0.4, V(fx, s * foot_y, -0.01))]
+    for cx in sp["catch_x"]:  # catch magnets, sealed under the rim like the board's, at the same pause
+        cuts.append(cyl_z(cx, s * catch_y, MAG_D / 2, MAG_CAP, MAG_CAP + MAG_POCKET))
+    for x0, x1, owner in sp["segs"]:  # cut back around the other half's knuckles
+        if owner != which:
+            cuts.append(cyl_x(NOTCH_R, x0 - KN_GAP, x1 + KN_GAP))  # the gaps too
+    body = fuse([body] + adds).cut(Part.makeCompound(cuts))
+    body = fuse([body] + [knuckle(x0, x1, owner) for x0, x1, owner in sp["segs"] if owner == which])
+    body = body.cut(Part.makeCompound(pin_cuts(which, sp)))
+    return body.cut(edge_cutter(which, bx, by)).removeSplitter()
 
 
 def rot(shape, deg):
@@ -214,46 +271,104 @@ def rot(shape, deg):
     return s
 
 
-# --- fold sweep: half A through 0..180 degrees must never touch half B ---------------------------------------
-near = blk(-BX - 1, BX + 1, -14, 14, -14, 14)
-a_near, b_near = A_STRUCT.common(near), B_STRUCT.common(near)
-gap_open = a_near.distToShape(b_near)[0]
-check("print_in_place_gap", gap_open >= 0.35, "closest approach of the two halves as printed: %.2f mm" % gap_open)
-worst = 0.0
-for deg in range(0, 181, 10):
-    v = rot(a_near, deg).common(b_near).Volume
-    worst = max(worst, v)
-    if v > 1e-3:
-        print("  collision at %d deg: %.3f mm3" % (deg, v))
-check("fold_sweep_clear", worst < 1e-3, "worst overlap %.4f mm3 over 0..180 deg in 10 deg steps" % worst)
-closed_overlap = rot(A_STRUCT, 180).common(B_STRUCT).Volume
-check("closed_rims_meet_feet_nest", closed_overlap < 1e-3, "overlap %.4f mm3 when closed" % closed_overlap)
-last = max(rot(A_STRUCT, d).common(B_STRUCT).Volume for d in (176, 178, 179, 179.5))
-check("feet_enter_recesses", last < 1e-3, "full solids at 176-179.5 deg: overlap %.4f mm3" % last)
-stop = next((d / 10 for d in range(1, 61) if rot(a_near, -d / 10).common(b_near).Volume > 1e-3), None)
-check("flat_open_stop", stop is not None and stop <= 4.0,
-      "opened flat, the river edges stop it %.1f deg past flat, so it can't fold backwards" % (stop or -1))
+def structure_checks(A, B, sp, tag=""):
+    """Every check of the two halves as solids: that they print apart, fold clear, shut rim to rim, stop flat, and
+    keep whole what must be whole. The case test runs the same ones on its own halves."""
+    bx, by, segs, pin = sp["bx"], sp["by"], sp["segs"], sp["pin"]
+    foot_y, catch_y = by - FOOT_IN, by - CATCH_IN
+    check(tag + "halves_valid", A.isValid() and B.isValid() and len(A.Solids) == 1 and len(B.Solids) == 1,
+          "A %d solid(s), B %d" % (len(A.Solids), len(B.Solids)))
+    check(tag + "halves_apart_when_open", A.common(B).Volume < 1e-3, "printed apart: no fused contact")
+    # fold sweep: half A through 0..180 degrees must never touch half B, nor must the pin it carries
+    near = blk(-bx - 1, bx + 1, -14, 14, -14, 14)
+    a_near, b_near = A.common(near), B.common(near)
+    gap_open = a_near.distToShape(b_near)[0]
+    check(tag + "print_in_place_gap", gap_open >= 0.35,
+          "closest approach of the two halves as printed: %.2f mm" % gap_open)
+    rod = cyl_x(PIN_D / 2, *((-bx - 5, bx + 5) if pin is None else pin))
+    worst = 0.0
+    for deg in range(0, 181, 10):
+        v = rot(a_near.fuse(rod), deg).common(b_near).Volume
+        worst = max(worst, v)
+        if v > 1e-3:
+            print("  collision at %d deg: %.3f mm3" % (deg, v))
+    check(tag + "fold_sweep_clear", worst < 1e-3,
+          "worst overlap %.4f mm3 over 0..180 deg in 10 deg steps, the pin in place" % worst)
+    closed_overlap = rot(A, 180).common(B).Volume
+    check(tag + "closed_rims_meet_feet_nest", closed_overlap < 1e-3, "overlap %.4f mm3 when closed" % closed_overlap)
+    last = max(rot(A, d).common(B).Volume for d in (176, 178, 179, 179.5))
+    check(tag + "feet_enter_recesses", last < 1e-3, "full solids at 176-179.5 deg: overlap %.4f mm3" % last)
+    stop = next((d / 10 for d in range(1, 61) if rot(a_near, -d / 10).common(b_near).Volume > 1e-3), None)
+    check(tag + "flat_open_stop", stop is not None and stop <= 4.0,
+          "opened flat, the river edges stop it %.1f deg past flat, so it can't fold backwards" % (stop or -1))
+    for which, ST in (("A", A), ("B", B)):
+        sgn = -1 if which == "A" else 1
+        other = "B" if which == "A" else "A"
+        ring = Part.makeCompound([cyl_z(fx, sgn * foot_y, RECESS_R + 1.0, 1.0, RECESS_H).cut(
+            cyl_z(fx, sgn * foot_y, RECESS_R, 0.9, RECESS_H + 0.01)) for fx in sp["feet"][other]])
+        short = ring.cut(ST).Volume
+        check(tag + "recesses_enclosed: " + which, short < 1e-3,
+              "1.0 mm of wall round each foot recess, clear of the tray and the edge (%.4f mm3 short)" % short)
+        shell = Part.makeCompound([cyl_z(cx, sgn * catch_y, MAG_D / 2 + 1.0, 0, MAG_CAP + MAG_POCKET + 0.8).cut(
+            cyl_z(cx, sgn * catch_y, MAG_D / 2, MAG_CAP, MAG_CAP + MAG_POCKET)) for cx in sp["catch_x"]])
+        short = shell.cut(ST).Volume
+        check(tag + "catch_magnets_sealed: " + which, short < 1e-3,
+              "%d pocket(s), %.1f mm under the rim and 1.0 mm of plastic all round (%.4f mm3 short)"
+              % (len(sp["catch_x"]), MAG_CAP, short))
+    check(tag + "catches_meet", sorted(sp["catch_x"]) == sorted(-x for x in sp["catch_x"]) or sp["catch_x"] == [0.0],
+          "each pair %.1f mm apart through the two rims when shut" % (2 * MAG_CAP))
+    # the hinge
+    way_in = cyl_x(PIN_D / 2, -bx - 5 if pin is None else pin[0], bx + 5)
+    blocked = way_in.common(A).Volume + way_in.common(B).Volume
+    check(tag + "hinge_pin", R_K - BORE / 2 >= 1.6 and NOTCH_R < T - INLAY - 0.6 and blocked < 1e-3,
+          "a %.0f mm pin in a %.1f mm bore, %.1f mm of knuckle round it; its way in from the +x edge is clear "
+          "(%.4f mm3 in it); notches stop %.2f mm under the face" % (PIN_D, BORE, R_K - BORE / 2, blocked, T - NOTCH_R))
+    if pin is not None:
+        spans = [min(x1, pin[1]) - max(x0, pin[0]) for x0, x1, o in segs]
+        seat = hex_x(GRIP_AF, pin[0] - PIN_END + 0.05, pin[0] + GRIP_L - 0.05)
+        grip_wall = R_K - GRIP_AF / math.sqrt(3)
+        check(tag + "pin_in_every_knuckle", min(spans) >= 20 and seat.common(A).Volume < 1e-3 and grip_wall >= 1.6
+              and segs[0][2] == "A" and pin[0] - PIN_END - segs[0][0] >= 2.0,
+              "a %.0f mm pin lies %.1f mm or more in each of the %d knuckles; its last %.0f mm sit in a hexagon %.1f "
+              "across flats with %.2f mm of knuckle at its corners, %.1f mm from the knuckle's end"
+              % (pin[1] - pin[0], min(spans), len(segs), GRIP_L, GRIP_AF, grip_wall, pin[0] - PIN_END - segs[0][0]))
+        wire = cyl_x(POKE_D / 2 - 0.05, -bx - 5, pin[0] - PIN_END)  # a straight wire from the -x edge to the pin's end
+        blocked = wire.common(A).Volume + wire.common(B).Volume
+        check(tag + "pin_way_out", blocked < 1e-3 and POKE_D < PIN_D - 0.5 and POKE_D / 2 < GRIP_AF / 2 - 0.5,
+              "a %.1f mm wire runs straight from the -x edge to the pin's end (%.4f mm3 in its way); the hole is too "
+              "small for the pin to follow it out" % (POKE_D - 0.1, blocked))
+    for x0, x1, o in segs:
+        if o == "A":  # behind each of the slab's knuckles the lid's river wall is whole: no slot into the tray
+            xa, xb = max(x0 - KN_GAP, -bx + 1), min(x1 + KN_GAP, bx - 1)
+            wall = blk(xa, xb, SEAM + RIVER_WALL - 1.2, SEAM + RIVER_WALL, 0.2, T - FLOOR_B)
+            short = wall.cut(B).Volume
+            check(tag + "lid_river_wall_whole: x %.0f" % x0, short < 1e-3,
+                  "1.2 mm of wall behind the notch (%.4f mm3 short)" % short)
+    # stored pieces
+    pieces = Part.makeCompound([cyl_z(x, y, PIECE_D / 2, WELL_D - PIECE_H, WELL_D) for x, y in sp["cells"]])
+    check(tag + "pieces_fit_wells", pieces.common(A).Volume < 1e-3,
+          "%d pieces standing in half A's wells" % len(sp["cells"]))
+    gap_up = (T - FLOOR_B) - (PIECE_H - WELL_D)  # the lid's floor above the pieces' tops when closed
+    check(tag + "pieces_clear_lid", rot(pieces, 180).common(B).Volume < 1e-3 and gap_up >= 0.6 - 1e-9,
+          "%.1f mm above the pieces when closed" % gap_up)
+    skins = [sp["skin_b"].get(x, SKIN_B) for x, y in sp["pts"]]
+    ring = Part.makeCompound([cyl_z(x, y, DISC_D / 2 + DISC_WALL, T - SKIN_B - DISC_POCKET, T - k).cut(
+        cyl_z(x, y, DISC_D / 2, T - SKIN_B - DISC_POCKET - 0.01, T - k + 0.01)) for (x, y), k in zip(sp["pts"], skins)])
+    loose = ring.cut(B).Volume
+    check(tag + "disc_pockets_enclosed", loose < 1e-3,
+          "%d pockets %.2f mm across, %.1f to %.1f mm deep, each inside %.1f mm of solid plastic (%.4f mm3 short)"
+          % (len(sp["pts"]), DISC_D, SKIN_B + DISC_POCKET - max(skins), SKIN_B + DISC_POCKET - min(skins), DISC_WALL,
+             loose))
+
+
+print("building halves ...")
+A_STRUCT, B_STRUCT = half("A"), half("B")
+structure_checks(A_STRUCT, B_STRUCT, BOARD)
 check("bumper_feet", FOOT_H + BUMP_T_MIN - SEAT_H <= R_K + 1e-9 and FOOT_H + BUMP_T_MAX - SEAT_H < RECESS_H
       and FOOT_R - FOOT_CH - SEAT_D / 2 >= 0.4,
       "feet %.1f mm + bumper %.1f-%.1f mm proud: %.1f-%.1f mm against the knuckles' %.1f; recesses %.1f deep"
       % (FOOT_H, BUMP_T_MIN - SEAT_H, BUMP_T_MAX - SEAT_H, FOOT_H + BUMP_T_MIN - SEAT_H,
          FOOT_H + BUMP_T_MAX - SEAT_H, R_K, RECESS_H))
-for which, ST in (("A", A_STRUCT), ("B", B_STRUCT)):
-    sgn = -1 if which == "A" else 1
-    other = "B" if which == "A" else "A"
-    ring = Part.makeCompound([cyl_z(fx, sgn * FOOT_Y, RECESS_R + 1.0, 1.0, RECESS_H).cut(
-        cyl_z(fx, sgn * FOOT_Y, RECESS_R, 0.9, RECESS_H + 0.01)) for fx in FEET[other]])
-    short = ring.cut(ST).Volume
-    check("recesses_enclosed: " + which, short < 1e-3,
-          "1.0 mm of wall round each foot recess, clear of the tray and the edge (%.4f mm3 short)" % short)
-
-# --- stored pieces ------------------------------------------------------------------------------------------
-cells = FACE["cells_a"]
-pieces = Part.makeCompound([cyl_z(c["x"], c["y"], PIECE_D / 2, WELL_D - PIECE_H, WELL_D) for c in cells])
-check("pieces_fit_wells", pieces.common(A_STRUCT).Volume < 1e-3, "32 pieces standing in half A's wells")
-gap_up = (T - FLOOR_B) - (PIECE_H - WELL_D)  # the lid's floor above the pieces' tops when closed
-check("pieces_clear_lid", rot(pieces, 180).common(B_STRUCT).Volume < 1e-3 and gap_up >= 0.6 - 1e-9,
-      "%.1f mm above the pieces when closed" % gap_up)
 wall = PITCH - 2 * WELL_R
 to_magnet = PITCH / math.sqrt(2) - WELL_R - MAG_D / 2
 check("wells_hold_pieces", WELL_D >= 3.0 and wall >= 0.9 and to_magnet >= 2.0,
@@ -262,58 +377,148 @@ check("wells_hold_pieces", WELL_D >= 3.0 and wall >= 0.9 and to_magnet >= 2.0,
 pause_ok = all(abs(z / LAYER - round(z / LAYER)) < 1e-6 for z in PAUSES.values())
 check("print_pauses_on_layers", pause_ok and DISC_CAP + GUIDE_T >= 0.4 and MAG_CAP >= 0.4,
       "; ".join("pause at %.1f mm for the %s" % (z, k) for k, z in sorted(PAUSES.items(), key=lambda kv: kv[1])))
-B_PTS = [(x, y) for x in FILES for y in RANKS]
-ring = Part.makeCompound([cyl_z(x, y, DISC_D / 2 + DISC_WALL, T - SKIN_B - DISC_POCKET, T - SKIN_B).cut(
-    cyl_z(x, y, DISC_D / 2, T - SKIN_B - DISC_POCKET - 0.01, T - SKIN_B + 0.01)) for x, y in B_PTS])
-loose = ring.cut(B_STRUCT).Volume
-check("disc_pockets_enclosed", loose < 1e-3,
-      "%d pockets %.2f x %.1f mm, each inside %.1f mm of solid plastic (%.4f mm3 short)"
-      % (len(B_PTS), DISC_D, DISC_POCKET, DISC_WALL, loose))
 check("magnet_skin", 1.0 <= SKIN_A <= 2.0 and SKIN_B >= 0.8, "A %.1f mm, B %.1f mm under the face" % (SKIN_A, SKIN_B))
-check("hinge_clearance", PIN_CLR >= 0.4 and PIN_RB - KN_GAP >= 1.5 and NOTCH_R < T - INLAY - 0.6,
-      "cone pins engage %.1f mm with %.2f mm clearance; notches stop %.1f mm under the face"
-      % (PIN_RB - KN_GAP, PIN_CLR, T - NOTCH_R))
+
+# --- the case test's halves, the gauges and the board's own hinge ends ----------------------------------------
+print("case test ...")
+A_TEST, B_TEST = half("A", TEST), half("B", TEST)
+structure_checks(A_TEST, B_TEST, TEST, "case_test: ")
+far = TEST_BY - FAR_WALL - (SEAM + RIVER_WALL)
+check("case_test: ladders", min(TEST_SKIN_B.values()) >= 0.6 - 1e-9 and min(TEST_MAG_D.values()) >= 3.9
+      and all(abs(v / LAYER - round(v / LAYER)) < 1e-6 for v in TEST_SKIN_B.values()) and far >= PIECE_D + 1,
+      "magnet pockets %s mm; the lid's skin over its discs %s mm, on whole layers; a tray %.1f mm long"
+      % (", ".join("%.2f" % v for v in TEST_MAG_D.values()), ", ".join("%.1f" % v for v in TEST_SKIN_B.values()), far))
+GAUGE_BORES = [round(PIN_D + d, 2) for d in (0.6, 0.5, 0.4, 0.3, 0.2, 0.1)]  # round, each 0.1 mm tighter than the last
+# hexagons, across flats: from looser than a hole on its side is likely to need, down to one that should refuse the rod
+GAUGE_GRIPS = [round(PIN_D + d, 2) for d in (0.2, 0.1, 0.0, -0.1)]
+GAUGE_W = 10.0
+
+
+def gauge(steps, seg, hexagon=False, gap=1.5):
+    """A comb of knuckles on a stub of half A's river edge: the board's own barrel, at its height off the bed, each
+    with one hole and each tighter than the last. The rod goes in at the end marked with a pip and stops at the
+    first knuckle that won't take it."""
+    length = len(steps) * seg + (len(steps) - 1) * gap
+    adds, cuts = [blk(-length / 2, length / 2, -GAUGE_W, -SEAM, 0, T)], []
+    for i, d in enumerate(steps):
+        x1 = length / 2 - i * (seg + gap)
+        adds.append(knuckle(x1 - seg, x1, "A"))
+        cuts += [hex_x(d, x1 - seg - 0.01, x1 + 0.01) if hexagon else cyl_x(d / 2, x1 - seg - 0.01, x1 + 0.01),
+                 Part.makeCone(d / 2 + LEAD, d / 2, LEAD, V(x1 + 0.001, 0, 0), V(-1, 0, 0))]
+    cuts += pips(length / 2 - seg / 2, -GAUGE_W / 2, 1, -0.01, 0.4)
+    return fuse(adds).cut(Part.makeCompound(cuts)).removeSplitter()
+
+
+def hinge_end(x0, x1):
+    """One end of half A's hinge, cut from the board itself: its last knuckle's outer 18 mm and the corner beyond."""
+    return A_STRUCT.common(blk(x0, x1, -9.0, R_K + 1, -R_K - 1, T + 1))
+
+
+BORE_GAUGE, GRIP_GAUGE = gauge(GAUGE_BORES, 10.0), gauge(GAUGE_GRIPS, GRIP_L, hexagon=True)
+# two stand-in pieces, the piece's own outside (src/pieces.py): turned and lifted so that their feet lie on the bed
+# and the hole for the magnet opens upward, and so that in a well they stand on its floor
+STANDIN_PATH = os.path.join(ROOT, "out", "pieces", "stand-in.brep")
+STANDIN = Part.Shape()
+if os.path.exists(STANDIN_PATH):
+    STANDIN.read(STANDIN_PATH)
+    STANDIN.rotate(V(0, 0, 0), V(1, 0, 0), 180)
+    STANDIN.translate(V(0, 0, T - STANDIN.BoundBox.ZMax))
+in_well = STANDIN.copy()
+if not STANDIN.isNull():
+    in_well.translate(V(TEST["cells"][0][0], TEST["cells"][0][1], WELL_D - T))  # standing on the well's floor
+check("case_test: stand_in_pieces", not STANDIN.isNull() and STANDIN.isValid()
+      and abs(STANDIN.BoundBox.ZLength - PIECE_H) < 0.01 and abs(STANDIN.BoundBox.XLength - PIECE_D) < 0.05
+      and in_well.common(A_TEST).Volume < 1e-3 and in_well.distToShape(A_TEST)[0] < 0.01
+      and rot(in_well, 180).common(B_TEST).Volume < 1e-3
+      and cyl_z(0, 0, 1.0, T - 0.3, T - 0.1).cut(STANDIN).Volume < 1e-6
+      and cyl_z(0, 0, 1.0, T - PIECE_H + 0.1, T - PIECE_H + 0.3).common(STANDIN).Volume < 1e-6,
+      "the piece's own outside from out/pieces/stand-in.brep (just pieces): %s"
+      % ("missing" if STANDIN.isNull() else "%.2f x %.1f mm; it prints foot down with the magnet's hole open upward, "
+         "stands on a well's floor, and the lid shuts over it" % (STANDIN.BoundBox.XLength, STANDIN.BoundBox.ZLength)))
+END_BLIND, END_ENTRY = hinge_end(-BX - 1, -KN_X + 18), hinge_end(KN_X - 18, BX + 1)
+extras = {"bore gauge": BORE_GAUGE, "grip gauge": GRIP_GAUGE, "blind end": END_BLIND, "entry end": END_ENTRY,
+          "stand-in piece 1": STANDIN, "stand-in piece 2": STANDIN}
+check("case_test: gauges_and_ends", all(e.isValid() and len(e.Solids) == 1 for e in list(extras.values())[:4])
+      and BORE in GAUGE_BORES and GRIP_AF in GAUGE_GRIPS
+      and cyl_x(PIN_D / 2, -PIN_L / 2, -BX + 30).common(END_BLIND).Volume < 1e-3
+      and hex_x(GRIP_AF - 0.01, -PIN_L / 2 - PIN_END + 0.05,
+                -PIN_L / 2 + GRIP_L - 0.05).common(END_BLIND).Volume < 1e-3,
+      "bores %s; grips %s across flats; the board's own blind end and entry end, %s mm3"
+      % (" ".join("%.1f" % d for d in GAUGE_BORES), " ".join("%.1f" % d for d in GAUGE_GRIPS),
+         ", ".join("%.0f" % e.Volume for e in (END_BLIND, END_ENTRY))))
+if QUICK:
+    failed = sum(not c["ok"] for c in checks)
+    print("structure only: %d passed, %d failed; nothing written" % (len(checks) - failed, failed))
+    sys.stdout.flush()
+    os._exit(1 if failed else 0)
+
 
 # --- face and floor inlays ------------------------------------------------------------------------------------
+def build_parts(sp, structs, src=None):
+    """A board's printable parts by name, as (solid, filament): each half's body, its face (field, lines and the
+    text, one part per feature so each can be left out: it then prints as the field around it), the lineage in the
+    wells and the guide on the lid's floor. With src, another board's parts, the face, lineage and guide are cut
+    from its own, as the case test's are from the board's."""
+    bx, by, tag = sp["bx"], sp["by"], "" if src is None else "case_test: "
+    parts = {}
+    for which, s in (("A", -1), ("B", 1)):
+        st = structs[which]
+        box = blk(-min(FX, bx), min(FX, bx), s * SEAM, s * min(FY, by), T - INLAY, T)
+        if src is None:
+            field = box.cut(EDGE_CUT[which])
+            lines = polys_to_prism(FACE["lines_" + which.lower()], T - INLAY, T).common(field)
+            texts = {f: polys_to_prism(FACE["%s_%s" % (f, which.lower())], T - INLAY, T).common(field)
+                     for f in TEXT_FEATURES}
+        else:  # whatever of the half is in the face layer: less its chamfers, and a ladder's pockets and pips
+            field = box.common(st)
+            lines = src["lines " + which][0].common(field)
+            texts = {f: src["%s %s" % (f, which)][0].common(field) for f in TEXT_FEATURES}
+            texts = {f: t for f, t in texts.items() if t.Volume > 1e-3}
+        brown = field.cut(lines)
+        for t in texts.values():
+            brown = brown.cut(t)
+        body = st.cut(box)
+        if which == "A":
+            zone = fuse([cyl_z(x, y, WELL_R - 0.4, WELL_D - 0.01, WELL_D + LINEAGE_T + 0.01) for x, y in sp["cells"]])
+            lineage = (polys_to_prism(FACE["lineage_a"], WELL_D, WELL_D + LINEAGE_T) if src is None
+                       else src["lineage"][0].common(zone))
+            body = body.cut(lineage)
+            parts["lineage"] = (lineage, F_FIELD)
+            outside = lineage.cut(zone).Volume
+            check(tag + "lineage_in_wells", outside < 0.01 and lineage.Volume > 50 * len(sp["cells"]) / len(CELLS),
+                  "%.0f mm3 of lineage inlay; %.3f mm3 outside the well floors" % (lineage.Volume, outside))
+        else:
+            floor = blk(-(bx - WALL), bx - WALL, SEAM + RIVER_WALL, by - FAR_WALL, T - FLOOR_B, T - FLOOR_B + GUIDE_T)
+            guide = (polys_to_prism(json.load(open(os.path.join(OUT, "guide.json")))["polygons"],
+                                    T - FLOOR_B, T - FLOOR_B + GUIDE_T) if src is None
+                     else src["guide"][0].common(floor))
+            check(tag + "guide_on_lid_floor", guide.common(floor).Volume > guide.Volume - 0.01,
+                  "%.0f mm3 of move guide inside the lid's floor" % guide.Volume)
+            body = body.cut(guide)
+            parts["guide"] = (guide, F_FIELD)
+        parts["body " + which] = (body, F_BASE)
+        parts["field " + which] = (brown, F_FIELD)
+        parts["lines " + which] = (lines, F_LINES)
+        for f, t in texts.items():
+            parts["%s %s" % (f, which)] = (t, F_LINES)
+        text_v = sum(t.Volume for t in texts.values())
+        check(tag + "face_fills_inlay_layer: " + which, abs(lines.Volume + text_v + brown.Volume - field.Volume) < 0.05,
+              "lines %.0f + text %.0f (%s) + field %.0f = %.0f mm3" % (lines.Volume, text_v, ", ".join(
+                  "%s %.0f" % (f, t.Volume) for f, t in texts.items()), brown.Volume, field.Volume))
+        if src is None:
+            check("text_features_present: " + which, all(t.Volume > 1 for t in texts.values()),
+                  ", ".join("%s %.1f mm3" % (f, t.Volume) for f, t in texts.items()))
+        else:
+            whole = sum(p.Volume for n, (p, _) in parts.items()
+                        if n.endswith(" " + which) or n == ("lineage" if which == "A" else "guide"))
+            check(tag + "parts_make_the_half: " + which, abs(whole - st.Volume) < 0.5 and lines.Volume > 1,
+                  "%.0f mm3 of parts for a half of %.0f" % (whole, st.Volume))
+    return parts
+
+
 print("inlays ...")
-parts = {}
-for which, s in (("A", -1), ("B", 1)):
-    field = blk(-FX, FX, s * SEAM, s * FY, T - INLAY, T).cut(EDGE_CUT[which])
-    lines = polys_to_prism(FACE["lines_" + which.lower()], T - INLAY, T).common(field)
-    # the face's text, one part per feature so each can be left out (it then prints as the field around it)
-    texts = {f: polys_to_prism(FACE["%s_%s" % (f, which.lower())], T - INLAY, T).common(field) for f in TEXT_FEATURES}
-    brown = field.cut(lines)
-    for t in texts.values():
-        brown = brown.cut(t)
-    body = (A_STRUCT if which == "A" else B_STRUCT).cut(field)
-    if which == "A":
-        lineage = polys_to_prism(FACE["lineage_a"], WELL_D, WELL_D + LINEAGE_T)
-        body = body.cut(lineage)
-        parts["lineage"] = (lineage, F_FIELD)
-    else:
-        guide = polys_to_prism(json.load(open(os.path.join(OUT, "guide.json")))["polygons"],
-                               T - FLOOR_B, T - FLOOR_B + GUIDE_T)
-        floor = blk(-(BX - WALL), BX - WALL, SEAM + RIVER_WALL, BY - FAR_WALL, T - FLOOR_B, T - FLOOR_B + GUIDE_T)
-        check("guide_on_lid_floor", guide.common(floor).Volume > guide.Volume - 0.01,
-              "%.0f mm3 of move guide inside the lid's floor" % guide.Volume)
-        body = body.cut(guide)
-        parts["guide"] = (guide, F_FIELD)
-    parts["body " + which] = (body, F_BASE)
-    parts["field " + which] = (brown, F_FIELD)
-    parts["lines " + which] = (lines, F_LINES)
-    for f, t in texts.items():
-        parts["%s %s" % (f, which)] = (t, F_LINES)
-    text_v = sum(t.Volume for t in texts.values())
-    check("face_fills_inlay_layer: " + which, abs(lines.Volume + text_v + brown.Volume - field.Volume) < 0.05,
-          "lines %.0f + text %.0f (%s) + field %.0f = %.0f mm3" % (lines.Volume, text_v, ", ".join(
-              "%s %.0f" % (f, t.Volume) for f, t in texts.items()), brown.Volume, field.Volume))
-    check("text_features_present: " + which, all(t.Volume > 1 for t in texts.values()),
-          ", ".join("%s %.1f mm3" % (f, t.Volume) for f, t in texts.items()))
-lin = parts["lineage"][0]
-wells_zone = fuse([cyl_z(x, y, WELL_R - 0.4, WELL_D - 0.01, WELL_D + LINEAGE_T + 0.01) for x, y in CELLS])
-outside = lin.cut(wells_zone).Volume
-check("lineage_in_wells", outside < 0.01 and lin.Volume > 50,
-      "%.0f mm3 of lineage inlay; %.3f mm3 outside the well floors" % (lin.Volume, outside))
+parts = build_parts(BOARD, {"A": A_STRUCT, "B": B_STRUCT})
+test_parts = build_parts(TEST, {"A": A_TEST, "B": B_TEST}, parts)
 
 # --- print layout: face down, open -----------------------------------------------------------------------------
 whole = Part.makeCompound([p for p, _ in parts.values()])
@@ -340,15 +545,22 @@ def placement(cx, cy):
     return tf
 
 
-def write_obj(path, name, shapes, plate_name, cx=PLACE_X, cy=128.0):
-    objparts = []
-    for pname, (shp, ext) in shapes.items():
-        v, t, m = mesh_data(shp, fine=pname.startswith(("lines", "lineage", "guide") + TEXT_FEATURES))
-        m.write(os.path.join(OUT, "%s-%s.stl" % (name, pname.replace(" ", "-"))))
-        objparts.append({"name": pname, "extruder": ext, "verts": v, "tris": t})
-    bambu3mf.write(path, [{"name": name, "transform": placement(cx, cy), "parts": objparts}],
-                   plate_name=plate_name, title="Folding xiangqi board (open, face down)",
+def write_plate(path, objects, plate_name):
+    """objects: [(name, {part: (solid, filament)}, cx, cy)], each face down with its own origin at (cx, cy)."""
+    obs = []
+    for name, shapes, cx, cy in objects:
+        objparts = []
+        for pname, (shp, ext) in shapes.items():
+            v, t, m = mesh_data(shp, fine=pname.startswith(("lines", "lineage", "guide") + TEXT_FEATURES))
+            m.write(os.path.join(OUT, "%s-%s.stl" % (name, pname.replace(" ", "-"))))
+            objparts.append({"name": pname, "extruder": ext, "verts": v, "tris": t})
+        obs.append({"name": name, "transform": placement(cx, cy), "parts": objparts})
+    bambu3mf.write(path, obs, plate_name=plate_name, title="Folding xiangqi board (open, face down)",
                    designer="remix of Josh-3D, CC BY-NC-SA")
+
+
+def write_obj(path, name, shapes, plate_name, cx=PLACE_X, cy=128.0):
+    write_plate(path, [(name, shapes, cx, cy)], plate_name)
 
 
 print("exporting ...")
@@ -357,7 +569,32 @@ print("exporting ...")
 Part.makeCompound([A_STRUCT, B_STRUCT]).exportStep(os.path.join(OUT, "board.step"))
 write_obj(os.path.join(OUT, "xiangqi-board.3mf"), "board", parts, "Folding board")
 
-# hinge test: the middle of the river, both halves, about 80 x 40 mm; print it before the board
+# the case test's plate: the small board in the middle of the bed, and in front of it the two gauges and the board's
+# two hinge ends, each lying as the board does and moved to the bed by its own middle
+Part.makeCompound([A_TEST, B_TEST]).exportStep(os.path.join(OUT, "case-test.step"))
+TEST_AT = (128.0, 150.0)
+EXTRAS_AT = {"bore gauge": (128.0, 78.0), "grip gauge": (92.0, 54.0), "blind end": (130.0, 54.0),
+             "entry end": (166.0, 54.0), "stand-in piece 1": (198.0, 82.0), "stand-in piece 2": (198.0, 50.0)}
+plate = [("case-test", test_parts, TEST_AT[0], TEST_AT[1])]
+boxes = [(TEST_AT[0] - TEST_BX, TEST_AT[0] + TEST_BX, TEST_AT[1] - TEST_BY, TEST_AT[1] + TEST_BY)]
+for name, shp in extras.items():
+    b = shp.BoundBox
+    moved = shp.copy()
+    moved.translate(V(-b.Center.x, -b.Center.y, 0))
+    cx, cy = EXTRAS_AT[name]
+    plate.append(("case-test-" + name.replace(" ", "-"), {name: (moved, F_BASE)}, cx, cy))
+    boxes.append((cx - b.XLength / 2, cx + b.XLength / 2, cy - b.YLength / 2, cy + b.YLength / 2))
+apart = min(max(a[0] - b[1], b[0] - a[1], a[2] - b[3], b[2] - a[3]) for n, a in enumerate(boxes) for b in boxes[n + 1:])
+check("case_test: plate", apart >= 5 and min(b[0] for b in boxes) >= 30 and max(b[1] for b in boxes) <= BED - 30
+      and min(b[2] for b in boxes) >= 30 and max(b[3] for b in boxes) <= BED - 30,
+      "%d objects, %.1f mm or more apart, inside x %.0f..%.0f and y %.0f..%.0f of the bed"
+      % (len(boxes), apart, min(b[0] for b in boxes), max(b[1] for b in boxes), min(b[2] for b in boxes),
+         max(b[3] for b in boxes)))
+write_plate(os.path.join(OUT, "xiangqi-case-test.3mf"), plate, "Case test")
+test_mass = (sum(p.Volume for p, _ in test_parts.values()) + sum(e.Volume for e in extras.values())) * 1.24e-3
+
+# the hinge test of the first releases, the middle of the river cut from the board: still written, for the site's
+# pages and the release list that name it, until they take the case test
 COUPON_Y = math.ceil(RANKS[0] + DISC_D / 2 + 1.5)  # wide enough to hold its first-rank pockets whole
 crop = blk(-40, 40, -COUPON_Y, COUPON_Y, -R_K - 1, T + 1)
 coupon = {k: (p.common(crop), e) for k, (p, e) in parts.items()}
@@ -370,16 +607,26 @@ check("hinge_coupon_has_both_halves", "body A" in coupon and "body B" in coupon 
 write_obj(os.path.join(OUT, "xiangqi-hinge-coupon.3mf"), "hinge-coupon", coupon, "Hinge test")
 
 report = {
-    "params": {"T": T, "closed": 2 * T, "SKIN_A": SKIN_A, "SKIN_B": SKIN_B, "R_K": R_K, "PIN_RB": PIN_RB,
-               "SOCKET_R": round(SOCKET_R, 3), "SEG_L": round(SEG_L, 2), "NOTCH_R": round(NOTCH_R, 2),
+    "params": {"T": T, "closed": 2 * T, "SKIN_A": SKIN_A, "SKIN_B": SKIN_B, "R_K": R_K, "PIN_D": PIN_D,
+               "PIN_L": PIN_L, "BORE": BORE, "GRIP_AF": GRIP_AF, "GRIP_L": GRIP_L, "RIVER_WALL": RIVER_WALL,
+               "SEG_L": round(SEG_L, 2), "NOTCH_R": round(NOTCH_R, 2),
                "PLACE_X": PLACE_X, "fillet": FACE["fillet"], "WELL_D": WELL_D, "PIECE_H": PIECE_H,
                "FLOOR_B": FLOOR_B, "KN_GAP": KN_GAP, "CHAMFER": CHAMFER, "FOOT_H": FOOT_H},
     "print": {"footprint_mm": [round(bb.XLength, 1), round(bb.YLength, 1)], "height_mm": round(print_h, 1),
               "solid_mass_g_upper_bound": round(mass)},
-    "hardware": {"board magnets 4x6 (half A, sealed)": 45, "catch magnets 4x6": 4,
+    "hardware": {"board magnets 4x6 (half A, sealed)": 45, "catch magnets 4x6 (two in each far rim, sealed)": 4,
+                 "hinge pin: 3 mm stainless rod, 200 mm": 1,
                  "steel discs 1/2 inch x ~1 mm (half B, sealed; mild steel or 430 stainless, not 304)": 45,
                  "piece magnets 4x6": 32, "rubber bumpers 8 mm x 2-2.5 mm (feet)": 4},
     "print_pauses_mm": PAUSES,
+    "case_test": {"footprint_mm": [2 * TEST_BX, round(2 * (TEST_BY - SEAM) + 2 * SEAM, 1)],
+                  "closed_mm": [2 * TEST_BX, TEST_BY, 2 * T], "solid_mass_g_upper_bound": round(test_mass),
+                  "magnet_pocket_mm_by_pips": list(TEST_MAG_D.values()),
+                  "lid_skin_mm_by_pips": list(TEST_SKIN_B.values()),
+                  "bore_gauge_mm_from_the_pip": GAUGE_BORES, "grip_gauge_mm_from_the_pip": GAUGE_GRIPS,
+                  "hardware": {"magnets 4x6": len(TEST["pts"]) + 2 * len(TEST["catch_x"]) + 2,
+                               "steel discs": len(TEST["pts"]), "rubber bumpers": 2,
+                               "the hinge pin, passing through": 1}},
     "checks": checks, "passed": sum(c["ok"] for c in checks), "failed": sum(not c["ok"] for c in checks),
 }
 json.dump(report, open(os.path.join(OUT, "report.json"), "w"), indent=1, ensure_ascii=False)

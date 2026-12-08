@@ -133,6 +133,24 @@ disc_pocket = Part.makeCylinder(WDISC_D / 2, WDISC_CEIL - WDISC_FLOOR, V(0, 0, W
 BODY = OUTER.cut(mag_pocket.fuse(disc_pocket)).cut(recess)
 check("body_valid", BODY.isValid() and len(BODY.Solids) == 1)
 PIECE_PAUSES = {"steel discs": round(Z1 - WDISC_FLOOR, 2), "magnets": round(Z1 - (Z0 + BOTTOM_CAP), 2)}  # print z
+# The case test's stand-in (src/board.py lays two on its plate): the piece's own outside, plain, in one filament
+# and with no pause, so the board's test needs no finished piece. It prints foot down. Its magnet drops into a hole
+# in its top after printing and rests where a sealed piece's magnet rests, on BOTTOM_CAP of plastic above the foot:
+# the board's pull seats it there and cannot draw it out, so the gap it tests is a real piece's. It has no steel
+# disc, so it is about a gram lighter and grips a few percent less.
+STANDIN_SEAT = Z0 + BOTTOM_CAP
+STANDIN = OUTER.cut(Part.makeCylinder(MAG_R, Z1 - STANDIN_SEAT + 0.01, V(0, 0, STANDIN_SEAT)).fuse(
+    Part.makeCone(MAG_R, MAG_R + MAG_CH, MAG_CH + 0.001, V(0, 0, Z1 - MAG_CH))))
+check("stand_in_piece", STANDIN.isValid() and len(STANDIN.Solids) == 1
+      and abs(STANDIN.BoundBox.XLength - OUTER.BoundBox.XLength) < 1e-6
+      and abs(STANDIN.BoundBox.ZLength - (Z1 - Z0)) < 1e-6
+      and Part.makeCylinder(MAG_R + 1.0, BOTTOM_CAP, V(0, 0, Z0)).cut(STANDIN).Volume < 1e-6
+      and Part.makeCylinder(MAG_R - 0.01, Z1 - STANDIN_SEAT,
+                            V(0, 0, STANDIN_SEAT + 0.001)).common(STANDIN).Volume < 1e-6,
+      "the piece's outside, %.2f x %.1f mm; a magnet dropped into the hole in its top rests on %.1f mm of solid "
+      "plastic above the foot, as a sealed piece's does, its end %.1f mm down the hole"
+      % (STANDIN.BoundBox.XLength, Z1 - Z0, BOTTOM_CAP, Z1 - STANDIN_SEAT - 6.0))
+STANDIN.exportBrep(os.path.join(OUT, "stand-in.brep"))
 check("sealed_magnet_and_weight", RECESS_Z - WDISC_CEIL >= 0.3 - 1e-9 and R_EQ - INLAY_D - WDISC_D / 2 >= 2.5
       and all(abs(z * 10 - round(z * 10)) < 1e-6 and abs(z * 5 - round(z * 5)) < 1e-6 for z in PIECE_PAUSES.values()),
       "magnet %.1f mm above the underside; %.1f mm of bronze between disc and top; %.1f mm wall to the side text; "

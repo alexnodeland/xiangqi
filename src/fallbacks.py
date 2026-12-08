@@ -28,9 +28,15 @@ FILES = {
     # (the pieces' files number slots by color: 2 is off-white and 3 black in both, so the roles swap for black)
     "out/pieces/xiangqi-pieces-black.3mf": (BRONZE, WHITE, BLACK),   # body, glyph, top disc + side text + saying
     "out/board/xiangqi-hinge-coupon.3mf": (LATTE, COCOA, WHITE),
+    "out/board/xiangqi-case-test.3mf": (LATTE, COCOA, WHITE),
     "out/board/xiangqi-board.3mf": (LATTE, COCOA, WHITE),            # body + inlays, face, lines + text
 }
 DST = os.path.join(ROOT, "out", "fallback")
+# Files that carry their own print pauses: the build report that gives the heights, and the layer height they print
+# at. A print whose pauses are missed seals its pockets empty, so the case test's are in the file and not left to
+# the person's memory. (The other files' are still added by hand in the preview: PRINTING.md.)
+PAUSED = {"out/board/xiangqi-case-test.3mf": ("out/board/report.json", "print_pauses_mm", 0.2)}
+PAUSE_GCODE = "M400 U1"  # every Bambu printer's pause (machine_pause_gcode)
 
 
 def three_filaments(d):
@@ -51,6 +57,15 @@ def three_filaments(d):
     return out
 
 
+def pauses_xml(heights, layer):
+    """Bambu Studio's per-layer block with a pause at the first layer above each height: a pause runs before its
+    layer prints, so each pocket is open and whole when the printer stops."""
+    rows = "".join('<layer top_z="%g" type="1" extruder="1" color="" extra="" gcode="%s"/>\n'
+                   % (round(z + layer, 4), PAUSE_GCODE) for z in sorted(heights))
+    return ('<?xml version="1.0" encoding="utf-8"?>\n<custom_gcodes_per_layer>\n<plate>\n<plate_info id="1"/>\n'
+            + rows + '<mode value="MultiAsSingle"/>\n</plate>\n</custom_gcodes_per_layer>\n')
+
+
 def main():
     os.makedirs(DST, exist_ok=True)
     base = three_filaments(json.load(open(SETTINGS)))
@@ -63,6 +78,10 @@ def main():
         with zipfile.ZipFile(out, "a", zipfile.ZIP_DEFLATED) as z:
             if "Metadata/project_settings.config" not in z.namelist():
                 z.writestr("Metadata/project_settings.config", json.dumps(block, indent=4))
+            if rel in PAUSED:
+                report, key, layer = PAUSED[rel]
+                heights = json.load(open(os.path.join(ROOT, report)))[key].values()
+                z.writestr("Metadata/custom_gcode_per_layer.xml", pauses_xml(heights, layer))
         print("wrote %s  %s" % (out, ", ".join("%s %s" % (CATALOGUE[s]["line"], CATALOGUE[s]["en"]) for s in slots)))
 
 
