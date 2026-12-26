@@ -32,10 +32,11 @@ FILES = {
     "out/board/xiangqi-board.3mf": (LATTE, COCOA, WHITE),            # body + inlays, face, lines + text
 }
 DST = os.path.join(ROOT, "out", "fallback")
-# Files that carry their own print pauses: the build report that gives the heights, and the layer height they print
-# at. A print whose pauses are missed seals its pockets empty, so the case test's are in the file and not left to
-# the person's memory. (The other files' are still added by hand in the preview: PRINTING.md.)
-PAUSED = {"out/board/xiangqi-case-test.3mf": ("out/board/report.json", "print_pauses_mm", 0.2)}
+# Files that carry their own print pauses: the build report that gives the heights, the keys down to them, and the
+# layer height they print at. A print whose pauses are missed seals its pockets empty, so the case test's are in the
+# file and not left to the person's memory. Its lid holds magnets, so it pauses higher than the board's (src/board.py,
+# TEST_PAUSES). (The other files' are still added by hand in the preview: PRINTING.md.)
+PAUSED = {"out/board/xiangqi-case-test.3mf": ("out/board/report.json", ("case_test", "print_pauses_mm"), 0.2)}
 PAUSE_GCODE = "M400 U1"  # every Bambu printer's pause (machine_pause_gcode)
 
 
@@ -79,8 +80,11 @@ def main():
             if "Metadata/project_settings.config" not in z.namelist():
                 z.writestr("Metadata/project_settings.config", json.dumps(block, indent=4))
             if rel in PAUSED:
-                report, key, layer = PAUSED[rel]
-                heights = json.load(open(os.path.join(ROOT, report)))[key].values()
+                report, keys, layer = PAUSED[rel]
+                heights = json.load(open(os.path.join(ROOT, report)))
+                for k in keys:
+                    heights = heights[k]
+                heights = heights.values()
                 z.writestr("Metadata/custom_gcode_per_layer.xml", pauses_xml(heights, layer))
         print("wrote %s  %s" % (out, ", ".join("%s %s" % (CATALOGUE[s]["line"], CATALOGUE[s]["en"]) for s in slots)))
 
