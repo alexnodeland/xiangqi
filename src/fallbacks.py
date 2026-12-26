@@ -9,6 +9,7 @@ The studio (docs/js/threemf.js) starts from these files: it leaves features out 
 slots, and writes your colors into the block.
 """
 
+import html
 import json
 import os
 import shutil
@@ -33,11 +34,19 @@ FILES = {
 }
 DST = os.path.join(ROOT, "out", "fallback")
 # Files that carry their own print pauses: the build report that gives the heights, the keys down to them, and the
-# layer height they print at. A print whose pauses are missed seals its pockets empty, so the case test's are in the
-# file and not left to the person's memory. Its lid holds magnets, so it pauses higher than the board's (src/board.py,
-# TEST_PAUSES). (The other files' are still added by hand in the preview: PRINTING.md.)
-PAUSED = {"out/board/xiangqi-case-test.3mf": ("out/board/report.json", ("case_test", "print_pauses_mm"), 0.2)}
+# layer height they print at. A print whose pauses are missed seals its pockets empty, so the case test's and the
+# board's are in the file and not left to the person's memory. The case test's lid is the board's own, so the two pause
+# at the same heights (src/board.py, PAUSES and TEST_PAUSES). (The pieces' are still added by hand: PRINTING.md.)
+PAUSED = {"out/board/xiangqi-case-test.3mf": ("out/board/report.json", ("case_test", "print_pauses_mm"), 0.2),
+          "out/board/xiangqi-board.3mf": ("out/board/report.json", ("print_pauses_mm",), 0.2)}
 PAUSE_GCODE = "M400 U1"  # every Bambu printer's pause (machine_pause_gcode)
+# At each pause the bed drops 50 mm, so there is room to reach in, and comes back to 0.4 mm above the layer about to
+# print, where the slicer's own next moves take over (Alex, 2026-12-26). Both heights are written out, never relative:
+# a relative return from a Z that moved during the pause would drive the bed into the nozzle. The two feed rates
+# differ because the slicer deletes a feed rate that repeats the one before it.
+PAUSE_DROP, PAUSE_BACK = 50.0, 0.4
+PAUSE_FEEDS = (900, 600)  # mm/min: down at 15 mm/s, back up at 10 (the X2D's Z tops out at 20)
+MIN_HEIGHT = 180.0  # the shortest Bambu printer's build height (A1 mini): every drop must stay under it
 
 
 def three_filaments(d):
@@ -58,11 +67,26 @@ def three_filaments(d):
     return out
 
 
+def pause_gcode(top_z):
+    """The G-code run before the layer that tops out at top_z: drop the bed, pause, bring it back. The nozzle is at
+    the last layer's top when it starts (top_z less one layer) and leaves it just above the layer about to print."""
+    down, back = round(top_z + PAUSE_DROP, 4), round(top_z + PAUSE_BACK, 4)
+    assert down < MIN_HEIGHT, "a pause at %g mm would drop the bed past %g mm" % (top_z, MIN_HEIGHT)
+    return "\n".join(("; xiangqi pause: the bed drops %g mm, so there is room to reach in" % PAUSE_DROP,
+                      "M400", "G1 Z%g F%d" % (down, PAUSE_FEEDS[0]), PAUSE_GCODE,
+                      "G1 Z%g F%d" % (back, PAUSE_FEEDS[1]), "M400", "; xiangqi pause: done"))
+
+
 def pauses_xml(heights, layer):
     """Bambu Studio's per-layer block with a pause at the first layer above each height: a pause runs before its
-    layer prints, so each pocket is open and whole when the printer stops."""
-    rows = "".join('<layer top_z="%g" type="1" extruder="1" color="" extra="" gcode="%s"/>\n'
-                   % (round(z + layer, 4), PAUSE_GCODE) for z in sorted(heights))
+    layer prints, so each pocket is open and whole when the printer stops. Each is a custom G-code (type 4), which
+    the slicer writes out as it stands; a plain pause (type 1) runs the printer's own pause G-code, with no room made.
+    """
+    def attr(text):
+        return html.escape(text, quote=True).replace("\n", "&#10;")
+    tops = [round(z + layer, 4) for z in sorted(heights)]
+    rows = "".join('<layer top_z="%g" type="4" extruder="1" color="" extra="%s" gcode="%s"/>\n'
+                   % (t, attr(pause_gcode(t)), attr(pause_gcode(t))) for t in tops)
     return ('<?xml version="1.0" encoding="utf-8"?>\n<custom_gcodes_per_layer>\n<plate>\n<plate_info id="1"/>\n'
             + rows + '<mode value="MultiAsSingle"/>\n</plate>\n</custom_gcodes_per_layer>\n')
 

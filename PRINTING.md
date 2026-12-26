@@ -143,15 +143,18 @@ become fast nozzle swaps.
 - **Closed:** the case is 16.0 mm thick plus the hinge spine.
 - **Stored pieces:** each stands in a Ø22 × 4.8 mm well with 0.3 mm of clearance and 0.8 mm of headroom under the
   lid.
-- **Print pauses:** add them in Bambu Studio's preview by right-clicking the layer slider and choosing Add pause.
-  The pause runs *before* the layer you pick prints.
+- **Print pauses:** the case test's and the board's files carry their own. At each one the bed drops 50 mm, so there is
+  room to reach in, and comes back up when you resume. Each shows in Bambu Studio's preview as a custom G-code on the
+  layer slider. The pieces' pauses you add yourself: right-click the layer slider and choose Add pause. The pause runs
+  *before* the layer you pick prints. A pause added that way doesn't move the bed.
   - **Pieces, at 2.6 mm:** pick the first layer above 2.6 mm (2.7 mm at 0.1 mm layers). Drop a steel disc flat into
     each piece's wide pocket.
   - **Pieces, at 8.6 mm:** pick 8.7 mm. Drop a magnet down each piece's narrow pocket; it snaps onto the disc, so it
     needs no glue.
-  - **Board, at 2.4 mm:** pick the first layer above 2.4 mm (2.6 mm at 0.2 mm layers). Drop the 45 steel discs into half
-    B's pockets; an adhesive-backed disc goes in sticky side down.
-  - **Board, at 7.6 mm:** pick 7.8 mm. Drop the 45 board magnets into half A's pockets.
+  - **Board, at 2.4 mm** (in the file, before the 2.6 mm layer): press the 45 thin magnets (4 × 1.6 mm) into half B's
+    pockets.
+  - **Board, at 7.6 mm** (before the 7.8 mm layer): press the 45 board magnets into half A's pockets, and the six catch
+    magnets into the far rims.
   - **Polarity:** see Hardware below. Once a magnet is printed over, its polarity is fixed.
   - **Glue:** a dot of CA under each board magnet stops it jumping to the nozzle.
   - The hinge coupon has three of each board pocket, so it rehearses both board pauses.

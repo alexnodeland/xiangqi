@@ -128,7 +128,10 @@ BOTTOM_CAP = 0.4  # the plastic under the magnet; the coin legend is inlaid in i
 MAGNET_L_MAX, WDISC_D, WDISC_T_MAX = 6.1, 13.2, 1.2  # 4 x 6 magnet (+ tolerance); 12.7 mm steel disc, ~1 mm thick
 WDISC_CEIL = Z0 + BOTTOM_CAP + MAGNET_L_MAX + WDISC_T_MAX  # the stack always fits above the cap
 WDISC_FLOOR = WDISC_CEIL - WDISC_T_MAX - 0.1
-mag_pocket = Part.makeCylinder(MAG_R, WDISC_FLOOR - (Z0 + BOTTOM_CAP) + 0.01, V(0, 0, Z0 + BOTTOM_CAP))
+# the sealed magnet's pocket, 4.2 mm across: the original's 4.1 is here a plain hole filled at a pause, as the board's
+# 4.09 pockets were on its case test, which refused Alex's magnets; 4.19 took them snug (2026-12-26)
+POCKET_R = 2.1
+mag_pocket = Part.makeCylinder(POCKET_R, WDISC_FLOOR - (Z0 + BOTTOM_CAP) + 0.01, V(0, 0, Z0 + BOTTOM_CAP))
 disc_pocket = Part.makeCylinder(WDISC_D / 2, WDISC_CEIL - WDISC_FLOOR, V(0, 0, WDISC_FLOOR))
 BODY = OUTER.cut(mag_pocket.fuse(disc_pocket)).cut(recess)
 check("body_valid", BODY.isValid() and len(BODY.Solids) == 1)
@@ -139,13 +142,13 @@ PIECE_PAUSES = {"steel discs": round(Z1 - WDISC_FLOOR, 2), "magnets": round(Z1 -
 # the board's pull seats it there and cannot draw it out, so the gap it tests is a real piece's. It has no steel
 # disc, so it is about a gram lighter and grips a few percent less.
 STANDIN_SEAT = Z0 + BOTTOM_CAP
-STANDIN = OUTER.cut(Part.makeCylinder(MAG_R, Z1 - STANDIN_SEAT + 0.01, V(0, 0, STANDIN_SEAT)).fuse(
-    Part.makeCone(MAG_R, MAG_R + MAG_CH, MAG_CH + 0.001, V(0, 0, Z1 - MAG_CH))))
+STANDIN = OUTER.cut(Part.makeCylinder(POCKET_R, Z1 - STANDIN_SEAT + 0.01, V(0, 0, STANDIN_SEAT)).fuse(
+    Part.makeCone(POCKET_R, POCKET_R + MAG_CH, MAG_CH + 0.001, V(0, 0, Z1 - MAG_CH))))
 check("stand_in_piece", STANDIN.isValid() and len(STANDIN.Solids) == 1
       and abs(STANDIN.BoundBox.XLength - OUTER.BoundBox.XLength) < 1e-6
       and abs(STANDIN.BoundBox.ZLength - (Z1 - Z0)) < 1e-6
-      and Part.makeCylinder(MAG_R + 1.0, BOTTOM_CAP, V(0, 0, Z0)).cut(STANDIN).Volume < 1e-6
-      and Part.makeCylinder(MAG_R - 0.01, Z1 - STANDIN_SEAT,
+      and Part.makeCylinder(POCKET_R + 1.0, BOTTOM_CAP, V(0, 0, Z0)).cut(STANDIN).Volume < 1e-6
+      and Part.makeCylinder(POCKET_R - 0.01, Z1 - STANDIN_SEAT,
                             V(0, 0, STANDIN_SEAT + 0.001)).common(STANDIN).Volume < 1e-6,
       "the piece's outside, %.2f x %.1f mm; a magnet dropped into the hole in its top rests on %.1f mm of solid "
       "plastic above the foot, as a sealed piece's does, its end %.1f mm down the hole"
