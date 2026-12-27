@@ -33,12 +33,18 @@ FILES = {
     "out/board/xiangqi-board.3mf": (LATTE, COCOA, WHITE),            # body + inlays, face, lines + text
 }
 DST = os.path.join(ROOT, "out", "fallback")
-# Files that carry their own print pauses: the build report that gives the heights, the keys down to them, and the
-# layer height they print at. A print whose pauses are missed seals its pockets empty, so the case test's and the
-# board's are in the file and not left to the person's memory. The case test's lid is the board's own, so the two pause
-# at the same heights (src/board.py, PAUSES and TEST_PAUSES). (The pieces' are still added by hand: PRINTING.md.)
-PAUSED = {"out/board/xiangqi-case-test.3mf": ("out/board/report.json", ("case_test", "print_pauses_mm"), 0.2),
-          "out/board/xiangqi-board.3mf": ("out/board/report.json", ("print_pauses_mm",), 0.2)}
+# Every file carries its own print pauses: the build report that gives the heights, the keys down to them, and the
+# layer height the file prints at, which puts each pause on the first layer above its height. A print whose pauses are
+# missed seals its pockets empty, so they are in the file and not left to the person's memory. The pieces print at
+# 0.10 mm layers on the 0.2 mm nozzles, the board's files at 0.20 on the 0.4 (PRINTING.md); the case test's lid is the
+# board's own, so it pauses at the board's heights (src/board.py, PAUSES and TEST_PAUSES), as does the hinge coupon,
+# which holds both halves' pockets. At another layer height, move the pauses on the preview's layer slider.
+PIECES = ("out/pieces/report.json", ("print_pauses_mm",), 0.1)
+BOARD = ("out/board/report.json", ("print_pauses_mm",), 0.2)
+PAUSED = {"out/pieces/xiangqi-coupon.3mf": PIECES, "out/pieces/xiangqi-pieces-red.3mf": PIECES,
+          "out/pieces/xiangqi-pieces-black.3mf": PIECES, "out/board/xiangqi-hinge-coupon.3mf": BOARD,
+          "out/board/xiangqi-case-test.3mf": ("out/board/report.json", ("case_test", "print_pauses_mm"), 0.2),
+          "out/board/xiangqi-board.3mf": BOARD}
 PAUSE_GCODE = "M400 U1"  # every Bambu printer's pause (machine_pause_gcode)
 # At each pause the bed drops 50 mm, so there is room to reach in, and comes back to 0.4 mm above the layer about to
 # print, where the slicer's own next moves take over (Alex, 2026-12-26). Both heights are written out, never relative:

@@ -17,6 +17,8 @@ _spec = importlib.util.spec_from_file_location("face_web", ROOT / "src" / "face_
 fw = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fw)
 SHEET = (ROOT / "docs" / "data" / "board-face.svg").read_text(encoding="utf-8")
+# the board's colored face layer, as src/board.py makes it: every face part is its outline through this depth
+INLAY = float(re.search(r"^INLAY = ([\d.]+)", (ROOT / "src" / "board.py").read_text(encoding="utf-8"), re.M).group(1))
 SOURCE = ROOT / "out" / "board" / "face.json"
 
 
@@ -94,9 +96,9 @@ def test_script_sheets_are_the_built_face(script):
 @pytest.mark.parametrize("script", fw.SCRIPTS)
 def test_script_meshes_are_the_built_face(script):
     """Each script's print meshes (docs/models/script/, src/board_scripts.py) are of face.json's own outlines: each
-    word part's volume is its outline's area through the 1 mm layer, and each half's field is the layer less every part
-    on it, so a face changed without `just board-scripts` fails here, before the 3D boards and the files drift from the
-    2D ones."""
+    word part's volume is its outline's area through the face layer (INLAY), and each half's field is the layer less
+    every part on it, so a face changed without `just board-scripts` fails here, before the 3D boards and the files
+    drift from the 2D ones."""
     f = face()
     if "scripts" not in f:
         pytest.skip("out/board/face.json predates the scripts: run `just art`")
@@ -109,14 +111,14 @@ def test_script_meshes_are_the_built_face(script):
     words = fw.script_face(f, script)
     for part in fw.WORDS:
         for half in "ab":
-            want = area(words["%s_%s" % (part, half)])
+            want = area(words["%s_%s" % (part, half)]) * INLAY
             got = data["parts"]["%s %s" % (part, half.upper())]["volume_mm3"]
             assert abs(got - want) < 0.01 * want + 0.2, "%s %s %s: %.2f mm3 shipped, %.2f in face.json: run `just " \
                 "board-scripts`" % (script, part, half, got, want)
     for half in "ab":
-        layer = 210.0 * (115.5 - 0.2)
-        rest = sum(area(f["%s_%s" % (p, half)]) for p in ("lines", "numbers")) + sum(
-            area(words["%s_%s" % (p, half)]) for p in fw.WORDS)
+        layer = 210.0 * (115.5 - 0.2) * INLAY
+        rest = (sum(area(f["%s_%s" % (p, half)]) for p in ("lines", "numbers")) + sum(
+            area(words["%s_%s" % (p, half)]) for p in fw.WORDS)) * INLAY
         got = data["parts"]["field %s" % half.upper()]["volume_mm3"]
         assert abs(got - (layer - rest)) < 2.0, "%s field %s: %.1f mm3, %.1f expected" % (
             script, half, got, layer - rest)

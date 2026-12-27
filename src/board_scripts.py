@@ -26,7 +26,6 @@ Writes out/board/scripts.json, its report; a failed check fails the build.
 
 import ast
 import json
-import math
 import os
 import re
 import sys
@@ -70,11 +69,10 @@ def assigned(path, names):
 
 
 B = assigned(os.path.join(ROOT, "src", "board.py"), {"BX", "BY", "FX", "FY", "PITCH", "SEAM", "T", "INLAY", "CHAMFER",
-                                                     "R_K", "DISC_D", "TEXT_FEATURES", "F_FIELD", "F_LINES"})
+                                                     "R_K", "COUPON_Y", "TEXT_FEATURES", "F_FIELD", "F_LINES"})
 BX, BY, FX, FY, PITCH, SEAM, T, INLAY = (B[k] for k in ("BX", "BY", "FX", "FY", "PITCH", "SEAM", "T", "INLAY"))
-CHAMFER, R_K, DISC_D, TEXT_FEATURES = B["CHAMFER"], B["R_K"], B["DISC_D"], B["TEXT_FEATURES"]
+CHAMFER, R_K, COUPON_Y, TEXT_FEATURES = B["CHAMFER"], B["R_K"], B["COUPON_Y"], B["TEXT_FEATURES"]
 RANKS = [11.5 + PITCH * k for k in range(5)]  # board.py's
-COUPON_Y = math.ceil(RANKS[0] + DISC_D / 2 + 1.5)  # board.py's hinge test: x -40..40, y -COUPON_Y..COUPON_Y
 SCRIPT_FEATURES = ("river", "palace", "talk")  # what a script changes (data/studio.json scripts)
 
 
@@ -100,11 +98,11 @@ def polys_to_prism(polys, z0, z1):
     return fuse(solids)
 
 
-def edge_cutter(which):
+def edge_cutter(which, bx=BX, by=BY):
     """What a CHAMFER on the case's outer edges removes from one half: every edge of its block except the four on
     the river face, so the open board shows one continuous chamfer and the river seam stays square."""
     s = -1 if which == "A" else 1
-    box = blk(-BX, BX, s * SEAM, s * BY, 0, T)
+    box = blk(-bx, bx, s * SEAM, s * by, 0, T)
     outer = [e for e in box.Edges if not all(abs(v.Point.y - s * SEAM) < 1e-6 for v in e.Vertexes)]
     return box.cut(box.makeChamfer(CHAMFER, outer))
 

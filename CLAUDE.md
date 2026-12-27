@@ -14,7 +14,7 @@ source. Read `README.md` for what it is and `PRINTING.md` for the print and tech
 | `just board-scripts` | FreeCAD | the board's face in each script the Design page offers (face.json `scripts`) → `docs/models/script/<script>-{board,hinge}.json` (checked in) and `out/board/scripts.json`, through board.py's own inlay construction, Mixed held to the release's files first; ~17 min, after `just art`, then `just i18n` |
 | `just pauses` | uv script | `out/pieces/` and `out/board/` meshes → `docs/models/pauses.glb` (`src/cut_pauses.py`: the red chariot and a strip of each board half through one point, cut as they lie on the bed, the faces the cut made their own parts, the piece decimated); `docs/js/pauses.js` draws it printed up to each pause, `tests/pauses.test.mjs` holds the cut to print.html's `LR` |
 | `just render` / `animate` / `site` | Blender + ffmpeg | renders, loops (MP4/GIF) and glTF models → `render/`, `docs/` |
-| `just fallbacks` | python | `out/fallback/`: the 3MFs with a three-filament project block in the set's Bambu colors (what the studio starts from) |
+| `just fallbacks` | python | `out/fallback/`: the 3MFs with a three-filament project block in the set's Bambu colors (what the studio starts from), each with its print pauses from the build reports, as custom G-code that drops the bed 50 mm and brings it back to written-out heights (`pause_gcode()`, `tests/test_fallbacks.py`) |
 | `just presets` / `studio-proof` | Bambu Studio CLI | X2D presets flattened from the app's own profiles → `out/x2d/`; the studio's 3MFs sliced against the released ones |
 | `just colours` | uv script | Bambu Studio's color table → `data/bambu-pla.json` (checked in: CI has no Bambu Studio) |
 | `just spelling` / `spelling-check` | python | British spellings to American, in place (then `just art`, `just i18n`) / the gate in `just check` |
@@ -1601,7 +1601,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
   The release's files stay as they are: no new asset. `src/board_scripts.py` (`just board-scripts`) builds the parts by
   board.py's own construction (its functions copied, held equal by `tests/test_board_scripts.py`), meshes them with its
   tolerances, and first builds Mixed the same way and holds each part to the release file's own mesh (`as_released`), so
-  a script's field fits the release's lines exactly; every half's parts fill the 1 mm layer
+  a script's field fits the release's lines exactly; every half's parts fill the face layer (INLAY, 0.6 mm)
   (`face_fills_inlay_layer`), each shipped face is a closed prism of FreeCAD's volume. `tests/facescript.test.mjs`
   swaps each into the real base files and holds each half's face whole. `just studio-proof` slices the board in
   Traditional and in Simplified.

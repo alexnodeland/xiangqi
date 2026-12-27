@@ -1,4 +1,4 @@
-"""The pauses src/fallbacks.py writes into the case test's and the board's files: at each, the bed drops out of the way
+"""The pauses src/fallbacks.py writes into every released file: at each, the bed drops out of the way
 and comes back to a height written out in full, above the layer about to print."""
 
 import importlib.util
@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture(scope="module")
 def fb():
     here = os.getcwd()
-    os.chdir(ROOT)  # it finds the catalogue from the working directory, as `just fallbacks` runs it
+    os.chdir(ROOT)  # it finds the catalog from the working directory, as `just fallbacks` runs it
     try:
         spec = importlib.util.spec_from_file_location("fallbacks", ROOT / "src" / "fallbacks.py")
         mod = importlib.util.module_from_spec(spec)
@@ -59,6 +59,7 @@ def test_the_block_holds_each_pause_as_custom_g_code_one_layer_up(fb):
         assert r.get("extra") == r.get("gcode") == fb.pause_gcode(float(r.get("top_z")))
 
 
-def test_the_case_test_and_the_board_carry_their_pauses(fb):
-    assert {"out/board/xiangqi-case-test.3mf", "out/board/xiangqi-board.3mf"} <= set(fb.PAUSED)
-    assert all(rel in fb.FILES for rel in fb.PAUSED)
+def test_every_file_carries_its_pauses(fb):
+    assert set(fb.PAUSED) == set(fb.FILES), "a file without its pauses seals its pockets empty"
+    for rel, (_, _, layer) in fb.PAUSED.items():
+        assert layer == (0.1 if rel.startswith("out/pieces/") else 0.2), rel

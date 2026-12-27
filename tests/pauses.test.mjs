@@ -68,12 +68,12 @@ test("the piece's cut is the page's: the top's inlays, the disc's pocket, the ma
   open("piece", 0, P.h + M, "nothing over the piece");
 });
 
-test("the board's two strips are the page's: the lid's disc pocket and floor, the other half's magnet pocket and well", () => {
+test("the board's two strips are the page's: the lid's magnet pocket and floor, the other half's magnet pocket and well", () => {
   const { lid, tray } = LR.board;
-  open("lid", 0, (lid.disc[0] + lid.disc[1]) / 2, "inside the disc's pocket");
-  open("lid", lid.disc[2] - M, (lid.disc[0] + lid.disc[1]) / 2, "inside the disc's pocket, by its wall");
-  body("lid", lid.disc[2] + M, (lid.disc[0] + lid.disc[1]) / 2, "body-B", "beside the disc's pocket");
-  solid("lid", 0, (lid.disc[1] + lid.guide[0]) / 2, "the cap over the disc");
+  open("lid", 0, (lid.mag[0] + lid.mag[1]) / 2, "inside the lid magnet's pocket");
+  open("lid", lid.mag[2] - M, (lid.mag[0] + lid.mag[1]) / 2, "inside the lid magnet's pocket, by its wall");
+  body("lid", lid.mag[2] + M, (lid.mag[0] + lid.mag[1]) / 2, "body-B", "beside the lid magnet's pocket");
+  solid("lid", 0, (lid.mag[1] + lid.guide[0]) / 2, "the cap over the lid's magnet");
   open("lid", 0, lid.floor + M, "nothing over the lid's floor");
   solid("lid", 0, LR.board.face / 2, "the face");
   open("tray", 0, (tray.mag[0] + tray.mag[1]) / 2, "inside the magnet's pocket");

@@ -79,9 +79,11 @@ with every part's filament pre-assigned, plus STL and STEP. The details are in *
 
 **🧰 You'll need**
 
-- 81 magnets, 4 × 6 mm: 32 in the pieces, 45 sealed in the board, 4 catches
-- 77 steel discs, 1/2 inch × 1 mm (up to 1.2 mm fits), sold as magnet strike plates: 32 in the pieces, 45 in the board, all from
+- 83 magnets, 4 × 6 mm: 32 in the pieces, 45 sealed in the board, 6 catches
+- 45 thin magnets, 4 × 1.6 mm, sealed 0.6 mm under the lid's points
+- 32 steel discs, 1/2 inch × 1 mm (up to 1.2 mm fits), sold as magnet strike plates, for the pieces:
   [one 250 pack on Amazon](https://www.amazon.com/totalElement-Steel-Discs-Strike-Plates/dp/B091J97J2B). Not 304 stainless, which is barely magnetic.
+- 1 stainless rod, 3 × 200 mm: the hinge pin
 - 4 round rubber bumpers, 8 mm across and 2–2.5 mm thick (e.g. 3M Bumpon SJ5302), for the feet
 - PLA in bronze, off-white and black for the pieces; cream, brown and white for the board
 
@@ -94,10 +96,14 @@ with every part's filament pre-assigned, plus STL and STEP. The details are in *
 **⏸️ Two pauses per print**
 
 - **Pieces:** at **2.6 mm** drop a steel disc into each piece, then at **8.6 mm** a magnet, which snaps onto the disc.
-- **Board:** at **2.4 mm** drop the steel discs into the lid, then at **7.6 mm** the magnets into the storage half.
-- 🧭 **One polarity rule for every magnet:** touch the end that goes in first to a finished piece's underside. If it
-  pulls, drop it in that way. (For the piece coupon's first four, before any piece exists, take them off one stacked
-  column without turning them over.)
+- **Board:** at **2.4 mm** press the thin magnets into the lid, then at **7.6 mm** drop the magnets into the storage
+  half and the catch magnets into both far rims.
+- Every file carries its own pauses. At each one the bed drops 50 mm, so there is room to reach in, and comes back up
+  when you resume.
+- 🧭 **One polarity rule for every magnet under a point:** touch the end that goes in first to a finished piece's
+  underside. If it pulls, drop it in that way. (For the piece coupon's first four, before any piece exists, take them
+  off one stacked column without turning them over.) The catches go in opposite ways in the two halves: turn the stack
+  over between them, so each pair pulls the board shut.
 
 ## 📚 Learn as you play
 

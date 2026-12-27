@@ -46,8 +46,8 @@ const PRINTS = {
     parts: [
       { say: () => t("The board's face, printed first, face down on the bed"), block: "lid", on: "board-field-B__cut", side: -1 },
       // the point's lines at the floor of its open pocket, a quarter of the way out along one arm (the strip runs along
-      // the diagonal, so an arm runs at 45 degrees to it); gone once the disc is in
-      { say: () => t("The point's lines, seen from behind"), block: "lid", at: lr => { const d = lr.board.lid.disc; return [d[2] / 4, d[2] / 4, d[0]]; }, until: "board-disc" },
+      // the diagonal, so an arm runs at 45 degrees to it); gone once the magnet is in
+      { say: () => t("The point's lines, seen from behind"), block: "lid", at: lr => { const d = lr.board.lid.mag; return [d[2] / 4, d[2] / 4, d[0]]; }, until: "board-lid" },
       { say: () => t("The move guide inside the lid"), block: "lid", on: "board-guide__cut", side: 1 },
       // the well's floor, halfway along the part of it the strip holds
       { say: () => t("A piece's well, its character's lineage on the floor"), block: "tray", at: (lr, e) => { const w = lr.board.tray.well; return [(w[2] + e.u[1]) / 2, e.v[1] / 5, w[0]]; } },
@@ -356,7 +356,7 @@ export async function draw(root, { lr, say }) {
     // the metal for each pause, from the page's measures: where it lies, how big, which block, at which pockets
     const pauses = stops.map(s => {
       const M = what === "piece" ? (s.k.endsWith("disc") ? { z: lr.piece.steel, pocket: lr.piece.disc, metal: "steel", block: "piece" } : { z: lr.piece.magnet, pocket: lr.piece.mag, metal: "magnet", block: "piece" })
-        : s.k.endsWith("disc") ? { z: lr.board.lid.steel, pocket: lr.board.lid.disc, metal: "steel", block: "lid" } : { z: lr.board.tray.magnet, pocket: lr.board.tray.mag, metal: "magnet", block: "tray" };
+        : s.k === "board-lid" ? { z: lr.board.lid.magnet, pocket: lr.board.lid.mag, metal: "magnet", block: "lid" } : { z: lr.board.tray.magnet, pocket: lr.board.tray.mag, metal: "magnet", block: "tray" };
       const e = meta[M.block], rr = M.z[2];
       // the block's own pocket, at its point, which the section cuts through
       const at = [[0, 0]];

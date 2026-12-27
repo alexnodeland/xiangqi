@@ -21,7 +21,7 @@
 //   fetch for every reader: kept the first time it is seen, then the copy first.
 "use strict";
 
-const SITE = {"build": "cba14c65fc", "name": "en", "pages": ["play.html", "offline.html"], "offline": "offline.html", "cdn": ["https://cdn.jsdelivr.net/npm/three@0.170.0/"], "others": ["zh-hans/", "zh-hant/", "yue/"],
+const SITE = {"build": "e31890fa2d", "name": "en", "pages": ["play.html", "offline.html"], "offline": "offline.html", "cdn": ["https://cdn.jsdelivr.net/npm/three@0.170.0/"], "others": ["zh-hans/", "zh-hant/", "yue/"],
  "files": [
   ["audio/yue/5148.mp3", "ae4b0418e6", 0],
   ["audio/yue/5148.ogg", "8a2b147f74", 0],
@@ -61,7 +61,7 @@ const SITE = {"build": "cba14c65fc", "name": "en", "pages": ["play.html", "offli
   ["data/move-guide.json", "6ab4b4a6ce", 0],
   ["data/say.json", "ba7e04757e", 0],
   ["data/set.json", "3ad3b5e327", 0],
-  ["data/studio.json", "2bf3f3f188", 0],
+  ["data/studio.json", "36fee88e98", 0],
   ["data/tops-bronze.svg?v=75c82f5d65", "75c82f5d65", 1],
   ["data/tops-modern.svg?v=f2936128b5", "f2936128b5", 1],
   ["data/tops-seal.svg?v=80b6e32ab3", "80b6e32ab3", 1],
@@ -154,9 +154,9 @@ const SITE = {"build": "cba14c65fc", "name": "en", "pages": ["play.html", "offli
   ["models/tops/seal-8c61.json?v=0e05d4f933", "0e05d4f933"],
   ["models/tops/seal-8eca.json?v=7734e179d0", "7734e179d0"],
   ["models/tops/seal-99ac.json?v=de2f1f1d2c", "de2f1f1d2c"],
-  ["models/script/hans-board.json?v=7734cf78a1", "7734cf78a1"],
-  ["models/script/hant-board.json?v=56c8f5e1f0", "56c8f5e1f0"],
-  ["models/script/yue-board.json?v=85979e4494", "85979e4494"]]};
+  ["models/script/hans-board.json?v=7dce1d082c", "7dce1d082c"],
+  ["models/script/hant-board.json?v=7601fb282e", "7601fb282e"],
+  ["models/script/yue-board.json?v=c1864cd953", "c1864cd953"]]};
 
 const NAME = `xq-offline-${SITE.name}-${SITE.build}`;  // this build's cache
 const MINE = `xq-offline-${SITE.name}-`;               // this language's builds' caches, and only theirs

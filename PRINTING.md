@@ -18,8 +18,8 @@ What changed:
   - Half A stores all 32 pieces in wells. Each well floor shows that piece's lineage (oracle → bronze → seal →
     modern).
   - Half B's inside is a picture guide to how every piece moves.
-  - The board's magnets and steel discs are sealed in, out of sight; only the four catch magnets show, flush in
-    the rims.
+  - The board's magnets are sealed in, out of sight: 45 under each half's points and three catch pairs in the far
+    rims. The hinge turns on a 3 mm stainless rod.
   - Rubber bumpers in its feet; every outer edge chamfered.
 - **Weight:** each piece carries its magnet sealed inside, with a 1/2-inch steel disc above it: about 3.5 g a piece,
   against about 2.5 g for the original. The disc also backs the magnet, so it grips the board harder. (Printing the
@@ -38,32 +38,32 @@ What changed:
 
 ### Round 1: no magnets or discs yet
 
-Print `xiangqi-coupon.3mf` (0.2 mm nozzle, about 2.6 h) and `xiangqi-hinge-coupon.3mf` (0.4 mm, under 1 h). Add the
-pauses as for a real print (see Print): at each one the pocket is open, so measure it, then resume and let it seal
+Print `xiangqi-coupon.3mf` (0.2 mm nozzle, about 2.6 h) and `xiangqi-hinge-coupon.3mf` (0.4 mm, under 1 h). They
+pause as for a real print (see Print): at each one the pocket is open, so measure it, then resume and let it seal
 over empty. These pieces are for testing only.
 
 | Check | Expect | If not |
 |---|---|---|
 | Piece disc pocket, at the 2.6 mm pause | 13.2 mm across, 1.3 mm deep | A ½-inch disc (12.7 mm) needs ≥ 12.9 mm: raise `WDISC_D` in `src/pieces.py` |
-| Piece magnet pocket, at the 8.6 mm pause | 4.1 mm across | A 4 mm magnet needs ≥ 4.05 mm: raise `MAG_R` |
-| Board disc pockets (hinge coupon, half B), at 2.4 mm | 13.2 mm across, 1.4 mm deep | Raise `DISC_D` / `DISC_POCKET` in `src/board.py` |
-| Board magnet pockets (hinge coupon, half A), at 7.6 mm | 4.09 mm across, 6.2 mm deep | Raise `MAG_D` / `MAG_POCKET` |
+| Piece magnet pocket, at the 8.6 mm pause | 4.2 mm across | The case test's 4 mm magnets refused 4.09 and went into 4.19 snug: raise `POCKET_R` |
+| Lid magnet pockets (hinge coupon, half B), at 2.4 mm | 4.19 mm across, 1.8 mm deep | Raise `LID_MAG_D` / `LID_MAG_POCKET` in `src/board.py` |
+| Board magnet pockets (hinge coupon, half A), at 7.6 mm | 4.19 mm across, 6.2 mm deep | Raise `MAG_D` / `MAG_POCKET` |
 | Tone marks and pinyin on the rim | Every mark separate and readable | Thin or merged strokes: raise the rim text size, or check the purge between colors |
 | Top glyph, underside saying | Clean edges, no color bleeding into the body | Bleed: raise the flushing volumes in Bambu Studio before touching the CAD |
-| Hinge coupon | Folds a full 180° by hand, without force or clicking, and stops flat when opened | Welded or stiff: raise `KN_GAP` (0.5 mm); doesn't stop flat: check `flat_open_stop` |
+| Hinge coupon, on the 3 mm rod | Folds a full 180° by hand, without force or clicking, and stops flat when opened | Stiff: check the bore with the case test's gauge (`BORE`); welded: raise `KN_GAP` (0.5 mm); doesn't stop flat: check `flat_open_stop` |
 | 九宮 with its readings, and the margin talk (on the full board only) | Readable at arm's length | The characters are already as large as the palace allows; the readings and talk are 3.4 mm (`ROM_EM`, `TALK_FONT` in `src/boardface.py`) |
 
 ### Round 2: with the hardware
 
-Print the piece coupon again with the steel discs and magnets in, and the hinge coupon with its three discs and
-three magnets.
+Print the piece coupon again with the steel discs and magnets in, and the hinge coupon with three thin magnets in
+half B and three magnets in half A.
 
 | Check | Expect | If not |
 |---|---|---|
-| Discs drop in flat at the pause, sticky side down if they have backing | Flush, nothing standing proud | Proud: the pocket is too shallow (`WDISC_T_MAX`, `DISC_POCKET`) |
+| Discs drop in flat at the pause, sticky side down if they have backing | Flush, nothing standing proud | Proud: the pocket is too shallow (`WDISC_T_MAX`) |
 | Magnets drop in and snap onto the disc | Seated, below the next layer | Proud: `MAGNET_L_MAX`, `MAG_POCKET` |
 | A finished piece on a board magnet (hinge coupon, half A) | Holds when the coupon is turned on its side | Weak: thinner skin (`SKIN_A`) or a stronger magnet grade |
-| A piece over a board disc (half B) | Pulled flat onto its point | Weak: the disc is too far down (`SKIN_B`) |
+| A piece over a lid magnet (hinge coupon, half B) | Pulled onto its point, as on half A | Weak: the magnet is too far down (`LID_SKIN`, which can't go under the face layer, `INLAY`) |
 | Weight in the hand | About 3.5 g, against the original's 2.5 g | Feels light: switch the piece plates to solid infill, or add a second disc (see ROADMAP.md) |
 | Polarity | Every magnet goes in the same way round | See Hardware: the first four come off one stacked column |
 
@@ -72,6 +72,12 @@ What has been checked:
 - **Geometry:** every build check passes (`out/*/report.json`), and the board's fold has been swept from 0° to
   180°.
 - **Bambu's importer** reads every part's filament.
+- **The case test** (`out/board/xiangqi-case-test.3mf`, printed 2026-12-26): 4 × 6 mm magnets refused 3.99 and
+  4.09 mm pockets and went into 4.19 snug; a stand-in piece slid about over a 1/2-inch steel disc and held its point
+  over a thin magnet, harder 0.6 mm under the face than 1.0; the rod slid through the 3.4 mm bores; the gauge combs,
+  reprinted, passed it down to 3.2 mm round and gripped it at 3.0 mm across a hexagon's flats.
+- **Pauses:** Bambu Studio's command-line slicer writes each file's pauses where they belong, the bed's drop and
+  return included.
 - **Slicing:** all five files slice on the X2D presets with every filament in use (table below). That's through
   the `out/fallback/` copies, because Bambu Studio's command-line slicer needs a project-settings block. The
   preset-free files in `out/` are meant for the GUI, which is step 1.
@@ -82,8 +88,9 @@ What has been checked:
 |---|---|
 | `out/pieces/xiangqi-coupon.3mf` | **Print first.** 4 real pieces (將 傌 俥 卒) covering every tone mark, the hardest strokes and both text colors. |
 | `out/pieces/xiangqi-pieces-red.3mf`, `-black.3mf` | 16 pieces per plate, every part's filament pre-assigned. |
-| `out/board/xiangqi-hinge-coupon.3mf` | **Print first.** The middle 80 mm of the hinge, both halves, print-in-place. Check that it folds 180° freely. |
-| `out/board/xiangqi-board.3mf` | The folding board, open, face down, hinge printed in place. |
+| `out/board/xiangqi-case-test.3mf` | **Print first.** A small board through the board's own functions: the middle 80 mm of the hinge, three points a side, two wells and a catch, shutting into a box. Its slab's magnet pockets are a fit ladder, its lid the board's own; beside it lie the rod's bore and grip gauges, the board's two hinge ends and two stand-in pieces. |
+| `out/board/xiangqi-hinge-coupon.3mf` | The middle 80 mm of the hinge, both halves, with three of each board pocket. Check that it folds 180° freely on the rod. |
+| `out/board/xiangqi-board.3mf` | The folding board, open, face down, the knuckles printed apart for the rod. |
 | `out/pieces/variants/*.step`, `out/board/board.step` | CAD for further remixing. |
 | `render/*.png` | Previews. |
 | `out/*/report.json` | Every check the build ran. |
@@ -136,23 +143,21 @@ become fast nozzle swaps.
 - **Board:**
   - Print at 0.2 mm layers, face down and open, about 225 × 246 mm.
   - It sits at x 26–251 mm, inside the X2D's two-nozzle zone (x ≥ 20.5).
-  - Only the first 1 mm (the face) and the 0.4 mm lineage layer on half A's tray floor change color.
+  - Only the first 0.6 mm (the face) and the 0.4 mm lineage layer on half A's tray floor change color.
   - The hinge works the way Josh-3D's case hinge does: short 45° cone pins in cone sockets, which need no
     support, with 0.45 mm clearance and 0.5 mm between knuckles. The halves are 0.4 mm apart where closest.
     This exact hinge is new and unprinted, so the hinge coupon comes first.
 - **Closed:** the case is 16.0 mm thick plus the hinge spine.
 - **Stored pieces:** each stands in a Ø22 × 4.8 mm well with 0.3 mm of clearance and 0.8 mm of headroom under the
   lid.
-- **Print pauses:** the case test's and the board's files carry their own. At each one the bed drops 50 mm, so there is
-  room to reach in, and comes back up when you resume. Each shows in Bambu Studio's preview as a custom G-code on the
-  layer slider. The pieces' pauses you add yourself: right-click the layer slider and choose Add pause. The pause runs
-  *before* the layer you pick prints. A pause added that way doesn't move the bed.
-  - **Pieces, at 2.6 mm:** pick the first layer above 2.6 mm (2.7 mm at 0.1 mm layers). Drop a steel disc flat into
-    each piece's wide pocket.
-  - **Pieces, at 8.6 mm:** pick 8.7 mm. Drop a magnet down each piece's narrow pocket; it snaps onto the disc, so it
-    needs no glue.
-  - **Board, at 2.4 mm** (in the file, before the 2.6 mm layer): press the 45 thin magnets (4 × 1.6 mm) into half B's
-    pockets.
+- **Print pauses:** every file carries its own. At each one the bed drops 50 mm, so there is room to reach in, and
+  comes back up when you resume. Each shows in Bambu Studio's preview as a custom G-code on the layer slider, on the
+  first layer above its height at the file's layer height (0.10 mm for the pieces, 0.20 for the board's files). At
+  another layer height, move each one to the first layer above its height.
+  - **Pieces, at 2.6 mm** (before the 2.7 mm layer): drop a steel disc flat into each piece's wide pocket.
+  - **Pieces, at 8.6 mm** (before the 8.7 mm layer): drop a magnet down each piece's narrow pocket; it snaps onto the
+    disc, so it needs no glue.
+  - **Board, at 2.4 mm** (before the 2.6 mm layer): press the 45 thin magnets (4 × 1.6 mm) into half B's pockets.
   - **Board, at 7.6 mm** (before the 7.8 mm layer): press the 45 board magnets into half A's pockets, and the six catch
     magnets into the far rims.
   - **Polarity:** see Hardware below. Once a magnet is printed over, its polarity is fixed.
@@ -163,23 +168,24 @@ become fast nozzle swaps.
   closed, the feet nest in the other half's recesses, bumpers and all, and line the halves up.
 - **Edges:** every outer edge of the case has a 0.8 mm chamfer; the river seam stays square.
 - **Grip:** the board magnets sit 1.4 mm under the face (the original's were 2.0 mm), so pieces grip a little
-  harder than on Josh-3D's board. The steel discs in half B sit 1.0 mm under.
+  harder than on Josh-3D's board. Half B's thin magnets sit 0.6 mm under, right below the face layer.
 
 ## Hardware
 
 | Qty | Part | Where |
 |---|---|---|
 | 32 | 4 × 6 mm magnets | pieces, sealed in at a print pause on top of the steel disc |
-| 32 | 1/2-inch steel discs, the same as below | pieces, sealed in at a print pause: weight, and a backing plate for the magnet |
+| 32 | 1/2-inch (12.7 mm) steel discs 1 mm thick (up to 1.2 mm fits: measure other discs before printing), sold as magnet strike plates (e.g. [totalElement, 250 pack](https://www.amazon.com/totalElement-Steel-Discs-Strike-Plates/dp/B091J97J2B)). 3/8-inch or 10 mm discs fit too. Plain or adhesive-backed; mild steel or 430 stainless, not 304, which is barely magnetic | pieces, sealed in at a print pause: weight, and a backing plate for the magnet |
 | 45 | 4 × 6 mm magnets | half A, under the points, sealed in at a print pause |
-| 4 | 4 × 6 mm magnets | catch magnets, two per half at the far edge |
-| 45 | 1/2-inch (12.7 mm) steel discs 1 mm thick (the pieces take up to 1.2 mm, the board 1.4 mm: measure other discs before printing), sold as magnet strike plates (e.g. [totalElement, 250 pack](https://www.amazon.com/totalElement-Steel-Discs-Strike-Plates/dp/B091J97J2B)). 3/8-inch or 10 mm discs fit too. Plain or adhesive-backed; mild steel or 430 stainless, not 304, which is barely magnetic | half B, under the points, sealed in at a print pause (magnets there would repel half A's when closed). With the pieces' 32 that's 77 discs: one 250 pack |
+| 45 | 4 × 1.6 mm magnets | half B, 0.6 mm under the points, sealed in at a print pause |
+| 6 | 4 × 6 mm magnets | catch magnets, three in each half's far rim, sealed in at the 7.6 mm pause |
+| 1 | 3 mm stainless rod, 200 mm | the hinge pin: it slides in from the board's +x edge and its far end taps into a hexagonal hole |
 | 4 | Round rubber bumpers, 8 mm across, 2-2.5 mm thick (e.g. 3M Bumpon SJ5302) | one in each foot's seat |
 
 **Polarity:**
 
-One rule covers every magnet, in the pieces and in the board: **touch the end that goes in first to a finished
-piece's underside. If it pulls, drop it in that way.** It works for both prints:
+One rule covers every magnet under a point, in the pieces and in both halves of the board: **touch the end that goes
+in first to a finished piece's underside. If it pulls, drop it in that way.** It works for both prints:
 
 - **Board** (printed face down): a magnet's lower end ends up under the playing face, so it has to pull a piece's
   underside.
@@ -187,8 +193,11 @@ piece's underside. If it pulls, drop it in that way.** It works for both prints:
   reference's underside leaves the reference's own pole at the new piece's underside.
 - **The very first four** (the piece coupon, before any finished piece exists): stack them into one column and take
   each off the top without turning it over. From then on, a coupon piece is the reference.
-- **Catch magnets:** they sit in open pockets after printing. Put the half-A ones in first, then hold each half-B
-  magnet against its partner to find the right face, and glue them.
+- **Shut,** half A's and half B's magnets face each other pole to pole and push the halves apart; the catches hold
+  it shut against that.
+- **Catch magnets** go in opposite ways in the two halves, because the rims meet face to face: drop one half's three
+  as a stack hands them over, then turn the stack over for the other half's three. Each pair then pulls the board
+  shut. They seal in at the 7.6 mm pause, with half A's magnets.
 
 
 ## The move guide (inside the lid)

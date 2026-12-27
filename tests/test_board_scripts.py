@@ -12,6 +12,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 DATA = json.loads((ROOT / "data" / "set.json").read_text(encoding="utf-8"))
 SCRIPTS = ["hans", "hant", "yue"]
+BOARD_SRC = (ROOT / "src" / "board.py").read_text(encoding="utf-8")
+T, INLAY = (float(re.search(r"^%s = ([\d.]+)" % k, BOARD_SRC, re.M).group(1)) for k in ("T", "INLAY"))  # the face layer
 
 
 def functions(path):
@@ -32,9 +34,15 @@ def test_the_construction_is_board_py_s():
                  "brown = field.cut(lines)", "CROP = blk(-40, 40, -COUPON_Y, COUPON_Y, -R_K - 1, T + 1)"):
         assert line in src, line
     board_src = (ROOT / "src" / "board.py").read_text(encoding="utf-8")
-    assert 'field = blk(-FX, FX, s * SEAM, s * FY, T - INLAY, T).cut(EDGE_CUT[which])' in board_src
-    assert "crop = blk(-40, 40, -COUPON_Y, COUPON_Y, -R_K - 1, T + 1)" in board_src
-    assert "COUPON_Y = math.ceil(RANKS[0] + DISC_D / 2 + 1.5)" in board_src
+    # board.py cuts the board and its case test from one spec: for the board (bx = BX, by = BY) its face box is the
+    # field above, FX and FY being inside BX and BY
+    for line in ("box = blk(-min(FX, bx), min(FX, bx), s * SEAM, s * min(FY, by), T - INLAY, T)",
+                 "field = box.cut(EDGE_CUT[which])", "crop = blk(-40, 40, -COUPON_Y, COUPON_Y, -R_K - 1, T + 1)"):
+        assert line in board_src, line
+    (bx, by), (fx, fy) = (map(float, re.search(r"^%s = ([\d.]+), ([\d.]+)" % k, board_src, re.M).groups())
+                          for k in ("BX, BY", "FX, FY"))
+    assert fx <= bx and fy <= by
+    assert not re.search(r"^COUPON_Y\s*=", src, re.M), "board_scripts.py reads COUPON_Y from board.py, not its own"
 
 
 def said(script, row):
@@ -103,7 +111,7 @@ def test_shipped_meshes(script):
                         ("hinge", ["%s %s" % (f, h) for h in "AB" for f in ("field", "river")])):
         path = ROOT / "docs" / "models" / "script" / ("%s-%s.json" % (script, kind))
         data = json.loads(path.read_text(encoding="utf-8"))
-        assert data["script"] == script and data["what"] == kind and data["z_mm"] == [7.0, 8.0]
+        assert data["script"] == script and data["what"] == kind and data["z_mm"] == [round(T - INLAY, 3), T]
         assert sorted(data["parts"]) == sorted(names)
         for name, part in data["parts"].items():
             p = list(part["p"])
@@ -117,8 +125,8 @@ def test_shipped_meshes(script):
             xs, ys = p[0::2], p[1::2]
             assert -105000 <= min(xs) and max(xs) <= 105000, name
             assert (max(ys) <= -200 or min(ys) >= 200) and max(abs(y) for y in ys) <= 115500, name
-            # the face's area (each triangle counter-clockwise, up) times the layer is the part's volume
+            # the face's area (each triangle counter-clockwise, up) times the face layer is the part's volume
             area = sum(((xs[b] - xs[a]) * (ys[c] - ys[a]) - (ys[b] - ys[a]) * (xs[c] - xs[a])) / 2
                        for a, b, c in zip(t[0::3], t[1::3], t[2::3])) / 1e6
-            assert area * 1.0 == pytest.approx(part["volume_mm3"], rel=0.002, abs=0.02), name
+            assert area * INLAY == pytest.approx(part["volume_mm3"], rel=0.002, abs=0.02), name
     assert set(STUDIO["scripts"]["ids"]) == {"mixed", *SCRIPTS}

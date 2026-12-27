@@ -111,12 +111,13 @@ const node = (name, geometry, children = []) => ({ name, isMesh: !!geometry, geo
   traverse(fn) { fn(this); for (const c of this.children) c.traverse(fn); } });
 
 test("the 3D boards draw each script's field with its wall along the river, where the half's face meets the fold", () => {
+  const INLAY = +read("src/board.py").match(/^INLAY = ([\d.]+)/m)[1];  // the face layer's depth
   for (const s of SCRIPTS.slice(1)) {
     const file = json(`docs/models/script/${s}-board.json`);
     for (const h of ["A", "B"]) {
       const mesh = partMesh(file, `field ${h}`), wall = riverWall(mesh, file.parts[`field ${h}`].t.length), P = mesh.positions;
       assert.ok(wall.length > 0 && wall.length % 3 === 0, `${s} ${h}`);
-      // all at the fold's edge (y = -0.2 for half A, 0.2 for half B), 1 mm tall, the whole 210 mm across: 210 mm2
+      // all at the fold's edge (y = -0.2 for half A, 0.2 for half B), the face layer tall, the whole 210 mm across
       let area = 0;
       for (let k = 0; k < wall.length; k += 3) {
         const [a, b, c] = [wall[k], wall[k + 1], wall[k + 2]].map(v => [P[3 * v], P[3 * v + 1], P[3 * v + 2]]);
@@ -124,7 +125,7 @@ test("the 3D boards draw each script's field with its wall along the river, wher
         const u = [b[0] - a[0], b[2] - a[2]], v = [c[0] - a[0], c[2] - a[2]];
         area += Math.abs(u[0] * v[1] - u[1] * v[0]) / 2;
       }
-      assert.ok(Math.abs(area - 210) < 0.5, `${s} ${h}: ${area.toFixed(2)} mm2 of wall`);
+      assert.ok(Math.abs(area - 210 * INLAY) < 0.5, `${s} ${h}: ${area.toFixed(2)} mm2 of wall`);
     }
   }
   assert.match(read("docs/js/script3d.js"), /concat\(name\.startsWith\("field"\) \? riverWall\(mesh, n\) : \[\]\)/);

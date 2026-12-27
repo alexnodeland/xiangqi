@@ -21,7 +21,7 @@
 //   fetch for every reader: kept the first time it is seen, then the copy first.
 "use strict";
 
-const SITE = {"build": "e0f75ba806", "name": "yue", "pages": ["play.html", "offline.html"], "offline": "offline.html", "cdn": ["https://cdn.jsdelivr.net/npm/three@0.170.0/"], "others": [],
+const SITE = {"build": "f2da14608d", "name": "yue", "pages": ["play.html", "offline.html"], "offline": "offline.html", "cdn": ["https://cdn.jsdelivr.net/npm/three@0.170.0/"], "others": [],
  "files": [
   ["../audio/yue/5148.mp3", "ae4b0418e6", 0],
   ["../audio/yue/5148.ogg", "8a2b147f74", 0],
@@ -61,7 +61,7 @@ const SITE = {"build": "e0f75ba806", "name": "yue", "pages": ["play.html", "offl
   ["../data/move-guide.json", "6ab4b4a6ce", 0],
   ["../data/say.json", "ba7e04757e", 0],
   ["../data/set.json", "3ad3b5e327", 0],
-  ["../data/studio.json", "2bf3f3f188", 0],
+  ["../data/studio.json", "36fee88e98", 0],
   ["../data/tops-bronze.svg?v=75c82f5d65", "75c82f5d65", 1],
   ["../data/tops-modern.svg?v=f2936128b5", "f2936128b5", 1],
   ["../data/tops-seal.svg?v=80b6e32ab3", "80b6e32ab3", 1],
@@ -70,12 +70,12 @@ const SITE = {"build": "e0f75ba806", "name": "yue", "pages": ["play.html", "offl
   ["../fonts/first/play-kai-yue-700.woff2?v=41ca8dffaa", "41ca8dffaa", 1],
   ["../fonts/kai-latin-400.woff2?v=ea40620209", "ea40620209", 1],
   ["../fonts/kai-latin-700.woff2?v=ccf423655a", "ccf423655a", 1],
-  ["../fonts/kai-yue-400.woff2?v=5b505127be", "5b505127be", 1],
-  ["../fonts/kai-yue-700.woff2?v=d1037f5e69", "d1037f5e69", 1],
+  ["../fonts/kai-yue-400.woff2?v=f72dee11dc", "f72dee11dc", 1],
+  ["../fonts/kai-yue-700.woff2?v=1a9b33f232", "1a9b33f232", 1],
   ["../fonts/sans-latin-400.woff2?v=e40493c5e0", "e40493c5e0", 1],
   ["../fonts/sans-latin-400i.woff2?v=09010d9a72", "09010d9a72", 1],
   ["../fonts/sans-latin-700.woff2?v=856a543dfe", "856a543dfe", 1],
-  ["../fonts/yue.css?v=989afc9956", "989afc9956", 1],
+  ["../fonts/yue.css?v=a0db92c1ba", "a0db92c1ba", 1],
   ["../img/apple-touch-icon.png", "734f28816e", 0],
   ["../img/icon-192.png", "e561c6bb62", 0],
   ["../img/icon-48.png", "5963751e09", 0],
@@ -108,8 +108,8 @@ const SITE = {"build": "e0f75ba806", "name": "yue", "pages": ["play.html", "offl
   ["../vendor/xqwlight-6221733/book.js", "877e8c7d5a", 1],
   ["../vendor/xqwlight-6221733/position.js", "4075706c7a", 1],
   ["../vendor/xqwlight-6221733/search.js", "86f24a539f", 1],
-  ["offline.html", "68cae3eda3", 0],
-  ["play.html", "9090de9a4b", 0],
+  ["offline.html", "ddfad9056d", 0],
+  ["play.html", "a5d5058999", 0],
   ["play.webmanifest", "0182cebc91", 0]],
  "runtime": [
   ["../models/board.glb", "3de5f84f1b"],
@@ -156,9 +156,9 @@ const SITE = {"build": "e0f75ba806", "name": "yue", "pages": ["play.html", "offl
   ["../models/tops/seal-8c61.json?v=0e05d4f933", "0e05d4f933"],
   ["../models/tops/seal-8eca.json?v=7734e179d0", "7734e179d0"],
   ["../models/tops/seal-99ac.json?v=de2f1f1d2c", "de2f1f1d2c"],
-  ["../models/script/hans-board.json?v=7734cf78a1", "7734cf78a1"],
-  ["../models/script/hant-board.json?v=56c8f5e1f0", "56c8f5e1f0"],
-  ["../models/script/yue-board.json?v=85979e4494", "85979e4494"]]};
+  ["../models/script/hans-board.json?v=7dce1d082c", "7dce1d082c"],
+  ["../models/script/hant-board.json?v=7601fb282e", "7601fb282e"],
+  ["../models/script/yue-board.json?v=c1864cd953", "c1864cd953"]]};
 
 const NAME = `xq-offline-${SITE.name}-${SITE.build}`;  // this build's cache
 const MINE = `xq-offline-${SITE.name}-`;               // this language's builds' caches, and only theirs

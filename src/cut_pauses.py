@@ -10,8 +10,8 @@ half section is drawn. A block is in its own frame: u along the section, v behin
 
 - the piece: the red chariot through its axis (u = x, v = y), its parts decimated (the drawing is a few hundred pixels
   wide: 40k triangles of half a piece came to about 8k with no difference a reader can see);
-- the lid (half B): a strip along the diagonal through the point (-46, 57.5), its disc pocket at u = 0, as print.html's
-  LR.board.lid cuts it;
+- the lid (half B): a strip along the diagonal through the point (-46, 57.5), its magnet pocket at u = 0, as
+  build-pauses.html's LR.board.lid cuts it;
 - the other half (half A): the same strip through the point (-46, -34.5), its magnet pocket at u = 0 and the well whose
   cell lies on that diagonal from u = 5.26, as LR.board.tray cuts it.
 

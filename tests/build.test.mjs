@@ -20,7 +20,7 @@ const VIEWER = inline(CASE), BUILDJS = read("docs/js/build.js");
 
 /** The numeric constants a FreeCAD script assigns at its top level (NAME = expr, or A, B = x, y), evaluated in order. */
 function constants(file) {
-  const scope = { math: Math };
+  const scope = { math: Math, round: (x, n = 0) => +x.toFixed(n) };  // Python's round(x, n), for these values
   for (const line of read(file).split("\n")) {
     const m = line.match(/^([A-Z_][A-Z0-9_]*(?:, [A-Z_][A-Z0-9_]*)*) = ([^#]+?)\s*(?:#.*)?$/);
     if (!m) continue;
@@ -46,7 +46,7 @@ test("the pauses' measures are a piece as src/pieces.py makes it, printed top do
   near(LR.piece.disc[0], z(P.WDISC_CEIL), "the disc pocket's floor"); near(LR.piece.disc[1], z(P.WDISC_FLOOR), "its mouth");
   near(LR.piece.disc[2], P.WDISC_D / 2, "its radius");
   near(LR.piece.mag[0], z(P.WDISC_FLOOR), "the magnet pocket"); near(LR.piece.mag[1], z(P.Z0 + P.BOTTOM_CAP), "its mouth");
-  near(LR.piece.mag[2], P.MAG_R, "its radius");
+  near(LR.piece.mag[2], P.POCKET_R, "its radius");
   // a 1/2-inch disc about 1 mm thick on its pocket's floor; a 4 x 6 magnet snapped onto it
   near(LR.piece.steel[0], LR.piece.disc[0], "the disc"); near(LR.piece.steel[2], 12.7 / 2, "the disc's radius");
   near(LR.piece.magnet[0], LR.piece.steel[1], "the magnet on the disc"); near(LR.piece.magnet[1] - LR.piece.magnet[0], 6, "the magnet's length");
@@ -55,9 +55,11 @@ test("the pauses' measures are a piece as src/pieces.py makes it, printed top do
 
 test("the pauses' measures are the board's two halves as src/board.py makes them, printed face down", () => {
   const { lid, tray } = LR.board;
-  near(LR.board.h, B.T, "a half's thickness");
-  near(lid.disc[0], B.SKIN_B, "the lid's skin over a disc"); near(lid.disc[1], B.SKIN_B + B.DISC_POCKET, "the disc pocket's mouth");
-  near(lid.disc[2], B.DISC_D / 2, "its radius");
+  near(LR.board.h, B.T, "a half's thickness"); near(LR.board.face, B.INLAY, "the face layer");
+  near(lid.mag[0], B.LID_SKIN, "the lid's skin over a magnet"); near(lid.mag[1], B.LID_SKIN + B.LID_MAG_POCKET, "the lid pocket's mouth");
+  near(lid.mag[2], B.LID_MAG_D / 2, "its radius");
+  near(lid.magnet[0], lid.mag[0], "the lid's magnet on its pocket's floor"); near(lid.magnet[1] - lid.magnet[0], B.LID_MAG_L, "its length");
+  assert.ok(lid.mag[0] >= LR.board.face - 1e-9, "the lid's magnets sit under the face layer, which stays whole");
   near(lid.floor, B.FLOOR_B, "the lid's floor"); near(lid.guide[1] - lid.guide[0], B.GUIDE_T, "the move guide's inlay");
   near(tray.mag[0], B.SKIN_A, "the skin over a board magnet"); near(tray.mag[1], B.SKIN_A + B.MAG_POCKET, "the magnet pocket's mouth");
   near(tray.mag[2], B.MAG_D / 2, "its radius");
@@ -68,7 +70,7 @@ test("the pauses' measures are the board's two halves as src/board.py makes them
 
 test("every pause the page names is a height the builds pause at", () => {
   const piece = [P.Z1 - P.WDISC_FLOOR, P.Z1 - (P.Z0 + P.BOTTOM_CAP)].map(v => +v.toFixed(2));
-  const board = [B.SKIN_B + B.DISC_POCKET, B.SKIN_A + B.MAG_POCKET].map(v => +v.toFixed(2));
+  const board = [B.LID_SKIN + B.LID_MAG_POCKET, B.SKIN_A + B.MAG_POCKET].map(v => +v.toFixed(2));
   assert.deepEqual(piece, [2.6, 8.6]); assert.deepEqual(board, [2.4, 7.6]);
   const said = [...PAUSES.matchAll(/<li data-what="(piece|board)" data-k="[a-z-]+" data-h="([\d.]+)"><b class="t">([\d.]+) mm<\/b>/g)];
   assert.deepEqual(said.filter(m => m[1] === "piece").map(m => +m[2]), piece);
@@ -82,11 +84,20 @@ test("every pause the page names is a height the builds pause at", () => {
 });
 
 test("the kit's counts are the board's hardware", () => {
-  const hw = Object.fromEntries([...read("src/board.py").matchAll(/"([a-z][^"]*)": (\d+)/g)].map(m => [m[1], +m[2]]));
+  const src = read("src/board.py");
+  // the hardware board.py reports: numbers as written, and the counts it derives (a half's 45 points: nine files by
+  // five ranks; a catch pair at each of CATCH_X)
+  const derived = { 'len(BOARD["pts"])': 9 * 5, "2 * len(CATCH_X)": 2 * src.match(/^CATCH_X = \[([^\]]*)\]/m)[1].split(",").length };
+  const at = src.indexOf('"hardware": {') + '"hardware": {'.length, block = src.slice(at, src.indexOf("}", at));
+  const hw = Object.fromEntries([...block.matchAll(/"([a-z][^"]*)": ([^,}\n]+)/g)].map(m => [m[1], m[2].trim() in derived ? derived[m[2].trim()] : +m[2]]));
   const n = cls => +HTML.match(new RegExp(`<li class="${cls}">[\\s\\S]*?<p class="k-n">(\\d+)</p>`))[1];
-  assert.equal(n("k-mag"), hw["board magnets 4x6 (half A, sealed)"] + hw["catch magnets 4x6"] + hw["piece magnets 4x6"]);
-  assert.equal(n("k-disc"), Object.entries(hw).find(([k]) => k.startsWith("steel discs"))[1] + hw["piece magnets 4x6"]);
-  assert.equal(n("k-bump"), hw["rubber bumpers 8 mm x 2-2.5 mm (feet)"]);
+  const of = start => Object.entries(hw).find(([k]) => k.startsWith(start))[1];
+  assert.equal(n("k-mag"), of("board magnets 4x6") + of("catch magnets 4x6") + of("piece magnets 4x6"));
+  assert.equal(n("k-thin"), of("lid magnets 4 x 1.6"));
+  assert.equal(n("k-disc"), of("piece steel discs"));
+  assert.equal(n("k-rod"), of("hinge pin"));
+  assert.equal(n("k-bump"), of("rubber bumpers"));
+  assert.ok(Object.values(hw).every(Number.isInteger) && Object.keys(hw).length === 7, "every piece of hardware counted");
 });
 
 test("the spools are the release's filaments: the studio's first theme, in Bambu's catalog", () => {
