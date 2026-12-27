@@ -156,7 +156,10 @@ become fast nozzle swaps.
   first layer above its height at the file's layer height (0.10 mm for the pieces, 0.20 for the board's files).
   Before printing, check that the slider shows both. At another layer height, or if one is missing, add a pause on
   the first layer above its height (right-click the slider there, then Add pause).
-  - **Pieces, at 2.6 mm** (before the 2.7 mm layer): drop a steel disc flat into each piece's wide pocket.
+  - **Pieces, at 2.6 mm** (before the 2.7 mm layer): drop a steel disc flat into each piece's wide pocket. The
+    layers that close it leave a slot, then a square, before the round magnet pocket: each line over the disc is
+    held at both ends. (A straight-cut pocket printed its edge in mid-air over the disc, and the lines that ran into
+    it tore away.)
   - **Pieces, at 8.6 mm** (before the 8.7 mm layer): drop a magnet down each piece's narrow pocket; it snaps onto the
     disc, so it needs no glue.
   - **Board, at 2.4 mm** (before the 2.6 mm layer): press the 45 thin magnets (4 × 1.6 mm) into half B's pockets.

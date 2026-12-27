@@ -133,8 +133,43 @@ WDISC_FLOOR = WDISC_CEIL - WDISC_T_MAX - 0.1
 POCKET_R = 2.1
 mag_pocket = Part.makeCylinder(POCKET_R, WDISC_FLOOR - (Z0 + BOTTOM_CAP) + 0.01, V(0, 0, Z0 + BOTTOM_CAP))
 disc_pocket = Part.makeCylinder(WDISC_D / 2, WDISC_CEIL - WDISC_FLOOR, V(0, 0, WDISC_FLOOR))
-BODY = OUTER.cut(mag_pocket.fuse(disc_pocket)).cut(recess)
+# In print the disc pocket is a counterbore: the magnet's narrower pocket goes on from the middle of its ceiling. Cut
+# straight, the first layer over the disc printed the magnet pocket's edge as a ring in mid-air 0.3 mm above the steel,
+# and every bridge line that ran into it ended there and tore away: on the first red plate (2026-12-27, 0.10 mm layers)
+# each disc showed through a hole-wide strip and the torn lines strung across the plate. So the pocket opens in steps,
+# each line in them held at both ends: first a slot right across the disc pocket (the two sides bridge along it, from
+# rim to rim), then a square (its two short sides bridge across the slot), then the round pocket (it only overhangs
+# the square's corners). Each step is 0.2 mm, whole layers at 0.10 and 0.20, and wider than the round pocket by
+# BRIDGE_MARGIN a side, so a bridged edge that sags or blobs can't catch the magnet a layer above the disc: there it
+# would stand proud of the 8.6 mm pause and meet the nozzle.
+BRIDGE_STEP, BRIDGE_MARGIN = 0.2, 0.2
+BRIDGE_W = 2 * (POCKET_R + BRIDGE_MARGIN)
+slot = Part.makeBox(BRIDGE_W, WDISC_D, BRIDGE_STEP + 0.01, V(-BRIDGE_W / 2, -WDISC_D / 2, WDISC_FLOOR - BRIDGE_STEP)
+                    ).common(Part.makeCylinder(WDISC_D / 2, 1, V(0, 0, WDISC_FLOOR - 0.5)))
+square = Part.makeBox(BRIDGE_W, BRIDGE_W, BRIDGE_STEP + 0.01,
+                      V(-BRIDGE_W / 2, -BRIDGE_W / 2, WDISC_FLOOR - 2 * BRIDGE_STEP))
+BODY = OUTER.cut(mag_pocket.fuse(disc_pocket).fuse(slot).fuse(square)).cut(recess)
 check("body_valid", BODY.isValid() and len(BODY.Solids) == 1)
+
+
+def open_at(z):
+    """The body's open area inside the disc pocket's footprint at height z (a thin slab's missing volume)."""
+    slab = Part.makeCylinder(WDISC_D / 2, 0.01, V(0, 0, z - 0.005))
+    return (slab.Volume - slab.common(BODY).Volume) / 0.01
+
+
+chord = 2 * math.sqrt((WDISC_D / 2) ** 2 - (BRIDGE_W / 2) ** 2)  # the slot's length along its edges, rim to rim
+steps = [open_at(WDISC_FLOOR - (k + 0.5) * BRIDGE_STEP) for k in range(3)]
+slot_area = slot.Volume / (BRIDGE_STEP + 0.01)
+check("disc_pocket_bridges_held_both_ends",
+      abs(steps[0] - slot_area) < 0.05 and slot.BoundBox.YLength > chord - 1e-6
+      and abs(steps[1] - BRIDGE_W ** 2) < 0.05 and abs(steps[2] - math.pi * POCKET_R ** 2) < 0.05
+      and abs(BRIDGE_STEP / 0.2 - round(BRIDGE_STEP / 0.2)) < 1e-9
+      and Part.makeCylinder(POCKET_R - 0.01, WDISC_CEIL - (Z0 + BOTTOM_CAP) - 0.002,
+                            V(0, 0, Z0 + BOTTOM_CAP + 0.001)).common(BODY).Volume < 1e-6,
+      "over the disc, a %.1f mm slot rim to rim (%.1f mm2 open), then a %.1f mm square (%.1f), then the %.1f mm round "
+      "pocket (%.1f), each %.1f mm; a magnet drops straight to the disc"
+      % (BRIDGE_W, steps[0], BRIDGE_W, steps[1], 2 * POCKET_R, steps[2], BRIDGE_STEP))
 PIECE_PAUSES = {"steel discs": round(Z1 - WDISC_FLOOR, 2), "magnets": round(Z1 - (Z0 + BOTTOM_CAP), 2)}  # print z
 PIECE_LAYER = 0.1  # the pieces print at 0.10 mm layers on the 0.2 mm nozzles (PRINTING.md): their files pause on it
 # The case test's stand-in (src/board.py lays two on its plate): the piece's own outside, plain, in one filament
