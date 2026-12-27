@@ -21,7 +21,7 @@
 //   fetch for every reader: kept the first time it is seen, then the copy first.
 "use strict";
 
-const SITE = {"build": "58f9352813", "name": "zh-hant", "pages": ["play.html", "offline.html"], "offline": "offline.html", "cdn": ["https://cdn.jsdelivr.net/npm/three@0.170.0/"], "others": [],
+const SITE = {"build": "e1812b1d49", "name": "zh-hant", "pages": ["play.html", "offline.html"], "offline": "offline.html", "cdn": ["https://cdn.jsdelivr.net/npm/three@0.170.0/"], "others": [],
  "files": [
   ["../audio/yue/5148.mp3", "ae4b0418e6", 0],
   ["../audio/yue/5148.ogg", "8a2b147f74", 0],
@@ -108,8 +108,8 @@ const SITE = {"build": "58f9352813", "name": "zh-hant", "pages": ["play.html", "
   ["../vendor/xqwlight-6221733/book.js", "877e8c7d5a", 1],
   ["../vendor/xqwlight-6221733/position.js", "4075706c7a", 1],
   ["../vendor/xqwlight-6221733/search.js", "86f24a539f", 1],
-  ["offline.html", "0a80a7afcb", 0],
-  ["play.html", "3dcc5bf86a", 0],
+  ["offline.html", "41c064a6f8", 0],
+  ["play.html", "4b75f0f032", 0],
   ["play.webmanifest", "99d4236c66", 0]],
  "runtime": [
   ["../models/board.glb", "3de5f84f1b"],

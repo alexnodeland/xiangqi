@@ -102,7 +102,7 @@ What has been checked:
 - **Pieces: a matched pair of 0.2 mm hotends.** Every stroke is at least 0.25 mm, so tone marks, top glyphs and
   coin characters keep their detail. Bambu Studio's X2D 0.2 presets assume both nozzles are 0.2.
 - **Board: the 0.4 mm pair.** Its artwork is designed to 0.4 rules (strokes 0.5 mm, gaps 0.3 mm), which keeps it
-  a ~9 h print.
+  a ~8.5 h print.
 
 **Mapping on your X2D** (AMS on the left nozzle, one spool on the right):
 
@@ -120,17 +120,18 @@ Red's pieces are the white-topped ones; red moves first. Put a real red in slot 
 
 ## Print
 
-Bambu Studio's command-line slicer (2.9) on the X2D system presets, PLA Basic in three slots: the pieces on a
-pair of 0.2 mm hotends at 0.10 mm layers, the board on 0.4 mm at 0.20 mm. Every file slices, every part lands on
-its filament, and the weights include purge.
+Bambu Studio's command-line slicer (02.09.02.65) on the X2D system presets, PLA Basic in three slots: the pieces on
+a pair of 0.2 mm hotends at 0.10 mm layers, the board on 0.4 mm at 0.20 mm. Every file slices onto one plate, every
+part lands on its filament, each stops at its two pauses, and the weights include purge. Times are the model printing
+time.
 
 | File | Nozzle | Layers | Time | Filament (slots 1 / 2 / 3) | Filament changes |
 |---|---|---|---|---|---|
-| piece coupon (4) | 0.2 | 0.10 mm | ~2.6 h | 13 / 19 / 1 g | 69 (both sides on one plate) |
-| red plate (16) | 0.2 | 0.10 mm | ~9.0 h | 28 / 6 / 2 g | 9 |
-| black plate (16) | 0.2 | 0.10 mm | ~8.9 h | 26 / 3 / 6 g | 9 |
-| hinge coupon | 0.4 | 0.20 mm | ~0.8 h | 9 / 3 / 1 g | 1 |
-| board | 0.4 | 0.20 mm | ~9.3 h | 134 / 43 / 9 g | 5 |
+| piece coupon (4) | 0.2 | 0.10 mm | ~2.6 h | 14 / 21 / 1 g | 69 (both sides on one plate) |
+| red plate (16) | 0.2 | 0.10 mm | ~9.2 h | 28 / 6 / 2 g | 9 |
+| black plate (16) | 0.2 | 0.10 mm | ~8.9 h | 26 / 3 / 5 g | 9 |
+| hinge coupon | 0.4 | 0.20 mm | ~0.7 h | 11 / 2 / 0.3 g | 1 |
+| board | 0.4 | 0.20 mm | ~8.5 h | 143 / 34 / 6 g | 3 |
 
 The CLI put every filament on one nozzle. Assign them across both nozzles in the GUI and the coupon's changes
 become fast nozzle swaps.

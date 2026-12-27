@@ -21,7 +21,7 @@
 //   fetch for every reader: kept the first time it is seen, then the copy first.
 "use strict";
 
-const SITE = {"build": "f2da14608d", "name": "yue", "pages": ["play.html", "offline.html"], "offline": "offline.html", "cdn": ["https://cdn.jsdelivr.net/npm/three@0.170.0/"], "others": [],
+const SITE = {"build": "2a8b621b92", "name": "yue", "pages": ["play.html", "offline.html"], "offline": "offline.html", "cdn": ["https://cdn.jsdelivr.net/npm/three@0.170.0/"], "others": [],
  "files": [
   ["../audio/yue/5148.mp3", "ae4b0418e6", 0],
   ["../audio/yue/5148.ogg", "8a2b147f74", 0],
@@ -108,8 +108,8 @@ const SITE = {"build": "f2da14608d", "name": "yue", "pages": ["play.html", "offl
   ["../vendor/xqwlight-6221733/book.js", "877e8c7d5a", 1],
   ["../vendor/xqwlight-6221733/position.js", "4075706c7a", 1],
   ["../vendor/xqwlight-6221733/search.js", "86f24a539f", 1],
-  ["offline.html", "ddfad9056d", 0],
-  ["play.html", "a5d5058999", 0],
+  ["offline.html", "58a5c72387", 0],
+  ["play.html", "04103c98a0", 0],
   ["play.webmanifest", "0182cebc91", 0]],
  "runtime": [
   ["../models/board.glb", "3de5f84f1b"],

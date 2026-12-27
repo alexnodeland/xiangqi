@@ -21,7 +21,7 @@
 //   fetch for every reader: kept the first time it is seen, then the copy first.
 "use strict";
 
-const SITE = {"build": "e31890fa2d", "name": "en", "pages": ["play.html", "offline.html"], "offline": "offline.html", "cdn": ["https://cdn.jsdelivr.net/npm/three@0.170.0/"], "others": ["zh-hans/", "zh-hant/", "yue/"],
+const SITE = {"build": "317fd482d0", "name": "en", "pages": ["play.html", "offline.html"], "offline": "offline.html", "cdn": ["https://cdn.jsdelivr.net/npm/three@0.170.0/"], "others": ["zh-hans/", "zh-hant/", "yue/"],
  "files": [
   ["audio/yue/5148.mp3", "ae4b0418e6", 0],
   ["audio/yue/5148.ogg", "8a2b147f74", 0],
@@ -103,8 +103,8 @@ const SITE = {"build": "e31890fa2d", "name": "en", "pages": ["play.html", "offli
   ["js/tops.js?v=3d71b2372b", "3d71b2372b", 1],
   ["js/tops3d.js?v=42284e8cda", "42284e8cda", 1],
   ["js/try-moves.js?v=f77ecae503", "f77ecae503", 1],
-  ["offline.html", "d3412ccee7", 0],
-  ["play.html", "0619091f2d", 0],
+  ["offline.html", "d09806a704", 0],
+  ["play.html", "6e0df36a2b", 0],
   ["play.webmanifest", "c2b790727e", 0],
   ["vendor/xqwlight-6221733/book.js", "877e8c7d5a", 1],
   ["vendor/xqwlight-6221733/position.js", "4075706c7a", 1],
