@@ -26,7 +26,7 @@ What changed:
   pieces at 100% infill makes them about 5 g, and each plate takes about 14 h instead of 9.)
   - The river reads 楚河 · Chǔ hé · co2 ho4 and 漢界 汉界 · Hàn jiè · hon3 gaai3.
 
-## Before printing (nothing here has been printed yet)
+## Before printing (so far only the case test has been printed)
 
 1. **Open `out/pieces/xiangqi-coupon.3mf` in Bambu Studio.** Check for 4 objects with 5 parts each: body, side
    text, top disc, top glyph and underside saying, on filaments 1, 2 and 3. If Bambu won't take a file, use the copy with the same
@@ -78,7 +78,7 @@ What has been checked:
   reprinted, passed it down to 3.2 mm round and gripped it at 3.0 mm across a hexagon's flats.
 - **Pauses:** Bambu Studio's command-line slicer writes each file's pauses where they belong, the bed's drop and
   return included.
-- **Slicing:** all five files slice on the X2D presets with every filament in use (table below). That's through
+- **Slicing:** the five released files slice on the X2D presets with every filament in use (table below). That's through
   the `out/fallback/` copies, because Bambu Studio's command-line slicer needs a project-settings block. The
   preset-free files in `out/` are meant for the GUI, which is step 1.
 
@@ -88,8 +88,8 @@ What has been checked:
 |---|---|
 | `out/pieces/xiangqi-coupon.3mf` | **Print first.** 4 real pieces (將 傌 俥 卒) covering every tone mark, the hardest strokes and both text colors. |
 | `out/pieces/xiangqi-pieces-red.3mf`, `-black.3mf` | 16 pieces per plate, every part's filament pre-assigned. |
-| `out/board/xiangqi-case-test.3mf` | **Print first.** A small board through the board's own functions: the middle 80 mm of the hinge, three points a side, two wells and a catch, shutting into a box. Its slab's magnet pockets are a fit ladder, its lid the board's own; beside it lie the rod's bore and grip gauges, the board's two hinge ends and two stand-in pieces. |
-| `out/board/xiangqi-hinge-coupon.3mf` | The middle 80 mm of the hinge, both halves, with three of each board pocket. Check that it folds 180° freely on the rod. |
+| `out/board/xiangqi-case-test.3mf` | The test that settled the lid's magnets and the hinge's rod (see What has been checked). A small board through the board's own functions: the middle 80 mm of the hinge, three points a side, two wells and a catch, shutting into a box. Its slab's magnet pockets are a fit ladder, its lid the board's own; beside it lie the rod's bore and grip gauges, the board's two hinge ends and two stand-in pieces. |
+| `out/board/xiangqi-hinge-coupon.3mf` | **Print first.** The middle 80 mm of the hinge, both halves, with three of each board pocket. Check that it folds 180° freely on the rod. |
 | `out/board/xiangqi-board.3mf` | The folding board, open, face down, the knuckles printed apart for the rod. |
 | `out/pieces/variants/*.step`, `out/board/board.step` | CAD for further remixing. |
 | `render/*.png` | Previews. |
@@ -152,8 +152,9 @@ become fast nozzle swaps.
   lid.
 - **Print pauses:** every file carries its own. At each one the bed drops 50 mm, so there is room to reach in, and
   comes back up when you resume. Each shows in Bambu Studio's preview as a custom G-code on the layer slider, on the
-  first layer above its height at the file's layer height (0.10 mm for the pieces, 0.20 for the board's files). At
-  another layer height, move each one to the first layer above its height.
+  first layer above its height at the file's layer height (0.10 mm for the pieces, 0.20 for the board's files).
+  Before printing, check that the slider shows both. At another layer height, or if one is missing, add a pause on
+  the first layer above its height (right-click the slider there, then Add pause).
   - **Pieces, at 2.6 mm** (before the 2.7 mm layer): drop a steel disc flat into each piece's wide pocket.
   - **Pieces, at 8.6 mm** (before the 8.7 mm layer): drop a magnet down each piece's narrow pocket; it snaps onto the
     disc, so it needs no glue.

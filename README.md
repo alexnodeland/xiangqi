@@ -72,7 +72,7 @@ with every part's filament pre-assigned, plus STL and STEP. The details are in *
 | | File | What | Nozzle |
 |:-:|---|---|:-:|
 | 1️⃣ | `xiangqi-coupon.3mf` | **Print first.** Four real pieces with every tone mark and both text colors, ~2.5 h | 0.2 |
-| 2️⃣ | `xiangqi-hinge-coupon.3mf` | **Print first.** The middle of the hinge, three magnet and three disc pockets: fold, pauses, grip | 0.4 |
+| 2️⃣ | `xiangqi-hinge-coupon.3mf` | **Print first.** The middle of the hinge, three magnet pockets a side: the fold on the rod, pauses, grip | 0.4 |
 | ♟️ | `xiangqi-pieces-red.3mf` / `-black.3mf` | Sixteen weighted pieces per plate, ~9 h each, two pauses | 0.2 |
 | 🪵 | `xiangqi-board.3mf` | Both halves and the hinge in one print, face down, ~9 h, two pauses | 0.4 |
 | 📦 | `xiangqi-stl.zip` · `xiangqi-step.zip` | Every part for other slicers, and CAD for remixing | |
@@ -99,7 +99,7 @@ with every part's filament pre-assigned, plus STL and STEP. The details are in *
 - **Board:** at **2.4 mm** press the thin magnets into the lid, then at **7.6 mm** drop the magnets into the storage
   half and the catch magnets into both far rims.
 - Every file carries its own pauses. At each one the bed drops 50 mm, so there is room to reach in, and comes back up
-  when you resume.
+  when you resume. Check that the preview's layer slider shows both before you print.
 - 🧭 **One polarity rule for every magnet under a point:** touch the end that goes in first to a finished piece's
   underside. If it pulls, drop it in that way. (For the piece coupon's first four, before any piece exists, take them
   off one stacked column without turning them over.) The catches go in opposite ways in the two halves: turn the stack

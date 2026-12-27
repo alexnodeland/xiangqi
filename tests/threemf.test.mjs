@@ -53,8 +53,12 @@ for (const [group, path] of Object.entries(REAL)) {
     const { bytes, moved } = await rewrite3mf(readFileSync(path), group, { 1: "#111111", 2: "#222222", 3: "#333333" }, all);
     const want = Object.values(FEATURES[group]).reduce((n, [names]) => n + names.length, 0) * (group === "pieces" ? 16 : 1);
     assert.equal(moved, want, "every left-out part found");
-    const before = (await unzip(readFileSync(path))).map(e => e.name), after = await unzip(bytes);
+    const given = await unzip(readFileSync(path)), before = given.map(e => e.name), after = await unzip(bytes);
     assert.deepEqual(after.map(e => e.name), before);
+    // its print pauses, byte for byte: a download without them seals its pockets empty (src/bambu3mf.py)
+    const pauses = es => es.find(e => e.name === "Metadata/custom_gcode_per_layer.xml");
+    assert.ok(pauses(given), `${path} carries its pauses`);
+    assert.deepEqual(pauses(after).data, pauses(given).data);
     const ps = JSON.parse(new TextDecoder().decode(after.find(e => e.name === "Metadata/project_settings.config").data));
     assert.deepEqual(ps.filament_colour, ["#111111", "#222222", "#333333"]);
   });

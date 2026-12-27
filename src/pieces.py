@@ -136,6 +136,7 @@ disc_pocket = Part.makeCylinder(WDISC_D / 2, WDISC_CEIL - WDISC_FLOOR, V(0, 0, W
 BODY = OUTER.cut(mag_pocket.fuse(disc_pocket)).cut(recess)
 check("body_valid", BODY.isValid() and len(BODY.Solids) == 1)
 PIECE_PAUSES = {"steel discs": round(Z1 - WDISC_FLOOR, 2), "magnets": round(Z1 - (Z0 + BOTTOM_CAP), 2)}  # print z
+PIECE_LAYER = 0.1  # the pieces print at 0.10 mm layers on the 0.2 mm nozzles (PRINTING.md): their files pause on it
 # The case test's stand-in (src/board.py lays two on its plate): the piece's own outside, plain, in one filament
 # and with no pause, so the board's test needs no finished piece. It prints foot down. Its magnet drops into a hole
 # in its top after printing and rests where a sealed piece's magnet rests, on BOTTOM_CAP of plastic above the foot:
@@ -415,10 +416,15 @@ for side in SIDES:
     bambu3mf.write(os.path.join(OUT, "xiangqi-pieces-%s.3mf" % side), plate(entries, 4),
                    plate_name="%s pieces" % side.capitalize(),
                    title="Xiangqi pieces: ancient tops, pinyin and Jyutping (%s)" % side,
-                   designer="remix of Josh-3D, CC BY-NC-SA")
+                   designer="remix of Josh-3D, CC BY-NC-SA", pauses=sorted(PIECE_PAUSES.values()), layer=PIECE_LAYER)
 bambu3mf.write(os.path.join(OUT, "xiangqi-coupon.3mf"), plate(COUPON, 2),
                plate_name="Text test", title="Xiangqi side-text test (4 real pieces)",
-               designer="remix of Josh-3D, CC BY-NC-SA")
+               designer="remix of Josh-3D, CC BY-NC-SA", pauses=sorted(PIECE_PAUSES.values()), layer=PIECE_LAYER)
+for f in ["xiangqi-pieces-%s.3mf" % side for side in SIDES] + ["xiangqi-coupon.3mf"]:
+    ok = [round(h + PIECE_LAYER, 4) for h in sorted(PIECE_PAUSES.values())]
+    got = bambu3mf.pauses_in(os.path.join(OUT, f))
+    check("pauses_in_the_file: " + f, [t for t, _ in got] == ok and all(g == bambu3mf.pause_gcode(t) for t, g in got),
+          "the file stops before its %s mm layers, the bed dropping %g mm at each" % (ok, bambu3mf.PAUSE_DROP))
 
 summary = {
     "params": {"R_EQ": R_EQ, "INLAY_D": INLAY_D, "CJK_SIZE": round(CJK_SIZE, 3), "CJK_INK_H": CJK_INK_H,

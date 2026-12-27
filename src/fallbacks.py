@@ -4,12 +4,12 @@ Bambu Studio's command-line slicer needs a project block to slice a file at all;
 X2D presets with each part's filament honored. The block is Josh-3D's original, trimmed from his six filaments to
 the three these files use, with the colors of the set's own Bambu filaments (data/bambu-pla.json), so the slots
 open showing the right colors. Opening one asks you to switch the printer from the original's P1S to your X2D.
+Each copy keeps the print pauses its build wrote into the file (src/bambu3mf.py, pauses_xml()).
 
 The studio (docs/js/threemf.js) starts from these files: it leaves features out by moving parts between the three
 slots, and writes your colors into the block.
 """
 
-import html
 import json
 import os
 import shutil
@@ -33,28 +33,6 @@ FILES = {
     "out/board/xiangqi-board.3mf": (LATTE, COCOA, WHITE),            # body + inlays, face, lines + text
 }
 DST = os.path.join(ROOT, "out", "fallback")
-# Every file carries its own print pauses: the build report that gives the heights, the keys down to them, and the
-# layer height the file prints at, which puts each pause on the first layer above its height. A print whose pauses are
-# missed seals its pockets empty, so they are in the file and not left to the person's memory. The pieces print at
-# 0.10 mm layers on the 0.2 mm nozzles, the board's files at 0.20 on the 0.4 (PRINTING.md); the case test's lid is the
-# board's own, so it pauses at the board's heights (src/board.py, PAUSES and TEST_PAUSES), as does the hinge coupon,
-# which holds both halves' pockets. At another layer height, move the pauses on the preview's layer slider.
-PIECES = ("out/pieces/report.json", ("print_pauses_mm",), 0.1)
-BOARD = ("out/board/report.json", ("print_pauses_mm",), 0.2)
-PAUSED = {"out/pieces/xiangqi-coupon.3mf": PIECES, "out/pieces/xiangqi-pieces-red.3mf": PIECES,
-          "out/pieces/xiangqi-pieces-black.3mf": PIECES, "out/board/xiangqi-hinge-coupon.3mf": BOARD,
-          "out/board/xiangqi-case-test.3mf": ("out/board/report.json", ("case_test", "print_pauses_mm"), 0.2),
-          "out/board/xiangqi-board.3mf": BOARD}
-PAUSE_GCODE = "M400 U1"  # every Bambu printer's pause (machine_pause_gcode)
-# At each pause the bed drops 50 mm, so there is room to reach in, and comes back to 0.4 mm above the layer about to
-# print, where the slicer's own next moves take over (Alex, 2026-12-26). Both heights are written out, never relative:
-# a relative return from a Z that moved during the pause would drive the bed into the nozzle. The two feed rates
-# differ because the slicer deletes a feed rate that repeats the one before it.
-PAUSE_DROP, PAUSE_BACK = 50.0, 0.4
-PAUSE_FEEDS = (900, 600)  # mm/min: down at 15 mm/s, back up at 10 (the X2D's Z tops out at 20)
-MIN_HEIGHT = 180.0  # the shortest Bambu printer's build height (A1 mini): every drop must stay under it
-
-
 def three_filaments(d):
     """Josh-3D's block is for a one-nozzle P1S with six filaments: every six-long list is per filament, the flush
     matrix is 6 x 6 and the flush vector holds two values per filament. Keep the first three."""
@@ -73,30 +51,6 @@ def three_filaments(d):
     return out
 
 
-def pause_gcode(top_z):
-    """The G-code run before the layer that tops out at top_z: drop the bed, pause, bring it back. The nozzle is at
-    the last layer's top when it starts (top_z less one layer) and leaves it just above the layer about to print."""
-    down, back = round(top_z + PAUSE_DROP, 4), round(top_z + PAUSE_BACK, 4)
-    assert down < MIN_HEIGHT, "a pause at %g mm would drop the bed past %g mm" % (top_z, MIN_HEIGHT)
-    return "\n".join(("; xiangqi pause: the bed drops %g mm, so there is room to reach in" % PAUSE_DROP,
-                      "M400", "G1 Z%g F%d" % (down, PAUSE_FEEDS[0]), PAUSE_GCODE,
-                      "G1 Z%g F%d" % (back, PAUSE_FEEDS[1]), "M400", "; xiangqi pause: done"))
-
-
-def pauses_xml(heights, layer):
-    """Bambu Studio's per-layer block with a pause at the first layer above each height: a pause runs before its
-    layer prints, so each pocket is open and whole when the printer stops. Each is a custom G-code (type 4), which
-    the slicer writes out as it stands; a plain pause (type 1) runs the printer's own pause G-code, with no room made.
-    """
-    def attr(text):
-        return html.escape(text, quote=True).replace("\n", "&#10;")
-    tops = [round(z + layer, 4) for z in sorted(heights)]
-    rows = "".join('<layer top_z="%g" type="4" extruder="1" color="" extra="%s" gcode="%s"/>\n'
-                   % (t, attr(pause_gcode(t)), attr(pause_gcode(t))) for t in tops)
-    return ('<?xml version="1.0" encoding="utf-8"?>\n<custom_gcodes_per_layer>\n<plate>\n<plate_info id="1"/>\n'
-            + rows + '<mode value="MultiAsSingle"/>\n</plate>\n</custom_gcodes_per_layer>\n')
-
-
 def main():
     os.makedirs(DST, exist_ok=True)
     base = three_filaments(json.load(open(SETTINGS)))
@@ -109,13 +63,6 @@ def main():
         with zipfile.ZipFile(out, "a", zipfile.ZIP_DEFLATED) as z:
             if "Metadata/project_settings.config" not in z.namelist():
                 z.writestr("Metadata/project_settings.config", json.dumps(block, indent=4))
-            if rel in PAUSED:
-                report, keys, layer = PAUSED[rel]
-                heights = json.load(open(os.path.join(ROOT, report)))
-                for k in keys:
-                    heights = heights[k]
-                heights = heights.values()
-                z.writestr("Metadata/custom_gcode_per_layer.xml", pauses_xml(heights, layer))
         print("wrote %s  %s" % (out, ", ".join("%s %s" % (CATALOGUE[s]["line"], CATALOGUE[s]["en"]) for s in slots)))
 
 

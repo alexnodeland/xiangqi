@@ -4,10 +4,14 @@ Mirrors the structure Bambu Studio itself writes (see ref/unz from Josh-3D's pro
 one object per piece, one mesh part per color region, extruder per part in
 Metadata/model_settings.config. No project_settings.config: Bambu Studio keeps
 whatever printer and filaments are selected (the X2D), so nothing is forced on it.
+A file with hardware sealed in carries its print pauses (Metadata/custom_gcode_per_layer.xml), so they are in the file
+and not left to the person's memory: a print whose pauses are missed seals its pockets empty.
 
 Pure Python (zipfile + xml), so it runs inside freecadcmd or plain python3.
 """
 
+import html
+import re
 import uuid
 import zipfile
 from xml.sax.saxutils import quoteattr
@@ -19,6 +23,39 @@ REL_MODEL = "http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"
 IDENTITY = (1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 # 180 degrees about X: the piece's top face goes onto the bed, as in the original project
 FLIP_X = (1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0, 0)
+
+PAUSE_GCODE = "M400 U1"  # every Bambu printer's pause (machine_pause_gcode)
+# At each pause the bed drops 50 mm, so there is room to reach in, and comes back to 0.4 mm above the layer about to
+# print, where the slicer's own next moves take over (Alex, 2026-12-26). Both heights are written out, never relative:
+# a relative return from a Z that moved during the pause would drive the bed into the nozzle. The two feed rates
+# differ because the slicer deletes a feed rate that repeats the one before it.
+PAUSE_DROP, PAUSE_BACK = 50.0, 0.4
+PAUSE_FEEDS = (900, 600)  # mm/min: down at 15 mm/s, back up at 10 (the X2D's Z tops out at 20)
+MIN_HEIGHT = 180.0  # the shortest Bambu printer's build height (A1 mini): every drop must stay under it
+
+
+def pause_gcode(top_z):
+    """The G-code run before the layer that tops out at top_z: drop the bed, pause, bring it back. The nozzle is at
+    the last layer's top when it starts (top_z less one layer) and leaves it just above the layer about to print."""
+    down, back = round(top_z + PAUSE_DROP, 4), round(top_z + PAUSE_BACK, 4)
+    assert down < MIN_HEIGHT, "a pause at %g mm would drop the bed past %g mm" % (top_z, MIN_HEIGHT)
+    return "\n".join(("; xiangqi pause: the bed drops %g mm, so there is room to reach in" % PAUSE_DROP,
+                      "M400", "G1 Z%g F%d" % (down, PAUSE_FEEDS[0]), PAUSE_GCODE,
+                      "G1 Z%g F%d" % (back, PAUSE_FEEDS[1]), "M400", "; xiangqi pause: done"))
+
+
+def pauses_xml(heights, layer):
+    """Bambu Studio's per-layer block with a pause at the first layer above each height: a pause runs before its
+    layer prints, so each pocket is open and whole when the printer stops. Each is a custom G-code (type 4), which
+    the slicer writes out as it stands; a plain pause (type 1) runs the printer's own pause G-code, with no room made.
+    """
+    def attr(text):
+        return html.escape(text, quote=True).replace("\n", "&#10;")
+    tops = [round(z + layer, 4) for z in sorted(heights)]
+    rows = "".join('<layer top_z="%g" type="4" extruder="1" color="" extra="%s" gcode="%s"/>\n'
+                   % (t, attr(pause_gcode(t)), attr(pause_gcode(t))) for t in tops)
+    return ('<?xml version="1.0" encoding="utf-8"?>\n<custom_gcodes_per_layer>\n<plate>\n<plate_info id="1"/>\n'
+            + rows + '<mode value="MultiAsSingle"/>\n</plate>\n</custom_gcodes_per_layer>\n')
 
 
 def _u():
@@ -38,11 +75,23 @@ def _mesh_xml(oid, verts, tris):
     return "".join(out)
 
 
-def write(path, objects, plate_name="Plate 1", title="", designer=""):
+def pauses_in(path):
+    """The pauses a 3MF carries: [(top_z, G-code)], in layer order; [] when it has none."""
+    with zipfile.ZipFile(path) as z:
+        if "Metadata/custom_gcode_per_layer.xml" not in z.namelist():
+            return []
+        xml = z.read("Metadata/custom_gcode_per_layer.xml").decode("utf-8")
+    rows = re.findall(r'<layer top_z="([\d.]+)" type="4"[^>]* gcode="([^"]*)"', xml)
+    return [(float(t), html.unescape(g)) for t, g in rows]
+
+
+def write(path, objects, plate_name="Plate 1", title="", designer="", pauses=(), layer=None):
     """objects: [{name, transform(12), parts: [{name, extruder, verts, tris}], settings: {key: value}}].
 
-    transform is the 3MF row-major 3x4 placing the object on the bed (use FLIP_X + translation).
+    transform is the 3MF row-major 3x4 placing the object on the bed (use FLIP_X + translation). pauses: the print
+    heights a print stops at, each on the first layer above it at the file's layer height (pauses_xml()).
     """
+    assert not pauses or layer, "a file's pauses need the layer height it prints at"
     next_id = 1
     model_files, comp_xml, build_xml, settings_xml, plate_xml, assemble_xml = [], [], [], [], [], []
     for k, ob in enumerate(objects, start=1):
@@ -115,3 +164,5 @@ def write(path, objects, plate_name="Plate 1", title="", designer=""):
         for fname, xml in model_files:
             z.writestr(fname, xml)
         z.writestr("Metadata/model_settings.config", settings)
+        if pauses:
+            z.writestr("Metadata/custom_gcode_per_layer.xml", pauses_xml(pauses, layer))

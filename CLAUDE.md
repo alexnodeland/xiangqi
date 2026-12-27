@@ -8,13 +8,13 @@ source. Read `README.md` for what it is and `PRINTING.md` for the print and tech
 | Step | Tool | In → out |
 |---|---|---|
 | `just art` | uv scripts | `ref/glyphs/*.svg` (public-domain tracings) → `out/glyphs/` (tops, icons, lineage; `forms.json`, the landing page's ancient forms, by `src/forms.py`); `data/set.json` + glyphs → `out/board/face.json` (field, grid, river, palace, numbers, table talk) and `guide.json` (lid move guide); `just i18n` then makes the site's `docs/data/board-face.svg` from face.json and `docs/data/forms.svg` from forms.json |
-| `just pieces` | FreeCAD (`freecadcmd`) | 14 piece variants + plates → `out/pieces/` (3MF with per-part filament, STEP/STL) |
+| `just pieces` | FreeCAD (`freecadcmd`) | 14 piece variants + plates → `out/pieces/` (3MF with per-part filament and its print pauses, STEP/STL) |
 | `just top-sets` | FreeCAD | the studio's other sets of tops (`out/glyphs/tops/<set>/`, from `just art`) → one print-mesh file per form, `docs/models/tops/<script>-<code point>.json` (checked in), through `src/piece_top.py`, the released tops' own construction; ~2.5 min |
-| `just board` | FreeCAD | the folding board + hinge coupon → `out/board/`; ~15 min (fold sweep, booleans) |
+| `just board` | FreeCAD | the folding board, hinge coupon and case test → `out/board/`, each 3MF with its print pauses; ~19 min (fold sweep, booleans) |
 | `just board-scripts` | FreeCAD | the board's face in each script the Design page offers (face.json `scripts`) → `docs/models/script/<script>-{board,hinge}.json` (checked in) and `out/board/scripts.json`, through board.py's own inlay construction, Mixed held to the release's files first; ~17 min, after `just art`, then `just i18n` |
 | `just pauses` | uv script | `out/pieces/` and `out/board/` meshes → `docs/models/pauses.glb` (`src/cut_pauses.py`: the red chariot and a strip of each board half through one point, cut as they lie on the bed, the faces the cut made their own parts, the piece decimated); `docs/js/pauses.js` draws it printed up to each pause, `tests/pauses.test.mjs` holds the cut to print.html's `LR` |
 | `just render` / `animate` / `site` | Blender + ffmpeg | renders, loops (MP4/GIF) and glTF models → `render/`, `docs/` |
-| `just fallbacks` | python | `out/fallback/`: the 3MFs with a three-filament project block in the set's Bambu colors (what the studio starts from), each with its print pauses from the build reports, as custom G-code that drops the bed 50 mm and brings it back to written-out heights (`pause_gcode()`, `tests/test_fallbacks.py`) |
+| `just fallbacks` | python | `out/fallback/`: the 3MFs with a three-filament project block in the set's Bambu colors (what the studio starts from), keeping the print pauses each build wrote into its file |
 | `just presets` / `studio-proof` | Bambu Studio CLI | X2D presets flattened from the app's own profiles → `out/x2d/`; the studio's 3MFs sliced against the released ones |
 | `just colours` | uv script | Bambu Studio's color table → `data/bambu-pla.json` (checked in: CI has no Bambu Studio) |
 | `just spelling` / `spelling-check` | python | British spellings to American, in place (then `just art`, `just i18n`) / the gate in `just check` |
@@ -1584,6 +1584,13 @@ site use the custom domain, and `tests/test_site.py` holds that.
 
 ## Print files and the studio
 
+- **Every file carries its print pauses** (`src/bambu3mf.py` `pause_gcode()`, `pauses_xml()`): each build hands
+  `write()` its pause heights and layer height (pieces 0.1, board files 0.2), and the file stops before the first layer
+  above each as a custom G-code (type 4) that drops the bed 50 mm and brings it back to 0.4 mm above that layer,
+  both heights written out (a relative return from a moved Z drives the bed into the nozzle) with two different
+  feeds (the slicer deletes a feed that repeats the last). A plain pause (type 1) runs the printer's own `M400 U1`
+  and ignores the XML's G-code. The builds check the file they wrote (`pauses_in_the_file`), the copies with
+  project settings keep it, and `tests/test_pauses_in_files.py` opens every file of both kinds.
 - **Every print file has three filament slots, and the pieces' files number them by color:** slot 2 is off-white and
   slot 3 black in both, so red's top, rim and saying are slot 2 and its glyph slot 3, and black's the other way round.
   The studio's slots are roles (top and text, glyph); `data/studio.json` `file_slots` maps them, and

@@ -612,8 +612,9 @@ def placement(cx, cy):
     return tf
 
 
-def write_plate(path, objects, plate_name):
-    """objects: [(name, {part: (solid, filament)}, cx, cy)], each face down with its own origin at (cx, cy)."""
+def write_plate(path, objects, plate_name, pauses):
+    """objects: [(name, {part: (solid, filament)}, cx, cy)], each face down with its own origin at (cx, cy); pauses:
+    the print heights its hardware goes in at, written into the file at the board's layer height."""
     obs = []
     for name, shapes, cx, cy in objects:
         objparts = []
@@ -623,11 +624,11 @@ def write_plate(path, objects, plate_name):
             objparts.append({"name": pname, "extruder": ext, "verts": v, "tris": t})
         obs.append({"name": name, "transform": placement(cx, cy), "parts": objparts})
     bambu3mf.write(path, obs, plate_name=plate_name, title="Folding xiangqi board (open, face down)",
-                   designer="remix of Josh-3D, CC BY-NC-SA")
+                   designer="remix of Josh-3D, CC BY-NC-SA", pauses=sorted(pauses.values()), layer=LAYER)
 
 
 def write_obj(path, name, shapes, plate_name, cx=PLACE_X, cy=128.0):
-    write_plate(path, [(name, shapes, cx, cy)], plate_name)
+    write_plate(path, [(name, shapes, cx, cy)], plate_name, PAUSES)  # the hinge coupon holds both halves' pockets
 
 
 print("exporting ...")
@@ -657,7 +658,7 @@ check("case_test: plate", apart >= 5 and min(b[0] for b in boxes) >= 30 and max(
       "%d objects, %.1f mm or more apart, inside x %.0f..%.0f and y %.0f..%.0f of the bed"
       % (len(boxes), apart, min(b[0] for b in boxes), max(b[1] for b in boxes), min(b[2] for b in boxes),
          max(b[3] for b in boxes)))
-write_plate(os.path.join(OUT, "xiangqi-case-test.3mf"), plate, "Case test")
+write_plate(os.path.join(OUT, "xiangqi-case-test.3mf"), plate, "Case test", TEST_PAUSES)
 test_mass = (sum(p.Volume for p, _ in test_parts.values()) + sum(e.Volume for e in extras.values())) * 1.24e-3
 
 # the hinge test of the first releases, the middle of the river cut from the board: still written, for the site's
@@ -672,6 +673,12 @@ check("coupon_holds_its_pockets", edge >= 1.5,
 check("hinge_coupon_has_both_halves", "body A" in coupon and "body B" in coupon and
       len([s for s in SEGS if s[0] < 40 and s[1] > -40]) >= 3, "%d parts" % len(coupon))
 write_obj(os.path.join(OUT, "xiangqi-hinge-coupon.3mf"), "hinge-coupon", coupon, "Hinge test")
+for f, pz in (("xiangqi-board.3mf", PAUSES), ("xiangqi-case-test.3mf", TEST_PAUSES),
+              ("xiangqi-hinge-coupon.3mf", PAUSES)):
+    ok = [round(h + LAYER, 4) for h in sorted(pz.values())]
+    got = bambu3mf.pauses_in(os.path.join(OUT, f))
+    check("pauses_in_the_file: " + f, [t for t, _ in got] == ok and all(g == bambu3mf.pause_gcode(t) for t, g in got),
+          "the file stops before its %s mm layers, the bed dropping %g mm at each" % (ok, bambu3mf.PAUSE_DROP))
 
 report = {
     "params": {"T": T, "closed": 2 * T, "SKIN_A": SKIN_A, "LID_SKIN": LID_SKIN, "R_K": R_K, "PIN_D": PIN_D,

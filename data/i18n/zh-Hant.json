@@ -309,7 +309,7 @@
   "A 3D-printable Chinese chess set for learners: each piece wears its character in one of its oldest surviving forms, with simplified and traditional script, Mandarin and Cantonese readings, and a saying underneath. The board folds into its own case.": "一副為學習者而設、可 3D 打印的象棋：每枚棋子頂面印着該字現存最古老的寫法之一，配簡繁兩體、普通話和粵語讀音，底面還有一句成語。棋盤可摺成棋盒。",
   "Ancient-script tops, simplified and traditional script, Mandarin and Cantonese readings, and a board that is its own case. Free to print.": "古文字頂面、簡繁兩體、普通話和粵語讀音，還有一個本身就是棋盒的棋盤。檔案免費，可自行打印。",
   "Other files": "其他檔案",
-  "<b>Every file pauses on its own.</b> At each pause the bed drops 50 mm, so there is room to reach in, and comes back up when you resume. At another layer height, move each pause on the preview's layer slider to the first layer above its height.": "<b>每個檔案都會自動暫停。</b>每次暫停時，打印平台會降下 50 毫米，讓你有空間伸手進去；繼續打印時再升回原位。若用其他層高打印，請在預覽的層數滑桿上，把每個暫停移到其高度之上的第一層。",
+  "<b>Every file pauses on its own.</b> At each pause the bed drops 50 mm, so there is room to reach in, and comes back up when you resume. Before you print, check that the preview's layer slider shows the file's two pauses. At another layer height, or if one is missing, add a pause on the first layer above its height.": "<b>每個檔案都會自動暫停。</b>每次暫停時，打印平台會降下 50 毫米，讓你有空間伸手進去；繼續打印時再升回原位。打印前，請確認預覽的層數滑桿上有該檔案的兩個暫停。若用其他層高打印，或少了一個暫停，就在其高度之上的第一層加上暫停。",
   "<b>Glue the board's magnets.</b> A dot of CA under each stops it jumping up to the nozzle.": "<b>棋盤的磁石要上膠。</b>每塊底下點一滴 CA 快乾膠，可防止磁石被噴嘴吸起。",
   "A palace on the board: 九宫 with its readings, and the file numbers behind it": "棋盤上的九宮：«九宫»二字及讀音，後面是路數",
   "九宮 and its readings in each palace": "九宮內印有「九宮」二字及讀音",
