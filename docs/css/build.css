@@ -111,6 +111,8 @@
 .sq-words{grid-column:2}
 .sq-words h3{margin:0 0 .25em;font-size:var(--fs-h3)}
 .sq-words > p{margin:0;color:var(--ink);max-width:46ch}
+/* a note under a print's words: what its nozzle asks of it (the board's table talk) */
+.sq-words > .sq-note{margin:.6em 0 0;font-size:var(--fs-ui)}
 .sq-spec{display:flex;flex-wrap:wrap;gap:8px 28px;margin:16px 0 0}
 .sq-spec div{display:grid;gap:1px}
 .sq-spec dt{font-size:var(--fs-xs);line-height:1.3;color:var(--ink-soft)}
@@ -154,8 +156,10 @@
 .bp-also dd{margin:0;font-size:var(--fs-sm);color:var(--ink-soft)}
 .bp-also a{font-weight:700;color:var(--ink);text-decoration-color:var(--edge)}
 .bp-card{margin:0;color:var(--ink);font-size:var(--fs-ui)}
+/* the settings the project files carry, what printing the set taught (PRINTING.md) */
+.bp-set{margin:0;color:var(--ink);font-size:var(--fs-ui);max-width:72ch}
 @media(min-width:1024px){.bp-more{grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--gut)}
-  .bp-also{grid-column:2/6}.bp-card{grid-column:6/10}}
+  .bp-set{grid-column:2/10}.bp-also{grid-column:2/6}.bp-card{grid-column:6/10}}
 
 /* --- 棋子: the two pauses. The piece taken apart beside the rules every magnet follows, then the large moment: the
    ruler, each print cut through at the height it has reached, the steel and the magnets above their open pockets at a

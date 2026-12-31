@@ -44,13 +44,13 @@ Oracle-bone tops · simplified & traditional · Mandarin & Cantonese · sayings 
 
 <div align="center"><img src="docs/media/fold.gif" alt="The lid folding shut over the pieces" width="640"></div>
 
-The board folds at the river on a print-in-place hinge. Flip it over and the halves are trays that close rim to
+The board folds at the river on a hinge that turns on a 3 mm steel rod. Flip it over and the halves are trays that close rim to
 rim into a **16 mm** case:
 
 - 🕳️ **32 wells**, one per piece, each with its character's lineage on the floor: oracle bone → bronze → seal → modern
 - 🗺️ **A picture guide to every move** inside the lid, with the pieces' own tops as icons
 - 🔢 **File numbers 一…九** behind each back rank, and 💬 **table talk** in the margins (check, capture, draw) in
-  Mandarin and Cantonese
+  Mandarin and Cantonese: fine enough to need a 0.2 mm nozzle, so on a 0.4 switch it off on the Design page
 - 🧲 **Hidden magnets and steel**, sealed in at two print pauses, and catch magnets to hold it shut
 - 🪶 **Rubber feet and chamfered edges**: it sits quietly on the table and closes softly
 
@@ -181,7 +181,7 @@ flowchart LR
 ## 🙏 Credits & licenses
 
 - **Base model:** [“Chinese Chess w/magnets!” by Josh-3D](https://makerworld.com/models/153096) (CC BY-NC-SA). This
-  remix keeps his piece profile, magnet pockets, board and grid, and his case's print-in-place hinge approach. His
+  remix keeps his piece profile, magnet pockets, board and grid, and his board that folds into its own case. His
   original files are not redistributed; get them from MakerWorld.
 - **Glyph tracings:** Wikimedia Commons, [Ancient Chinese Characters project](https://commons.wikimedia.org/wiki/Commons:Ancient_Chinese_characters_project), public domain.
 - **Etymology:** English Wiktionary and the CUHK 漢語多功能字庫.

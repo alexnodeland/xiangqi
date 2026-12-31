@@ -178,12 +178,17 @@ STRIP = (RANKS[0] + 1.5, RANKS[-1] - 1.5)  # |y| span along the strip
 # the center file (empty at the start of play; only the general can step onto the front-center point), each under its
 # readings, pinyin over Jyutping, just outside the palace toward the river. Upright for that half's player. One
 # script per side, as on the pieces' undersides: red's palace (half A) in Simplified, black's (half B) in Traditional.
-# The characters are set as large as fits with everything clear of every line; the readings at the margin talk's size.
+# The characters are set as large as fits with everything clear of every line, under readings at ROM_EM.
 TALK_C = sum(STRIP) / 2  # the talk, centered in its strip
 PALACE_LABEL = {"a": (("九", "jiǔ", "gau2"), ("宫", "gōng", "gung1"), FONT_SC),
                 "b": (("九", "jiǔ", "gau2"), ("宮", "gōng", "gung1"), FONT_TC)}
 LABEL_CLEAR, LABEL_GAP = 0.6, 0.5  # from every line; between the two readings
-ROM_EM = 3.4  # the readings, at the margin talk's size (TALK_FONT["rom"])
+# The palace's readings, 4.2 mm em. At the margin talk's 3.4 they printed dotted on the first board (X2D, 0.4 mm nozzle,
+# silver on marble, 2026-12-29): a 0.4 nozzle's 0.42-0.5 mm first-layer lines leave their thin strokes as gap fill.
+# A test strip at 4.2 printed them clean, and so did the board itself (2026-12-31), both from a prototype layout that
+# set the characters at 8.6 mm; this layout fits them at 8.8 (they were 9.0 under 3.4 mm readings). The margin talk
+# stays at its size: on a 0.4 nozzle it needs a 0.2 (PRINTING.md).
+ROM_EM = 4.2
 
 def talk_line(items):
     x, parts = 0.0, []

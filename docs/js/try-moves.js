@@ -145,7 +145,7 @@ export const pct = (x, y) => ({ left: (x - VIEW.x) / VIEW.w * 100, top: (y - VIE
 // the face's parts, each printed in slot 3 and each one the studio can leave out (data/studio.json features, by the
 // same ids), and the sheet that holds them; src/i18n.py stamps its address with its contents' hash
 export const FACE = ["lines", "river", "palace", "numbers", "talk"];
-export const SHEET = `${ROOT}data/board-face.svg?v=e5fac314af`;
+export const SHEET = `${ROOT}data/board-face.svg?v=e461c780f8`;
 // The face's words in the reader's script (Alex, 2026-12-04: "choose traditional or simplified modern Chinese script";
 // data/studio.json scripts): the river, the palace and the talk come from the script's own sheet (data/board-face-
 // <id>.svg, src/face_web.py, the parts src/boardface.py lays out in that script), every other part from the released
@@ -153,8 +153,8 @@ export const SHEET = `${ROOT}data/board-face.svg?v=e5fac314af`;
 // paints from the cached look before the first board is drawn); without one, or under "Show the original", mixed, the
 // released board's. A sheet is fetched only once a board is drawn in its script.
 export const WORDS = ["river", "palace", "talk"];
-export const SCRIPT_SHEETS = { hans: `${ROOT}data/board-face-hans.svg?v=d2778c2d98`, hant: `${ROOT}data/board-face-hant.svg?v=eccc9a3e36`,
-  yue: `${ROOT}data/board-face-yue.svg?v=8b6cc090db` };
+export const SCRIPT_SHEETS = { hans: `${ROOT}data/board-face-hans.svg?v=c926d6d1b9`, hant: `${ROOT}data/board-face-hant.svg?v=28383f0afd`,
+  yue: `${ROOT}data/board-face-yue.svg?v=7f8f55b6c1` };
 const SCRIPT_CLS = /(?:^|\s)xq-script-(hans|hant|yue)(?=\s|$)/;
 /** The script the boards on this page are drawn in: the root's xq-script-<id>, or mixed. */
 export const scriptNow = (root = typeof document !== "undefined" && document.documentElement) => {

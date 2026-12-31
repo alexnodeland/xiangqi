@@ -218,8 +218,8 @@ const json = f => fetch(R + "data/" + f).then(r => r.json());
 // the cards wait for the board's code as well as the data; without it they still show the rule and the side's words
 // (import() needs "./": a plain "js/…" is a bare module name, and fails). js/try-moves.js draws the boards and the
 // diagrams, js/board-ui.js answers a piece handled (each card's board to try)
-Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/try-moves.js?v=3ddd5f5b16").catch(() => null),
-  import("./" + R + "js/charcard.js?v=a624d1cbe1"), import("./" + R + "js/board-ui.js?v=4ac54ab30d").catch(() => null),
+Promise.all([json("set.json"), json("move-guide.json"), import("./" + R + "js/try-moves.js?v=f9dfb24375").catch(() => null),
+  import("./" + R + "js/charcard.js?v=a624d1cbe1"), import("./" + R + "js/board-ui.js?v=dc593606dd").catch(() => null),
   setNow() === "oldest" ? null : json("studio.json").then(s => s.tops.sets).catch(() => null)]).then(([D, G, M, C, B, S]) => {
   CC = C;
   SETS = S;

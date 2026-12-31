@@ -399,16 +399,16 @@
    "talk"
   ],
   "sheets": {
-   "hans": "d2778c2d98",
-   "hant": "eccc9a3e36",
-   "yue": "8b6cc090db"
+   "hans": "c926d6d1b9",
+   "hant": "28383f0afd",
+   "yue": "7f8f55b6c1"
   },
   "files": {
-   "hans-board": "7dce1d082c",
+   "hans-board": "8bc56b8ded",
    "hans-hinge": "67ce3653b9",
-   "hant-board": "7601fb282e",
+   "hant-board": "3bc8cef096",
    "hant-hinge": "7739ec9c2e",
-   "yue-board": "c1864cd953",
+   "yue-board": "4840b36e82",
    "yue-hinge": "275bdb7534"
   }
  },

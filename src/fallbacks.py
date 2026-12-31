@@ -6,6 +6,12 @@ the three these files use, with the colors of the set's own Bambu filaments (dat
 open showing the right colors. Opening one asks you to switch the printer from the original's P1S to your X2D.
 Each copy keeps the print pauses its build wrote into the file (src/bambu3mf.py, pauses_xml()).
 
+The block also carries what printing the set taught (LESSONS, 2026-12-28 to 12-31, X2D, Textured PEI): every file
+avoids crossing walls, so travels stay out of the open magnet and disc pockets (on the green pieces they crossed them
+about 2,800 times and strung into the holes), and the board's files lay their first layer slower, with narrower lines,
+on a warmer bed (the first board's small face text lifted and tore at the original's 50 mm/s, 0.5 mm lines and 55 °C;
+25/50 mm/s, 0.42 mm and 65 °C, then 60, held it). PRINTING.md says the same for anyone setting up by hand.
+
 The studio (docs/js/threemf.js) starts from these files: it leaves features out by moving parts between the three
 slots, and writes your colors into the block.
 """
@@ -33,6 +39,16 @@ FILES = {
     "out/board/xiangqi-board.3mf": (LATTE, COCOA, WHITE),            # body + inlays, face, lines + text
 }
 DST = os.path.join(ROOT, "out", "fallback")
+BOARD_FILES = {"out/board/xiangqi-hinge-coupon.3mf", "out/board/xiangqi-case-test.3mf", "out/board/xiangqi-board.3mf"}
+LESSONS = {"reduce_crossing_wall": "1"}  # Avoid crossing walls
+BOARD_LESSONS = {"initial_layer_speed": "25", "initial_layer_infill_speed": "50", "initial_layer_line_width": "0.42",
+                 "textured_plate_temp": ["60"] * 3, "textured_plate_temp_initial_layer": ["65"] * 3}
+
+
+def lessons(rel):
+    return dict(LESSONS, **(BOARD_LESSONS if rel in BOARD_FILES else {}))
+
+
 def three_filaments(d):
     """Josh-3D's block is for a one-nozzle P1S with six filaments: every six-long list is per filament, the flush
     matrix is 6 x 6 and the flush vector holds two values per filament. Keep the first three."""
@@ -57,7 +73,9 @@ def main():
     for rel, slots in FILES.items():
         info = [LINE_INFO[CATALOGUE[s]["line"]] for s in slots]  # each slot names the Bambu line it prints in
         block = dict(base, filament_colour=[CATALOGUE[s]["hex"] for s in slots], filament_ids=[i["id"] for i in info],
-                     filament_settings_id=[i["profile"] for i in info], filament_vendor=[i["vendor"] for i in info])
+                     filament_settings_id=[i["profile"] for i in info], filament_vendor=[i["vendor"] for i in info],
+                     **lessons(rel))
+        assert all(k in base for k in lessons(rel)), "a lesson the original block has no key for"
         out = os.path.join(DST, os.path.basename(rel))
         shutil.copyfile(os.path.join(ROOT, rel), out)
         with zipfile.ZipFile(out, "a", zipfile.ZIP_DEFLATED) as z:

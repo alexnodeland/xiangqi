@@ -87,3 +87,24 @@ def test_every_file_carries_its_pauses(fb):
             got = b.pauses_in(f)
             assert [t for t, _ in got] == want, "%s: pauses at %s, its build's at %s" % (f, [t for t, _ in got], want)
             assert all(g == b.pause_gcode(t) for t, g in got), f
+
+
+def test_project_settings_carry_the_print_lessons(fb):
+    """Every copy with project settings avoids crossing walls (travels kept out of the open magnet and disc pockets),
+    and the board's files lay the first layer at 25/50 mm/s with 0.42 mm lines on a 65 °C bed, 60 after: what the
+    first board's face needed to hold (PRINTING.md, "What printing the set taught")."""
+    assert fb.LESSONS == {"reduce_crossing_wall": "1"}
+    assert fb.BOARD_LESSONS == {"initial_layer_speed": "25", "initial_layer_infill_speed": "50",
+                                "initial_layer_line_width": "0.42", "textured_plate_temp": ["60"] * 3,
+                                "textured_plate_temp_initial_layer": ["65"] * 3}
+    assert fb.BOARD_FILES <= set(fb.FILES) and all(r.startswith("out/board/") for r in fb.BOARD_FILES)
+    import zipfile
+    for rel in fb.FILES:
+        copy = ROOT / "out" / "fallback" / os.path.basename(rel)
+        if not copy.exists():
+            pytest.skip("out/fallback isn't built: run `just fallbacks`")
+        with zipfile.ZipFile(copy) as z:
+            block = json.loads(z.read("Metadata/project_settings.config"))
+        for k, v in fb.lessons(rel).items():
+            assert block[k] == v, "%s: %s is %r, the lesson %r" % (copy.name, k, block[k], v)
+        assert block["curr_bed_type"] == "Textured PEI Plate", copy.name

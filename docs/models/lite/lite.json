@@ -1,107 +1,107 @@
 {
  "black-advisor": {
-  "source": "sha256:35ef0972d5444fb30b9256a6f49cf54e34dea39fca553c459dee1dd29dd39aa5",
+  "source": "sha256:2de9e97361963f93abd9775ede83d5d6e1bebe673c94a72e9775b98fdbc594d6",
   "triangles": [
-   55170,
-   7557
+   55276,
+   7569
   ]
  },
  "black-canon": {
-  "source": "sha256:5d2dc56a300d9ee9c0ce095c6c463fd3e9ca304313ae750ba8690ee4e4e5aebd",
+  "source": "sha256:6bfdc0a9e86981efecf585aba40622d654cb477835aaccb159cfb72478169dbe",
   "triangles": [
-   96560,
-   13380
+   96666,
+   13393
   ]
  },
  "black-chariot": {
-  "source": "sha256:8fbf1402b995bcc45f41b8e3c347b7274688b8037f6fb175ce872bb4f4cda1a2",
+  "source": "sha256:1957ac3758fd38177bbf4633f3b6b34a0eb1049f11cd6907452b2276b49f6f54",
   "triangles": [
-   80490,
-   11220
+   80596,
+   11233
   ]
  },
  "black-elephant": {
-  "source": "sha256:7bc66fcc7e150167c22fa923a1556b0ef4ee2437afa94efd6e377aa1ef4fc725",
+  "source": "sha256:a93550cd60cf341b70b722aaa13f4f63dcdebd2a1b18425be76445f70a39d3cc",
   "triangles": [
-   120906,
-   16614
+   121012,
+   16628
   ]
  },
  "black-general": {
-  "source": "sha256:db6a980387dd9910a5feea51b3b0b9594658c0af97376cb822a3c3876d306dab",
+  "source": "sha256:14bacec62e9c03e46427610b6a189a25853f9ccd209f977b2c3f44195e40cd6c",
   "triangles": [
-   119042,
-   16373
+   119148,
+   16387
   ]
  },
  "black-horse": {
-  "source": "sha256:2475213c0b283dc7bfe6ec6a6e2fddde515a1efa610c7840cc161de39614bfcf",
+  "source": "sha256:a689d1e54a0c819a73f6b5376927e1c4f3c70875c1195ce41e13f34dd9f124a0",
   "triangles": [
-   76610,
-   10668
+   76716,
+   10682
   ]
  },
  "black-soldier": {
-  "source": "sha256:c76f3c661d3dbbdfd7e92138de94200b5ad5039bb6c57755dfcfe769a0117323",
+  "source": "sha256:9601be6bcb215db32738fc4160e2c6c28b9d01e414207231874e4d081fc99f65",
   "triangles": [
-   48240,
-   6572
+   48346,
+   6584
   ]
  },
  "board": {
-  "source": "sha256:3de5f84f1bdd4486f84adf06803a34fd2444aed1be06d75d2fb11bb5e44ffbf0",
+  "source": "sha256:be90262217edbec8933e92cfa6650c497f7a7346b4f4463e1033f6ed622e002b",
   "triangles": [
-   953286,
-   323688
+   958678,
+   326298
   ]
  },
  "red-advisor": {
-  "source": "sha256:cf90f22aa2f5b8ffa80f203fbb25f66b417d98a711b1c8dfa33254ab560ca2d7",
+  "source": "sha256:eaef64bf19fd856dec28df47b826a090aeb84dbf8ed06d0451235f3df8eef433",
   "triangles": [
-   55880,
-   7624
+   55986,
+   7636
   ]
  },
  "red-canon": {
-  "source": "sha256:2b7c91b9dabdc5a7ba63138c5936f176eeb8a9ab84b1794a8db82c5f04253fe0",
+  "source": "sha256:0b71cf3aeb1acca1b8c3fbaef02de3889aaa657fd2fbe2c16529f4c2358a880c",
   "triangles": [
-   94874,
-   12960
+   94980,
+   12973
   ]
  },
  "red-chariot": {
-  "source": "sha256:064294d87b1940ae3299fde796fcb5bfc055ed06b5d938a3db050879dbfee2dd",
+  "source": "sha256:78fb225eff30ef105ebe964a2dbb826d7bdaa8cba81b675e078ff15d8a62b18d",
   "triangles": [
-   85224,
-   11991
+   85330,
+   12005
   ]
  },
  "red-elephant": {
-  "source": "sha256:6ed613e4b7c2d33308cd1158a3f100c2c18de1a659e800bef5b4df79b74cbde6",
+  "source": "sha256:80edf1458f317af8d9b4f2aa57b735536f217e3bb6b2d0a0051459bd3969e310",
   "triangles": [
-   105458,
-   14628
+   105564,
+   14641
   ]
  },
  "red-general": {
-  "source": "sha256:cd8df72cd380e7b78ff17fad3eeb4b86142ff4bbecdf584e0aa37455b9fbc2ce",
+  "source": "sha256:8b6ad154b9d27794f215422998646d92e8ca007f804c42c4e25e13b06f6f4021",
   "triangles": [
-   81862,
-   11412
+   81968,
+   11425
   ]
  },
  "red-horse": {
-  "source": "sha256:29071e364a7d103968b5c8edfdad4d7d7a1a377d5329e83c92e97bb6bb8a67ae",
+  "source": "sha256:0f2eedb2d644a00727ba85895b09c5cd4cee644e38ffe456a32b6f3b491d7b1b",
   "triangles": [
-   75534,
-   10510
+   75640,
+   10522
   ]
  },
  "red-soldier": {
-  "source": "sha256:73a960cb8062db3203f623e267198a41be0fd678ce8bdd3be75e7038e77610de",
+  "source": "sha256:fba99216b79ac0a1409190635883e801559d8f319c94c078ddfa7bda9b33efb0",
   "triangles": [
-   86724,
-   12069
+   86830,
+   12082
   ]
  }
 }

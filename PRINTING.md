@@ -26,7 +26,10 @@ What changed:
   pieces at 100% infill makes them about 5 g, and each plate takes about 14 h instead of 9.)
   - The river reads 楚河 · Chǔ hé · co2 ho4 and 漢界 汉界 · Hàn jiè · hon3 gaai3.
 
-## Before printing (so far only the case test has been printed)
+## Before printing
+
+The whole set has been printed once (2026-12-27 to 12-31, on an X2D): the pieces on a 0.2 mm hotend and the board on
+0.4. What that taught is in **What printing the set taught** below, and the 3MFs with project settings carry it.
 
 1. **Open `out/pieces/xiangqi-coupon.3mf` in Bambu Studio.** Check for 4 objects with 5 parts each: body, side
    text, top disc, top glyph and underside saying, on filaments 1, 2 and 3. If Bambu won't take a file, use the copy with the same
@@ -51,7 +54,7 @@ over empty. These pieces are for testing only.
 | Tone marks and pinyin on the rim | Every mark separate and readable | Thin or merged strokes: raise the rim text size, or check the purge between colors |
 | Top glyph, underside saying | Clean edges, no color bleeding into the body | Bleed: raise the flushing volumes in Bambu Studio before touching the CAD |
 | Hinge coupon, on the 3 mm rod | Folds a full 180° by hand, without force or clicking, and stops flat when opened | Stiff: check the bore with the case test's gauge (`BORE`); welded: raise `KN_GAP` (0.5 mm); doesn't stop flat: check `flat_open_stop` |
-| 九宮 with its readings, and the margin talk (on the full board only) | Readable at arm's length | The characters are already as large as the palace allows; the readings and talk are 3.4 mm (`ROM_EM`, `TALK_FONT` in `src/boardface.py`) |
+| 九宮 with its readings, and the margin talk (on the full board only) | Readable at arm's length | The palace's characters are as large as the palace allows (8.8 mm) under 4.2 mm readings (`ROM_EM` in `src/boardface.py`), which printed clean on a 0.4. The margin talk is 3.4 mm (`TALK_FONT`) and needs a 0.2: on a 0.4 leave it off (see What printing the set taught) |
 
 ### Round 2: with the hardware
 
@@ -102,7 +105,9 @@ What has been checked:
 - **Pieces: a matched pair of 0.2 mm hotends.** Every stroke is at least 0.25 mm, so tone marks, top glyphs and
   coin characters keep their detail. Bambu Studio's X2D 0.2 presets assume both nozzles are 0.2.
 - **Board: the 0.4 mm pair.** Its artwork is designed to 0.4 rules (strokes 0.5 mm, gaps 0.3 mm), which keeps it
-  a ~8.5 h print.
+  a ~8.5 h print. The margin talk is the exception: it is finer, and reads cleanly only from a 0.2 (below). Filled
+  PLAs such as wood and marble can't go through a 0.2 at all (Bambu marks them incompatible and has no 0.2 presets
+  for them), so a board in those prints on the 0.4 with the talk left off.
 
 **Mapping on your X2D** (AMS on the left nozzle, one spool on the right):
 
@@ -145,9 +150,9 @@ become fast nozzle swaps.
   - Print at 0.2 mm layers, face down and open, about 225 × 246 mm.
   - It sits at x 26–251 mm, inside the X2D's two-nozzle zone (x ≥ 20.5).
   - Only the first 0.6 mm (the face) and the 0.4 mm lineage layer on half A's tray floor change color.
-  - The hinge works the way Josh-3D's case hinge does: short 45° cone pins in cone sockets, which need no
-    support, with 0.45 mm clearance and 0.5 mm between knuckles. The halves are 0.4 mm apart where closest.
-    This exact hinge is new and unprinted, so the hinge coupon comes first.
+  - The hinge's seven knuckles print apart around one 3.4 mm bore. The 3 mm steel rod slides in from the board's
+    edge after printing, its last 8 mm tapped into a hexagonal hole at the far end; a 1.6 mm hole there lets a wire
+    push it back out. The halves are 0.4 mm apart where closest.
 - **Closed:** the case is 16.0 mm thick plus the hinge spine.
 - **Stored pieces:** each stands in a Ø22 × 4.8 mm well with 0.3 mm of clearance and 0.8 mm of headroom under the
   lid.
@@ -174,6 +179,32 @@ become fast nozzle swaps.
 - **Edges:** every outer edge of the case has a 0.8 mm chamfer; the river seam stays square.
 - **Grip:** the board magnets sit 1.4 mm under the face (the original's were 2.0 mm), so pieces grip a little
   harder than on Josh-3D's board. Half B's thin magnets sit 0.6 mm under, right below the face layer.
+
+## What printing the set taught
+
+The first full set (X2D, Textured PEI, 2026-12-27 to 12-31). The 3MFs with project settings (`out/fallback/`,
+`src/fallbacks.py`) carry the settings below; set them by hand if you start from the plain files.
+
+- **Avoid crossing walls, for every file** (Quality > Avoid crossing walls). The pieces' magnet and disc pockets stand
+  open for 6 mm between the pauses, and the green plate's travels crossed them about 2,800 times, dragging strings
+  into the holes, which can't be picked clean with sixteen pieces on the bed. With it on, no travel crosses a pocket,
+  for about 9 minutes more a plate.
+- **The board's first layer** carries the face's small islands of text and lines, and on the first attempt they lifted
+  and the next color tore them up. What held them: the plate washed with dish soap and water, the bed at 65 °C for
+  the first layer and 60 °C after (the PLA preset's 55 wasn't enough), the first layer at 25 mm/s for walls and
+  50 for infill, and its lines 0.42 mm wide rather than 0.5. Classic walls: Arachne didn't make the small text cleaner.
+- **The margin talk needs a 0.2 mm nozzle.** At 3.4 mm its readings and its denser traditional characters printed
+  dotted and blotted on a 0.4, in every test: larger text, bold strokes and Arachne. On a 0.4, turn the table
+  talk off on the Design page; the table-talk card carries every word. The river, the palace (at its 4.2 mm readings)
+  and the file numbers print clean on a 0.4.
+- **The move guide inside the lid prints as a 0.4 mm inlay on the tray floor.** Its notes at 3.6 mm closed up there;
+  the names at 4.6 mm and the diagrams printed clean.
+- **Pauses come at the start of a layer.** Watch for the layer number the slicer shows (on the printer's screen, for
+  example 13/57), not the clock: the time estimate drifts by several minutes.
+- **Magnets** press snug into their 4.19 mm pockets. Each should sit just below the pocket's rim: the layer that closes it passes
+  0.3-0.4 mm above a seated magnet, so one standing proud is hit by the nozzle.
+- **Bambu Studio may ask** to sync the nozzle and AMS information, then how to group the filaments, when a file
+  first opens. Answer both before slicing; slicing waits on them.
 
 ## Hardware
 
