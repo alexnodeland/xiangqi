@@ -222,5 +222,12 @@
       {"text": "八", "figure": "8", "pinyin": "bā", "jyutping": "baat3"},
       {"text": "九", "figure": "9", "pinyin": "jiǔ", "jyutping": "gau2"}
     ]
+  },
+  "card": {
+    "_about": "The table talk card's own words (docs/rules-card.html, src/card.py): its two headings in both scripts, 對局用語, the words of a game, and 記譜, recording moves; and its columns' names for the two languages, each as its speakers say it, in the script the column is written in (普通话 in Simplified; 廣東話, as the site's language menu names it, in Traditional). Everything else on the card is the talk, the notation and the pieces above.",
+    "front": {"en": "Table talk", "simp": "对局用语", "trad": "對局用語"},
+    "back": {"en": "Calling moves", "simp": "记谱", "trad": "記譜"},
+    "mandarin": {"en": "Mandarin", "simp": "普通话", "script": "Simplified · pinyin"},
+    "cantonese": {"en": "Cantonese", "trad": "廣東話", "script": "Traditional · Jyutping"}
   }
 }

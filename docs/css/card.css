@@ -1,92 +1,155 @@
-/* The rules card: two sides printed on A6 pages (105 × 148 mm) and cut to 98 × 140 mm, because the lid's tray is
-   104 mm deep (src/board.py: BY - FAR_WALL - SEAM - RIVER_WALL), too shallow for a whole A6 card to lie flat on the
-   pieces. Everything inside a card is sized in em of its font size, so the screen preview is the cut card scaled
-   (2.664cqw of a side's width is 7.4 pt of 98 mm); on a phone the card keeps a readable size and grows taller
-   instead. Paper colors in both themes: it is a picture of the print. The page's own chrome (its head, the print
-   button, the labels) is the token contract's, site.css's */
+/* The table talk card (rules-card.html; its two sides are src/card.py's): landscape, cut to lie in the board's lid
+   tray, about 1 mm clear all round. Its trim is the tray less a millimeter each side to the nearest whole millimeter
+   (src/card.py trim(), from src/board.py's tray), held here as --tw/--th (and unitless as --tn/--thn) and to board.py
+   by tests/test_card.py. It prints on one sheet of US Letter or A4, landscape, chosen on the page (.cardband
+   [data-paper]; with none, English is Letter and the Chinese pages A4): page 1 the front, centered, with crop marks
+   outside the trim and a 100 mm bar to check the scale, and the re-feed arrows in the short-edge margins for a
+   printer that prints one side at a time; page 2 the back, centered too, so it lands behind the front flipped on
+   either edge, then moved by --back-x (right) and --back-y (up) for a printer that places the second pass off-center.
+   Inside the card every length is a multiple of --mm: 1 mm in print, and on the screen the card's width in the column
+   over its width in mm, so the preview is the print scaled. Paper colors in both modes: it is a picture of the print.
+   The page's own chrome (its head, the print button, the controls, the labels) is the token contract's, site.css's.
+   src/card_check.py prints the page in Chromium and measures the PDF */
+.cardband{--tw:217mm;--th:99mm;--tn:217;--thn:99;--back-x:0mm;--back-y:0mm;--pw:279.4mm;--ph:215.9mm;
+  --pr-ink:#000;--pr-strong:#222;--pr-guide:#333;--pr-note:#555}  /* the sheet's own ink: crop marks, bar, notes */
+:root:not([lang=en]) .cardband,.cardband[data-paper=a4]{--pw:297mm;--ph:210mm}
+:root .cardband[data-paper=letter]{--pw:279.4mm;--ph:215.9mm}
+
+/* the page: the tools, then the two sides as pictures of the print */
 .cardtools{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
-.cardtools p{margin:0;max-width:56ch;color:var(--ink-soft);font-size:var(--fs-ui)}
+.cardpaper,.cardmove{border:0;margin:0;padding:0;min-width:0}
+.cardpaper{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.cardpaper legend{float:left;padding:0;font:700 var(--fs-ui)/1.2 var(--kai);color:var(--ink-soft)}
+.cardhow{margin-top:clamp(16px,2vw,22px);display:grid;gap:8px}
+.cardhow p,.cardmove p{margin:0;max-width:72ch;color:var(--ink-soft);font-size:var(--fs-ui)}
+.cardmove{margin-top:clamp(22px,2.8vw,32px)}
+.cardmove legend{padding:0;margin-bottom:6px;font:700 var(--fs-md)/1.2 var(--kai);color:var(--ink)}
+.cm-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:12px}
+.cm-num{display:inline-flex;align-items:center;gap:8px;color:var(--ink-soft);font-size:var(--fs-ui)}
+.cm-num label{font:700 var(--fs-ui)/1.2 var(--kai);color:var(--ink)}
+.cm-num input{width:5.5em;min-height:44px;padding:8px 10px;border:1.5px solid var(--edge);border-radius:10px;background:var(--ground);
+  color:var(--ink);font:400 var(--fs-md)/1 var(--sans);font-variant-numeric:tabular-nums}
+.cm-num input:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .cardnote{margin:clamp(28px,4vw,48px) 0 0;font:400 var(--fs-ui)/1.4 var(--kai);color:var(--ink-soft)}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,44px);margin-top:14px;max-width:980px}
-.cardwrap{container-type:inline-size}
+.tt-size{counter-reset:tw var(--tn) th var(--thn)}
+.tt-size::after{content:counter(tw) "\a0×\a0" counter(th)}
+.sheets{display:grid;gap:clamp(20px,3vw,40px);margin-top:14px;max-width:980px}
 .cardlabel{margin:0 0 8px;font:700 var(--fs-ui)/1.2 var(--kai);color:var(--ink-soft)}
+.tt-place{position:relative;container-type:inline-size}
+.tt-note,.tt-guide,.tt-crop,.tt-bar,.tt-barnote,.tt-sizep{display:none}
 
-.card{--c-ink:#1d1710;--c-brown:#56351a;--c-bronze:#7a5a20;--c-mute:#5e544a;--c-rule:#e2d8c9;
-  color-scheme:light;background:#fff;color:var(--c-ink);font-family:var(--sans);font-size:2.664cqw;line-height:1.36;
-  aspect-ratio:98/140;padding:1.75em 1.75em 1.5em;display:flex;flex-direction:column;border-radius:.6em;
-  box-shadow:var(--sh-pic)}
-.card p{margin:0;max-width:none}
-.card .term{text-decoration-thickness:.08em;text-underline-offset:.22em}
-.chead{display:flex;align-items:baseline;gap:.55em;padding-bottom:.4em;margin-bottom:.65em;border-bottom:.1em solid var(--c-brown)}
-.chead .hz{font:700 2.3em/1 var(--kai);color:var(--c-brown);white-space:nowrap;flex:none}
-.card h2{font:700 1.7em/1.1 var(--kai);color:var(--c-ink);margin:0}
-.card h3{font:700 1.22em/1.2 var(--kai);color:var(--c-brown);margin:.6em 0 .35em}
-.cgoal{margin-bottom:.55em!important}
+/* the card: the layout printed and approved on 2026-12-31, in --mm, at the site's two weights a face */
+.ttc{--mm:calc(100cqw / var(--tn));--tt-ink:#231c10;--tt-walnut:#5f5135;--tt-soft:#7d6e52;--tt-silver:#c8c8c8;--tt-red:#c9232a;
+  --tt-tc:"LXGW WenKai TC",serif;--tt-sc:"LXGW WenKai","LXGW WenKai TC",serif;--tt-sans:"Noto Sans",system-ui,sans-serif;
+  position:relative;box-sizing:border-box;width:100%;height:calc(var(--thn) * var(--mm));color-scheme:light;background:#fff;
+  color:var(--tt-ink);padding:calc(6.5 * var(--mm)) calc(8 * var(--mm));display:grid;
+  grid-template-columns:calc(63 * var(--mm)) calc(.25 * var(--mm)) minmax(0,1fr);column-gap:calc(6.5 * var(--mm));
+  box-shadow:var(--sh-pic);border-radius:calc(1.2 * var(--mm));font-synthesis:none;line-height:1;white-space:nowrap;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ttc *{box-sizing:border-box}
+.ttc p{margin:0;max-width:none}
+.tt-rule{border-left:calc(.25 * var(--mm)) solid var(--tt-silver);margin:calc(1 * var(--mm)) 0}
+.tt-panel{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.tt-title{font:700 calc(8.6 * var(--mm))/.95 var(--tt-tc);letter-spacing:-.01em;color:var(--tt-ink)}
+.ttc .tt-sub{margin-top:calc(2.4 * var(--mm));font:700 calc(3.9 * var(--mm))/1 var(--tt-tc);color:var(--tt-walnut);letter-spacing:.06em}
+.ttc .tt-sc{font-family:var(--tt-sc)}
+.tt-dot{font:400 calc(3.4 * var(--mm))/1 var(--tt-sans);color:var(--tt-silver);margin:0 calc(1.6 * var(--mm))}
+.tt-lead{font:400 calc(3.1 * var(--mm))/1 var(--tt-sans);color:var(--tt-soft)}
+.ttc .tt-move .tt-lead,.ttc .tt-anat .tt-lead{margin-bottom:calc(2.6 * var(--mm))}
+.tt-ruby{display:grid;grid-template-columns:auto repeat(4,calc(11.8 * var(--mm)));justify-content:start;align-items:center;
+  justify-items:center;column-gap:calc(.4 * var(--mm));row-gap:calc(1.2 * var(--mm))}
+.tt-lab{justify-self:start;font:400 calc(2.6 * var(--mm))/1 var(--tt-tc);color:var(--tt-soft);padding-right:calc(1.6 * var(--mm))}
+.tt-py,.tt-jp{font:400 calc(4 * var(--mm))/1 var(--tt-sans);color:var(--tt-walnut)}
+.tt-ch{font:700 calc(11 * var(--mm))/1 var(--tt-tc);color:var(--tt-red)}
+.tt-qr{display:flex;align-items:center;margin-left:calc(var(--qz) * -1 * var(--mm));margin-bottom:calc(var(--qz) * -1 * var(--mm))}
+.tt-qrc{flex:none;display:block;width:calc(var(--qr) * var(--mm));height:calc(var(--qr) * var(--mm));fill:var(--tt-ink)}
+.tt-qt{display:flex;flex-direction:column;gap:calc(1.3 * var(--mm));margin-left:calc(.4 * var(--mm))}
+.tt-qt .tt-lead{font-size:calc(2.6 * var(--mm));line-height:1.2}
+.tt-url{font:700 calc(2.85 * var(--mm))/1 var(--tt-sans);color:var(--tt-ink);letter-spacing:-.005em}
+.tt-ledger{display:grid;grid-template-columns:calc(22 * var(--mm)) calc(45 * var(--mm)) minmax(0,1fr);
+  grid-template-rows:calc(9.5 * var(--mm)) repeat(7,minmax(0,1fr));min-width:0}
+.tt-h{align-self:end;padding-bottom:calc(1.7 * var(--mm));border-bottom:calc(.35 * var(--mm)) solid var(--tt-walnut)}
+.tt-name{font:700 calc(3.6 * var(--mm))/1 var(--tt-tc);color:var(--tt-walnut)}
+.tt-hz{font:700 calc(3.6 * var(--mm))/1 var(--tt-tc);color:var(--tt-walnut);margin-left:calc(1.4 * var(--mm))}
+.tt-cap{display:block;margin-top:calc(1.1 * var(--mm));font:400 calc(2.35 * var(--mm))/1 var(--tt-sans);color:var(--tt-soft);letter-spacing:.02em}
+.tt-hen .tt-name{color:var(--tt-soft);font-weight:400}
+.tt-c{display:flex;align-items:center;border-bottom:calc(.2 * var(--mm)) solid var(--tt-silver);min-width:0}
+.tt-ledger > .tt-c:nth-last-child(-n+3){border-bottom:0}
+.tt-en{font:400 calc(3.4 * var(--mm))/1 var(--tt-sans);color:var(--tt-soft)}
+.tt-w{flex:none;width:calc(20 * var(--mm));font:700 calc(8.6 * var(--mm))/1 var(--tt-tc);color:var(--tt-ink);padding-top:calc(.2 * var(--mm))}
+.tt-rd{font:400 calc(4.5 * var(--mm))/1 var(--tt-sans);color:var(--tt-walnut)}
 
-/* the rules with an icon: a run-in title in kaishu, then the sentence */
-.crules{list-style:none;margin:0;padding:0;display:grid;gap:.32em}
-.crules li{display:grid;grid-template-columns:2.15em minmax(0,1fr);gap:.6em;align-items:start}
-.crules .ic{width:1.9em;height:1.9em;border-radius:50%;border:.1em solid var(--c-brown);color:var(--c-brown);display:grid;place-items:center;
-  font:700 1.13em/1 var(--kai)}
-/* each is a button to its card, as on Learn (js/terms.js; 帥 its piece's, js/charcard.js), underlined as a dictionary
-   word is; its readings are in the card it opens (at the card's 7.4 pt they would print at 4 pt), and it prints as the
-   ring it always was */
-.crules button.ic{margin:0;padding:0 0 .08em;background:none;cursor:pointer;text-decoration:underline dotted .08em;text-decoration-color:var(--c-bronze);
-  text-underline-offset:.14em;transition:background-color var(--t-hand) var(--ease)}
-@media(hover:hover){.crules button.ic:hover{background:color-mix(in srgb,var(--c-bronze) 14%,transparent)}}
-.crules button.ic:active,.crules button.ic[aria-expanded=true]{background:color-mix(in srgb,var(--c-bronze) 14%,transparent)}
-.crules b{font:700 1.1em/1.3 var(--kai);color:var(--c-brown);margin-right:.35em}
-.crules p{display:inline}
-.cmoves + .crules{margin-top:.6em;padding-top:.55em;border-top:.06em solid var(--c-rule)}
+/* the back: everything at least 6 mm inside the trim, so a back printed a little off stays clear of the edges; and
+   its outline just outside the trim, which a back printed true loses to the cut and one printed off keeps along the
+   edges it moved from (the page says how to read it) */
+.tt-back{padding:calc(7 * var(--mm)) calc(8 * var(--mm))}
+.tt-slots{display:grid;grid-template-columns:repeat(4,calc(13.6 * var(--mm)));justify-items:center;row-gap:calc(2 * var(--mm));
+  column-gap:calc(.4 * var(--mm));margin-left:calc(-1.3 * var(--mm))}
+.tt-role{font:400 calc(2.5 * var(--mm))/1 var(--tt-sans);color:var(--tt-soft)}
+.tt-rules p{font:400 calc(2.75 * var(--mm))/1.45 var(--tt-sans);color:var(--tt-soft);white-space:normal}
+.ttc .tt-rules p + p{margin-top:calc(1.8 * var(--mm))}
+.tt-k{font:700 calc(3.3 * var(--mm))/1 var(--tt-tc);color:var(--tt-ink)}
+.tt-right{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.tt-ways{grid-template-columns:calc(24 * var(--mm)) calc(47 * var(--mm)) minmax(0,1fr);
+  grid-template-rows:calc(9.5 * var(--mm)) repeat(3,calc(10.2 * var(--mm))) calc(16.5 * var(--mm))}
+.tt-ex{flex-direction:column;align-items:flex-start;justify-content:center;gap:calc(.9 * var(--mm));font-size:calc(2.9 * var(--mm))}
+.tt-ways .tt-w{width:calc(13 * var(--mm))}
+.tt-mv{display:grid;grid-template-columns:repeat(4,calc(11.2 * var(--mm)));justify-items:center;row-gap:calc(1.3 * var(--mm))}
+.tt-mv.tt-mvt{grid-template-columns:repeat(4,calc(12.6 * var(--mm)))}
+.tt-mc{font:700 calc(8.2 * var(--mm))/1 var(--tt-tc);color:var(--tt-ink)}
+.tt-mr{font:400 calc(3.6 * var(--mm))/1 var(--tt-sans);color:var(--tt-walnut)}
+.tt-nums{display:grid;grid-template-columns:calc(17 * var(--mm)) repeat(9,minmax(0,1fr));align-items:center;justify-items:center;
+  row-gap:calc(1.3 * var(--mm));padding-top:calc(2.2 * var(--mm));border-top:calc(.35 * var(--mm)) solid var(--tt-walnut)}
+.tt-nums .tt-lab{padding-right:0}
+.tt-nums .tt-mid{font-family:var(--tt-sans)}
+.tt-nums .tt-py,.tt-nums .tt-jp{font-size:calc(3.6 * var(--mm))}
+.tt-n{font:700 calc(8.2 * var(--mm))/1 var(--tt-tc);color:var(--tt-ink)}
+.tt-outline{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--tt-silver);stroke-width:.15}
 
-/* how each piece moves: its red top, its name and both characters, and the guide's own line from data/set.json */
-.cmoves{list-style:none;margin:0;padding:0;display:grid;gap:.22em}
-.cmoves li{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:.6em;align-items:center}
-.cmoves .xq-pc{width:2.6em;height:2.6em;flex:none}
-.cmoves b{font:700 1.1em/1.2 var(--kai);color:var(--c-brown)}
-.cmoves .alt{font-family:var(--kai);color:var(--c-mute);margin-right:.3em}
-
-/* the back: the three faces of a piece, the table talk, the address */
-.canat{display:grid;gap:.55em}
-.canat .row{display:grid;grid-template-columns:4.3em minmax(0,1fr);gap:.75em;align-items:center}
-.canat img{width:4.3em;height:4.3em;border-radius:.55em;object-fit:cover}
-.canat b{display:block;font:700 1.1em/1.25 var(--kai);color:var(--c-brown);margin-bottom:.1em}
-.card .ctalk{width:100%;border-collapse:collapse;font-size:1em;table-layout:fixed}
-.ctalk th{font:700 .95em/1.2 var(--kai);color:var(--c-mute);text-align:left;padding:0 .4em .3em 0;border-bottom:.08em solid #cdbfa9}
-.ctalk th:first-child,.ctalk td:first-child{width:29%}.ctalk th:nth-child(2){width:32%}
-.ctalk td{padding:.28em .4em .28em 0;border-bottom:.06em solid var(--c-rule);vertical-align:top;line-height:1.25;white-space:normal}
-.ctalk .zh{font:700 1.18em/1.25 var(--kai);margin-right:.25em}
-.ctalk i{font-style:normal;color:var(--c-mute);white-space:nowrap}
-.ctalk .rd{color:var(--c-mute);font-size:.96em}
-.caddr{margin-top:auto!important;padding-top:.7em;color:var(--c-mute)}
-.caddr b{color:var(--c-brown);font-weight:700}
-
-/* (a phone's screen only: an A6 page is 105 mm, about 397 px, wide, so a bare max-width rule printed too, and its padding
-   and the talk's Chinese on lines of their own ran the back's address 1 to 2 px past its card) */
-@media screen and (max-width:700px){.cards{grid-template-columns:minmax(0,1fr)}
-  .card{font-size:max(12.5px,2.664cqw);aspect-ratio:auto;padding:1.6em 1.4em}
-  .ctalk i{white-space:normal}.ctalk .zh{display:block}}
-
-/* print: only the two sides, one A6 page each, ink on white, each card centered on its page inside a thin outline,
-   the cut line (3.5 mm in from the long edges and 4 mm from the short ones, inside most printers' margins) */
-@page{size:105mm 148mm;margin:0}
+/* print: the two sheets, one page each, ink on white; nothing else of the page */
+@page{size:landscape;margin:0}
+@page xq-letter{size:279.4mm 215.9mm;margin:0}
+@page xq-a4{size:297mm 210mm;margin:0}
 @media print{
   :root,:root[data-theme]{color-scheme:light}  /* paper is light whatever mode the reader chose on screen */
-  /* its pieces in the reader's design and set, printed as drawn: a browser saving ink (backgrounds off, the default)
-     may lighten or drop colors and fills it takes for decoration */
-  html,body,.card,.card *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  html,body{background:#fff!important}
-  body>:not(main),main>:not(.cardband),.cardtools,.cardnote,.cardlabel{display:none!important}
-  .cardband{padding:0!important}
-  .cardband>.wrap,.cards{max-width:none;margin:0;display:block}
-  .cardwrap{container-type:normal;width:105mm;height:148mm;overflow:hidden;display:flex;align-items:center;justify-content:center}
-  .cardwrap:first-child{break-after:page}
-  .card{font-size:7.4pt;width:98mm;height:140mm;flex:none;aspect-ratio:auto;border-radius:0;box-shadow:none;border:.25mm solid #b3a792}
-  .card .term{text-decoration:none;background:none}
-  .card .xc{text-decoration:none;background:none;padding:0}  /* a piece's character (js/charcard.js) prints as the text it is */
-  .crules button.ic{text-decoration:none;background:none;padding:0}
+  html,body,.sheet,.sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  body>:not(main),main>:not(.cardband),.cardtools,.cardhow,.cardmove,.cardnote,.cardlabel{display:none!important}
+  main,.cardband,.cardband>.wrap,.sheets{display:block;margin:0!important;padding:0!important;max-width:none}
+  .sheet{position:relative;width:var(--pw);height:var(--ph);overflow:hidden;break-after:page;page:xq-letter;
+    font:400 2.6mm/1.35 var(--sans);color:var(--pr-ink)}
+  :root:not([lang=en]) .sheet,.cardband[data-paper=a4] .sheet{page:xq-a4}
+  :root .cardband[data-paper=letter] .sheet{page:xq-letter}
+  .sheet:last-child{break-after:auto}
+  /* each side centered on its page, the back then moved: by a transform, which prints exactly, where left and top
+     would snap the box to whole CSS pixels (0.26 mm: a back moved 2.5 mm moved 2.38 or 2.65, measured) */
+  .tt-place{position:absolute;container-type:normal;width:var(--tw);height:var(--th);left:0;top:0;
+    transform:translate(calc((var(--pw) - var(--tw)) / 2),calc((var(--ph) - var(--th)) / 2))}
+  .tt-s2 .tt-place{transform:translate(calc((var(--pw) - var(--tw)) / 2 + var(--back-x)),
+    calc((var(--ph) - var(--th)) / 2 - var(--back-y)))}
+  .ttc{--mm:1mm;height:100%;box-shadow:none;border-radius:0}
+  .tt-note,.tt-guide,.tt-crop,.tt-bar,.tt-barnote,.tt-sizep{display:block}
+  /* the sheet's own words, in the page's language: what to print on, the two ways to print both sides, the scale */
+  .tt-note{position:absolute;left:12mm;right:12mm;bottom:calc((var(--ph) + var(--th)) / 2 + 13mm);text-align:center;color:var(--pr-note)}
+  .tt-note p{margin:0 auto;max-width:none}
+  .tt-note p + p{margin-top:1mm}
+  .tt-note b{font-weight:700;color:var(--pr-strong)}
+  .cardband[data-paper=a4] .tt-letter,.cardband:not([data-paper=a4]) .tt-a4,.tt-moved{display:none}
+  :root:not([lang=en]) .cardband:not([data-paper]) .tt-a4,.cardband[data-moved] .tt-moved{display:block}
+  :root:not([lang=en]) .cardband:not([data-paper]) .tt-letter{display:none}
+  /* the re-feed arrows, in the short-edge margins: clear of the page's edge, the crop marks and the trim */
+  .tt-guide{position:absolute;top:calc((var(--ph) - var(--th)) / 2 + 14mm);height:calc(var(--th) - 28mm);
+    display:flex;align-items:center;gap:1mm;color:var(--pr-guide)}
+  .tt-gl{left:6mm}
+  .tt-gr{right:6mm}
+  .tt-guide svg{flex:none;display:block;width:7.6mm;height:4mm;fill:var(--pr-strong);stroke:var(--pr-strong)}
+  .tt-guide p{margin:0;max-width:none;writing-mode:vertical-rl;font-size:2.4mm;line-height:1.3;text-align:center;white-space:nowrap}
+  .tt-gl p{transform:rotate(180deg)}
+  /* crop marks: 7 mm strokes 3 mm outside the trim's corners; and the 100 mm bar under the card, its ticks every 10 */
+  .tt-crop{position:absolute;width:10mm;height:10mm;overflow:visible;fill:none;stroke:var(--pr-ink);stroke-width:.15}
+  .tt-crop.tl{left:-10mm;top:-10mm}.tt-crop.tr{left:100%;top:-10mm}.tt-crop.bl{left:-10mm;top:100%}.tt-crop.br{left:100%;top:100%}
+  .tt-bar{position:absolute;left:calc(50% - 50mm);top:calc(100% + 19mm);width:100mm;height:3.2mm;overflow:visible;fill:none;
+    stroke:var(--pr-ink);stroke-width:.2}
+  .tt-barnote{position:absolute;left:-20mm;right:-20mm;top:calc(100% + 24.5mm);margin:0;max-width:none;text-align:center;color:var(--pr-note)}
+  .tt-sizep{position:absolute;right:2mm;top:calc(100% + 4mm);margin:0;font-size:2.4mm;color:var(--pr-note)}
 }
-
-/* the setting of the words (copy pass 2): prose, the card's own included, never ends on one short word or a lone
-   character (a side still fits its card in all three languages: checked with page.pdf()) */
-.cardtools p,.cardnote,.card{text-wrap:pretty}  /* (a rule's sentence runs in after its title, in its div; the lede is site.css's) */

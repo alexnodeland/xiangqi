@@ -135,16 +135,6 @@ PIXELS = r"""async (shot) => { const e = document.querySelector(`[data-stand="${
   const d = x.getImageData(0, 0, c.width, c.height).data;
   let s = 0; for (let k = 0; k < d.length; k += 7) s = (s * 31 + d[k]) % 1e9;
   return s; }"""
-# the rules card under print media: its pieces from the set's sheet and drawn, in the design's colors, printed exactly,
-# and each side inside its card
-CARD = r"""() => { const uses = [...document.querySelectorAll('.card use.glyph')], c = document.querySelector('.card');
-  const disc = document.querySelector('.card .xq-pc .disc.red'), s = getComputedStyle(c);
-  const sheet = u => (u.getAttribute('href').match(/tops(-[a-z]+)?\.svg/) || [''])[0];
-  return { n: uses.length, sheets: [...new Set(uses.map(sheet))],
-    blank: uses.filter(u => { try { return u.getBBox().width === 0; } catch (e) { return true; } }).length,
-    hidden: uses.filter(u => getComputedStyle(u).visibility === 'hidden').length,
-    disc: disc && getComputedStyle(disc).fill, adjust: s.printColorAdjust || s.webkitPrintColorAdjust,
-    over: [...document.querySelectorAll('.card')].map(k => k.scrollHeight - k.clientHeight) }; }"""
 
 
 # each recolored still's parts against the design's filaments: the mean color of the pixels a slot wholly owns (its
@@ -912,22 +902,7 @@ def main():
                 who = "a design" if store else "no design"
                 round_trip(browser, w, h, store, path, f"{path} ({who} on the oldest tops)")
         errors.extend(errors_rt)
-        # the rules card in print: the design's pieces in its colors and set, printed exactly, each side in its card
-        pg = page_at("rules-card.html", 2500)
-        pg.emulate_media(media="print")
-        pg.wait_for_timeout(500)
-        r = pg.evaluate(CARD)
-        check("the rules card in print: every piece's top from the Modern sheet, drawn and shown",
-              r["n"] >= 7 and r["sheets"] == ["tops-modern.svg"] and not r["blank"] and not r["hidden"],
-              json.dumps(r)[:300])
-        check("the rules card in print: a red top in the design's color", r["disc"] == RED_TOP, str(r["disc"]))
-        check("the rules card in print: its colors printed exactly", r["adjust"] == "exact", str(r["adjust"]))
-        check("the rules card in print: each side inside its card", all(o <= 1 for o in r["over"]), str(r["over"]))
-        if a.engine == "chromium":
-            pdf = pg.pdf(prefer_css_page_size=True)
-            pages = re.findall(rb"/Type\s*/Page[^s]", pdf)
-            check("the rules card's PDF: two pages", len(pages) == 2, str(len(pages)))
-        pg.close()
+        # (the table talk card holds no pieces: src/card_check.py prints and measures it, `just card-check`)
         # Build's two tests, downloaded in the design (another set of tops, a custom color, the river left off)
         test_prints(browser, w, h, base, DESIGN, errors, a.docs)
         # Play mid-game: the board, the captured pieces, the sides; then 3D

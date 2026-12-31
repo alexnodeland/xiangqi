@@ -485,14 +485,12 @@ def test_font_licenses_ship_with_the_subsets():
         assert "SIL Open Font License" in (DOCS / "fonts" / name).read_text(encoding="utf-8"), name
 
 
-def test_rules_card_prints_on_a6_and_is_linked():
-    """The rules card prints as two A6 pages, cut down to fit the lid, and the print page leads to it."""
+def test_table_talk_card_is_linked_and_its_width_queries_are_the_screens():
+    """The table talk card (rules-card.html) is linked from the Build page and the guide; a width query on its sheet
+    would also match the printed page (a landscape Letter page is about 1056 px wide), so every one is the screen's."""
     css = (DOCS / "css" / "card.css").read_text(encoding="utf-8")
-    assert "@page{size:105mm 148mm;margin:0}" in css and "width:98mm;height:140mm" in css
-    assert 'href="rules-card.html"' in (DOCS / "print.html").read_text(encoding="utf-8")
-    # an A6 page is 105 mm (about 397 px) wide, so a width query for a phone's screen would print too: its padding and
-    # the talk's Chinese on lines of their own ran the back's address past its card (1 px in Chromium, 2 in WebKit,
-    # 2026-12-04). Every width query on the card is the screen's
+    for page in ("print.html", "guide.html"):
+        assert 'href="rules-card.html">the table talk card</a>' in (DOCS / page).read_text(encoding="utf-8"), page
     plain = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
     for q in re.findall(r"@media([^{]*)\{", plain):
         if "width" in q:
@@ -918,8 +916,7 @@ def test_every_rule_character_reads_and_opens_a_card():
     learn how to say them. It should also have pinyin and Jyutping." Each rule's character is a button with a name, set
     with its readings as data/set.json has them (the glossary's word, or a piece's character read as its side's), and
     opens its card: a glossary word's dictionary card (js/terms.js), or 將 and 帥 their pieces' character cards
-    (js/charcard.js). The rules card's are the same buttons, its readings in the cards they open (at 7.4 pt they would
-    print at 4 pt), printed as the rings they were."""
+    (js/charcard.js)."""
     import json
 
     import pytest
@@ -939,8 +936,7 @@ def test_every_rule_character_reads_and_opens_a_card():
         return d["trad"], d["simp"], d["pinyin"], d["jyutping"]
 
     for d in ("", "zh-hant/", "zh-hans/", "yue/"):
-        lists = (("guide.html", ".lc .rules > li", list("先吃將帥困止")),
-                 ("rules-card.html", ".crules > li", list("先吃帥困止")))
+        lists = (("guide.html", ".lc .rules > li", list("先吃將帥困止")),)
         for page, rules, want in lists:
             soup = bs4.BeautifulSoup((DOCS / d / page).read_text(encoding="utf-8"), "html.parser")
             items = soup.select(rules)
@@ -970,7 +966,3 @@ def test_every_rule_character_reads_and_opens_a_card():
     # the dotted underline of a dictionary word, on the character, and the ring kept in print
     guide = (DOCS / "css" / "guide.css").read_text(encoding="utf-8")
     assert re.search(r"\.lc \.rules \.ic b\{[^}]*text-decoration:underline dotted", guide)
-    card = (DOCS / "css" / "card.css").read_text(encoding="utf-8")
-    assert re.search(r"\.crules button\.ic\{[^}]*text-decoration:underline dotted", card)
-    printed = r"@media print\{[^}]*(?:\}[^}]*)*\.crules button\.ic\{text-decoration:none;background:none;padding:0\}"
-    assert re.search(printed, card)

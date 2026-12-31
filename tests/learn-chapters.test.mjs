@@ -16,7 +16,7 @@ const PIECES = SET.pieces.map(p => p.id);
 const LEARN = ["guide.html", "learn-pieces.html", "learn-reading.html", "learn-strategy.html", "learn-talk.html"];
 const BUILD = ["print.html", "build-pauses.html", "build-case.html"];
 // each book of chapters: its pages and their names in the strip, the head's hook class, the page after its strip (the
-// strip's extra: Learn's Sources, Build's rules card), where its last chapter goes on to, and the bar's link it is part of
+// strip's extra: Learn's Sources, Build's table talk card), where its last chapter goes on to, and the bar's link it is part of
 const BOOKS = {
   Learn: { pages: LEARN, names: ["How to play", "The pieces", "Reading a move", "Strategy", "Table talk"], hook: "lhead",
     extra: "sources.html", after: "play.html", bar: "guide.html" },

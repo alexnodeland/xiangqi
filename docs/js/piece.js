@@ -1,5 +1,5 @@
 // A piece seen from above, as printed (src/pieces.py), wherever the site draws one: on every 2D board (try-moves.js,
-// which re-exports this) and standing alone, in a picker, a card, the play page's tray or the rules card. It is its
+// which re-exports this) and standing alone, in a picker, a card or the play page's tray. It is its
 // top's disc (the recess, 17.84 mm across), the glyph inlaid in it, drawn from the print's own outlines
 // (data/tops.svg, src/face_web.py), and its rim, the body's band out to the piece's edge, 21.4 mm across; each in its
 // slot's color by the page's CSS (guide.css for the boards, site.css for a piece standing alone).

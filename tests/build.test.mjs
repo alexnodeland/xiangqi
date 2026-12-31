@@ -233,7 +233,7 @@ test("each print's download stands clear of its spec, its format inside the butt
     assert.doesNotMatch(r, /<code/);
   }
   // the words around the files say what each is for, never that one may fail (Alex: "almost as if it's expecting for
-  // it to fail"), and the rules card says plainly where it goes
+  // it to fail")
   assert.doesNotMatch(html, /refuses/);
   assert.match(html, /<span class="t">for Bambu Studio, with each part's filament already set<\/span>/);
   assert.doesNotMatch(html + read("docs/guide.html"), /travel with the set/);

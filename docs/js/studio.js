@@ -16,7 +16,7 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import * as D from "./design.js?v=d923e2393d";
 import { onChange, read, scriptOf, topsOf } from "./saved.js?v=98dd680ec6";
-import { icon, MM } from "./piece.js?v=2def51342b";
+import { icon, MM } from "./piece.js?v=f2aee2e8bf";
 import * as TS from "./tops.js?v=3d71b2372b";
 import * as T3 from "./tops3d.js?v=42284e8cda";
 import * as S3 from "./script3d.js?v=30ea38ce62";

@@ -69,8 +69,15 @@ pauses:
 # everything, in order
 all: art pieces board fallbacks render animate site lite
 
-# what CI runs: lint, American spelling, data rules, the 2-D art pipeline with its checks, build reports, site links
-check: lint spelling-check art i18n-check test
+# what CI runs: lint, American spelling, data rules, the 2-D art pipeline with its checks, build reports, site links;
+# and, off CI, the table talk card printed and measured
+check: lint spelling-check art i18n-check test card-check
+
+# the table talk card printed in Chromium on US Letter and A4 from every language's page, and its PDF measured
+# (src/card_check.py): the trim the board's, the crop marks and the 100 mm bar true, the back behind the front and
+# 6 mm inside its trim, Move the back exact, the QR code read; CI has no browser, so it skips it ($CI set)
+card-check:
+    @if [ -n "${CI:-}" ]; then echo "card-check: skipped (\$CI is set: no browser here; run it locally)"; else uv run --script src/card_check.py; fi
 
 # American English: rewrite every British spelling a reader or a contributor sees (src/spelling.py; `--report` counts,
 # `--kept` lists what stays and why), then run `just art` and `just i18n` to remake what follows from the sources
@@ -105,7 +112,7 @@ lint:
 
 # pytest: data rules, build reports (where built), site links; node: the studio's 3MF maker
 test:
-    uv run --with pytest --with opencc-python-reimplemented==0.1.7 --with beautifulsoup4==4.12.3 pytest -q
+    uv run --with pytest --with opencc-python-reimplemented==0.1.7 --with beautifulsoup4==4.12.3 --with segno==1.6.6 pytest -q
     node --test "tests/*.test.mjs"
 
 # Play's stage on a phone, measured in a browser (src/play_gaps.py): no band between its rows, one screen, nothing

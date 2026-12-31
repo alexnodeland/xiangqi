@@ -1,5 +1,5 @@
-// The set as the site shows it outside the 2D boards: a piece standing alone (a picker, a card, the play page's tray,
-// the rules card) is the printed piece, rim and all, drawn by piece.js icon() as the boards draw theirs; a lineage
+// The set as the site shows it outside the 2D boards: a piece standing alone (a picker, a card, the play page's tray)
+// is the printed piece, rim and all, drawn by piece.js icon() as the boards draw theirs; a lineage
 // tile is round, as the well it lines; and the landing page's 3D models wear the studio's first theme without a
 // design, as every board does. `node --test "tests/*.test.mjs"`.
 import assert from "node:assert/strict";

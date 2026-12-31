@@ -76,10 +76,9 @@ test("the character card: every piece's character, its words translated, one mod
   for (const page of ["learn-pieces.html", "learn-talk.html"]) assert.match(read("docs/" + page), /\n  CC\.scan\(document\.querySelector\("main"\)\);\n/, page + ": once its tray or its table is built");
   assert.match(src, /\.tip,\.opening,/, "a row that is a control keeps its job");
   assert.match(read("docs/js/play.js"), /import \{ hook \} from "\.\/charcard\.js\?v=[0-9a-f]+";/);
-  for (const page of ["print.html", "build-pauses.html", "build-case.html", "sources.html", "index.html", "rules-card.html", "guide.html", "learn-reading.html", "learn-strategy.html"]) assert.match(read("docs/" + page), /<script type="module" src="js\/charcard\.js\?v=[0-9a-f]+"><\/script>/, page);
-  // the rules card marks its own lines once its script has built them, and its characters print as plain text
-  assert.match(read("docs/rules-card.html"), /import\("\.\/" \+ R \+ "js\/charcard\.js\?v=[0-9a-f]+"\)\.then\(CC => CC\.scan\(document\.querySelector\("main"\)\)\)/);
-  assert.match(read("docs/css/card.css"), /@media print\{[^}]*(?:\}[^}]*)*\.card \.xc\{text-decoration:none;background:none;padding:0\}/);
+  for (const page of ["print.html", "build-pauses.html", "build-case.html", "sources.html", "index.html", "guide.html", "learn-reading.html", "learn-strategy.html"]) assert.match(read("docs/" + page), /<script type="module" src="js\/charcard\.js\?v=[0-9a-f]+"><\/script>/, page);
+  // the table talk card is printed paper: its characters are text, not buttons (src/card.py marks it data-cc="off")
+  assert.doesNotMatch(read("docs/rules-card.html"), /charcard\.js/);
 });
 
 test("every page's lede is set with care, in one rule", () => {

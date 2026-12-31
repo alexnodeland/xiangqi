@@ -20,14 +20,14 @@ ALLOW = {
     "site.css": {"#F7E6DE", "#1E1D1C", "#847D48"},
     # the custom color well: every hue round a circle, a picture of choice rather than a color of the site
     "studio.css": {"#e05050", "#e0c050", "#50c070", "#50a0e0", "#9060d0"},
-    # the printed card on paper: its frame's cut line and the table rule, fixed for print
-    "card.css": {"#cdbfa9", "#b3a792", "#fff"},
+    # the table talk card's paper, white in print whatever mode the screen is in (its inks are its own tokens)
+    "card.css": {"#fff"},
 }
 COLOUR = re.compile(r"#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)")
 
 
 def strip_tokens(name, css):
-    """The CSS without its token blocks (site.css's :root, the card's .card custom properties) and without the
+    """The CSS without its token blocks (site.css's :root, the table talk card's custom properties) and without the
     first-theme fallbacks of the design's roles (var(--xq-…, …): held to design.js defaultLook())."""
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
     if name == "site.css":

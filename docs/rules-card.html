@@ -7,14 +7,14 @@
      (Dark Reader honors the lock) turns its faint rubbings cream and its light buttons brown -->
 <meta name="color-scheme" content="light dark">
 <meta name="darkreader-lock">
-<title>象棋 Xiangqi · Rules card</title>
+<title>象棋 Xiangqi · Table talk card</title>
 <link rel="alternate" hreflang="en" href="https://xiangqi.alexnodeland.com/rules-card.html">
 <link rel="alternate" hreflang="zh-Hans" href="https://xiangqi.alexnodeland.com/zh-hans/rules-card.html">
 <link rel="alternate" hreflang="zh-Hant" href="https://xiangqi.alexnodeland.com/zh-hant/rules-card.html">
 <link rel="alternate" hreflang="yue-Hant" href="https://xiangqi.alexnodeland.com/yue/rules-card.html">
-<meta name="description" content="The rules on one card, printed on A6 and cut to lie on the pieces inside the closed case. One side teaches the game, the other how to read a piece.">
+<meta name="description" content="A card for the board's lid: what players say over the board, and how to call a move aloud, in English, Mandarin and Cantonese. It prints on US Letter or A4.">
 <meta name="theme-color" content="#56351a">
-<meta property="og:title" content="象棋 Xiangqi · the rules card">
+<meta property="og:title" content="象棋 Xiangqi · the table talk card">
 <meta property="og:image" content="https://xiangqi.alexnodeland.com/img/board-lid-guide.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script id="lang-redirect">/* a Chinese browser goes to the Chinese page once; a choice made on the switch sticks */try{if(!localStorage.getItem("xq-lang")){var l=((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();if(l.indexOf("zh")===0){var d=/hant|tw|hk|mo/.test(l)?"zh-hant/":"zh-hans/",f=location.pathname.split("/").pop();location.replace(d+(f==="index.html"?"":f)+location.hash)}}}catch(e){}</script>
@@ -25,13 +25,13 @@
 <link rel="preload" href="fonts/sans-latin-400.woff2?v=e40493c5e0" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/kai-latin-400.woff2?v=ea40620209" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/kai-latin-700.woff2?v=ccf423655a" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/kai-en-400.woff2?v=cc3ffe076e" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts/en.css?v=bba8bb955e">
+<link rel="preload" href="fonts/kai-en-400.woff2?v=7f754ec855" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/en.css?v=8b89d06f30">
 <!-- /fonts -->
 <link rel="stylesheet" href="css/site.css?v=08c9f027ec">
 <link rel="stylesheet" href="css/materials.css?v=9aa31fc724">
-<link rel="stylesheet" href="css/card.css?v=4c92ce1ae7">
-<script type="module" src="js/bar.js?v=ae8faef366"></script>
+<link rel="stylesheet" href="css/card.css?v=18c5b87ee1">
+<script type="module" src="js/bar.js?v=a1aaaca070"></script>
 </head>
 <body>
 <!-- forms: src/i18n.py writes the ancient forms this page draws here, from docs/data/forms.svg --><svg id="xq-forms" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs></defs></svg><!-- /forms -->
@@ -45,50 +45,53 @@
 
 <main>
 <!-- the site's page head: the mark at display size over its rubbing (將, the general, in seal script), the title, the
-     lede; then the card itself, which prints (css/card.css) -->
+     lede; then the card itself, which prints (css/card.css). The card's two sides are src/card.py's, from
+     data/set.json and src/board.py, the same on every language's page; the page's own words are translated -->
 <section class="band brown phead slab top cphead"><div class="wrap g9">
   <div class="ph-words">
     <div class="head"><span class="say mark disp" lang="zh-Hant" aria-hidden="true"><span class="c"><span class="py">jiāng</span><b>將</b><span class="jp">zoeng1</span></span><span class="c"><span class="py">jūn</span><b>軍</b><span class="jp">gwan1</span></span></span>
-      <h1>The rules, on a card.</h1></div>
-    <p class="lede">Keep it with the set. One side teaches the game and every piece's move; the other teaches you to read a piece, with the words players say over the board. It prints on A6 (105 × 148 mm) and is cut to 98 × 140 mm, small enough to lie on the pieces inside the closed lid. The lid leaves only 0.8 mm above them, so use paper or thin card.</p>
+      <h1>Table talk, on a card.</h1></div>
+    <p class="lede">A card that lies in the board's lid. One side has what players say over the board; the other, how to call a move aloud, from the piece to where it goes. Every word is in English, Mandarin and Cantonese, with its reading.</p>
   </div>
 </div></section>
-<!-- the band has no heading of its own (the card's titles are its sides'), so it is not a section -->
+<!-- the band has no heading of its own (the card's titles are its sides'), so it is not a section; its data-paper is
+     the paper chosen (US Letter or A4), and its --back-x and --back-y how far the back is moved (the script below) -->
 <div class="band cardband"><div class="wrap">
   <div class="cardtools">
     <button class="btn dark" id="printCard" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 8V3h8v5M6 14H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-2M6 11h8v6H6z"/></svg><span class="t">Print the card</span></button>
-    <p>Print at actual size (100%). On A6 paper or card, print double-sided, flipping on the long edge. On bigger paper, print the two sides on separate sheets and glue them back to back. Then cut along the thin outline.</p>
+    <fieldset class="cardpaper"><legend><span class="t">Paper</span></legend><span class="seg"><label><input type="radio" name="paper" value="letter"><span><span class="t">US Letter</span></span></label><label><input type="radio" name="paper" value="a4"><span><span class="t">A4</span></span></label></span></fieldset>
   </div>
-  <p class="cardnote">Printed at A6, shown here at screen size.</p>
-  <div class="cards">
-    <section class="cardwrap" aria-labelledby="cardFront"><p class="cardlabel" id="cardFront">Front</p>
-    <article class="card front">
-      <div class="chead"><span class="hz" lang="zh-Hant" aria-hidden="true">象棋</span><h2>How to play</h2></div>
-      <p class="cgoal">Each side has a <span class="term" data-term="general">general</span>, 帥 for red and 將 for black, and he never leaves his <span class="term" data-term="palace">palace</span>, the nine points crossed by an X. Attack him so that no move can save him, and the game is yours. That is <span class="term" data-term="checkmate">checkmate</span>.</p>
-      <ul class="crules">
-        <li><button type="button" class="ic term" data-term="first" aria-label="先, read xiān and sin1: what it means">先</button><div><b class="t">Red moves first</b><p>Red is the white-topped side. After that the sides take turns, one piece a move, and no one may pass.</p></div></li>
-        <li><button type="button" class="ic term" data-term="eat" aria-label="吃, read chī and hek3: what it means">吃</button><div><b class="t">Pieces stand on the points</b><p>Where the lines cross, not in the squares. You <span class="term" data-term="capture">capture</span> by moving onto an enemy piece.</p></div></li>
-      </ul>
-      <h3>How each piece moves</h3>
-      <ul class="cmoves" id="cardMoves"></ul>
-      <ul class="crules">
-        <li><button type="button" class="ic xc" aria-haspopup="dialog" aria-expanded="false" data-c="帥" data-side="red" data-kind="general" aria-label="帥, read shuài and seoi3: the red general's card">帥</button><div><b class="t">The generals may never <span class="term" data-term="face-off">face each other</span></b><p>Not on an open file with nothing between them.</p></div></li>
-        <li><button type="button" class="ic term" data-term="trapped" aria-label="困, read kùn and kwan3: what it means">困</button><div><b class="t"><span class="term" data-term="stalemate">Stalemate</span> loses</b><p>Run out of legal moves on your turn and you lose. In Western chess the same plight is only a draw.</p></div></li>
-        <li><button type="button" class="ic term" data-term="stop" aria-label="止, read zhǐ and zi2: what it means">止</button><div><b class="t">No <span class="term" data-term="perpetual-check">endless checking</span></b><p>Checking the same way again and again is forbidden; the side giving the checks must change course, or lose.</p></div></li>
-      </ul>
-    </article></section>
-    <section class="cardwrap" aria-labelledby="cardBack"><p class="cardlabel" id="cardBack">Back</p>
-    <article class="card back">
-      <div class="chead"><span class="hz" lang="zh-Hant" aria-hidden="true">棋子</span><h2>How to read a piece</h2></div>
-      <div class="canat">
-        <div class="row"><img src="img/anatomy/top.jpg" alt="Oracle-bone 車 on a black top" width="360" height="360"><div><b class="t">On top, an ancient form</b><p><span class="term" data-term="oracle-bone">Oracle bone</span>, <span class="term" data-term="bronze-script">bronze</span> or <span class="term" data-term="seal-script">seal script</span>, from public-domain tracings of attested forms. Where two old forms survive, red and black show different ones.</p></div></div>
-        <div class="row"><img src="img/anatomy/side.jpg" alt="" width="360" height="360"><div><b class="t">Round the rim, two scripts and two languages</b><p><span class="term" data-term="simplified">Simplified</span> with Mandarin <span class="term" data-term="pinyin">pinyin</span>, <span class="term" data-term="traditional">traditional</span> with Cantonese <span class="term" data-term="jyutping">Jyutping</span>, for example 车 jū and 車 geoi1.</p></div></div>
-        <div class="row"><img src="img/anatomy/bottom.jpg" alt="The underside of the black chariot: 前車之鑑" width="360" height="360"><div><b class="t">Underneath, a saying</b><p>Four characters set round the center like an old cash coin, read clockwise from the top.</p></div></div>
+  <div class="cardhow">
+    <p>Print at actual size (100%, not “Fit to page”), landscape, on both sides of the sheet, flipping on the short edge. Then cut on the crop marks, to <span class="tt-size"></span> mm: the lid's tray with a millimeter to spare all round. Plain paper works; thin card lasts longer.</p>
+    <p>If your printer prints one side at a time, print page 1 only. Put the sheet back in turned over, the end that came out last going in first, as the arrows at its ends show; then print page 2.</p>
+  </div>
+  <fieldset class="cardmove"><legend><span class="t">Move the back</span></legend>
+    <p>Some printers put the second side a little off. To check, print a sheet on plain paper and cut it on the front's crop marks: a back printed true loses its thin gray border to the cut, and one printed off keeps it along an edge. If it shows 2 mm in from the back's left edge, the back is 2 mm too far right: set Right to -2. A minus moves it left or down.</p>
+    <div class="cm-row">
+      <span class="cm-num"><label for="backX">Right</label><input id="backX" type="number" inputmode="decimal" step="0.1" min="-25" max="25" value="0"><span class="t">mm</span></span>
+      <span class="cm-num"><label for="backY">Up</label><input id="backY" type="number" inputmode="decimal" step="0.1" min="-25" max="25" value="0"><span class="t">mm</span></span>
+    </div>
+  </fieldset>
+  <p class="cardnote">Shown at screen size; printed, the card is <span class="tt-size"></span> mm.</p>
+  <div class="sheets">
+    <section class="sheet tt-s1" aria-labelledby="cardFront"><p class="cardlabel" id="cardFront">Front</p>
+      <div class="tt-note"><p><b>Table talk card</b>, for the board's lid. Print at <b>actual size</b> (100%), landscape, on <span class="tt-letter">US Letter</span><span class="tt-a4">A4</span>, on both sides, <b>flipping on the short edge</b>.</p>
+        <p>Printing one side at a time? Put the sheet back in <b>turned over</b>, the end that came out last going in first, as the arrows show; then print page 2.</p></div>
+      <div class="tt-guide tt-gl"><svg viewBox="0 0 7.6 4" aria-hidden="true" focusable="false"><path d="M2.2 2H7.6" fill="none" stroke-width=".45"/><path d="M0 2L2.6 .4V3.6z" stroke="none"/></svg><p>If this end came out of the printer last,<br>it goes back in first, turned over.</p></div>
+      <div class="tt-guide tt-gr"><p>If this end came out of the printer last,<br>it goes back in first, turned over.</p><svg viewBox="0 0 7.6 4" aria-hidden="true" focusable="false"><path d="M0 2H5.4" fill="none" stroke-width=".45"/><path d="M7.6 2L5 .4V3.6z" stroke="none"/></svg></div>
+      <div class="tt-place">
+        <!-- card front: src/card.py writes the card's front here, from data/set.json and src/board.py --><div class="ttc tt-front" lang="en" data-i18n-skip data-cc="off"><div class="tt-panel"><div class="tt-head"><p class="tt-title">Table talk</p><p class="tt-sub"><span class="tt-sc" lang="zh-Hans">对局用语</span><span class="tt-dot" aria-hidden="true">·</span><span lang="zh-Hant">對局用語</span></p></div><div class="tt-move"><p class="tt-lead">the classic first move</p><div class="tt-ruby"><span class="tt-lab">Mandarin</span><span class="tt-py">pào</span><span class="tt-py">èr</span><span class="tt-py">píng</span><span class="tt-py">wǔ</span><span class="tt-lab"></span><span class="tt-ch" lang="zh-Hant">炮</span><span class="tt-ch" lang="zh-Hant">二</span><span class="tt-ch" lang="zh-Hant">平</span><span class="tt-ch" lang="zh-Hant">五</span><span class="tt-lab">Cantonese</span><span class="tt-jp">paau3</span><span class="tt-jp">ji6</span><span class="tt-jp">ping4</span><span class="tt-jp">ng5</span></div></div><div class="tt-qr" style="--qr:24.241;--qz:2.621"><svg class="tt-qrc" viewBox="0 0 37 37" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path d="M4 4h7v1h-7zM15 4h3v1h-3zM20 4h1v1h-1zM22 4h2v1h-2zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM16 5h4v1h-4zM21 5h2v1h-2zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM14 6h2v1h-2zM17 6h1v1h-1zM20 6h5v1h-5zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM13 7h2v1h-2zM16 7h4v1h-4zM22 7h1v1h-1zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM13 8h3v1h-3zM17 8h2v1h-2zM20 8h1v1h-1zM22 8h1v1h-1zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h7v1h-7zM22 9h3v1h-3zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM14 11h3v1h-3zM18 11h1v1h-1zM21 11h4v1h-4zM4 12h1v1h-1zM7 12h1v1h-1zM9 12h2v1h-2zM12 12h2v1h-2zM16 12h1v1h-1zM19 12h2v1h-2zM23 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM4 13h2v1h-2zM9 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM18 13h2v1h-2zM24 13h3v1h-3zM29 13h1v1h-1zM32 13h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM10 14h3v1h-3zM16 14h1v1h-1zM23 14h3v1h-3zM29 14h3v1h-3zM5 15h5v1h-5zM11 15h1v1h-1zM15 15h1v1h-1zM18 15h2v1h-2zM23 15h2v1h-2zM26 15h3v1h-3zM30 15h2v1h-2zM5 16h1v1h-1zM7 16h2v1h-2zM10 16h2v1h-2zM13 16h1v1h-1zM15 16h2v1h-2zM20 16h2v1h-2zM23 16h1v1h-1zM25 16h2v1h-2zM29 16h1v1h-1zM31 16h2v1h-2zM4 17h1v1h-1zM11 17h1v1h-1zM14 17h2v1h-2zM19 17h3v1h-3zM23 17h2v1h-2zM6 18h3v1h-3zM10 18h1v1h-1zM12 18h1v1h-1zM16 18h1v1h-1zM21 18h2v1h-2zM24 18h1v1h-1zM26 18h1v1h-1zM28 18h5v1h-5zM5 19h1v1h-1zM8 19h1v1h-1zM12 19h3v1h-3zM17 19h2v1h-2zM20 19h5v1h-5zM27 19h1v1h-1zM29 19h1v1h-1zM31 19h1v1h-1zM4 20h1v1h-1zM7 20h1v1h-1zM9 20h3v1h-3zM14 20h1v1h-1zM17 20h3v1h-3zM21 20h1v1h-1zM23 20h3v1h-3zM31 20h1v1h-1zM6 21h2v1h-2zM9 21h1v1h-1zM13 21h1v1h-1zM21 21h1v1h-1zM25 21h3v1h-3zM29 21h1v1h-1zM32 21h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h4v1h-4zM13 22h5v1h-5zM21 22h1v1h-1zM24 22h1v1h-1zM27 22h2v1h-2zM31 22h2v1h-2zM6 23h2v1h-2zM9 23h1v1h-1zM11 23h1v1h-1zM13 23h3v1h-3zM17 23h1v1h-1zM19 23h1v1h-1zM21 23h1v1h-1zM24 23h1v1h-1zM26 23h3v1h-3zM31 23h2v1h-2zM4 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM14 24h3v1h-3zM18 24h3v1h-3zM23 24h6v1h-6zM30 24h1v1h-1zM12 25h1v1h-1zM14 25h1v1h-1zM17 25h1v1h-1zM20 25h2v1h-2zM23 25h2v1h-2zM28 25h1v1h-1zM30 25h3v1h-3zM4 26h7v1h-7zM13 26h3v1h-3zM17 26h2v1h-2zM20 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM31 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM17 27h1v1h-1zM20 27h1v1h-1zM24 27h1v1h-1zM28 27h3v1h-3zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM13 28h1v1h-1zM15 28h1v1h-1zM18 28h5v1h-5zM24 28h5v1h-5zM32 28h1v1h-1zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h1v1h-1zM14 29h1v1h-1zM16 29h1v1h-1zM18 29h1v1h-1zM23 29h1v1h-1zM25 29h7v1h-7zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM15 30h1v1h-1zM28 30h3v1h-3zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM17 31h1v1h-1zM21 31h1v1h-1zM23 31h2v1h-2zM26 31h2v1h-2zM31 31h1v1h-1zM4 32h7v1h-7zM12 32h2v1h-2zM15 32h1v1h-1zM17 32h1v1h-1zM21 32h1v1h-1zM24 32h1v1h-1zM26 32h1v1h-1zM31 32h1v1h-1z"/></svg><div class="tt-qt"><span class="tt-lead">Rules, pieces and lessons</span><span class="tt-url">xiangqi.alexnodeland.com</span></div></div></div><div class="tt-rule"></div><div class="tt-ledger"><div class="tt-h tt-hen"><span class="tt-name">English</span><span class="tt-cap">&nbsp;</span></div><div class="tt-h"><span class="tt-name">Mandarin</span><span class="tt-hz tt-sc" lang="zh-Hans">普通话</span><span class="tt-cap">Simplified · pinyin</span></div><div class="tt-h"><span class="tt-name">Cantonese</span><span class="tt-hz" lang="zh-Hant">廣東話</span><span class="tt-cap">Traditional · Jyutping</span></div><div class="tt-c tt-en">check</div><div class="tt-c"><span class="tt-w tt-sc" lang="zh-Hans">将军</span><span class="tt-rd">jiāngjūn</span></div><div class="tt-c"><span class="tt-w" lang="zh-Hant">將軍</span><span class="tt-rd">zoeng1 gwan1</span></div><div class="tt-c tt-en">checkmate</div><div class="tt-c"><span class="tt-w tt-sc" lang="zh-Hans">将死</span><span class="tt-rd">jiāngsǐ</span></div><div class="tt-c"><span class="tt-w" lang="zh-Hant">將死</span><span class="tt-rd">zoeng1 sei2</span></div><div class="tt-c tt-en">capture</div><div class="tt-c"><span class="tt-w tt-sc" lang="zh-Hans">吃</span><span class="tt-rd">chī</span></div><div class="tt-c"><span class="tt-w" lang="zh-Hant">食</span><span class="tt-rd">sik6</span></div><div class="tt-c tt-en">draw</div><div class="tt-c"><span class="tt-w tt-sc" lang="zh-Hans">和棋</span><span class="tt-rd">héqí</span></div><div class="tt-c"><span class="tt-w" lang="zh-Hant">打和</span><span class="tt-rd">daa2 wo4</span></div><div class="tt-c tt-en">take back</div><div class="tt-c"><span class="tt-w tt-sc" lang="zh-Hans">悔棋</span><span class="tt-rd">huǐqí</span></div><div class="tt-c"><span class="tt-w" lang="zh-Hant">悔棋</span><span class="tt-rd">fui3 kei2</span></div><div class="tt-c tt-en">resign</div><div class="tt-c"><span class="tt-w tt-sc" lang="zh-Hans">认输</span><span class="tt-rd">rènshū</span></div><div class="tt-c"><span class="tt-w" lang="zh-Hant">認輸</span><span class="tt-rd">jing6 syu1</span></div><div class="tt-c tt-en">play chess</div><div class="tt-c"><span class="tt-w tt-sc" lang="zh-Hans">下棋</span><span class="tt-rd">xiàqí</span></div><div class="tt-c"><span class="tt-w" lang="zh-Hant">捉棋</span><span class="tt-rd">zuk1 kei2</span></div></div></div><!-- /card front -->
+        <svg class="tt-crop tl" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M0 10H7M10 0V7"/></svg><svg class="tt-crop tr" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M3 10H10M0 0V7"/></svg><svg class="tt-crop bl" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M0 0H7M10 3V10"/></svg><svg class="tt-crop br" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M3 0H10M0 3V10"/></svg><svg class="tt-bar" viewBox="0 0 100 3.2" aria-hidden="true" focusable="false"><path d="M0 3.2H100M0 0.2V3.2M10 1.6V3.2M20 1.6V3.2M30 1.6V3.2M40 1.6V3.2M50 0.2V3.2M60 1.6V3.2M70 1.6V3.2M80 1.6V3.2M90 1.6V3.2M100 0.2V3.2"/></svg>
+        <p class="tt-sizep">Cut on the marks: <span class="tt-size"></span> mm</p>
+        <p class="tt-barnote">This bar is 100 mm long at actual size. If it isn't, the printer scaled the page.</p>
       </div>
-      <h3>Table talk</h3>
-      <table class="ctalk" id="cardTalk"><thead><tr><th>English</th><th>Mandarin</th><th>Cantonese</th></tr></thead><tbody></tbody></table>
-      <p class="caddr">The story of every piece lives at <b>xiangqi.alexnodeland.com</b></p>
-    </article></section>
+    </section>
+    <section class="sheet tt-s2" aria-labelledby="cardBack"><p class="cardlabel" id="cardBack">Back</p>
+      <div class="tt-note"><p><b>The back of the card</b>, on the other side of the same sheet. Held up to a light, it sits squarely behind the front.</p></div>
+      <div class="tt-place">
+        <!-- card back: src/card.py writes the card's back here --><div class="ttc tt-back" lang="en" data-i18n-skip data-cc="off"><div class="tt-panel"><div class="tt-head"><p class="tt-title">Calling moves</p><p class="tt-sub"><span class="tt-sc" lang="zh-Hans">记谱</span><span class="tt-dot" aria-hidden="true">·</span><span lang="zh-Hant">記譜</span></p></div><div class="tt-anat"><p class="tt-lead">a move in four characters</p><div class="tt-slots"><span class="tt-ch" lang="zh-Hant">炮</span><span class="tt-ch" lang="zh-Hant">二</span><span class="tt-ch" lang="zh-Hant">平</span><span class="tt-ch" lang="zh-Hant">五</span><span class="tt-role">piece</span><span class="tt-role">on file</span><span class="tt-role">which way</span><span class="tt-role">to file</span></div></div><div class="tt-rules"><p>Files run <span class="tt-k" lang="zh-Hant">一</span> to <span class="tt-k" lang="zh-Hant">九</span> from each player's own right, as printed behind each back rank.</p><p>After <span class="tt-k" lang="zh-Hant">進</span> or <span class="tt-k" lang="zh-Hant">退</span>, a chariot, cannon, soldier or general moves that many points: <span class="tt-k" lang="zh-Hant">兵三進一</span> is one point forward. A horse, elephant or advisor lands on that file, like the horse at right.</p></div></div><div class="tt-rule"></div><div class="tt-right"><div class="tt-ledger tt-ways"><div class="tt-h tt-hen"><span class="tt-name">English</span><span class="tt-cap">&nbsp;</span></div><div class="tt-h"><span class="tt-name">Mandarin</span><span class="tt-hz tt-sc" lang="zh-Hans">普通话</span><span class="tt-cap">Simplified · pinyin</span></div><div class="tt-h"><span class="tt-name">Cantonese</span><span class="tt-hz" lang="zh-Hant">廣東話</span><span class="tt-cap">Traditional · Jyutping</span></div><div class="tt-c tt-en">forward</div><div class="tt-c"><span class="tt-w tt-sc" lang="zh-Hans">进</span><span class="tt-rd">jìn</span></div><div class="tt-c"><span class="tt-w" lang="zh-Hant">進</span><span class="tt-rd">zeon3</span></div><div class="tt-c tt-en">back</div><div class="tt-c"><span class="tt-w tt-sc" lang="zh-Hans">退</span><span class="tt-rd">tuì</span></div><div class="tt-c"><span class="tt-w" lang="zh-Hant">退</span><span class="tt-rd">teoi3</span></div><div class="tt-c tt-en">across</div><div class="tt-c"><span class="tt-w tt-sc" lang="zh-Hans">平</span><span class="tt-rd">píng</span></div><div class="tt-c"><span class="tt-w" lang="zh-Hant">平</span><span class="tt-rd">ping4</span></div><div class="tt-c tt-en tt-ex"><span>black's horse,</span><span>file 8 forward</span><span>to file 7</span></div><div class="tt-c"><div class="tt-mv"><span class="tt-mc tt-sc" lang="zh-Hans">马</span><span class="tt-mc tt-sc" lang="zh-Hans">八</span><span class="tt-mc tt-sc" lang="zh-Hans">进</span><span class="tt-mc tt-sc" lang="zh-Hans">七</span><span class="tt-mr">mǎ</span><span class="tt-mr">bā</span><span class="tt-mr">jìn</span><span class="tt-mr">qī</span></div></div><div class="tt-c"><div class="tt-mv tt-mvt"><span class="tt-mc" lang="zh-Hant">馬</span><span class="tt-mc" lang="zh-Hant">八</span><span class="tt-mc" lang="zh-Hant">進</span><span class="tt-mc" lang="zh-Hant">七</span><span class="tt-mr">maa5</span><span class="tt-mr">baat3</span><span class="tt-mr">zeon3</span><span class="tt-mr">cat1</span></div></div></div><div class="tt-nums"><span class="tt-lab">Mandarin</span><span class="tt-py">yī</span><span class="tt-py">èr</span><span class="tt-py">sān</span><span class="tt-py">sì</span><span class="tt-py">wǔ</span><span class="tt-py">liù</span><span class="tt-py">qī</span><span class="tt-py">bā</span><span class="tt-py">jiǔ</span><span class="tt-lab tt-mid">one to nine</span><span class="tt-n" lang="zh-Hant">一</span><span class="tt-n" lang="zh-Hant">二</span><span class="tt-n" lang="zh-Hant">三</span><span class="tt-n" lang="zh-Hant">四</span><span class="tt-n" lang="zh-Hant">五</span><span class="tt-n" lang="zh-Hant">六</span><span class="tt-n" lang="zh-Hant">七</span><span class="tt-n" lang="zh-Hant">八</span><span class="tt-n" lang="zh-Hant">九</span><span class="tt-lab">Cantonese</span><span class="tt-jp">jat1</span><span class="tt-jp">ji6</span><span class="tt-jp">saam1</span><span class="tt-jp">sei3</span><span class="tt-jp">ng5</span><span class="tt-jp">luk6</span><span class="tt-jp">cat1</span><span class="tt-jp">baat3</span><span class="tt-jp">gau2</span></div></div><svg class="tt-outline" viewBox="0 0 217 99" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect x="-0.075" y="-0.075" width="217.15" height="99.15"/></svg></div><!-- /card back -->
+      </div>
+    </section>
   </div>
 </div></div>
 </main>
@@ -100,47 +103,46 @@
 
 <script>
 {
-// The card's piece lines and table talk come from data/set.json, as on the guide and the landing page, so they read
-// exactly as the guide does; on the Chinese pages (src/i18n.py) ROOT reaches the shared files and zh() picks a field's
-// translation. Both sides print as A6 pages (css/card.css).
-const R = document.documentElement.dataset.root || "", L = window.XQ_LANG || "en", T = window.XQ_T || {};
-const t = s => T[s] || s;
-const zh = (o, f) => (L === "zh-Hans" && o[f + "_zh_hans"]) || (L === "yue-Hant" && o[f + "_yue"]) ||
-  ((L === "zh-Hant" || L === "yue-Hant") && o[f + "_zh"]) || o[f];
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
-const ch = d => L === "zh-Hans" ? d.simp : d.trad;  // a piece's character in the page's script
-// each piece's red top is the printed piece (js/piece.js), in the reader's design: its colors (where its top stays
-// legible, as every piece standing alone) and its set of tops, so the card printed is the reader's own set's
-const ready = Promise.all([fetch(R + "data/set.json").then(r => r.json()), import("./" + R + "js/piece.js?v=2def51342b")]).then(([D, P]) => {
-  document.getElementById("cardMoves").innerHTML = D.pieces.map(p => {
-    const name = L === "en" ? p.en : ch(p.red) === ch(p.black) ? ch(p.red) : `${ch(p.red)}／${ch(p.black)}`;
-    const alt = L === "en" ? (p.red.trad === p.black.trad ? p.red.trad : `${p.red.trad} ${p.black.trad}`) : p.en;
-    return `<li>${P.icon({ side: "red", kind: p.id })}<p><b>${esc(name)}</b> <span class="alt">${esc(alt)}</span> ${esc(zh(p, "rule"))}</p></li>`;
-  }).join("");
-  document.querySelector("#cardTalk tbody").innerHTML = D.talk.map(x => `<tr><td>${esc(x.en)}${x.on_board ? "" : ` <span class="rd">${esc(t("(not on the board)"))}</span>`}</td><td><span class="zh" lang="zh-Hans">${esc(x.mandarin[0])}</span> <i>${esc(x.mandarin[1])}</i></td><td><span class="zh" lang="zh-Hant">${esc(x.cantonese[0])}</span> <i>${esc(x.cantonese[1])}</i></td></tr>`).join("");
-  // the Cantonese pages lead with Cantonese (src/i18n.py sets html[data-readings]): its column comes first
-  if (/^jyutping/.test(document.documentElement.dataset.readings || "")) for (const r of document.querySelectorAll("#cardTalk tr")) r.insertBefore(r.children[2], r.children[1]);
-  // the card's piece characters open the character card (js/charcard.js), as every page's sentences do: these lines are
-  // built here, after the page's own idle scan may have passed them, so they are marked once they are in
-  import("./" + R + "js/charcard.js?v=8eedcb9df0").then(CC => CC.scan(document.querySelector("main"))).catch(() => {});
-});
-// before printing: the data in, and every character on the card in its font (a Chinese page needs glyphs the screen
-// may not have asked for yet); window.print() is ignored where printing is blocked, and Ctrl+P works as well
+// The paper chosen (US Letter or A4; with none, English prints on Letter and the Chinese pages on A4) and how far the
+// back is moved, in mm, right and up (for a printer that puts the second side off: the page says how to measure it),
+// both kept on this device. The card itself is the page's (src/card.py); the print waits for its fonts.
+const band = document.querySelector(".cardband"), lang = document.documentElement.lang;
+const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+const paper = p => {
+  band.dataset.paper = p;
+  for (const r of band.querySelectorAll("input[name=paper]")) r.checked = r.value === p;
+};
+const kept = get("xq-card-paper");
+paper(kept === "letter" || kept === "a4" ? kept : lang === "en" ? "letter" : "a4");
+for (const r of band.querySelectorAll("input[name=paper]")) r.addEventListener("change", () => { paper(r.value); put("xq-card-paper", r.value); });
+// how far: mm to a tenth, at most 25 either way (a sheet off by more is a printer to set up, not a card to move)
+const mm = v => Math.max(-25, Math.min(25, Math.round((parseFloat(v) || 0) * 10) / 10));
+const at = { x: document.getElementById("backX"), y: document.getElementById("backY") };
+let back = { x: 0, y: 0 };
+try { const k = JSON.parse(get("xq-card-back") || "null"); if (k) back = { x: mm(k.x), y: mm(k.y) }; } catch (e) {}
+const move = () => {
+  band.style.setProperty("--back-x", back.x + "mm");
+  band.style.setProperty("--back-y", back.y + "mm");
+  put("xq-card-back", back.x || back.y ? JSON.stringify(back) : null);
+};
+for (const k of ["x", "y"]) {
+  at[k].value = back[k];
+  at[k].addEventListener("input", () => { back[k] = mm(at[k].value); move(); });
+  at[k].addEventListener("change", () => { at[k].value = back[k]; });
+}
+move();
+// before printing, every character on the card in its font (window.print() is ignored where printing is blocked, and
+// Ctrl+P works as well)
 document.getElementById("printCard").addEventListener("click", async () => {
-  await ready.catch(() => {});
-  const text = [...document.querySelectorAll(".card")].map(c => c.textContent).join("");
-  const families = ['"LXGW WenKai TC"', '"Noto Sans"'].concat(L === "zh-Hans" ? ['"LXGW WenKai"'] : []);
-  await Promise.all(families.flatMap(f => ["400", "700"].map(w => document.fonts.load(`${w} 16px ${f}`, text).catch(() => {}))));
+  const text = [...document.querySelectorAll(".sheet")].map(s => s.textContent).join("");
+  const faces = ['"LXGW WenKai TC"', '"LXGW WenKai"', '"Noto Sans"'];
+  await Promise.all(faces.flatMap(f => ["400", "700"].map(w => document.fonts.load(`${w} 16px ${f}`, text).catch(() => {}))));
   await document.fonts.ready;
-  // and every piece's top drawn: its set's sheet (data/tops-<set>.svg, js/piece.js) in, or a print on a cold load
-  // could catch a glyph not yet drawn (a frame at a time, three seconds at most)
-  const t0 = Date.now(), drawn = () => [...document.querySelectorAll(".card use.glyph")].every(u => { try { return u.getBBox().width > 0; } catch (e) { return false; } });
-  while (!drawn() && Date.now() - t0 < 3000) await new Promise(ok => requestAnimationFrame(ok));
   window.print();
 });
 }
 </script>
 <script src="js/terms.js?v=b8ce8a8b34" defer></script>
-<script type="module" src="js/charcard.js?v=8eedcb9df0"></script>
 </body>
 </html>

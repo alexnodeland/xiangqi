@@ -107,8 +107,8 @@ The marker `"=zh-Hant"` is for a key whose right Cantonese is the 繁 text itsel
   switches languages always knows which is which. A reading written inline is Jyutping first: `zoeng1 / jiāng`,
   `zoeng6 kei4 · xiàng qí`. Wherever the two languages each have a line (the site's lines, CLAUDE.md "Mandarin and
   Cantonese, a line each": a term card, a character card, Learn's table talk, Table talk's and Play's heads, where
-  捉棋 and 下棋 pair), Cantonese's line comes first, with its Hear button on a card; the rules card's ledger gives its
-  Cantonese column first.
+  捉棋 and 下棋 pair), Cantonese's line comes first, with its Hear button on a card. The table talk card is printed
+  paper in three languages, the same from every page: its columns keep their order.
 - `src/i18n.py` does this, not the scripts or site.css: it gives the Cantonese pages `data-readings="jyutping pinyin"`
   on `<html>` and a small stylesheet that orders each stack's readings, and puts a head's Cantonese line first. The scripts read the same attribute for inline
   readings (the Learn page's move, the term card's rows).

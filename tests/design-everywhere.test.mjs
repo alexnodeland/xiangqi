@@ -174,7 +174,7 @@ test("the registry: every surface, every setting, each value one of the four, an
     "Learn: a piece's board to try", "Learn: the strategy board", "Learn: reading a move", "Learn: Table talk", "the piece card", "the character card",
     "Play 2D: the board", "Play 2D: the captured pieces", "Play: the ending", "Play: the review", "Play 3D",
     "Play: the full layout", "Play's app: its Home Screen icon", "Design", "Build: the print cards",
-    "Build: the explode", "Build: the pause figures", "Build: the case's loops", "the rules card", "404", "the look chip"]) {
+    "Build: the explode", "Build: the pause figures", "Build: the case's loops", "404", "the look chip"]) {
     assert.ok(named.includes(s), s);
   }
 });

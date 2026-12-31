@@ -52,8 +52,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
   cards' Mandarin and Cantonese lines with their Hear buttons, the studio's label), so the Cantonese line and its Hear
   button come first there. Wherever the two languages each have a line (the site's lines, below: the cards, Learn's
   table talk, Table talk's and Play's heads) Cantonese's line comes first, in the markup itself (terms.js `XQ_LINES`;
-  `src/i18n.py` `cantonese()` for a page's own), and the rules card's ledger gives Cantonese its column first, its
-  own script moving the column. A mark that stands alone says its word as the page's language does: Table talk's,
+  `src/i18n.py` `cantonese()` for a page's own); the table talk card, printed paper, is the same on every page. A mark that stands alone says its word as the page's language does: Table talk's,
   Mandarin's 下棋 in Learn's strip and Strategy's way on (and so the phone's running head, which takes the strip's), is
   Cantonese's 捉棋 on the Cantonese pages, with its Jyutping and no pinyin (`cantonese()` `YUE_MARKS`, the readings
   from set.json's `site_marks`; `tests/test_cantonese.py`). A script that picks by the
@@ -237,18 +236,33 @@ site use the custom domain, and `tests/test_site.py` holds that.
     its height (`tests/studio-stage.test.mjs`, measured again; in the held column the link line's Save to My designs is
     a 24 px target on the sentence's line and a status is one line, so neither grows it). The look chip lists the same
     designs (below), with no plus: making one, and naming it, is the Design page's.
-- **The rules card** (`docs/rules-card.html`, `docs/css/card.css`; its phone rule is `screen and (max-width:700px)`: an A6
-  page is about 397 px wide, so a bare width query printed too and ran the back's address past its card, which
-  `tests/test_site.py` now refuses) prints as two A6 pages from the screen layout, each
-  with a 98 × 140 mm card to cut out: the lid's tray is 104.2 mm deep, so a whole A6 card can't lie flat on the pieces.
-  Its piece lines and table talk come from `data/set.json`; its rules are the guide's "rules in a minute" sentences,
-  some cut short at a sentence break, with their translations cut the same way. After any change, make its PDFs with
-  `page.pdf()` in every language (EN, 繁, 简, 粵): each side must fit its card (check under print media that nothing in a card
-  overflows it: `.cardwrap` clips silently). The page wears the site's page head (將軍 over 將 in seal script); in
-  print everything but the cards' band (`main > :not(.cardband)`) is hidden. Its pieces (piece.js `icon()`) print in the
-  reader's design and set of tops, as on the screen, `print-color-adjust: exact` (a browser saving ink may otherwise
-  lighten or drop what it takes for decoration), and Print the card waits for their tops to be drawn; its anatomy
-  pictures stay the release's (below, "Not themed on purpose"). `just design-check` probes it under print media.
+- **The table talk card** (`docs/rules-card.html`, the address kept; `docs/css/card.css`; its two sides are
+  `src/card.py`'s, written between their markers by `src/i18n.py` `build()`; the page's own words are translated,
+  the card is not) replaced the A6 rules card on 2026-12-31: a landscape card for the lid's tray, the tray less 1 mm
+  all round to the nearest whole millimeter (`card.trim()`, from `src/board.py`'s BX, BY, SEAM, WALL, RIVER_WALL and
+  FAR_WALL, read without FreeCAD: 217 × 99 mm), held in card.css as `--tw`/`--th` and `--tn`/`--thn` and to board.py
+  by `tests/test_card.py`. The front is table talk in English, Mandarin (Simplified, pinyin) and Cantonese
+  (Traditional, Jyutping) with a QR code to the site (segno, pinned wherever i18n runs: i18n.py, fonts.py,
+  first_screen.py, `just test` and the commit hook); the back, "Calling moves", is the move record's words and the
+  numbers one to nine. Every Chinese word and reading, and the talk's English, are `data/set.json`'s (the talk,
+  `notation`, the pieces, and its own `card` key: the two headings and the columns' names, 普通话 and 廣東話); its
+  few English captions (the parts of a move, the notes on files and distances) are card.py's. It is trilingual printed paper, so it is the same on every language's page
+  (`data-i18n-skip`, `data-cc="off"`, classes `tt-*`, which nothing of i18n's rewrites): its Simplified words are set
+  in the mainland cut of LXGW WenKai on every page (`src/fonts.py` cuts `sc-<dir>-card-700` for the other three
+  languages; bold only), its Traditional in the TC cut, its readings in Noto Sans 400 and 700 (the site's weights;
+  the prototype's 500 and 600 aren't cut). Inside the card every length is `calc(N * var(--mm))`: 1 mm in print, and
+  on a screen the card's width over 217 in a container, so the preview is the print scaled. It prints on one sheet of
+  US Letter or A4, landscape (the paper chosen on the page, `xq-card-paper`; with none kept, English Letter and the
+  Chinese pages A4, also in CSS without the script), through named pages (`@page xq-letter`, `xq-a4`, margin 0),
+  both sides centered, so the back lands behind the front flipped on either edge: page 1 the front with crop marks
+  (7 mm, 3 mm outside the trim), a 100 mm bar and the cut size, and the re-feed arrows in the short-edge margins for a
+  printer that prints one side at a time; page 2 the back, everything 6 mm inside its trim, with a thin gray outline
+  just outside it that the cut takes off a back printed true and leaves along the edge a back printed off moved from.
+  Move the back (`xq-card-back`, mm right and up, at most 25, default 0, 0) moves page 2 by `--back-x`/`--back-y`; a
+  printer's own offset is set there, never shipped. `just card-check` (`src/card_check.py`, in `check`, skipped where
+  `$CI` is set) prints every language's page on both papers in Chromium and measures the PDF: the trim within 0.3 mm,
+  the marks, the bar, the back behind the front, the back's ink 6 mm in, Move the back exact, the QR code read, the
+  fonts the site's; it writes `out/card/`.
 - **The landing page tells one story** (curiosity, experience, ownership, making; the V2 design, 2026-12-01).
   - **The head** is the brown page head: "A chess set you learn to read." (the H1; 象棋 is the brand and the H1's
     hidden name), one sentence, Learn the pieces and Build it; and **象 grows up**, the site's one orchestrated
@@ -472,7 +486,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - **One component system** (site.css): one page head (`.phead`: the face slab, the mark at display size, its
     rubbing past the words (below 1024 px beside the mark at the slab's top right, adding no height), the title at `--fs-title`, the lede, then a status and buttons; the words in `.ph-words` keep to six files
     on a wide screen; a page sets only its rubbing's place, `--rub-h`, `--rub-r`, `--rub-t` or `--rub-b`, in its own
-    hook class: Learn `.lhead`, Build `.bhead`, Sources `.srchead`, the rules card `.cphead`, 404 inline; the landing
+    hook class: Learn `.lhead`, Build `.bhead`, Sources `.srchead`, the table talk card `.cphead`, 404 inline; the landing
     page's and the studio's heads are the same slab, composed their own way); a display mark (`.say.disp`) keeps its size
     on a phone; one toggle (`.seg`: buttons as radios or pressed, or native radios as `label > input + span`, the chosen
     edged in `--chosen-edge`); one round button (`.round-btn`: a tool named by its icon, 44 px, outlined in `--edge`);
@@ -524,7 +538,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
   seal), and in the slab's hairlines a piece cut through as it stands on the bed, its pockets and the two pause
   heights: `.bgrid`; below 1024 px the rubbing beside the mark at the slab's top right and no drawing), its title and
   lede (the chapter's own heading and first words), then the strip (開局 Print order, 棋子 Pauses, 楚河 The case, and
-  將軍 the rules card after a hairline), the chapter on all nine files, and its close: the way back and the way on,
+  將軍 the table talk card after a hairline), the chapter on all nine files, and its close: the way back and the way on,
   the last going on to Learn the pieces. The bar's Build opens on the first, "Print it in this order." (with the
   Build page's own lede, status and buttons), and marks Build as the others' section (`aria-current="true"`). Each
   loads only what it shows: the first no story.js, pause.js or import map; the pauses and the case story.js (their
@@ -775,7 +789,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     straight to its chapter (Meet the … on Learn, the play page's card and advisor, How to read a move, "Learn the
     pieces" buttons, which open The pieces).
   - **The strip is the rail laid on its side** (`site.css` `.rail.strip` in `.rail-pin.strip-pin`, `docs/js/rail.js`;
-    Build's three chapters have one too, its extra the rules card): one `<nav class="rail strip" id="secnav" aria-label="Chapters">` of plain links under
+    Build's three chapters have one too, its extra the table talk card): one `<nav class="rail strip" id="secnav" aria-label="Chapters">` of plain links under
     the head, the five chapters' marks (characters only) with their names under them and 出處 Sources after a hairline,
     the page shown `aria-current="page"` in the position marks. From 641 px it is the row (not sticky; `xq-strip`, so it
     holds its place as pages turn); on a phone it folds into the bar's running head, which shows the chapter and opens
@@ -1381,7 +1395,7 @@ site use the custom domain, and `tests/test_site.py` holds that.
     live set loads it either way); without one, in the first theme.
   - **A piece is drawn as printed, never as a recolored image:** `docs/js/piece.js` `piece()` (every board, through
     try-moves.js) and `icon()` (a piece standing alone: the Learn picker and cards, the play page's setup, tray, card
-    and advisor, the landing and studio pickers, the rules card; class `xq-pc`) are its disc
+    and advisor, the landing and studio pickers; class `xq-pc`) are its disc
     (17.84 mm), its glyph as inlaid (`docs/data/tops.svg`, the fourteen glyphs' own outlines from `out/glyphs/`, made
     by `src/face_web.py` like the face, held by `tests/test_face_web.py`) and its rim, the body's band out to the
     piece's edge, 21.4 mm (`PIECE`, from `src/pieces.py`), each its side's slot (`--xq-red-disc`, `--xq-red-glyph`,
@@ -1395,9 +1409,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
   - **Marks** take the light or dark set by contrast against the field (`marksFor`; tested at 3:1 on every catalog
     color). Under the note (`.xq-note`, static and translated), "Show the original" sets `xq-original`: the design is
     kept and every page shows the first theme until it's turned back.
-  - Not themed on purpose: photos, the rules card's anatomy pictures (the release's, printed with the card; its
-    pieces wear the design's colors where their tops stay legible and the reader's set of tops, as every piece
-    standing alone does), the icons and the site's own UI. **The icons** (`docs/img/icon.svg`, `icon-48.png`, `apple-touch-icon.png` on the
+  - Not themed on purpose: photos, the table talk card (printed paper, in its own inks), the icons and the site's own
+    UI. **The icons** (`docs/img/icon.svg`, `icon-48.png`, `apple-touch-icon.png` on the
     site's brown) are the black chariot's piece in the first theme, rim and all, made by `src/icons.py` (run by
     `just i18n`) from `docs/data/tops.svg`, `src/pieces.py`'s measures and `data/studio.json`; `tests/test_icons.py`
     holds them and every page's links.
@@ -1498,14 +1511,12 @@ site use the custom domain, and `tests/test_site.py` holds that.
   anything aria-hidden and `[data-cc=off]` (Learn's "its 將 is jiāng", the verb); never in Chinese prose, where a lone
   馬 or 將 is a word of the sentence; `hook(c, side, kind)` is a page's own (Play's read-out marks the move's piece
   with its side, as Simplified 车 马 炮 are both sides'). `CHARS` is the eighteen characters, held to set.json. It loads
-  on Learn (with the cards), Play (play.js), the landing page (the hero's "象 began as a drawing of an elephant"), the
-  rules card (its goal, piece lines, rim and table talk), Build and Sources (a module tag); it scans `main` when the page
-  is idle, Learn's script scans it again once its tables are built and each card as it is built, and the rules card's
-  once its lines are in (a scan marks only what isn't
+  on Learn (with the cards), Play (play.js), the landing page (the hero's "象 began as a drawing of an elephant"), Build
+  and Sources (a module tag), not the table talk card (printed paper); it scans `main` when the page is idle, and
+  Learn's script scans it again once its tables are built and each card as it is built (a scan marks only what isn't
   yet; a tip's or an opening's row is a control of its own and keeps its job); the forms and set.json load with the first card opened. The card closes as every panel does (its
   ×, Escape, a tap elsewhere; the focus back to the character), and its Escape and taps come first, so Play's tray
-  view under it stays open. On the rules card a marked character prints as the plain text it is (card.css's print
-  rules: no underline, no padding), and every side still fits its card in every language.
+  view under it stays open.
 - **Dictionary popovers:** mark a word with `<span class="term" data-term="id">`. The `glossary` in
   `data/set.json` gives the card's words, readings and definitions. Check any new reading with
   `just readings 字` (Unihan + CUHK) before adding it. The card lies below its word, or above it clear of the bar; where
@@ -1529,9 +1540,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
   "draw"; 將死, 困斃 and 長將 are one word in both, so one stack), and the two heads that pair 下棋 and 捉棋 (Table
   talk's, Play's title), written by hand to the builder's markup with `.t` labels; `src/i18n.py` puts Cantonese's line first on 粵 and the
   words in Simplified on 简. Prose that names the language in words (a lede's "Mandarin puts a piece down, 下棋") stays
-  prose. The rules card's ledger is the exception: a printed table whose columns are labeled, mirroring the board's
-  margins (Mandarin simplified, Cantonese traditional), with no room for a second line a row (its back is full: 513 of
-  514 px in all four languages). `tests/talk.test.mjs` holds the heads to the builder's markup and no other pairing
+  prose. The table talk card's ledger is the exception: a printed table whose columns are labeled, mirroring the
+  board's margins (Mandarin simplified, Cantonese traditional), the same card on every page. `tests/talk.test.mjs` holds the heads to the builder's markup and no other pairing
   (`.say.pair`, a slash between two stacks) anywhere.
 - **Hear it** (Alex, 2026-12-02; `docs/js/terms.js` `window.XQ_HEAR`, site.css `.hear-b`, `tests/hear.test.mjs`): each
   reading line's button says the word in that language, in the device's own voice (the Web Speech API: nothing
@@ -1578,9 +1588,8 @@ site use the custom domain, and `tests/test_site.py` holds that.
   clickable so that I could learn how to say them"): each is a `button.ic` with its reading stack and a dictionary
   word's dotted underline, named for the character, its readings and what it opens: 先 吃 困 止 their glossary cards
   (`first`, `eat`, `trapped`, `stop`), 將 and 帥 their pieces' character cards, read as the pieces are (jiàng /
-  zoeng3; in 將軍 the same character is jiāng / zoeng1). The rules card has the same buttons without the stacks (at its
-  7.4 pt they'd print at 4 pt) and prints them as the rings they were. `src/i18n.py`'s `simplify()` converts a
-  stack's characters, never flattening a button that holds one. `tests/test_site.py` holds both lists to the data.
+  zoeng3; in 將軍 the same character is jiāng / zoeng1). `src/i18n.py`'s `simplify()` converts a stack's
+  characters, never flattening a button that holds one. `tests/test_site.py` holds the list to the data.
 
 ## Print files and the studio
 

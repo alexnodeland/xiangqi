@@ -215,7 +215,7 @@ sides.
 
 ## The rules' characters on the Learn page (2026-12-02)
 
-Each rule in "The rules in a minute" (the guide and the rules card) stands beside one character, now set with its
+Each rule in "The rules in a minute" (the guide; until 2026-12-31 the rules card too) stands beside one character, now set with its
 readings and opening a card. 將 and 帥 open their pieces' character cards and read as the pieces do (`pieces`:
 jiàng / zoeng3, shuài / seoi3), so the stack and the card it opens agree. Beside "Answer every check" the 將 is the
 general under attack; in 將軍 (check) the same character is jiāng / zoeng1, as the table above says. The other four
@@ -234,6 +234,15 @@ kCantonese, and CUHK 粵語審音配詞字庫):
   glossary's `first` names it in its definition, without a stack of its own.
 - Still not used: 紅先黑後 as a set phrase (above).
 
+
+## The table talk card's own words (2026-12-31)
+
+The table talk card (`docs/rules-card.html`, `src/card.py`) prints the talk above, the move record's words and the
+numbers one to nine, all from `data/set.json`, and four words of its own, kept in its `card` key: its headings 對局用語
+(对局用语), the site's own word for "Table talk" (its chapter's title in `data/i18n/zh-Hant.json`), and 記譜 (记谱),
+recording moves; and its columns' names for the two languages as their speakers say them, 普通话 (in Simplified, as
+the Mandarin column is written) and 廣東話 (in Traditional, as the Cantonese column is, and as the site's language
+menu names Cantonese). The glossary's 粵語 stays the term card's word.
 
 ## Recordings on the cards (2026-12-02)
 

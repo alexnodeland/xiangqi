@@ -1,8 +1,8 @@
 // The Build pages' stand-ins (Alex, 2026-12-04: "live stand-ins"): for a reader whose design picks a set of tops other
 // than the oldest, every Blender still with a top in sight is drawn again by the live renderer (js/loops.js stand(),
 // STANDINS) in the reader's design, from the still's own camera and at its shape, once, into an image in its place
-// (js/standins.js), with one WebGL context for the page given back after the last. And the rules card prints the
-// reader's pieces as drawn. `node --test "tests/*.test.mjs"`; the browser's side is src/design_check.py's.
+// (js/standins.js), with one WebGL context for the page given back after the last. `node --test "tests/*.test.mjs"`;
+// the browser's side is src/design_check.py's.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -169,15 +169,4 @@ test("loaded only for another set, one context for the page, each stand-in drawn
   assert.match(read("docs/js/renders.js"), /\(s && s\.key === current\.key\)\) return;/);
   // and a recolored still that comes once a stand-in has its place gives way to it
   assert.match(read("docs/js/renders.js"), /if \(my !== seq \|\| standing\(el\)\) return;/);
-});
-
-test("the rules card prints the reader's pieces as drawn, on its A6 pages cut to 98 x 140 mm", () => {
-  const css = read("docs/css/card.css"), print = css.slice(css.indexOf("@media print{"));
-  assert.match(print, /html,body,\.card,\.card \*\{-webkit-print-color-adjust:exact;print-color-adjust:exact\}/);
-  assert.match(css, /@page\{size:105mm 148mm;margin:0\}/);
-  assert.match(print, /\.card\{font-size:7\.4pt;width:98mm;height:140mm;/);
-  // its pieces from js/piece.js, in the reader's set (no set of their own), and the print waits for their tops to be drawn
-  const card = read("docs/rules-card.html");
-  assert.match(card, /P\.icon\(\{ side: "red", kind: p\.id \}\)/);
-  assert.match(card, /while \(!drawn\(\) && Date\.now\(\) - t0 < 3000\)/);
 });

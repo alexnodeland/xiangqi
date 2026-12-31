@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["beautifulsoup4==4.12.3", "opencc-python-reimplemented==0.1.7"]
+# dependencies = ["beautifulsoup4==4.12.3", "opencc-python-reimplemented==0.1.7", "segno==1.6.6"]
 # ///
 """The website in four languages, three of them spoken: English (written by hand in docs/); standard written Chinese
 in Traditional and Simplified, generated from it into docs/zh-hant/ and docs/zh-hans/; and written Cantonese, in
@@ -167,15 +167,16 @@ def simplify(soup):
     style.string = (':root{--kai:"LXGW WenKai","LXGW WenKai TC","Noto Sans",serif;'
                     '--sans:"Noto Sans","LXGW WenKai","LXGW WenKai TC",system-ui,sans-serif}')
     head.append(style)
-    # reading stacks, the rules' characters (a stack of its own on Learn, a lone character on the rules card) and the
-    # words of a head's lines (site.css .tc-readings: each language's word, in the page's script)
-    for b in soup.select(".say .c > b, .ic:not(:has(.say)), .tc-reading > .tc-word"):
+    # reading stacks (the rules' characters on Learn among them) and the words of a head's lines (site.css
+    # .tc-readings: each language's word, in the page's script); the table talk card is the same on every page
+    # (src/card.py), so it is left as it is
+    for b in soup.select(".say .c > b, .tc-reading > .tc-word"):
         b.string = to_simplified(b.get_text())
     for sr in soup.select(".sr"):  # a stack's screen-reader label says what the stack now shows
         nxt = sr.find_next_sibling()
         if nxt is not None and "say" in nxt.get("class", []):
             sr.string = to_simplified(sr.get_text())
-    for el in soup.select('.say[lang="zh-Hant"], .ic[lang="zh-Hant"], .tc-word[lang="zh-Hant"]'):
+    for el in soup.select('.say[lang="zh-Hant"], .tc-word[lang="zh-Hant"]'):
         el["lang"] = "zh-Hans"  # what they now hold
 
 
@@ -183,8 +184,8 @@ def simplify(soup):
 # pinyin, character, Jyutping, in that order in the markup) the Jyutping goes above and the pinyin below, each
 # keeping its own color. Where the
 # two languages each have a line (site.css .tc-readings: the cards, Learn's table talk, Table talk's and Play's heads),
-# Cantonese's line comes first in the markup itself (cantonese() below for a page's own; js/terms.js for the scripts'),
-# and the rules card's ledger gives Cantonese its column first (its own script moves the column).
+# Cantonese's line comes first in the markup itself (cantonese() below for a page's own; js/terms.js for the scripts').
+# The table talk card (src/card.py) is printed paper, the same from every language's page: its columns keep their order.
 YUE_STYLE = (':root[data-readings="jyutping pinyin"] :is(.c,.lin-say)>.jp{order:-1}'
              ':root[data-readings="jyutping pinyin"] :is(.c,.lin-say)>.py{order:1}')
 SR_READINGS = re.compile(r"^([^,]+), ([^,]+), ([a-z0-9 ]*[1-6])(\W*)$")
@@ -645,6 +646,14 @@ def with_bibliography(page):
     return page[:a] + refs.bibliography_html(data) + page[b:]
 
 
+def with_card(page):
+    """rules-card.html with the table talk card's two sides written between their markers (src/card.py: its words from
+    data/set.json, its size from src/board.py, its QR code by segno)."""
+    sys.path.insert(0, os.path.join(ROOT, "src"))
+    import card
+    return card.with_card(page)
+
+
 FORMS_START = "<!-- forms: src/i18n.py writes the ancient forms this page draws here, from docs/data/forms.svg -->"
 FORMS_END = "<!-- /forms -->"
 
@@ -746,6 +755,9 @@ def build(check=False, zh=None, yue=None):
     # the Sources page, from the footnotes' own records (src/refs.py), before it is translated
     sources = os.path.join(DOCS, "sources.html")
     outputs[sources] = with_bibliography(outputs[sources])
+    # the table talk card's two sides (src/card.py), the same on every language's page
+    card = os.path.join(DOCS, "rules-card.html")
+    outputs[card] = with_card(outputs[card])
     english_play = BeautifulSoup(outputs[os.path.join(DOCS, "play.html")], "html.parser")
     outputs[os.path.join(DOCS, "play.webmanifest")] = webapp("", "en", english_play)
     for page in PAGES:

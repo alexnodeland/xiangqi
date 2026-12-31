@@ -212,7 +212,7 @@ if (wanted()) design().then(D => D.start()).catch(() => {});
 // --- the set on the reader's tops: js/piece.js turns every piece's glyph on the page to it (the markup's too: the look
 // chip's generals) and follows it. Loaded here, on every page, only for a set other than the oldest (the head script
 // marks it on the root) or once a design saved in another tab carries one; every page that draws a piece loads it anyway
-const followTops = () => import("./piece.js?v=2def51342b").catch(() => {});
+const followTops = () => import("./piece.js?v=f2aee2e8bf").catch(() => {});
 if (root.dataset.tops) followTops();
 else {
   const tops = onChange(() => { if (readerSet() !== "oldest") { removeEventListener("storage", tops); followTops(); } });

@@ -20,7 +20,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import "three/addons/utils/BufferGeometryUtils.js";
 import { BOARD, FACE, GROUPS, PIECE_TOP, PIECE_Y, fill, meshSlot, playView, readDesign, tapPoint, toWorld } from "./board3d.js?v=e29388ab3f";
 import { differs, marksFor, parse } from "./design.js?v=d923e2393d";
-import { pulse } from "./board-ui.js?v=7f252e7fbd";
+import { pulse } from "./board-ui.js?v=4ac54ab30d";
 import { onChange, readerScript, readerSet, shownText } from "./saved.js?v=98dd680ec6";
 import { prepare } from "./tops3d.js?v=42284e8cda";
 import { prepare as prepareScript, scriptOfMesh } from "./script3d.js?v=30ea38ce62";

@@ -1199,46 +1199,6 @@
    }
   },
   {
-   "surface": "the rules card",
-   "page": "rules-card.html",
-   "draws": "each piece standing alone beside its line (piece.js icon()), and the anatomy's three pictures",
-   "files": [
-    "docs/rules-card.html"
-   ],
-   "entries": [
-    [
-     "docs/rules-card.html",
-     "piece2d"
-    ],
-    [
-     "docs/rules-card.html",
-     "still"
-    ]
-   ],
-   "colors": {
-    "is": "yes",
-    "by": "css-roles"
-   },
-   "off": {
-    "is": "not seen",
-    "why": "seen from above, a piece shows its top: its rim's text and the saying under it aren't in sight; its anatomy pictures are the release's, printed with the card"
-   },
-   "tops": {
-    "is": "yes",
-    "by": "piece.js"
-   },
-   "script": {
-    "is": "not seen",
-    "why": "its pieces stand alone and its talk is the card's own lines in both languages: no board face"
-   },
-   "before": {
-    "colors": "yes",
-    "off": "not seen",
-    "tops": "gap",
-    "script": "none (one script: Mixed, the released board's)"
-   }
-  },
-  {
    "surface": "404",
    "page": "404.html",
    "draws": "the look chip only, and the page's colors",

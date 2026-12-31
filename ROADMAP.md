@@ -4,8 +4,8 @@ What's planned, in rough order. Open an issue if you'd like to help with one.
 
 ## Before the first print is called done
 
-- **Print the rules card and lay it in the lid.** It's cut to 98 × 140 mm to lie on the pieces in the closed case;
-  check that it lies flat and the cut outline survives the printer's margins.
+- **Print the table talk card and lay it in the lid.** It's cut to 217 × 99 mm, the lid's tray less a millimeter all
+  round; check that it drops in and lies flat, and that the back's gray outline is gone after the cut.
 - **Print the test pieces and weigh one.** Pieces print at default infill. If a finished piece feels light in the
   hand, switch the piece plates to solid infill or add a second steel disc, then reprint.
 

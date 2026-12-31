@@ -1,6 +1,9 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["fonttools==4.55.0", "brotli==1.1.0", "beautifulsoup4==4.12.3", "opencc-python-reimplemented==0.1.7"]
+# dependencies = [
+#   "fonttools==4.55.0", "brotli==1.1.0", "beautifulsoup4==4.12.3", "opencc-python-reimplemented==0.1.7",
+#   "segno==1.6.6",
+# ]
 # ///
 """The site's fonts, as subsets of exactly the characters its pages can show, served with the site (docs/fonts/).
 
@@ -14,8 +17,9 @@ sources and sha-256 (downloaded once into out/fonts-src/):
 - LXGW WenKai TC (kaishu: display, every Chinese character, the readings), the Traditional-standard cut that Google
   Fonts serves: the Latin and symbols every language shows in one file a weight, shared by every page, and each
   language's Chinese characters in a file of their own;
-- LXGW WenKai, the mainland-standard cut, first on the Simplified pages (so 即 and 真 don't draw as 卽 and 眞): the
-  release the lxgw-wenkai-webfont package (1.7.0) served from jsDelivr, v1.250;
+- LXGW WenKai, the mainland-standard cut, first on the Simplified pages (so 即 and 真 don't draw as 卽 and 眞), and
+  the table talk card's Simplified words on every page (src/card.py mainland_chars()): the release the
+  lxgw-wenkai-webfont package (1.7.0) served from jsDelivr, v1.250;
 - Noto Sans (the body, full pinyin): its variable font at the three styles the site sets, 400, 700 and 400 italic.
 
 Until 2026-12-03 the pages asked Google Fonts (text= subsets) and jsDelivr (the mainland cut in ~60 kB slices by
@@ -218,6 +222,13 @@ def main():
             cjk = "".join(c for c in cjk if c not in named)
         for w in (400, 700):
             add("kai-%s-%d" % (DIR[tag], w), (KAI, w, "normal"), cjk, [tag])
+    # the table talk card (src/card.py) sets its Simplified words in the mainland cut on every language's page, so it
+    # prints the same from each: on the other languages' pages those characters are a face of their own (bold, as
+    # the card sets them), which only the card names
+    import card
+    for tag in want:
+        if tag != "zh-Hans":
+            add("sc-%s-card-700" % DIR[tag], (MAINLAND, 700, "normal"), card.mainland_chars(), [tag])
     # each Chinese page's first screen in faces of its own (src/i18n.py FIRST): what data/first-screen.json says it
     # shows before a scroll, each character in a cut of the face it is drawn from (and the space and the 0 of a face
     # that is a line's first font: i18n.first_faces())

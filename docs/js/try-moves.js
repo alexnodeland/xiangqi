@@ -6,7 +6,7 @@
 // (play.js) and the lessons (lessons-ui.js).
 // Every sentence and name this writes goes through t() with a literal string, translated in data/i18n/zh-Hant.json
 // "js" (tests/moves.test.mjs checks every one).
-import { MM, PIECE, TOPS, icon, piece, rim, topId } from "./piece.js?v=2def51342b";
+import { MM, PIECE, TOPS, icon, piece, rim, topId } from "./piece.js?v=f2aee2e8bf";
 import { LOOK_PREV, cachedLook, onChange, read, wanted } from "./saved.js?v=98dd680ec6";
 
 export const ROOT = document.documentElement.dataset.root || "";

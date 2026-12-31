@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["playwright==1.64.0", "beautifulsoup4==4.12.3", "opencc-python-reimplemented==0.1.7"]
+# dependencies = ["playwright==1.64.0", "beautifulsoup4==4.12.3", "opencc-python-reimplemented==0.1.7", "segno==1.6.6"]
 # ///
 """What each Chinese page shows before a scroll, measured in a browser, for its own first-screen faces (2026-12-04,
 Alex: the Chinese pages should paint in their own fonts from the first frame, as the English ones do: "Yes, as a
